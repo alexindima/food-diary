@@ -418,7 +418,6 @@ public class RecipeCommentsFeatureTests {
                     comment.Id.Value,
                     comment.RecipeId.Value,
                     comment.UserId.Value,
-                    AuthorUsername: null,
                     AuthorFirstName: null,
                     comment.Text,
                     comment.CreatedOnUtc,

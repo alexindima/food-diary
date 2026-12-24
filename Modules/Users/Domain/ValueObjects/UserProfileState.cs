@@ -5,14 +5,13 @@ using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 namespace FoodDiary.Modules.Users.Domain.ValueObjects;
 
 public readonly record struct UserProfileState(
-    string? Username,
     string? FirstName,
     string? LastName,
     DateTime? BirthDate,
     string? Gender,
     double? WeightKg,
     double? HeightCm,
-    ActivityLevel ActivityLevel,
+    ActivityLevel? ActivityLevel,
     string? ProfileImage,
     ImageAssetId? ProfileImageAssetId,
     string? DashboardLayoutJson,
@@ -27,14 +26,13 @@ public readonly record struct UserProfileState(
     string SurfaceStyle = "normal") {
     public static UserProfileState CreateInitial() {
         return new UserProfileState(
-            Username: null,
             FirstName: null,
             LastName: null,
             BirthDate: null,
             Gender: null,
             WeightKg: null,
             HeightCm: null,
-            ActivityLevel: ActivityLevel.Moderate,
+            ActivityLevel: null,
             ProfileImage: null,
             ProfileImageAssetId: null,
             DashboardLayoutJson: null,
@@ -49,7 +47,6 @@ public readonly record struct UserProfileState(
     }
 
     public UserPersonalProfileState PersonalInfo => new(
-        Username,
         FirstName,
         LastName,
         BirthDate,

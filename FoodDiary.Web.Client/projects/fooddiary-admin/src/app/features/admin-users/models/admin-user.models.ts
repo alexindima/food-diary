@@ -29,7 +29,6 @@ export type AdminUser = {
     email: string | null;
     hasPassword?: boolean;
     mustChangePassword?: boolean;
-    username?: string | null;
     firstName?: string | null;
     lastName?: string | null;
     birthDate?: AdminCalendarDate | null;

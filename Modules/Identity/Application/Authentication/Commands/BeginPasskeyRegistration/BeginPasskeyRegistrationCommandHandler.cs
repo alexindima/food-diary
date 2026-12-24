@@ -27,7 +27,7 @@ public sealed class BeginPasskeyRegistrationCommandHandler(
         }
 
         IReadOnlyList<StoredPasskey> existing = await store.ListAsync(command.Owner.UserId, cancellationToken);
-        string account = principal.Value.Email ?? principal.Value.User.Username ?? $"FoodDiary {command.Owner.UserId.Value.ToString("N")[..8]}";
+        string account = principal.Value.Email ?? $"FoodDiary {command.Owner.UserId.Value.ToString("N")[..8]}";
         var id = Guid.NewGuid();
         PasskeyOptions? options = provider.CreateRegistrationOptions(command.Origin, id, command.Owner, account, existing);
         return await ceremony.StartAsync(id, options, cancellationToken);

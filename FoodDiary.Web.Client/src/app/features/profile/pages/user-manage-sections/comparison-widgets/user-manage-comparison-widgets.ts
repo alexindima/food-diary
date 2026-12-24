@@ -90,7 +90,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly themeOptions = input.required<Array<FdUiSelectOption<AppThemeName | null>>>();
     public readonly uiStyleOptions = input.required<Array<FdUiSelectOption<AppUiStyleName | null>>>();
     public readonly activityLevelOptions = input.required<Array<FdUiSelectOption<ActivityLevelOption | null>>>();
-    public readonly currentWeight = input.required<number | null>();
+    public readonly currentWeight = input.required<number | null | undefined>();
     public readonly currentWaist = input.required<number | null>();
     public readonly hasWeightLoadError = input(false);
     public readonly hasWaistLoadError = input(false);
@@ -177,7 +177,7 @@ export class UserManageComparisonWidgetsComponent {
         },
     });
 
-    protected onTextFieldChange(field: 'username' | 'firstName' | 'lastName', value: string | number | null): void {
+    protected onTextFieldChange(field: 'firstName' | 'lastName', value: string | number | null): void {
         const nextValue = fdUiCoerceInputTextValue(value);
         this.userFormPatch.emit({ [field]: nextValue.length > 0 ? nextValue : null });
     }

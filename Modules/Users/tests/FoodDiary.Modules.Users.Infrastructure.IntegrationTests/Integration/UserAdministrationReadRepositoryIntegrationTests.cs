@@ -275,7 +275,7 @@ public sealed class UserAdministrationReadRepositoryIntegrationTests(PostgresDat
     public async Task GetByIdIncludingDeletedReadModelAsync_UsesPersistedProfileAndRolesWithoutGoalHistory() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create("profile@example.com", "hash", hasPassword: false);
-        user.UpdatePersonalInfo(username: "profile-user", firstName: "Saved", lastName: "Profile", birthDate: new DateTime(1990, 1, 1, 0, 0, 0, DateTimeKind.Utc), gender: "M", weight: 80, height: 180);
+        user.UpdatePersonalInfo(firstName: "Saved", lastName: "Profile", birthDate: new DateTime(1990, 1, 1, 0, 0, 0, DateTimeKind.Utc), gender: "M", weight: 80, height: 180);
         user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, Language: "ru", Theme: "dark"));
         user.LinkTelegram(456789);
         user.StartWeightGoal(70, 80, DateTime.UtcNow);
@@ -298,14 +298,13 @@ public sealed class UserAdministrationReadRepositoryIntegrationTests(PostgresDat
             () => Assert.False(model.HasPassword),
             () => Assert.Equal("Saved", model.FirstName),
             () => Assert.Equal("Profile", model.LastName),
-            () => Assert.Equal("profile-user", model.Username),
             () => Assert.Equal(user.BirthDate, model.BirthDate),
             () => Assert.Equal(user.Gender, model.Gender),
             () => Assert.Equal(user.WeightKg, model.WeightKg),
             () => Assert.Equal(user.HeightCm, model.HeightCm),
             () => Assert.Equal(user.DesiredWeightKg, model.DesiredWeightKg),
             () => Assert.Equal(user.DesiredWaistCm, model.DesiredWaistCm),
-            () => Assert.Equal(user.ActivityLevel.ToString(), model.ActivityLevel),
+            () => Assert.Equal(user.ActivityLevel?.ToString(), model.ActivityLevel),
             () => Assert.Equal("ru", model.Language),
             () => Assert.Equal("dark", model.Theme),
             () => Assert.Equal(user.TelegramUserId, model.TelegramUserId),
@@ -395,9 +394,9 @@ public sealed class UserAdministrationReadRepositoryIntegrationTests(PostgresDat
     public async Task GetPagedAsync_NormalizesPagingAndEscapesLikePattern() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var matchingUser = User.Create("100%real@example.com", "hash");
-        matchingUser.UpdatePersonalInfo(new UserPersonalInfoUpdate(Username: "special_user"));
+        matchingUser.UpdatePersonalInfo(new UserPersonalInfoUpdate(FirstName: "special_user"));
         var otherUser = User.Create("1000real@example.com", "hash");
-        otherUser.UpdatePersonalInfo(new UserPersonalInfoUpdate(Username: "plain_user"));
+        otherUser.UpdatePersonalInfo(new UserPersonalInfoUpdate(FirstName: "plain_user"));
         context.Users.AddRange(matchingUser, otherUser);
         await context.SaveChangesAsync();
 

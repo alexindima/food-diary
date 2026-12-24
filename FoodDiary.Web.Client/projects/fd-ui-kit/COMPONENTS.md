@@ -929,6 +929,7 @@ Do not use for long or interactive content. Prefer a popover or inline help for 
 **Inputs**
 
 - `fdUiHint: string | TemplateRef | null`
+- `fdUiHintToggleOnClick?: boolean` (default `false`). Enable on a dedicated trigger to show the hint on tap. Tap again, tap elsewhere or press Escape to dismiss.
 - `fdUiHintHtml?: boolean`
 - `fdUiHintContext?: Record<string, unknown> | null`
 - `fdUiHintShowDelay?: number` (default `500`)

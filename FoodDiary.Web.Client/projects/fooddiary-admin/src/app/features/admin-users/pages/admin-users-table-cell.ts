@@ -4,6 +4,7 @@ import { FdUiIconComponent, FdUiStatusBadgeComponent, type FdUiStatusBadgeTone }
 
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import type { AdminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
+import { adminUserFullName } from '../lib/admin-user-name';
 import { type AdminPremiumLabel, type AdminPremiumState, summarizeAdminPremiumAccess } from '../lib/admin-user-premium-access';
 import type { AdminUser } from '../models/admin-user.models';
 import type { AdminUsersColumnId } from '../models/admin-users-table.models';
@@ -68,10 +69,9 @@ export class AdminUsersTableCellComponent {
 
 function accountCell(user: AdminUser): Cell {
     const email = user.email ?? '';
-    const name = user.username?.trim() ?? '';
     return {
         account: {
-            name: name === '' ? null : name,
+            name: adminUserFullName(user),
             email: email === '' ? null : email,
             telegramId: user.telegramUserId ?? null,
             status: email === '' ? 'noEmail' : user.isEmailConfirmed ? 'confirmed' : 'unconfirmed',

@@ -159,7 +159,6 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
             string term = $"%{EscapeLikePattern(search.Trim())}%";
             filteredQuery = filteredQuery.Where(u =>
                 (u.Email != null && EF.Functions.ILike(u.Email, term, LikeEscapeCharacter)) ||
-                EF.Functions.ILike(u.Username ?? string.Empty, term, LikeEscapeCharacter) ||
                 EF.Functions.ILike(u.FirstName ?? string.Empty, term, LikeEscapeCharacter) ||
                 EF.Functions.ILike(u.LastName ?? string.Empty, term, LikeEscapeCharacter));
         }
@@ -275,7 +274,6 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
             user.Id.Value,
             user.Email,
             user.HasPassword,
-            user.Username,
             user.FirstName,
             user.LastName,
             user.NutritionProfile.BirthDate,
@@ -284,7 +282,7 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
             user.NutritionProfile.DesiredWeightKg,
             user.NutritionProfile.DesiredWaistCm,
             user.NutritionProfile.HeightCm,
-            user.NutritionProfile.ActivityLevel.ToString(),
+            user.NutritionProfile.ActivityLevel?.ToString(),
             user.NutritionProfile.DailyCalorieTarget,
             user.NutritionProfile.ProteinTarget,
             user.NutritionProfile.FatTarget,

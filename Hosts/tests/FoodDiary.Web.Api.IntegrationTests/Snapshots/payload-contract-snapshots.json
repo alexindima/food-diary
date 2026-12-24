@@ -60,7 +60,6 @@
       "thursdayCalories",
       "tuesdayCalories",
       "uiStyle",
-      "username",
       "waterGoal",
       "wednesdayCalories",
       "weightKg"
@@ -433,7 +432,6 @@
       "theme",
       "timeZoneId",
       "uiStyle",
-      "username",
       "waterGoal",
       "weightKg"
     ],
@@ -502,7 +500,6 @@
       "theme",
       "timeZoneId",
       "uiStyle",
-      "username",
       "waterGoal",
       "weightKg"
     ],

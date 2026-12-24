@@ -135,7 +135,6 @@ function createComment(): RecipeComment {
         id: entityId<'recipe-comment'>('comment-1'),
         recipeId: entityId<'recipe'>('recipe-1'),
         authorId: entityId<'user'>('user-1'),
-        authorUsername: 'alexi',
         authorFirstName: null,
         text: 'Nice',
         createdAtUtc: utcInstant('2026-05-16T10:00:00.000Z'),

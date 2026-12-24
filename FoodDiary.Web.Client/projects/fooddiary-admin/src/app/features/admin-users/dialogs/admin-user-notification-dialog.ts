@@ -12,6 +12,7 @@ import {
 } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
 
+import { adminUserFullName } from '../lib/admin-user-name';
 import { AdminUsersFacade } from '../lib/admin-users.facade';
 import type { AdminTestNotification, AdminTestNotificationType } from '../models/admin-test-notification';
 import type { AdminUser } from '../models/admin-user.models';
@@ -42,7 +43,7 @@ export class AdminUserNotificationDialogComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly labels = toSignal(this.translate.stream('ADMIN_NOTIFICATION.TITLE'));
 
-    protected readonly recipient = this.user.email ?? this.user.username ?? this.user.id;
+    protected readonly recipient = this.user.email ?? adminUserFullName(this.user) ?? this.user.id;
     protected readonly isSubmitting = signal(false);
     protected readonly failed = signal(false);
     protected readonly scheduled = signal(false);

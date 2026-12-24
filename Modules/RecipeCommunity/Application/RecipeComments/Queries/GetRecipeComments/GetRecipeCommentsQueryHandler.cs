@@ -60,7 +60,6 @@ public sealed class GetRecipeCommentsQueryHandler(
                 comment.Id,
                 comment.RecipeId,
                 comment.UserId,
-                comment.AuthorUsername,
                 comment.AuthorFirstName,
                 comment.Text,
                 comment.CreatedAtUtc,

@@ -588,11 +588,11 @@ describe('Profile measurement retry', () => {
 });
 
 describe('Profile measurement recovery', () => {
-    it('preserves and saves the username draft after a measurement failure, then reloads the measurements on return', async () => {
+    it('preserves and saves the last name draft after a measurement failure, then reloads the measurements on return', async () => {
         const waistResponse = new Subject<number | null>();
-        const firstAccount = profileOverview({ username: 'alex-example' });
-        const updatedUsername = 'alex-hikes';
-        const savedAccount = profileOverview({ username: updatedUsername });
+        const firstAccount = profileOverview({ lastName: 'Example' });
+        const updatedLastName = 'Hikes';
+        const savedAccount = profileOverview({ lastName: updatedLastName });
         const getAccount = vi.fn<UserService['getOverview']>().mockReturnValueOnce(of(firstAccount)).mockReturnValueOnce(of(savedAccount));
         const getWeight = vi
             .fn<ProfileMeasurementsService['getLatestWeight']>()
@@ -609,16 +609,16 @@ describe('Profile measurement recovery', () => {
         });
         const profile = profilePage(router);
         openSettings(router, 'personal');
-        const usernameSelector = '[data-user-field="username"] input';
-        const username = accountField(profile, usernameSelector);
-        expect(username.value).toBe(firstAccount.user.username);
-        typeIntoProfile(username, updatedUsername, router);
+        const lastNameSelector = '[data-user-field="lastName"] input';
+        const lastName = accountField(profile, lastNameSelector);
+        expect(lastName.value).toBe(firstAccount.user.lastName);
+        typeIntoProfile(lastName, updatedLastName, router);
 
         waistResponse.error(new Error('Waist temporarily unavailable'));
         router.detectChanges();
 
         expect(accountField(profile, '[data-user-field="firstName"] input').value).toBe('Alex');
-        expect(username.value).toBe(savedAccount.user.username);
+        expect(lastName.value).toBe(savedAccount.user.lastName);
         expectEmptyMeasurement(measurementValue(profile, 'weight'));
         expectEmptyMeasurement(measurementValue(profile, 'waist'));
         expect(profile.querySelector('.user-manage__form > .user-manage__error')).toBeNull();
@@ -632,7 +632,7 @@ describe('Profile measurement recovery', () => {
         });
         expect(update).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                username: savedAccount.user.username,
+                lastName: savedAccount.user.lastName,
                 firstName: firstAccount.user.firstName,
                 heightCm: firstAccount.user.heightCm,
             }),
@@ -644,7 +644,7 @@ describe('Profile measurement recovery', () => {
         await router.navigateByUrl(PROFILE_URL);
         const reopened = profilePage(router);
         openSettings(router, 'personal');
-        expect(accountField(reopened, usernameSelector).value).toBe(savedAccount.user.username);
+        expect(accountField(reopened, lastNameSelector).value).toBe(savedAccount.user.lastName);
         expectMeasurement(measurementValue(reopened, 'weight'), WEIGHT_KG, 'KG');
         expectMeasurement(measurementValue(reopened, 'waist'), WAIST_CM, 'CM');
         expect(getAccount).toHaveBeenCalledTimes(2);

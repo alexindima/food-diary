@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3233,
-    "symbols": 992,
+    "typescriptFiles": 3238,
+    "symbols": 994,
     "routes": 120,
     "features": 47,
-    "specs": 1034,
+    "specs": 1035,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 582,
+      "Component": 583,
       "Directive": 24,
       "Facade": 97,
       "Other": 46,
       "Pipe": 8,
-      "Service": 234
+      "Service": 235
     }
   },
   "features": [
@@ -1329,6 +1329,7 @@
         "PasswordSuccessDialogComponent",
         "PrivacyMarketingSettingsComponent",
         "PrivacySettingsComponent",
+        "ProfileCompletionComponent",
         "ProfileCoverComponent",
         "ProfileDietologistFacade",
         "ProfileManageFacade",
@@ -1385,7 +1386,6 @@
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-form.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-notifications.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-notifications.mapper.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-profile-completeness.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-notifications.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/profile-avatar.integration.spec.ts"
@@ -2143,7 +2143,7 @@
       "role": "Directive",
       "selector": "[fdUiHint]",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/hint/fd-ui-hint.directive.ts",
-      "line": 106
+      "line": 107
     },
     {
       "name": "FdUiIconComponent",
@@ -2472,14 +2472,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 60
+      "line": 61
     },
     {
       "name": "FdUiToastService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 100
+      "line": 101
     },
     {
       "name": "ToastTimer",
@@ -3333,7 +3333,7 @@
       "role": "Component",
       "selector": "fd-admin-user-notification-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-user-notification-dialog.ts",
-      "line": 37
+      "line": 38
     },
     {
       "name": "AdminUserSetPasswordDialogComponent",
@@ -3403,7 +3403,7 @@
       "role": "Component",
       "selector": "td[fdAdminUsersColumn]",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
-      "line": 37
+      "line": 38
     },
     {
       "name": "AdminUsersTableComponent",
@@ -4537,7 +4537,7 @@
       "role": "Component",
       "selector": "fd-telegram-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "CyclesService",
@@ -5125,7 +5125,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 122
+      "line": 123
     },
     {
       "name": "DietologistService",
@@ -6546,7 +6546,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6605,11 +6605,18 @@
       "line": 33
     },
     {
+      "name": "ProfileCompletionComponent",
+      "role": "Component",
+      "selector": "fd-profile-completion",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.ts",
+      "line": 27
+    },
+    {
       "name": "ProfileCoverComponent",
       "role": "Component",
       "selector": "fd-profile-cover",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.ts",
-      "line": 44
+      "line": 35
     },
     {
       "name": "UserManageActiveSessionsComponent",
@@ -8285,6 +8292,13 @@
       "line": 5
     },
     {
+      "name": "SubscriptionPlanService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/auth/subscription-plan.service.ts",
+      "line": 21
+    },
+    {
       "name": "TelegramBackupEmailFlowService",
       "role": "Service",
       "selector": null,
@@ -8492,14 +8506,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 82
+      "line": 80
     },
     {
       "name": "UpdateUserAppearanceDto",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 129
+      "line": 125
     },
     {
       "name": "BrowserNotificationCapabilityService",
@@ -8758,7 +8772,7 @@
       "role": "Component",
       "selector": "fd-sidebar-user-menu",
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar-user-menu/sidebar-user-menu.ts",
-      "line": 19
+      "line": 31
     },
     {
       "name": "SidebarFacade",
@@ -8772,7 +8786,7 @@
       "role": "Component",
       "selector": "fd-sidebar",
       "path": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar.ts",
-      "line": 45
+      "line": 46
     },
     {
       "name": "RecipeEditorStubComponent",
@@ -9389,16 +9403,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4467,
-      "russianProperties": 4467,
+      "englishProperties": 4469,
+      "russianProperties": 4469,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2148,
-      "russianProperties": 2148,
+      "englishProperties": 2147,
+      "russianProperties": 2147,
       "countsMatch": true
     },
     {

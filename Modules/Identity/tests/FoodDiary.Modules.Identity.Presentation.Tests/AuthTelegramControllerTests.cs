@@ -119,7 +119,6 @@ public sealed class AuthTelegramControllerTests {
             Guid.NewGuid(),
             "telegram@example.com",
             HasPassword: true,
-            Username: "telegram",
             FirstName: null,
             LastName: null,
             BirthDate: null,

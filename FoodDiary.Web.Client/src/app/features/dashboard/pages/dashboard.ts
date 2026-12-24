@@ -35,6 +35,7 @@ import { devDay, devRecord } from '../../../shared/development/development-input
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/development/development-tools';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { formatDateInputValue, parseDateValue } from '../../../shared/lib/local-date.utils';
+import { calculateProfileCompleteness } from '../../../shared/lib/profile-completeness';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId, type HydrationEntryId } from '../../../shared/models/semantics/entity-id';
@@ -143,15 +144,17 @@ export class DashboardComponent {
     public readonly date = input<string | null, string | string[] | undefined>(null, {
         transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
     });
-    protected readonly profileSetupComplete = computed(() => {
+    private readonly nextSetupStep = computed(() => {
         const user = this.userFacade.user();
-        const birthDate = user?.birthDate;
-        return birthDate !== undefined && (user?.heightCm ?? 0) > 0 && Boolean(user?.gender);
+        return calculateProfileCompleteness({
+            birthDate: user?.birthDate,
+            gender: user?.gender,
+            heightCm: user?.heightCm,
+            activityLevel: user?.activityLevel,
+            weightKg: this.facade.latestWeight(),
+        }).nextStep;
     });
-    protected readonly weightSetupComplete = computed(() => {
-        const weight = this.facade.snapshot()?.weight;
-        return weight !== undefined && weight.latest !== null;
-    });
+    protected readonly weightSetupNext = computed(() => this.nextSetupStep()?.target === 'weight');
     protected readonly needsInitialSetup = computed(() => {
         return (
             this.userFacade.user() !== null &&
@@ -159,7 +162,7 @@ export class DashboardComponent {
             this.facade.isTodaySelected() &&
             !this.layout.isEditingLayout() &&
             this.userFacade.user()?.dashboardLayout?.setupHintDismissed !== true &&
-            (!this.profileSetupComplete() || !this.weightSetupComplete())
+            this.nextSetupStep() !== undefined
         );
     });
     private readonly languageChange = toSignal(this.translateService.onLangChange);
@@ -442,7 +445,7 @@ export class DashboardComponent {
     }
 
     protected async openInitialSetupAsync(): Promise<void> {
-        if (this.profileSetupComplete()) {
+        if (this.weightSetupNext()) {
             await this.openWeightHistoryAsync();
         } else {
             await this.openProfileAsync();

@@ -112,7 +112,7 @@
     <fd-page-body>
         <div [hidden]="!needsInitialSetup()">
             <fd-dashboard-setup-card
-                [profileComplete]="profileSetupComplete()"
+                [weightSetupNext]="weightSetupNext()"
                 (primaryAction)="openInitialSetupAsync()"
                 (goalsAction)="openGoalsAsync()"
             />

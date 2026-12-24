@@ -2072,7 +2072,7 @@ test('restores keyboard focus after dismissing the meal time picker', async ({ p
     await expect(field).toHaveAttribute('aria-expanded', 'false');
 });
 
-const FREE_SUBSCRIPTION_LINK = 'Free plan · Manage subscription';
+const FREE_SUBSCRIPTION_LINK = 'Subscription · Free';
 const SAVED_PROFILE_PHOTO = { profileImage: '/assets/pwa/icon-192x192.png', profileImageAssetId: fixtureUuid('saved-profile-photo') };
 const UPLOADED_PROFILE_PHOTO_ID = fixtureUuid('profile-avatar-crop');
 
@@ -4772,7 +4772,7 @@ test.describe('scoped frontend owners', () => {
             .getByRole('link', { name: FREE_SUBSCRIPTION_LINK, exact: true });
         await expect(subscriptionLink).toBeVisible();
         await expect(subscriptionLink).toHaveAttribute('href', '/premium');
-        await expect(page.locator('a[data-profile-settings="subscription"]')).toHaveAttribute('href', '/premium');
+        await expect(page.locator('fd-user-manage-comparison-widgets a[href="/premium"]')).toHaveCount(1);
         await expect(page.locator('summary').filter({ hasText: 'Subscription' })).toHaveCount(0);
         expect(billingAttempts).toBe(0);
         await stabilizeAccessibilityPageAsync(page, '/profile');

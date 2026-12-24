@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1876,
     "ambiguousContracts": 35,
-    "consumerEdges": 19907,
-    "productionConsumerEdges": 11206,
-    "testConsumerEdges": 8701,
+    "consumerEdges": 19905,
+    "productionConsumerEdges": 11205,
+    "testConsumerEdges": 8700,
     "consumedContracts": 1876,
     "unconsumedContracts": 0
   },
@@ -33299,19 +33299,6 @@
         "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "ActivityLevel",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
       "isTest": false,
       "referenceCount": 11
@@ -33353,7 +33340,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Domain/Entities/User.Tdee.cs",
       "isTest": false,
-      "referenceCount": 8
+      "referenceCount": 2
     },
     {
       "contract": "ActivityLevel",
@@ -33366,7 +33353,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 2
     },
     {
       "contract": "ActivityLevel",
@@ -33392,7 +33379,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Domain/ValueObjects/UserPersonalProfileState.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 3
     },
     {
       "contract": "ActivityLevel",
@@ -33405,7 +33392,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
       "isTest": false,
-      "referenceCount": 5
+      "referenceCount": 4
     },
     {
       "contract": "ActivityLevel",
@@ -33468,22 +33455,9 @@
         "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.cs",
-      "isTest": true,
-      "referenceCount": 2
-    },
-    {
-      "contract": "ActivityLevel",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.MappingTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "ActivityLevel",
@@ -33522,7 +33496,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "ActivityLevel",
@@ -33561,7 +33535,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/UserInvariantTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 17
     },
     {
       "contract": "ActivityLevel",
@@ -33585,9 +33559,9 @@
         "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/UserValueObjectsInvariantTests.cs",
+      "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserProfileProjectionIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "ActivityLevel",
@@ -258026,7 +258000,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.IdentityServiceCoverage.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "UserAuthenticationPrincipalModel",
@@ -262225,7 +262199,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.IdentityServiceCoverage.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "UserHttpResponse",
@@ -272340,7 +272314,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/RecipeCommunity/Infrastructure/Persistence/RecipeComments/RecipeCommentRepository.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 6
     },
     {
       "contract": "UserId",
@@ -277280,7 +277254,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.MappingTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 11
     },
     {
       "contract": "UserId",
@@ -287464,7 +287438,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserProfileProjectionIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "UserTelegramRegistrationModel",

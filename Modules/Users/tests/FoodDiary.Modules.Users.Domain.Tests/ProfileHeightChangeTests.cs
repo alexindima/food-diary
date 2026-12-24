@@ -50,7 +50,7 @@ public sealed class ProfileHeightChangeTests {
     }
 
     private static UserPersonalInfoChanges Changes(FieldChange<ProfileHeightCm> height) =>
-        new(Username: null, FirstName: null, LastName: null, FieldChanges.Unchanged<ProfileBirthDate>(), Gender: null, WeightKg: null, height);
+        new(FirstName: null, LastName: null, FieldChanges.Unchanged<ProfileBirthDate>(), Gender: null, WeightKg: null, height);
 
     [ExcludeFromCodeCoverage]
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider {

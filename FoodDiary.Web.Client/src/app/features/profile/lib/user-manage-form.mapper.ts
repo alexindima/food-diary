@@ -29,7 +29,6 @@ export function createUserManageFormModel(): UserFormValues {
         ...profileGoals(null),
         timeZoneId: null,
         email: '',
-        username: null,
         firstName: null,
         lastName: null,
         birthDate: null,
@@ -79,7 +78,6 @@ export function mapUserToForm(user: User): Partial<UserFormValues> {
     return {
         timeZoneId: user.timeZoneId ?? null,
         email: user.email,
-        username: toNullable(user.username),
         firstName: toNullable(user.firstName),
         lastName: toNullable(user.lastName),
         gender: normalizeGender(user.gender),

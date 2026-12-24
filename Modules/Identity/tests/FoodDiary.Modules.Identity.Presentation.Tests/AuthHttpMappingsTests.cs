@@ -419,7 +419,7 @@ public sealed class AuthHttpMappingsTests {
             () => Assert.Equal(user.Email, login.User.Email),
             () => Assert.Null(login.User.FirstName),
             () => Assert.Null(login.User.WeightKg),
-            () => Assert.Equal("Minimal", login.User.ActivityLevel),
+            () => Assert.Null(login.User.ActivityLevel),
             () => Assert.Null(restored.User.DesiredWaistCm),
             () => Assert.Equal(login.User.ActivityLevel, restored.User.ActivityLevel),
             () => Assert.Empty(restored.Roles!));
@@ -448,7 +448,6 @@ public sealed class AuthHttpMappingsTests {
             id,
             "alex@example.com",
             HasPassword: true,
-            Username: "alex",
             FirstName: "Alex",
             LastName: "Doe",
             BirthDate: null,

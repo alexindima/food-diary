@@ -483,7 +483,7 @@ public partial class DietologistFeatureTests {
                 GetInvitationProfiles(invitation).Client?.BirthDate,
                 GetInvitationProfiles(invitation).Client?.Gender,
                 GetInvitationProfiles(invitation).Client?.HeightCm,
-                GetInvitationProfiles(invitation).Client?.ActivityLevel ?? ActivityLevel.Moderate,
+                GetInvitationProfiles(invitation).Client?.ActivityLevel,
                 GetInvitationProfiles(invitation).Dietologist?.Email,
                 GetInvitationProfiles(invitation).Dietologist?.FirstName,
                 GetInvitationProfiles(invitation).Dietologist?.LastName,

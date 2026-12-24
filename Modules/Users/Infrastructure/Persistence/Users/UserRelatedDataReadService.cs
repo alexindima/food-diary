@@ -41,7 +41,7 @@ public sealed class UserRelatedDataReadService(DbSet<User> users, Func<Cancellat
 
         UserId[] ids = [.. userIds.Distinct()];
         return await users.AsNoTracking().Where(user => Enumerable.Contains(ids, user.Id))
-            .Select(user => new { user.Id, user.Username, user.FirstName })
-            .ToDictionaryAsync(user => user.Id, user => new UserCommentAuthorModel(user.Username, user.FirstName), cancellationToken);
+            .Select(user => new { user.Id, user.FirstName })
+            .ToDictionaryAsync(user => user.Id, user => new UserCommentAuthorModel(user.FirstName), cancellationToken);
     }
 }

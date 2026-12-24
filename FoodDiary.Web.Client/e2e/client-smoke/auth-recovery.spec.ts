@@ -193,7 +193,7 @@ test('signing in to a replacement account in another tab clears the old pending 
     context,
 }) => {
     const oldUser = userFixture({ isEmailConfirmed: false });
-    const replacement = userFixture({ id: '00000000-0000-4000-8000-000000000003', username: 'replacement-user' });
+    const replacement = userFixture({ id: '00000000-0000-4000-8000-000000000003', firstName: 'Taylor' });
     const other = await context.newPage();
     const firstState = await installClientAuthApiAsync(page, oldUser);
     const secondState = await installClientAuthApiAsync(other, oldUser);

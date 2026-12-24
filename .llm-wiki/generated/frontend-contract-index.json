@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 594,
-    "componentsWithoutDirectSpecs": 175,
-    "inputs": 2146,
-    "outputs": 670,
+    "components": 595,
+    "componentsWithoutDirectSpecs": 176,
+    "inputs": 2149,
+    "outputs": 673,
     "apiCalls": 359,
-    "templatesWithTranslations": 439,
-    "translationKeys": 2637,
-    "consumerEdges": 1566,
-    "consumedComponents": 394,
+    "templatesWithTranslations": 440,
+    "translationKeys": 2641,
+    "consumerEdges": 1569,
+    "consumedComponents": 395,
     "unconsumedComponents": 199
   },
   "components": [
@@ -4312,7 +4312,7 @@
       ],
       "inputs": [
         {
-          "name": "profileComplete",
+          "name": "weightSetupNext",
           "type": "boolean",
           "required": true
         }
@@ -14379,6 +14379,39 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.spec.ts"
     },
     {
+      "class": "ProfileCompletionComponent",
+      "selector": "fd-profile-completion",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.scss"
+      ],
+      "inputs": [
+        {
+          "name": "completion",
+          "type": "ProfileCompleteness | null",
+          "required": true
+        },
+        {
+          "name": "hasWeightLoadError",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "weightRetry",
+          "type": ""
+        },
+        {
+          "name": "complete",
+          "type": "ProfileCompletionTarget"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "ProfileCoverComponent",
       "selector": "fd-profile-cover",
       "feature": "profile",
@@ -14395,8 +14428,13 @@
         },
         {
           "name": "currentWeight",
-          "type": "number | null",
+          "type": "number | null | undefined",
           "required": true
+        },
+        {
+          "name": "hasWeightLoadError",
+          "type": "",
+          "required": false
         },
         {
           "name": "planLabel",
@@ -14416,12 +14454,16 @@
       ],
       "outputs": [
         {
+          "name": "weightRetry",
+          "type": ""
+        },
+        {
           "name": "avatarSelected",
           "type": "ImageSelection | null"
         },
         {
           "name": "complete",
-          "type": "(typeof COMPLETION_STEPS)[number]['target']"
+          "type": "ProfileCompletionTarget"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.spec.ts"
@@ -14622,7 +14664,7 @@
         },
         {
           "name": "currentWeight",
-          "type": "number | null",
+          "type": "number | null | undefined",
           "required": true
         },
         {
@@ -29732,15 +29774,13 @@
         "USER_MANAGE.SETTINGS.APP",
         "USER_MANAGE.SETTINGS.LOCALE",
         "USER_MANAGE.SETTINGS.PERSONAL",
-        "USER_MANAGE.SETTINGS.PLAN",
         "USER_MANAGE.SETTINGS.PRIVACY",
         "USER_MANAGE.THEME",
         "USER_MANAGE.TIME_ZONE",
         "USER_MANAGE.TIME_ZONE_HINT",
         "USER_MANAGE.TIME_ZONE_NO_RESULTS",
         "USER_MANAGE.TIME_ZONE_SEARCH",
-        "USER_MANAGE.UI_STYLE",
-        "USER_MANAGE.USERNAME"
+        "USER_MANAGE.UI_STYLE"
       ]
     },
     {
@@ -29806,13 +29846,26 @@
     },
     {
       "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "keys": [
+        "ERRORS.RETRY",
+        "USER_MANAGE.COMPARISON.COMPLETENESS",
+        "USER_MANAGE.COMPARISON.COMPLETENESS_HINT",
+        "USER_MANAGE.COVER.FIELDS_FILLED",
+        "USER_MANAGE.COVER.GOALS",
+        "USER_MANAGE.COVER.WEIGHT_UNAVAILABLE"
+      ]
+    },
+    {
+      "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.html",
       "keys": [
+        "HEADER.USER",
         "IMAGE_UPLOAD_FIELD.REMOVE",
         "IMAGE_UPLOAD_FIELD.REPLACE",
         "USER_MANAGE.BILLING_MANAGE",
         "USER_MANAGE.COMPARISON.AVATAR_ACTIONS",
-        "USER_MANAGE.COMPARISON.COMPLETENESS"
+        "USER_MANAGE.SETTINGS.PLAN"
       ]
     },
     {
@@ -31229,6 +31282,7 @@
       "keys": [
         "HEADER.LOGOUT",
         "HEADER.PROFILE",
+        "SIDEBAR.USER",
         "SIDEBAR.USER_MENU"
       ]
     },
@@ -34382,7 +34436,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "profileComplete"
+        "weightSetupNext"
       ],
       "outputsHandled": [
         "goalsAction",
@@ -39720,8 +39774,8 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "occurrences": 2,
       "inputsUsed": [
         "fill",
         "size",
@@ -44802,7 +44856,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-day.html",
       "occurrences": 3,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -44999,7 +45054,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline-details/meal-timeline-details.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "name",
         "size"
@@ -45050,7 +45105,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
         "name"
       ],
@@ -45088,7 +45143,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.html",
       "occurrences": 2,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -45525,9 +45581,23 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 16,
+      "occurrences": 14,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -45537,7 +45607,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.html",
-      "occurrences": 8,
+      "occurrences": 6,
       "inputsUsed": [
         "name",
         "size"
@@ -46250,7 +46320,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "message",
         "primaryActionLabel",
@@ -47181,7 +47251,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 7,
+      "occurrences": 6,
       "inputsUsed": [
         "error",
         "floatLabel",
@@ -48791,7 +48861,7 @@
       "selector": "fd-ui-progress-ring",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
@@ -53702,6 +53772,22 @@
       ]
     },
     {
+      "component": "ProfileCompletionComponent",
+      "selector": "fd-profile-completion",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "completion",
+        "hasWeightLoadError"
+      ],
+      "outputsHandled": [
+        "complete",
+        "weightRetry"
+      ]
+    },
+    {
       "component": "ProfileCoverComponent",
       "selector": "fd-profile-cover",
       "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.ts",
@@ -53711,13 +53797,15 @@
       "inputsUsed": [
         "avatar",
         "currentWeight",
+        "hasWeightLoadError",
         "planLabel",
         "saving",
         "userForm"
       ],
       "outputsHandled": [
         "avatarSelected",
-        "complete"
+        "complete",
+        "weightRetry"
       ]
     },
     {
@@ -54649,6 +54737,20 @@
       "inputsUsed": [
         "borderRadius",
         "height",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "height",
+        "variant",
         "width"
       ],
       "outputsHandled": []

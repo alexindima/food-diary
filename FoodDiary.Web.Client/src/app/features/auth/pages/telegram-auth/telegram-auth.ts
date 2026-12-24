@@ -22,6 +22,7 @@ import {
 import { TelegramUnlinkFlowService } from '../../../../shared/auth/telegram-unlink-flow.service';
 import { TelegramWebAppService } from '../../../../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
+import { profileFullName } from '../../../../shared/lib/profile-name';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { AuthComponent } from '../../components/auth/auth';
@@ -81,11 +82,7 @@ export class TelegramAuthComponent {
         if (user === null) {
             return null;
         }
-        const fullName = [user.firstName, user.lastName]
-            .filter(part => typeof part === 'string' && part.trim().length > 0)
-            .join(' ')
-            .trim();
-        return fullName.length > 0 ? fullName : (user.email ?? user.username ?? null);
+        return profileFullName(user.firstName, user.lastName) ?? user.email;
     });
     protected readonly canLink = computed(() => this.auth.isAuthenticated() && this.users.user() !== null && !this.facade.busy());
 

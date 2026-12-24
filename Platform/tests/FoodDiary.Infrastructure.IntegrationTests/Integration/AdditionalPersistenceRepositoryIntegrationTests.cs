@@ -393,8 +393,11 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
         Assert.Equal("Updated comment", savedComment.Text);
         Assert.Single(comments);
         Assert.Equal(1, totalComments);
-        Assert.Equal("Updated comment", Assert.Single(readModelComments).Text);
-        Assert.Equal(1, totalReadModelComments);
+        RecipeCommentReadModel readModel = Assert.Single(readModelComments);
+        Assert.Multiple(
+            () => Assert.Equal("Updated comment", readModel.Text),
+            () => Assert.Null(readModel.AuthorFirstName),
+            () => Assert.Equal(1, totalReadModelComments));
 
         await commentRepository.DeleteAsync(comment);
         await context.SaveChangesAsync();

@@ -11,7 +11,6 @@ public static class UserSharedHttpResponseMappings {
                 model.Id,
                 model.Email,
                 model.HasPassword,
-                model.Username,
                 model.FirstName,
                 model.LastName,
                 model.BirthDate,

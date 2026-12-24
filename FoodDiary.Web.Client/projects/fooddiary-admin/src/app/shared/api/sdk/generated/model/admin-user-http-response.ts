@@ -11,7 +11,7 @@ import { AdminUserDiaryActivityHttpResponse } from './admin-user-diary-activity-
 import { AdminUserPremiumAccessHttpResponse } from './admin-user-premium-access-http-response';
 
 export interface AdminUserHttpResponse {
-    activityLevel?: string;
+    activityLevel?: string | null;
     aiConsentAcceptedAt?: string | null;
     aiInputTokenLimit?: number;
     aiOutputTokenLimit?: number;
@@ -63,7 +63,6 @@ export interface AdminUserHttpResponse {
     thursdayCalories?: number | null;
     tuesdayCalories?: number | null;
     uiStyle?: string | null;
-    username?: string | null;
     waterGoal?: number | null;
     wednesdayCalories?: number | null;
     weightKg?: number | null;

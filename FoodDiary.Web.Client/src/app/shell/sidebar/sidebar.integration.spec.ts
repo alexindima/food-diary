@@ -29,7 +29,7 @@ class SidebarRouteFixture {}
 const user: User = {
     id: entityId<'user'>(FIXTURE_USER_ID),
     email: 'sidebar@example.test',
-    username: 'Alex',
+    firstName: 'Alex',
     hasPassword: true,
     pushNotificationsEnabled: false,
     fastingPushNotificationsEnabled: false,
@@ -281,7 +281,7 @@ it('opens the relative task admin URL for the administrator restored from the AP
     const openAdminWindow = vi.spyOn(window, 'open').mockReturnValue(null);
     const { fixture } = await setupSidebarAsync({
         authSession: {
-            user: userFixture({ username: user.username }),
+            user: userFixture({ firstName: user.firstName }),
             roles: ['Admin'],
             sessionId: '780e4ffa-c8cf-4b9b-827b-1bf084cb6d94',
         },

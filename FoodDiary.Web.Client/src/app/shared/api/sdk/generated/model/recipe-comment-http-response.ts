@@ -11,7 +11,6 @@
 export interface RecipeCommentHttpResponse {
     authorFirstName?: string | null;
     authorId?: string;
-    authorUsername?: string | null;
     createdAtUtc?: string;
     id?: string;
     isOwnedByCurrentUser?: boolean;

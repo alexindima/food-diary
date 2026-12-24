@@ -6,7 +6,6 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdateUser;
 
 public record UpdateUserCommand(
     Guid? UserId,
-    string? Username,
     string? FirstName,
     string? LastName,
     DateTime? BirthDate,

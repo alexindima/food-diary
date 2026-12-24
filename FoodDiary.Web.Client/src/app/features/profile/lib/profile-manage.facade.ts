@@ -10,6 +10,7 @@ import { finalize, firstValueFrom, merge, type Subscription, take, takeUntil, ta
 import { AuthService } from '../../../services/auth.service';
 import { type UserProfileOverview, UserService } from '../../../shared/api/user.service';
 import { SessionEventsService } from '../../../shared/auth/session-events.service';
+import { SubscriptionPlanService } from '../../../shared/auth/subscription-plan.service';
 import { TelegramBackupEmailFlowService } from '../../../shared/auth/telegram-backup-email-flow.service';
 import { TelegramUnlinkFlowService } from '../../../shared/auth/telegram-unlink-flow.service';
 import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.service';
@@ -48,6 +49,7 @@ export class ProfileManageFacade {
     private readonly toastService = inject(FdUiToastService);
     private readonly authService = inject(AuthService);
     private readonly sessionEvents = inject(SessionEventsService);
+    private readonly subscriptionPlan = inject(SubscriptionPlanService);
     private readonly goalActions = inject(PROFILE_GOAL_ACTIONS, { optional: true });
     private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly localizationService = inject(LocalizationService);
@@ -60,7 +62,7 @@ export class ProfileManageFacade {
     private lastNotificationPreferenceSave: NotificationPreferences | null = null;
 
     public readonly user = signal<User | null>(null);
-    public readonly isPremium = this.authService.isPremium;
+    public readonly planKey = this.subscriptionPlan.profileLabelKey;
     private readonly saveSessionChanges = merge(
         this.sessionEvents.authenticated$,
         this.sessionEvents.sessionEnded$,
@@ -185,7 +187,7 @@ export class ProfileManageFacade {
         params: this.measurementsRequest,
         stream: () => this.profileMeasurementsService.getLatestWaist(),
     });
-    public readonly currentWeight = computed(() => (this.weightResource.hasValue() ? this.weightResource.value() : null));
+    public readonly currentWeight = computed(() => (this.weightResource.hasValue() ? this.weightResource.value() : undefined));
     public readonly currentWaist = computed(() => (this.waistResource.hasValue() ? this.waistResource.value() : null));
     public readonly hasWeightLoadError = computed(() => this.weightResource.error() !== undefined);
     public readonly hasWaistLoadError = computed(() => this.waistResource.error() !== undefined);

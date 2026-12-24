@@ -550,10 +550,9 @@ describe('Telegram action completion', () => {
 
 describe('Telegram linking account labels', () => {
     it.each([
-        { email: 'nameless@example.test', username: 'available-name', label: 'nameless@example.test' },
-        { email: null, username: 'available-name', label: 'available-name' },
-        { email: null, username: undefined, label: 'AUTH.TELEGRAM.CURRENT_ACCOUNT' },
-    ])('shows $label before confirming the link when the profile has no name', async ({ email, username, label }) => {
+        { email: 'nameless@example.test', label: 'nameless@example.test' },
+        { email: null, label: 'AUTH.TELEGRAM.CURRENT_ACCOUNT' },
+    ])('shows $label before confirming the link when the profile has no name', async ({ email, label }) => {
         const doubles = new TelegramAuthDoubles();
         doubles.auth.isAuthenticated.set(true);
         doubles.facade.intent.set(INTENT);
@@ -561,7 +560,7 @@ describe('Telegram linking account labels', () => {
         await settleAsync(harness);
         expect(button(harness, 'AUTH.TELEGRAM.LINK').disabled).toBe(true);
 
-        doubles.users.user.set({ ...USER, firstName: ' ', lastName: undefined, email, username });
+        doubles.users.user.set({ ...USER, firstName: ' ', lastName: undefined, email });
         await settleAsync(harness);
 
         expect(harness.root.querySelector('strong')?.textContent).toBe(label);

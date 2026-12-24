@@ -82,7 +82,7 @@ internal sealed class RecipeCommentRepository(DbSet<RecipeComment> entries, IUse
             pageItems.Select(c => c.UserId).Distinct().ToArray(), cancellationToken);
         RecipeCommentReadModel[] items = [.. pageItems.Where(c => authors.ContainsKey(c.UserId))
             .Select(c => new RecipeCommentReadModel(c.Id.Value, c.RecipeId.Value, c.UserId.Value,
-                authors[c.UserId].Username, authors[c.UserId].FirstName, c.Text, c.CreatedOnUtc, c.ModifiedOnUtc))];
+                authors[c.UserId].FirstName, c.Text, c.CreatedOnUtc, c.ModifiedOnUtc))];
 
         return (items, total);
     }

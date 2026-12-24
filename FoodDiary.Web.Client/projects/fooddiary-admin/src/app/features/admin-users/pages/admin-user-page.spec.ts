@@ -56,7 +56,6 @@ type TestContext = {
 const baseUser: AdminUser = {
     id: adminId<'user'>('user-1'),
     email: 'jane@example.com',
-    username: 'jane',
     firstName: 'Jane',
     lastName: 'Doe',
     birthDate: adminCalendarDate('1991-01-02T00:00:00Z'),

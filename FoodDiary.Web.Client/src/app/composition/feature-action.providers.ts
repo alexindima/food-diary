@@ -20,25 +20,34 @@ import type { RecipeService } from '../features/recipes/api/recipe.service';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
 import type { UsdaService } from '../features/usda/api/usda.service';
 import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contracts/usda-product-link';
+import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { lazyFeatureAction } from './lazy-feature-action';
+
+async function loadBillingAsync(): Promise<Type<PremiumBillingService>> {
+    const { PremiumBillingService } = await import('../features/premium/api/premium-billing.service');
+    return PremiumBillingService;
+}
 
 // Bind capabilities to their owning implementation only at the composition root.
 export const FEATURE_ACTION_PROVIDERS: Provider[] = [
     {
+        provide: READ_SUBSCRIPTION_PLAN,
+        useFactory: (): PlanLookup => {
+            const injector = inject(Injector);
+            return () => lazyFeatureAction(injector, loadBillingAsync, service => service.getOverview());
+        },
+    },
+    {
         provide: PREMIUM_TRIAL_ACTIONS,
         useFactory: (): PremiumTrialActions => {
             const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<PremiumBillingService>> => {
-                const { PremiumBillingService } = await import('../features/premium/api/premium-billing.service');
-                return PremiumBillingService;
-            };
             return {
                 canStart: () =>
-                    lazyFeatureAction(injector, loadAsync, service =>
+                    lazyFeatureAction(injector, loadBillingAsync, service =>
                         service.getOverview().pipe(map(overview => overview.canStartPremiumTrial)),
                     ),
-                start: () => lazyFeatureAction(injector, loadAsync, service => service.startPremiumTrial()),
+                start: () => lazyFeatureAction(injector, loadBillingAsync, service => service.startPremiumTrial()),
             };
         },
     },

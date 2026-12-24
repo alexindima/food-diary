@@ -5,7 +5,6 @@ export type RecipeComment = {
     id: RecipeCommentId;
     recipeId: RecipeId;
     authorId: UserId;
-    authorUsername?: string | null;
     authorFirstName?: string | null;
     text: string;
     createdAtUtc: UtcInstant;

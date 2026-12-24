@@ -580,7 +580,7 @@ test('sorts Login Activity on the server and keeps the previous Accounts layout'
                 JSON.stringify({
                     columns: [
                         { id: 'registered', visible: true },
-                        { id: 'username', visible: false },
+                        { id: 'roles', visible: false },
                     ],
                     sort: 'registered-asc',
                 }),
@@ -621,7 +621,7 @@ test('sorts Login Activity on the server and keeps the previous Accounts layout'
     await page.goto('/users?loginSort=email-asc');
     await expect(table.getByRole('columnheader').first()).toHaveAttribute('aria-sort', 'ascending');
     await expect(table.getByRole('columnheader').first()).toContainText('Registered');
-    await expect(table.getByRole('columnheader', { name: 'Username' })).toHaveCount(0);
+    await expect(table.getByRole('columnheader', { name: 'Roles' })).toHaveCount(0);
 });
 
 test.describe('admin localization in a Russian browser', () => {
@@ -836,11 +836,12 @@ test.describe('shared Admin reporting period', () => {
 
 test('aligns account status markers and applies advanced filters on desktop and mobile', async ({ page }) => {
     const data = [
-        { id: 'confirmed', username: 'Анна', email: 'confirmed@example.test', isEmailConfirmed: true },
+        { id: 'confirmed', firstName: 'Анна', lastName: 'Иванова', email: 'confirmed@example.test', isEmailConfirmed: true },
         { id: 'unconfirmed', email: 'pending@example.test', isEmailConfirmed: false },
         { id: 'telegram', email: null, telegramUserId: 794221, isEmailConfirmed: false },
     ].map(account => ({
-        username: null,
+        firstName: null,
+        lastName: null,
         isActive: true,
         createdOnUtc: '2026-12-02T20:05:18Z',
         lastActiveAtUtc: '2026-12-02T21:19:09Z',
@@ -863,7 +864,7 @@ test('aligns account status markers and applies advanced filters on desktop and 
     await expect(confirmed.getByRole('img', { name: 'Email подтверждён', exact: true })).toBeVisible();
     await expect(unconfirmed.getByRole('img', { name: 'Email не подтверждён', exact: true })).toBeVisible();
     await expect(telegram.getByRole('img', { name: 'Email не указан', exact: true })).toBeVisible();
-    await expect(confirmed.getByRole('cell', { name: /Анна.*confirmed@example.test/u })).toBeVisible();
+    await expect(confirmed.getByRole('cell', { name: /Анна Иванова.*confirmed@example.test/u })).toBeVisible();
     await expect(table.getByRole('columnheader', { name: 'Email подтверждён', exact: true })).toHaveCount(0);
     await expect(confirmed.getByRole('cell', { name: /20:05:18/u })).toBeVisible();
     await expect(confirmed.getByRole('cell', { name: /21:19:09/u })).toBeVisible();
@@ -1017,7 +1018,7 @@ function createUsersPage(createdOnUtc = '2026-01-01T00:00:00Z', lastActiveAtUtc?
             {
                 id: 'u1',
                 email: 'admin@example.com',
-                username: 'alex',
+                firstName: 'Alex',
                 isActive: true,
                 isEmailConfirmed: true,
                 createdOnUtc,

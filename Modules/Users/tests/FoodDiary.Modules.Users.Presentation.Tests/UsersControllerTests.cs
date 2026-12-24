@@ -45,7 +45,6 @@ public sealed class UsersControllerTests {
         UsersController controller = CreateController(sender);
         var userId = Guid.NewGuid();
         var request = new UpdateUserHttpRequest(
-            Username: "alex",
             FirstName: "Alex",
             LastName: "Doe",
             BirthDate: null,
@@ -73,7 +72,6 @@ public sealed class UsersControllerTests {
         Assert.Equal(model.Id, response.Id);
         UpdateUserCommand command = Assert.IsType<UpdateUserCommand>(sentRequest);
         Assert.Equal(userId, command.UserId);
-        Assert.Equal("alex", command.Username);
         Assert.Equal("light", command.Theme);
     }
 
@@ -183,7 +181,6 @@ public sealed class UsersControllerTests {
             Guid.NewGuid(),
             "alex@example.com",
             HasPassword: true,
-            Username: "alex",
             FirstName: "Alex",
             LastName: "Doe",
             BirthDate: null,

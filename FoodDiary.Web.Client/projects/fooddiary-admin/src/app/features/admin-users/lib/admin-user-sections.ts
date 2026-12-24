@@ -20,7 +20,6 @@ export function buildAdminUserSections(currentUser: AdminUser, locale: string): 
             fields: [
                 { label: 'ADMIN_USER.DETAIL.USER_ID', value: currentUser.id },
                 { label: 'AUTH.LOGIN.EMAIL', value: text(currentUser.email) },
-                { label: 'ADMIN_USER.LIST.USERNAME', value: text(currentUser.username) },
                 { label: 'ADMIN_USER.LIST.ROLES', value: text(currentUser.roles.join(', ')) },
                 { label: 'ADMIN_USER.DETAIL.ACTIVE', ...booleanField(currentUser.isActive) },
                 { label: 'ADMIN_USER.CONFIRMED', ...booleanField(currentUser.isEmailConfirmed) },

@@ -1,5 +1,4 @@
 using FoodDiary.Modules.Users.Domain.ValueObjects;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 
 namespace FoodDiary.Modules.Users.Domain.Tests;
 
@@ -20,7 +19,8 @@ public sealed class UserValueObjectsInvariantTests {
         var state = UserProfileState.CreateInitial();
 
         Assert.Multiple(
-            () => Assert.Equal(ActivityLevel.Moderate, state.ActivityLevel),
+            () => Assert.Null(state.ActivityLevel),
+            () => Assert.Null(UserPersonalProfileState.CreateInitial().ActivityLevel),
             () => Assert.Equal(ThemeCode.Default.Value, state.Theme),
             () => Assert.Equal(UiStyleCode.Default.Value, state.UiStyle),
             () => Assert.False(state.PushNotificationsEnabled),
@@ -28,7 +28,7 @@ public sealed class UserValueObjectsInvariantTests {
             () => Assert.True(state.SocialPushNotificationsEnabled),
             () => Assert.Equal(12, state.FastingCheckInReminderHours),
             () => Assert.Equal(20, state.FastingCheckInFollowUpReminderHours),
-            () => Assert.Equal(state.Username, state.PersonalInfo.Username),
+            () => Assert.Equal(state.FirstName, state.PersonalInfo.FirstName),
             () => Assert.Equal(state.ProfileImage, state.Media.ProfileImage),
             () => Assert.Equal(state.DashboardLayoutJson, state.Preferences.DashboardLayoutJson));
     }

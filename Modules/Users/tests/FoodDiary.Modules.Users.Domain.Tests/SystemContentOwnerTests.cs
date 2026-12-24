@@ -29,7 +29,6 @@ public sealed class SystemContentOwnerTests {
             () => Assert.Null(owner.TelegramOidcSubject),
             () => Assert.Null(owner.PasswordResetTokenHash),
             () => Assert.Null(owner.EmailConfirmationTokenHash),
-            () => Assert.Null(owner.Username),
             () => Assert.Null(owner.FirstName),
             () => Assert.Null(owner.LastName),
             () => Assert.Empty(owner.UserRoles),

@@ -431,6 +431,13 @@ internal sealed partial class UserAuthenticationIdentityService(
         User user = CreatePasswordlessUser(identity.Email);
         user.LinkGoogleIdentity(identity.Issuer, identity.Subject);
         ApplyGoogleProfile(user, identity);
+        user.UpdatePersonalInfoChanges(new UserPersonalInfoChanges(
+            FirstName: identity.FirstName,
+            LastName: identity.LastName,
+            BirthDate: FieldChanges.Unchanged<ProfileBirthDate>(),
+            Gender: null,
+            WeightKg: null,
+            HeightCm: FieldChanges.Unchanged<ProfileHeightCm>()));
         return user;
     }
 
@@ -455,7 +462,5 @@ internal sealed partial class UserAuthenticationIdentityService(
                 user.SetLanguage(normalizedLanguage);
             }
         }
-
-        user.UpdatePersonalInfoChanges(new UserPersonalInfoChanges(identity.FirstName, identity.LastName, LastName: null, FieldChanges.Unchanged<ProfileBirthDate>(), Gender: null, WeightKg: null, HeightCm: FieldChanges.Unchanged<ProfileHeightCm>()));
     }
 }

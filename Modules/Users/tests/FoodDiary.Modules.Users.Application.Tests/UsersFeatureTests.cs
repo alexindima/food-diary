@@ -71,6 +71,8 @@ public partial class UsersFeatureTests {
 
         Assert.Equal(user.Id.Value, model.Id);
         Assert.Equal("default-preferences@example.com", model.Email);
+        Assert.Null(model.ActivityLevel);
+        Assert.Null(user.ToAdminReadModel().ToAdminModel().ActivityLevel);
         Assert.Equal("en", model.Language);
         Assert.Equal("ocean", model.Theme);
         Assert.Equal("classic", model.UiStyle);
@@ -108,7 +110,8 @@ public partial class UsersFeatureTests {
         var goals = user.ToGoalsModel();
         AdminUserModel adminModel = user.ToAdminReadModel().ToAdminModel();
 
-        Assert.Equal("mapped", model.Username);
+        Assert.Equal("Alex", model.FirstName);
+        Assert.Equal("Tester", model.LastName);
         Assert.Equal("ru", model.Language);
         Assert.Equal("dark", model.Theme);
         Assert.Equal("modern", model.UiStyle);
@@ -127,7 +130,7 @@ public partial class UsersFeatureTests {
 
     private static User CreateMappedUser() {
         var user = User.Create("mapped@example.com", "hash");
-        user.UpdatePersonalInfo("mapped", "Alex", "Tester", new DateTime(1990, 1, 2), "M", 82, 181);
+        user.UpdatePersonalInfo("Alex", "Tester", new DateTime(1990, 1, 2), "M", 82, 181);
         user.UpdateActivity(ActivityLevel.High, stepGoal: 9000, hydrationGoal: 2.4);
         user.UpdateGoals(new UserGoalUpdate(2200, 130, 70, 240, 32, 2.5, DesiredWeightKg.FromOptional(78), DesiredWaistCm.FromOptional(84), CalorieCyclingEnabled: true, 2100, 2150, 2200, 2250, 2300, 2350, 2050));
         string layoutJson = JsonSerializer.Serialize(new DashboardLayoutModel(["meals", "weight"], ["summary"]));

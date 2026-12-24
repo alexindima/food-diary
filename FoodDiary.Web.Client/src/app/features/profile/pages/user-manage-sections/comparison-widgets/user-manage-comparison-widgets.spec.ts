@@ -75,10 +75,11 @@ afterEach(() => {
 });
 
 describe('Profile time zone saved selection', () => {
-    it('offers subscription management in the first card without an accordion', () => {
+    it('offers subscription management only in the profile cover', () => {
         const host = fixture.nativeElement as HTMLElement;
-        const link = host.querySelector<HTMLAnchorElement>('fd-ui-card a[href="/premium"]');
+        const link = host.querySelector<HTMLAnchorElement>('fd-profile-cover a[href="/premium"]');
 
+        expect(host.querySelectorAll('a[href="/premium"]')).toHaveLength(1);
         expect(link, 'Subscription management must be visible in the first profile card').not.toBeNull();
         expect(link?.closest('details')).toBeNull();
         expect(host.querySelector('[profileBilling]')).toBeNull();
@@ -265,13 +266,21 @@ describe('Profile account and measurement defaults', () => {
         }
     });
 
+    it('pairs name fields and birth date with gender after the account email', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const fields = host.querySelectorAll('[data-profile-settings="personal"] .settings__fields > *');
+        expect(Array.from(fields, field => field.getAttribute('data-user-field') ?? field.getAttribute('type') ?? field.localName)).toEqual(
+            ['email', 'firstName', 'lastName', 'fd-ui-date-input', 'fd-ui-select'],
+        );
+    });
+
     it('handles a nameless account without email and uses returned identity fields as they become available', () => {
         const host = fixture.nativeElement as HTMLElement;
         const title = host.querySelector('.profile-comparison__identity-copy strong');
         userForm.email().value.set(null);
         fixture.detectChanges();
 
-        expect(title?.textContent).toBe('');
+        expect(title?.textContent).toBe('HEADER.USER');
         userForm.email().value.set('profile@example.test');
         fixture.detectChanges();
 

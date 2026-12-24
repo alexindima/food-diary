@@ -93,17 +93,16 @@ public sealed class UpdateUserCommandHandlerTests {
     [InlineData(" Updated ", "Updated")]
     public async Task Handle_PersonalNamesPreserveOmittedValuesAndApplyExplicitClears(string? input, string? expected) {
         var user = User.Create("profile-clear@example.com", "hash");
-        user.UpdatePersonalInfo(username: "Existing", firstName: "Existing", lastName: "Existing");
+        user.UpdatePersonalInfo(firstName: "Existing", lastName: "Existing");
         UpdateUserCommandHandler handler = new(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
             CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
             Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
-        UpdateUserCommand command = CreateCommand(user.Id.Value) with { Username = input, FirstName = input, LastName = input };
+        UpdateUserCommand command = CreateCommand(user.Id.Value) with { FirstName = input, LastName = input };
 
         Result<UserModel> result = await handler.Handle(command, CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Multiple(
-            () => Assert.Equal(expected, user.Username),
             () => Assert.Equal(expected, user.FirstName),
             () => Assert.Equal(expected, user.LastName));
     }
@@ -148,7 +147,6 @@ public sealed class UpdateUserCommandHandlerTests {
         var layout = new DashboardLayoutModel(["summary", "goals"], ["water", "weight"], SetupHintDismissed: true);
         var command = new UpdateUserCommand(
             UserId: user.Id.Value,
-            Username: null,
             FirstName: null,
             LastName: null,
             BirthDate: null,
@@ -219,7 +217,6 @@ public sealed class UpdateUserCommandHandlerTests {
         var newAssetId = ImageAssetId.New();
         var command = new UpdateUserCommand(
             UserId: user.Id.Value,
-            Username: null,
             FirstName: null,
             LastName: null,
             BirthDate: null,
@@ -258,7 +255,6 @@ public sealed class UpdateUserCommandHandlerTests {
         Result<UserModel> result = await handler.Handle(
             new UpdateUserCommand(
                 UserId: user.Id.Value,
-                Username: null,
                 FirstName: null,
                 LastName: null,
                 BirthDate: null,
@@ -380,7 +376,6 @@ public sealed class UpdateUserCommandHandlerTests {
 
         var command = new UpdateUserCommand(
             UserId: user.Id.Value,
-            Username: null,
             FirstName: null,
             LastName: null,
             BirthDate: null,
@@ -521,7 +516,6 @@ public sealed class UpdateUserCommandHandlerTests {
         string? gender = null) =>
         new(
             UserId: userId,
-            Username: null,
             FirstName: null,
             LastName: null,
             BirthDate: null,

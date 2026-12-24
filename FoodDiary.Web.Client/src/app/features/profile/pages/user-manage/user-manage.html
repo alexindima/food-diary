@@ -40,7 +40,7 @@
                     [themeOptions]="themeOptions"
                     [uiStyleOptions]="uiStyleOptions"
                     [activityLevelOptions]="activityLevelOptions"
-                    [currentWeight]="currentWeight()"
+                    [currentWeight]="hasLoadedProfile() ? currentWeight() : undefined"
                     [currentWaist]="currentWaist()"
                     [hasWeightLoadError]="hasWeightLoadError()"
                     [hasWaistLoadError]="hasWaistLoadError()"

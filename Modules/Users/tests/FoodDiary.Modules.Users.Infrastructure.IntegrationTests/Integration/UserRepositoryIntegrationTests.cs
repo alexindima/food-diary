@@ -48,8 +48,8 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
         await using FoodDiaryDbContext secondContext = databaseFixture.CreateDbContext(connectionString, enableRetries: true);
         User firstCopy = await firstContext.Users.SingleAsync(user => user.Email == "concurrency@example.com");
         User staleCopy = await secondContext.Users.SingleAsync(user => user.Email == "concurrency@example.com");
-        firstCopy.UpdatePersonalInfo(new UserPersonalInfoUpdate(Username: "first-writer"));
-        staleCopy.UpdatePersonalInfo(new UserPersonalInfoUpdate(Username: "stale-writer"));
+        firstCopy.UpdatePersonalInfo(new UserPersonalInfoUpdate(FirstName: "first-writer"));
+        staleCopy.UpdatePersonalInfo(new UserPersonalInfoUpdate(FirstName: "stale-writer"));
 
         await firstContext.SaveChangesAsync();
 
@@ -174,7 +174,7 @@ public sealed class UserRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Users.Add(user);
         await context.SaveChangesAsync();
         context.Entry(user).State = EntityState.Detached;
-        user.UpdatePersonalInfo(new UserPersonalInfoUpdate(Username: "detached-user"));
+        user.UpdatePersonalInfo(new UserPersonalInfoUpdate(FirstName: "detached-user"));
         var repository = new UserRepository(context.Users, context.UserRoleAuditEvents);
 
         await repository.UpdateAsync(user);

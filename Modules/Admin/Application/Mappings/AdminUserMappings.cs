@@ -12,7 +12,6 @@ public static class AdminUserMappings {
             user.Id,
             user.Email,
             user.HasPassword,
-            user.Username,
             user.FirstName,
             user.LastName,
             user.BirthDate,

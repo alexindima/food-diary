@@ -18,7 +18,8 @@ class DummyRouteComponent {}
 const user: User = {
     id: entityId<'user'>('user-1'),
     email: 'user@example.com',
-    username: 'Alex',
+    firstName: 'Alex',
+    lastName: 'Example',
     hasPassword: true,
     pushNotificationsEnabled: true,
     fastingPushNotificationsEnabled: false,
@@ -39,7 +40,7 @@ describe('SidebarUserMenuComponent', () => {
         const host = getHost(fixture);
         const avatar = requireElement(host, '.sidebar__avatar');
 
-        expect(host.textContent).toContain('Alex');
+        expect(host.textContent).toContain('Alex Example');
         expect(host.textContent).toContain('SIDEBAR.PREMIUM');
         expect(avatar.textContent.trim()).toBe('A');
         expect(host.querySelector('[role="menu"]')).toBeNull();
@@ -105,13 +106,14 @@ describe('SidebarUserMenuComponent', () => {
         expect(logoutSpy).toHaveBeenCalledOnce();
     });
 
-    it('falls back to email initial when username is empty', () => {
-        const fixture = createComponent({ isOpen: false, user: { ...user, username: '' } });
+    it.each([
+        { email: 'user@example.com', label: 'user@example.com', initial: 'U' },
+        { email: null, label: 'SIDEBAR.USER', initial: '?' },
+    ])('falls back to $label when the name is empty', ({ email, label, initial }) => {
+        const fixture = createComponent({ isOpen: false, user: { ...user, firstName: ' ', lastName: '', email } });
         const host = getHost(fixture);
-        const avatar = requireElement(host, '.sidebar__avatar');
-
-        expect(avatar.textContent.trim()).toBe('U');
-        expect(host.textContent).toContain('user@example.com');
+        expect(requireElement(host, '.sidebar__avatar').textContent.trim()).toBe(initial);
+        expect(requireElement(host, '.sidebar__user-name').textContent.trim()).toBe(label);
     });
 
     it('focuses the first menu action when opened', async () => {

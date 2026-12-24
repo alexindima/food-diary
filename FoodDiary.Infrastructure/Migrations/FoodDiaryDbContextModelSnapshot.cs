@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261220181805_AddEmailLoginChallenges";
+        public override string LastMigrationId => "20261224014537_AllowUnsetActivityLevel";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5203,9 +5203,6 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<long?>("TelegramUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Username")
-                        .HasColumnType("text");
-
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -5335,7 +5332,6 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ActivityLevel")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("BirthDate")

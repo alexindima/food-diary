@@ -45,26 +45,26 @@ describe('Profile cover', () => {
 
         checkStep('0', 'birthDate');
         fields.birthDate().value.set('1990-02-01');
-        checkStep('25', 'gender');
+        checkStep('20', 'gender');
         fields.gender().value.set(Gender.Female);
-        checkStep('50', 'height');
+        checkStep('40', 'height');
         fields.heightCm().value.set(heightCm);
-        checkStep('75', 'activity');
-        expect(host.textContent).toContain('USER_MANAGE.COVER.LAST_STEP');
+        checkStep('60', 'activity');
+        expect(host.textContent).toContain('USER_MANAGE.COVER.PROMPT');
         fields.activityLevel().value.set('MODERATE');
         fixture.detectChanges();
-        expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('100');
+        expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('80');
+        expect(host.textContent).toContain('USER_MANAGE.COVER.LAST_STEP');
         expect(host.querySelector('.cover__action a')?.getAttribute('href')).toBe('/weight-history');
         fixture.componentRef.setInput('currentWeight', weightKg);
         fixture.detectChanges();
+        expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('100');
+        expect(host.textContent).toContain('USER_MANAGE.COVER.COMPLETE');
         expect(host.querySelector('.cover__action a')?.getAttribute('href')).toBe('/goals');
     });
 
-    it('shows identity and subscription details as they load, without repeating the email', () => {
+    it('shows the available name without repeating the email', () => {
         const { fixture, fields, host } = setup();
-        const billing = host.querySelector('[data-tour-id="user-manage-billing"]');
-        expect(billing?.getAttribute('href')).toBe('/premium');
-        expect(billing?.textContent).toContain('USER_MANAGE.BILLING_MANAGE');
         fields.email().value.set('anna@example.test');
         fixture.detectChanges();
         expect(host.querySelector('.profile-comparison__identity-copy strong')?.textContent).toBe('anna@example.test');
@@ -72,11 +72,99 @@ describe('Profile cover', () => {
 
         fields.firstName().value.set('Anna');
         fields.lastName().value.set('Lee');
-        fixture.componentRef.setInput('planLabel', 'Free');
         fixture.detectChanges();
         expect(host.querySelector('.profile-comparison__identity-copy strong')?.textContent).toBe('Anna Lee');
         expect(host.querySelector('.profile-comparison__avatar')?.textContent).toContain('AL');
-        expect(billing?.textContent).toContain('Free');
-        expect(billing?.getAttribute('aria-label')).toContain('USER_MANAGE.BILLING_MANAGE');
+
+        fields.firstName().value.set('');
+        fixture.detectChanges();
+        expect(host.querySelector('.profile-comparison__identity-copy strong')?.textContent).toBe('Lee');
+    });
+
+    it('keeps the subscription link as its plan label updates', () => {
+        const { fixture, host } = setup();
+        const billing = host.querySelector('[data-tour-id="user-manage-billing"]');
+        if (!(billing instanceof HTMLAnchorElement)) {
+            throw new Error('Expected the subscription link');
+        }
+        expect(billing.getAttribute('href')).toBe('/premium');
+        expect(billing.textContent).toContain('USER_MANAGE.BILLING_MANAGE');
+
+        fixture.componentRef.setInput('planLabel', 'Free');
+        fixture.detectChanges();
+        expect(billing.querySelector('span')?.textContent).toBe('USER_MANAGE.SETTINGS.PLAN · Free');
+        expect(billing.title).toBe('USER_MANAGE.BILLING_MANAGE');
+        expect(billing.querySelector('.cover__plan')?.textContent).toBe('Free');
+
+        fixture.componentRef.setInput('planLabel', 'Premium');
+        fixture.detectChanges();
+        expect(billing.querySelector('span')?.textContent).toBe('USER_MANAGE.SETTINGS.PLAN · Premium');
+    });
+});
+
+describe('Profile completion hint', () => {
+    it('explains the current percentage on demand without showing personal values or advancing the form', async () => {
+        const { fixture, fields, host } = setup();
+        const advance = vi.fn();
+        fixture.componentInstance.complete.subscribe(advance);
+        fields.birthDate().value.set('1990-02-01');
+        fields.gender().value.set(Gender.Female);
+        fields.heightCm().value.set(heightCm);
+        fixture.componentRef.setInput('currentWeight', weightKg);
+        fixture.detectChanges();
+
+        const trigger = host.querySelector<HTMLButtonElement>('.cover__ring-trigger');
+        if (trigger === null) {
+            throw new Error('Expected a profile completion hint button');
+        }
+        expect(trigger.getAttribute('aria-label')).toContain('80%');
+        trigger.click();
+        await fixture.whenStable();
+        const hint = host.ownerDocument.getElementById(trigger.getAttribute('aria-describedby') ?? '');
+        if (hint === null) {
+            throw new Error('Expected a linked hint');
+        }
+        expect(hint.getAttribute('role')).toBe('tooltip');
+        expect(hint.textContent).toContain('USER_MANAGE.COMPARISON.COMPLETENESS_HINT');
+        expect(hint.textContent).not.toContain('1990-02-01');
+        const shares = hint.querySelectorAll('.completion-hint__share');
+        expect(Array.from(shares, item => item.textContent)).toEqual(['20%', '20%', '20%', '+20%', '20%']);
+        const missing = hint.querySelector('.completion-hint__item:not(.completion-hint__item--done)');
+        expect(missing?.textContent).toContain('USER_MANAGE.ACTIVITY_LEVEL');
+        expect(missing?.textContent).toContain('USER_MANAGE.COVER.MISSING');
+
+        fields.activityLevel().value.set('LIGHT');
+        await fixture.whenStable();
+        expect(trigger.getAttribute('aria-label')).toContain('100%');
+        expect(hint.querySelectorAll('.completion-hint__item--done')).toHaveLength(shares.length);
+        expect(hint.textContent).not.toContain('+20%');
+        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+        expect(advance).not.toHaveBeenCalled();
+    });
+});
+
+describe('Profile measurement availability', () => {
+    it('does not suggest adding a measurement or display a partial score before its request resolves', () => {
+        const { fixture, fields, host } = setup();
+        fields.birthDate().value.set('1990-02-01');
+        fields.gender().value.set(Gender.Female);
+        fields.heightCm().value.set(heightCm);
+        fields.activityLevel().value.set('MODERATE');
+        fixture.componentRef.setInput('currentWeight', undefined);
+        fixture.detectChanges();
+        expect(host.querySelector('.cover__completion fd-skeleton')).not.toBeNull();
+        expect(host.querySelector('.cover__ring-trigger, .cover__action a')).toBeNull();
+
+        fixture.componentRef.setInput('hasWeightLoadError', true);
+        fixture.detectChanges();
+        expect(host.textContent).toContain('USER_MANAGE.COVER.WEIGHT_UNAVAILABLE');
+        expect(host.querySelector('.cover__ring-trigger, .cover__action a')).toBeNull();
+
+        fixture.componentRef.setInput('hasWeightLoadError', false);
+        fixture.componentRef.setInput('currentWeight', weightKg);
+        fixture.detectChanges();
+        expect(host.querySelector('.cover__ring-trigger')?.textContent).toContain('100%');
+        expect(host.querySelector('.cover__action a')?.getAttribute('href')).toBe('/goals');
     });
 });

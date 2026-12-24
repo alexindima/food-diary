@@ -125,7 +125,7 @@ function dispatchTriggerEvent(trigger: HTMLElement, event: Event): void {
 }
 
 function showWithMouse<TComponent>(context: HintTestContext<TComponent>, delay = HINT_SHOW_DELAY_MS): void {
-    dispatchTriggerEvent(context.trigger, new MouseEvent('mouseenter', { bubbles: true }));
+    dispatchTriggerEvent(context.trigger, new PointerEvent('pointerenter', { pointerType: 'mouse', bubbles: true }));
     context.fixture.detectChanges();
     vi.advanceTimersByTime(delay);
     context.fixture.detectChanges();
@@ -168,6 +168,7 @@ describe('FdUiHintDirective', () => {
     registerNestedFocusTests();
     registerContentTests();
     registerDismissTests();
+    registerPointerTests();
     registerTimerTests();
 });
 
@@ -177,14 +178,14 @@ function registerTimerTests(): void {
             const context = await createContextAsync(HintWithoutWindowHostComponent);
             const ownerDocument = context.fixture.debugElement.injector.get(DOCUMENT);
             expect(ownerDocument.defaultView).toBeNull();
-            context.trigger.dispatchEvent(new MouseEvent('mouseenter'));
+            context.trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
             context.fixture.detectChanges();
 
             const tooltip = queryTooltip(context.overlayRoot);
             expect(tooltipText(context.overlayRoot)).toBe('Details');
             expect(context.trigger.getAttribute('aria-describedby')).toBe(`existing-description ${tooltip?.id}`);
 
-            context.trigger.dispatchEvent(new MouseEvent('mouseleave'));
+            context.trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
             context.fixture.detectChanges();
             expect(queryTooltip(context.overlayRoot)).toBeNull();
             expect(context.trigger.getAttribute('aria-describedby')).toBe('existing-description');
@@ -195,10 +196,10 @@ function registerTimerTests(): void {
                 component.hideDelayMs = HINT_HIDE_DELAY_MS;
             });
             const enter = (): void => {
-                dispatchTriggerEvent(context.trigger, new MouseEvent('mouseenter'));
+                dispatchTriggerEvent(context.trigger, new PointerEvent('pointerenter', { pointerType: 'mouse' }));
             };
             const leave = (): void => {
-                dispatchTriggerEvent(context.trigger, new MouseEvent('mouseleave'));
+                dispatchTriggerEvent(context.trigger, new PointerEvent('pointerleave', { pointerType: 'mouse' }));
             };
 
             enter();
@@ -245,7 +246,7 @@ function registerDescriptionTests(): void {
         it('describes the native UI-kit button and preserves reactive consumer descriptions', async () => {
             const context = await createContextAsync(ButtonHintHostComponent);
             const host = context.trigger.closest('fd-ui-button');
-            host?.dispatchEvent(new MouseEvent('mouseenter'));
+            host?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
             vi.advanceTimersByTime(HINT_SHOW_DELAY_MS);
             context.fixture.detectChanges();
             const tooltipId = queryTooltip(context.overlayRoot)?.id;
@@ -297,7 +298,7 @@ function registerDisplayTests(): void {
             expect(context.trigger.getAttribute('aria-describedby')).toContain('external-description');
             expect(context.trigger.getAttribute('aria-describedby')).toContain('fd-ui-hint-');
 
-            dispatchTriggerEvent(context.trigger, new MouseEvent('mouseleave', { bubbles: true }));
+            dispatchTriggerEvent(context.trigger, new PointerEvent('pointerleave', { pointerType: 'mouse', bubbles: true }));
             context.fixture.detectChanges();
             vi.advanceTimersByTime(ZERO_DELAY_MS);
             context.fixture.detectChanges();
@@ -369,7 +370,7 @@ function registerContentTests(): void {
 
         it('cancels pending display when disabled before the delay elapses', async () => {
             const context = await createContextAsync(DynamicHintHostComponent);
-            dispatchTriggerEvent(context.trigger, new MouseEvent('mouseenter'));
+            dispatchTriggerEvent(context.trigger, new PointerEvent('pointerenter', { pointerType: 'mouse' }));
             context.fixture.componentInstance.disabled.set(true);
             context.fixture.detectChanges();
             context.fixture.componentInstance.disabled.set(false);
@@ -413,6 +414,37 @@ function registerContentTests(): void {
     });
 }
 
+function registerPointerTests(): void {
+    it('keeps a tap hint visible through touch departure and compatibility mouse events until an outside click', async () => {
+        const context = await createContextAsync(TestHostComponent, component => {
+            component.toggleOnClick = true;
+        });
+        context.trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+        vi.advanceTimersByTime(HINT_SHOW_DELAY_MS);
+        expect(queryTooltip(context.overlayRoot)).toBeNull();
+
+        context.trigger.click();
+        context.trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }));
+        context.trigger.dispatchEvent(new MouseEvent('mouseleave'));
+        vi.advanceTimersByTime(HINT_HIDE_DELAY_MS);
+        context.fixture.detectChanges();
+        expect(tooltipText(context.overlayRoot)).toBe('Notifications');
+
+        context.trigger.ownerDocument.body.click();
+        expect(queryTooltip(context.overlayRoot)).toBeNull();
+    });
+
+    it('dismisses a hover hint with Escape even when the trigger has no focus', async () => {
+        const context = await createContextAsync(TestHostComponent);
+        showWithMouse(context);
+        const body = context.trigger.ownerDocument.body;
+        body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        expect(tooltipText(context.overlayRoot)).toBe('Notifications');
+        body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(queryTooltip(context.overlayRoot)).toBeNull();
+    });
+}
+
 function registerDismissTests(): void {
     describe('dismiss', () => {
         it('opens on tap when opted in and closes on a second tap', async () => {
@@ -432,7 +464,7 @@ function registerDismissTests(): void {
             const context = await createContextAsync(TestHostComponent);
             overlayContainer = TestBed.inject(OverlayContainer);
 
-            dispatchTriggerEvent(context.trigger, new MouseEvent('mouseenter', { bubbles: true }));
+            dispatchTriggerEvent(context.trigger, new PointerEvent('pointerenter', { pointerType: 'mouse', bubbles: true }));
             context.fixture.detectChanges();
 
             dispatchTriggerEvent(context.trigger, new MouseEvent('click', { bubbles: true }));

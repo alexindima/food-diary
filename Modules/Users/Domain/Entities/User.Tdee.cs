@@ -1,5 +1,5 @@
 using FoodDiary.Domain.Primitives;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using ActivityLevelCode = FoodDiary.Modules.Users.Domain.Contracts.Enums.ActivityLevel;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 
 namespace FoodDiary.Modules.Users.Domain.Entities;
@@ -47,29 +47,29 @@ public sealed partial class User {
 
     /// <summary>
     /// Estimates TDEE by multiplying BMR by the activity level multiplier.
-    /// Returns null if BMR cannot be calculated.
+    /// Returns null if BMR or the chosen activity level is missing.
     /// </summary>
     public double? CalculateEstimatedTdee() => CalculateEstimatedTdee(CalculateBmr(), ActivityLevel);
 
-    public static double? CalculateEstimatedTdee(double? bmr, ActivityLevel activityLevel) {
-        if (bmr is null) {
+    public static double? CalculateEstimatedTdee(double? bmr, ActivityLevelCode? activityLevel) {
+        if (bmr is null || activityLevel is null) {
             return null;
         }
 
-        double multiplier = GetActivityMultiplier(activityLevel);
+        double multiplier = GetActivityMultiplier(activityLevel.Value);
         double estimatedTdee = bmr.Value * multiplier;
         return double.IsFinite(estimatedTdee)
             ? Math.Round(estimatedTdee, 0, MidpointRounding.ToEven)
             : null;
     }
 
-    internal static double GetActivityMultiplier(ActivityLevel level) {
+    internal static double GetActivityMultiplier(ActivityLevelCode level) {
         return level switch {
-            ActivityLevel.Minimal => 1.2,
-            ActivityLevel.Light => 1.375,
-            ActivityLevel.Moderate => 1.55,
-            ActivityLevel.High => 1.725,
-            ActivityLevel.Extreme => 1.9,
+            ActivityLevelCode.Minimal => 1.2,
+            ActivityLevelCode.Light => 1.375,
+            ActivityLevelCode.Moderate => 1.55,
+            ActivityLevelCode.High => 1.725,
+            ActivityLevelCode.Extreme => 1.9,
             _ => throw new ArgumentOutOfRangeException(nameof(level), "Activity level must be one of the supported values."),
         };
     }

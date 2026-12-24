@@ -4,7 +4,6 @@ using FoodDiary.Modules.Users.Presentation.Contracts.Models;
 namespace FoodDiary.Modules.Users.Presentation.Requests;
 
 public sealed record UpdateUserHttpRequest(
-    string? Username,
     string? FirstName,
     string? LastName,
     DateTime? BirthDate,
@@ -28,7 +27,6 @@ public sealed record UpdateUserHttpRequest(
     string? ExpectedGoalsRevision = null) {
     [JsonConstructor]
     public UpdateUserHttpRequest() : this(
-        Username: null,
         FirstName: null,
         LastName: null,
         BirthDate: null,

@@ -219,12 +219,12 @@ describe('ProfileManageFacade overview loading', () => {
         userService.getOverview.mockReturnValueOnce(pending);
         initializeFacade();
         expect(pending.observed).toBe(true);
-        userService.update.mockReturnValueOnce(of({ ...user, username: 'saved' }));
+        userService.update.mockReturnValueOnce(of({ ...user, firstName: 'saved' }));
 
-        expect(await facade.saveProfileAsync(new UpdateUserDto({ username: 'saved' }))).toBe(true);
-        pending.next({ ...overview, user: { ...user, username: 'stale' } });
+        expect(await facade.saveProfileAsync(new UpdateUserDto({ firstName: 'saved' }))).toBe(true);
+        pending.next({ ...overview, user: { ...user, firstName: 'stale' } });
 
-        expect(facade.user()?.username).toBe('saved');
+        expect(facade.user()?.firstName).toBe('saved');
         expect(pending.observed).toBe(false);
     });
 
@@ -1007,7 +1007,7 @@ describe('ProfileManageFacade measurement recovery', () => {
         await vi.waitFor(() => {
             expect(facade.hasWeightLoadError()).toBe(true);
         });
-        expect(facade.currentWeight()).toBeNull();
+        expect(facade.currentWeight()).toBeUndefined();
 
         facade.retryWeight();
         TestBed.tick();

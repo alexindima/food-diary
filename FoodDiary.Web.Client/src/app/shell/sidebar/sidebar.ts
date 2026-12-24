@@ -14,6 +14,7 @@ import {
 import { SIDEBAR_MOBILE_VIEWPORT_QUERY } from '../../config/runtime-ui.tokens';
 import { AuthService } from '../../services/auth.service';
 import { UnsavedChangesService } from '../../services/unsaved-changes.service';
+import { SubscriptionPlanService } from '../../shared/auth/subscription-plan.service';
 import { NotificationService } from '../../shared/notifications/notification.service';
 import { BrowserWindowService } from '../../shared/platform/browser-window.service';
 import { afterOwnedDialogClosed } from '../../shared/ui/after-owned-dialog-closed';
@@ -47,6 +48,7 @@ export class SidebarComponent {
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly authService = inject(AuthService);
+    private readonly subscriptionPlan = inject(SubscriptionPlanService);
     private readonly adminPanelLauncher = inject(AdminPanelLauncherService);
     private readonly translateService = inject(TranslateService);
     private readonly sidebarFacade = inject(SidebarFacade);
@@ -61,7 +63,6 @@ export class SidebarComponent {
     public readonly collapsedToggle = output();
 
     protected readonly isAuthenticated = this.authService.isAuthenticated;
-    protected readonly isPremium = this.authService.isPremium;
     protected readonly isDietologist = this.authService.isDietologist;
     protected readonly isAdmin = this.authService.isAdmin;
     protected readonly unreadNotificationCount = this.notificationService.unreadCount;
@@ -85,7 +86,7 @@ export class SidebarComponent {
 
         return 'SIDEBAR.STATUS_USER';
     });
-    protected readonly userPlanLabelKey = computed(() => (this.isPremium() ? 'SIDEBAR.PLAN_PRO' : 'SIDEBAR.PLAN_FREE'));
+    protected readonly userPlanLabelKey = this.subscriptionPlan.sidebarLabelKey;
     protected readonly openDesktopSection = signal<DesktopSectionId>('food');
     protected readonly isUserMenuOpen = signal(false);
     protected readonly mobileSheet = signal<MobileSheetId>(null);

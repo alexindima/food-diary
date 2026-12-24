@@ -1602,7 +1602,7 @@
         "LIST": {
             "CREATE": "Create user",
             "SEARCH": "Search users",
-            "SEARCH_PLACEHOLDER": "Email or username",
+            "SEARCH_PLACEHOLDER": "Email, first name or last name",
             "STATUS": "User status",
             "ACTIVE": "Active",
             "INACTIVE": "Inactive",
@@ -1610,7 +1610,6 @@
             "LOADING": "Loading accounts…",
             "TOTAL": "Accounts found: {{count}}",
             "TABLE": "User accounts",
-            "USERNAME": "Username",
             "ROLES": "Roles",
             "EMPTY": "No users found.",
             "LAST_LOGIN": "Last sign-in",

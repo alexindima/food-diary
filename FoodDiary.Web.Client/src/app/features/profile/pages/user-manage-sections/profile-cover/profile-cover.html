@@ -75,43 +75,33 @@
                 }
             </div>
             <div class="profile-comparison__identity-copy fd-stack fd-gap-micro">
-                <strong>{{ identityTitle() }}</strong>
+                <strong>{{ identityTitle() || ('HEADER.USER' | translate) }}</strong>
                 <span class="fd-ui-text-muted" [hidden]="!fullName()">{{ email() }}</span>
                 @let manageSubscription = 'USER_MANAGE.BILLING_MANAGE' | translate;
                 <a
                     class="cover__link profile-comparison__subscription-link fd-row fd-gap-xxs"
                     routerLink="/premium"
                     data-tour-id="user-manage-billing"
-                    [attr.aria-label]="planLabel() ? `${planLabel()} · ${manageSubscription}` : manageSubscription"
+                    [title]="manageSubscription"
                 >
-                    {{ planLabel() || manageSubscription }}
+                    @if (planLabel(); as plan) {
+                        <span
+                            >{{ 'USER_MANAGE.SETTINGS.PLAN' | translate }} · <span class="cover__plan">{{ plan }}</span></span
+                        >
+                    } @else {
+                        {{ manageSubscription }}
+                    }
                     <fd-ui-icon name="chevron_right" size="sm" />
                 </a>
             </div>
         </div>
-        <div class="cover__completion fd-row">
-            <fd-ui-progress-ring
-                class="cover__ring"
-                [class.cover__ring--complete]="!nextStep()"
-                [ariaLabel]="'USER_MANAGE.COMPARISON.COMPLETENESS' | translate"
-                [value]="completeness()"
-            >
-                <strong>{{ completeness() }}%</strong>
-            </fd-ui-progress-ring>
-            <div class="cover__action fd-stack fd-gap-micro">
-                <strong>{{ heading() | translate }}</strong>
-                @if (nextStep(); as step) {
-                    <fd-ui-button type="button" size="sm" fill="text" (click)="complete.emit(step.target)">
-                        <span class="fd-row fd-gap-xs">{{ step.label | translate }} <fd-ui-icon name="arrow_forward" size="sm" /></span>
-                    </fd-ui-button>
-                } @else {
-                    <a class="cover__link fd-row fd-gap-xs" [routerLink]="destination().path">
-                        {{ destination().label | translate }}
-                        <fd-ui-icon name="arrow_forward" size="sm" />
-                    </a>
-                }
-            </div>
-        </div>
+        <fd-profile-completion
+            class="cover__completion fd-row"
+            [completion]="completion()"
+            [hasWeightLoadError]="hasWeightLoadError()"
+            (weightRetry)="weightRetry.emit()"
+            (complete)="complete.emit($event)"
+        />
     </div>
 </fd-ui-card>
 <fd-image-upload-field

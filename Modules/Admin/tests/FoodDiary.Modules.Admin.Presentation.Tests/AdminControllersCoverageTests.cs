@@ -447,7 +447,6 @@ public sealed class AdminControllersCoverageTests {
             Guid.NewGuid(),
             "user@example.com",
             HasPassword: true,
-            Username: "user",
             FirstName: "Alex",
             LastName: "Tester",
             BirthDate: null,

@@ -28,7 +28,7 @@ describe('DashboardSetupCardComponent', () => {
         requiredItem(buttons(), 2).click();
         expect(primaryAction).toHaveBeenCalledOnce();
         expect(goalsAction).toHaveBeenCalledOnce();
-        fixture.componentRef.setInput('profileComplete', true);
+        fixture.componentRef.setInput('weightSetupNext', true);
         fixture.detectChanges();
         expect(requiredItem(buttons(), 1).textContent).toContain('DASHBOARD.INITIAL_SETUP.WEIGHT');
         expect(host.textContent).not.toContain('MEAL_LIST.ADD_MANUALLY_BUTTON');
@@ -71,7 +71,7 @@ async function setupAsync(): Promise<{
         })
         .compileComponents();
     const fixture = TestBed.createComponent(DashboardSetupCardComponent);
-    fixture.componentRef.setInput('profileComplete', false);
+    fixture.componentRef.setInput('weightSetupNext', false);
     fixture.detectChanges();
     return { fixture, host: fixture.nativeElement as HTMLElement, facade };
 }

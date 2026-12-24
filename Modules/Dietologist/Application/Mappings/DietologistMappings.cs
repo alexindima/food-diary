@@ -84,7 +84,7 @@ public static class DietologistMappings {
             invitation.Permissions.ShareProfile ? invitation.ClientBirthDate : null,
             invitation.Permissions.ShareProfile ? invitation.ClientGender : null,
             invitation.Permissions.ShareProfile ? invitation.ClientHeightCm : null,
-            invitation.Permissions.ShareProfile ? invitation.ClientActivityLevel.ToString() : null,
+            invitation.Permissions.ShareProfile ? invitation.ClientActivityLevel?.ToString() : null,
             invitation.Permissions.ToModel(),
             invitation.AcceptedAtUtc!.Value,
             invitation.InvitationId);

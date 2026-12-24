@@ -14,7 +14,7 @@ let users: { scheduleTestNotification: ReturnType<typeof vi.fn> };
 let dialog: { close: ReturnType<typeof vi.fn> };
 const DEFAULT_USER = { id: 'selected-user', email: 'notification-test@example.com' };
 
-async function setupAsync(user: { id: string; email?: string; username?: string } = DEFAULT_USER): Promise<void> {
+async function setupAsync(user: { id: string; email?: string; firstName?: string; lastName?: string } = DEFAULT_USER): Promise<void> {
     users = { scheduleTestNotification: vi.fn().mockReturnValue(of(undefined)) };
     dialog = { close: vi.fn() };
     await TestBed.configureTestingModule({
@@ -85,7 +85,7 @@ describe('AdminUserNotificationDialogComponent', () => {
 });
 
 it.each([
-    { user: { id: 'selected-user', username: 'SelectedUsername' }, recipient: 'SelectedUsername' },
+    { user: { id: 'selected-user', firstName: 'Alex', lastName: 'Example' }, recipient: 'Alex Example' },
     { user: { id: 'selected-user' }, recipient: 'selected-user' },
 ])('identifies the notification recipient as $recipient when email is unavailable', async ({ user, recipient }) => {
     await setupAsync(user);

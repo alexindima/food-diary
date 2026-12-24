@@ -116,7 +116,6 @@ public sealed class RecipeCommentsControllerTests {
             Guid.NewGuid(),
             Guid.NewGuid(),
             Guid.NewGuid(),
-            "johndoe",
             "John",
             "Looks delicious!",
             DateTime.UtcNow,

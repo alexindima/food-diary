@@ -494,7 +494,7 @@ describe('Dashboard initial setup card', () => {
         const { fixture, host, child, navigation, user } = await setupAsync();
         user.set(setupUser());
         fixture.detectChanges();
-        expect(child('fd-dashboard-setup-card').properties['profileComplete']).toBe(false);
+        expect(child('fd-dashboard-setup-card').properties['weightSetupNext']).toBe(false);
         child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
         expect(navigation.navigateToProfileAsync).toHaveBeenCalledOnce();
         child('fd-dashboard-setup-card').triggerEventHandler('goalsAction');
@@ -504,14 +504,21 @@ describe('Dashboard initial setup card', () => {
         expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
     });
 
-    it('links directly to weight when the profile is complete, then hides after a weight entry', async () => {
+    it('offers weight only after activity is set and waits for a recorded measurement', async () => {
         const { fixture, host, child, navigation, user, facade } = await setupAsync();
-        user.set({ ...setupUser(), birthDate: calendarDate('1990-01-01'), heightCm: 180, gender: 'M' });
+        const profile = { ...setupUser(), birthDate: calendarDate('1990-01-01'), heightCm: 180, gender: 'M', weightKg: 68 };
+        user.set(profile);
         fixture.detectChanges();
-        expect(child('fd-dashboard-setup-card').properties['profileComplete']).toBe(true);
+        expect(child('fd-dashboard-setup-card').properties['weightSetupNext']).toBe(false);
+        child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
+        expect(navigation.navigateToProfileAsync).toHaveBeenCalledOnce();
+
+        user.set({ ...profile, activityLevel: 'MODERATE' });
+        fixture.detectChanges();
+        expect(child('fd-dashboard-setup-card').properties['weightSetupNext']).toBe(true);
         child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
         expect(navigation.navigateToWeightHistoryAsync).toHaveBeenCalledOnce();
-        facade.snapshot.set({ dailyGoal: 2000, meals: { total: 0 }, weight: { latest: { weightKg: 80 } } });
+        facade.latestWeight.set(profile.weightKg);
         fixture.detectChanges();
         expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
     });
@@ -558,7 +565,6 @@ class DashboardTestState {
         snapshot: signal<{
             dailyGoal: number;
             meals: { total: number; items?: Meal[] };
-            weight?: { latest: { weightKg: number } | null };
         } | null>({
             dailyGoal: 2000,
             meals: { total: 0 },
@@ -575,6 +581,7 @@ class DashboardTestState {
         dailyAdvice: signal(null),
         isHydrationLoading: signal(false),
         isWeightTrendLoading: signal(false),
+        latestWeight: signal<number | null>(null),
         latestWeightDate: signal(null),
         latestWaistDate: signal(null),
         isWaistTrendLoading: signal(false),

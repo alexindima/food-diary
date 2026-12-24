@@ -19,7 +19,6 @@ const USER: User = {
     id: entityId<'user'>('user-1'),
     email: 'user@example.test',
     hasPassword: true,
-    username: 'alex',
     firstName: 'Alex',
     lastName: 'Ivanov',
     birthDate: calendarDate('1990-05-10T12:00:00Z'),
@@ -82,7 +81,8 @@ describe('user manage form mapper', () => {
         const model = createUserManageFormModel();
 
         expect(model.email).toBe('');
-        expect(model.username).toBeNull();
+        expect(model.firstName).toBeNull();
+        expect(model.lastName).toBeNull();
         expect(model).not.toHaveProperty('profileImage');
     });
 
@@ -99,7 +99,6 @@ describe('user manage form mapper', () => {
         expect(mapUserToForm(USER)).toEqual({
             timeZoneId: null,
             email: USER.email,
-            username: USER.username,
             firstName: USER.firstName,
             lastName: USER.lastName,
             gender: Gender.Male,
@@ -167,7 +166,8 @@ describe('user manage DOM value mapper', () => {
     it('omits both avatar fields from an ordinary profile update', () => {
         const form = { ...createUserManageFormModel(), ...mapUserToForm(USER) };
         const patch = buildUserUpdateDto(form);
-        expect(patch.username).toBe(USER.username);
+        expect(patch.firstName).toBe(USER.firstName);
+        expect(patch.lastName).toBe(USER.lastName);
         expect(patch.profileImage).toBeUndefined();
         expect(patch.profileImageAssetId).toBeUndefined();
     });
@@ -220,5 +220,14 @@ describe('profile patch compatibility', () => {
         const patch = new UpdateUserDto({ profileImage: input });
 
         expect(JSON.parse(JSON.stringify(patch))).toEqual(expected);
+    });
+});
+
+describe('profile activity selection', () => {
+    it('leaves an unset activity out of an unrelated update but accepts an explicit moderate choice', () => {
+        const form = { ...createUserManageFormModel(), ...mapUserToForm({ ...USER, activityLevel: undefined }) };
+        expect(form.activityLevel).toBeNull();
+        expect(buildUserUpdateDto({ ...form, firstName: 'Changed' }).activityLevel).toBeUndefined();
+        expect(buildUserUpdateDto({ ...form, activityLevel: 'MODERATE' }).activityLevel).toBe('Moderate');
     });
 });

@@ -44,12 +44,15 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
         IUserCommentAuthorReadService users = Substitute.For<IUserCommentAuthorReadService>();
         users.GetAuthorsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<IReadOnlyDictionary<UserId, UserCommentAuthorModel>>(
-                new Dictionary<UserId, UserCommentAuthorModel> { [user.Id] = new("author", "Name") }));
+                new Dictionary<UserId, UserCommentAuthorModel> { [user.Id] = new("Name") }));
         var repository = new RecipeCommentRepository(context.RecipeComments, users);
         (IReadOnlyList<RecipeCommentReadModel> items, int total) = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 2, 2);
 
-        Assert.Equal(5, total);
-        Assert.Equal("Comment 3", Assert.Single(items).Text);
+        RecipeCommentReadModel item = Assert.Single(items);
+        Assert.Multiple(
+            () => Assert.Equal(5, total),
+            () => Assert.Equal("Comment 3", item.Text),
+            () => Assert.Equal("Name", item.AuthorFirstName));
         await users.Received(1).GetAuthorsAsync(Arg.Is<IReadOnlyCollection<UserId>>(
             ids => ids.Count == 2 && ids.Contains(user.Id) && ids.Contains(other.Id)), Arg.Any<CancellationToken>());
         Assert.Empty(context.ChangeTracker.Entries());

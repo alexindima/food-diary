@@ -11,7 +11,6 @@ export function userFixture(overrides: Partial<UserHttpResponse> = {}): UserHttp
         id: FIXTURE_USER_ID,
         hasPassword: true,
         email: 'user@example.test',
-        username: 'fixture-user',
         language: 'en',
         theme: 'dark',
         uiStyle: 'classic',

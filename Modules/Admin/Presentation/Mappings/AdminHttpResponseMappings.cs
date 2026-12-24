@@ -41,7 +41,6 @@ public static class AdminHttpResponseMappings {
                 model.Id,
                 model.Email,
                 model.HasPassword,
-                model.Username,
                 model.FirstName,
                 model.LastName,
                 model.BirthDate,

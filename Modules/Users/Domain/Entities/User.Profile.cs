@@ -124,14 +124,13 @@ public sealed partial class User {
     }
 
     public void UpdatePersonalInfo(
-        string? username = null,
         string? firstName = null,
         string? lastName = null,
         DateTime? birthDate = null,
         string? gender = null,
         double? weight = null,
         double? height = null) {
-        UpdatePersonalInfoCore(username, firstName, lastName, birthDate, gender, weight, height, birthDateSpecified: false);
+        UpdatePersonalInfoCore(firstName, lastName, birthDate, gender, weight, height, birthDateSpecified: false);
     }
 
     public void UpdatePersonalInfoChanges(UserPersonalInfoChanges changes) {
@@ -140,7 +139,7 @@ public sealed partial class User {
         ArgumentNullException.ThrowIfNull(changes.BirthDate, nameof(changes));
         ArgumentNullException.ThrowIfNull(changes.HeightCm, nameof(changes));
         UpdatePersonalInfoCore(
-            changes.Username, changes.FirstName, changes.LastName,
+            changes.FirstName, changes.LastName,
             changes.BirthDate.IsSet ? changes.BirthDate.Value.EncodedDateTime : null,
             changes.Gender, changes.WeightKg?.Value,
             changes.HeightCm.IsSet ? changes.HeightCm.Value.Value : null,
@@ -150,7 +149,6 @@ public sealed partial class User {
 
     public void UpdatePersonalInfo(UserPersonalInfoUpdate update) {
         UpdatePersonalInfoCore(
-            update.Username,
             update.FirstName,
             update.LastName,
             update.BirthDate,
@@ -161,7 +159,6 @@ public sealed partial class User {
     }
 
     private void UpdatePersonalInfoCore(
-        string? nextUsername,
         string? nextFirstName,
         string? nextLastName,
         DateTime? nextBirthDate,
@@ -171,10 +168,9 @@ public sealed partial class User {
         bool birthDateSpecified,
         bool heightSpecified = false) {
         EnsureNotDeleted();
-        (string? username, string? firstName, string? lastName) = (Username, FirstName, LastName);
+        (string? firstName, string? lastName) = (FirstName, LastName);
         (DateTime? birthDate, string? gender, double? weight, double? height) = (BirthDate, Gender, WeightKg, HeightCm);
         if (ApplyPersonalInfoChanges(
-            nextUsername,
             nextFirstName,
             nextLastName,
             nextBirthDate,
@@ -187,7 +183,7 @@ public sealed partial class User {
                 || !NullableAreClose(weight, WeightKg) || !NullableAreClose(height, HeightCm)) {
                 NutritionProfile.Touch();
             }
-            if (!string.Equals(username, Username, StringComparison.Ordinal) || !string.Equals(firstName, FirstName, StringComparison.Ordinal)
+            if (!string.Equals(firstName, FirstName, StringComparison.Ordinal)
                 || !string.Equals(lastName, LastName, StringComparison.Ordinal)) {
                 SetModified();
             }
@@ -247,7 +243,6 @@ public sealed partial class User {
     }
 
     private bool ApplyPersonalInfoChanges(
-        string? username,
         string? firstName,
         string? lastName,
         DateTime? birthDate,
@@ -256,7 +251,6 @@ public sealed partial class User {
         double? height,
         bool birthDateSpecified = false,
         bool heightSpecified = false) {
-        string? normalizedUsername = NormalizeOptionalProfileText(username);
         string? normalizedFirstName = NormalizeOptionalProfileText(firstName);
         string? normalizedLastName = NormalizeOptionalProfileText(lastName);
         DateTime? normalizedBirthDate = NormalizeOptionalUtcDate(birthDate);
@@ -267,11 +261,6 @@ public sealed partial class User {
 
         UserPersonalProfileState state = GetPersonalProfileState();
         bool changed = false;
-
-        if (username is not null && !string.Equals(state.Username, normalizedUsername, StringComparison.Ordinal)) {
-            state = state with { Username = normalizedUsername };
-            changed = true;
-        }
 
         if (firstName is not null && !string.Equals(state.FirstName, normalizedFirstName, StringComparison.Ordinal)) {
             state = state with { FirstName = normalizedFirstName };

@@ -1,0 +1,65 @@
+@if (completion(); as progress) {
+    @let progressLabel = 'USER_MANAGE.COMPARISON.COMPLETENESS' | translate;
+    <button
+        class="cover__ring-trigger"
+        type="button"
+        [attr.aria-label]="`${progressLabel} ${progress.percent}%`"
+        [fdUiHint]="completionHint"
+        [fdUiHintToggleOnClick]="true"
+    >
+        <fd-ui-progress-ring
+            class="cover__ring"
+            aria-hidden="true"
+            [class.cover__ring--complete]="!progress.nextStep"
+            [ariaLabel]="progressLabel"
+            [value]="progress.percent"
+        >
+            <strong>{{ progress.percent }}%</strong>
+        </fd-ui-progress-ring>
+    </button>
+    <ng-template #completionHint>
+        <div class="completion-hint fd-stack fd-gap-xs">
+            <strong>{{
+                'USER_MANAGE.COVER.FIELDS_FILLED' | translate: { count: progress.completed, total: progress.steps.length }
+            }}</strong>
+            @for (step of progress.steps; track step.field) {
+                <div class="completion-hint__item fd-row fd-gap-xs" [class.completion-hint__item--done]="step.done">
+                    <span class="completion-hint__mark" aria-hidden="true">
+                        <fd-ui-icon name="check_circle" size="sm" />
+                    </span>
+                    <span>{{ step.title | translate }}</span>
+                    <span class="fd-visually-hidden-focusable">{{
+                        (step.done ? 'USER_MANAGE.COVER.FILLED' : 'USER_MANAGE.COVER.MISSING') | translate
+                    }}</span>
+                    <span class="completion-hint__share">{{ step.done ? '' : '+' }}{{ progress.percentPerField }}%</span>
+                </div>
+            }
+            <div class="completion-hint__note">{{ 'USER_MANAGE.COMPARISON.COMPLETENESS_HINT' | translate }}</div>
+        </div>
+    </ng-template>
+    <div class="cover__action fd-stack fd-gap-micro">
+        <strong>{{ heading() | translate }}</strong>
+        @if (editStep(); as step) {
+            <fd-ui-button type="button" size="sm" fill="text" (click)="complete.emit(step.target)">
+                <span>{{ step.label | translate }}</span>
+            </fd-ui-button>
+        } @else {
+            <a class="cover__link fd-row fd-gap-xxs" [routerLink]="progress.nextStep ? '/weight-history' : '/goals'">
+                {{ progress.nextStep?.label ?? 'USER_MANAGE.COVER.GOALS' | translate }}
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </a>
+        }
+    </div>
+} @else if (hasWeightLoadError()) {
+    <span class="cover__weight-error fd-inline-center" aria-hidden="true"><fd-ui-icon name="error_outline" size="lg" /></span>
+    <div class="cover__action fd-stack fd-gap-micro">
+        <strong role="alert">{{ 'USER_MANAGE.COVER.WEIGHT_UNAVAILABLE' | translate }}</strong>
+        <fd-ui-button type="button" size="sm" fill="text" (click)="weightRetry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+    </div>
+} @else {
+    <fd-skeleton variant="circle" height="var(--completion-size)" aria-hidden="true" />
+    <div class="cover__loading fd-stack fd-gap-xs" aria-busy="true">
+        <fd-skeleton width="85%" />
+        <fd-skeleton />
+    </div>
+}

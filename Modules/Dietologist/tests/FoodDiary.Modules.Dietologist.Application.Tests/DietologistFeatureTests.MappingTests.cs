@@ -60,6 +60,17 @@ public partial class DietologistFeatureTests {
     }
 
     [Fact]
+    public void DietologistMappings_ToClientSummaryModel_PreservesUnknownActivityWhenProfileIsShared() {
+        var clientId = UserId.New();
+        DietologistInvitation invitation = CreateAcceptedInvitation(clientId, UserId.New());
+        SetInvitationProfile(invitation, client: CreateUser(clientId, "client@example.com"));
+
+        var model = InMemoryInvitationRepository.ToReadModel(invitation)!.ToClientSummaryModel();
+
+        Assert.Null(model.ActivityLevel);
+    }
+
+    [Fact]
     public void DietologistMappings_ToClientSummaryModel_MapsProfileWhenShared() {
         var clientId = UserId.New();
         var dietologistId = UserId.New();

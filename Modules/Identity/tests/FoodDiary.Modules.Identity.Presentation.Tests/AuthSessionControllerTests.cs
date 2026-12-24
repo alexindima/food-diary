@@ -227,7 +227,6 @@ public sealed class AuthSessionControllerTests {
             Guid.NewGuid(),
             "alex@example.com",
             HasPassword: true,
-            Username: "alex",
             FirstName: null,
             LastName: null,
             BirthDate: null,

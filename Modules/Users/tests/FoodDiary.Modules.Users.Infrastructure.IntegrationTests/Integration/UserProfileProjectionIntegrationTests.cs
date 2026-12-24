@@ -32,10 +32,33 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
     }
 
     [RequiresDockerFact]
+    public async Task TdeeProfile_OnlyEstimatesExpenditureAfterActivityIsSelected() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"tdee-activity-{Guid.NewGuid():N}@example.com", "hash");
+        user.UpdatePersonalInfo(birthDate: new DateTime(1990, 3, 1, 0, 0, 0, DateTimeKind.Utc), gender: "M", weight: 80, height: 180);
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        var service = new UserProfileProjectionService(context.Users);
+
+        UserTdeeProfileModel initial = Success(await service.GetTdeeProfileAsync(user.Id, CancellationToken.None));
+        Assert.NotNull(initial.Bmr);
+        Assert.Null(initial.EstimatedTdee);
+
+        user.UpdateActivity(ActivityLevel.Moderate);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        UserTdeeProfileModel selected = Success(await service.GetTdeeProfileAsync(user.Id, CancellationToken.None));
+        Assert.Equal(initial.Bmr, selected.Bmr);
+        Assert.Equal(User.CalculateEstimatedTdee(initial.Bmr, ActivityLevel.Moderate), selected.EstimatedTdee);
+    }
+
+    [RequiresDockerFact]
     public async Task TdeeProfile_UsesRecordedWeightWithoutPersistingItOnUser() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create("tdee-recorded-weight@example.com", "hash");
         user.UpdatePersonalInfo(birthDate: new DateTime(1990, 3, 1, 0, 0, 0, DateTimeKind.Utc), gender: "M", height: 180);
+        user.UpdateActivity(ActivityLevel.Light);
         context.Users.Add(user);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();

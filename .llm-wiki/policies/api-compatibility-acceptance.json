@@ -1,608 +1,98 @@
 {
   "schemaVersion": 1,
-  "id": "coordinated-write-preconditions-2026-12-20",
-  "baseCommit": "afd7399766d2b6b38cb3042ff8833dad42b0da9a",
-  "decision": "The user explicitly approved the coordinated release on 2026-12-20 after being informed of the compatibility impact. This decision covers the 98 reported structural changes from CI Tests run 49248634629 to these exact snapshots. They cover 45 required operation parameters, 13 required request fields, 13 schema shape changes and 27 serialized DTO changes. The write preconditions protect retries and prevent stale edits.",
-  "clientRollout": "Release the API, web client, PWA, admin client and Telegram bot together in maintenance mode after a successful CI run. Reload open tabs and refresh the installed PWA. Older packaged clients and external integrations can require updates before submitting affected writes. Preserve idempotency keys on retries of the same operation. On conflicts reload the current data and reconcile pending edits before resubmitting.",
+  "id": "remove-profile-username-and-allow-unset-activity-2026-12-24",
+  "baseCommit": "7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a",
+  "decision": "Remove the optional account username and leave activity unset for new profiles as requested before public use. The 11 removals cover username in profile writes, user and admin responses, and authorUsername in recipe comments. Telegram sign-in retains its provider field. Both user and admin responses allow a null activityLevel so the app can distinguish an unanswered question from a selection of Moderate.",
+  "clientRollout": "Update the API, web and admin applications, PWA and Telegram bot together with the Users migrations. Stop previous writers before dropping the column and allowing null activity. Refresh open clients. A schema rollback recreates the empty username column and assigns Moderate to profiles with no activity.",
   "snapshots": [
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-      "beforeSha256": "366a57cf6c0acb16c45dc9ffb3e1b3b040ba2ef4fe8bf0de56a0ea31d1c3552c",
-      "afterSha256": "c6ca5fc50cc19de4d609af85f122eba1baa41631625660ba87f9571ac0d6fa3c"
+      "beforeSha256": "38ef8d4a701cbe7eedc804efe2d0443be7491e285bfe21e518716fa7ab7ac556",
+      "afterSha256": "308917e14e83201afa30cd12e304b3d65363257276151549158805b0db13e2c3"
     },
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",
-      "beforeSha256": "b7d519925a54627d36f8477e903f479c08588fa66b1dd85926612898410f0b51",
-      "afterSha256": "a62ffee1611b8131897b724a090a8c9297e01a1d56c9ea8c1ec995f857d2bb7d"
+      "beforeSha256": "a62ffee1611b8131897b724a090a8c9297e01a1d56c9ea8c1ec995f857d2bb7d",
+      "afterSha256": "b1ec093e9d663a7d4168cf7f8a773b27cc568414f2470fb2501526f257ba68f8"
     }
   ],
   "acceptedChanges": [
     {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/admin/ai-prompts/test::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/admin/catalog/products/import::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/admin/catalog/recipes/import::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/admin/daily-advices/groups/import::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/admin/daily-advices/import::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/admin/lessons/import::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/ai/food/nutrition::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/ai/food/recipe-import::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/ai/food/recipe-import/video::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/ai/food/text::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/ai/food/vision::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/billing/cancel::query.expectedAgreementVersion",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/billing/checkout-session::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/dietologist/clients/{clientuserid}::query.expectedInvitationId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/dietologist/permissions::query.expectedInvitationId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/dietologist/relationship::query.expectedInvitationId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/check-in::query.expectedCheckInCount",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/check-in::query.expectedSessionId",
-      "description": "Parameter became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/duration::query.expectedDurationRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/duration::query.expectedSessionId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/duration/reduce::query.expectedDurationRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/duration/reduce::query.expectedSessionId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/postpone-day::query.expectedSessionId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/current/skip-day::query.expectedSessionId",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/fasting/end::query.expectedDurationRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "required-parameter",
-      "location": "PUT /api/v{version}/fasting/end::query.expectedSessionId",
-      "description": "Parameter became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/fasting/start::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PATCH /api/v{version}/goals::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/hydrations::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PATCH /api/v{version}/meals/{id}::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/notifications/push/subscription::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PATCH /api/v{version}/recipes/{id}::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/recipes/{recipeid}/likes/toggle::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/usda/products/{productid}/link::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/usda/products/{productid}/link::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/users/desired-waist::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/users/desired-weight::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/waist-entries::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/waist-entries/{id}::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/waist-entries/{id}::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/wearables/{provider}/connect::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/wearables/{provider}/disconnect::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "POST /api/v{version}/wearables/{provider}/sync::header.Idempotency-Key",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "DELETE /api/v{version}/weight-entries/{id}::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-parameter",
-      "location": "PUT /api/v{version}/weight-entries/{id}::query.expectedRevision",
-      "description": "Required parameter was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageBreakdownHttpResponse.inputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageBreakdownHttpResponse.outputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageBreakdownHttpResponse.totalTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageDailyHttpResponse.inputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageDailyHttpResponse.outputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageDailyHttpResponse.totalTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageSummaryHttpResponse.inputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageSummaryHttpResponse.outputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageSummaryHttpResponse.totalTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageUserHttpResponse.inputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageUserHttpResponse.outputTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "AdminAiUsageUserHttpResponse.totalTokens",
-      "description": "Property shape changed from '{\"type\":\"integer\",\"format\":\"int32\",\"nullable\":false}' to '{\"type\":\"integer\",\"format\":\"int64\",\"nullable\":false}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateExerciseEntryHttpRequest.date",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateHydrationEntryHttpRequest.timestampUtc",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateHydrationFromOperationHttpRequest.timestampUtc",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateMealFromRecognitionHttpRequest.occurredAtUtc",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateMealHttpRequest.date",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateWaistEntryHttpRequest.date",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "CreateWeightEntryHttpRequest.date",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "RepeatMealHttpRequest.targetDate",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "UpdateDesiredWaistHttpRequest.desiredWaistCm",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "UpdateDesiredWeightHttpRequest.desiredWeightKg",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "UpdateMealHttpRequest.date",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-schema-property",
-      "location": "UpdateRecipeHttpRequest.languageConfirmed",
-      "description": "Property shape changed from '{\"type\":\"boolean\",\"nullable\":false}' to '{\"type\":\"boolean\",\"nullable\":true}'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "UpdateWaistEntryHttpRequest.date",
-      "description": "Schema property became required.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-property",
-      "location": "UpdateWeightEntryHttpRequest.date",
-      "description": "Schema property became required.",
+      "kind": "changed-http-dto-property",
+      "location": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs::AdminUserHttpResponse.activityLevel",
+      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
       "dimension": "structural"
     },
     {
       "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageBreakdownHttpResponse.cs::AdminAiUsageBreakdownHttpResponse.totalTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.activityLevel",
+      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageBreakdownHttpResponse.cs::AdminAiUsageBreakdownHttpResponse.inputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-schema-property",
+      "location": "AdminUserHttpResponse.username",
+      "description": "Schema property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageBreakdownHttpResponse.cs::AdminAiUsageBreakdownHttpResponse.outputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-schema-property",
+      "location": "RecipeCommentHttpResponse.authorUsername",
+      "description": "Schema property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageDailyHttpResponse.cs::AdminAiUsageDailyHttpResponse.totalTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-schema-property",
+      "location": "UpdateUserHttpRequest.username",
+      "description": "Schema property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageDailyHttpResponse.cs::AdminAiUsageDailyHttpResponse.inputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-schema-property",
+      "location": "UserHttpResponse.username",
+      "description": "Schema property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageDailyHttpResponse.cs::AdminAiUsageDailyHttpResponse.outputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-payload-property",
+      "location": "payload.admin-users-list.firstUserKeys.username",
+      "description": "Serialized response property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageSummaryHttpResponse.cs::AdminAiUsageSummaryHttpResponse.totalTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-payload-property",
+      "location": "payload.user-info.keys.username",
+      "description": "Serialized response property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageSummaryHttpResponse.cs::AdminAiUsageSummaryHttpResponse.inputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-payload-property",
+      "location": "payload.user-overview.userKeys.username",
+      "description": "Serialized response property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageSummaryHttpResponse.cs::AdminAiUsageSummaryHttpResponse.outputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-http-dto-property",
+      "location": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs::AdminUserHttpResponse.username",
+      "description": "Serialized HTTP DTO property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageUserHttpResponse.cs::AdminAiUsageUserHttpResponse.totalTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-http-dto-property",
+      "location": "Modules/RecipeCommunity/Presentation/RecipeComments/Responses/RecipeCommentHttpResponse.cs::RecipeCommentHttpResponse.authorUsername",
+      "description": "Serialized HTTP DTO property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageUserHttpResponse.cs::AdminAiUsageUserHttpResponse.inputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
+      "kind": "removed-http-dto-property",
+      "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.username",
+      "description": "Serialized HTTP DTO property was removed.",
       "dimension": "structural"
     },
     {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminAiUsageUserHttpResponse.cs::AdminAiUsageUserHttpResponse.outputTokens",
-      "description": "HTTP DTO property type changed from 'int' to 'long'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Ai/Presentation/Responses/UserAiUsageHttpResponse.cs::UserAiUsageHttpResponse.inputReserved",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Ai/Presentation/Responses/UserAiUsageHttpResponse.cs::UserAiUsageHttpResponse.outputReserved",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Ai/Presentation/Responses/UserAiUsageHttpResponse.cs::UserAiUsageHttpResponse.inputEstimated",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Ai/Presentation/Responses/UserAiUsageHttpResponse.cs::UserAiUsageHttpResponse.outputEstimated",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Ai/Presentation/Responses/UserAiUsageHttpResponse.cs::UserAiUsageHttpResponse.inputRemaining",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Ai/Presentation/Responses/UserAiUsageHttpResponse.cs::UserAiUsageHttpResponse.outputRemaining",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/BodyMetrics/Presentation.Contracts/Features/WaistEntries/Responses/WaistEntryHttpResponse.cs::WaistEntryHttpResponse.revision",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/BodyMetrics/Presentation.Contracts/Features/WeightEntries/Responses/WeightEntryHttpResponse.cs::WeightEntryHttpResponse.revision",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Dietologist/Presentation/Requests/UpdateDietologistPermissionsHttpRequest.cs::UpdateDietologistPermissionsHttpRequest.expectedPermissions",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Dietologist/Presentation/Responses/ClientSummaryHttpResponse.cs::ClientSummaryHttpResponse.invitationId",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Fasting/Presentation.Contracts/Responses/FastingSessionHttpResponse.cs::FastingSessionHttpResponse.durationRevision",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Meals/Presentation/Requests/UpdateMealHttpRequest.cs::UpdateMealHttpRequest.items",
-      "description": "HTTP DTO property type changed from 'IReadOnlyList<MealItemHttpRequest>' to 'IReadOnlyList<MealItemHttpRequest>?'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Notifications/Presentation.Contracts/Responses/WebPushSubscriptionHttpResponse.cs::WebPushSubscriptionHttpResponse.revision",
-      "description": "Required serialized HTTP DTO property was added.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Recipes/Presentation/Requests/UpdateRecipeHttpRequest.cs::UpdateRecipeHttpRequest.languageConfirmed",
-      "description": "HTTP DTO property type changed from 'bool' to 'bool?'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "added-required-http-dto-property",
-      "location": "Modules/Wearables/Presentation/Responses/WearableConnectionHttpResponse.cs::WearableConnectionHttpResponse.revision",
-      "description": "Required serialized HTTP DTO property was added.",
+      "kind": "removed-http-dto-property",
+      "location": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs::UpdateUserHttpRequest.username",
+      "description": "Serialized HTTP DTO property was removed.",
       "dimension": "structural"
     }
   ]

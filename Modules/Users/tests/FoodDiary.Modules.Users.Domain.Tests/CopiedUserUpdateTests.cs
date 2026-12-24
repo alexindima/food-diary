@@ -59,7 +59,6 @@ public sealed class CopiedUserUpdateTests {
         UserPersonalInfoUpdate template = new();
 
         user.UpdatePersonalInfo(template with {
-            Username = " copy-user ",
             FirstName = " Anna ",
             LastName = " Example ",
             BirthDate = birth,
@@ -71,7 +70,6 @@ public sealed class CopiedUserUpdateTests {
 
         Assert.Multiple(
             () => Assert.Equal(default, template),
-            () => Assert.Equal("copy-user", user.Username),
             () => Assert.Equal("Anna", user.FirstName),
             () => Assert.Equal("Example", user.LastName),
             () => Assert.Equal(birth, user.BirthDate),

@@ -15,7 +15,6 @@ public sealed class UserSnapshotCopyTests {
         var birth = new DateTime(1992, 2, 29, 0, 0, 0, DateTimeKind.Utc);
         var image = ImageAssetId.New();
         UserProfileState copy = original with {
-            Username = "snapshot",
             FirstName = "Anna",
             LastName = "Example",
             BirthDate = birth,
@@ -38,7 +37,7 @@ public sealed class UserSnapshotCopyTests {
         };
 
         Assert.Multiple(
-            () => Assert.Equal(new UserPersonalProfileState("snapshot", "Anna", "Example", birth, "F", 68.25, 171.5, ActivityLevel.High), copy.PersonalInfo),
+            () => Assert.Equal(new UserPersonalProfileState("Anna", "Example", birth, "F", 68.25, 171.5, ActivityLevel.High), copy.PersonalInfo),
             () => Assert.Equal(new UserProfileMediaState("https://example.test/profile", image), copy.Media),
             () => Assert.Equal(new UserPreferenceState("{\"web\":[\"water\"]}", "ru", "dark", "modern", PushNotificationsEnabled: true,
                 FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: false,

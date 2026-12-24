@@ -6,7 +6,6 @@ import type { ProfileGoalValues } from './profile-goals.mapper';
 
 export type UserFormValues = ProfileGoalValues & {
     timeZoneId: string | null;
-    username: string | null;
     firstName: string | null;
     lastName: string | null;
     email: string | null;
@@ -21,7 +20,7 @@ export type UserFormValues = ProfileGoalValues & {
 };
 
 export type UserManageAccountFormPatch = Partial<
-    Pick<UserFormValues, 'username' | 'firstName' | 'lastName' | 'birthDate' | 'gender' | 'language' | 'theme' | 'uiStyle' | 'timeZoneId'>
+    Pick<UserFormValues, 'firstName' | 'lastName' | 'birthDate' | 'gender' | 'language' | 'theme' | 'uiStyle' | 'timeZoneId'>
 >;
 
 export type UserManageBodyFormPatch = Partial<Pick<UserFormValues, 'heightCm' | 'activityLevel' | keyof ProfileGoalValues>>;

@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 175,
+    "componentsWithoutDirectSpecs": 176,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -6650,6 +6650,39 @@
       ],
       "inputs": [],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProfileCompletionComponent",
+      "selector": "fd-profile-completion",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.scss"
+      ],
+      "inputs": [
+        {
+          "name": "completion",
+          "type": "ProfileCompleteness | null",
+          "required": true
+        },
+        {
+          "name": "hasWeightLoadError",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "weightRetry",
+          "type": ""
+        },
+        {
+          "name": "complete",
+          "type": "ProfileCompletionTarget"
+        }
+      ],
       "specPath": null
     },
     {

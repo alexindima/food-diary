@@ -15,7 +15,7 @@ public sealed class UserNutritionProfile : AggregateRoot<UserId> {
     public double? DesiredWeightKg { get; internal set; }
     public double? DesiredWaistCm { get; internal set; }
     public double? HeightCm { get; internal set; }
-    public ActivityLevel ActivityLevel { get; internal set; } = ActivityLevel.Moderate;
+    public ActivityLevel? ActivityLevel { get; internal set; }
     public double? DailyCalorieTarget { get; internal set; }
     public double? ProteinTarget { get; internal set; }
     public double? FatTarget { get; internal set; }

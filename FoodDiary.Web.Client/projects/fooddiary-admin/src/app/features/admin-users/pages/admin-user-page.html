@@ -16,7 +16,7 @@
             <div class="admin-user-details__avatar admin-user-details__avatar--initials">{{ detail.initials }}</div>
         }
         <div class="admin-user-details__identity">
-            <h1 class="fd-page-title">{{ account.email || account.username || account.id }}</h1>
+            <h1 class="fd-page-title">{{ account.email || account.id }}</h1>
             <div class="admin-user-details__meta">
                 <span>{{ account.firstName || '-' }} {{ account.lastName || '' }}</span>
                 <span>{{ account.roles.join(', ') || '-' }}</span>

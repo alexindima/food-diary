@@ -545,9 +545,9 @@ describe('Google account linking', () => {
         const result = firstValueFrom(service.linkGoogle('new-google-link-fixture'));
         const request = requests.expectOne({ method: 'POST', url: `${base}/google/link` });
         expect(request.request.body).toEqual({ credential: 'new-google-link-fixture' });
-        request.flush({ ...response.user, username: 'Updated profile', hasGoogleIdentity: true });
+        request.flush({ ...response.user, firstName: 'Updated profile', hasGoogleIdentity: true });
 
-        await expect(result).resolves.toMatchObject({ id: response.user.id, username: 'Updated profile', hasGoogleIdentity: true });
+        await expect(result).resolves.toMatchObject({ id: response.user.id, firstName: 'Updated profile', hasGoogleIdentity: true });
         expect(service.getSessionKey()).toBe(sessionId);
         expect(service.getUserId()).toBe(response.user.id);
     });

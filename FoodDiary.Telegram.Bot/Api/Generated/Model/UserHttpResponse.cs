@@ -6,7 +6,7 @@ namespace FoodDiary.Telegram.Bot.Api.Generated.Model;
 
 internal sealed class UserHttpResponse {
     [JsonPropertyName("activityLevel")]
-    public string ActivityLevel { get; init; } = default!;
+    public string? ActivityLevel { get; init; } = default!;
     [JsonPropertyName("aiConsentAcceptedAt")]
     public DateTime? AiConsentAcceptedAt { get; init; } = default!;
     [JsonPropertyName("birthDate")]
@@ -83,8 +83,6 @@ internal sealed class UserHttpResponse {
     public string? TimeZoneId { get; init; } = default!;
     [JsonPropertyName("uiStyle")]
     public string? UiStyle { get; init; } = default!;
-    [JsonPropertyName("username")]
-    public string? Username { get; init; } = default!;
     [JsonPropertyName("waterGoal")]
     public double? WaterGoal { get; init; } = default!;
     [JsonPropertyName("weightKg")]

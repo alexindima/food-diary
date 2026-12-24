@@ -13,7 +13,6 @@ import { AdminUserSetPasswordDialogComponent } from './admin-user-set-password-d
 const user = {
     id: 'u1',
     email: 'user@example.com',
-    username: 'alex',
     isActive: true,
     isEmailConfirmed: true,
     createdOnUtc: '2026-01-01T00:00:00Z',

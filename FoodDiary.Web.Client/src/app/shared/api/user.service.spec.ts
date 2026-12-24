@@ -33,7 +33,7 @@ const MOCK_USER: User = {
     id: entityId<'user'>('user-1'),
     email: 'test@example.com',
     hasPassword: true,
-    username: 'test-user',
+    firstName: 'test-user',
     calories: USER_CALORIES,
     pushNotificationsEnabled: true,
     fastingPushNotificationsEnabled: false,
@@ -101,8 +101,8 @@ describe('UserService info', () => {
     });
 
     it('should update user and update signal', async () => {
-        const updateData = new UpdateUserDto({ username: 'updated-user' });
-        const updatedUser: User = { ...MOCK_USER, username: 'updated-user' };
+        const updateData = new UpdateUserDto({ firstName: 'updated-user' });
+        const updatedUser: User = { ...MOCK_USER, firstName: 'updated-user' };
 
         const pending = firstValueFrom(service.update(updateData));
 
@@ -161,7 +161,7 @@ describe('UserService session ownership', () => {
     it('does not let a deferred silent read from an old session join or replace the current session cache', () => {
         const oldRead = service.getInfoSilently();
         sessionEvents.notifyAuthenticated();
-        const newUser: User = { ...MOCK_USER, username: 'current-account' };
+        const newUser: User = { ...MOCK_USER, firstName: 'current-account' };
         setCurrentUser(newUser);
 
         const received = vi.fn();
@@ -192,7 +192,7 @@ describe('UserService session ownership', () => {
         const pending = httpMock.expectOne(`${BASE_URL}/${method === 'getOverview' ? 'overview' : 'info'}`);
 
         sessionEvents.notifyAuthenticated();
-        const newSessionUser: User = { ...MOCK_USER, username: 'new-session-user' };
+        const newSessionUser: User = { ...MOCK_USER, firstName: 'new-session-user' };
         setCurrentUser(newSessionUser);
         pending.flush(method === 'getOverview' ? overviewForUser(MOCK_USER) : MOCK_USER);
 
@@ -207,7 +207,7 @@ describe('UserService session ownership', () => {
 
         sessionEvents.notifySessionEnded();
         sessionEvents.notifyAuthenticated();
-        const newSessionUser: User = { ...MOCK_USER, username: 'relogged-in-user' };
+        const newSessionUser: User = { ...MOCK_USER, firstName: 'relogged-in-user' };
         setCurrentUser(newSessionUser);
         pending.flush('offline', { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
 
@@ -240,7 +240,7 @@ describe('UserService mutation session ownership', () => {
         let request: Observable<unknown>;
         switch (action) {
             case 'update': {
-                request = service.update(new UpdateUserDto({ username: 'old-session-edit' }));
+                request = service.update(new UpdateUserDto({ firstName: 'old-session-edit' }));
                 break;
             }
             case 'updateAppearance': {
@@ -268,7 +268,7 @@ describe('UserService mutation session ownership', () => {
         sessionEvents.notifyAuthenticated();
         const newSessionUser: User = {
             ...MOCK_USER,
-            username: 'relogged-in-user',
+            firstName: 'relogged-in-user',
             hasPassword: false,
             aiConsentAcceptedAt: utcInstant('2026-10-21T12:00:00Z'),
         };
@@ -290,8 +290,8 @@ describe('UserService same-session read freshness', () => {
         const next = vi.fn();
         read.subscribe(next);
         const pending = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/${path}` });
-        const saved = { ...MOCK_USER, username: 'saved-profile' };
-        service.update(new UpdateUserDto({ username: saved.username })).subscribe();
+        const saved = { ...MOCK_USER, firstName: 'saved-profile' };
+        service.update(new UpdateUserDto({ firstName: saved.firstName })).subscribe();
         httpMock.expectOne({ method: 'PATCH', url: `${BASE_URL}/info` }).flush(saved);
 
         const response = method === 'getOverview' ? overviewForUser(MOCK_USER) : MOCK_USER;
@@ -317,7 +317,7 @@ describe('UserService same-session read freshness', () => {
         expect(requests).toHaveLength(1);
         await expect(Promise.all([first, second])).resolves.toEqual([MOCK_USER, MOCK_USER]);
         const next = firstValueFrom(service.getInfoSilently());
-        const fresh = { ...MOCK_USER, username: 'fresh-profile' };
+        const fresh = { ...MOCK_USER, firstName: 'fresh-profile' };
         httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/info` }).flush(fresh);
         await expect(next).resolves.toEqual(fresh);
     });
@@ -328,11 +328,11 @@ describe('UserService same-session read freshness', () => {
         const oldRequest = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/info` });
         const next = firstValueFrom(service.getInfoSilently({ fresh: true }));
         const freshRequest = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}/info` });
-        const stale = { ...MOCK_USER, username: 'old-profile' };
-        const updated = { ...MOCK_USER, username: 'updated-profile' };
+        const stale = { ...MOCK_USER, firstName: 'old-profile' };
+        const updated = { ...MOCK_USER, firstName: 'updated-profile' };
 
         oldRequest.flush(stale);
-        expect(service.user()?.username).toBe(MOCK_USER.username);
+        expect(service.user()?.firstName).toBe(MOCK_USER.firstName);
         freshRequest.flush(updated);
 
         await expect(first).resolves.toEqual(stale);
@@ -376,12 +376,11 @@ describe('UserService optional profile names', () => {
         { input: ' \t ', expected: '' },
         { input: ' Updated ', expected: 'Updated' },
     ])('transmits explicit name edits including clears: $input', ({ input, expected }) => {
-        service.update(new UpdateUserDto({ username: input, firstName: input, lastName: input })).subscribe();
+        service.update(new UpdateUserDto({ firstName: input, lastName: input })).subscribe();
 
         const req = httpMock.expectOne(`${BASE_URL}/info`);
         expect(req.request.method).toBe('PATCH');
         expect(JSON.parse(req.request.serializeBody() as string)).toEqual({
-            username: expected,
             firstName: expected,
             lastName: expected,
         });
@@ -867,6 +866,15 @@ describe('UserService paged goal history', () => {
 });
 
 describe('UserService restored account settings', () => {
+    it('leaves activity unset on a new account until the user explicitly selects it', () => {
+        const wire: UserHttpResponse = { ...MOCK_USER, activityLevel: null };
+        service.getInfo().subscribe();
+        httpMock.expectOne(`${BASE_URL}/info`).flush(wire);
+
+        expect(service.user()?.id).toBe(MOCK_USER.id);
+        expect(service.user()?.activityLevel).toBeUndefined();
+    });
+
     it('normalizes a stored activity level and nullable dashboard preferences on sign in', () => {
         const wire: UserHttpResponse = {
             ...MOCK_USER,

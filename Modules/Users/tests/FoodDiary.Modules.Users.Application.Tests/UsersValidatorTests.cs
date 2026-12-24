@@ -111,21 +111,21 @@ public class UsersValidatorTests {
     [Fact]
     public async Task UpdateUser_WithNullUserId_HasError() {
         var v = new UpdateUserCommandValidator();
-        TestValidationResult<UpdateUserCommand> result = await v.TestValidateAsync(new UpdateUserCommand(UserId: null, Username: null, FirstName: null, LastName: null, BirthDate: null, Gender: null, WeightKg: null, HeightCm: null, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null));
+        TestValidationResult<UpdateUserCommand> result = await v.TestValidateAsync(new UpdateUserCommand(UserId: null, FirstName: null, LastName: null, BirthDate: null, Gender: null, WeightKg: null, HeightCm: null, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null));
         result.ShouldHaveValidationErrorFor(c => c.UserId);
     }
 
     [Fact]
     public async Task UpdateUser_WithNegativeWeight_HasError() {
         var v = new UpdateUserCommandValidator();
-        TestValidationResult<UpdateUserCommand> result = await v.TestValidateAsync(new UpdateUserCommand(Guid.NewGuid(), Username: null, FirstName: null, LastName: null, BirthDate: null, Gender: null, -1, HeightCm: null, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null));
+        TestValidationResult<UpdateUserCommand> result = await v.TestValidateAsync(new UpdateUserCommand(Guid.NewGuid(), FirstName: null, LastName: null, BirthDate: null, Gender: null, -1, HeightCm: null, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null));
         result.ShouldHaveValidationErrorFor(c => c.WeightKg);
     }
 
     [Fact]
     public async Task UpdateUser_WithExcessiveWeight_HasError() {
         var validator = new UpdateUserCommandValidator();
-        var command = new UpdateUserCommand(Guid.NewGuid(), Username: null, FirstName: null, LastName: null, BirthDate: null, Gender: null, WeightKg: 500.0001, HeightCm: null, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null);
+        var command = new UpdateUserCommand(Guid.NewGuid(), FirstName: null, LastName: null, BirthDate: null, Gender: null, WeightKg: 500.0001, HeightCm: null, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null);
 
         TestValidationResult<UpdateUserCommand> result = await validator.TestValidateAsync(command);
 
@@ -135,7 +135,7 @@ public class UsersValidatorTests {
     [Fact]
     public async Task UpdateUser_WithExcessiveHeight_HasError() {
         var validator = new UpdateUserCommandValidator();
-        var command = new UpdateUserCommand(Guid.NewGuid(), Username: null, FirstName: null, LastName: null, BirthDate: null, Gender: null, WeightKg: null, HeightCm: 300.0001, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null);
+        var command = new UpdateUserCommand(Guid.NewGuid(), FirstName: null, LastName: null, BirthDate: null, Gender: null, WeightKg: null, HeightCm: 300.0001, ActivityLevel: null, StepGoal: null, HydrationGoal: null, Language: null, Theme: null, UiStyle: null, PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, ProfileImage: null, ProfileImageAssetId: null, DashboardLayout: null, IsActive: null);
 
         TestValidationResult<UpdateUserCommand> result = await validator.TestValidateAsync(command);
 

@@ -58,7 +58,7 @@ describe('UserManageComponent measurement recovery', () => {
         fixture.detectChanges();
 
         const card = fixture.debugElement.query(By.directive(UserManageComparisonWidgetsComponent));
-        const retry = (card.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('fd-ui-inline-alert button');
+        const retry = (card.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('fd-profile-completion .cover__action button');
         expect(retry?.textContent).toContain('ERRORS.RETRY');
         retry?.click();
 
@@ -1587,7 +1587,6 @@ describe('UserManageComponent profile normalization and intents', () => {
             id: entityId<'user'>('u1'),
             email: 'user@example.com',
             hasPassword: true,
-            username: 'alexi',
             firstName: 'Alex',
             lastName: 'User',
             gender: 'female',
@@ -1782,7 +1781,7 @@ type ProfileManageFacadeMock = {
     isSavingProfile: ReturnType<typeof signal<boolean>>;
     profileSavedVersion: ReturnType<typeof signal<number>>;
     goalSavedVersion: WritableSignal<number>;
-    isPremium: WritableSignal<boolean>;
+    planKey: WritableSignal<string>;
     isLinkingGoogle: ReturnType<typeof signal<boolean>>;
     isUnlinkingTelegram: ReturnType<typeof signal<boolean>>;
     telegramUnlinkError: ReturnType<typeof signal<string | null>>;
@@ -1997,7 +1996,7 @@ function createFacadeMock(relationship: DietologistRelationship | null, user: Us
         isSavingProfile: signal(false),
         profileSavedVersion: signal(0),
         goalSavedVersion: signal(0),
-        isPremium: signal(false),
+        planKey: signal('USER_MANAGE.SETTINGS.FREE'),
         isLinkingGoogle: signal(false),
         isUnlinkingTelegram: signal(false),
         telegramUnlinkError: signal<string | null>(null),

@@ -5,7 +5,6 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Responses;
 using FoodDiary.Modules.Identity.Presentation.Security;
 using FoodDiary.Modules.Users.Contracts.Models;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Presentation.Contracts.Responses;
 using Microsoft.AspNetCore.Http;
 
@@ -68,7 +67,6 @@ public static class AuthHttpResponseMappings {
             Id: user.Id,
             Email: user.Email,
             HasPassword: user.HasPassword,
-            Username: null,
             FirstName: null,
             LastName: null,
             BirthDate: null,
@@ -77,7 +75,7 @@ public static class AuthHttpResponseMappings {
             DesiredWeightKg: null,
             DesiredWaistCm: null,
             HeightCm: null,
-            ActivityLevel: ActivityLevel.Minimal.ToString(),
+            ActivityLevel: null,
             DailyCalorieTarget: null,
             ProteinTarget: null,
             FatTarget: null,

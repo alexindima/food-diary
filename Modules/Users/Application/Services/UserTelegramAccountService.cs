@@ -46,7 +46,9 @@ internal sealed class UserTelegramAccountService(
         }
         user.SetLanguage(LanguageCode.FromPreferred(registration.Language).Value);
         user.SetTimeZone(registration.TimeZoneId);
-        user.UpdatePersonalInfoChanges(new UserPersonalInfoChanges(Username: null, registration.FirstName, registration.LastName, FieldChanges.Unchanged<ProfileBirthDate>(), Gender: null, WeightKg: null, HeightCm: FieldChanges.Unchanged<ProfileHeightCm>()));
+        user.UpdatePersonalInfoChanges(new UserPersonalInfoChanges(
+            FirstName: registration.FirstName, LastName: registration.LastName, BirthDate: FieldChanges.Unchanged<ProfileBirthDate>(),
+            Gender: null, WeightKg: null, HeightCm: FieldChanges.Unchanged<ProfileHeightCm>()));
         user.UpdateGoals(new UserGoalUpdate(
             DailyCalorieTarget: 2000,
             ProteinTarget: 150,

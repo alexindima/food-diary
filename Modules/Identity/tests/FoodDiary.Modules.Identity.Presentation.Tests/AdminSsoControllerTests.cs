@@ -73,7 +73,6 @@ public sealed class AdminSsoControllerTests {
             Guid.NewGuid(),
             "admin@example.com",
             HasPassword: true,
-            Username: "admin",
             FirstName: null,
             LastName: null,
             BirthDate: null,

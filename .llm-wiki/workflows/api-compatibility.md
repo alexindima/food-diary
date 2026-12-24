@@ -77,17 +77,18 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The approved transition from `afd7399766d2b6b38cb3042ff8833dad42b0da9a`
-covers 98 structural changes in the two reviewed snapshots. These include
-idempotency keys and write preconditions, required dates and goals, wider AI
-usage counters, and changes to serialized request and response fields. The
-manifest lists each change. Existing shopping-list and admin prompt revisions
-are already part of this baseline.
+The transition from `7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a` removes the
+optional account username from profile writes, user and admin responses, and
+recipe comment authors. The manifest covers four OpenAPI properties, four
+corresponding HTTP DTO properties and three payload keys. Telegram sign-in
+keeps the provider-supplied username. The other two changes allow a null
+`activityLevel` in user and admin responses. The web, admin and bot SDKs
+preserve that distinction until the user selects an activity level.
 
-Release the API, site, PWA, admin client and Telegram bot together in maintenance
-mode. Reload open tabs and update installed clients before affected writes.
-Keep the same operation key when retrying the same request. On a conflict,
-fetch the current state and reconcile the user's changes before resubmitting.
+Update the API, web client, PWA, admin client and Telegram bot together. Stop
+old writers before applying the Users migrations. Refresh installed clients
+and open tabs. Rolling back the schema recreates an empty username column
+and assigns Moderate to accounts with no activity level.
 A new baseline or snapshot pair requires a fresh review.
 
 The guard understands both a raw OpenAPI document and this repository's compact

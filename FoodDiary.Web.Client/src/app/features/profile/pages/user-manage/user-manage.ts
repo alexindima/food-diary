@@ -136,7 +136,7 @@ export class UserManageComponent {
     private lastGoalSavedVersion = 0;
     private goalsRevision: string | undefined;
     protected readonly editingMetrics = signal(false);
-    protected readonly planKey = computed(() => (this.facade.isPremium() ? 'SIDEBAR.PLAN_PRO' : 'USER_MANAGE.SETTINGS.FREE'));
+    protected readonly planKey = this.facade.planKey;
     private pendingProfileSave: ProfileSaveSnapshot | null = null;
     private activeProfileSave: Promise<boolean> | null = null;
     private readonly pendingPasswordSetupIntent = linkedSignal(() => this.intent() === 'set-password');
@@ -547,10 +547,6 @@ export class UserManageComponent {
 
     private syncUserFormFieldValue(field: string, value: string): void {
         switch (field) {
-            case 'username': {
-                this.userForm.username().value.set(normalizeOptionalTextInput(value));
-                break;
-            }
             case 'firstName': {
                 this.userForm.firstName().value.set(normalizeOptionalTextInput(value));
                 break;
@@ -619,7 +615,6 @@ export class UserManageComponent {
 
     private sameProfile(formData: UserFormValues, synced: UserFormValues): boolean {
         const comparableFields = [
-            'username',
             'firstName',
             'lastName',
             'email',

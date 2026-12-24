@@ -31,7 +31,7 @@ public sealed class UserRelatedDataReadIntegrationTests(PostgresDatabaseFixture 
         await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
         var active = User.Create("related-active@example.com", "hash");
         active.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
-        active.UpdatePersonalInfo(username: "author", firstName: "Name");
+        active.UpdatePersonalInfo(firstName: "Name");
         active.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: new FastingReminderDelayUpdate(FirstHours: 6, FollowUpHours: 10)));
         var inactive = User.Create("related-inactive@example.com", "hash");
         inactive.Deactivate();
@@ -53,7 +53,6 @@ public sealed class UserRelatedDataReadIntegrationTests(PostgresDatabaseFixture 
             () => Assert.Equal(3, authors.Count),
             () => Assert.Single(reminders),
             () => Assert.Equal("Name", authors[active.Id].FirstName),
-            () => Assert.Equal("author", authors[active.Id].Username),
             () => Assert.Null(authors[inactive.Id].FirstName),
             () => Assert.Equal(6, reminders[active.Id].ReminderHours),
             () => Assert.Equal(10, reminders[active.Id].FollowUpReminderHours),

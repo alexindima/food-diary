@@ -69,24 +69,24 @@
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "20660857e8bac091e6e1c329b8b38d982b2b6ed9bd5fe648d62eef08221fafc2",
-          "reviewReason": "The bot OpenAPI export now includes agreementVersion and goalsRevision as in the current host. It still supplies the bot SDK through the documented generation command. The bot round-trip fixtures verify both fields."
+          "sha256": "72bf0a8cb5391fe59d0d63579361323cf2d316a43cb82c20b5386baf84532a22",
+          "reviewReason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "1bc60147cacf21c982f58c5829abb740c298e1415060465a37139c6e05fcfb18",
-          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
+          "sha256": "3ccf886ccae09f3893004785b0e545f30ecb24144a7b8b495daaf66854c0f320",
+          "reviewReason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "c13ddba70e3449b0a46ccbf134974415bcdf3f92a25236722fee569b749cb72c",
-          "reviewReason": "The user OpenAPI document and generated dashboard SDK now expose the optional TDEE tracking window. The existing dashboard SDK mapper consumes it without changing transport boundaries, client generation, or the module guidance."
+          "sha256": "4d59c8085a5466caae4afa5446f87264d3003e5e44215ad9ab7643d00009c734",
+          "reviewReason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation."
         }
       ],
-      "reason": "The user OpenAPI document and generated dashboard SDK now expose the optional TDEE tracking window. The existing dashboard SDK mapper consumes it without changing transport boundaries, client generation, or the module guidance.",
+      "reason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation.",
       "baseRef": "HEAD",
-      "gitHead": "49c4ecd2a1d03fc00e972f57d88caa7072b07f98",
-      "reviewedAtUtc": "2026-12-22T18:30:58.9718177Z"
+      "gitHead": "f75388a1b11d5c60bd74f37a5b11a6e5c3aed835",
+      "reviewedAtUtc": "2026-12-24T02:03:12.0587638Z"
     },
     {
       "pageId": "module.mail-services",
@@ -588,18 +588,23 @@
     {
       "pageId": "workflow-api-compatibility",
       "pagePath": ".llm-wiki/workflows/api-compatibility.md",
-      "pageSha256": "10c8bc1523c65f37f073560632d74ea159557035d739fe824e3d43d9b126d434",
+      "pageSha256": "982df14a1f2c1bd09eaf2a662fd59454d1c6bc30248744f3130aae5f027f0cd5",
       "sources": [
         {
+          "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
+          "sha256": "6523e999c0d57fa4a9e7efea2f6ec4120b9b310ba83f8f57090df113d129b45f",
+          "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "8274a3c4a441a304dc4d792746b75ab960668b65c9d3992509fa7eeb96ea1b5a",
-          "reviewReason": "The full snapshot adds the optional TdeeInsightHttpResponse.tracking property and TdeeTrackingHttpResponse schema. The compatibility check reported only additions. Existing routes, required fields and compatibility policy are unchanged."
+          "sha256": "308917e14e83201afa30cd12e304b3d65363257276151549158805b0db13e2c3",
+          "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
         }
       ],
-      "reason": "The full snapshot adds the optional TdeeInsightHttpResponse.tracking property and TdeeTrackingHttpResponse schema. The compatibility check reported only additions. Existing routes, required fields and compatibility policy are unchanged.",
+      "reason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics.",
       "baseRef": "HEAD",
-      "gitHead": "49c4ecd2a1d03fc00e972f57d88caa7072b07f98",
-      "reviewedAtUtc": "2026-12-22T18:30:59.4733680Z"
+      "gitHead": "f75388a1b11d5c60bd74f37a5b11a6e5c3aed835",
+      "reviewedAtUtc": "2026-12-24T02:03:12.7178927Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

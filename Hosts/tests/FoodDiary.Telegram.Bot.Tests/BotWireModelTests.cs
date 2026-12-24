@@ -36,7 +36,7 @@ public sealed class BotWireModelTests {
              "language":"ru","lastLoginAtUtc":"2026-10-07T09:30:00Z","lastName":"Fixture","mustChangePassword":false,
              "profileImage":"https://storage.example/profile","profileImageAssetId":"22222222-2222-2222-2222-222222222222",
              "proteinTarget":100,"pushNotificationsEnabled":true,"socialPushNotificationsEnabled":false,"stepGoal":8000,
-             "surfaceStyle":"flat","theme":"dark","timeZoneId":"Asia/Tbilisi","uiStyle":"classic","username":"fixture",
+             "surfaceStyle":"flat","theme":"dark","timeZoneId":"Asia/Tbilisi","uiStyle":"classic",
              "waterGoal":2000,"weightKg":68.5}
             """ },
     };

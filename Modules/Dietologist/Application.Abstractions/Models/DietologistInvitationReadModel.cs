@@ -16,7 +16,7 @@ public sealed record DietologistInvitationReadModel(
     DateTime? ClientBirthDate,
     string? ClientGender,
     double? ClientHeightCm,
-    ActivityLevel ClientActivityLevel,
+    ActivityLevel? ClientActivityLevel,
     string? DietologistUserEmail,
     string? DietologistFirstName,
     string? DietologistLastName,

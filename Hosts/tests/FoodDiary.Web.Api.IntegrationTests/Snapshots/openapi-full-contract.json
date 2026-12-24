@@ -28228,12 +28228,6 @@
           "Nullable": true
         },
         {
-          "Name": "username",
-          "Required": false,
-          "Type": "string",
-          "Nullable": true
-        },
-        {
           "Name": "waterGoal",
           "Required": false,
           "Type": "number",
@@ -38460,12 +38454,6 @@
           "Nullable": false
         },
         {
-          "Name": "authorUsername",
-          "Required": false,
-          "Type": "string",
-          "Nullable": true
-        },
-        {
           "Name": "createdAtUtc",
           "Required": false,
           "Type": "string",
@@ -42743,12 +42731,6 @@
           "Nullable": true
         },
         {
-          "Name": "username",
-          "Required": false,
-          "Type": "string",
-          "Nullable": true
-        },
-        {
           "Name": "weightKg",
           "Required": false,
           "Type": "number",
@@ -43514,12 +43496,6 @@
         },
         {
           "Name": "uiStyle",
-          "Required": false,
-          "Type": "string",
-          "Nullable": true
-        },
-        {
-          "Name": "username",
           "Required": false,
           "Type": "string",
           "Nullable": true

@@ -53,7 +53,7 @@ internal sealed partial class UserAuthenticationIdentityService {
         var user = User.CreateFacebook(email, passwordHasher.Hash(placeholderPassword), identity.AppId, identity.Subject);
         ApplyExternalUserGoals(user);
         user.UpdatePersonalInfoChanges(new UserPersonalInfoChanges(
-            Username: null, identity.FirstName, identity.LastName, FieldChanges.Unchanged<ProfileBirthDate>(),
+            FirstName: identity.FirstName, LastName: identity.LastName, BirthDate: FieldChanges.Unchanged<ProfileBirthDate>(),
             Gender: null, WeightKg: null, HeightCm: FieldChanges.Unchanged<ProfileHeightCm>()));
         UserEmailVerificationDeliveryModel? delivery = null;
         if (identity.EmailVerificationTokenHash is { } tokenHash && identity.EmailVerificationExpiresAtUtc is { } expiresAtUtc) {

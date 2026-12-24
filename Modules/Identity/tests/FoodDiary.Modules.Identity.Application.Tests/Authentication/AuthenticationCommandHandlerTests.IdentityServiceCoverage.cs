@@ -9,6 +9,51 @@ namespace FoodDiary.Modules.Identity.Application.Tests.Authentication;
 public sealed partial class AuthenticationCommandHandlerTests {
     private static readonly DateTime IdentityCoverageNow = new(2026, 8, 14, 12, 0, 0, DateTimeKind.Utc);
 
+    [Theory]
+    [InlineData("Anna", "Smith")]
+    [InlineData("Anna", null)]
+    [InlineData(null, "Smith")]
+    public async Task AuthenticateGoogleAsync_NewAccount_MapsGivenAndFamilyNamesSeparately(string? firstName, string? lastName) {
+        var repository = new StubUserRepository();
+        UserAuthenticationIdentityService service = CreateUserAuthenticationIdentityService(repository);
+        var identity = new UserGoogleAuthenticationModel(
+            GoogleIssuer, GoogleSubject, "new-google@example.test", FirstName: firstName, LastName: lastName, Locale: "en");
+
+        UserAuthenticationPrincipalModel principal = ResultAssert.Success(
+            await service.AuthenticateGoogleAsync(identity, IdentityCoverageNow, CancellationToken.None));
+
+        User created = Assert.Single(repository.Users);
+        Assert.Multiple(
+            () => Assert.Equal(firstName, created.FirstName),
+            () => Assert.Equal(lastName, created.LastName),
+            () => Assert.Equal(firstName, principal.User.FirstName),
+            () => Assert.Equal(lastName, principal.User.LastName));
+    }
+
+    [Theory]
+    [InlineData("Annie", "Brown")]
+    [InlineData("", "")]
+    public async Task AuthenticateGoogleAsync_RepeatLogin_PreservesEditedOrClearedNames(string firstName, string lastName) {
+        var repository = new StubUserRepository();
+        UserAuthenticationIdentityService service = CreateUserAuthenticationIdentityService(repository);
+        var identity = new UserGoogleAuthenticationModel(
+            GoogleIssuer, GoogleSubject, "returning-google@example.test", FirstName: "Anna", LastName: "Smith", Locale: "en");
+        ResultAssert.Success(await service.AuthenticateGoogleAsync(identity, IdentityCoverageNow, CancellationToken.None));
+        User created = Assert.Single(repository.Users);
+        created.UpdatePersonalInfo(firstName: firstName, lastName: lastName);
+
+        UserAuthenticationPrincipalModel principal = ResultAssert.Success(
+            await service.AuthenticateGoogleAsync(identity, IdentityCoverageNow.AddDays(1), CancellationToken.None));
+
+        Assert.Multiple(
+            () => Assert.Equal(1, repository.AddCallCount),
+            () => Assert.Equal(created.Id, principal.UserId),
+            () => Assert.Equal(firstName, created.FirstName),
+            () => Assert.Equal(lastName, created.LastName),
+            () => Assert.Equal(firstName, principal.User.FirstName),
+            () => Assert.Equal(lastName, principal.User.LastName));
+    }
+
     [Fact]
     public async Task IdentityService_InactiveAccounts_ReturnInvalidCredentials() {
         var passwordUser = User.Create("inactive-password@example.com", "secret");

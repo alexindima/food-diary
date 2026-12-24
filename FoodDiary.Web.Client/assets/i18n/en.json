@@ -2067,7 +2067,7 @@
         "LIST": {
             "CREATE": "Create user",
             "SEARCH": "Search users",
-            "SEARCH_PLACEHOLDER": "Email or username",
+            "SEARCH_PLACEHOLDER": "Email, first name or last name",
             "STATUS": "User status",
             "ACTIVE": "Active",
             "INACTIVE": "Inactive",
@@ -2075,7 +2075,6 @@
             "LOADING": "Loading accounts…",
             "TOTAL": "Accounts found: {{count}}",
             "TABLE": "User accounts",
-            "USERNAME": "Username",
             "ROLES": "Roles",
             "EMPTY": "No users found.",
             "LAST_LOGIN": "Last sign-in",
@@ -6515,6 +6514,10 @@
     },
     "USER_MANAGE": {
         "COVER": {
+            "WEIGHT_UNAVAILABLE": "Could not load your weight",
+            "FIELDS_FILLED": "{{count}} of {{total}} fields completed",
+            "FILLED": "Completed",
+            "MISSING": "Not completed",
             "PROMPT": "Complete your profile",
             "LAST_STEP": "One step left",
             "COMPLETE": "Profile complete",
@@ -6556,7 +6559,7 @@
             "LOCALE": "Language and units",
             "ON": "On",
             "OFF": "Off",
-            "FREE": "Free plan",
+            "FREE": "Free",
             "PLAN": "Subscription"
         },
         "GOOGLE_LINK_SUCCESS": "Google was linked successfully. You can use it to sign in next time.",
@@ -6667,8 +6670,6 @@
         "PASSWORD_RELOGIN": "Your password is saved. Sign in again to continue; previous sessions have been signed out.",
         "CHANGE_PASSWORD_DESCRIPTION": "Password set.",
         "SET_PASSWORD_DESCRIPTION": "Not set. You can sign in with an email code.",
-        "USERNAME": "Username",
-        "USERNAME_PLACEHOLDER": "Enter your username",
         "FIRST_NAME": "First Name",
         "FIRST_NAME_PLACEHOLDER": "Enter your first name",
         "LAST_NAME": "Last Name",
@@ -6692,7 +6693,7 @@
         "PROFILE_STATUS_ERROR": "Failed to save changes",
         "COMPARISON": {
             "COMPLETENESS": "Profile completeness",
-            "COMPLETENESS_HINT": "Birth date, gender, height, and activity improve personal calculations.",
+            "COMPLETENESS_HINT": "These details help us estimate your energy needs and tailor recommendations. Goals and waist size don’t affect your percentage.",
             "BODY_HINT": "These details are used for calorie, nutrition, and activity recommendations.",
             "HEIGHT_CM": "Height, cm",
             "HEIGHT_FT": "Height, ft",
@@ -6948,8 +6949,8 @@
     "SIDEBAR": {
         "COLLAPSE": "Collapse navigation",
         "EXPAND": "Expand navigation",
-        "PLAN_PRO": "Pro",
-        "PLAN_FREE": "Free Account",
+        "PLAN_PRO": "Premium",
+        "PLAN_FREE": "Free",
         "STATUS_USER": "User",
         "STATUS_ADMIN": "Admin",
         "STATUS_DIETOLOGIST": "Dietologist",

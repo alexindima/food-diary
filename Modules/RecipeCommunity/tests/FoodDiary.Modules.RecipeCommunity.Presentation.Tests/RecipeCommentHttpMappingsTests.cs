@@ -61,7 +61,7 @@ public sealed class RecipeCommentHttpMappingsTests {
     public void RecipeCommentModel_ToHttpResponse_MapsAllFields() {
         var model = new RecipeCommentModel(
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
-            "johndoe", "John", "Looks delicious!",
+            "John", "Looks delicious!",
             DateTime.UtcNow, DateTime.UtcNow, IsOwnedByCurrentUser: true);
 
         RecipeCommentHttpResponse response = model.ToHttpResponse();
@@ -70,7 +70,6 @@ public sealed class RecipeCommentHttpMappingsTests {
             () => Assert.Equal(model.Id, response.Id),
             () => Assert.Equal(model.RecipeId, response.RecipeId),
             () => Assert.Equal(model.AuthorId, response.AuthorId),
-            () => Assert.Equal("johndoe", response.AuthorUsername),
             () => Assert.Equal("John", response.AuthorFirstName),
             () => Assert.Equal("Looks delicious!", response.Text),
             () => Assert.True(response.IsOwnedByCurrentUser));
@@ -94,7 +93,7 @@ public sealed class RecipeCommentHttpMappingsTests {
     public void PagedRecipeCommentModel_ToHttpResponse_MapsPageAndData() {
         var model = new RecipeCommentModel(
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
-            "johndoe", "John", "Looks delicious!",
+            "John", "Looks delicious!",
             DateTime.UtcNow, ModifiedAtUtc: null, IsOwnedByCurrentUser: true);
         var paged = new PagedResponse<RecipeCommentModel>(
             [model],

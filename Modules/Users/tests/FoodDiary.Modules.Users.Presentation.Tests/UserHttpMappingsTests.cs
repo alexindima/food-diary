@@ -23,7 +23,6 @@ public sealed class UserHttpMappingsTests {
         var profileImageAssetId = Guid.NewGuid();
         var birthDate = new DateTime(1995, 5, 20, 0, 0, 0, DateTimeKind.Utc);
         var request = new UpdateUserHttpRequest(
-            Username: "alex",
             FirstName: "Alex",
             LastName: "Doe",
             BirthDate: birthDate,
@@ -50,7 +49,6 @@ public sealed class UserHttpMappingsTests {
         UpdateUserCommand command = request.ToCommand(userId);
 
         Assert.Equal(userId, command.UserId);
-        Assert.Equal(request.Username, command.Username);
         Assert.Equal(request.FirstName, command.FirstName);
         Assert.Equal(request.LastName, command.LastName);
         Assert.Equal(request.BirthDate, command.BirthDate);
@@ -152,7 +150,6 @@ public sealed class UserHttpMappingsTests {
         Assert.Equal(id, response.Id);
         Assert.Equal("alex@example.com", response.Email);
         Assert.True(response.HasPassword);
-        Assert.Equal("alex", response.Username);
         Assert.Equal("Alex", response.FirstName);
         Assert.Equal("Doe", response.LastName);
         Assert.Equal(birthDate, response.BirthDate);
@@ -255,7 +252,6 @@ public sealed class UserHttpMappingsTests {
             id,
             "alex@example.com",
             HasPassword: true,
-            Username: "alex",
             FirstName: "Alex",
             LastName: "Doe",
             BirthDate: birthDate,

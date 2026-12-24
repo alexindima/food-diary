@@ -464,13 +464,19 @@ public class UserInvariantTests {
     }
 
     [Fact]
-    public void UpdateActivity_WithSameValues_DoesNotSetModifiedOnUtc() {
+    public void UpdateActivity_ExplicitModerateTouchesNutritionOnlyOnFirstSelection() {
         var user = User.Create("test@example.com", "hash");
+        Assert.Null(user.ActivityLevel);
+
+        user.UpdateActivity(new UserActivityUpdate(ActivityLevel.Moderate));
+        DateTime? modifiedOnUtc = user.NutritionProfile.ModifiedOnUtc;
+        Assert.NotNull(modifiedOnUtc);
 
         user.UpdateActivity(new UserActivityUpdate(ActivityLevel.Moderate));
 
+        Assert.Equal(ActivityLevel.Moderate, user.ActivityLevel);
         Assert.Null(user.ModifiedOnUtc);
-        Assert.Null(user.NutritionProfile.ModifiedOnUtc);
+        Assert.Equal(modifiedOnUtc, user.NutritionProfile.ModifiedOnUtc);
     }
 
     [Fact]
@@ -1037,12 +1043,10 @@ public class UserInvariantTests {
         var user = User.Create("test@example.com", "hash");
 
         user.UpdatePersonalInfo(new UserPersonalInfoUpdate(
-            Username: " alex ",
             FirstName: " Alexey ",
             Gender: "f"));
 
         Assert.Multiple(
-            () => Assert.Equal("alex", user.Username),
             () => Assert.Equal("Alexey", user.FirstName),
             () => Assert.Equal("F", user.Gender));
     }
@@ -1123,6 +1127,20 @@ public class UserInvariantTests {
             HeightCm: ProfileHeightCm.Create(165)));
 
         Assert.Equal(1320, user.CalculateBmr());
+    }
+
+    [Fact]
+    public void CalculateEstimatedTdee_RequiresActivityEvenWhenBmrIsAvailable() {
+        var user = User.Create("test@example.com", "hash");
+        user.UpdatePersonalInfo(birthDate: DateTime.UtcNow.Date.AddYears(-30), gender: "M", weight: 80, height: 180);
+
+        Assert.Equal(1780, user.CalculateBmr());
+        Assert.Null(user.CalculateEstimatedTdee());
+
+        user.UpdateActivity(activityLevel: ActivityLevel.Moderate);
+        user.UpdateActivity(stepGoal: 8000);
+
+        Assert.Equal(2759, user.CalculateEstimatedTdee());
     }
 
     [Fact]

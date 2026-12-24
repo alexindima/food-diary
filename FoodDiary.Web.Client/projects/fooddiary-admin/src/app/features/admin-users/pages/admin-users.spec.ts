@@ -44,7 +44,8 @@ const pagedUsers: PagedResponse<AdminUser> = {
         {
             id: adminId<'user'>('u1'),
             email: 'user@example.com',
-            username: 'alex',
+            firstName: 'Alex',
+            lastName: 'Example',
             isActive: true,
             isEmailConfirmed: true,
             createdOnUtc: adminUtcInstant('2026-01-01T00:00:00Z'),
@@ -334,7 +335,7 @@ describe('AdminUsersComponent activity', () => {
                 isEmailConfirmed: false,
             },
             { ...first, id: adminId<'user'>('u2'), email: 'second@example.com' },
-            { ...first, id: adminId<'user'>('u3'), email: null, username: null, roles: [], telegramUserId: TELEGRAM_ID },
+            { ...first, id: adminId<'user'>('u3'), email: null, firstName: null, lastName: null, roles: [], telegramUserId: TELEGRAM_ID },
             { ...first, id: adminId<'user'>('u4'), email: null },
         ];
         usersService.getUsers.mockReturnValueOnce(of({ ...pagedUsers, items }));
@@ -354,7 +355,7 @@ describe('AdminUsersComponent activity', () => {
         expect(requiredItem(rows, 0).at(-1)).toContain('23:40:00');
         const contacts = [...element.querySelectorAll('tbody .account-cell__contact')].map(cell => cell.textContent.trim());
         expect(contacts).toEqual([first.email, 'second@example.com', `Telegram · ${TELEGRAM_ID}`, '—']);
-        expect(element.querySelector('.account-cell__name')?.textContent).toBe(first.username);
+        expect(element.querySelector('.account-cell__name')?.textContent).toBe('Alex Example');
         const icons = [...element.querySelectorAll('tbody td fd-ui-icon[role="img"]')];
         expect(icons.map(icon => icon.getAttribute('aria-label'))).toEqual([
             'Email не подтверждён',

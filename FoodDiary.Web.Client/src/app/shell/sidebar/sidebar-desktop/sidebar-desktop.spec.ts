@@ -33,7 +33,7 @@ const primaryActionItems: SidebarActionItem[] = [
 const user: User = {
     id: entityId<'user'>('user-1'),
     email: 'user@example.com',
-    username: 'Alex',
+    firstName: 'Alex',
     hasPassword: true,
     pushNotificationsEnabled: true,
     fastingPushNotificationsEnabled: false,

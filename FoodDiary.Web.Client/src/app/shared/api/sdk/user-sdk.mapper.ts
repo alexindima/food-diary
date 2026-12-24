@@ -39,7 +39,6 @@ export function userFromSdk(response: UserHttpResponse): User {
     return {
         ...sdkDefinedFields(value, [
             'goalsRevision',
-            'username',
             'firstName',
             'lastName',
             'birthDate',
@@ -143,7 +142,6 @@ export function waistGoalPageFromSdk(response: WaistGoalHistoryPageHttpResponse)
 export function userUpdateToSdk(data: UpdateUserDto): UpdateUserHttpRequest {
     return {
         timeZoneId: data.timeZoneId,
-        username: data.username,
         firstName: data.firstName,
         lastName: data.lastName,
         gender: data.gender,

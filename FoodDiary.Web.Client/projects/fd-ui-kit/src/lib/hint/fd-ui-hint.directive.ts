@@ -13,6 +13,7 @@ import {
     input,
     TemplateRef,
 } from '@angular/core';
+import { merge } from 'rxjs';
 
 import { FdUiButtonComponent } from '../button/fd-ui-button';
 import { FD_UI_HINT_SHOW_DELAY_MS } from './fd-ui-hint.tokens';
@@ -95,12 +96,12 @@ let nextHintId = 0;
 @Directive({
     selector: '[fdUiHint]',
     host: {
-        '(mouseenter)': 'onMouseEnter()',
-        '(mouseleave)': 'onMouseLeave()',
+        '(pointerenter)': 'onPointerEnter($event)',
+        '(pointerleave)': 'onPointerLeave($event)',
         '(focusin)': 'onFocusIn()',
         '(focusout)': 'onFocusOut()',
         '(click)': 'toggleHint()',
-        '(keydown.escape)': 'onEscape()',
+        '(keydown.escape)': 'dismiss()',
     },
 })
 export class FdUiHintDirective {
@@ -156,12 +157,16 @@ export class FdUiHintDirective {
         });
     }
 
-    protected onMouseEnter(): void {
-        this.queueShow(this.fdUiHintShowDelay());
+    protected onPointerEnter(event: PointerEvent): void {
+        if (event.pointerType !== 'touch') {
+            this.queueShow(this.fdUiHintShowDelay());
+        }
     }
 
-    protected onMouseLeave(): void {
-        this.queueHide();
+    protected onPointerLeave(event: PointerEvent): void {
+        if (event.pointerType !== 'touch') {
+            this.queueHide();
+        }
     }
 
     protected onFocusIn(): void {
@@ -185,7 +190,7 @@ export class FdUiHintDirective {
         }
     }
 
-    protected onEscape(): void {
+    protected dismiss(): void {
         this.cancelPendingDisplay();
         this.hide();
     }
@@ -302,11 +307,19 @@ export class FdUiHintDirective {
             .withViewportMargin(OVERLAY_VIEWPORT_MARGIN)
             .withPositions(this.getPositions());
 
-        return this.overlay.create({
+        const overlay = this.overlay.create({
             positionStrategy: this.positionStrategy,
             scrollStrategy: this.overlay.scrollStrategies.reposition(),
             panelClass: 'fd-ui-hint-panel',
+            eventPredicate: event =>
+                event instanceof KeyboardEvent
+                    ? event.key === 'Escape'
+                    : this.fdUiHintToggleOnClick() && !event.composedPath().includes(this.elementRef.nativeElement),
         });
+        merge(overlay.keydownEvents(), overlay.outsidePointerEvents()).subscribe(() => {
+            this.dismiss();
+        });
+        return overlay;
     }
 
     private getPositions(): ConnectedPosition[] {

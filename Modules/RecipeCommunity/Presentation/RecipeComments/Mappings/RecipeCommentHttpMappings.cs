@@ -31,8 +31,8 @@ public static class RecipeCommentHttpMappings {
 
     extension(RecipeCommentModel model) {
         public RecipeCommentHttpResponse ToHttpResponse() =>
-                new(model.Id, model.RecipeId, model.AuthorId, model.AuthorUsername,
-                    model.AuthorFirstName, model.Text, model.CreatedAtUtc,
+                new(model.Id, model.RecipeId, model.AuthorId, model.AuthorFirstName,
+                    model.Text, model.CreatedAtUtc,
                     model.ModifiedAtUtc, model.IsOwnedByCurrentUser);
     }
 

@@ -34,7 +34,7 @@ public sealed class SystemContentOwnerProvisioner(UsersDbContext dbContext, IMod
             user.EmailConfirmationTokenHash is not null || user.EmailConfirmationTokenExpiresAtUtc is not null ||
             user.EmailConfirmationSentAtUtc is not null || user.PasswordResetTokenHash is not null ||
             user.PasswordResetTokenExpiresAtUtc is not null || user.PasswordResetSentAtUtc is not null || user.LastLoginAtUtc is not null ||
-            user.Username is not null || user.FirstName is not null || user.LastName is not null ||
+            user.FirstName is not null || user.LastName is not null ||
             user.ProfileImage is not null || user.ProfileImageAssetId is not null || user.UserRoles.Count != 0) {
             throw new InvalidOperationException("The reserved content owner identity is occupied by a different account state.");
         }

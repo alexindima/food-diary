@@ -2627,6 +2627,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "activityLevel": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "aiConsentAcceptedAt": {
@@ -2857,10 +2858,6 @@
                         "type": "number"
                     },
                     "uiStyle": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "username": {
                         "nullable": true,
                         "type": "string"
                     },
@@ -4773,6 +4770,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "activityLevel": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "aiConsentAcceptedAt": {
@@ -4931,10 +4929,6 @@
                         "type": "string"
                     },
                     "uiStyle": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "username": {
                         "nullable": true,
                         "type": "string"
                     },

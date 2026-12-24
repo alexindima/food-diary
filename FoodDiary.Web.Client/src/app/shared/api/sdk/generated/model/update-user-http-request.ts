@@ -30,6 +30,5 @@ export interface UpdateUserHttpRequest {
     theme?: string | null;
     timeZoneId?: string | null;
     uiStyle?: string | null;
-    username?: string | null;
     weightKg?: number | null;
 }

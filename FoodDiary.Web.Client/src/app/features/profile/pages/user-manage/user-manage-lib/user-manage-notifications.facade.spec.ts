@@ -505,7 +505,6 @@ function createUser(overrides: Partial<User> = {}): User {
     return {
         id: entityId<'user'>('user-1'),
         email: 'user@example.com',
-        username: 'alexi',
         firstName: 'Alex',
         lastName: 'User',
         hasPassword: true,

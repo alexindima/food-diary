@@ -1,5 +1,6 @@
 import type { AriaLivePoliteness } from '@angular/cdk/a11y';
-import { computed, DestroyRef, DOCUMENT, inject, Service, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, DestroyRef, DOCUMENT, inject, PLATFORM_ID, Service, signal } from '@angular/core';
 import { type Observable, Subject } from 'rxjs';
 
 import { TOAST_EXIT_MS, ToastTimer } from './toast-timer';
@@ -101,7 +102,9 @@ export class FdUiToastService {
     private readonly document = inject(DOCUMENT);
     private readonly destroyRef = inject(DestroyRef);
     private readonly mobile: Partial<MediaQueryList> | undefined =
-        typeof this.document.defaultView?.matchMedia === 'function' ? this.document.defaultView.matchMedia(MOBILE_QUERY) : undefined;
+        isPlatformBrowser(inject(PLATFORM_ID)) && typeof this.document.defaultView?.matchMedia === 'function'
+            ? this.document.defaultView.matchMedia(MOBILE_QUERY)
+            : undefined;
     private readonly narrow = signal(this.mobile?.matches === true);
     private readonly entries = signal<ToastEntry[]>([]);
     private readonly exitTimers = new Set<ReturnType<typeof setTimeout>>();

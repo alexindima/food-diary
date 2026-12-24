@@ -6147,10 +6147,6 @@
                         "format": "uuid",
                         "type": "string"
                     },
-                    "authorUsername": {
-                        "nullable": true,
-                        "type": "string"
-                    },
                     "createdAtUtc": {
                         "format": "date-time",
                         "type": "string"
@@ -8966,10 +8962,6 @@
                         "nullable": true,
                         "type": "string"
                     },
-                    "username": {
-                        "nullable": true,
-                        "type": "string"
-                    },
                     "weightKg": {
                         "format": "double",
                         "nullable": true,
@@ -9353,6 +9345,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "activityLevel": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "aiConsentAcceptedAt": {
@@ -9511,10 +9504,6 @@
                         "type": "string"
                     },
                     "uiStyle": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "username": {
                         "nullable": true,
                         "type": "string"
                     },

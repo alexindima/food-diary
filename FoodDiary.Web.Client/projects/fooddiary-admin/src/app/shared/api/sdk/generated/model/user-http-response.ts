@@ -10,7 +10,7 @@
 import { DashboardLayoutHttpModel } from './dashboard-layout-http-model';
 
 export interface UserHttpResponse {
-    activityLevel?: string;
+    activityLevel?: string | null;
     aiConsentAcceptedAt?: string | null;
     birthDate?: string | null;
     carbTarget?: number | null;
@@ -49,7 +49,6 @@ export interface UserHttpResponse {
     theme?: string | null;
     timeZoneId?: string | null;
     uiStyle?: string | null;
-    username?: string | null;
     waterGoal?: number | null;
     weightKg?: number | null;
 }

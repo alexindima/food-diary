@@ -719,7 +719,6 @@ public sealed class AdminHttpMappingsTests {
             Id: id,
             Email: "user@example.com",
             HasPassword: true,
-            Username: "user",
             FirstName: "Alex",
             LastName: "Tester",
             BirthDate: null,

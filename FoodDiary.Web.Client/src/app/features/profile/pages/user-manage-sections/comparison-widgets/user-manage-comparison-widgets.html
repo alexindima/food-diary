@@ -2,15 +2,17 @@
     <fd-profile-cover
         [userForm]="userForm()"
         [currentWeight]="currentWeight()"
+        [hasWeightLoadError]="hasWeightLoadError()"
         [planLabel]="planLabel()"
         [avatar]="avatar()"
         [saving]="saving()"
         (complete)="complete($event)"
+        (weightRetry)="weightRetry.emit()"
         (avatarSelected)="avatarSelected.emit($event)"
     />
     <fd-profile-metrics
         [userForm]="userForm()"
-        [currentWeight]="currentWeight()"
+        [currentWeight]="currentWeight() ?? null"
         [currentWaist]="currentWaist()"
         [hasChanges]="hasChanges()"
         [hasOtherChanges]="hasOtherChanges()"
@@ -86,14 +88,6 @@
         <fd-ui-inline-alert
             role="alert"
             severity="danger"
-            [hidden]="!hasWeightLoadError()"
-            [message]="'ERRORS.LOAD_FAILED_TITLE' | translate"
-            [primaryActionLabel]="'ERRORS.RETRY' | translate"
-            (primaryAction)="weightRetry.emit()"
-        />
-        <fd-ui-inline-alert
-            role="alert"
-            severity="danger"
             [hidden]="!hasWaistLoadError()"
             [message]="'ERRORS.LOAD_FAILED_TITLE' | translate"
             [primaryActionLabel]="'ERRORS.RETRY' | translate"
@@ -119,12 +113,6 @@
                                 [value]="userForm().email().value()"
                                 [label]="'USER_MANAGE.EMAIL' | translate"
                                 [readonly]="true"
-                            />
-                            <fd-ui-input
-                                data-user-field="username"
-                                [formField]="userForm().username"
-                                [label]="'USER_MANAGE.USERNAME' | translate"
-                                (valueChange)="onTextFieldChange('username', $event)"
                             />
                             <fd-ui-input
                                 data-user-field="firstName"
@@ -173,7 +161,7 @@
                     ><fd-ui-icon class="settings__icon" name="verified_user" /><strong>{{
                         'USER_MANAGE.SETTINGS.PRIVACY' | translate
                     }}</strong
-                    ><span></span><fd-ui-icon class="settings__arrow" name="arrow_forward"
+                    ><span></span><fd-ui-icon class="settings__arrow" name="chevron_right" size="sm"
                 /></a>
                 <details class="settings__details" data-profile-settings="coach">
                     <summary>
@@ -270,11 +258,6 @@
                     </summary>
                     <div class="settings__content"><ng-content select="[profileNotifications]" /></div>
                 </details>
-                <a class="settings__link" data-profile-settings="subscription" routerLink="/premium"
-                    ><fd-ui-icon class="settings__icon" name="credit_card" /><strong>{{ 'USER_MANAGE.SETTINGS.PLAN' | translate }}</strong
-                    ><span>{{ planLabel() }}</span
-                    ><fd-ui-icon class="settings__arrow" name="arrow_forward"
-                /></a>
             </fd-ui-card>
         </section>
     </div>

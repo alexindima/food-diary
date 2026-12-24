@@ -9,7 +9,6 @@ const COMMENT: RecipeCommentHttpResponse = {
     id: 'legacy/comment',
     recipeId: 'local:recipe',
     authorId: 'legacy/user',
-    authorUsername: null,
     authorFirstName: null,
     text: 'Комментарий',
     createdAtUtc: PRECISE_INSTANT,

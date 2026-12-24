@@ -14,10 +14,10 @@ import { DashboardSetupFacade } from '../../lib/dashboard-setup.facade';
 export class DashboardSetupCardComponent {
     protected readonly facade = inject(DashboardSetupFacade);
 
-    public readonly profileComplete = input.required<boolean>();
+    public readonly weightSetupNext = input.required<boolean>();
     public readonly primaryAction = output();
     public readonly goalsAction = output();
     protected readonly primaryActionKey = computed(() =>
-        this.profileComplete() ? 'DASHBOARD.INITIAL_SETUP.WEIGHT' : 'DASHBOARD.INITIAL_SETUP.PROFILE',
+        this.weightSetupNext() ? 'DASHBOARD.INITIAL_SETUP.WEIGHT' : 'DASHBOARD.INITIAL_SETUP.PROFILE',
     );
 }

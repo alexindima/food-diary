@@ -2102,7 +2102,7 @@
         "write:User"
       ],
       "reason": "Separate coordinated provisioning for retained content and public USDA catalog import serializes the fixed infrastructure principal by advisory lock, validates non-auth state and stages the Users factory result. The coordinator saves and verifies COMMIT. The permanent empty principal can survive a later content transaction rollback. ADR 0054.",
-      "technicalSourceSha256": "32a0774ffa0e80bf6b61a0cd8772f09c5d73e01f81fcdcefdb256d1e2089d299"
+      "technicalSourceSha256": "710aa82d1f9155d754d389136077849577ac17cda698ea01671ae783e4097570"
     },
     "Modules/Billing/Infrastructure/Persistence/BillingCancellationRepository.cs": {
       "module": "Billing",

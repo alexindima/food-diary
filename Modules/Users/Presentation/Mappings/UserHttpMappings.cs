@@ -49,7 +49,6 @@ public static class UserHttpMappings {
         public UpdateUserCommand ToCommand(Guid? userId) {
             return new UpdateUserCommand(
                 UserId: userId,
-                Username: request.Username,
                 FirstName: request.FirstName,
                 LastName: request.LastName,
                 BirthDate: request.BirthDate,

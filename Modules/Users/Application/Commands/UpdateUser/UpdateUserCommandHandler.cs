@@ -210,7 +210,6 @@ public sealed class UpdateUserCommandHandler(
             user.SetTimeZone(command.TimeZoneId);
         }
         user.UpdatePersonalInfoChanges(new UserPersonalInfoChanges(
-            Username: command.Username?.Trim(),
             FirstName: command.FirstName?.Trim(),
             LastName: command.LastName?.Trim(),
             BirthDate: birthDateChange,

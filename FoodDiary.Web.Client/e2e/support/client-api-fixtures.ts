@@ -192,7 +192,7 @@ export function createDashboardSnapshot(): Record<string, unknown> {
 }
 
 export function createUser(): UserHttpResponse {
-    return userFixture({ username: 'alexi' });
+    return userFixture({ firstName: 'Alex' });
 }
 
 export function createUserOverview(): Record<string, unknown> {

@@ -121,9 +121,6 @@
     }
 }
 @container (max-width: 455px) {
-    .settings__link[data-profile-settings='subscription'] > span {
-        max-width: 17ch;
-    }
     .settings__fields {
         grid-template-columns: minmax(0, 1fr);
     }

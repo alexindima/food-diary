@@ -36,7 +36,6 @@ public sealed partial class User : AggregateRoot<UserId> {
     public DateTime? PasswordResetSentAtUtc { get; private set; }
     public DateTime? LastLoginAtUtc { get; private set; }
     public UserActivity? Activity { get; [ExcludeFromCodeCoverage] private set; }
-    public string? Username { get; private set; }
     public string? FirstName { get; private set; }
     public string? LastName { get; private set; }
     public DateTime? BirthDate { get => NutritionProfile.BirthDate; private set => NutritionProfile.BirthDate = value; }
@@ -45,7 +44,7 @@ public sealed partial class User : AggregateRoot<UserId> {
     public double? DesiredWeightKg { get => NutritionProfile.DesiredWeightKg; private set => NutritionProfile.DesiredWeightKg = value; }
     public double? DesiredWaistCm { get => NutritionProfile.DesiredWaistCm; private set => NutritionProfile.DesiredWaistCm = value; }
     public double? HeightCm { get => NutritionProfile.HeightCm; private set => NutritionProfile.HeightCm = value; }
-    public ActivityLevel ActivityLevel { get => NutritionProfile.ActivityLevel; private set => NutritionProfile.ActivityLevel = value; }
+    public ActivityLevel? ActivityLevel { get => NutritionProfile.ActivityLevel; private set => NutritionProfile.ActivityLevel = value; }
     public double? DailyCalorieTarget { get => NutritionProfile.DailyCalorieTarget; private set => NutritionProfile.DailyCalorieTarget = value; }
     public double? ProteinTarget { get => NutritionProfile.ProteinTarget; private set => NutritionProfile.ProteinTarget = value; }
     public double? FatTarget { get => NutritionProfile.FatTarget; private set => NutritionProfile.FatTarget = value; }
@@ -373,7 +372,6 @@ public sealed partial class User : AggregateRoot<UserId> {
 
     private UserProfileState GetProfileState() {
         return new UserProfileState(
-            Username,
             FirstName,
             LastName,
             BirthDate,
@@ -408,7 +406,6 @@ public sealed partial class User : AggregateRoot<UserId> {
     }
 
     private void ApplyPersonalProfileState(UserPersonalProfileState state) {
-        Username = state.Username;
         FirstName = state.FirstName;
         LastName = state.LastName;
         BirthDate = state.BirthDate;
