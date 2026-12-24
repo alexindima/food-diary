@@ -1,3 +1,58 @@
-p {
-    margin: 0;
+:host {
+    display: block;
+}
+
+fd-ui-card {
+    container-type: inline-size;
+}
+
+.archive {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    gap: var(--fd-space-md);
+
+    img {
+        width: 100%;
+        height: auto;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: var(--fd-text-body-size);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    &__info {
+        margin-inline-start: calc(-1 * var(--fd-space-xxs));
+        max-width: 100%;
+        --fd-button-font-weight: var(--fd-font-weight-medium);
+        --fd-button-font-size: var(--fd-text-body-sm-size);
+    }
+
+    &__download {
+        --fd-button-text-padding-x: var(--fd-space-md);
+        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+    }
+
+    @container (max-width: 550px) {
+        grid-template-columns: 3.25rem minmax(0, 1fr);
+        gap: var(--fd-space-sm);
+
+        &__download {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @container (max-width: 350px) {
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+
+        h3 {
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+}
+
+.account-delete {
+    align-self: flex-start;
+    --fd-button-font-weight: var(--fd-font-weight-medium);
+    --fd-button-font-size: var(--fd-text-body-sm-size);
 }

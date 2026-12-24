@@ -148,6 +148,7 @@
                                 <fd-ui-input
                                     class="recipe-ingredient__name"
                                     size="md"
+                                    fillColor="var(--fd-bg-surface-raised)"
                                     [value]="row.ingredient.foodName.value ?? ''"
                                     [label]="row.selected ? undefined : ('RECIPE_MANAGE.INGREDIENT_NAME' | translate)"
                                     [attr.title]="row.ingredient.foodName.value"

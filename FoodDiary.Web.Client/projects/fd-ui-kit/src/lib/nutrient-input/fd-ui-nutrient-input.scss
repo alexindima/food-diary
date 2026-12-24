@@ -163,11 +163,6 @@ input.fd-ui-nutrient-input__control[type='number']::-webkit-inner-spin-button {
     border-color: var(--fd-color-danger);
 }
 
-.fd-ui-nutrient-input--disabled {
-    opacity: 0.6;
-    box-shadow: var(--fd-shadow-none);
-}
-
 .fd-ui-nutrient-input--readonly {
     .fd-ui-nutrient-input__control {
         cursor: default;
@@ -186,6 +181,16 @@ input.fd-ui-nutrient-input__control[type='number']::-webkit-inner-spin-button {
 
     .fd-ui-nutrient-input__control {
         text-align: left;
+    }
+}
+
+.fd-ui-nutrient-input--disabled {
+    background: var(--fd-bg-control-disabled);
+    box-shadow: var(--fd-shadow-none);
+
+    .fd-ui-nutrient-input__control {
+        color: var(--fd-color-text-muted);
+        cursor: default;
     }
 }
 

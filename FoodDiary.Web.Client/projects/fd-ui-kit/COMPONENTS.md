@@ -67,6 +67,12 @@ the document. The class does not choose a palette or modify account preferences.
 
 Most inputs accept `size` (`'sm' | 'md' | 'lg'`). The default is `md`.
 
+Disabled fields use the theme's `--fd-bg-control-disabled` fill. Read-only text
+inputs and textareas share that fill and retain keyboard focus and text selection.
+Active date and time pickers keep their regular surface even when direct typing
+is unavailable. For a read-only input that opens a picker, use
+`fillColor="var(--fd-bg-surface-raised)"`. See **Input / Field States** in Storybook.
+
 Text inputs, textareas, dates and times display focus around the complete rounded
 field. The application focus foundation excludes their inner controls to avoid a
 second rectangular outline; forced-color mode retains an outline on the wrapper.

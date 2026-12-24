@@ -136,7 +136,7 @@ it('allows withdrawal of existing marketing consent while the feature is disable
 it('shows the two consent choices independently and keeps data actions available', async () => {
     await setupAsync();
     const root = fixture.nativeElement as HTMLElement;
-    const [health, ai] = Array.from(root.querySelectorAll('.privacy-settings__choices fd-ui-card'));
+    const [health, ai] = Array.from(root.querySelectorAll('.privacy-settings__choices fd-privacy-consent-row'));
     assert.isDefined(health);
     assert.isDefined(ai);
     expect(health.textContent).toContain('PRIVACY_CHOICES.HEALTH_ALLOWED');
@@ -154,17 +154,23 @@ it('shows the two consent choices independently and keeps data actions available
 function click(label: string): void {
     const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'));
     const button = buttons.find(value => value.textContent.includes(label));
-    expect(button, label).toBeDefined();
-    button?.click();
+    assert.isDefined(button, label);
+    const row = button.closest('details');
+    if (row !== null && !row.open) {
+        row.open = true;
+    }
+    button.click();
     fixture.detectChanges();
 }
 
 describe('PrivacySettingsComponent health withdrawal', () => {
     beforeEach(async () => setupAsync());
 
-    it('offers a copy and full account deletion after withdrawal without deleting automatically', () => {
+    it('offers a copy and full account deletion after withdrawal without deleting automatically', async () => {
+        dialogs.open.mockReturnValue({ afterClosed: () => of(true) });
         expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('PRIVACY_CHOICES.DELETE_OFFER_TITLE');
         click('PRIVACY_CHOICES.WITHDRAW');
+        await fixture.whenStable();
         expect(privacy.chooseAsync).toHaveBeenCalledWith(1, false);
         state.update(value => ({ ...value, healthAcceptedAtUtc: null, healthDeclinedAtUtc: '2026-11-02T11:00:00Z' }));
         fixture.detectChanges();
@@ -172,6 +178,8 @@ describe('PrivacySettingsComponent health withdrawal', () => {
         expect(deletion.confirmAsync).not.toHaveBeenCalled();
         click('PRIVACY_CHOICES.DOWNLOAD');
         expect(privacy.downloadAsync).toHaveBeenCalledOnce();
+        await fixture.whenStable();
+        fixture.detectChanges();
         click('PRIVACY_CHOICES.DELETE_ACCOUNT');
         expect(deletion.confirmAsync).toHaveBeenCalledOnce();
         expect(privacy.chooseAsync).toHaveBeenCalledExactlyOnceWith(1, false);

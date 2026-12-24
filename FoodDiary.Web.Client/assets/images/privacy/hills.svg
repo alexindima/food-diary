@@ -1,0 +1,19 @@
+<svg viewBox="0 0 440 160" preserveAspectRatio="xMaxYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#ffbe4b">
+        <circle cx="321" cy="51" r="42" opacity=".11" />
+        <circle cx="321" cy="51" r="33" opacity=".22" />
+        <circle cx="321" cy="51" r="24" opacity=".77" />
+    </g>
+    <path d="M0 129l53-12 23-13 50 14 50-28 16 4 62-49 46 37 21-9 56 27 63-34v94H0z" fill="#9fc4ff" opacity=".29" />
+    <path d="m205 85 49-40 33 27-24-12-6 6-5-12z" fill="#f8fcff" opacity=".7" />
+    <path d="M0 160 102 125 166 118 246 87 286 104 348 74 409 97 440 76V160Z" fill="#81a9ff" opacity=".45" />
+    <path d="M50 160 195 134 264 110 301 114 399 77 440 95V160Z" fill="#5187ef" opacity=".47" />
+    <path d="M117 160 216 145 302 127 365 108 397 113 440 94V160Z" fill="#5db8cd" opacity=".74" />
+    <path d="M190 160 318 138 370 132 440 108V160Z" fill="#2979d9" opacity=".8" />
+    <path d="M245 160Q358 142 440 134V160Z" fill="#2c61b6" opacity=".58" />
+    <g fill="#20598c">
+        <path d="M385 144h25l-8-15h5l-7-12h4l-7-15-6 15h3l-7 12h5zM404 141h30l-10-18h6l-9-15h5l-8-19-8 19h5l-9 15h6z" />
+        <path d="M362 148h18l-6-11h4l-6-10h3l-5-11-5 11h3l-5 10h3z" />
+    </g>
+    <path d="M196 42q6-3 11 0 2-6 9-6m-1-12q5-2 9 1 2-5 6-5m-23 34q4-2 8 0 1-4 6-4" fill="none" stroke="#7e9fe8" stroke-linecap="round" stroke-width="1.6" />
+</svg>

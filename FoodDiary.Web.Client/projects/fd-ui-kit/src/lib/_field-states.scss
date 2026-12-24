@@ -1,0 +1,24 @@
+// Picker controls can be read-only while their calendar or menu is still available.
+@mixin non-editable($field, $state: ':disabled') {
+    .#{$field}__control-wrap:has(.#{$field}__control#{$state}) {
+        background: var(--fd-bg-control-disabled);
+        cursor: default;
+        @content;
+
+        :disabled {
+            cursor: default;
+            color: var(--fd-color-text-muted);
+            opacity: 1;
+            -webkit-text-fill-color: currentColor;
+        }
+
+        .#{$field}__label {
+            background: inherit;
+        }
+
+        // The floating label straddles the surface outside the field and the fill inside.
+        .#{$field}--floating & .#{$field}__label {
+            background-image: linear-gradient(var(--fd-bg-surface-raised) 50%, transparent 50%);
+        }
+    }
+}

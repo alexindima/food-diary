@@ -1,3 +1,5 @@
+@use '../field-states';
+
 :host {
     display: block;
 }
@@ -248,3 +250,5 @@
         height: var(--fd-size-control-lg);
     }
 }
+
+@include field-states.non-editable('fd-ui-autocomplete');

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 118 101" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="mrg-bowl" x1="0" y1="0" x2="1" y2=".75">
+            <stop stop-color="#c2abff" />
+            <stop offset=".65" stop-color="#8756ed" />
+            <stop offset="1" stop-color="#6337cf" />
+        </linearGradient>
+        <path id="mrg-spark" d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8" />
+    </defs>
+    <ellipse cx="60" cy="92" rx="43" ry="5" fill="#7255d8" opacity=".14" />
+    <g stroke="#936aff" stroke-width="3.4" stroke-linecap="round" fill="none">
+        <path d="M9 40V28q0-9 9-9h13m57 0h11q9 0 9 10v10M8 68v11q0 8 9 8h8m66 0h8q9 0 9-9V68" />
+    </g>
+    <path d="M81 52q16-40 20-39t2 7L89 55" fill="#779feb" />
+    <ellipse cx="58" cy="52" rx="42" ry="16" fill="#e0c9ff" />
+    <path d="M54 51Q22 52 23 33Q40 25 54 51M52 53Q29 22 50 23Q61 34 52 53M65 51Q68 24 90 28Q92 49 65 51" fill="#15bb97" />
+    <circle cx="39" cy="49" r="10" fill="#ff7970" />
+    <circle cx="76" cy="44" r="10" fill="#f5952f" />
+    <ellipse cx="59" cy="47" rx="14" ry="16" transform="rotate(30 59 47)" fill="#fff8ea" />
+    <circle cx="58" cy="48" r="8" fill="#ffc33b" />
+    <path d="M16 51Q55 67 100 51Q95 84 58 86Q25 84 16 51" fill="url(#mrg-bowl)" />
+    <path d="M16 51Q55 67 100 51" fill="none" stroke="#ede2ff" stroke-width="3" />
+    <path d="M34 66q5 7 15 9" fill="none" stroke="#d1bdff" stroke-width="3" stroke-linecap="round" />
+    <use href="#mrg-spark" x="69" y="14" fill="#fcad28" />
+    <use href="#mrg-spark" x="94" y="61" fill="#fff" />
+    <circle cx="46" cy="12" r="2.2" fill="#995aff" />
+</svg>

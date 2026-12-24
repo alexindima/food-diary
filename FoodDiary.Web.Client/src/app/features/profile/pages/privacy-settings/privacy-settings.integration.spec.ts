@@ -26,8 +26,9 @@ const INITIAL_STATE: UserPrivacyState = {
     aiAcceptedAtUtc: null,
     marketingAcceptedAtUtc: null,
 };
-const HEALTH_CARD = '.privacy-settings__choices > fd-ui-card:first-of-type';
-const AI_CARD = '.privacy-settings__choices > fd-ui-card:last-of-type';
+const HEALTH_CARD = 'details[data-consent="health"]';
+const AI_CARD = 'details[data-consent="ai"]';
+const PRIVACY_DIALOG = 'fd-privacy-consent-dialog';
 const AI_DIALOG = 'fd-ai-consent-dialog';
 const HEALTH_DIALOG = 'fd-health-consent-dialog';
 const DELETE_DIALOG = 'fd-confirm-delete-dialog';
@@ -119,6 +120,13 @@ function renderedButton(parent: ParentNode, label: string): HTMLButtonElement {
     return match;
 }
 
+function expandConsent(page: HTMLElement, selector: string): HTMLElement {
+    const row = renderedSurface(page, selector);
+    renderedSurface(row, 'summary').click();
+    expect(row.hasAttribute('open')).toBe(true);
+    return row;
+}
+
 async function chooseDeleteActionAsync(harness: RouterTestingHarness, label: string): Promise<void> {
     const action = await vi.waitFor(() => {
         harness.detectChanges();
@@ -165,6 +173,64 @@ describe('Routed privacy policy link', () => {
     });
 });
 
+describe('Routed privacy disclosures and withdrawal', () => {
+    it('starts with both consents closed and shows the existing terms without changing either choice', async () => {
+        const { updatePrivacy } = configurePrivacy();
+        const harness = await renderPrivacyAsync();
+        const page = renderedSurface(document, 'fd-privacy-settings');
+        for (const [row, status] of [
+            [HEALTH_CARD, 'GRANTED'],
+            [AI_CARD, 'NOT_GRANTED'],
+        ] as const) {
+            const choice = renderedSurface(page, row);
+            expect(choice.hasAttribute('open')).toBe(false);
+            expect(renderedSurface(choice, 'summary').textContent).toContain(`PRIVACY_CHOICES.${status}`);
+        }
+        for (const [row, terms] of [
+            [HEALTH_CARD, 'HEALTH_TEXT'],
+            [AI_CARD, 'AI_DETAILS'],
+        ] as const) {
+            const choice = expandConsent(page, row);
+            renderedButton(choice, 'PRIVACY_CHOICES.DETAILS').click();
+            await redrawAsync(harness);
+            const dialog = renderedSurface(document, PRIVACY_DIALOG);
+            expect(dialog.textContent).toContain(`PRIVACY_CHOICES.${terms}`);
+            if (row === HEALTH_CARD) {
+                expect(dialog.textContent).toContain('PRIVACY_CHOICES.WITHDRAWAL');
+            }
+            renderedButton(dialog, 'COMMON.CLOSE').click();
+            await redrawAsync(harness);
+            renderedSurface(choice, 'summary').click();
+            expect(choice.hasAttribute('open')).toBe(false);
+        }
+        expect(updatePrivacy).not.toHaveBeenCalled();
+    });
+
+    it('only withdraws health consent after explicit confirmation and keeps the AI choice intact', async () => {
+        const { updatePrivacy, deleteCurrentUser } = configurePrivacy({ ...INITIAL_STATE, aiAcceptedAtUtc: ACCEPTED_AT });
+        const harness = await renderPrivacyAsync();
+        const page = renderedSurface(document, 'fd-privacy-settings');
+        const health = expandConsent(page, HEALTH_CARD);
+        const withdraw = renderedButton(health, 'PRIVACY_CHOICES.WITHDRAW');
+        withdraw.click();
+        await redrawAsync(harness);
+        const dialog = renderedSurface(document, PRIVACY_DIALOG);
+        expect(dialog.textContent).toContain('PRIVACY_CHOICES.HEALTH_WARNING');
+        renderedButton(dialog, 'COMMON.CANCEL').click();
+        await redrawAsync(harness);
+        expect(updatePrivacy).not.toHaveBeenCalled();
+
+        withdraw.click();
+        await redrawAsync(harness);
+        renderedButton(renderedSurface(document, PRIVACY_DIALOG), 'PRIVACY_CHOICES.WITHDRAW').click();
+        await redrawAsync(harness);
+        expect(updatePrivacy).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.HealthTracking, false, PRIVACY_NOTICE_VERSION);
+        expect(renderedSurface(page, AI_CARD).textContent).toContain('PRIVACY_CHOICES.AI_WARNING_WITHOUT_HEALTH');
+        expect(page.textContent).toContain('PRIVACY_CHOICES.DELETE_OFFER_TITLE');
+        expect(deleteCurrentUser).not.toHaveBeenCalled();
+    });
+});
+
 describe('Routed privacy consent choices', () => {
     it('recovers from the initial read error and grants health consent after native review', async () => {
         const { getPrivacy, updatePrivacy } = configurePrivacy({ ...INITIAL_STATE, healthAcceptedAtUtc: null });
@@ -173,7 +239,7 @@ describe('Routed privacy consent choices', () => {
         const page = renderedSurface(document, 'fd-privacy-settings');
         expect(page.textContent).toContain('PRIVACY_CHOICES.ERROR');
 
-        renderedButton(renderedSurface(page, HEALTH_CARD), 'PRIVACY_CHOICES.REVIEW').click();
+        renderedButton(expandConsent(page, HEALTH_CARD), 'PRIVACY_CHOICES.REVIEW').click();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(document.querySelector(HEALTH_DIALOG)).not.toBeNull();
@@ -200,7 +266,7 @@ describe('Routed privacy consent choices', () => {
         const { updatePrivacy } = configurePrivacy();
         const harness = await renderPrivacyAsync();
         const page = renderedSurface(document, 'fd-privacy-settings');
-        const review = renderedButton(renderedSurface(page, AI_CARD), 'PRIVACY_CHOICES.REVIEW');
+        const review = renderedButton(expandConsent(page, AI_CARD), 'PRIVACY_CHOICES.REVIEW');
         review.click();
         review.click();
         await redrawAsync(harness);
@@ -220,7 +286,7 @@ describe('Routed privacy consent choices', () => {
         const { updatePrivacy } = configurePrivacy();
         const harness = await renderPrivacyAsync();
         const page = renderedSurface(document, 'fd-privacy-settings');
-        renderedButton(renderedSurface(page, AI_CARD), 'PRIVACY_CHOICES.REVIEW').click();
+        renderedButton(expandConsent(page, AI_CARD), 'PRIVACY_CHOICES.REVIEW').click();
         await redrawAsync(harness);
         const dialog = renderedSurface(document, AI_DIALOG);
         const accept = renderedButton(dialog, 'AI_CONSENT.ACCEPT');
@@ -234,6 +300,11 @@ describe('Routed privacy consent choices', () => {
         expect(updatePrivacy).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.AiProcessing, true, PRIVACY_NOTICE_VERSION);
         expect(renderedSurface(page, AI_CARD).textContent).toContain('PRIVACY_CHOICES.AI_ALLOWED');
         renderedButton(renderedSurface(page, AI_CARD), 'PRIVACY_CHOICES.WITHDRAW').click();
+        await redrawAsync(harness);
+        expect(updatePrivacy).toHaveBeenCalledOnce();
+        const confirmation = renderedSurface(document, PRIVACY_DIALOG);
+        expect(confirmation.textContent).toContain('PRIVACY_CHOICES.AI_WARNING');
+        renderedButton(confirmation, 'PRIVACY_CHOICES.WITHDRAW').click();
         await redrawAsync(harness);
 
         expect(updatePrivacy).toHaveBeenLastCalledWith(PrivacyConsentPurpose.AiProcessing, false, PRIVACY_NOTICE_VERSION);
@@ -267,8 +338,11 @@ describe('Routed privacy account actions', () => {
         pending.error(new Error('Export unavailable'));
         await redrawAsync(harness);
         expect(page.textContent).toContain('PRIVACY_CHOICES.ERROR');
-        expect(download.disabled).toBe(false);
-        expect(remove.disabled).toBe(false);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(download.disabled).toBe(false);
+            expect(remove.disabled).toBe(false);
+        });
         download.click();
         await vi.waitFor(() => {
             expect(exportPersonalData).toHaveBeenCalledTimes(2);

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 595,
-    "componentsWithoutDirectSpecs": 176,
-    "inputs": 2149,
+    "components": 597,
+    "componentsWithoutDirectSpecs": 177,
+    "inputs": 2150,
     "outputs": 673,
     "apiCalls": 359,
-    "templatesWithTranslations": 440,
-    "translationKeys": 2641,
-    "consumerEdges": 1569,
-    "consumedComponents": 395,
-    "unconsumedComponents": 199
+    "templatesWithTranslations": 441,
+    "translationKeys": 2637,
+    "consumerEdges": 1573,
+    "consumedComponents": 396,
+    "unconsumedComponents": 200
   },
   "components": [
     {
@@ -14326,7 +14326,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.spec.ts"
     },
     {
       "class": "ChangePasswordDialogComponent",
@@ -14351,6 +14351,36 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts"
+    },
+    {
+      "class": "PrivacyConsentDialogComponent",
+      "selector": "fd-privacy-consent-dialog",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PrivacyConsentRowComponent",
+      "selector": "fd-privacy-consent-row",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "keyof typeof choices",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "PrivacyMarketingSettingsComponent",
@@ -29642,14 +29672,23 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.html",
       "keys": [
         "DISABLED_HINTS.ACCOUNT_ACTION_BUSY",
+        "PRIVACY_CHOICES.ARCHIVE_INFO",
+        "PRIVACY_CHOICES.ARCHIVE_TITLE",
         "PRIVACY_CHOICES.DATA_TITLE",
         "PRIVACY_CHOICES.DELETE_ACCOUNT",
         "PRIVACY_CHOICES.DELETE_OFFER_TEXT",
         "PRIVACY_CHOICES.DELETE_OFFER_TITLE",
         "PRIVACY_CHOICES.DOWNLOAD",
-        "PRIVACY_CHOICES.DOWNLOAD_SCOPE",
-        "USER_MANAGE.DELETE_ACCOUNT_ERROR",
-        "USER_MANAGE.DELETE_ACCOUNT_HINT"
+        "USER_MANAGE.DELETE_ACCOUNT_ERROR"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
+      "keys": [
+        "PRIVACY_CHOICES.DETAILS",
+        "PRIVACY_CHOICES.HOW_IT_WORKS",
+        "PRIVACY_CHOICES.RELOAD"
       ]
     },
     {
@@ -29711,18 +29750,10 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "keys": [
-        "PRIVACY_CHOICES.AI_CARD_TITLE",
-        "PRIVACY_CHOICES.AI_DETAILS",
-        "PRIVACY_CHOICES.DETAILS",
+        "PRIVACY_CHOICES.CONSENTS",
         "PRIVACY_CHOICES.ERROR",
-        "PRIVACY_CHOICES.HEALTH_CARD_TITLE",
-        "PRIVACY_CHOICES.HEALTH_TEXT",
         "PRIVACY_CHOICES.RELOAD",
-        "PRIVACY_CHOICES.REVIEW",
-        "PRIVACY_CHOICES.SUBTITLE",
         "PRIVACY_CHOICES.TITLE",
-        "PRIVACY_CHOICES.WITHDRAW",
-        "PRIVACY_CHOICES.WITHDRAWAL",
         "USER_MANAGE.PRIVACY_POLICY_LINK"
       ]
     },
@@ -29774,7 +29805,6 @@
         "USER_MANAGE.SETTINGS.APP",
         "USER_MANAGE.SETTINGS.LOCALE",
         "USER_MANAGE.SETTINGS.PERSONAL",
-        "USER_MANAGE.SETTINGS.PRIVACY",
         "USER_MANAGE.THEME",
         "USER_MANAGE.TIME_ZONE",
         "USER_MANAGE.TIME_ZONE_HINT",
@@ -29865,7 +29895,8 @@
         "IMAGE_UPLOAD_FIELD.REPLACE",
         "USER_MANAGE.BILLING_MANAGE",
         "USER_MANAGE.COMPARISON.AVATAR_ACTIONS",
-        "USER_MANAGE.SETTINGS.PLAN"
+        "USER_MANAGE.SETTINGS.PLAN",
+        "USER_MANAGE.SETTINGS.PRIVACY"
       ]
     },
     {
@@ -39598,13 +39629,35 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
+        "ariaHasPopup",
         "disabled",
         "disabledReason",
         "fill",
         "icon",
         "loading",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaHasPopup",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "size",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -39658,6 +39711,20 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -39678,20 +39745,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "icon"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 4,
-      "inputsUsed": [
-        "fill",
-        "loading",
-        "variant"
       ],
       "outputsHandled": []
     },
@@ -41846,7 +41899,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
     },
@@ -43255,6 +43308,18 @@
       "occurrences": 1,
       "inputsUsed": [
         "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
         "title"
       ],
       "outputsHandled": []
@@ -45555,8 +45620,21 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "name"
       ],
@@ -45581,10 +45659,9 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 14,
+      "occurrences": 12,
       "inputsUsed": [
-        "name",
-        "size"
+        "name"
       ],
       "outputsHandled": []
     },
@@ -45607,7 +45684,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.html",
-      "occurrences": 6,
+      "occurrences": 7,
       "inputsUsed": [
         "name",
         "size"
@@ -47404,6 +47481,7 @@
         "appearance",
         "ariaLabel",
         "error",
+        "fillColor",
         "label",
         "maxLength",
         "maximum",
@@ -50155,8 +50233,8 @@
       "selector": "fd-ui-status-badge",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 2,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
+      "occurrences": 1,
       "inputsUsed": [
         "tone"
       ],
@@ -53110,7 +53188,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "occurrences": 1,
       "inputsUsed": [
-        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -53433,6 +53510,18 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
       "occurrences": 1,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PrivacyConsentRowComponent",
+      "selector": "fd-privacy-consent-row",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "kind"
+      ],
       "outputsHandled": []
     },
     {

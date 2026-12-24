@@ -1,0 +1,20 @@
+<svg viewBox="0 0 108 84" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="mrg-folder" x1=".15" x2=".92" y2="1">
+            <stop stop-color="#77bcff" />
+            <stop offset="1" stop-color="#2b5ff5" />
+        </linearGradient>
+        <path id="mrg-spark" d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8" />
+    </defs>
+    <ellipse cx="54" cy="75" rx="42" ry="5" fill="#4070e4" opacity=".12" />
+    <g transform="rotate(-7 50 42)">
+        <path d="M13 25q0-6 6-6h21l8 9h40q6 0 6 6v31q0 5-5 5H19q-6 0-6-6Z" fill="#2b59cf" />
+        <rect x="27" y="14" width="49" height="49" rx="5" fill="#aecaff" />
+        <rect x="36" y="9" width="44" height="52" rx="5" fill="#fafeff" stroke="#a4c4fc" stroke-width="1.4" transform="rotate(13 58 35)" />
+        <path d="m47 20 22 5m-23 2 12 3" stroke="#a2c5ff" stroke-width="3" stroke-linecap="round" />
+        <path d="M19 36Q21 32 25 32H93Q99 32 98 39L91 66Q90 71 85 71H19Q14 70 14 65Z" fill="url(#mrg-folder)" />
+        <path d="M56 41v18m-8-7 8 8 8-8" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <use href="#mrg-spark" x="88" y="12" fill="#ffb232" />
+    <circle cx="9" cy="53" r="2.6" fill="#19bca4" />
+</svg>

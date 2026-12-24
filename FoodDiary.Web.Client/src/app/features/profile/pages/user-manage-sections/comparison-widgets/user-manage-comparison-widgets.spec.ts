@@ -74,18 +74,26 @@ afterEach(() => {
     }
 });
 
-describe('Profile time zone saved selection', () => {
-    it('offers subscription management only in the profile cover', () => {
+describe('Profile navigation', () => {
+    it('keeps subscription and privacy together in the cover and outside the settings accordions', () => {
         const host = fixture.nativeElement as HTMLElement;
-        const link = host.querySelector<HTMLAnchorElement>('fd-profile-cover a[href="/premium"]');
+        const billing = host.querySelector('fd-profile-cover [data-tour-id="user-manage-billing"]');
+        const privacy = host.querySelector('fd-profile-cover [data-tour-id="user-manage-privacy"]');
+        if (!(billing instanceof HTMLAnchorElement) || !(privacy instanceof HTMLAnchorElement)) {
+            throw new Error('Expected both navigation links in the profile cover');
+        }
 
+        expect(billing.getAttribute('href')).toBe('/premium');
+        expect(privacy.getAttribute('href')).toBe('/privacy-settings');
+        expect(billing.nextElementSibling).toBe(privacy);
         expect(host.querySelectorAll('a[href="/premium"]')).toHaveLength(1);
-        expect(link, 'Subscription management must be visible in the first profile card').not.toBeNull();
-        expect(link?.closest('details')).toBeNull();
+        expect(host.querySelectorAll('a[href="/privacy-settings"]')).toHaveLength(1);
+        expect(host.querySelector('.settings a[href="/privacy-settings"]')).toBeNull();
         expect(host.querySelector('[profileBilling]')).toBeNull();
-        expect(host.querySelector('[data-tour-id="user-manage-billing"]')).toBe(link);
     });
+});
 
+describe('Profile time zone saved selection', () => {
     it('preserves the saved zone without dirtying the profile when Enter follows focus alone', async () => {
         input.focus();
         fixture.detectChanges();

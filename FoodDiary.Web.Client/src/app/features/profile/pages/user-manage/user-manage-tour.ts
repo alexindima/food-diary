@@ -19,6 +19,13 @@ export const USER_MANAGE_TOUR: LocalizedTourConfig = {
             placement: 'bottom',
         },
         {
+            id: 'privacy',
+            target: 'user-manage-privacy',
+            titleKey: 'PRIVACY_TITLE',
+            descriptionKey: 'PRIVACY_DESCRIPTION',
+            placement: 'bottom',
+        },
+        {
             id: 'body',
             target: 'user-manage-body',
             titleKey: 'BODY_TITLE',
@@ -38,13 +45,6 @@ export const USER_MANAGE_TOUR: LocalizedTourConfig = {
             titleKey: 'DIETOLOGIST_TITLE',
             descriptionKey: 'DIETOLOGIST_DESCRIPTION',
             placement: 'bottom',
-        },
-        {
-            id: 'privacy',
-            target: 'user-manage-privacy',
-            titleKey: 'PRIVACY_TITLE',
-            descriptionKey: 'PRIVACY_DESCRIPTION',
-            placement: 'top',
         },
         {
             id: 'help',

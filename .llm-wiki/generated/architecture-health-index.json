@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 121,
+    "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 176,
+    "componentsWithoutDirectSpecs": 177,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1500,6 +1500,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts"
+    },
+    {
+      "class": "PrivacyConsentDialogComponent",
+      "selector": "fd-privacy-consent-dialog",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.html",
+      "specPath": null
     },
     {
       "class": "TelegramDisconnectDialogComponent",
@@ -6627,15 +6635,32 @@
       "specPath": null
     },
     {
-      "class": "AccountDeletionOfferComponent",
-      "selector": "fd-account-deletion-offer",
+      "class": "PrivacyConsentDialogComponent",
+      "selector": "fd-privacy-consent-dialog",
       "feature": "profile",
-      "path": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.scss"
-      ],
+      "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.html",
+      "stylePaths": [],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PrivacyConsentRowComponent",
+      "selector": "fd-privacy-consent-row",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "keyof typeof choices",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },

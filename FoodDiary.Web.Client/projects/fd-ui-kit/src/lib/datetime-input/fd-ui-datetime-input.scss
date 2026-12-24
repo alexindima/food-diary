@@ -1,3 +1,4 @@
+@use '../field-states';
 @use '../../../../../src/styles/variables' as variables;
 
 :host {
@@ -170,3 +171,5 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+
+@include field-states.non-editable('fd-ui-datetime-input');

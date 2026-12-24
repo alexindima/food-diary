@@ -26,15 +26,13 @@
         --fd-space-card-content-gap: 0;
         --fd-card-density-default-padding-bottom: var(--fd-space-xxs);
     }
-    &__details,
-    &__link {
+    &__details {
         border-block-end: var(--fd-border-default);
         &:last-child {
             border: none;
         }
     }
-    summary,
-    &__link {
+    summary {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto auto;
         align-items: center;
@@ -81,7 +79,6 @@
     [data-profile-settings='coach'] {
         --settings-tone: var(--fd-color-purple-500);
     }
-    [data-profile-settings='privacy'],
     [data-profile-settings='locale'] {
         --settings-tone: var(--fd-color-teal-500);
     }
@@ -124,8 +121,7 @@
     .settings__fields {
         grid-template-columns: minmax(0, 1fr);
     }
-    .settings summary,
-    .settings__link {
+    .settings summary {
         gap: var(--fd-space-xs);
         > span {
             max-width: 13ch;
@@ -133,8 +129,7 @@
     }
 }
 @container (max-width: 355px) {
-    .settings summary,
-    .settings__link {
+    .settings summary {
         grid-template-columns: auto minmax(0, 1fr) auto;
         > span {
             display: none;

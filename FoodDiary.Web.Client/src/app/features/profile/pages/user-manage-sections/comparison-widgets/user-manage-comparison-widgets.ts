@@ -15,7 +15,6 @@ import {
     viewChildren,
 } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiAutocompleteComponent, type FdUiAutocompleteOption } from 'fd-ui-kit/autocomplete/fd-ui-autocomplete';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
@@ -45,7 +44,6 @@ type ImperialHeightDraft = {
     selector: 'fd-user-manage-comparison-widgets',
     imports: [
         FormField,
-        RouterLink,
         TranslatePipe,
         ProfileCoverComponent,
         ProfileMetricsComponent,

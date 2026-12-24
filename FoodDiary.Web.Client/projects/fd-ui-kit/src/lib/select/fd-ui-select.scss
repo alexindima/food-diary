@@ -1,3 +1,5 @@
+@use '../field-states';
+
 :host {
     display: block;
 }
@@ -244,7 +246,7 @@
     .fd-ui-select__control-wrap:where(:not(.fd-ui-select__control-wrap--with-prefix)) {
         padding-left: var(--fd-space-sm);
     }
-    .fd-ui-select__control-wrap:hover {
+    .fd-ui-select__control-wrap:hover:where(:not(:has(> .fd-ui-select__control:disabled))) {
         background: var(--fd-bg-surface-raised);
     }
     .fd-ui-select__control-wrap:focus-within {
@@ -257,3 +259,5 @@
         min-height: var(--fd-size-control-lg);
     }
 }
+
+@include field-states.non-editable('fd-ui-select');

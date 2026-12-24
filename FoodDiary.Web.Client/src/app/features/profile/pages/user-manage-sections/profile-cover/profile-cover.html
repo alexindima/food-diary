@@ -30,7 +30,7 @@
                 </g>
             </svg>
         </div>
-        <div class="profile-comparison__identity fd-row">
+        <div class="profile-comparison__identity fd-grid">
             <div class="profile-comparison__avatar-control" [attr.aria-busy]="busy()">
                 @if (avatar()?.url; as imageUrl) {
                     <button
@@ -77,9 +77,11 @@
             <div class="profile-comparison__identity-copy fd-stack fd-gap-micro">
                 <strong>{{ identityTitle() || ('HEADER.USER' | translate) }}</strong>
                 <span class="fd-ui-text-muted" [hidden]="!fullName()">{{ email() }}</span>
+            </div>
+            <div class="cover__links fd-row">
                 @let manageSubscription = 'USER_MANAGE.BILLING_MANAGE' | translate;
                 <a
-                    class="cover__link profile-comparison__subscription-link fd-row fd-gap-xxs"
+                    class="cover__link fd-row fd-gap-xxs"
                     routerLink="/premium"
                     data-tour-id="user-manage-billing"
                     [title]="manageSubscription"
@@ -91,6 +93,15 @@
                     } @else {
                         {{ manageSubscription }}
                     }
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </a>
+                <a
+                    class="cover__link fd-row fd-gap-xxs"
+                    routerLink="/privacy-settings"
+                    data-profile-settings="privacy"
+                    data-tour-id="user-manage-privacy"
+                >
+                    {{ 'USER_MANAGE.SETTINGS.PRIVACY' | translate }}
                     <fd-ui-icon name="chevron_right" size="sm" />
                 </a>
             </div>

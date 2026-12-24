@@ -18,6 +18,7 @@ const meta: Meta<FdUiInputComponent> = {
         error: { control: 'text' },
         required: { control: 'boolean' },
         readonly: { control: 'boolean' },
+        disabled: { control: 'boolean' },
         maxLength: { control: 'number' },
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
         prefixIcon: { control: 'text' },
@@ -65,6 +66,19 @@ export const Required: Story = {
 export const Readonly: Story = {
     render: () => ({
         template: '<fd-ui-input label="Status" [value]="\'Active\'" [readonly]="true"></fd-ui-input>',
+    }),
+};
+
+export const FieldStates: Story = {
+    render: () => ({
+        template: `
+            <div class="fd-stack fd-gap-lg">
+                <fd-ui-input label="Name" value="Alex" />
+                <fd-ui-input label="Email" type="email" value="alex@example.test" [readonly]="true" />
+                <fd-ui-input label="Account" value="Personal" [disabled]="true" />
+                <fd-ui-input label="Reference" [disabled]="true" />
+            </div>
+        `,
     }),
 };
 

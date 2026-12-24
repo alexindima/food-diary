@@ -1,3 +1,5 @@
+@use '../field-states';
+
 :host {
     display: block;
 }
@@ -99,7 +101,7 @@
     max-width: calc(100% - 58px);
 }
 
-.fd-ui-input__control-wrap:hover {
+.fd-ui-input__control-wrap:hover:where(:not(:has(> .fd-ui-input__control:disabled))) {
     border-color: var(--fd-color-border);
 }
 
@@ -263,7 +265,7 @@
     max-width: calc(100% - 62px);
 }
 
-.fd-ui-input--appearance-auth .fd-ui-input__control-wrap:hover {
+.fd-ui-input--appearance-auth .fd-ui-input__control-wrap:hover:where(:not(:has(> .fd-ui-input__control:disabled))) {
     border-color: var(--fd-color-border-control-auth-hover);
 }
 
@@ -387,4 +389,8 @@
     .fd-ui-input__control {
         padding-block: var(--fd-input-floating-padding-top) var(--fd-input-floating-padding-bottom);
     }
+}
+
+@include field-states.non-editable('fd-ui-input', ':is(:disabled, [readonly])') {
+    --fd-input-control-background: var(--fd-bg-control-disabled);
 }

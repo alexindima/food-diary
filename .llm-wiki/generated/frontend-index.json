@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3238,
-    "symbols": 994,
+    "typescriptFiles": 3241,
+    "symbols": 996,
     "routes": 120,
     "features": 47,
-    "specs": 1035,
+    "specs": 1036,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 583,
+      "Component": 585,
       "Directive": 24,
       "Facade": 97,
       "Other": 46,
@@ -1327,6 +1327,8 @@
         "ChangePasswordDialogComponent",
         "PasskeysFacade",
         "PasswordSuccessDialogComponent",
+        "PrivacyConsentDialogComponent",
+        "PrivacyConsentRowComponent",
         "PrivacyMarketingSettingsComponent",
         "PrivacySettingsComponent",
         "ProfileCompletionComponent",
@@ -1359,6 +1361,7 @@
       "tests": [
         "FoodDiary.Web.Client/src/app/features/profile/api/active-sessions.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/api/profile-measurements.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/profile-password-http.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts",
@@ -6476,7 +6479,14 @@
       "role": "Component",
       "selector": "fd-account-deletion-offer",
       "path": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.ts",
-      "line": 16
+      "line": 21
+    },
+    {
+      "name": "PrivacyConsentRowComponent",
+      "role": "Component",
+      "selector": "fd-privacy-consent-row",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.ts",
+      "line": 56
     },
     {
       "name": "PrivacyMarketingSettingsComponent",
@@ -6498,6 +6508,13 @@
       "selector": "fd-user-manage-password-success-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.ts",
       "line": 14
+    },
+    {
+      "name": "PrivacyConsentDialogComponent",
+      "role": "Component",
+      "selector": "fd-privacy-consent-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/privacy-consent-dialog/privacy-consent-dialog.ts",
+      "line": 17
     },
     {
       "name": "TelegramDisconnectDialogComponent",
@@ -6553,7 +6570,7 @@
       "role": "Component",
       "selector": "fd-privacy-settings",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.ts",
-      "line": 39
+      "line": 35
     },
     {
       "name": "ProfileMetricsComponent",
@@ -6567,7 +6584,7 @@
       "role": "Component",
       "selector": "fd-user-manage-comparison-widgets",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "line": 64
+      "line": 62
     },
     {
       "name": "UserManageConnectedDevicesComponent",
@@ -9411,8 +9428,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2147,
-      "russianProperties": 2147,
+      "englishProperties": 2166,
+      "russianProperties": 2166,
       "countsMatch": true
     },
     {
