@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.Json;
-using FoodDiary.Modules.Fasting.Application.Common;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 
 internal static class ClientTelemetryLogHttpRequestValidation {
     private const int DetailsMaxLength = 4096;

@@ -477,6 +477,15 @@
           "FoodDiary.Modules.BodyMetrics.Presentation.Contracts": "[1.0.0, )"
         }
       },
+      "fooddiary.modules.clienttelemetry.presentation": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Mediator": "[1.0.0, )",
+          "FoodDiary.Modules.Fasting.Contracts": "[1.0.0, )",
+          "FoodDiary.Presentation.Api": "[1.0.0, )",
+          "FoodDiary.Results": "[1.0.0, )"
+        }
+      },
       "fooddiary.modules.contentreports.application": {
         "type": "Project",
         "dependencies": {

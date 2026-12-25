@@ -16,6 +16,6 @@ Rules for `Modules/Fasting/Contracts/`.
 - Align public namespaces with `FoodDiary.Modules.Fasting.Contracts.*` and keep those contracts backward-compatible after extraction.
 - Async contracts accept `CancellationToken`.
 
-Telemetry owns the existing GetFastingTelemetrySummaryQuery and two immutable summary models consumed by Admin Presentation. Their legacy CLR namespaces are preserved for compatibility; handlers, validators and persistence remain in their existing projects.
+Telemetry exposes FastingTelemetryEventNames and RecordFastingTelemetryCommand to ClientTelemetry Presentation. The recording command keeps its transactional marker. Telemetry also owns GetFastingTelemetrySummaryQuery and two immutable summary models consumed by Admin Presentation. Their legacy CLR namespaces are preserved for compatibility; handlers, validators and persistence remain in their existing projects.
 
 Use the canonical project name as the namespace root and match folders. Projects are siblings. Public owner use cases are Contracts requests dispatched through ISender; keep outbound source ports and reusable algorithms separate. Preserve authorization, cancellation, wire shapes and persistence semantics.

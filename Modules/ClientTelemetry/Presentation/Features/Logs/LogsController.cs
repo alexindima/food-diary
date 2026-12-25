@@ -1,5 +1,5 @@
 using FoodDiary.Presentation.Api.Controllers;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 using FoodDiary.Presentation.Api.Filters;
 using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Presentation.Api.Responses;
@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Features.Logs;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
 
 [ApiController]
 [AllowAnonymous]

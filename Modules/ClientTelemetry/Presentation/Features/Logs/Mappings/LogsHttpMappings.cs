@@ -1,7 +1,7 @@
-using FoodDiary.Modules.Fasting.Application.Commands.RecordFastingTelemetry;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry.Commands.RecordFastingTelemetry;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Features.Logs.Mappings;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Mappings;
 
 public static class LogsHttpMappings {
     extension(ClientTelemetryLogHttpRequest request) {

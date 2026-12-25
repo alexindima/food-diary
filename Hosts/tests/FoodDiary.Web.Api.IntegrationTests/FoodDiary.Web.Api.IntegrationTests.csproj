@@ -51,6 +51,7 @@
     <ProjectReference Include="../../../Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj" />
     <ProjectReference Include="../../../Modules/Billing/Presentation/FoodDiary.Modules.Billing.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj" />
+    <ProjectReference Include="../../../Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Cycles/Domain.Contracts/FoodDiary.Modules.Cycles.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../Modules/Cycles/Domain/FoodDiary.Modules.Cycles.Domain.csproj" />

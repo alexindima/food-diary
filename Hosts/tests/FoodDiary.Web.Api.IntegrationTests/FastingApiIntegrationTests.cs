@@ -1,3 +1,4 @@
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 using FoodDiary.Modules.Fasting.Domain.Enums;
 using System.Net;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
@@ -7,13 +8,47 @@ using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Fasting.Presentation.Requests;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class FastingApiIntegrationTests(TestAuthApiWebApplicationFactory factory)
     : IClassFixture<TestAuthApiWebApplicationFactory> {
+    [RequiresDockerFact]
+    public async Task LogsEndpoint_StoresOnlyAuthenticatedFastingEvents() {
+        User user = await SeedUserAsync();
+        using HttpClient anonymous = factory.CreateClient();
+        using HttpClient authenticated = CreateAuthenticatedClient(user);
+        string anonymousSessionId = Guid.NewGuid().ToString("N");
+        string authenticatedSessionId = Guid.NewGuid().ToString("N");
+
+        using HttpResponseMessage anonymousResponse = await anonymous.PostAsJsonAsync("/api/v1/logs", Started(anonymousSessionId));
+        using HttpResponseMessage authenticatedResponse = await authenticated.PostAsJsonAsync("/api/v1/logs", Started(authenticatedSessionId));
+
+        Assert.Multiple(
+            () => Assert.Equal(HttpStatusCode.NoContent, anonymousResponse.StatusCode),
+            () => Assert.Equal(HttpStatusCode.NoContent, authenticatedResponse.StatusCode));
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext dbContext = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var events = await dbContext.FastingTelemetryEvents
+            .AsNoTracking()
+            .Where(item => item.SessionId == anonymousSessionId || item.SessionId == authenticatedSessionId)
+            .Select(item => new { item.Name, item.SessionId, item.PlannedDurationHours })
+            .ToListAsync();
+        var stored = Assert.Single(events);
+        Assert.Multiple(
+            () => Assert.Equal(authenticatedSessionId, stored.SessionId),
+            () => Assert.Equal("fasting.session.started", stored.Name),
+            () => Assert.Equal(16, stored.PlannedDurationHours));
+
+        static ClientTelemetryLogHttpRequest Started(string sessionId) => new(
+            "user_action", "fasting.session.started", "info", DateTime.UtcNow.ToString("O"),
+            Details: JsonSerializer.SerializeToElement(new { sessionId, plannedDurationHours = 16 }));
+    }
+
     [RequiresDockerFact]
     public async Task GetCurrent_WhenNoSession_ReturnsNoContent() {
         User user = await SeedUserAsync();

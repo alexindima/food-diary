@@ -1,8 +1,8 @@
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 using FoodDiary.Presentation.Api.Tests;
 using FoodDiary.Results;
-using FoodDiary.Modules.Fasting.Application.Commands.RecordFastingTelemetry;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry.Commands.RecordFastingTelemetry;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ using System.Security.Claims;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Tests;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class LogsControllerTests {
@@ -76,35 +76,40 @@ public sealed class LogsControllerTests {
     [InlineData("info", LogLevel.Information)]
     public async Task Create_MapsClientLogLevelAndRecordsTelemetry(string level, LogLevel expectedLogLevel) {
         var logger = new RecordingLogger();
-        IRequest<Result>? sentRequest = null;
-        ISender sender = SubstituteSender.Create(Result.Success(), request => sentRequest = request);
+        List<IRequest<Result>> sentRequests = [];
+        ISender sender = SubstituteSender.Create(Result.Success(), sentRequests.Add);
         LogsController controller = CreateController(logger, sender);
         var request = new ClientTelemetryLogHttpRequest(
             Category: "user_action",
             Name: "fasting.session.started",
             Level: level,
             Timestamp: DateTime.UtcNow.ToString("O"),
-            Message: "message");
+            Message: "message",
+            Details: JsonSerializer.SerializeToElement(new { sessionId = "started-session", plannedDurationHours = 16 }));
 
         IActionResult result = await controller.Create(request);
 
-        Assert.IsType<NoContentResult>(result);
-        Assert.Equal(expectedLogLevel, logger.LogLevel);
-        RecordFastingTelemetryCommand command = Assert.IsType<RecordFastingTelemetryCommand>(sentRequest);
-        Assert.Equal(request.Category, command.Category);
-        Assert.Equal(request.Name, command.Name);
-        Assert.Equal(request.Timestamp, command.Timestamp);
+        RecordFastingTelemetryCommand command = Assert.IsType<RecordFastingTelemetryCommand>(Assert.Single(sentRequests));
+        Assert.Multiple(
+            () => Assert.IsType<NoContentResult>(result),
+            () => Assert.Equal(expectedLogLevel, logger.LogLevel),
+            () => Assert.Equal(request.Category, command.Category),
+            () => Assert.Equal(request.Name, command.Name),
+            () => Assert.Equal(request.Timestamp, command.Timestamp),
+            () => Assert.Equal(request.Details?.GetRawText(), command.Details?.GetRawText()));
     }
 
-    [Fact]
-    public async Task Create_WithNonFastingTelemetry_LogsWithoutDispatchingMediatorCommand() {
+    [Theory]
+    [InlineData("http_request", "api.request")]
+    [InlineData("user_action", "notifications.preference.changed")]
+    public async Task Create_WithNonFastingTelemetry_LogsWithoutDispatchingMediatorCommand(string category, string name) {
         var logger = new RecordingLogger();
         int sentRequests = 0;
         ISender sender = SubstituteSender.Create(Result.Success(), _ => sentRequests++);
         LogsController controller = CreateController(logger, sender);
         var request = new ClientTelemetryLogHttpRequest(
-            Category: "http_request",
-            Name: "api.request",
+            Category: category,
+            Name: name,
             Level: "info",
             Timestamp: DateTime.UtcNow.ToString("O"));
 

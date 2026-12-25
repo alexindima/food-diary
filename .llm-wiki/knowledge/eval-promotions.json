@@ -6578,6 +6578,200 @@
       },
       "reason": "",
       "eventHash": "1c35c6e70b2896ca3066ba84c00fcc308bc7821ac097ab2097a62b5e693f6578"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 45,
+      "kind": "observed",
+      "candidateId": "learned-4420a9c4ba43bd4d",
+      "createdAtUtc": "2026-12-25T23:53:23.2324962Z",
+      "previousHash": "1c35c6e70b2896ca3066ba84c00fcc308bc7821ac097ab2097a62b5e693f6578",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/client-telemetry-module",
+        "retrospectiveHash": "491931e78c54062cb334d322aa9f197c2f3f310b77517932c4228fe3d0f895b1",
+        "packetFingerprint": "d014e066c70daaeb16b427b9db09f23db5687e7d3dc8621e16603d1caf70ac7a",
+        "signals": [
+          {
+            "id": "cost-api-compatibility",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'api-compatibility'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "api-compatibility",
+              "error=3140%"
+            ]
+          },
+          {
+            "id": "cost-api-integration-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'api-integration-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "api-integration-tests",
+              "error=88.08%"
+            ]
+          },
+          {
+            "id": "cost-architecture-health",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'architecture-health'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "architecture-health",
+              "error=17572.73%"
+            ]
+          },
+          {
+            "id": "cost-architecture-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'architecture-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "architecture-tests",
+              "error=795.85%"
+            ]
+          },
+          {
+            "id": "cost-nuget-vulnerability-audit",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'nuget-vulnerability-audit'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=611.72%",
+              "nuget-vulnerability-audit"
+            ]
+          },
+          {
+            "id": "cost-presentation-api-tests",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'presentation-api-tests'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=1174.07%",
+              "presentation-api-tests"
+            ]
+          },
+          {
+            "id": "cost-wiki-verify",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'wiki-verify'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=11069.23%",
+              "wiki-verify"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-4420a9c4ba43bd4d",
+          "changedPaths": [
+            ".gitignore",
+            ".llm-wiki/tools/Test-LlmWikiApiCompatibility.ps1",
+            ".llm-wiki/tools/Test-LlmWikiApiCompatibilityRegression.ps1",
+            ".llm-wiki/workflows/api-compatibility.md",
+            ".nuget/lockfiles/FoodDiary.Modules.ClientTelemetry.Presentation.packages.lock.json",
+            ".nuget/lockfiles/FoodDiary.Modules.ClientTelemetry.Presentation.Tests.packages.lock.json",
+            ".nuget/lockfiles/FoodDiary.Presentation.Api.Tests.packages.lock.json",
+            ".nuget/lockfiles/FoodDiary.Web.Api.IntegrationTests.packages.lock.json",
+            ".nuget/lockfiles/FoodDiary.Web.Api.packages.lock.json",
+            ".nuget/lockfiles/FoodDiary.Web.Api.Tests.packages.lock.json",
+            ".nuget/lockfiles/linux-musl-x64/FoodDiary.Modules.ClientTelemetry.Presentation.packages.lock.json",
+            ".nuget/lockfiles/linux-musl-x64/FoodDiary.Web.Api.packages.lock.json",
+            "docs/ai/AGENT_GUIDE_CATALOG.md",
+            "docs/BACKEND_MODULE_MAP.md",
+            "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
+            "FoodDiary.slnx",
+            "FoodDiary.Web.Api/Dockerfile",
+            "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
+            "FoodDiary.Web.Api/FoodDiary.Web.Api.csproj",
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingApiIntegrationTests.cs",
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FoodDiary.Web.Api.IntegrationTests.csproj",
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FrontendObservabilityIntegrationTests.cs",
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs",
+            "Hosts/tests/FoodDiary.Web.Api.Tests/FoodDiary.Web.Api.Tests.csproj",
+            "Modules/ClientTelemetry/AGENTS.md",
+            "Modules/ClientTelemetry/Presentation/Extensions/ClientTelemetryPresentationServiceCollectionExtensions.cs",
+            "Modules/ClientTelemetry/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
+            "Modules/ClientTelemetry/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
+            "Modules/ClientTelemetry/Presentation/Features/Logs/LogsController.cs",
+            "Modules/ClientTelemetry/Presentation/Features/Logs/Mappings/LogsHttpMappings.cs",
+            "Modules/ClientTelemetry/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequest.cs",
+            "Modules/ClientTelemetry/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequestValidation.cs",
+            "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
+            "Modules/ClientTelemetry/tests/Directory.Build.props",
+            "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/ClientErrorDiagnosticsTests.cs",
+            "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/ClientTelemetryLogHttpRequestValidationTests.cs",
+            "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/ClientTelemetryRouteTests.cs",
+            "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests.csproj",
+            "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/LogsControllerTests.cs",
+            "Modules/Fasting/AGENTS.md",
+            "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommand.cs",
+            "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommandHandler.cs",
+            "Modules/Fasting/Application/Common/FastingTelemetryEventNames.cs",
+            "Modules/Fasting/Contracts/AGENTS.md",
+            "Modules/Fasting/Contracts/Telemetry/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommand.cs",
+            "Modules/Fasting/Contracts/Telemetry/FastingTelemetryEventNames.cs",
+            "Modules/Fasting/Presentation/Extensions/FastingPresentationServiceCollectionExtensions.cs",
+            "Modules/Fasting/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
+            "Modules/Fasting/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
+            "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
+            "Modules/Fasting/Presentation/Features/Logs/Mappings/LogsHttpMappings.cs",
+            "Modules/Fasting/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequest.cs",
+            "Modules/Fasting/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequestValidation.cs",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingTelemetrySummaryServiceTests.cs",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FoodDiary.Modules.Fasting.Application.Tests.csproj",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientErrorDiagnosticsTests.cs",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryLogHttpRequestValidationTests.cs",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryRouteTests.cs",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingTelemetrySummaryServiceTests.cs",
+            "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/LogsControllerTests.cs",
+            "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs",
+            "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerSecurityContractTests.cs",
+            "Platform/tests/FoodDiary.Presentation.Api.Tests/FoodDiary.Presentation.Api.Tests.csproj",
+            "scripts/ci/backend-test-groups.json",
+            "Tooling/tests/FoodDiary.ArchitectureTests/AGENTS.md",
+            "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerTransactionBoundaryTests.cs",
+            "Tooling/tests/FoodDiary.ArchitectureTests/MigratedModuleNamespaceTests.cs",
+            "Tooling/tests/FoodDiary.ArchitectureTests/PresentationConventionsTests.cs",
+            "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
+            "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.cs"
+          ],
+          "expectedModules": [
+            "Fasting"
+          ],
+          "expectedScopes": [
+            "Api",
+            "Backend",
+            "Contracts",
+            "Documentation",
+            "Tests",
+            "Tooling"
+          ],
+          "expectedRules": [
+            "api-contract",
+            "architecture-decision",
+            "architecture-drift",
+            "backend-boundaries",
+            "backend-public-contract",
+            "dependency-nuget",
+            "llm-wiki",
+            "quality-critical-path"
+          ],
+          "expectedChecks": [
+            "api-compatibility",
+            "api-integration-tests",
+            "architecture-health",
+            "architecture-tests",
+            "nuget-vulnerability-audit",
+            "presentation-api-tests",
+            "wiki-verify"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "6f3d08d370cb806ab3663d685285fdc39c12e35a3d5944135600bdfe8159d967"
+      },
+      "reason": "",
+      "eventHash": "47000157ccdd0fd15ae1cb6424e076144095adb67928f6d7fcbfabea8b092abd"
     }
   ]
 }

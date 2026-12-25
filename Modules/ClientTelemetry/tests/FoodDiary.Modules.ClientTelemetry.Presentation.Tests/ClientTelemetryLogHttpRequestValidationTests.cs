@@ -1,10 +1,10 @@
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Tests;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ClientTelemetryLogHttpRequestValidationTests {
@@ -160,7 +160,7 @@ public sealed class ClientTelemetryLogHttpRequestValidationTests {
     [Fact]
     public void DetailsNodeValidator_WithDefensiveUnknownKind_ReturnsFalse() {
         MethodInfo method = typeof(ClientTelemetryLogHttpRequest).Assembly
-            .GetType("FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests.ClientTelemetryLogHttpRequestValidation")!
+            .GetType("FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests.ClientTelemetryLogHttpRequestValidation")!
             .GetMethod("IsValidDetailsNode", BindingFlags.Static | BindingFlags.NonPublic)!;
         object?[] arguments = [default(JsonElement), 0, 0];
 

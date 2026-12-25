@@ -8,6 +8,7 @@ using FoodDiary.Modules.Admin.Contracts.Commands.ExchangeAdminImpersonation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpQaAccount;
 using FoodDiary.Modules.Dietologist.Contracts.Commands.SendClientTaskReminders;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry.Commands.RecordFastingTelemetry;
 using FoodDiary.Modules.Users.Contracts.Commands.ActivatePendingBodyGoals;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -34,7 +35,7 @@ public sealed class ConsumerTransactionBoundaryTests {
         Type[] entrypoints = [typeof(ConfirmAdminMcpOperationCommand), typeof(ConfirmAdminMcpQaAccountCommand),
             typeof(ExchangeAdminImpersonationCommand), typeof(PrepareAdminMcpOperationCommand),
             typeof(PrepareAdminMcpQaAccountCommand), typeof(SendClientTaskRemindersCommand),
-            typeof(ActivatePendingBodyGoalsCommand)];
+            typeof(RecordFastingTelemetryCommand), typeof(ActivatePendingBodyGoalsCommand)];
         Assert.Equal(entrypoints.OrderBy(type => type.FullName, StringComparer.Ordinal),
             FindTransactionOwners(requests).OrderBy(type => type.FullName, StringComparer.Ordinal));
     }
@@ -46,6 +47,7 @@ public sealed class ConsumerTransactionBoundaryTests {
     [InlineData("Admin", typeof(PrepareAdminMcpOperationCommand))]
     [InlineData("Admin", typeof(PrepareAdminMcpQaAccountCommand))]
     [InlineData("Dietologist", typeof(SendClientTaskRemindersCommand))]
+    [InlineData("Fasting", typeof(RecordFastingTelemetryCommand))]
     [InlineData("Users", typeof(ActivatePendingBodyGoalsCommand))]
     public void TransactionOwningEntrypoints_AreNotConsumedByForeignApplications(string owner, Type request) {
         string[] violations = [.. ModuleSourceCatalog.ApplicationRoots

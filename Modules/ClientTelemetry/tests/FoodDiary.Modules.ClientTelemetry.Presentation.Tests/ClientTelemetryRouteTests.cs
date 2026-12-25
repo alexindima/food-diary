@@ -1,9 +1,9 @@
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 using Microsoft.Extensions.Logging;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Tests;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ClientTelemetryRouteTests {

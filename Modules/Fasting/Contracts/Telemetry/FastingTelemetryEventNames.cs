@@ -1,4 +1,4 @@
-namespace FoodDiary.Modules.Fasting.Application.Common;
+namespace FoodDiary.Modules.Fasting.Contracts.Telemetry;
 
 public static class FastingTelemetryEventNames {
     public const string ReminderPresetSelected = "fasting.reminder-preset.selected";

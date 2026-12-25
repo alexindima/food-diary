@@ -138,7 +138,7 @@ public sealed class OpenApiSdkExportTests(TransportApiWebApplicationFactory fact
         public void Apply(ApplicationModel application) {
             foreach (ControllerModel controller in application.Controllers) {
                 if (controller.ControllerType.FullName is not (
-                    "FoodDiary.Modules.Fasting.Presentation.Features.Logs.LogsController" or
+                    "FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.LogsController" or
                     "FoodDiary.Modules.Marketing.Presentation.Controllers.MarketingAttributionController")) {
                     continue;
                 }

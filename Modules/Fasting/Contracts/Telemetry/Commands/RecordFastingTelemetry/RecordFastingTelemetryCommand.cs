@@ -2,7 +2,7 @@ using System.Text.Json;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 
-namespace FoodDiary.Modules.Fasting.Application.Commands.RecordFastingTelemetry;
+namespace FoodDiary.Modules.Fasting.Contracts.Telemetry.Commands.RecordFastingTelemetry;
 
 public sealed record RecordFastingTelemetryCommand(
     string Category,

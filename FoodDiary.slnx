@@ -195,6 +195,12 @@
     <Project Path="Modules/Cycles/tests/FoodDiary.Modules.Cycles.Infrastructure.IntegrationTests/FoodDiary.Modules.Cycles.Infrastructure.IntegrationTests.csproj" />
     <Project Path="Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/FoodDiary.Modules.Cycles.Presentation.Tests.csproj" />
   </Folder>
+  <Folder Name="/Modules/ClientTelemetry/">
+    <Project Path="Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/ClientTelemetry/tests/">
+    <Project Path="Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests.csproj" />
+  </Folder>
   <Folder Name="/Modules/ContentReports/">
     <Project Path="Modules/ContentReports/Domain.Contracts/FoodDiary.Modules.ContentReports.Domain.Contracts.csproj" />
     <Project Path="Modules/ContentReports/Application.Abstractions/FoodDiary.Modules.ContentReports.Application.Abstractions.csproj" />

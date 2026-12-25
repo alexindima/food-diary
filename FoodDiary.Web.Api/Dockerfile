@@ -237,6 +237,7 @@ COPY Modules/Billing/Presentation/*.csproj Modules/Billing/Presentation/
 COPY Modules/BodyMetrics/Presentation/*.csproj Modules/BodyMetrics/Presentation/
 COPY Modules/BodyMetrics/Presentation.Mappings/*.csproj Modules/BodyMetrics/Presentation.Mappings/
 COPY Modules/BodyMetrics/Presentation.Contracts/*.csproj Modules/BodyMetrics/Presentation.Contracts/
+COPY Modules/ClientTelemetry/Presentation/*.csproj Modules/ClientTelemetry/Presentation/
 COPY Modules/ContentReports/Presentation/*.csproj Modules/ContentReports/Presentation/
 COPY Modules/Cycles/Presentation/*.csproj Modules/Cycles/Presentation/
 COPY Modules/Cycles/Presentation.Mappings/*.csproj Modules/Cycles/Presentation.Mappings/
@@ -549,6 +550,7 @@ COPY Modules/Billing/Presentation/ Modules/Billing/Presentation/
 COPY Modules/BodyMetrics/Presentation/ Modules/BodyMetrics/Presentation/
 COPY Modules/BodyMetrics/Presentation.Mappings/ Modules/BodyMetrics/Presentation.Mappings/
 COPY Modules/BodyMetrics/Presentation.Contracts/ Modules/BodyMetrics/Presentation.Contracts/
+COPY Modules/ClientTelemetry/Presentation/ Modules/ClientTelemetry/Presentation/
 COPY Modules/ContentReports/Presentation/ Modules/ContentReports/Presentation/
 COPY Modules/Cycles/Presentation/ Modules/Cycles/Presentation/
 COPY Modules/Cycles/Presentation.Mappings/ Modules/Cycles/Presentation.Mappings/

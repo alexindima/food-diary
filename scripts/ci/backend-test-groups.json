@@ -78,6 +78,7 @@
         "Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/FoodDiary.Modules.Ai.Presentation.Tests.csproj",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Presentation.Tests/FoodDiary.Modules.Billing.Presentation.Tests.csproj",
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests.csproj",
+        "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests.csproj",
         "Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Presentation.Tests/FoodDiary.Modules.ContentReports.Presentation.Tests.csproj",
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/FoodDiary.Modules.Cycles.Presentation.Tests.csproj",
         "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Presentation.Tests/FoodDiary.Modules.Dashboard.Presentation.Tests.csproj",

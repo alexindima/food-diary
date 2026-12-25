@@ -9,6 +9,11 @@ Frontend telemetry is sent to:
 
 - `POST /api/v1/logs`
 
+The ClientTelemetry Presentation module accepts anonymous requests and applies the
+same validation to authenticated requests. Only supported fasting actions from
+authenticated users dispatch a recording command to Fasting. Other accepted events
+produce structured logs only.
+
 The initial payload categories are:
 
 - `client_error`

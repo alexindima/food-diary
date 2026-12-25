@@ -7,7 +7,7 @@
     "outputs": 700,
     "apiCalls": 359,
     "templatesWithTranslations": 447,
-    "translationKeys": 2643,
+    "translationKeys": 2642,
     "consumerEdges": 1613,
     "consumedComponents": 406,
     "unconsumedComponents": 199
@@ -29285,8 +29285,7 @@
       "keys": [
         "GAMIFICATION.CLOSE",
         "GAMIFICATION.COLLECTION",
-        "GAMIFICATION.COUNT",
-        "GAMIFICATION.SELECT_BADGE"
+        "GAMIFICATION.COUNT"
       ]
     },
     {

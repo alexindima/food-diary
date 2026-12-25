@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5378,
-    "symbols": 5360,
+    "sourceFiles": 5379,
+    "symbols": 5361,
     "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 92,
     "kinds": {
-      "class": 2752,
+      "class": 2753,
       "enum": 86,
       "interface": 506,
       "record": 1854,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2345,
+      "Other": 2346,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
@@ -2995,7 +2995,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 106
+      "line": 107
     },
     {
       "name": "ApiTaskConfigurationExtensions",
@@ -10215,6 +10215,55 @@
       "line": 18
     },
     {
+      "name": "ClientTelemetryPresentationServiceCollectionExtensions",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/ClientTelemetry/Presentation/Extensions/ClientTelemetryPresentationServiceCollectionExtensions.cs",
+      "line": 7
+    },
+    {
+      "name": "ClientErrorDiagnostics",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
+      "line": 8
+    },
+    {
+      "name": "ClientTelemetryHttpProcessor",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
+      "line": 11
+    },
+    {
+      "name": "LogsController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/LogsController.cs",
+      "line": 22
+    },
+    {
+      "name": "LogsHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/Mappings/LogsHttpMappings.cs",
+      "line": 6
+    },
+    {
+      "name": "ClientTelemetryLogHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequest.cs",
+      "line": 6
+    },
+    {
+      "name": "ClientTelemetryLogHttpRequestValidation",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequestValidation.cs",
+      "line": 8
+    },
+    {
       "name": "IContentReportReadModelRepository",
       "kind": "interface",
       "role": "ReadModelRepository",
@@ -14989,18 +15038,11 @@
       "line": 5
     },
     {
-      "name": "RecordFastingTelemetryCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommand.cs",
-      "line": 7
-    },
-    {
       "name": "RecordFastingTelemetryCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommandHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "ReduceActiveFastingTargetCommand",
@@ -15120,13 +15162,6 @@
       "role": "Other",
       "path": "Modules/Fasting/Application/Common/FastingCurrentUserResolver.cs",
       "line": 9
-    },
-    {
-      "name": "FastingTelemetryEventNames",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Fasting/Application/Common/FastingTelemetryEventNames.cs",
-      "line": 3
     },
     {
       "name": "DependencyInjection",
@@ -15514,6 +15549,20 @@
       "line": 3
     },
     {
+      "name": "RecordFastingTelemetryCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Fasting/Contracts/Telemetry/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "FastingTelemetryEventNames",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Fasting/Contracts/Telemetry/FastingTelemetryEventNames.cs",
+      "line": 3
+    },
+    {
       "name": "FastingTelemetryPresetSummaryModel",
       "kind": "record",
       "role": "Other",
@@ -15833,49 +15882,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Presentation/Extensions/FastingPresentationServiceCollectionExtensions.cs",
-      "line": 7
-    },
-    {
-      "name": "ClientErrorDiagnostics",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Fasting/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
-      "line": 8
-    },
-    {
-      "name": "ClientTelemetryHttpProcessor",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Fasting/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
-      "line": 11
-    },
-    {
-      "name": "LogsController",
-      "kind": "class",
-      "role": "Controller",
-      "path": "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
-      "line": 22
-    },
-    {
-      "name": "LogsHttpMappings",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Fasting/Presentation/Features/Logs/Mappings/LogsHttpMappings.cs",
       "line": 6
-    },
-    {
-      "name": "ClientTelemetryLogHttpRequest",
-      "kind": "record",
-      "role": "Request",
-      "path": "Modules/Fasting/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequest.cs",
-      "line": 6
-    },
-    {
-      "name": "ClientTelemetryLogHttpRequestValidation",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Fasting/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequestValidation.cs",
-      "line": 8
     },
     {
       "name": "FastingHttpMappings",
@@ -39476,7 +39483,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 242
+      "line": 244
     },
     {
       "service": "IPluginImageImporter",

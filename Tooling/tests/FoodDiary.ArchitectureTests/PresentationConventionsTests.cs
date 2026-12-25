@@ -215,16 +215,27 @@ public class PresentationConventionsTests {
     }
 
     [Fact]
-    public void PresentationFeatureControllers_UseBaseControllerExceptDocumentedPresentationOnlyEndpoints() {
+    public void ClientTelemetry_IsTheOnlyPresentationOwnerOfClientLogs() {
+        string root = GetRepositoryRoot();
+        string owner = Path.Combine(root, "Modules", "ClientTelemetry", "Presentation") + Path.DirectorySeparatorChar;
+        string[] names = ["LogsController", "ClientTelemetryHttpProcessor", "ClientTelemetryLogHttpRequest"];
+        CSharpSyntaxReader.TypeDeclaration[] declarations = [.. SourceScanner.SourceFiles(GetPresentationRoots(root))
+            .SelectMany(CSharpSyntaxReader.ReadTypeDeclarations)
+            .Where(type => names.Contains(type.Name, StringComparer.Ordinal))];
+
+        Assert.All(names, name => {
+            CSharpSyntaxReader.TypeDeclaration declaration = Assert.Single(declarations,
+                type => string.Equals(type.Name, name, StringComparison.Ordinal));
+            Assert.StartsWith(owner, declaration.Path, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public void PresentationFeatureControllers_UseBaseController() {
         string root = GetRepositoryRoot();
         string[] featurePaths = GetFeatureRoots(root);
-        string[] allowedFiles = [
-            Path.Combine(root, "Modules", "Admin", "Presentation", "Controllers", "AdminTelemetryController.cs"),
-            Path.Combine(root, "Modules", "Fasting", "Presentation", "Features", "Logs", "LogsController.cs"),
-        ];
 
         string[] violations = [.. SourceScanner.SourceFiles(featurePaths)
-            .Where(path => !allowedFiles.Contains(path, StringComparer.OrdinalIgnoreCase))
             .SelectMany(path => File.ReadLines(path)
                 .Select((line, index) => new { path, index, line }))
             .Where(entry => entry.line.Contains(": ControllerBase", StringComparison.Ordinal))

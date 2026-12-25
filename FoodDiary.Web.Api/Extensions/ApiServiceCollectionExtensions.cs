@@ -54,6 +54,7 @@ using FoodDiary.Modules.Dashboard.Presentation.Extensions;
 using FoodDiary.Modules.Dietologist.Presentation.Extensions;
 using FoodDiary.Modules.Cycles.Presentation.Extensions;
 using FoodDiary.Modules.ContentReports.Infrastructure;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Extensions;
 using FoodDiary.Modules.ContentReports.Presentation.Extensions;
 using FoodDiary.Presentation.Api.Extensions;
 using FoodDiary.Modules.BodyMetrics.Presentation.Extensions;
@@ -183,6 +184,7 @@ public static class ApiServiceCollectionExtensions {
                 .AddAiPresentation()
                 .AddIdentityPresentation()
                 .AddBillingPresentation()
+                .AddClientTelemetryPresentation()
                 .AddContentReportsPresentation()
                 .AddCyclesPresentation()
                 .AddDashboardPresentation()

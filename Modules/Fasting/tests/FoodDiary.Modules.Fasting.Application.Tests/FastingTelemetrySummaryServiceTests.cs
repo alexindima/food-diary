@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry.Commands.RecordFastingTelemetry;
 using System.Text.Json;
 using FoodDiary.Results;
 using FoodDiary.Modules.Fasting.Application.Commands.RecordFastingTelemetry;
@@ -7,7 +7,7 @@ using FoodDiary.Modules.Fasting.Contracts.Telemetry.Models;
 using FoodDiary.Modules.Fasting.Application.Queries.GetFastingTelemetrySummary;
 using FoodDiary.Modules.Fasting.Contracts.Telemetry.Queries.GetFastingTelemetrySummary;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Tests;
+namespace FoodDiary.Modules.Fasting.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class FastingTelemetrySummaryServiceTests {
@@ -17,19 +17,19 @@ public sealed class FastingTelemetrySummaryServiceTests {
         GetFastingTelemetrySummaryQueryHandler handler = CreateHandler(repository);
         string timestamp = DateTime.UtcNow.AddHours(-1).ToString("O");
 
-        await RecordAsync(repository, CreateRequest("fasting.reminder-preset.selected", timestamp, """
+        await RecordAsync(repository, CreateCommand("fasting.reminder-preset.selected", timestamp, """
             {"reminderPresetId":"steady","firstReminderHours":16,"followUpReminderHours":24}
             """), CancellationToken.None);
-        await RecordAsync(repository, CreateRequest("fasting.reminder-timing.saved", timestamp, """
+        await RecordAsync(repository, CreateCommand("fasting.reminder-timing.saved", timestamp, """
             {"source":"preset","reminderPresetId":"steady","firstReminderHours":16,"followUpReminderHours":24}
             """), CancellationToken.None);
-        await RecordAsync(repository, CreateRequest("fasting.session.started", timestamp, """
+        await RecordAsync(repository, CreateCommand("fasting.session.started", timestamp, """
             {"sessionId":"s1","plannedDurationHours":16,"reminderPresetId":"steady","firstReminderHours":16,"followUpReminderHours":24}
             """), CancellationToken.None);
-        await RecordAsync(repository, CreateRequest("fasting.check-in.saved", timestamp, """
+        await RecordAsync(repository, CreateCommand("fasting.check-in.saved", timestamp, """
             {"sessionId":"s1","hungerLevel":3,"reminderPresetId":"steady","firstReminderHours":16,"followUpReminderHours":24}
             """), CancellationToken.None);
-        await RecordAsync(repository, CreateRequest("fasting.session.completed", timestamp, """
+        await RecordAsync(repository, CreateCommand("fasting.session.completed", timestamp, """
             {"sessionId":"s1","actualDurationHours":15.5,"reminderPresetId":"steady","firstReminderHours":16,"followUpReminderHours":24}
             """), CancellationToken.None);
 
@@ -57,7 +57,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
     public async Task RecordAsync_IgnoresNonFastingTelemetry() {
         var repository = new InMemoryFastingTelemetryEventRepository();
 
-        await RecordAsync(repository, CreateRequest("notifications.preference.changed", DateTime.UtcNow.ToString("O")), CancellationToken.None);
+        await RecordAsync(repository, CreateCommand("notifications.preference.changed", DateTime.UtcNow.ToString("O")), CancellationToken.None);
 
         GetFastingTelemetrySummaryQueryHandler handler = CreateHandler(repository);
         Result<FastingTelemetrySummaryModel> result = await handler.Handle(new GetFastingTelemetrySummaryQuery(24), CancellationToken.None);
@@ -74,7 +74,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
 
         await RecordAsync(
             repository,
-            CreateRequest("fasting.attacker-controlled", DateTime.UtcNow.ToString("O")),
+            CreateCommand("fasting.attacker-controlled", DateTime.UtcNow.ToString("O")),
             CancellationToken.None);
 
         Assert.Empty(repository.Events);
@@ -85,7 +85,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
         var repository = new InMemoryFastingTelemetryEventRepository();
         DateTime fallbackNow = new(2026, 6, 30, 10, 15, 0, DateTimeKind.Utc);
 
-        await RecordAsync(repository, CreateRequest("fasting.session.started", "not-a-date", "{}"), CancellationToken.None, new FixedTimeProvider(fallbackNow));
+        await RecordAsync(repository, CreateCommand("fasting.session.started", "not-a-date", "{}"), CancellationToken.None, new FixedTimeProvider(fallbackNow));
 
         FastingTelemetryEventRecord record = Assert.Single(repository.Events);
         Assert.Equal(fallbackNow, record.OccurredAtUtc);
@@ -98,7 +98,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
 
         await RecordAsync(
             repository,
-            CreateRequest("fasting.session.started", nowUtc.AddYears(10).ToString("O"), "{}"),
+            CreateCommand("fasting.session.started", nowUtc.AddYears(10).ToString("O"), "{}"),
             CancellationToken.None,
             new FixedTimeProvider(nowUtc));
 
@@ -123,7 +123,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
     public async Task RecordAsync_WithNullDetails_RecordsEventWithoutDetailValues() {
         var repository = new InMemoryFastingTelemetryEventRepository();
 
-        await RecordAsync(repository, CreateRequest("fasting.session.started", DateTime.UtcNow.ToString("O")), CancellationToken.None);
+        await RecordAsync(repository, CreateCommand("fasting.session.started", DateTime.UtcNow.ToString("O")), CancellationToken.None);
 
         FastingTelemetryEventRecord record = Assert.Single(repository.Events);
         Assert.Null(record.SessionId);
@@ -136,7 +136,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
         var repository = new InMemoryFastingTelemetryEventRepository();
         JsonElement? details = default(JsonElement);
 
-        await RecordAsync(repository, CreateRequest("fasting.session.started", DateTime.UtcNow.ToString("O"), details), CancellationToken.None);
+        await RecordAsync(repository, CreateCommand("fasting.session.started", DateTime.UtcNow.ToString("O"), details), CancellationToken.None);
 
         FastingTelemetryEventRecord record = Assert.Single(repository.Events);
         Assert.Null(record.SessionId);
@@ -149,7 +149,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
         var repository = new InMemoryFastingTelemetryEventRepository();
         JsonElement details = JsonSerializer.Deserialize<JsonElement>("null");
 
-        await RecordAsync(repository, CreateRequest("fasting.session.started", DateTime.UtcNow.ToString("O"), details), CancellationToken.None);
+        await RecordAsync(repository, CreateCommand("fasting.session.started", DateTime.UtcNow.ToString("O"), details), CancellationToken.None);
 
         FastingTelemetryEventRecord record = Assert.Single(repository.Events);
         Assert.Null(record.SessionId);
@@ -162,7 +162,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
         var repository = new InMemoryFastingTelemetryEventRepository();
         JsonElement details = JsonSerializer.Deserialize<JsonElement>("\"not-an-object\"");
 
-        await RecordAsync(repository, CreateRequest("fasting.session.started", DateTime.UtcNow.ToString("O"), details), CancellationToken.None);
+        await RecordAsync(repository, CreateCommand("fasting.session.started", DateTime.UtcNow.ToString("O"), details), CancellationToken.None);
 
         FastingTelemetryEventRecord record = Assert.Single(repository.Events);
         Assert.Null(record.SessionId);
@@ -174,7 +174,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
     public async Task RecordAsync_WithBooleanAndUnsupportedDetails_ParsesBooleansAndIgnoresUnsupportedValues() {
         var repository = new InMemoryFastingTelemetryEventRepository();
 
-        await RecordAsync(repository, CreateRequest("fasting.check-in.saved", DateTime.UtcNow.ToString("O"), """
+        await RecordAsync(repository, CreateCommand("fasting.check-in.saved", DateTime.UtcNow.ToString("O"), """
             {
                 "hadNotes": true,
                 "protocol": false,
@@ -196,7 +196,7 @@ public sealed class FastingTelemetrySummaryServiceTests {
     public async Task RecordAsync_WithInvalidNumericAndBooleanDetails_RecordsNullParsedValues() {
         var repository = new InMemoryFastingTelemetryEventRepository();
 
-        await RecordAsync(repository, CreateRequest("fasting.session.completed", DateTime.UtcNow.ToString("O"), """
+        await RecordAsync(repository, CreateCommand("fasting.session.completed", DateTime.UtcNow.ToString("O"), """
             {
                 "firstReminderHours": "bad",
                 "actualDurationHours": "bad",
@@ -210,20 +210,19 @@ public sealed class FastingTelemetrySummaryServiceTests {
         Assert.Null(record.HadNotes);
     }
 
-    private static ClientTelemetryLogHttpRequest CreateRequest(string name, string timestamp, string? detailsJson = null) {
+    private static RecordFastingTelemetryCommand CreateCommand(string name, string timestamp, string? detailsJson = null) {
         JsonElement? details = null;
         if (detailsJson is not null) {
             details = JsonSerializer.Deserialize<JsonElement>(detailsJson);
         }
 
-        return CreateRequest(name, timestamp, details);
+        return CreateCommand(name, timestamp, details);
     }
 
-    private static ClientTelemetryLogHttpRequest CreateRequest(string name, string timestamp, JsonElement? details) {
-        return new ClientTelemetryLogHttpRequest(
+    private static RecordFastingTelemetryCommand CreateCommand(string name, string timestamp, JsonElement? details) {
+        return new RecordFastingTelemetryCommand(
             Category: "user_action",
             Name: name,
-            Level: "info",
             Timestamp: timestamp,
             Details: details);
     }
@@ -235,17 +234,11 @@ public sealed class FastingTelemetrySummaryServiceTests {
 
     private static async Task RecordAsync(
         IFastingTelemetryEventRepository repository,
-        ClientTelemetryLogHttpRequest request,
+        RecordFastingTelemetryCommand command,
         CancellationToken cancellationToken,
         TimeProvider? timeProvider = null) {
         var handler = new RecordFastingTelemetryCommandHandler(repository, timeProvider ?? TimeProvider.System);
-        await handler.Handle(
-            new RecordFastingTelemetryCommand(
-                request.Category,
-                request.Name,
-                request.Timestamp,
-                request.Details),
-            cancellationToken).ConfigureAwait(false);
+        await handler.Handle(command, cancellationToken).ConfigureAwait(false);
     }
 
     [ExcludeFromCodeCoverage]

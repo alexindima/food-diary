@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e4743b3c591cebd28939d1da2a065951dfe16e788e9e1ff7f26a4c2fae2dd60e",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "efd4245ce00277b94150f1af664a02cc19f1e6f56a17cc5062d9ea74c099f2f7",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -38,8 +38,8 @@
         },
         {
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
-          "sha256": "f7267740fac731ea1f11da12aedc8a8178eeb7d986f8f2f97b15a20b2ff53217",
-          "reviewReason": "The source contract adds safe closed-vocabulary client error diagnostics and compiled coordinates tied to a release. The root index still points to the same authoritative observability baseline; its navigation and architecture claims remain current."
+          "sha256": "bf273d355f8d45e66545e906fb7260b8b5dff9bc9981675bedbb02e35138fef2",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         },
         {
           "path": "docs/README.md",
@@ -47,10 +47,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:05.5460742Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:46.5584668Z"
     },
     {
       "pageId": "module.frontend",
@@ -91,59 +91,34 @@
     {
       "pageId": "module.mail-services",
       "pagePath": ".llm-wiki/modules/mail-services.md",
-      "pageSha256": "4fe288992bb49484bce17f33211acb6f186af59ef75650842a877c9340ba25f3",
+      "pageSha256": "59c8191ad8db37a235e72e5e8e3843b00369f1a2eaedf96eedd2c7123ca44db3",
       "sources": [
         {
-          "path": "docs/ARCHITECTURE.md",
-          "sha256": "032caa247ce2dbbdc20f4b06e898f56ce0cdd1c86b74cfe9aa4e3cadb543c562",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
-        },
-        {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
-        },
-        {
-          "path": "docs/backend/BACKEND_RUNBOOKS.md",
-          "sha256": "e7b479bfe46354472073a312f3126c786c70063465dc7c54e205b6a35d7017e9",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
-        },
-        {
-          "path": "Services/MailRelay/AGENTS.md",
-          "sha256": "593efa043260bf87210d71e995c87aa0e878a206cdbb097ce40708e90d633a3c",
-          "reviewReason": "MailRelay still owns its PostgreSQL queue, outbox and RabbitMQ delivery. The guide now distinguishes absent keys from opaque keys and requires a fresh read after a concurrent insert conflict. Client contracts, host ownership and polling fallback are unchanged."
+          "sha256": "efd4245ce00277b94150f1af664a02cc19f1e6f56a17cc5062d9ea74c099f2f7",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:39.1038715Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:46.7338547Z"
     },
     {
       "pageId": "module.primary-backend",
       "pagePath": ".llm-wiki/modules/primary-backend.md",
-      "pageSha256": "6ad87a003ed468b2a1425b1caa9a4150e822632beeaf0fb4a10378f9b316fe8f",
+      "pageSha256": "2036f99fce1f5541968630eb1c91653f12c84d9875da3460d416c783ac08e9f2",
       "sources": [
         {
-          "path": "docs/architecture/backend-modules.json",
-          "sha256": "aaabd92590768e2082f9c82368c8db70acf4979ce29797c11530fbe041b026cb",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
-        },
-        {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "182dad348e81d94ae7d8eec71ce0f998c7b1d57d206f1419b225979417130203",
-          "reviewReason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner."
-        },
-        {
-          "path": "Modules/Billing/Infrastructure/AGENTS.md",
-          "sha256": "22afb114faf82410a4456c0f8b2308f88ec14cef42d42581fcc6e49530850af3",
-          "reviewReason": "Reviewed the Billing infrastructure guide and renewal path. The provider still runs outside the serialized transaction and the gateway owns its HTTP key limits. The primary module map remains accurate."
+          "sha256": "efd4245ce00277b94150f1af664a02cc19f1e6f56a17cc5062d9ea74c099f2f7",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         }
       ],
-      "reason": "Reviewed the ownership move to FeatureRollouts across mediator contracts, module persistence and transaction registration, the existing HTTP routes, and user purge locking. The composed model keeps the same tables, columns and foreign keys. Admin retains audit reads and unrelated account management. Verified the shared transaction test now exercises both the Admin and FeatureRollouts contexts. Updated the backend inventory, dependency checks, Docker inputs and lifecycle documentation for the new owner.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "cc54217ffd264a3d8e35ca4659234558c7b3e311",
-      "reviewedAtUtc": "2026-12-20T19:52:39.2739892Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:46.9072405Z"
     },
     {
       "pageId": "system.architecture",
@@ -167,8 +142,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e4743b3c591cebd28939d1da2a065951dfe16e788e9e1ff7f26a4c2fae2dd60e",
-          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+          "sha256": "efd4245ce00277b94150f1af664a02cc19f1e6f56a17cc5062d9ea74c099f2f7",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -177,14 +152,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "946090472da2bc314c225247af36f38479b1e517443cb6145ceb7903f49ffd75",
-          "reviewReason": "Hydration requests the existing achievement evaluation contract and recipe writes use their own contract with an infrastructure adapter. Both reuse the caller transaction and preserve the module ownership rules described here."
+          "sha256": "7ed051476d58f1611019afd3722b3190a7a04a61d3f61fb89fb6d30d9cb4dfc5",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         }
       ],
-      "reason": "Hydration requests the existing achievement evaluation contract and recipe writes use their own contract with an infrastructure adapter. Both reuse the caller transaction and preserve the module ownership rules described here.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:19.8563649Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:47.4160367Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -192,25 +167,20 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "1eda7a1bdab21fce1daa100275391480ad41a95c1025129b35fce5f5f18fc08d",
-          "reviewReason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change."
-        },
-        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "7575afb04238b7aecce93d7be9842fc872b7696638954c675f396526aa267603",
           "reviewReason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "946090472da2bc314c225247af36f38479b1e517443cb6145ceb7903f49ffd75",
-          "reviewReason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change."
+          "sha256": "7ed051476d58f1611019afd3722b3190a7a04a61d3f61fb89fb6d30d9cb4dfc5",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         }
       ],
-      "reason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:19.1752612Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:47.1904654Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -596,15 +566,20 @@
           "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
         },
         {
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs",
+          "sha256": "70a9131e4e8e6aa7f2a6e49a73622f05f8670ab78251079c72918acb0608cfd3",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
           "sha256": "44d6a9d7fd3b41cdd908c7806004bbd790900606194117e1d160764fd2d54266",
           "reviewReason": "The updated contract snapshot adds optional metric and progress properties to badge responses. Existing endpoint headers, request shapes and compatibility classification rules remain valid."
         }
       ],
-      "reason": "The updated contract snapshot adds optional metric and progress properties to badge responses. Existing endpoint headers, request shapes and compatibility classification rules remain valid.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:27.6747471Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:47.8298079Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -612,25 +587,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "1eda7a1bdab21fce1daa100275391480ad41a95c1025129b35fce5f5f18fc08d",
-          "reviewReason": "The matrix reflects direct contract references for two emitting modules. The documented dependency review still checks the actual call sites, project references and absence of module cycles."
-        },
-        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "60afe6873ea568aa8ed3a7b93e03242eb34567ca5866531f9957b5bfb5a715e3",
           "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "946090472da2bc314c225247af36f38479b1e517443cb6145ceb7903f49ffd75",
-          "reviewReason": "The matrix reflects direct contract references for two emitting modules. The documented dependency review still checks the actual call sites, project references and absence of module cycles."
+          "sha256": "7ed051476d58f1611019afd3722b3190a7a04a61d3f61fb89fb6d30d9cb4dfc5",
+          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
         }
       ],
-      "reason": "The matrix reflects direct contract references for two emitting modules. The documented dependency review still checks the actual call sites, project references and absence of module cycles.",
+      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
       "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:28.0162639Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:02:48.0302964Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

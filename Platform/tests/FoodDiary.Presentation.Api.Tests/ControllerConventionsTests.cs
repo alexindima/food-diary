@@ -485,7 +485,7 @@ public sealed class ControllerConventionsTests {
         IsStarsBotController(type) ||
         type?.FullName is
             "FoodDiary.Modules.Billing.Presentation.Controllers.BillingWebhookController" or
-            "FoodDiary.Modules.Fasting.Presentation.Features.Logs.LogsController" or
+            "FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.LogsController" or
             "FoodDiary.Modules.Marketing.Presentation.Controllers.MarketingAttributionController" or
             "FoodDiary.Modules.Products.Presentation.Controllers.PublicProductsController" or
             "FoodDiary.Modules.Recipes.Presentation.Controllers.PublicRecipesController" or

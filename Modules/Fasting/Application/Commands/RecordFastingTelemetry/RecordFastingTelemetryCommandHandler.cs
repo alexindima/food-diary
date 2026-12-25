@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
-using FoodDiary.Modules.Fasting.Application.Common;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry.Commands.RecordFastingTelemetry;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 

@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7830,
+    "productionFiles": 7831,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1123,
@@ -6002,11 +6002,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "nonBlankLines": 236,
+      "nonBlankLines": 238,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.72
+      "structuralRiskScore": 7.76
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiTaskConfigurationExtensions.cs",
@@ -31977,6 +31977,62 @@
       "structuralRiskScore": 3.34
     },
     {
+      "path": "Modules/ClientTelemetry/Presentation/Extensions/ClientTelemetryPresentationServiceCollectionExtensions.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
+      "nonBlankLines": 71,
+      "decisionPoints": 14,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 22.42
+    },
+    {
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
+      "nonBlankLines": 117,
+      "decisionPoints": 25,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 39.84
+    },
+    {
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/LogsController.cs",
+      "nonBlankLines": 34,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.68
+    },
+    {
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/Mappings/LogsHttpMappings.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
+    },
+    {
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequest.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.04
+    },
+    {
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequestValidation.cs",
+      "nonBlankLines": 141,
+      "decisionPoints": 35,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 55.32
+    },
+    {
       "path": "Modules/ContentReports/Application.Abstractions/Common/IContentReportReadModelRepository.cs",
       "nonBlankLines": 11,
       "decisionPoints": 0,
@@ -37489,20 +37545,12 @@
       "structuralRiskScore": 3.8
     },
     {
-      "path": "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommand.cs",
-      "nonBlankLines": 9,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
-    },
-    {
       "path": "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommandHandler.cs",
-      "nonBlankLines": 84,
+      "nonBlankLines": 85,
       "decisionPoints": 12,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.68
+      "structuralRiskScore": 21.7
     },
     {
       "path": "Modules/Fasting/Application/Commands/ReduceActiveFastingTarget/ReduceActiveFastingTargetCommand.cs",
@@ -37639,14 +37687,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.44
-    },
-    {
-      "path": "Modules/Fasting/Application/Common/FastingTelemetryEventNames.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Fasting/Application/DependencyInjection.cs",
@@ -38097,6 +38137,22 @@
       "structuralRiskScore": 0.18
     },
     {
+      "path": "Modules/Fasting/Contracts/Telemetry/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommand.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/Fasting/Contracts/Telemetry/FastingTelemetryEventNames.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
+    },
+    {
       "path": "Modules/Fasting/Contracts/Telemetry/Models/FastingTelemetryPresetSummaryModel.cs",
       "nonBlankLines": 12,
       "decisionPoints": 0,
@@ -38458,59 +38514,11 @@
     },
     {
       "path": "Modules/Fasting/Presentation/Extensions/FastingPresentationServiceCollectionExtensions.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
-      "path": "Modules/Fasting/Presentation/Features/Logs/ClientErrorDiagnostics.cs",
-      "nonBlankLines": 71,
-      "decisionPoints": 14,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.42
-    },
-    {
-      "path": "Modules/Fasting/Presentation/Features/Logs/ClientTelemetryHttpProcessor.cs",
-      "nonBlankLines": 117,
-      "decisionPoints": 25,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.84
-    },
-    {
-      "path": "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
-      "nonBlankLines": 34,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.68
-    },
-    {
-      "path": "Modules/Fasting/Presentation/Features/Logs/Mappings/LogsHttpMappings.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
-    },
-    {
-      "path": "Modules/Fasting/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequest.cs",
-      "nonBlankLines": 27,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.04
-    },
-    {
-      "path": "Modules/Fasting/Presentation/Features/Logs/Requests/ClientTelemetryLogHttpRequestValidation.cs",
-      "nonBlankLines": 141,
-      "decisionPoints": 35,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 55.32
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Fasting/Presentation/Mappings/FastingHttpMappings.cs",
@@ -65465,10 +65473,10 @@
       "name": "RecordFastingTelemetryCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Fasting/Application/Commands/RecordFastingTelemetry/RecordFastingTelemetryCommandHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingTelemetrySummaryServiceTests.cs"
+        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingTelemetrySummaryServiceTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -67340,10 +67348,9 @@
       "role": "Controller",
       "path": "Modules/Admin/Presentation/Controllers/AdminTelemetryController.cs",
       "line": 16,
-      "testReferenceCount": 2,
+      "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/PresentationConventionsTests.cs"
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -68099,16 +68106,16 @@
     {
       "name": "LogsController",
       "role": "Controller",
-      "path": "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
+      "path": "Modules/ClientTelemetry/Presentation/Features/Logs/LogsController.cs",
       "line": 22,
       "testReferenceCount": 12,
       "testReferences": [
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FrontendObservabilityIntegrationTests.cs",
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs",
+        "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/ClientErrorDiagnosticsTests.cs",
+        "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/ClientTelemetryRouteTests.cs",
+        "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/LogsControllerTests.cs",
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CyclesControllerCoverageTests.cs",
-        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientErrorDiagnosticsTests.cs",
-        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/ClientTelemetryRouteTests.cs",
-        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/LogsControllerTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerConventionsTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerSecurityContractTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs",
@@ -70104,7 +70111,7 @@
       "line": 8,
       "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Presentation.Tests/FastingTelemetrySummaryServiceTests.cs"
+        "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingTelemetrySummaryServiceTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

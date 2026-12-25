@@ -1,5 +1,5 @@
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 using System.Net;
 using System.Text;
 using FoodDiary.Presentation.Api.Responses;

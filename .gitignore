@@ -24,8 +24,8 @@ bin/
 obj/
 [Ll]og/
 [Ll]ogs/
-!/Modules/Fasting/Presentation/Features/Logs/
-!/Modules/Fasting/Presentation/Features/Logs/**
+!/Modules/ClientTelemetry/Presentation/Features/Logs/
+!/Modules/ClientTelemetry/Presentation/Features/Logs/**
 .vs/
 *.suo
 *.user

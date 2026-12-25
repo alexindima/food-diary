@@ -33,4 +33,6 @@ Users.Domain assembly for these types.
 
 Use the canonical project name as the namespace root and match folders. Projects are siblings. Public owner use cases are Contracts requests dispatched through ISender; keep outbound source ports and reusable algorithms separate. Preserve authorization, cancellation, wire shapes and persistence semantics.
 
+ClientTelemetry owns the browser logs endpoint. Fasting owns the supported fasting event names and recording command in Contracts/Telemetry, the handler in Application, and the stored fasting data.
+
 Notification and telemetry cleanup jobs dispatch owner requests without the transactional-command marker. Notification persistence and post-commit ordering remain in SendFastingNotificationsCommandHandler; cleanup keeps independently committed bulk-delete batches.

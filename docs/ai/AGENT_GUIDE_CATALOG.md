@@ -57,6 +57,7 @@ This catalog carries navigation only; architectural and operational rules remain
 - Exercises infrastructure: `Modules/Exercises/Infrastructure/AGENTS.md`
 - Exercises persistence model: `Modules/Exercises/PersistenceModel/AGENTS.md`
 - Exercises tests: `Modules/Exercises/tests/AGENTS.md`
+- Client telemetry module: `Modules/ClientTelemetry/AGENTS.md`
 - Fasting logical module: `Modules/Fasting/AGENTS.md`
 - Fasting application abstractions: `Modules/Fasting/Application.Abstractions/AGENTS.md`
 - Fasting contracts: `Modules/Fasting/Contracts/AGENTS.md`

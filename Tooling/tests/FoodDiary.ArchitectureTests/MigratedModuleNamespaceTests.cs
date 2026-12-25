@@ -256,6 +256,8 @@ public sealed class MigratedModuleNamespaceTests {
     [InlineData("BodyMetrics", "tests/FoodDiary.Modules.BodyMetrics.Application.Tests")]
     [InlineData("BodyMetrics", "tests/FoodDiary.Modules.BodyMetrics.Domain.Tests")]
     [InlineData("BodyMetrics", "tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests")]
+    [InlineData("ClientTelemetry", "Presentation")]
+    [InlineData("ClientTelemetry", "tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests")]
     [InlineData("ContentReports", "Application")]
     [InlineData("ContentReports", "Application.Abstractions")]
     [InlineData("ContentReports", "Contracts")]

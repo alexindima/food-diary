@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Features.Logs;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
 
 // Only a closed diagnostic vocabulary and compiled asset coordinates cross the
 // logging boundary. Client-side redaction is not a trust boundary.

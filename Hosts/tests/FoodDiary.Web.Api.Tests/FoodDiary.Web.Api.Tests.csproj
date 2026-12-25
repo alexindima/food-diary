@@ -36,6 +36,7 @@
     <ProjectReference Include="../../../Modules/Ai/Presentation/FoodDiary.Modules.Ai.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Billing/Presentation/FoodDiary.Modules.Billing.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj" />
+    <ProjectReference Include="../../../Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Cycles/Presentation/FoodDiary.Modules.Cycles.Presentation.csproj" />
     <ProjectReference Include="../../../Modules/Dashboard/Presentation/FoodDiary.Modules.Dashboard.Presentation.csproj" />

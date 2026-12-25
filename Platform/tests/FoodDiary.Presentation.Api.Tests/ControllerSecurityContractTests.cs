@@ -3,7 +3,7 @@ using FoodDiary.Modules.BodyMetrics.Presentation.Features.WeightEntries.Requests
 using FoodDiary.Modules.Lessons.Presentation.Requests;
 using FoodDiary.Modules.Recipes.Presentation.Requests;
 using FoodDiary.Modules.Identity.Presentation.Security;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations;
 using FoodDiary.Authentication.Contracts.Authentication.Common;

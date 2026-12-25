@@ -13,15 +13,15 @@
     "docs/**/*.md"
   ],
   "summary": {
-    "dotnetProjects": 479,
-    "testProjects": 166,
+    "dotnetProjects": 481,
+    "testProjects": 167,
     "frontendProjects": 5,
     "applicationModules": 0,
     "extractedApplicationModules": 36,
     "backendBusinessModules": 36,
     "controllers": 123,
     "endpoints": 416,
-    "agentGuides": 301,
+    "agentGuides": 302,
     "documentationPages": 262
   },
   "dotnet": {
@@ -574,6 +574,7 @@
           "Modules/BodyMetrics/Application/FoodDiary.Modules.BodyMetrics.Application.csproj",
           "Modules/BodyMetrics/Infrastructure/FoodDiary.Modules.BodyMetrics.Infrastructure.csproj",
           "Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj",
+          "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
           "Modules/ContentReports/Infrastructure/FoodDiary.Modules.ContentReports.Infrastructure.csproj",
           "Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj",
           "Modules/Cycles/Infrastructure/FoodDiary.Modules.Cycles.Infrastructure.csproj",
@@ -928,6 +929,7 @@
           "Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj",
           "Modules/Billing/Presentation/FoodDiary.Modules.Billing.Presentation.csproj",
           "Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj",
+          "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
           "Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj",
           "Modules/Cycles/Domain.Contracts/FoodDiary.Modules.Cycles.Domain.Contracts.csproj",
           "Modules/Cycles/Domain/FoodDiary.Modules.Cycles.Domain.csproj",
@@ -1070,6 +1072,7 @@
           "Modules/Ai/Presentation/FoodDiary.Modules.Ai.Presentation.csproj",
           "Modules/Billing/Presentation/FoodDiary.Modules.Billing.Presentation.csproj",
           "Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj",
+          "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
           "Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj",
           "Modules/Cycles/Presentation/FoodDiary.Modules.Cycles.Presentation.csproj",
           "Modules/Dashboard/Presentation/FoodDiary.Modules.Dashboard.Presentation.csproj",
@@ -2606,6 +2609,63 @@
         "projectReferences": [
           "Modules/BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj",
           "Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "NSubstitute",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.ClientTelemetry.Presentation",
+        "assemblyName": "FoodDiary.Modules.ClientTelemetry.Presentation",
+        "path": "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "FoodDiary.Presentation.Api/FoodDiary.Presentation.Api.csproj",
+          "Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.ClientTelemetry.Presentation.Tests",
+        "assemblyName": "FoodDiary.Modules.ClientTelemetry.Presentation.Tests",
+        "path": "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
+          "Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
         "packageReferences": [
           {
@@ -5272,6 +5332,7 @@
         "projectReferences": [
           "Modules/Fasting/Application.Abstractions/FoodDiary.Modules.Fasting.Application.Abstractions.csproj",
           "Modules/Fasting/Application/FoodDiary.Modules.Fasting.Application.csproj",
+          "Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj",
           "Modules/Notifications/Application.Abstractions/FoodDiary.Modules.Notifications.Application.Abstractions.csproj",
           "Modules/Notifications/Application/FoodDiary.Modules.Notifications.Application.csproj",
           "Modules/Notifications/Contracts/FoodDiary.Modules.Notifications.Contracts.csproj",
@@ -13383,6 +13444,7 @@
           "Modules/BodyMetrics/Application/FoodDiary.Modules.BodyMetrics.Application.csproj",
           "Modules/BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj",
           "Modules/BodyMetrics/Presentation/FoodDiary.Modules.BodyMetrics.Presentation.csproj",
+          "Modules/ClientTelemetry/Presentation/FoodDiary.Modules.ClientTelemetry.Presentation.csproj",
           "Modules/ContentReports/Application/FoodDiary.Modules.ContentReports.Application.csproj",
           "Modules/ContentReports/Presentation/FoodDiary.Modules.ContentReports.Presentation.csproj",
           "Modules/Cycles/Application/FoodDiary.Modules.Cycles.Application.csproj",
@@ -15581,6 +15643,7 @@
       "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/FoodDiary.Modules.BodyMetrics.Application.Tests.csproj",
       "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Domain.Tests/FoodDiary.Modules.BodyMetrics.Domain.Tests.csproj",
       "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests/FoodDiary.Modules.BodyMetrics.Presentation.Tests.csproj",
+      "Modules/ClientTelemetry/tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests/FoodDiary.Modules.ClientTelemetry.Presentation.Tests.csproj",
       "Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Application.Tests/FoodDiary.Modules.ContentReports.Application.Tests.csproj",
       "Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Domain.Tests/FoodDiary.Modules.ContentReports.Domain.Tests.csproj",
       "Modules/ContentReports/tests/FoodDiary.Modules.ContentReports.Infrastructure.Tests/FoodDiary.Modules.ContentReports.Infrastructure.Tests.csproj",
@@ -16706,6 +16769,18 @@
         ]
       },
       {
+        "name": "LogsController",
+        "path": "Modules/ClientTelemetry/Presentation/Features/Logs/LogsController.cs",
+        "routePrefix": "api/v{version:apiVersion}/logs",
+        "endpoints": [
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/logs",
+            "line": 25
+          }
+        ]
+      },
+      {
         "name": "ContentReportsController",
         "path": "Modules/ContentReports/Presentation/Controllers/ContentReportsController.cs",
         "routePrefix": "api/v{version:apiVersion}/reports",
@@ -17180,18 +17255,6 @@
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/fasting/history",
             "line": 28
-          }
-        ]
-      },
-      {
-        "name": "LogsController",
-        "path": "Modules/Fasting/Presentation/Features/Logs/LogsController.cs",
-        "routePrefix": "api/v{version:apiVersion}/logs",
-        "endpoints": [
-          {
-            "verb": "POST",
-            "route": "/api/v{version:apiVersion}/logs",
-            "line": 25
           }
         ]
       },
@@ -18940,6 +19003,7 @@
       "Modules/BodyMetrics/Presentation.Contracts/AGENTS.md",
       "Modules/BodyMetrics/Presentation.Mappings/AGENTS.md",
       "Modules/BodyMetrics/tests/AGENTS.md",
+      "Modules/ClientTelemetry/AGENTS.md",
       "Modules/ContentReports/AGENTS.md",
       "Modules/ContentReports/Domain.Contracts/AGENTS.md",
       "Modules/Cycles/AGENTS.md",

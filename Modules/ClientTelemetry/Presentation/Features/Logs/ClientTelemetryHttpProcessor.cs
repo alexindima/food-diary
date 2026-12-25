@@ -1,12 +1,12 @@
-using FoodDiary.Modules.Fasting.Application.Common;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Requests;
-using FoodDiary.Modules.Fasting.Presentation.Features.Logs.Mappings;
+using FoodDiary.Modules.Fasting.Contracts.Telemetry;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Requests;
+using FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs.Mappings;
 using FoodDiary.Mediator;
 using FoodDiary.Results;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
-namespace FoodDiary.Modules.Fasting.Presentation.Features.Logs;
+namespace FoodDiary.Modules.ClientTelemetry.Presentation.Features.Logs;
 
 public sealed class ClientTelemetryHttpProcessor(ISender sender, ILogger<LogsController> logger) {
     public async Task<Result> ProcessAsync(
