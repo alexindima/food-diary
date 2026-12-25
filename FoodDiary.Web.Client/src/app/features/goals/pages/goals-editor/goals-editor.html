@@ -1,32 +1,34 @@
 @let model = draft();
 <div class="goals-editor" [class.goals-editor--dirty]="dirty()" [fdUiPreventUnload]="dirty() || saving()">
-    <fd-goals-summary-card data-tour-id="goals-calories" [calories]="model.calories" [macros]="macroDrafts()" />
     <div class="goals-editor__content">
         <fd-goals-nutrition-card
             data-tour-id="goals-macros"
+            [cyclingEnabled]="model.cyclingEnabled"
             [calories]="model.calories"
             [macros]="macroDrafts()"
             [incompleteNumbers]="model.incompleteNumbers"
             [preset]="model.preset"
             [presetOptions]="presetOptions()"
+            [percentMode]="percentMode()"
+            (percentModeChange)="setPercentMode($event)"
             (caloriesChange)="updateCalories($event)"
             (macroChange)="updateMacro($event)"
             (presetChange)="updatePreset($event)"
         />
-        <div class="goals-editor__side">
-            <fd-goals-side-cards
-                [water]="model.water"
-                [waterIncomplete]="model.incompleteNumbers.has('water')"
-                [bodyTargets]="model.bodyTargets"
-                [invalidBodyTargets]="model.invalidBodyTargets"
-                (waterChange)="updateWater($event)"
-                (bodyTargetChange)="updateBodyTarget($event)"
-            />
-        </div>
+        <fd-goals-side-cards
+            [currentBody]="currentBody()"
+            [water]="model.water"
+            [waterIncomplete]="model.incompleteNumbers.has('water')"
+            [bodyTargets]="model.bodyTargets"
+            [invalidBodyTargets]="model.invalidBodyTargets"
+            (waterChange)="updateWater($event)"
+            (bodyTargetChange)="updateBodyTarget($event)"
+        />
     </div>
     <fd-goals-cycling-row
         data-tour-id="goals-cycling"
         [enabled]="model.cyclingEnabled"
+        [todayKey]="today().key"
         [baseCalories]="model.calories"
         [dayCalories]="model.dayCalories"
         [incompleteNumbers]="model.incompleteNumbers"

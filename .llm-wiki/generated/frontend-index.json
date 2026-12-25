@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3251,
+    "typescriptFiles": 3252,
     "symbols": 1002,
     "routes": 120,
     "features": 47,
-    "specs": 1037,
+    "specs": 1038,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -937,12 +937,12 @@
         "GoalsCyclingRowComponent",
         "GoalsEditorComponent",
         "GoalsFacade",
+        "GoalsMacroControlComponent",
         "GoalsNumberInputDirective",
         "GoalsNutritionCardComponent",
         "GoalsPageComponent",
         "GoalsService",
-        "GoalsSideCardsComponent",
-        "GoalsSummaryCardComponent"
+        "GoalsSideCardsComponent"
       ],
       "routes": [
         ""
@@ -955,6 +955,7 @@
         "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.models.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.spec.ts"
       ]
     },
@@ -1336,7 +1337,6 @@
         "ProfileCoverComponent",
         "ProfileDietologistFacade",
         "ProfileManageFacade",
-        "ProfileMeasurementsService",
         "ProfileMetricsComponent",
         "TelegramDisconnectDialogComponent",
         "UpdateSuccessDialogComponent",
@@ -1362,7 +1362,6 @@
       ],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/profile/api/active-sessions.service.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/profile/api/profile-measurements.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/profile-password-http.integration.spec.ts",
@@ -2387,7 +2386,7 @@
       "role": "Component",
       "selector": "fd-ui-select",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "FdUiSidebarBrandComponent",
@@ -5551,63 +5550,63 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.ts",
-      "line": 85
+      "line": 86
     },
     {
       "name": "GoalsCyclingDayComponent",
       "role": "Component",
       "selector": "fd-goals-cycling-day",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GoalsCyclingRowComponent",
       "role": "Component",
       "selector": "fd-goals-cycling-row",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
-      "line": 33
+      "line": 41
     },
     {
       "name": "GoalsEditorComponent",
       "role": "Component",
       "selector": "fd-goals-editor",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.ts",
-      "line": 40
+      "line": 43
+    },
+    {
+      "name": "GoalsMacroControlComponent",
+      "role": "Component",
+      "selector": "fd-goals-macro-control",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.ts",
+      "line": 38
     },
     {
       "name": "GoalsNumberInputDirective",
       "role": "Directive",
       "selector": "input[fdGoalsNumber]",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-number-input.directive.ts",
-      "line": 10
+      "line": 14
     },
     {
       "name": "GoalsNutritionCardComponent",
       "role": "Component",
       "selector": "fd-goals-nutrition-card",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.ts",
-      "line": 20
+      "line": 34
     },
     {
       "name": "GoalsSideCardsComponent",
       "role": "Component",
       "selector": "fd-goals-side-cards",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.ts",
-      "line": 31
-    },
-    {
-      "name": "GoalsSummaryCardComponent",
-      "role": "Component",
-      "selector": "fd-goals-summary-card",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.ts",
-      "line": 16
+      "line": 51
     },
     {
       "name": "GoalsPageComponent",
       "role": "Component",
       "selector": "fd-goals-page",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.ts",
-      "line": 38
+      "line": 39
     },
     {
       "name": "HydrationService",
@@ -6462,13 +6461,6 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/api/active-sessions.service.ts",
       "line": 16
-    },
-    {
-      "name": "ProfileMeasurementsService",
-      "role": "Service",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/profile/api/profile-measurements.service.ts",
-      "line": 13
     },
     {
       "name": "AccountDeletionOfferComponent",
@@ -7855,6 +7847,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/passkeys.service.ts",
       "line": 17
+    },
+    {
+      "name": "ProfileMeasurementsService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/profile-measurements.service.ts",
+      "line": 14
     },
     {
       "name": "RecipeLookupService",
@@ -9465,8 +9464,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4520,
-      "russianProperties": 4520,
+      "englishProperties": 4551,
+      "russianProperties": 4551,
       "countsMatch": true
     },
     {

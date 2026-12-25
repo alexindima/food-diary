@@ -21,7 +21,13 @@
     }
 
     &--bottom {
-        bottom: calc(var(--fd-space-toast-viewport-inset) + env(safe-area-inset-bottom, 0px));
+        --toast-inset: var(--fd-space-toast-viewport-inset);
+        --toast-bottom: calc(var(--toast-inset) + env(safe-area-inset-bottom, 0px));
+        bottom: var(--toast-bottom);
+
+        @supports (bottom: anchor(top)) {
+            bottom: max(var(--toast-bottom), anchor(--fd-fixed-action-bar top, 0px) + var(--fd-space-toast-viewport-gap));
+        }
     }
 
     &--start {
@@ -76,7 +82,18 @@
         align-items: center;
 
         &--bottom {
-            bottom: calc(var(--fd-space-toast-viewport-bottom-tablet) + env(safe-area-inset-bottom, 0px));
+            --toast-inset: var(--fd-space-toast-viewport-bottom-tablet);
+        }
+    }
+}
+
+// Without anchor positioning, reserve space for a single row or stacked mobile actions.
+@supports not (bottom: anchor(top)) {
+    :host-context(:where(body:has(.fd-fixed-action-bar))) .fd-ui-toast-host__viewport--bottom {
+        bottom: calc(var(--toast-bottom) + var(--fd-size-control-md) * 2 + var(--fd-space-xl));
+
+        @media #{variables.$media-tablet} {
+            bottom: calc(var(--toast-bottom) + var(--fd-size-control-md) * 3 + var(--fd-space-xl));
         }
     }
 }

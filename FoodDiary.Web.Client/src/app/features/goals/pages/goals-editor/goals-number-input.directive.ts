@@ -5,6 +5,10 @@ import { afterRenderEffect, Directive, ElementRef, inject, input, output } from 
     host: {
         '[attr.value]': 'fdGoalsNumber()',
         '(input)': 'updateNumber()',
+        '(focus)': 'beginEdit()',
+        '(blur)': 'finishEdit()',
+        '(keydown.enter)': 'finishWithKeyboard($event, false)',
+        '(keydown.escape)': 'finishWithKeyboard($event, true)',
     },
 })
 export class GoalsNumberInputDirective {
@@ -12,17 +16,42 @@ export class GoalsNumberInputDirective {
     public readonly fdGoalsNumber = input.required<number>();
     public readonly fdGoalsNumberIncomplete = input.required<boolean>();
     public readonly fdGoalsNumberChange = output<number | null>();
+    private initialValue = 0;
+    private focused = false;
 
     public constructor() {
         afterRenderEffect({
             write: () => {
-                const value = String(this.fdGoalsNumber());
+                const value = this.fdGoalsNumber();
                 // Writing a value replaces the browser's incomplete number edit.
-                if (!this.fdGoalsNumberIncomplete() && this.field.value !== value) {
-                    this.field.value = value;
+                const emptyEdit = this.focused && this.field.value === '' && value === 0;
+                if (!emptyEdit && !this.fdGoalsNumberIncomplete() && this.field.valueAsNumber !== value) {
+                    this.field.value = String(value);
                 }
             },
         });
+    }
+
+    protected beginEdit(): void {
+        this.initialValue = this.fdGoalsNumber();
+        this.focused = true;
+        this.field.select();
+    }
+
+    protected finishWithKeyboard(event: Event, cancel: boolean): void {
+        event.preventDefault();
+        if (cancel && (this.fdGoalsNumberIncomplete() || this.fdGoalsNumber() !== this.initialValue)) {
+            this.field.value = String(this.initialValue);
+            this.fdGoalsNumberChange.emit(this.initialValue);
+        }
+        this.field.blur();
+    }
+
+    protected finishEdit(): void {
+        this.focused = false;
+        if (this.field.value === '' && !this.field.validity.badInput) {
+            this.field.value = '0';
+        }
     }
 
     protected updateNumber(): void {

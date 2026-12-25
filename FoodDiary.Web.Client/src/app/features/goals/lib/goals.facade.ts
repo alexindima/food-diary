@@ -1,15 +1,16 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, tap } from 'rxjs';
 
+import { ProfileMeasurementsService } from '../../../shared/api/profile-measurements.service';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
 import type { DayCalorieKey, GoalsResponse, UpdateGoalsRequest } from '../../../shared/models/goals.data';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { GoalsService } from '../api/goals.service';
-import { GOALS_DEFAULT_ZONE_ALPHA, GOALS_MAX_CALORIES } from './goals.constants';
-import { type BodyTargetKey, clampGoalValue, createDayCalories, createDayCaloriesFromGoals, type MacroKey } from './goals-state.mapper';
+import { GOALS_DEFAULT_ZONE_ALPHA } from './goals.constants';
+import { type BodyTargetKey, createDayCalories, createDayCaloriesFromGoals, type MacroKey } from './goals-state.mapper';
 
 export type { BodyTargetKey, MacroKey } from './goals-state.mapper';
 
@@ -84,6 +85,7 @@ export const MACRO_PRESETS: MacroPresetCatalog = {
 @Injectable()
 export class GoalsFacade {
     private readonly goalsService = inject(GoalsService);
+    private readonly measurements = inject(ProfileMeasurementsService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly toastService = inject(FdUiToastService);
     private readonly invalidation = inject(NutritionDataInvalidationService);
@@ -162,7 +164,20 @@ export class GoalsFacade {
         waist: 0,
     });
     private loadedRevision?: string;
+    private saveError?: FdUiToastRef;
     private readonly goalsRequest = signal<number | undefined>(undefined);
+    private readonly weightResource = rxResource({
+        params: this.goalsRequest,
+        stream: () => this.measurements.getLatestWeight(),
+    });
+    private readonly waistResource = rxResource({
+        params: this.goalsRequest,
+        stream: () => this.measurements.getLatestWaist(),
+    });
+    public readonly currentBody = computed<Record<BodyTargetKey, number | null>>(() => ({
+        weight: this.weightResource.hasValue() ? this.weightResource.value() : null,
+        waist: this.waistResource.hasValue() ? this.waistResource.value() : null,
+    }));
     private readonly goalsResource = rxResource({
         params: this.goalsRequest,
         stream: ({ params }) =>
@@ -181,8 +196,8 @@ export class GoalsFacade {
 
     public readonly macroStates = computed(() =>
         this.macroConfigs.map(cfg => {
-            const rawValue = this.macroValues()[cfg.key];
-            const value = this.clampValue(rawValue, cfg.max);
+            // The scale caps only the visual indicator, never the editable target.
+            const value = this.macroValues()[cfg.key];
             const percent = Math.min(PERCENT_MULTIPLIER, Math.max(0, Math.round((value / cfg.max) * PERCENT_MULTIPLIER)));
             const accent = this.pickZoneColor(cfg.zones, value);
             const gradient = this.buildZoneGradient(cfg);
@@ -211,6 +226,8 @@ export class GoalsFacade {
     }
 
     public async saveManuallyAsync(request: UpdateGoalsRequest): Promise<boolean> {
+        this.saveError?.dismiss();
+        this.saveError = undefined;
         this.isSavingGoals.set(true);
         try {
             const goals = await firstValueFrom(this.goalsService.updateGoals({ ...request, expectedRevision: this.loadedRevision }));
@@ -233,7 +250,7 @@ export class GoalsFacade {
 
     private reportSaveFailure(): false {
         if (!this.destroyRef.destroyed) {
-            this.toastService.error(this.translateService.instant('GOALS_PAGE.STATUS_ERROR'));
+            this.saveError = this.toastService.error(this.translateService.instant('GOALS_PAGE.STATUS_ERROR'));
         }
         return false;
     }
@@ -242,43 +259,22 @@ export class GoalsFacade {
         this.goalsRequest.update(version => (version ?? 0) + 1);
     }
 
-    private applyLoadedGoals(goals: GoalsResponse | null): void {
-        this.loadedRevision = goals?.revision;
-        this.applyLoadedCalorieTarget(goals);
-        this.applyLoadedMacroTargets(goals);
-        this.waterValue.set(this.clampOptionalValue(goals?.waterGoal, GOALS_MAX_CALORIES));
-        this.bodyTargetValues.set({
-            weight: goals?.desiredWeightKg ?? 0,
-            waist: goals?.desiredWaistCm ?? 0,
+    private applyLoadedGoals(goals: GoalsResponse): void {
+        this.loadedRevision = goals.revision;
+        this.calorieTarget.set(goals.dailyCalorieTarget ?? 0);
+        this.macroValues.set({
+            protein: goals.proteinTarget ?? 0,
+            fats: goals.fatTarget ?? 0,
+            carbs: goals.carbTarget ?? 0,
+            fiber: goals.fiberTarget ?? 0,
         });
-        this.calorieCyclingEnabled.set(goals?.calorieCyclingEnabled ?? false);
+        this.waterValue.set(goals.waterGoal ?? 0);
+        this.bodyTargetValues.set({
+            weight: goals.desiredWeightKg ?? 0,
+            waist: goals.desiredWaistCm ?? 0,
+        });
+        this.calorieCyclingEnabled.set(goals.calorieCyclingEnabled);
         this.dayCalories.set(createDayCaloriesFromGoals(goals));
-    }
-
-    private applyLoadedCalorieTarget(goals: GoalsResponse | null): void {
-        this.calorieTarget.set(this.clampOptionalValue(goals?.dailyCalorieTarget, GOALS_MAX_CALORIES));
-    }
-
-    private applyLoadedMacroTargets(goals: GoalsResponse | null): void {
-        const loaded: Record<MacroKey, number | null | undefined> = {
-            protein: goals?.proteinTarget,
-            fats: goals?.fatTarget,
-            carbs: goals?.carbTarget,
-            fiber: goals?.fiberTarget,
-        };
-        const nextMacros = { ...this.macroValues() };
-        for (const { key, max } of this.macroConfigs) {
-            nextMacros[key] = this.clampOptionalValue(loaded[key], max);
-        }
-        this.macroValues.set(nextMacros);
-    }
-
-    private clampOptionalValue(value: number | null | undefined, max: number): number {
-        return value !== undefined && value !== null ? this.clampValue(value, max) : 0;
-    }
-
-    private clampValue(value: number, max: number): number {
-        return clampGoalValue(value, max);
     }
 
     private pickZoneColor([blue, green, orange, red]: MacroZones, value: number): string {

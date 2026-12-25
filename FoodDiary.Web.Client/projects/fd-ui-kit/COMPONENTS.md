@@ -397,7 +397,7 @@ Use `appearance="text"` with `ariaLabel` and no visible `label` for compact tool
 - `required?: boolean`
 - `size?: 'sm' | 'md' | 'lg'`
 - `fillColor?: string | null`
-- `options?: FdUiSelectOption<T>[]`
+- `options?: FdUiSelectOption<T>[]`. An optional `shortLabel` on an option abbreviates the selected value in the trigger. The menu and title keep the full `label`.
 - `prefixIcon?: string` (decorative icon before the value)
 - `prefixIconColor?: string | null` (CSS color for the icon, defaults to the theme's muted color)
 - `floatLabel?: 'auto' | 'always'` (default `auto`). Use `always` to pin the label to the border and keep the placeholder visible until the user selects an option.

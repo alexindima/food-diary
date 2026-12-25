@@ -70,6 +70,19 @@ function pressListboxKey(fixture: ComponentFixture<FdUiSelectComponent<string>>,
 }
 
 describe('FdUiSelectComponent active option accessibility', () => {
+    it('can abbreviate the selected value while retaining full labels in the menu and title', async () => {
+        const { fixture, requireElement } = await setupSelectAsync();
+        fixture.componentRef.setInput('options', [{ value: 'a', label: 'Apple', shortLabel: 'A' }]);
+        fixture.componentRef.setInput('value', 'a');
+        fixture.detectChanges();
+        const trigger = requireElement('button[aria-haspopup="listbox"]');
+        expect(trigger.textContent.trim()).toBe('A');
+        expect(trigger.title).toBe('Apple');
+        trigger.click();
+        fixture.detectChanges();
+        expect(requireListbox().textContent.trim()).toBe('Apple');
+    });
+
     it('uses typeahead to move the active option before an explicit selection', async () => {
         const { component, fixture, requireElement } = await setupSelectAsync();
         fixture.componentRef.setInput('options', TEST_OPTIONS);

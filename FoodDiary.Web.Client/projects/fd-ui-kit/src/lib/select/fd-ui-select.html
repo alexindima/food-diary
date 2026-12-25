@@ -42,7 +42,7 @@
             (click)="toggleMenu($event)"
             (keydown)="onControlKeydown($event)"
         >
-            <span class="fd-ui-select__value">{{ selectedLabel() }}</span>
+            <span class="fd-ui-select__value">{{ selection().option?.shortLabel ?? selectedLabel() }}</span>
         </button>
 
         <ng-template

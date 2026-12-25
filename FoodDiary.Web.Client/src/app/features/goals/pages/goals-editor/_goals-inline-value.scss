@@ -1,0 +1,39 @@
+// Keep localized typography when idle and native numeric editing, validation and focus in place.
+@mixin field {
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: inherit;
+        font-weight: inherit;
+        font-size: max(var(--fd-text-body-size), 1em);
+        background: var(--fd-bg-surface-raised);
+        color: var(--fd-color-text-strong);
+        border: 0;
+        border-radius: inherit;
+        text-align: center;
+        appearance: textfield;
+        opacity: 0;
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            appearance: none;
+        }
+        &:focus,
+        &[aria-invalid='true'] {
+            opacity: 1;
+        }
+        &:focus {
+            outline: var(--fd-outline-focus);
+        }
+        &[aria-invalid='true'] {
+            outline: var(--fd-border-width-strong) solid var(--fd-color-danger);
+        }
+    }
+    &:has(input:focus, input[aria-invalid='true']) > [aria-hidden='true'] {
+        visibility: hidden;
+    }
+}

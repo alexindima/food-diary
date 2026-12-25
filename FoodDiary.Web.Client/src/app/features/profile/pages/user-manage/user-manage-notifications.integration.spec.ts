@@ -15,6 +15,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { unsavedChangesGuard } from '../../../../guards/unsaved-changes.guard';
 import { AuthService } from '../../../../services/auth.service';
 import { FrontendObservabilityService } from '../../../../services/frontend-observability.service';
+import { ProfileMeasurementsService } from '../../../../shared/api/profile-measurements.service';
 import { type UserProfileOverview, UserService } from '../../../../shared/api/user.service';
 import { TelegramBackupEmailFlowService } from '../../../../shared/auth/telegram-backup-email-flow.service';
 import { TelegramUnlinkFlowService } from '../../../../shared/auth/telegram-unlink-flow.service';
@@ -33,7 +34,6 @@ import {
 import { PushNotificationService } from '../../../../shared/notifications/push-notification.service';
 import { ThemeService } from '../../../../shared/theme/theme.service';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../../dietologist/contracts/relationship-actions';
-import { ProfileMeasurementsService } from '../../api/profile-measurements.service';
 import { TEST_NOTIFICATION_DELAY_SECONDS } from '../../lib/user-manage.config';
 import { UserManageComponent } from './user-manage';
 

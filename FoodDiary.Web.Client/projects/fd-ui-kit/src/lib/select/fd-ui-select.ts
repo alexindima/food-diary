@@ -30,6 +30,7 @@ let uniqueId = 0;
 export type FdUiSelectOption<T = unknown> = {
     value: T;
     label: string;
+    shortLabel?: string;
     hint?: string;
 };
 
@@ -106,7 +107,7 @@ export class FdUiSelectComponent<T = unknown> implements FormValueControl<T | nu
         () =>
             `fd-ui-select fd-ui-select--appearance-${this.appearance()} ${this.sizeClass()}${this.hasError() ? ' fd-ui-select--has-error' : ''}${this.shouldFloatLabel() ? ' fd-ui-select--floating' : ''}`,
     );
-    private readonly selection = computed(() => {
+    protected readonly selection = computed(() => {
         const options = this.options();
         const index = options.findIndex(option => this.isEqual(option.value, this.internalValue()));
         return { index, option: index === NO_ACTIVE_OPTION_INDEX ? undefined : options[index] };

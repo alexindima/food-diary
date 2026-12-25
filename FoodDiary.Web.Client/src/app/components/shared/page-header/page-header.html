@@ -13,7 +13,7 @@
         />
     }
     <div class="fd-page-header__title-block">
-        <h1 class="fd-page-title">{{ title() }}</h1>
+        <h1 class="fd-page-title"><ng-content select="[fdPageTitleIcon]" />{{ title() }}</h1>
         @if (subtitle()) {
             <p class="fd-page-subtitle">{{ subtitle() }}</p>
         }

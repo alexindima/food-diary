@@ -8,6 +8,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { defaultIfEmpty, finalize, firstValueFrom, merge, type Subscription, take, takeUntil, tap } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
+import { ProfileMeasurementsService } from '../../../shared/api/profile-measurements.service';
 import { type UserProfileOverview, UserService } from '../../../shared/api/user.service';
 import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import { SubscriptionPlanService } from '../../../shared/auth/subscription-plan.service';
@@ -32,7 +33,6 @@ import { ThemeService } from '../../../shared/theme/theme.service';
 import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-closed';
 import { DEFAULT_APP_THEME, DEFAULT_APP_UI_STYLE } from '../../../theme/app-theme.config';
 import { PROFILE_GOAL_ACTIONS } from '../../goals/contracts/profile-goal-actions';
-import { ProfileMeasurementsService } from '../api/profile-measurements.service';
 import { ChangePasswordDialogComponent } from '../dialogs/change-password-dialog/change-password-dialog';
 import { PasswordSuccessDialogComponent } from '../dialogs/password-success-dialog/password-success-dialog';
 import {

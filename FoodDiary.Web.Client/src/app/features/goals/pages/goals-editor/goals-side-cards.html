@@ -1,91 +1,122 @@
-<div class="goals-editor-side-cards">
-    <section class="goals-editor-card goals-editor-side-card" data-tour-id="goals-water">
-        <h2 class="goals-editor-card__title">{{ 'GOALS_PAGE.EDITOR.WATER_TITLE' | translate }}</h2>
-        <div class="goals-editor-water-target">
-            <label class="goals-editor-card__label" for="goals-editor-water">{{ 'GOALS_PAGE.EDITOR.TARGET_VALUE' | translate }}</label>
-            <div class="goals-editor-input goals-editor-input--hero">
+@let ml = 'GENERAL.UNITS.ML' | translate;
+@let waterLabel = 'GOALS_PAGE.WATER_LABEL' | translate;
+<fd-ui-card data-tour-id="goals-water">
+    <h2 class="fd-row fd-align-center fd-gap-xs"><fd-ui-icon name="water_drop" />{{ waterLabel }}</h2>
+    <div class="water">
+        <div class="water__amount">
+            <!-- fd-ui-input has no in-place metric appearance with a formatted, localized resting value. -->
+            <label for="goals-editor-water">{{ 'GOALS_PAGE.DAILY_TARGET' | translate }}</label>
+            <div class="metric">
                 <input
                     id="goals-editor-water"
                     type="number"
+                    inputmode="decimal"
+                    enterkeyhint="done"
                     min="0"
+                    step="any"
+                    [attr.aria-label]="'GOALS_PAGE.SIDE.EDIT' | translate: { label: waterLabel, unit: ml }"
                     [attr.aria-invalid]="waterInvalid()"
                     [attr.aria-describedby]="waterInvalid() ? 'goals-editor-water-error' : null"
                     [fdGoalsNumber]="water()"
                     [fdGoalsNumberIncomplete]="waterIncomplete()"
                     (fdGoalsNumberChange)="waterChange.emit($event)"
                 />
-                <span>{{ 'GENERAL.UNITS.ML' | translate }}</span>
+                <strong aria-hidden="true">{{ water() | localizedNumber: language() : 0 : 2 }}</strong>
+                <span aria-hidden="true">{{ ml }}</span>
+                <fd-ui-icon name="edit" size="sm" />
             </div>
+            @if (servings(); as cups) {
+                <small class="water__servings">
+                    {{ cups.count | localizedNumber: language() }} × {{ portion }} {{ ml }}
+                    <span [hidden]="cups.remainder === 0">+ {{ cups.remainder | localizedNumber: language() : 0 : 2 }} {{ ml }}</span>
+                </small>
+            }
         </div>
-        @if (waterInvalid()) {
-            <fd-ui-form-error id="goals-editor-water-error" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
+        <div class="glass" aria-hidden="true">
+            <div class="glass__inside"><div class="glass__water" [style.height.%]="glassLevel()"></div></div>
+        </div>
+    </div>
+    @if (waterInvalid()) {
+        <fd-ui-form-error id="goals-editor-water-error" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
+    }
+    <div class="goals-editor-quick-values" role="group" [attr.aria-label]="'GOALS_PAGE.EDITOR.QUICK_SELECT' | translate">
+        @for (option of waterOptions(); track option.value) {
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                size="sm"
+                [fullWidth]="true"
+                [ariaPressed]="option.active"
+                [class.selected]="option.active"
+                (click)="waterChange.emit(option.value)"
+            >
+                {{ option.value | localizedNumber: language() }} {{ ml }}
+            </fd-ui-button>
         }
-        <span class="goals-editor-card__label goals-editor-water-quick-label">{{ 'GOALS_PAGE.EDITOR.QUICK_SELECT' | translate }}</span>
-        <div class="goals-editor-quick-values">
-            @for (value of [2000, 2500, 3000]; track value) {
-                <button type="button" [class.goals-editor-quick-values__active]="water() === value" (click)="waterChange.emit(value)">
-                    {{ value | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
-                </button>
-            }
-        </div>
-    </section>
+    </div>
+</fd-ui-card>
 
-    <section class="goals-editor-card goals-editor-side-card" data-tour-id="goals-body">
-        <h2 class="goals-editor-card__title">{{ 'GOALS_PAGE.EDITOR.BODY_TITLE' | translate }}</h2>
-        <p class="goals-editor-card__hint">{{ 'GOALS_PAGE.EDITOR.BODY_HINT' | translate }}</p>
-        <div class="goals-editor-body-row">
-            <label for="goals-editor-weight">{{ 'GOALS_PAGE.BODY_TARGET_WEIGHT' | translate }}</label>
-            <span class="goals-editor-input"
-                ><input
-                    #weightField
-                    id="goals-editor-weight"
-                    type="number"
-                    min="0"
-                    step="any"
-                    [attr.aria-describedby]="weightInvalid() ? 'goals-editor-weight-error' : null"
-                    [max]="weightMaximum()"
-                    [attr.aria-invalid]="weightInvalid()"
-                    (input)="updateBodyTarget('weight', weightField)"
-                /><span>{{ measurements.weightUnitKey() | translate }}</span></span
-            >
-            @if (weightInvalid()) {
-                <fd-ui-form-error
-                    id="goals-editor-weight-error"
-                    [error]="
-                        weightInvalid()
-                            ? ('GOALS_PAGE.EDITOR.BODY_RANGE'
-                              | translate: { max: weightMaximum(), unit: (measurements.weightUnitKey() | translate) })
-                            : null
-                    "
-                />
-            }
-        </div>
-        <div class="goals-editor-body-row">
-            <label for="goals-editor-waist">{{ 'GOALS_PAGE.BODY_TARGET_WAIST' | translate }}</label>
-            <span class="goals-editor-input"
-                ><input
-                    #waistField
-                    id="goals-editor-waist"
-                    type="number"
-                    min="0"
-                    step="any"
-                    [attr.aria-describedby]="waistInvalid() ? 'goals-editor-waist-error' : null"
-                    [max]="waistMaximum()"
-                    [attr.aria-invalid]="waistInvalid()"
-                    (input)="updateBodyTarget('waist', waistField)"
-                /><span>{{ measurements.lengthUnitKey() | translate }}</span></span
-            >
-            @if (waistInvalid()) {
-                <fd-ui-form-error
-                    id="goals-editor-waist-error"
-                    [error]="
-                        waistInvalid()
-                            ? ('GOALS_PAGE.EDITOR.BODY_RANGE'
-                              | translate: { max: waistMaximum(), unit: (measurements.lengthUnitKey() | translate) })
-                            : null
-                    "
-                />
-            }
-        </div>
-    </section>
-</div>
+<fd-ui-card data-tour-id="goals-body">
+    <h2 class="fd-row fd-align-center fd-gap-xs"><fd-ui-icon name="accessibility_new" />{{ 'GOALS_PAGE.SIDE.BODY' | translate }}</h2>
+    <div class="body">
+        <small>{{ 'GOALS_PAGE.SIDE.CURRENT' | translate }}</small>
+        <small class="body__heading">{{ 'GOALS_PAGE.SIDE.TARGET' | translate }}</small>
+        @for (row of bodyRows(); track row.key) {
+            @let unit = row.unit | translate;
+            @let label = row.label | translate;
+            <div class="body__row">
+                <div class="body__current" [class.body__current--waist]="row.key === 'waist'">
+                    <fd-ui-icon [name]="row.icon" />
+                    <div>
+                        <small>{{ label }}</small>
+                        <div class="body__value">
+                            {{ (row.current | localizedNumber: language() : 0 : 2) || '—' }}
+                            <span [hidden]="row.current === null">{{ unit }}</span>
+                        </div>
+                    </div>
+                </div>
+                <fd-ui-icon class="body__arrow" name="arrow_forward" size="sm" />
+                <div class="body__target">
+                    <label class="fd-visually-hidden-focusable" [for]="row.id">
+                        {{ 'GOALS_PAGE.SIDE.EDIT' | translate: { label, unit } }}
+                    </label>
+                    <div class="metric" [class.metric--empty]="row.unset">
+                        <input
+                            #field
+                            type="number"
+                            inputmode="decimal"
+                            enterkeyhint="done"
+                            min="0"
+                            step="any"
+                            [id]="row.id"
+                            [max]="row.max"
+                            [attr.aria-invalid]="row.invalid"
+                            [attr.aria-describedby]="row.errorId"
+                            [fdGoalsNumber]="row.target"
+                            [fdGoalsNumberIncomplete]="invalidBodyTargets()[row.key]"
+                            (fdGoalsNumberChange)="updateBodyTarget(row.key, field, $event)"
+                        />
+                        <strong aria-hidden="true" [hidden]="row.target === 0">{{
+                            row.target | localizedNumber: language() : 0 : 2
+                        }}</strong>
+                        <strong aria-hidden="true" class="unset" [hidden]="row.target !== 0">{{
+                            'GOALS_PAGE.SIDE.SET' | translate
+                        }}</strong>
+                        <span aria-hidden="true">{{ unit }}</span>
+                        <fd-ui-icon size="sm" [name]="row.unset ? 'add' : 'edit'" />
+                    </div>
+                    <small [hidden]="row.difference === null">
+                        <span [hidden]="!row.increase">+</span>{{ row.difference | localizedNumber: language() : 0 : 2 }} {{ unit }}
+                    </small>
+                    <small [hidden]="!row.reached">{{ 'GOALS_PAGE.SIDE.REACHED' | translate }}</small>
+                </div>
+                @if (row.invalid) {
+                    <fd-ui-form-error
+                        [id]="`${row.id}-error`"
+                        [error]="'GOALS_PAGE.EDITOR.BODY_RANGE' | translate: { max: row.max, unit }"
+                    />
+                }
+            </div>
+        }
+    </div>
+</fd-ui-card>

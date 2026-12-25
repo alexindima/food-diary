@@ -1,69 +1,99 @@
-<section class="goals-editor-card goals-editor-cycling" [class.goals-editor-cycling--enabled]="enabled()">
-    <header class="goals-editor-cycling__header">
-        <div>
-            <h2 class="goals-editor-card__title">{{ 'GOALS_PAGE.CYCLING_TITLE' | translate }}</h2>
-            <p class="goals-editor-card__hint">
-                {{ (enabled() ? 'GOALS_PAGE.EDITOR.CYCLING_ENABLED_HINT' : 'GOALS_PAGE.EDITOR.CYCLING_HINT') | translate }}
-            </p>
-        </div>
-        <fd-ui-switch
-            [checked]="enabled()"
-            [ariaLabel]="'GOALS_PAGE.CYCLING_TITLE' | translate"
-            [onLabel]="'GOALS_PAGE.EDITOR.ENABLED' | translate"
-            [offLabel]="'GOALS_PAGE.EDITOR.DISABLED' | translate"
-            [showStateLabel]="true"
-            (checkedChange)="enabled.set($event)"
-        />
+@let title = 'GOALS_PAGE.WEEK.TITLE' | translate;
+@let unit = 'GENERAL.UNITS.KCAL' | translate;
+@let numberError = 'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate;
+<fd-ui-card>
+    <header class="week-heading fd-row fd-justify-between fd-gap-sm">
+        <h2 class="fd-ui-card-title fd-row fd-gap-xs">
+            <fd-ui-icon name="calendar_month" size="sm" />
+            {{ title }}
+        </h2>
+        @if (enabled() && showAverage()) {
+            <div class="week-average fd-row fd-gap-xs fd-wrap fd-ui-body-sm fd-ui-text-muted">
+                <span class="fd-row fd-gap-xs"
+                    >{{ 'GOALS_PAGE.WEEK.AVERAGE' | translate }} {{ average() | localizedNumber: language() }} {{ unit }}</span
+                >
+                <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_TOTAL' | translate }} {{ total() | localizedNumber: language() }} {{ unit }}</span>
+            </div>
+        }
+        <fd-ui-switch [checked]="enabled()" [ariaLabel]="title" (checkedChange)="enabled.set($event)" />
     </header>
     @if (enabled()) {
-        <div class="goals-editor-cycling__summary">
-            @if (hasFiniteTotal()) {
-                <div>
-                    <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_AVERAGE' | translate }}</span>
-                    <strong>{{ average() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+        <div class="week-content">
+            <fd-ui-trend-chart
+                [title]="title"
+                [categories]="categories()"
+                [axisUnit]="unit"
+                [referenceValue]="showAverage() ? average() : null"
+                (categorySelected)="selectDay($event)"
+            />
+            <div class="day-panel">
+                <div class="day-panel__title fd-row fd-justify-between fd-gap-xs">
+                    <label [for]="`goals-editor-cycling-${selectedKey()}`">{{ selectedName() }}</label>
+                    <span class="fd-ui-body-sm fd-ui-text-muted" [hidden]="selectedKey() !== todayKey()">{{
+                        'GOALS_PAGE.WEEK.TODAY' | translate
+                    }}</span>
                 </div>
-                <div>
-                    <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_TOTAL' | translate }}</span>
-                    <strong>{{ total() | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
-                </div>
-            } @else {
-                <fd-ui-form-error [error]="'GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE' | translate" />
-            }
-            <div class="goals-editor-cycling__actions">
-                <fd-ui-button
-                    variant="secondary"
-                    fill="ghost"
-                    icon="repeat"
-                    [disabled]="incompleteNumbers().has('mondayCalories')"
-                    [disabledReason]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate"
-                    (click)="repeatWeekdays()"
-                    >{{ 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS' | translate }}</fd-ui-button
-                >
-                <fd-ui-button variant="secondary" fill="ghost" icon="restart_alt" (click)="resetDays()">{{
-                    'GOALS_PAGE.EDITOR.RESET_DAYS' | translate
-                }}</fd-ui-button>
-            </div>
-        </div>
-        @if (hasIncompleteDay()) {
-            <fd-ui-form-error id="goals-editor-cycling-error" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
-        }
-        <div class="goals-editor-cycling__days-scroll">
-            <div class="goals-editor-cycling__days">
-                <span class="goals-editor-cycling__average-line" aria-hidden="true"></span>
-                @for (day of days(); track day.key) {
-                    <fd-goals-cycling-day
-                        [dayKey]="day.key"
-                        [labelKey]="day.labelKey"
-                        [value]="day.value"
-                        [incomplete]="incompleteNumbers().has(day.key)"
-                        [barPercent]="day.barPercent"
-                        [weekend]="day.weekend"
-                        [weekendPosition]="day.weekendPosition"
-                        (valueChange)="dayCaloriesChange.emit($event)"
+                <div class="day-panel__stepper fd-row fd-gap-xs">
+                    <fd-ui-button
+                        size="sm"
+                        variant="secondary"
+                        icon="remove"
+                        [ariaLabel]="'GOALS_PAGE.WEEK.DECREASE' | translate"
+                        [disabled]="cannotDecrease()"
+                        [disabledReason]="numberError"
+                        (click)="step(-1)"
                     />
-                }
+                    <!-- Keep native unfinished input state for each day when selecting a different column. -->
+                    @for (day of days(); track day.key) {
+                        <fd-goals-cycling-day
+                            [hidden]="day.key !== selectedKey()"
+                            [dayKey]="day.key"
+                            [dayName]="day.name"
+                            [language]="language()"
+                            [value]="dayCalories()[day.key]"
+                            [incomplete]="incompleteNumbers().has(day.key)"
+                            (valueChange)="changeDay($event)"
+                        />
+                    }
+                    <fd-ui-button
+                        size="sm"
+                        variant="secondary"
+                        icon="add"
+                        [ariaLabel]="'GOALS_PAGE.WEEK.INCREASE' | translate"
+                        [disabled]="selectedIncomplete()"
+                        [disabledReason]="numberError"
+                        (click)="step(1)"
+                    />
+                </div>
+                <div class="goals-editor-cycling__actions fd-row fd-justify-between fd-gap-xxs fd-wrap">
+                    <fd-ui-button
+                        size="sm"
+                        fill="text"
+                        icon="content_copy"
+                        iconSize="sm"
+                        [disabled]="selectedIncomplete()"
+                        [disabledReason]="numberError"
+                        (click)="repeatWeekdays()"
+                        >{{ 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS' | translate }}</fd-ui-button
+                    >
+                    <fd-ui-button
+                        size="sm"
+                        fill="text"
+                        variant="secondary"
+                        [ariaLabel]="'GOALS_PAGE.WEEK.RESET' | translate"
+                        [disabled]="incompleteNumbers().has('calories')"
+                        [disabledReason]="numberError"
+                        (click)="resetDays()"
+                        >{{ 'GOALS_PAGE.EDITOR.RESET_DAYS' | translate }}</fd-ui-button
+                    >
+                </div>
             </div>
         </div>
-        <p class="goals-editor-card__note">ⓘ {{ 'GOALS_PAGE.EDITOR.CYCLING_NOTE' | translate }}</p>
+        @if (incompleteNames(); as invalid) {
+            <fd-ui-form-error id="goals-editor-cycling-error" [error]="`${invalid} · ${numberError}`" />
+        }
+        @if (!hasFiniteTotal()) {
+            <fd-ui-form-error [error]="'GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE' | translate" />
+        }
     }
-</section>
+</fd-ui-card>

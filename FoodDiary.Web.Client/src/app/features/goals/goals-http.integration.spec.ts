@@ -9,6 +9,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
+import { stubScrollIntoView } from '../../../testing/dom-testing';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { UserService } from '../../shared/api/user.service';
 import type { GoalsResponse } from '../../shared/models/goals.data';
@@ -163,7 +164,7 @@ it('keeps both clear drafts after a rejected PATCH and retries them in a single 
     const cleared = { desiredWeightKg: null, desiredWaistCm: null };
     const save = button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
     save.click();
-    const firstWrite = goalWrite({ ...cleared, dailyCalorieTarget: GOALS.dailyCalorieTarget, waterGoal: GOALS.waterGoal });
+    const firstWrite = goalWrite(cleared);
     http.expectNone(WEIGHT_GOAL_API);
     http.expectNone(WAIST_GOAL_API);
     rejectSave(firstWrite);
@@ -189,10 +190,47 @@ it('keeps both clear drafts after a rejected PATCH and retries them in a single 
     await harness.navigateByUrl(DEPARTURE_URL, GoalsDepartureComponent);
     await harness.navigateByUrl(GOALS_URL);
     http.expectOne({ method: 'GET', url: GOALS_API }).flush({ ...GOALS, ...cleared });
+    acceptMeasurements();
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(input(page(harness), '#goals-editor-weight').valueAsNumber).toBe(0);
     expect(input(page(harness), '#goals-editor-waist').valueAsNumber).toBe(0);
+});
+
+it('keeps the saved low-carb preset values and sends only water on the next edit', async () => {
+    stubScrollIntoView();
+    const harness = await openGoalsAsync();
+    const editor = page(harness);
+    button(editor, '.goals-editor-nutrition__preset button[aria-haspopup="listbox"]').click();
+    harness.detectChanges();
+    const option = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="listbox"] [role="option"]')).find(
+        item => item.textContent.trim() === 'GOALS_PAGE.MACRO_PRESET_LOW_CARB',
+    );
+    if (option === undefined) {
+        throw new Error('Low-carb macro preset is missing');
+    }
+    option.click();
+    harness.detectChanges();
+
+    const macros = { proteinTarget: 250, fatTarget: 66.67, carbTarget: 100 };
+    const saved = { ...GOALS, ...macros, revision: '2' };
+    expect(input(editor, '#goals-editor-protein').valueAsNumber).toBe(macros.proteinTarget);
+    button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+    acceptSave(goalWrite(macros), saved);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(input(editor, '#goals-editor-protein').valueAsNumber).toBe(macros.proteinTarget);
+
+    setNumber(input(editor, '#goals-editor-water'), QUICK_WATER_TARGET);
+    harness.detectChanges();
+    button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+    const patch = goalWrite({ waterGoal: QUICK_WATER_TARGET }, saved.revision);
+    acceptSave(patch, { ...saved, waterGoal: QUICK_WATER_TARGET, revision: '3' });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(input(editor, '#goals-editor-protein').valueAsNumber).toBe(macros.proteinTarget);
+    expect(input(editor, '#goals-editor-water').valueAsNumber).toBe(QUICK_WATER_TARGET);
+    expect(editor.querySelector('fd-unsaved-changes-bar')).toBeNull();
 });
 
 it('blocks an invalid water target until the user selects a valid visible preset', async () => {
@@ -209,7 +247,7 @@ it('blocks an invalid water target until the user selects a valid visible preset
     save.click();
     http.expectNone({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=1` });
 
-    const preset = button(editor, '.goals-editor-quick-values button:nth-child(2)');
+    const preset = button(editor, '.goals-editor-quick-values fd-ui-button:nth-child(3) button');
     expect(preset.textContent).toContain('2,500');
     preset.click();
     harness.detectChanges();
@@ -229,16 +267,20 @@ it('blocks an invalid water target until the user selects a valid visible preset
 async function openGoalsAsync(): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create(GOALS_URL);
     http.expectOne({ method: 'GET', url: GOALS_API }).flush(GOALS);
+    acceptMeasurements();
     await harness.fixture.whenStable();
     harness.detectChanges();
     return harness;
 }
 
-function goalWrite(expected: Partial<GoalsResponse>): TestRequest {
-    const request = http.expectOne({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=1` });
-    expect(request.request.body).toEqual(
-        expect.objectContaining({ desiredWeightKg: GOALS.desiredWeightKg, desiredWaistCm: GOALS.desiredWaistCm, ...expected }),
-    );
+function acceptMeasurements(): void {
+    http.expectOne({ method: 'GET', url: `${environment.apiUrls.weights}/latest` }).flush({ weightKg: GOALS.desiredWeightKg });
+    http.expectOne({ method: 'GET', url: `${environment.apiUrls.waists}/latest` }).flush({ circumferenceCm: GOALS.desiredWaistCm });
+}
+
+function goalWrite(expected: Partial<GoalsResponse>, revision = GOALS.revision): TestRequest {
+    const request = http.expectOne({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=${revision}` });
+    expect(request.request.body).toEqual(expected);
     return request;
 }
 

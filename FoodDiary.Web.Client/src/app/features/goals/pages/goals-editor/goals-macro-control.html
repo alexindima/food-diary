@@ -1,0 +1,62 @@
+@let item = macro();
+@let name = item.labelKey | translate;
+@let grams = 'GENERAL.UNITS.G' | translate;
+@let unit = item.percentMode ? '%' : grams;
+<label [for]="inputId()"><fd-ui-icon size="sm" [name]="item.icon" />{{ name }}</label>
+<div class="step">
+    <fd-ui-button
+        type="button"
+        icon="remove"
+        size="sm"
+        variant="secondary"
+        fill="outline"
+        [disabled]="!canReduce()"
+        [disabledReason]="(item.disabled ? 'GOALS_PAGE.BALANCE.NO_BASE' : 'GOALS_PAGE.BALANCE.MINIMUM') | translate"
+        [ariaLabel]="'GOALS_PAGE.BALANCE.DECREASE' | translate: { name, step: step(), unit }"
+        (click)="change(-1)"
+    />
+    <!-- Keep the native badInput state while editing the number between the two step buttons. -->
+    <div class="value" [class.value--long]="longValue()">
+        <span aria-hidden="true"
+            >{{ item.display | localizedNumber: language() : 0 : 2 }} <small>{{ unit }}</small></span
+        >
+        <input
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            [id]="inputId()"
+            [disabled]="item.disabled"
+            [attr.aria-label]="`${name}, ${unit}`"
+            [attr.aria-invalid]="item.invalid"
+            [attr.aria-describedby]="item.invalid ? `${inputId()}-error` : null"
+            [fdGoalsNumber]="item.display"
+            [fdGoalsNumberIncomplete]="item.incomplete"
+            (fdGoalsNumberChange)="valueChange.emit($event)"
+        />
+    </div>
+    <fd-ui-button
+        type="button"
+        icon="add"
+        size="sm"
+        variant="secondary"
+        fill="outline"
+        [disabled]="item.disabled"
+        [disabledReason]="'GOALS_PAGE.BALANCE.NO_BASE' | translate"
+        [ariaLabel]="'GOALS_PAGE.BALANCE.INCREASE' | translate: { name, step: step(), unit }"
+        (click)="change(1)"
+    />
+</div>
+@if (item.invalid) {
+    <fd-ui-form-error [id]="`${inputId()}-error`" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
+} @else if (item.energy !== null) {
+    <div class="detail">
+        <b
+            >{{ (item.percentMode ? item.value : item.percent) | localizedNumber: language() : 0 : (item.percentMode ? 2 : 0)
+            }}{{ item.percentMode ? ` ${grams}` : '%' }}</b
+        >
+        · {{ item.energy | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+    </div>
+} @else {
+    <div class="detail">{{ 'GOALS_PAGE.BALANCE.SEPARATE' | translate }}</div>
+}

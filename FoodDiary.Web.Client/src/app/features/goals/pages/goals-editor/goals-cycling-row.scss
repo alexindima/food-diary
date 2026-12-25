@@ -1,0 +1,120 @@
+:host {
+    display: block;
+    container: weekly-plan / inline-size;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+fd-ui-card {
+    --fd-space-card-padding-x: var(--fd-space-md);
+    --fd-space-card-padding-y: var(--fd-space-md);
+    --fd-card-density-default-padding-bottom: var(--fd-space-md);
+}
+
+.week-heading {
+    flex-wrap: wrap;
+    h2 {
+        color: var(--fd-color-text-strong);
+    }
+    fd-ui-icon {
+        color: var(--fd-color-primary-600);
+    }
+}
+
+.week-average span:first-child::before {
+    content: '';
+    width: var(--fd-space-lg);
+    border-top: var(--fd-border-width-default) dashed currentColor;
+}
+
+.week-average span + span {
+    padding-inline-start: var(--fd-space-xs);
+    border-inline-start: var(--fd-border-muted);
+}
+
+.week-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    align-items: center;
+    gap: var(--fd-space-lg);
+}
+
+fd-ui-trend-chart {
+    --fd-trend-chart-height: 11rem;
+}
+
+.day-panel {
+    display: grid;
+    gap: var(--fd-space-xs);
+    padding: var(--fd-space-sm);
+    background: var(--fd-bg-surface-muted);
+    border-radius: var(--fd-radius-md);
+}
+
+.day-panel__title {
+    padding-inline: var(--fd-space-xs);
+    color: var(--fd-color-text-strong);
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.day-panel__stepper {
+    min-width: 0;
+    fd-goals-cycling-day {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@container weekly-plan (max-width: 46rem) {
+    .week-average {
+        order: 1;
+        width: 100%;
+    }
+
+    .week-content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-md);
+    }
+
+    .day-panel {
+        grid-template-columns: minmax(0, 1fr) minmax(11rem, 14rem);
+        align-items: center;
+    }
+
+    .goals-editor-cycling__actions {
+        grid-column: 1/-1;
+        justify-content: center;
+        gap: var(--fd-space-md);
+    }
+}
+
+@container weekly-plan (max-width: 32rem) {
+    .day-panel {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 12.25rem);
+    }
+
+    .day-panel__title span,
+    .week-average span + span {
+        display: none;
+    }
+
+    .day-panel__title {
+        font-size: var(--fd-text-body-sm-size);
+        padding-inline: 0;
+    }
+}
+
+@container weekly-plan (max-width: 23rem) {
+    .day-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .day-panel__title span:not([hidden]) {
+        display: inline;
+    }
+
+    .goals-editor-cycling__actions {
+        gap: var(--fd-space-xxs);
+        justify-content: space-between;
+    }
+}

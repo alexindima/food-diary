@@ -1,25 +1,18 @@
-<div
-    class="goals-editor-cycling-day"
-    [class.goals-editor-cycling-day--weekend]="weekend()"
-    [class.goals-editor-cycling-day--weekend-start]="weekendPosition() === 'start'"
-    [class.goals-editor-cycling-day--weekend-end]="weekendPosition() === 'end'"
->
-    <label [for]="`goals-editor-cycling-${dayKey()}`">{{ labelKey() | translate }}</label>
-    <div class="goals-editor-input goals-editor-cycling-day__input">
-        <input
-            #dayField
-            type="number"
-            min="0"
-            [id]="`goals-editor-cycling-${dayKey()}`"
-            [attr.aria-invalid]="incomplete()"
-            [attr.aria-describedby]="incomplete() ? 'goals-editor-cycling-error' : null"
-            [fdGoalsNumber]="value()"
-            [fdGoalsNumberIncomplete]="incomplete()"
-            (fdGoalsNumberChange)="updateValue($event, dayField)"
-        />
-        <span>{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
-    </div>
-    <div class="goals-editor-cycling-day__bar" aria-hidden="true">
-        <i [style.height.%]="barPercent()"></i>
-    </div>
-</div>
+@let unit = 'GENERAL.UNITS.KCAL' | translate;
+<!-- This inline stepper needs the browser's native badInput state during unfinished numeric edits. -->
+<input
+    #dayField
+    type="number"
+    min="0"
+    inputmode="numeric"
+    enterkeyhint="done"
+    [id]="`goals-editor-cycling-${dayKey()}`"
+    [attr.aria-label]="`${dayName()}, ${unit}`"
+    [attr.aria-invalid]="incomplete()"
+    [attr.aria-describedby]="incomplete() ? 'goals-editor-cycling-error' : null"
+    [fdGoalsNumber]="value()"
+    [fdGoalsNumberIncomplete]="incomplete()"
+    (fdGoalsNumberChange)="updateValue($event, dayField)"
+/>
+<strong aria-hidden="true">{{ value() | localizedNumber: language() : 0 : 2 }}</strong>
+<span class="fd-ui-body-sm fd-ui-text-muted" aria-hidden="true">{{ unit }}</span>

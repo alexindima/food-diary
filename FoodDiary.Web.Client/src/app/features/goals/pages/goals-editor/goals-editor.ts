@@ -5,9 +5,12 @@ import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 
 import { UnsavedChangesBarComponent } from '../../../../components/shared/unsaved-changes-bar/unsaved-changes-bar';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../services/unsaved-changes.service';
+import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
+import { requiredAt } from '../../../../shared/lib/required-at';
 import { type DayCalorieKey, DAYS_OF_WEEK, type UpdateGoalsRequest } from '../../../../shared/models/goals.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import type { BodyTargetKey, MacroKey, MacroPresetCatalog, MacroPresetKey } from '../../lib/goals.facade';
-import { createDayCalories } from '../../lib/goals-state.mapper';
+import { createDayCalories, getGoalChanges } from '../../lib/goals-state.mapper';
 import { GoalsCyclingRowComponent } from './goals-cycling-row';
 import {
     applyMacroPreset,
@@ -16,11 +19,12 @@ import {
     type GoalNumberKey,
     type GoalsDraft,
     type GoalsMacroDraft,
+    gramsForShare,
     isGoalsDraftValid,
+    rescaleMacros,
 } from './goals-editor.models';
 import { GoalsNutritionCardComponent } from './goals-nutrition-card';
 import { GoalsSideCardsComponent } from './goals-side-cards';
-import { GoalsSummaryCardComponent } from './goals-summary-card';
 
 @Component({
     selector: 'fd-goals-editor',
@@ -28,7 +32,6 @@ import { GoalsSummaryCardComponent } from './goals-summary-card';
         TranslatePipe,
         FdUiPreventUnloadDirective,
         UnsavedChangesBarComponent,
-        GoalsSummaryCardComponent,
         GoalsNutritionCardComponent,
         GoalsSideCardsComponent,
         GoalsCyclingRowComponent,
@@ -39,6 +42,7 @@ import { GoalsSummaryCardComponent } from './goals-summary-card';
 })
 export class GoalsEditorComponent {
     private readonly destroyRef = inject(DestroyRef);
+    private readonly localDay = inject(CurrentLocalDayService);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
     public readonly calories = input.required<number>();
     public readonly macros = input.required<GoalsMacroDraft[]>();
@@ -46,17 +50,29 @@ export class GoalsEditorComponent {
     public readonly presets = input.required<MacroPresetCatalog>();
     public readonly presetOptions = input.required<Array<FdUiSelectOption<MacroPresetKey>>>();
     public readonly water = input.required<number>();
+    public readonly currentBody = input.required<Record<BodyTargetKey, number | null>>();
     public readonly bodyTargets = input.required<Record<BodyTargetKey, number>>();
     public readonly cyclingEnabled = input.required<boolean>();
     public readonly dayCalories = input.required<Record<DayCalorieKey, number>>();
     public readonly saving = input(false);
     public readonly saveRequest = input.required<(request: UpdateGoalsRequest) => Promise<boolean>>();
     private pendingSave: Promise<boolean> | null = null;
+    protected readonly percentMode = signal(false);
+    private ratioSource: GoalsDraft | null = null;
 
     private readonly draftOverride = signal<GoalsDraft | null>(null);
-    protected readonly draft = computed(() => this.draftOverride() ?? this.sourceDraft());
-    protected readonly dirty = computed(() => this.draftOverride() !== null);
+    private readonly original = computed(() => this.sourceDraft());
+    protected readonly draft = computed(() => this.draftOverride() ?? this.original());
+    private readonly changes = computed(() => getGoalChanges(buildDraftRequest(this.draft()), buildDraftRequest(this.original())));
     protected readonly draftValid = computed(() => isGoalsDraftValid(this.draft()));
+    protected readonly dirty = computed(
+        () => this.draftOverride() !== null && (!this.draftValid() || Object.keys(this.changes()).length > 0),
+    );
+    protected readonly today = computed(() => {
+        // The dashboard uses the device's calendar day. Our schedule starts on Monday, getDay() starts on Sunday.
+        const index = (this.localDay.today().getDay() + DAYS_OF_WEEK.length - 1) % DAYS_OF_WEEK.length;
+        return requiredAt(DAYS_OF_WEEK, index);
+    });
     protected readonly macroDrafts = computed(() => {
         const { calories, macros } = this.draft();
         return this.macros().map(macro => {
@@ -86,16 +102,36 @@ export class GoalsEditorComponent {
             return;
         }
         const current = { ...draft, calories: value };
+        if (this.percentMode() && current.preset === 'custom') {
+            // Anchor a whole sequence of keystrokes, including an intermediate empty field.
+            if (this.ratioSource === null && draft.calories > 0) {
+                this.ratioSource = draft;
+            }
+            const macros = this.ratioSource !== null ? rescaleMacros(this.ratioSource, value) : draft.macros;
+            this.replaceDraft({ ...current, macros });
+            return;
+        }
         this.replaceDraft(applyMacroPreset(current, this.presets()[current.preset]));
     }
 
+    protected setPercentMode(percent: boolean): void {
+        this.ratioSource = null;
+        this.percentMode.set(percent);
+    }
+
     protected updateMacro({ key, value }: { key: MacroKey; value: number | null }): void {
+        this.ratioSource = null;
         const draft = this.withNumberEdit(key, value);
-        const macros = value === null ? draft.macros : { ...draft.macros, [key]: value };
-        this.replaceDraft({ ...draft, macros, preset: 'custom' });
+        const grams =
+            key !== 'fiber' && value !== null && value >= 0 && this.percentMode()
+                ? gramsForShare(key, value / PERCENT_MULTIPLIER, draft.calories)
+                : value;
+        const macros = grams === null ? draft.macros : { ...draft.macros, [key]: grams };
+        this.replaceDraft({ ...draft, macros, preset: key === 'fiber' ? draft.preset : 'custom' });
     }
 
     protected updatePreset(value: MacroPresetKey): void {
+        this.ratioSource = null;
         this.replaceDraft(applyMacroPreset(this.draft(), this.presets()[value]));
     }
 
@@ -135,6 +171,7 @@ export class GoalsEditorComponent {
     }
 
     protected discard(): void {
+        this.ratioSource = null;
         this.draftOverride.set(null);
     }
 
@@ -143,10 +180,13 @@ export class GoalsEditorComponent {
             return this.pendingSave;
         }
         const submittedDraft = this.draft();
-        if (!isGoalsDraftValid(submittedDraft)) {
+        if (!this.draftValid()) {
             return false;
         }
-        this.pendingSave = this.saveRequest()(buildDraftRequest(submittedDraft))
+        if (!this.dirty()) {
+            return true;
+        }
+        this.pendingSave = this.saveRequest()(this.changes())
             .then(saved => {
                 if (saved && this.draft() === submittedDraft) {
                     this.discard();

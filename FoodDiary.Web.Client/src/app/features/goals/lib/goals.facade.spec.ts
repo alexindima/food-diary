@@ -5,6 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { ProfileMeasurementsService } from '../../../shared/api/profile-measurements.service';
 import type { GoalsResponse } from '../../../shared/models/goals.data';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { GoalsService } from '../api/goals.service';
@@ -23,6 +24,10 @@ const FAILED_MANUAL_WATER = 2210;
 const LATEST_MANUAL_WATER = 2220;
 
 let facade: GoalsFacade;
+const measurements = {
+    getLatestWeight: vi.fn<ProfileMeasurementsService['getLatestWeight']>(),
+    getLatestWaist: vi.fn<ProfileMeasurementsService['getLatestWaist']>(),
+};
 let goalsService: {
     getGoalsStrict: ReturnType<typeof vi.fn>;
     updateGoals: ReturnType<typeof vi.fn<GoalsService['updateGoals']>>;
@@ -33,10 +38,13 @@ let reportChange: ReturnType<typeof vi.fn<NutritionDataInvalidationService['repo
 
 describe('GoalsFacade', () => {
     beforeEach(() => {
+        measurements.getLatestWeight.mockReset().mockReturnValue(of(null));
+        measurements.getLatestWaist.mockReset().mockReturnValue(of(null));
         goalsService = {
             getGoalsStrict: vi.fn().mockReturnValue(
                 of({
                     dailyCalorieTarget: SAVED_CALORIES,
+                    calorieCyclingEnabled: false,
                     proteinTarget: SAVED_PROTEIN,
                     fatTarget: SAVED_FATS,
                     carbTarget: SAVED_CARBS,
@@ -58,6 +66,7 @@ describe('GoalsFacade', () => {
             providers: [
                 GoalsFacade,
                 { provide: GoalsService, useValue: goalsService },
+                { provide: ProfileMeasurementsService, useValue: measurements },
                 { provide: FdUiToastService, useValue: toastService },
                 { provide: NutritionDataInvalidationService, useValue: { reportGoalMutation: reportChange } },
                 {
@@ -73,6 +82,30 @@ describe('GoalsFacade', () => {
     });
 
     registerLoadTests();
+    it('keeps goals available while measurements load and after a partial failure', async () => {
+        const waist = new Subject<number | null>();
+        measurements.getLatestWeight.mockReturnValueOnce(of(SAVED_WEIGHT));
+        measurements.getLatestWaist.mockReturnValueOnce(waist);
+        facade.initialize();
+        await settleReadAsync();
+
+        expect(waist.observed).toBe(true);
+        expect(facade.currentBody()).toEqual({ weight: SAVED_WEIGHT, waist: null });
+        expect(facade.isLoadingGoals()).toBe(false);
+        waist.error(new Error('waist unavailable'));
+        await settleReadAsync();
+
+        expect(facade.currentBody()).toEqual({ weight: SAVED_WEIGHT, waist: null });
+        expect(facade.bodyTargetValues().waist).toBe(SAVED_WAIST);
+        expect(facade.hasLoadError()).toBe(false);
+        measurements.getLatestWeight.mockReturnValueOnce(throwError(() => new Error('weight unavailable')));
+        measurements.getLatestWaist.mockReturnValueOnce(of(SAVED_WAIST));
+        facade.reload();
+        await settleReadAsync();
+
+        expect(facade.currentBody()).toEqual({ weight: null, waist: SAVED_WAIST });
+        expect(facade.hasLoadError()).toBe(false);
+    });
     it('skips an obsolete goal response delivered before the replacement read starts', async () => {
         const old = new Subject<GoalsResponse>();
         goalsService.getGoalsStrict.mockReturnValueOnce(old);
@@ -102,7 +135,7 @@ function registerMacroProjectionTests(): void {
         { target: 15, value: 15, percent: 19, accent: 'var(--fd-color-primary-600)' },
         { target: 40, value: 40, percent: 50, accent: 'var(--fd-color-green-500)' },
         { target: 55, value: 55, percent: 69, accent: 'var(--fd-color-amber-500)' },
-        { target: 120, value: 80, percent: 100, accent: 'var(--fd-color-danger)' },
+        { target: 120, value: 120, percent: 100, accent: 'var(--fd-color-danger)' },
     ])('retains inclusive fiber zones and the displayed gradient at $target g', ({ target, value, percent, accent }) => {
         goalsService.getGoalsStrict.mockReturnValueOnce(of({ fiberTarget: target, calorieCyclingEnabled: false } satisfies GoalsResponse));
         facade.initialize();
@@ -120,6 +153,30 @@ function registerMacroProjectionTests(): void {
                 'color-mix(in srgb, var(--fd-color-amber-500) 16%, transparent) 50% 68.75%, ' +
                 'color-mix(in srgb, var(--fd-color-danger) 16%, transparent) 68.75% 100%)',
         });
+    });
+
+    it('preserves fractional goals and targets above the display ranges', () => {
+        const goals = {
+            dailyCalorieTarget: 5100.5,
+            proteinTarget: 250.5,
+            fatTarget: 165.25,
+            carbTarget: 500.5,
+            fiberTarget: 81.5,
+            waterGoal: 5500,
+            calorieCyclingEnabled: false,
+        } satisfies GoalsResponse;
+        goalsService.getGoalsStrict.mockReturnValueOnce(of(goals));
+        facade.initialize();
+        TestBed.tick();
+
+        expect(facade.calorieTarget()).toBe(goals.dailyCalorieTarget);
+        expect(facade.waterValue()).toBe(goals.waterGoal);
+        expect(facade.macroStates().map(macro => macro.value)).toEqual([
+            goals.proteinTarget,
+            goals.fatTarget,
+            goals.carbTarget,
+            goals.fiberTarget,
+        ]);
     });
 }
 
@@ -209,6 +266,8 @@ function registerManualSaveTests(): void {
             facade.initialize();
             await settleReadAsync();
             const failedResponse = failure === 'error' ? throwError(() => new Error('save failed')) : of(null);
+            const dismiss = vi.fn();
+            toastService.error.mockReturnValueOnce({ dismiss });
             goalsService.updateGoals
                 .mockReturnValueOnce(failedResponse)
                 .mockReturnValueOnce(of({ waterGoal: LATEST_MANUAL_WATER, calorieCyclingEnabled: false }));
@@ -218,6 +277,7 @@ function registerManualSaveTests(): void {
             expect(facade.waterValue()).toBe(SAVED_WATER);
             expect(reportChange).not.toHaveBeenCalled();
             expect(await facade.saveManuallyAsync({ waterGoal: LATEST_MANUAL_WATER })).toBe(true);
+            expect(dismiss).toHaveBeenCalledOnce();
 
             expect(goalsService.updateGoals.mock.calls).toEqual([
                 [{ waterGoal: FAILED_MANUAL_WATER }],

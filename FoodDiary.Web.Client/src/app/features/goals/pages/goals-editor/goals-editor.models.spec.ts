@@ -94,12 +94,14 @@ describe('goals page v2 draft calculations', () => {
     ])('validates canonical body limits for weight %s and waist %s', (weight, waist, expected) => {
         expect(areBodyTargetsValid({ weight, waist })).toBe(expected);
     });
+});
 
+describe('goal preset and target conversion', () => {
     it('recalculates macros from the selected preset and preserves fiber', () => {
         const result = applyMacroPreset(createDraft(), CLASSIC_PRESET);
 
         expect(result.preset).toBe('classic');
-        expect(result.macros).toEqual({ protein: 169, fats: 75, carbs: 226, fiber: 11 });
+        expect(result.macros).toEqual({ protein: 169.35, fats: 75.27, carbs: 225.8, fiber: 11 });
     });
 
     it('calculates the displayed calorie ratio from current draft values', () => {
@@ -108,6 +110,13 @@ describe('goals page v2 draft calculations', () => {
         expect(calculateMacroPercent('protein', result.macros.protein, result.calories)).toBe(CLASSIC_PROTEIN_PERCENT);
         expect(calculateMacroPercent('fats', result.macros.fats, result.calories)).toBe(CLASSIC_FATS_PERCENT);
         expect(calculateMacroPercent('carbs', result.macros.carbs, result.calories)).toBe(CLASSIC_CARBS_PERCENT);
+    });
+
+    it('retains a fractional percentage when reading a custom target', () => {
+        const protein = 152.5;
+        const calories = 2000;
+        const percentage = 30.5;
+        expect(calculateMacroPercent('protein', protein, calories)).toBe(percentage);
     });
 
     it('sends unset body targets as null', () => {

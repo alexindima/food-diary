@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import { requiredItem } from '../../../../testing/required-item';
 import { AuthService } from '../../../services/auth.service';
+import { ProfileMeasurementsService } from '../../../shared/api/profile-measurements.service';
 import { type UserProfileOverview, UserService } from '../../../shared/api/user.service';
 import { SessionEventsService } from '../../../shared/auth/session-events.service';
 import { TelegramBackupEmailFlowService } from '../../../shared/auth/telegram-backup-email-flow.service';
@@ -25,7 +26,6 @@ import { BrowserWindowService } from '../../../shared/platform/browser-window.se
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { ThemeService } from '../../../shared/theme/theme.service';
 import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../../goals/contracts/profile-goal-actions';
-import { ProfileMeasurementsService } from '../api/profile-measurements.service';
 import { TelegramDisconnectDialogComponent } from '../dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog';
 import { ProfileManageFacade } from './profile-manage.facade';
 

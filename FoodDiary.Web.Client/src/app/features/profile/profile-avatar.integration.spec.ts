@@ -18,6 +18,7 @@ import { FEATURE_ACTION_PROVIDERS } from '../../composition/feature-action.provi
 import { AuthService } from '../../services/auth.service';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import { UnsavedChangesService } from '../../services/unsaved-changes.service';
+import { ProfileMeasurementsService } from '../../shared/api/profile-measurements.service';
 import type { DietologistRelationshipHttpResponse } from '../../shared/api/sdk/generated/model/dietologist-relationship-http-response';
 import { type UserProfileOverview, UserService } from '../../shared/api/user.service';
 import { FacebookAuthorizationService } from '../../shared/auth/facebook-authorization.service';
@@ -42,7 +43,6 @@ import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facad
 import { ThemeService } from '../../shared/theme/theme.service';
 import type { AppSurfaceStyleName, AppThemeName, AppUiStyleName } from '../../theme/app-theme.config';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../dietologist/contracts/relationship-actions';
-import { ProfileMeasurementsService } from './api/profile-measurements.service';
 import { DEFAULT_DIETOLOGIST_PERMISSIONS } from './lib/user-manage.config';
 import profileRoutes from './profile.routes';
 

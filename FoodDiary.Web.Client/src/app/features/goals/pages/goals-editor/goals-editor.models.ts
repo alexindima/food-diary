@@ -33,14 +33,24 @@ export type GoalsMacroDraft = {
     icon: string;
 };
 
-const FIBER_CALORIES_PER_GRAM = 2;
-
 const MACRO_CALORIES_PER_GRAM: Record<MacroKey, number> = {
     protein: PROTEIN_CALORIES_PER_GRAM,
     fats: FAT_CALORIES_PER_GRAM,
     carbs: CARB_CALORIES_PER_GRAM,
-    fiber: FIBER_CALORIES_PER_GRAM,
+    fiber: 0,
 };
+
+// A whole-gram preset can overshoot its own calorie target (e.g. 67 g of fat at 2,000 kcal).
+// Only round newly calculated grams, never the user's stored quantities.
+export function gramsForShare(key: Exclude<MacroKey, 'fiber'>, share: number, calories: number): number {
+    return Number(((calories * share) / MACRO_CALORIES_PER_GRAM[key]).toFixed(2));
+}
+
+export function rescaleMacros(source: GoalsDraft, calories: number): GoalsDraft['macros'] {
+    const scaled = (key: Exclude<MacroKey, 'fiber'>): number =>
+        calories === source.calories ? source.macros[key] : Number(((source.macros[key] / source.calories) * calories).toFixed(2));
+    return { protein: scaled('protein'), fats: scaled('fats'), carbs: scaled('carbs'), fiber: source.macros.fiber };
+}
 
 export function applyMacroPreset(draft: GoalsDraft, preset: MacroPreset): GoalsDraft {
     if (preset.percent === undefined) {
@@ -57,19 +67,43 @@ export function applyMacroPreset(draft: GoalsDraft, preset: MacroPreset): GoalsD
         incompleteNumbers,
         macros: {
             ...draft.macros,
-            protein: Math.round((draft.calories * preset.percent.protein) / PROTEIN_CALORIES_PER_GRAM),
-            fats: Math.round((draft.calories * preset.percent.fats) / FAT_CALORIES_PER_GRAM),
-            carbs: Math.round((draft.calories * preset.percent.carbs) / CARB_CALORIES_PER_GRAM),
+            protein: gramsForShare('protein', preset.percent.protein, draft.calories),
+            fats: gramsForShare('fats', preset.percent.fats, draft.calories),
+            carbs: gramsForShare('carbs', preset.percent.carbs, draft.calories),
         },
     };
 }
 
 export function calculateMacroPercent(key: MacroKey, value: number, calories: number): number {
-    if (calories <= 0) {
+    if (calories <= 0 || value <= 0) {
         return 0;
     }
 
-    return Math.round((value * MACRO_CALORIES_PER_GRAM[key] * PERCENT_MULTIPLIER) / calories);
+    return Number(((value * MACRO_CALORIES_PER_GRAM[key] * PERCENT_MULTIPLIER) / calories).toFixed(2));
+}
+
+type MacroDistribution = {
+    segments: Array<GoalsMacroDraft & { width: number; energy: number }>;
+    allocated: number;
+    excess: number;
+};
+
+export function calculateMacroDistribution(macros: GoalsMacroDraft[], target: number): MacroDistribution {
+    const parts = macros
+        .filter(macro => macro.key !== 'fiber')
+        .map(macro => ({
+            ...macro,
+            energy: Math.max(0, macro.value) * MACRO_CALORIES_PER_GRAM[macro.key],
+        }));
+    const total = parts.reduce((sum, part) => sum + part.energy, 0);
+    // Keep the unused portion visible. When over target, fit all three contributions into the track.
+    const scale = Math.max(total, target);
+    const segments = parts.map(part => ({
+        ...part,
+        percent: calculateMacroPercent(part.key, part.value, target),
+        width: target > 0 && Number.isFinite(scale) ? (part.energy / scale) * PERCENT_MULTIPLIER : 0,
+    }));
+    return { segments, allocated: Math.round(total), excess: Math.max(0, Math.round(total - target)) };
 }
 
 export function buildDraftRequest(draft: GoalsDraft): UpdateGoalsRequest {

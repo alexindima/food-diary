@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 183,
+    "componentsWithoutDirectSpecs": 182,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -6099,7 +6099,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.scss"
       ],
       "inputs": [
         {
@@ -6108,7 +6108,12 @@
           "required": true
         },
         {
-          "name": "labelKey",
+          "name": "dayName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "language",
           "type": "string",
           "required": true
         },
@@ -6121,21 +6126,6 @@
           "name": "incomplete",
           "type": "boolean",
           "required": true
-        },
-        {
-          "name": "barPercent",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "weekend",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "weekendPosition",
-          "type": "'start' | 'end' | null",
-          "required": false
         }
       ],
       "outputs": [
@@ -6187,6 +6177,11 @@
           "required": true
         },
         {
+          "name": "currentBody",
+          "type": "Record<BodyTargetKey, number | null>",
+          "required": true
+        },
+        {
           "name": "bodyTargets",
           "type": "Record<BodyTargetKey, number>",
           "required": true
@@ -6216,15 +6211,44 @@
       "specPath": null
     },
     {
+      "class": "GoalsMacroControlComponent",
+      "selector": "fd-goals-macro-control",
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.scss"
+      ],
+      "inputs": [
+        {
+          "name": "macro",
+          "type": "EditableMacro",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valueChange",
+          "type": "number | null"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "GoalsNutritionCardComponent",
       "selector": "fd-goals-nutrition-card",
       "feature": "goals",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.scss"
       ],
       "inputs": [
+        {
+          "name": "cyclingEnabled",
+          "type": "",
+          "required": false
+        },
         {
           "name": "calories",
           "type": "number",
@@ -6249,6 +6273,11 @@
           "name": "presetOptions",
           "type": "Array<FdUiSelectOption<MacroPresetKey>>",
           "required": true
+        },
+        {
+          "name": "percentMode",
+          "type": "boolean",
+          "required": true
         }
       ],
       "outputs": [
@@ -6263,75 +6292,12 @@
         {
           "name": "presetChange",
           "type": "MacroPresetKey"
+        },
+        {
+          "name": "percentModeChange",
+          "type": "boolean"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "GoalsSideCardsComponent",
-      "selector": "fd-goals-side-cards",
-      "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
-      ],
-      "inputs": [
-        {
-          "name": "water",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "waterIncomplete",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "bodyTargets",
-          "type": "Record<BodyTargetKey, number>",
-          "required": true
-        },
-        {
-          "name": "invalidBodyTargets",
-          "type": "Record<BodyTargetKey, boolean>",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "waterChange",
-          "type": "number | null"
-        },
-        {
-          "name": "bodyTargetChange",
-          "type": "{ key: BodyTargetKey; value: number | null }"
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "GoalsSummaryCardComponent",
-      "selector": "fd-goals-summary-card",
-      "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
-      ],
-      "inputs": [
-        {
-          "name": "calories",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "macros",
-          "type": "GoalsMacroDraft[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
       "specPath": null
     },
     {

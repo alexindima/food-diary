@@ -1,0 +1,72 @@
+:host {
+    display: flex;
+    position: relative;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--fd-space-xxs);
+    border-radius: var(--fd-radius-sm);
+    padding-block: var(--fd-space-xxs);
+    color: var(--fd-color-text-strong);
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+:host(:hover) {
+    background: var(--fd-bg-brand-tint);
+}
+
+:host(:focus-within) {
+    outline: var(--fd-outline-focus);
+    background: var(--fd-bg-surface-raised);
+}
+
+input,
+strong {
+    min-width: 0;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fd-text-card-title-size);
+    font-weight: var(--fd-text-card-title-weight);
+}
+
+strong {
+    overflow-wrap: anywhere;
+}
+
+input {
+    width: 4.5ch;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    text-align: end;
+    appearance: textfield;
+}
+
+input:not(:focus, [aria-invalid='true']) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: transparent;
+    cursor: pointer;
+}
+
+input:is(:focus, [aria-invalid='true']) + strong {
+    display: none;
+}
+
+input:focus {
+    outline: none;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+    appearance: none;
+}
+
+input[aria-invalid='true'] {
+    color: var(--fd-color-danger);
+}

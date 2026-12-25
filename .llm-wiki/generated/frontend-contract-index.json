@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "summary": {
     "components": 604,
-    "componentsWithoutDirectSpecs": 183,
-    "inputs": 2195,
-    "outputs": 689,
+    "componentsWithoutDirectSpecs": 182,
+    "inputs": 2197,
+    "outputs": 691,
     "apiCalls": 359,
     "templatesWithTranslations": 446,
-    "translationKeys": 2644,
-    "consumerEdges": 1597,
+    "translationKeys": 2645,
+    "consumerEdges": 1607,
     "consumedComponents": 404,
     "unconsumedComponents": 199
   },
@@ -11314,7 +11314,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.scss"
       ],
       "inputs": [
         {
@@ -11323,7 +11323,12 @@
           "required": true
         },
         {
-          "name": "labelKey",
+          "name": "dayName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "language",
           "type": "string",
           "required": true
         },
@@ -11336,21 +11341,6 @@
           "name": "incomplete",
           "type": "boolean",
           "required": true
-        },
-        {
-          "name": "barPercent",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "weekend",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "weekendPosition",
-          "type": "'start' | 'end' | null",
-          "required": false
         }
       ],
       "outputs": [
@@ -11368,12 +11358,17 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.scss"
       ],
       "inputs": [
         {
           "name": "enabled",
           "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "todayKey",
+          "type": "DayCalorieKey",
           "required": true
         },
         {
@@ -11445,6 +11440,11 @@
           "required": true
         },
         {
+          "name": "currentBody",
+          "type": "Record<BodyTargetKey, number | null>",
+          "required": true
+        },
+        {
           "name": "bodyTargets",
           "type": "Record<BodyTargetKey, number>",
           "required": true
@@ -11474,15 +11474,44 @@
       "specPath": null
     },
     {
+      "class": "GoalsMacroControlComponent",
+      "selector": "fd-goals-macro-control",
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.scss"
+      ],
+      "inputs": [
+        {
+          "name": "macro",
+          "type": "EditableMacro",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valueChange",
+          "type": "number | null"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "GoalsNutritionCardComponent",
       "selector": "fd-goals-nutrition-card",
       "feature": "goals",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.scss"
       ],
       "inputs": [
+        {
+          "name": "cyclingEnabled",
+          "type": "",
+          "required": false
+        },
         {
           "name": "calories",
           "type": "number",
@@ -11507,6 +11536,11 @@
           "name": "presetOptions",
           "type": "Array<FdUiSelectOption<MacroPresetKey>>",
           "required": true
+        },
+        {
+          "name": "percentMode",
+          "type": "boolean",
+          "required": true
         }
       ],
       "outputs": [
@@ -11521,6 +11555,10 @@
         {
           "name": "presetChange",
           "type": "MacroPresetKey"
+        },
+        {
+          "name": "percentModeChange",
+          "type": "boolean"
         }
       ],
       "specPath": null
@@ -11545,7 +11583,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.scss"
       ],
       "inputs": [
         {
@@ -11556,6 +11594,11 @@
         {
           "name": "waterIncomplete",
           "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "currentBody",
+          "type": "Record<BodyTargetKey, number | null>",
           "required": true
         },
         {
@@ -11579,31 +11622,7 @@
           "type": "{ key: BodyTargetKey; value: number | null }"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "GoalsSummaryCardComponent",
-      "selector": "fd-goals-summary-card",
-      "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
-      ],
-      "inputs": [
-        {
-          "name": "calories",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "macros",
-          "type": "GoalsMacroDraft[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.spec.ts"
     },
     {
       "class": "LessonDetailContentComponent",
@@ -24708,30 +24727,6 @@
       "resolvedUrlExpression": "/api/v{version}/auth/sessions"
     },
     {
-      "feature": "profile",
-      "method": "GET",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/weight-entries/latest",
-      "path": "FoodDiary.Web.Client/src/app/features/profile/api/profile-measurements.service.ts",
-      "line": 19,
-      "publicMethod": "getLatestWeight",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": null,
-      "resolvedUrlExpression": "/api/v{version}/weight-entries/latest"
-    },
-    {
-      "feature": "profile",
-      "method": "GET",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/waist-entries/latest",
-      "path": "FoodDiary.Web.Client/src/app/features/profile/api/profile-measurements.service.ts",
-      "line": 26,
-      "publicMethod": "getLatestWaist",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": null,
-      "resolvedUrlExpression": "/api/v{version}/waist-entries/latest"
-    },
-    {
       "feature": "recipes",
       "method": "GET",
       "responseType": null,
@@ -25498,6 +25493,30 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
       "resolvedUrlExpression": "/api/v{version}/auth/passkeys/{id}"
+    },
+    {
+      "feature": "shell",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/weight-entries/latest",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/profile-measurements.service.ts",
+      "line": 20,
+      "publicMethod": "getLatestWeight",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/weight-entries/latest"
+    },
+    {
+      "feature": "shell",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/waist-entries/latest",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/profile-measurements.service.ts",
+      "line": 27,
+      "publicMethod": "getLatestWaist",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/waist-entries/latest"
     },
     {
       "feature": "shell",
@@ -29187,16 +29206,17 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "keys": [
         "GENERAL.UNITS.KCAL",
-        "GOALS_PAGE.CYCLING_TITLE",
-        "GOALS_PAGE.EDITOR.CYCLING_NOTE",
-        "GOALS_PAGE.EDITOR.DISABLED",
-        "GOALS_PAGE.EDITOR.ENABLED",
         "GOALS_PAGE.EDITOR.NUMBER_RANGE",
         "GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS",
         "GOALS_PAGE.EDITOR.RESET_DAYS",
-        "GOALS_PAGE.EDITOR.WEEKLY_AVERAGE",
         "GOALS_PAGE.EDITOR.WEEKLY_TOTAL",
-        "GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE"
+        "GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE",
+        "GOALS_PAGE.WEEK.AVERAGE",
+        "GOALS_PAGE.WEEK.DECREASE",
+        "GOALS_PAGE.WEEK.INCREASE",
+        "GOALS_PAGE.WEEK.RESET",
+        "GOALS_PAGE.WEEK.TITLE",
+        "GOALS_PAGE.WEEK.TODAY"
       ]
     },
     {
@@ -29210,17 +29230,26 @@
     },
     {
       "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.html",
       "keys": [
         "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
-        "GOALS_PAGE.EDITOR.CALORIES",
-        "GOALS_PAGE.EDITOR.CALORIES_HINT",
-        "GOALS_PAGE.EDITOR.MACRO_NOTE",
+        "GOALS_PAGE.BALANCE.DECREASE",
+        "GOALS_PAGE.BALANCE.INCREASE",
+        "GOALS_PAGE.BALANCE.NO_BASE",
+        "GOALS_PAGE.BALANCE.SEPARATE",
+        "GOALS_PAGE.EDITOR.NUMBER_RANGE"
+      ]
+    },
+    {
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "GOALS_PAGE.BALANCE.UNITS",
+        "GOALS_PAGE.CORE_MACROS",
         "GOALS_PAGE.EDITOR.NUMBER_RANGE",
-        "GOALS_PAGE.EDITOR.NUTRITION_HINT",
         "GOALS_PAGE.EDITOR.NUTRITION_TITLE",
-        "GOALS_PAGE.EDITOR.OF_CALORIES",
         "GOALS_PAGE.MACRO_PRESET_LABEL"
       ]
     },
@@ -29229,32 +29258,23 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
       "keys": [
         "GENERAL.UNITS.ML",
-        "GOALS_PAGE.BODY_TARGET_WAIST",
-        "GOALS_PAGE.BODY_TARGET_WEIGHT",
-        "GOALS_PAGE.EDITOR.BODY_HINT",
+        "GOALS_PAGE.DAILY_TARGET",
         "GOALS_PAGE.EDITOR.BODY_RANGE",
-        "GOALS_PAGE.EDITOR.BODY_TITLE",
         "GOALS_PAGE.EDITOR.NUMBER_RANGE",
         "GOALS_PAGE.EDITOR.QUICK_SELECT",
-        "GOALS_PAGE.EDITOR.TARGET_VALUE",
-        "GOALS_PAGE.EDITOR.WATER_TITLE"
-      ]
-    },
-    {
-      "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.html",
-      "keys": [
-        "GENERAL.UNITS.G",
-        "GENERAL.UNITS.KCAL",
-        "GOALS_PAGE.EDITOR.MACRO_RATIO",
-        "GOALS_PAGE.EDITOR.SUMMARY_TITLE"
+        "GOALS_PAGE.SIDE.BODY",
+        "GOALS_PAGE.SIDE.CURRENT",
+        "GOALS_PAGE.SIDE.EDIT",
+        "GOALS_PAGE.SIDE.REACHED",
+        "GOALS_PAGE.SIDE.SET",
+        "GOALS_PAGE.SIDE.TARGET",
+        "GOALS_PAGE.WATER_LABEL"
       ]
     },
     {
       "feature": "goals",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.html",
       "keys": [
-        "GOALS_PAGE.SUBTITLE",
         "GOALS_PAGE.TITLE",
         "GOALS_PAGE.TOUR.START_TOUR"
       ]
@@ -37968,6 +37988,7 @@
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "loading",
         "variant"
       ],
@@ -39275,12 +39296,50 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
-      "occurrences": 2,
+      "occurrences": 4,
       "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
         "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaPressed",
+        "fullWidth",
+        "size",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -42281,6 +42340,36 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.html",
       "occurrences": 1,
@@ -44840,8 +44929,20 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "error"
       ],
@@ -44853,7 +44954,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "error"
       ],
@@ -45911,8 +46012,8 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "goals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
-      "occurrences": 2,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
+      "occurrences": 1,
       "inputsUsed": [
         "name",
         "size"
@@ -45924,8 +46025,34 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "goals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.html",
       "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
+      "occurrences": 6,
       "inputsUsed": [
         "name",
         "size"
@@ -49918,6 +50045,27 @@
       "component": "FdUiSegmentedToggleComponent",
       "selector": "fd-ui-segmented-toggle",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fitContent",
+        "options",
+        "selectedValue",
+        "shrinkItems",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-filters/meal-plan-list-filters.html",
       "occurrences": 1,
@@ -50498,8 +50646,10 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "label",
+        "appearance",
+        "ariaLabel",
         "options",
+        "size",
         "value"
       ],
       "outputsHandled": [
@@ -50985,10 +51135,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
-        "checked",
-        "offLabel",
-        "onLabel",
-        "showStateLabel"
+        "checked"
       ],
       "outputsHandled": [
         "checkedChange"
@@ -51695,6 +51842,23 @@
       ]
     },
     {
+      "component": "FdUiTrendChartComponent",
+      "selector": "fd-ui-trend-chart",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "axisUnit",
+        "categories",
+        "referenceValue",
+        "title"
+      ],
+      "outputsHandled": [
+        "categorySelected"
+      ]
+    },
+    {
       "component": "FdUiWeekPickerComponent",
       "selector": "fd-ui-week-picker",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/week-picker/fd-ui-week-picker.ts",
@@ -51808,13 +51972,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "occurrences": 1,
       "inputsUsed": [
-        "barPercent",
         "dayKey",
+        "dayName",
         "incomplete",
-        "labelKey",
-        "value",
-        "weekend",
-        "weekendPosition"
+        "language",
+        "value"
       ],
       "outputsHandled": [
         "valueChange"
@@ -51831,7 +51993,8 @@
         "baseCalories",
         "dayCalories",
         "enabled",
-        "incompleteNumbers"
+        "incompleteNumbers",
+        "todayKey"
       ],
       "outputsHandled": [
         "dayCaloriesChange",
@@ -51848,6 +52011,7 @@
       "inputsUsed": [
         "bodyTargets",
         "calories",
+        "currentBody",
         "cyclingEnabled",
         "dayCalories",
         "macros",
@@ -51861,6 +52025,20 @@
       "outputsHandled": []
     },
     {
+      "component": "GoalsMacroControlComponent",
+      "selector": "fd-goals-macro-control",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "macro"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
       "component": "GoalsNutritionCardComponent",
       "selector": "fd-goals-nutrition-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.ts",
@@ -51869,14 +52047,17 @@
       "occurrences": 1,
       "inputsUsed": [
         "calories",
+        "cyclingEnabled",
         "incompleteNumbers",
         "macros",
+        "percentMode",
         "preset",
         "presetOptions"
       ],
       "outputsHandled": [
         "caloriesChange",
         "macroChange",
+        "percentModeChange",
         "presetChange"
       ]
     },
@@ -51889,6 +52070,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "bodyTargets",
+        "currentBody",
         "invalidBodyTargets",
         "water",
         "waterIncomplete"
@@ -51897,19 +52079,6 @@
         "bodyTargetChange",
         "waterChange"
       ]
-    },
-    {
-      "component": "GoalsSummaryCardComponent",
-      "selector": "fd-goals-summary-card",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-summary-card.ts",
-      "consumerFeature": "goals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "calories",
-        "macros"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "HeaderActionsOverflowComponent",
@@ -53791,7 +53960,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "subtitle",
         "title"
       ],
       "outputsHandled": []

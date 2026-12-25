@@ -15,6 +15,7 @@ import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { GoalsFacade, type MacroKey, type MacroPresetKey } from '../lib/goals.facade';
 import { GoalsEditorComponent } from './goals-editor/goals-editor';
+import { calculateMacroPercent } from './goals-editor/goals-editor.models';
 import { GOALS_TOUR } from './goals-page-lib/goals-tour';
 
 @Component({
@@ -40,6 +41,7 @@ export class GoalsPageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly facade = inject(GoalsFacade);
+    protected readonly currentBody = this.facade.currentBody;
 
     protected readonly calorieTarget = this.facade.calorieTarget;
     protected readonly isLoadingGoals = this.facade.isLoadingGoals;
@@ -56,6 +58,12 @@ export class GoalsPageComponent {
         return Object.values(this.macroPresets).map(preset => ({
             value: preset.key,
             label: this.translateService.instant(preset.labelKey),
+            shortLabel:
+                preset.percent === undefined
+                    ? undefined
+                    : [preset.percent.protein, preset.percent.fats, preset.percent.carbs]
+                          .map(share => Math.round(share * PERCENT_MULTIPLIER))
+                          .join(' / '),
         }));
     });
 
@@ -73,7 +81,6 @@ export class GoalsPageComponent {
 
     protected readonly allMacroViewStates = computed(() =>
         this.facade.macroStates().map(macro => {
-            const calorieFactors: Record<MacroKey, number> = { protein: 4, fats: 9, carbs: 4, fiber: 2 };
             const accents: Record<MacroKey, string> = {
                 protein: 'var(--fd-color-nutrition-proteins)',
                 fats: 'var(--fd-color-orange-500)',
@@ -86,9 +93,7 @@ export class GoalsPageComponent {
                 carbs: 'grass',
                 fiber: 'spa',
             };
-            const calorieTarget = this.calorieTarget();
-            const percent =
-                calorieTarget > 0 ? Math.round((macro.value * calorieFactors[macro.key] * PERCENT_MULTIPLIER) / calorieTarget) : 0;
+            const percent = calculateMacroPercent(macro.key, macro.value, this.calorieTarget());
 
             return { ...macro, accent: accents[macro.key], icon: icons[macro.key], percent };
         }),

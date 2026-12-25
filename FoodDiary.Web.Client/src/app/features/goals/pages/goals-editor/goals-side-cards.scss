@@ -1,0 +1,406 @@
+:host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: var(--fd-space-page-card-gap);
+    min-inline-size: 0;
+    color: var(--fd-color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+fd-ui-card {
+    // The visually hidden labels must scroll with their fields inside the app viewport.
+    position: relative;
+    --fd-space-card-padding-x: var(--fd-space-md);
+    --fd-space-card-padding-y: var(--fd-space-md);
+    --fd-card-density-default-padding-bottom: var(--fd-space-md);
+    min-inline-size: 0;
+    container-type: inline-size;
+}
+
+h2 {
+    margin: 0;
+    font-size: var(--fd-text-card-title-size);
+    font-weight: var(--fd-text-card-title-weight);
+    line-height: var(--fd-text-card-title-line-height);
+}
+
+small,
+fd-ui-icon {
+    color: var(--fd-color-text-muted);
+}
+
+small {
+    font-size: var(--fd-text-body-nano-size);
+    line-height: var(--fd-text-caption-line-height);
+}
+
+[data-tour-id='goals-water'] h2 fd-ui-icon {
+    color: var(--fd-color-sky-500);
+}
+
+[data-tour-id='goals-body'] h2 fd-ui-icon,
+.body__current fd-ui-icon {
+    color: var(--fd-color-teal-500);
+}
+
+.metric {
+    display: inline-flex;
+    position: relative;
+    align-items: baseline;
+    gap: var(--fd-space-xxs);
+    max-inline-size: 100%;
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    margin-inline: calc(-1 * var(--fd-space-xs));
+    border-radius: var(--fd-radius-input);
+    line-height: var(--fd-text-metric-unit-line-height);
+    font-size: var(--fd-text-title-xs-size);
+    font-weight: var(--fd-font-weight-semibold);
+    box-sizing: border-box;
+
+    strong {
+        min-inline-size: 0;
+        font-weight: inherit;
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-body-xs-size);
+        font-weight: var(--fd-font-weight-medium);
+    }
+
+    fd-ui-icon {
+        align-self: center;
+    }
+
+    input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        min-inline-size: 0;
+        padding: 0;
+        border: 0;
+        appearance: textfield;
+        color: transparent;
+        background: transparent;
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        font-weight: inherit;
+        font-variant-numeric: inherit;
+        cursor: pointer;
+        border-radius: inherit;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            appearance: none;
+        }
+
+        &:focus,
+        &[aria-invalid='true'] {
+            position: static;
+            inline-size: 7ch;
+            block-size: auto;
+            color: var(--fd-color-text);
+            cursor: text;
+
+            ~ strong,
+            ~ fd-ui-icon {
+                display: none;
+            }
+        }
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    .unset,
+    &:hover {
+        color: var(--fd-color-primary-700);
+    }
+
+    &:hover,
+    &:focus-within {
+        background: var(--fd-bg-brand-tint);
+    }
+
+    &:focus-within {
+        outline: var(--fd-outline-focus);
+    }
+
+    &:has(input[aria-invalid='true']) {
+        box-shadow: var(--fd-shadow-focus-danger);
+    }
+
+    &--empty:where(:not(:focus-within)) {
+        padding-inline: var(--fd-space-sm);
+        background: var(--fd-bg-brand-tint);
+        color: var(--fd-color-primary-700);
+        font-size: var(--fd-text-body-sm-size);
+        align-items: center;
+        min-block-size: var(--fd-size-control-sm);
+
+        &:hover {
+            background: var(--fd-bg-brand-tint-strong);
+        }
+
+        span {
+            display: none;
+        }
+
+        fd-ui-icon {
+            order: -1;
+            color: inherit;
+        }
+    }
+}
+
+.water {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30%;
+    flex: 1;
+    align-items: center;
+    gap: var(--fd-space-xs);
+
+    &__amount {
+        display: grid;
+        justify-items: start;
+        gap: var(--fd-space-xxs);
+        min-inline-size: 0;
+    }
+
+    label {
+        font-size: var(--fd-text-body-sm-size);
+        color: var(--fd-color-text-muted);
+        cursor: pointer;
+    }
+
+    .metric {
+        font-size: min(11cqi, var(--fd-text-metric-lg-size));
+        letter-spacing: var(--fd-text-metric-hero-tracking);
+    }
+
+    &__servings {
+        font-size: var(--fd-text-body-sm-size);
+        overflow-wrap: anywhere;
+
+        span {
+            white-space: nowrap;
+        }
+    }
+}
+
+.glass {
+    justify-self: center;
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 6rem;
+    aspect-ratio: 7 / 10;
+    background: url('/assets/images/hydration-glass.webp') center / 100% 100% no-repeat;
+    margin-block: calc(-1 * var(--fd-space-md));
+
+    &__inside {
+        // The rim, base and tapered sides are the transparent margins of the dashboard glass.
+        position: absolute;
+        inset: 14% 0 15%;
+        clip-path: polygon(14.5% 0, 85.5% 0, 77% 98.6%, 68% 100%, 32% 100%, 23% 98.6%);
+    }
+
+    &__water {
+        position: absolute;
+        inset: auto 0 0;
+        background: url('/assets/images/hydration-water.webp') center 70% / 119% 200% no-repeat;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: height 360ms ease-out;
+        }
+    }
+}
+
+.goals-editor-quick-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--fd-space-xxs);
+
+    fd-ui-button {
+        --fd-button-min-width: 0;
+        --fd-button-padding-x: var(--fd-space-xxs);
+        --fd-button-font-size: var(--fd-text-body-nano-size);
+        --fd-button-font-weight: var(--fd-font-weight-medium);
+        --fd-button-secondary-border-hover: var(--fd-color-primary);
+        min-inline-size: 0;
+    }
+
+    .selected {
+        --fd-button-secondary-text-default: var(--fd-color-primary-700);
+        --fd-button-secondary-background-default: var(--fd-bg-brand-tint);
+        --fd-button-secondary-border-default: var(--fd-color-primary);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+    }
+}
+
+.body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr 1fr;
+    column-gap: var(--fd-space-xs);
+    line-height: var(--fd-text-body-xs-line-height);
+
+    &__row {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: center;
+        padding-block: var(--fd-space-xs);
+    }
+
+    &__row + &__row {
+        border-top: var(--fd-border-muted);
+    }
+
+    &__heading {
+        grid-column: -2;
+    }
+
+    &__current {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-sm);
+
+        fd-ui-icon {
+            display: grid;
+            place-items: center;
+            flex: none;
+            inline-size: var(--fd-size-control-md);
+            block-size: var(--fd-size-control-md);
+            border-radius: var(--fd-radius-md);
+            background: color-mix(in srgb, currentColor 10%, transparent);
+        }
+
+        &--waist fd-ui-icon {
+            color: var(--fd-color-rose-500);
+        }
+
+        small {
+            font-size: var(--fd-text-body-xs-size);
+        }
+    }
+
+    &__value {
+        font-size: var(--fd-text-title-xs-size);
+        font-weight: var(--fd-font-weight-semibold);
+        line-height: var(--fd-text-title-xs-line-height);
+        margin-top: var(--fd-space-micro);
+        span {
+            font-size: var(--fd-text-body-xs-size);
+            font-weight: var(--fd-font-weight-medium);
+        }
+    }
+
+    &__arrow {
+        color: var(--fd-color-text-subtle);
+    }
+
+    &__target,
+    &__heading {
+        text-align: end;
+    }
+
+    &__target {
+        // Allow one line for the difference without moving the row below on first edit.
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-content: center;
+        justify-items: end;
+        font-size: var(--fd-text-helper-size);
+        line-height: var(--fd-text-caption-line-height);
+        min-block-size: calc(var(--fd-size-control-sm) + 1lh);
+    }
+
+    &__target .metric {
+        margin-inline-end: 0;
+        margin-inline-start: 0;
+    }
+
+    &__target small:not([hidden]) {
+        display: block;
+        font-size: var(--fd-text-helper-size);
+    }
+
+    fd-ui-form-error {
+        grid-column: 1 / -1;
+    }
+}
+
+@container goals-editor (max-width: 685px) {
+    :host {
+        grid-template-rows: auto;
+    }
+
+    .glass {
+        max-inline-size: 5.25rem;
+    }
+}
+
+@container goals-editor (540px <= width <= 685px) {
+    :host {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 330px) {
+    .body {
+        column-gap: var(--fd-space-xxs);
+    }
+
+    .body__current {
+        gap: var(--fd-space-xxs);
+        fd-ui-icon {
+            inline-size: var(--fd-size-control-sm);
+            block-size: var(--fd-size-control-sm);
+        }
+    }
+
+    .body__value,
+    .body .metric {
+        font-size: var(--fd-text-body-size);
+    }
+
+    .water__servings {
+        font-size: var(--fd-text-caption-size);
+    }
+
+    .goals-editor-quick-values fd-ui-button {
+        --fd-button-font-size: var(--fd-text-helper-size);
+        --fd-button-padding-x: var(--fd-space-micro);
+    }
+}
+
+@container (max-width: 285px) {
+    .body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .body__arrow {
+        display: none;
+    }
+}
+
+@media (any-pointer: coarse) {
+    .body__row {
+        padding-block: var(--fd-space-xxs);
+    }
+
+    .body__target {
+        min-block-size: calc(var(--fd-size-control-touch) + 1lh);
+    }
+
+    .metric {
+        min-block-size: var(--fd-size-control-touch);
+        align-items: center;
+    }
+}

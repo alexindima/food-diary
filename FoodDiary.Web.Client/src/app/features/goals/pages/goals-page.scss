@@ -10,6 +10,13 @@
     gap: var(--fd-space-lg);
     margin: 0 auto;
 
+    &__target {
+        width: 1.4em;
+        vertical-align: middle;
+        margin-right: var(--fd-space-xs);
+        color: var(--fd-color-primary-600);
+    }
+
     &__status {
         --fd-pill-min-height: var(--fd-size-control-md);
         --fd-pill-padding-inline: var(--fd-space-md);
@@ -35,6 +42,12 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--fd-space-page-card-gap);
+    }
+}
+
+@media (max-width: 365px) {
+    .goals__target {
+        display: none;
     }
 }
 

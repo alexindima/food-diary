@@ -1,73 +1,124 @@
-<section class="goals-editor-card goals-editor-nutrition">
-    <header class="goals-editor-card__header">
-        <div>
-            <h2 class="goals-editor-card__title">{{ 'GOALS_PAGE.EDITOR.NUTRITION_TITLE' | translate }}</h2>
-            <p class="goals-editor-card__hint">{{ 'GOALS_PAGE.EDITOR.NUTRITION_HINT' | translate }}</p>
+<fd-ui-card>
+    <header class="nutrition-head">
+        <h2><fd-ui-icon name="local_fire_department" size="sm" />{{ 'GOALS_PAGE.EDITOR.NUTRITION_TITLE' | translate }}</h2>
+        <div class="nutrition-head__actions">
+            <fd-ui-segmented-toggle
+                size="compact"
+                appearance="soft"
+                [stackOnNarrow]="false"
+                [fitContent]="true"
+                [shrinkItems]="true"
+                [ariaLabel]="'GOALS_PAGE.BALANCE.UNITS' | translate"
+                [options]="units"
+                [selectedValue]="percentMode() ? 'percent' : 'grams'"
+                (selectedValueChange)="percentMode.set($event === 'percent')"
+            />
+            <fd-ui-select
+                class="goals-editor-nutrition__preset"
+                appearance="text"
+                size="sm"
+                [ariaLabel]="'GOALS_PAGE.MACRO_PRESET_LABEL' | translate"
+                [options]="presetOptions()"
+                [value]="preset()"
+                (valueChange)="$event && preset.set($event)"
+            />
         </div>
-        <fd-ui-select
-            class="goals-editor-nutrition__preset"
-            [label]="'GOALS_PAGE.MACRO_PRESET_LABEL' | translate"
-            [options]="presetOptions()"
-            [value]="preset()"
-            (valueChange)="$event && preset.set($event)"
-        />
     </header>
-    <div class="goals-editor-form-row">
-        <div class="goals-editor-form-row__copy">
-            <fd-ui-icon class="goals-editor-form-row__icon goals-editor-form-row__icon--calories" name="local_fire_department" size="sm" />
-            <label for="goals-editor-calories">
-                <strong>{{ 'GOALS_PAGE.EDITOR.CALORIES' | translate }}</strong><small>{{
-                    'GOALS_PAGE.EDITOR.CALORIES_HINT' | translate
-                }}</small>
-            </label>
+    <div class="orbit">
+        <svg class="orbit__links" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M13 12L50 50" stroke="var(--fd-color-nutrition-proteins)" />
+            <path d="M87 12L50 50" stroke="var(--fd-color-orange-500)" />
+            <path d="M13 88L50 50" stroke="var(--fd-color-nutrition-carbs)" />
+            <path d="M87 88L50 50" stroke="var(--fd-color-rose-500)" />
+        </svg>
+        <div class="orbit__ring" data-tour-id="goals-calories">
+            <!-- The pie chart normalizes all segments. Here a gap and a separate hatched turn represent under/over allocation. -->
+            <svg class="orbit__dial" viewBox="0 0 200 200" fill="none" focusable="false" aria-hidden="true">
+                <defs>
+                    <pattern id="goals-hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(40)">
+                        <rect width="4" height="4" fill="var(--fd-color-orange-500)" opacity=".2" />
+                        <rect width="2" height="4" fill="var(--fd-color-orange-500)" />
+                    </pattern>
+                </defs>
+                <circle cx="100" cy="100" r="94" stroke="var(--fd-color-text-muted)" stroke-dasharray="3 4" opacity=".52" />
+                <circle class="orbit__track" cx="100" cy="100" r="77" stroke-width="19" />
+                @for (arc of arcs(); track arc.key) {
+                    <circle
+                        class="orbit__arc"
+                        cx="100"
+                        cy="100"
+                        r="77"
+                        stroke-width="19"
+                        pathLength="100"
+                        transform="rotate(-90 100 100)"
+                        [attr.data-key]="arc.key"
+                        [attr.stroke]="arc.color"
+                        [attr.stroke-dasharray]="arc.dash"
+                        [attr.stroke-dashoffset]="arc.offset"
+                    />
+                }
+                <circle
+                    class="orbit__excess"
+                    cx="100"
+                    cy="100"
+                    r="94"
+                    pathLength="100"
+                    stroke="url(#goals-hatch)"
+                    stroke-width="8"
+                    transform="rotate(-90 100 100)"
+                    [attr.stroke-dasharray]="excessArc()"
+                />
+            </svg>
+            <div class="energy">
+                <label for="goals-editor-calories">{{ energyLabel() | translate }}</label>
+                <div class="energy__field">
+                    <strong aria-hidden="true">{{ calories() | localizedNumber: language() : 0 : 2 }}</strong>
+                    <input
+                        id="goals-editor-calories"
+                        type="number"
+                        step="any"
+                        min="0"
+                        inputmode="decimal"
+                        [attr.aria-invalid]="caloriesInvalid()"
+                        [attr.aria-describedby]="caloriesInvalid() ? 'goals-editor-calories-error' : 'goals-energy-unit'"
+                        [fdGoalsNumber]="calories()"
+                        [fdGoalsNumberIncomplete]="caloriesIncomplete()"
+                        (fdGoalsNumberChange)="caloriesChange.emit($event)"
+                    />
+                </div>
+                <label id="goals-energy-unit" for="goals-editor-calories"
+                    ><fd-ui-icon name="edit" size="sm" />{{ 'GENERAL.UNITS.KCAL' | translate }}</label
+                >
+            </div>
         </div>
-        <div class="goals-editor-input">
-            <input
-                id="goals-editor-calories"
-                type="number"
-                min="0"
-                [attr.aria-invalid]="caloriesInvalid()"
-                [attr.aria-describedby]="caloriesInvalid() ? 'goals-editor-calories-error' : null"
-                [fdGoalsNumber]="calories()"
-                [fdGoalsNumberIncomplete]="caloriesIncomplete()"
-                (fdGoalsNumberChange)="caloriesChange.emit($event)"
-            /><span>{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
-        </div>
+        @for (macro of editableMacros(); track macro.key) {
+            <fd-goals-macro-control
+                [attr.data-key]="macro.key"
+                [style.--macro-color]="macro.accent"
+                [macro]="macro"
+                (valueChange)="macroChange.emit({ key: macro.key, value: $event })"
+            />
+        }
     </div>
     @if (caloriesInvalid()) {
         <fd-ui-form-error id="goals-editor-calories-error" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
     }
-    @for (macro of editableMacros(); track macro.key) {
-        <div class="goals-editor-form-row">
-            <div class="goals-editor-form-row__copy">
-                <fd-ui-icon class="goals-editor-form-row__icon" size="sm" [name]="macro.icon" [style.color]="macro.accent" />
-                <label [for]="`goals-editor-${macro.key}`">
-                    <strong>{{ macro.labelKey | translate }}</strong><small>{{
-                        `GOALS_PAGE.EDITOR.MACRO_HINTS.${(macro.key | uppercase)}` | translate
-                    }}</small>
-                </label>
-            </div>
-            <div class="goals-editor-input">
-                <input
-                    type="number"
-                    min="0"
-                    [id]="`goals-editor-${macro.key}`"
-                    [attr.aria-invalid]="macro.invalid"
-                    [attr.aria-describedby]="macro.invalid ? `goals-editor-${macro.key}-error` : null"
-                    [fdGoalsNumber]="macro.value"
-                    [fdGoalsNumberIncomplete]="macro.incomplete"
-                    (fdGoalsNumberChange)="macroChange.emit({ key: macro.key, value: $event })"
-                /><span>{{ 'GENERAL.UNITS.G' | translate }}</span>
-            </div>
-            @if (macro.key !== 'fiber') {
-                <span class="goals-editor-form-row__percent"
-                    >{{ macro.percent }}%<small>{{ 'GOALS_PAGE.EDITOR.OF_CALORIES' | translate }}</small></span
-                >
-            }
-        </div>
-        @if (macro.invalid) {
-            <fd-ui-form-error [id]="`goals-editor-${macro.key}-error`" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
-        }
-    }
-    <p class="goals-editor-card__note">ⓘ {{ 'GOALS_PAGE.EDITOR.MACRO_NOTE' | translate }}</p>
-</section>
+    @let status = balance();
+    <div class="balance" aria-live="polite" aria-atomic="true">
+        <span
+            >{{ 'GOALS_PAGE.CORE_MACROS' | translate }}
+            <strong>{{ allocation().allocated | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong></span
+        >
+        <span class="balance__status" [attr.data-state]="status.type">
+            <fd-ui-icon size="sm" [name]="status.icon" />
+            {{
+                status.key
+                    | translate
+                        : {
+                              amount: (difference() | localizedNumber: language()),
+                              excess: (allocation().excess | localizedNumber: language()),
+                          }
+            }}
+        </span>
+    </div>
+</fd-ui-card>

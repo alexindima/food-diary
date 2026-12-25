@@ -13,6 +13,7 @@ import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { stubScrollIntoView } from '../../../testing/dom-testing';
 import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
+import { ProfileMeasurementsService } from '../../shared/api/profile-measurements.service';
 import { MeasurementSystemService } from '../../shared/measurements/measurement-system.service';
 import { type DayCalorieKey, DAYS_OF_WEEK, type GoalsResponse } from '../../shared/models/goals.data';
 import { BrowserStorageService } from '../../shared/platform/browser-storage.service';
@@ -73,6 +74,13 @@ function configureGoals(): GoalsRouteSetup {
             ]),
             provideTranslateTesting(),
             { provide: GoalsService, useValue: api },
+            {
+                provide: ProfileMeasurementsService,
+                useValue: {
+                    getLatestWeight: vi.fn<ProfileMeasurementsService['getLatestWeight']>().mockReturnValue(of(null)),
+                    getLatestWaist: vi.fn<ProfileMeasurementsService['getLatestWaist']>().mockReturnValue(of(null)),
+                },
+            },
             { provide: BrowserStorageService, useValue: { getItem: (): null => null, setItem: vi.fn() } },
             { provide: FdUiToastService, useValue: { success: showSuccess, error: vi.fn() } },
             { provide: NutritionDataInvalidationService, useValue: { reportGoalMutation: reportChange } },
@@ -285,9 +293,7 @@ describe('Routed body goal validation before departure', () => {
         await confirmGoalsDepartureAsync(harness, '.unsaved-changes-dialog__action--primary button');
         await expect(correctedDeparture).resolves.toBe(true);
         expect(page(harness).textContent).toContain('Other page');
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ desiredWaistCm: CANONICAL_WAIST, desiredWeightKg: GOALS.desiredWeightKg }),
-        );
+        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith({ desiredWaistCm: CANONICAL_WAIST });
     });
 });
 
@@ -369,17 +375,79 @@ describe('Routed goals load', () => {
     });
 });
 
+describe('Routed macro units', () => {
+    it('switches units without a mutation and preserves the original shares through an empty calorie field', async () => {
+        const { api } = configureGoals();
+        const harness = await RouterTestingHarness.create('/goals');
+        const host = page(harness);
+        const calories = requiredInput(host, '#goals-editor-calories');
+        const protein = requiredInput(host, '#goals-editor-protein');
+        requiredButton(host, 'fd-ui-segmented-toggle button[value="percent"]').click();
+        redraw(harness);
+        expect(protein.value).toBe('22');
+        expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
+
+        calories.value = '';
+        calories.dispatchEvent(new Event('input', { bubbles: true }));
+        redraw(harness);
+        expect(protein.disabled).toBe(true);
+        expect(requiredButton(host, 'fd-goals-macro-control[data-key="protein"] fd-ui-button:last-child button').disabled).toBe(true);
+        expect(requiredInput(host, '#goals-editor-fiber').disabled).toBe(false);
+
+        editNumber(calories, UPDATED_CALORIES);
+        redraw(harness);
+        expect(protein.disabled).toBe(false);
+        expect(protein.value).toBe('22');
+        requiredButton(host, 'fd-ui-segmented-toggle button[value="grams"]').click();
+        redraw(harness);
+        expect(protein.value).toBe('132');
+        expect(requiredInput(host, '#goals-editor-fats').value).toBe('78');
+        expect(requiredInput(host, '#goals-editor-carbs').value).toBe('252');
+        expect(requiredInput(host, '#goals-editor-fiber').value).toBe(String(GOALS.fiberTarget));
+        expect(api.updateGoals).not.toHaveBeenCalled();
+    });
+
+    it('steps by one percentage point, edits fiber in grams and saves only the changed gram targets', async () => {
+        const { api } = configureGoals();
+        const saved = { proteinTarget: 150, fiberTarget: 26 };
+        api.updateGoals.mockReturnValueOnce(of({ ...GOALS, ...saved }));
+        const harness = await RouterTestingHarness.create('/goals');
+        const host = page(harness);
+        const protein = requiredInput(host, '#goals-editor-protein');
+        requiredButton(host, 'fd-ui-segmented-toggle button[value="percent"]').click();
+        redraw(harness);
+
+        const proteinPercent = 30;
+        editNumber(protein, proteinPercent);
+        redraw(harness);
+        requiredButton(host, 'fd-goals-macro-control[data-key="protein"] fd-ui-button:last-child button').click();
+        redraw(harness);
+        expect(protein.valueAsNumber).toBe(proteinPercent + 1);
+        requiredButton(host, 'fd-goals-macro-control[data-key="protein"] fd-ui-button:first-child button').click();
+        requiredButton(host, 'fd-goals-macro-control[data-key="fiber"] fd-ui-button:last-child button').click();
+        redraw(harness);
+        expect(protein.valueAsNumber).toBe(proteinPercent);
+        expect(requiredInput(host, '#goals-editor-fiber').valueAsNumber).toBe(saved.fiberTarget);
+
+        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+        await harness.fixture.whenStable();
+        redraw(harness);
+        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(saved);
+        expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
+    });
+});
+
 describe('Routed goal preset catalog', () => {
     it('lists every macro preset and preserves the selected amounts when switching back to custom', async () => {
         stubScrollIntoView();
         const { api } = configureGoals();
         const options = [
             { label: 'CUSTOM', grams: ['110', '65', '210'] },
-            { label: 'BALANCED_GYM', grams: ['200', '89', '100'] },
-            { label: 'CLASSIC', grams: ['150', '67', '200'] },
-            { label: 'LOW_CARB', grams: ['250', '67', '100'] },
-            { label: 'HIGH_CARB', grams: ['125', '56', '250'] },
-            { label: 'ENDURANCE', grams: ['100', '67', '250'] },
+            { label: 'BALANCED_GYM', grams: ['200', '88.89', '100'] },
+            { label: 'CLASSIC', grams: ['150', '66.67', '200'] },
+            { label: 'LOW_CARB', grams: ['250', '66.67', '100'] },
+            { label: 'HIGH_CARB', grams: ['125', '55.56', '250'] },
+            { label: 'ENDURANCE', grams: ['100', '66.67', '250'] },
         ];
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
@@ -394,7 +462,7 @@ describe('Routed goal preset catalog', () => {
             expect(menu.map(option => option.textContent.trim())).toEqual(labels);
             requiredItem(menu, index).click();
             redraw(harness);
-            expect(control.textContent).toContain(labels[index]);
+            expect(control.title).toBe(labels[index]);
         };
 
         for (const [index, option] of options.entries()) {
@@ -404,7 +472,9 @@ describe('Routed goal preset catalog', () => {
         }
 
         const enduranceMacros = readMacros();
+        expect(control.textContent).toContain('20 / 30 / 50');
         select(0);
+        expect(control.textContent).toContain(labels[0]);
         editNumber(requiredInput(host, '#goals-editor-calories'), UPDATED_CALORIES);
         redraw(harness);
         expect(readMacros()).toEqual(enduranceMacros);
@@ -627,14 +697,7 @@ describe('Routed optional body goals', () => {
         await harness.fixture.whenStable();
         redraw(harness);
 
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({
-                desiredWeightKg: null,
-                desiredWaistCm: null,
-                dailyCalorieTarget: GOALS.dailyCalorieTarget,
-                waterGoal: GOALS.waterGoal,
-            }),
-        );
+        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith({ desiredWeightKg: null, desiredWaistCm: null });
         expect(reportChange).toHaveBeenCalledOnce();
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(weight.getAttribute('aria-invalid')).toBe('false');
@@ -710,7 +773,7 @@ describe('Routed weekly calorie cycling validation', () => {
 
         editNumber(water, GOALS.waterGoal ?? 0);
         redraw(harness);
-        expect(save.disabled).toBe(false);
+        expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(api.updateGoals).not.toHaveBeenCalled();
     });
 });
@@ -744,9 +807,13 @@ describe('Routed weekly calorie cycling', () => {
         requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
         await harness.fixture.whenStable();
         redraw(harness);
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ ...nextTargets, calorieCyclingEnabled: true, dailyCalorieTarget: GOALS.dailyCalorieTarget }),
-        );
+        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith({
+            mondayCalories: nextWeekday,
+            tuesdayCalories: nextWeekday,
+            wednesdayCalories: nextWeekday,
+            thursdayCalories: nextWeekday,
+            fridayCalories: nextWeekday,
+        });
         expect(reportChange).toHaveBeenCalledOnce();
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expectWeeklyTargets(host, nextTargets);
