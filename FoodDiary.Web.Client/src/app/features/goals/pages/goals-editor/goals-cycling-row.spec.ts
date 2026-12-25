@@ -9,6 +9,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import type { DayCalorieKey } from '../../../../shared/models/goals.data';
 import { GoalsCyclingDayComponent } from './goals-cycling-day';
 import { GoalsCyclingRowComponent } from './goals-cycling-row';
+import type { GoalsMacroDraft } from './goals-editor.models';
 
 const BASE_CALORIES = 2200;
 const CHANGED_WEDNESDAY_CALORIES = 2600;
@@ -17,6 +18,12 @@ const EXPECTED_AVERAGE = 2257;
 const DAYS_PER_WEEK = 7;
 const INCREMENT = 50;
 const SUNDAY_INDEX = 6;
+const MACROS: GoalsMacroDraft[] = [
+    { key: 'protein', labelKey: 'GOALS_PAGE.MACROS.PROTEIN', value: 125, icon: 'fitness_center', accent: 'teal', unit: 'g', percent: 25 },
+    { key: 'fats', labelKey: 'GOALS_PAGE.MACROS.FATS', value: 66.67, icon: 'water_drop', accent: 'orange', unit: 'g', percent: 30 },
+    { key: 'carbs', labelKey: 'GOALS_PAGE.MACROS.CARBS', value: 225, icon: 'grass', accent: 'blue', unit: 'g', percent: 45 },
+    { key: 'fiber', labelKey: 'GOALS_PAGE.MACROS.FIBER', value: 30, icon: 'spa', accent: 'pink', unit: 'g', percent: 0 },
+];
 
 beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -83,6 +90,40 @@ describe('GoalsCyclingRowComponent', () => {
         expect(chart.referenceValue()).toBe(BASE_CALORIES);
         expect(chart.categories()).toHaveLength(DAYS_PER_WEEK);
         expect(chart.categories().every(day => day.values[0]?.value === BASE_CALORIES)).toBe(true);
+    });
+});
+
+describe('GoalsCyclingRowComponent selected day macros', () => {
+    it('shows the three labeled energy macros in grams and removes them when the plan closes', () => {
+        const fixture = createComponent(createDayCalories(BASE_CALORIES));
+        const host = fixture.nativeElement as HTMLElement;
+        const macros = host.querySelectorAll('.day-panel__macros [data-key]');
+        const keys = ['protein', 'fats', 'carbs'];
+        expect(macros).toHaveLength(keys.length);
+        expect([...macros].map(item => item.getAttribute('data-key'))).toEqual(keys);
+        expect([...macros].map(item => item.querySelector('strong')?.textContent)).toEqual(['125', '66.67', '225']);
+        for (const item of macros) {
+            expect(item.textContent).toContain(`GOALS_PAGE.MACROS.${item.getAttribute('data-key')?.toUpperCase()}`);
+            expect(item.querySelector('small')?.textContent).toContain('GENERAL.UNITS.G');
+        }
+        fixture.componentRef.setInput('enabled', false);
+        fixture.detectChanges();
+        expect(host.querySelector('.day-panel__macros')).toBeNull();
+    });
+
+    it('keeps fixed grams visible but suppresses stale calculated amounts for an incomplete selected day', () => {
+        const fixture = createComponent(createDayCalories(BASE_CALORIES));
+        const host = fixture.nativeElement as HTMLElement;
+        const amounts = (): string[] => [...host.querySelectorAll('.day-panel__macros strong')].map(node => node.textContent);
+        fixture.componentRef.setInput('incompleteNumbers', new Set(['wednesdayCalories']));
+        fixture.detectChanges();
+        expect(amounts()).toEqual(['125', '66.67', '225']);
+        fixture.componentRef.setInput('scaleMacros', true);
+        fixture.detectChanges();
+        expect(amounts()).toEqual(['—', '—', '—']);
+        fixture.componentRef.setInput('selectedKey', 'mondayCalories');
+        fixture.detectChanges();
+        expect(amounts()).toEqual(['125', '66.67', '225']);
     });
 });
 
@@ -235,6 +276,7 @@ function createComponent(dayCalories: Record<DayCalorieKey, number>): ComponentF
     fixture.componentRef.setInput('todayKey', 'wednesdayCalories');
     fixture.componentRef.setInput('selectedKey', 'wednesdayCalories');
     fixture.componentRef.setInput('dayCalories', dayCalories);
+    fixture.componentRef.setInput('macros', MACROS);
     fixture.componentRef.setInput('incompleteNumbers', new Set());
     fixture.detectChanges();
     return fixture;

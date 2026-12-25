@@ -5,18 +5,30 @@
 
 .goals-editor {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.8fr) minmax(265px, 1fr);
+    grid-template-areas:
+        'nutrition side'
+        'week week';
     gap: var(--fd-space-page-card-gap);
     font-variant-numeric: tabular-nums;
-
-    &__content {
-        display: grid;
-        grid-template-columns: minmax(0, 1.8fr) minmax(265px, 1fr);
-        gap: var(--fd-space-page-card-gap);
-    }
+    reading-flow: grid-rows;
 }
+
+fd-goals-nutrition-card {
+    grid-area: nutrition;
+}
+
+fd-goals-cycling-row {
+    grid-area: week;
+}
+
+fd-goals-side-cards {
+    grid-area: side;
+}
+
 @container goals-editor (max-width: 685px) {
-    .goals-editor__content {
+    .goals-editor {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'nutrition' 'week' 'side';
     }
 }

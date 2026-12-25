@@ -10,7 +10,7 @@
 }
 
 .trend {
-    --footer: calc(var(--fd-size-control-xs) + 2rem);
+    --footer: calc(var(--fd-size-control-xs) + var(--fd-space-xxs) + var(--fd-space-xs));
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     height: var(--fd-trend-chart-height);
@@ -20,6 +20,12 @@
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
     font-variant-numeric: tabular-nums;
+}
+
+// Keep room for a second date line or a highlighted point on the baseline.
+.trend--line,
+.trend:has(:where(.trend__date > span:not(:empty))) {
+    --footer: calc(var(--fd-size-control-xs) + 2rem);
 }
 
 .trend__axis,

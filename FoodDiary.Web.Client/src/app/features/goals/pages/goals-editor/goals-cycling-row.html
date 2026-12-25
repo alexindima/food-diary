@@ -84,6 +84,12 @@
                         (click)="step(1)"
                     />
                 </div>
+                <fd-goals-cycling-macros
+                    class="day-panel__macros fd-ui-body-sm"
+                    role="group"
+                    [attr.aria-label]="selectedName()"
+                    [macros]="dayMacros()"
+                />
                 <fd-ui-button
                     class="day-panel__copy"
                     size="sm"

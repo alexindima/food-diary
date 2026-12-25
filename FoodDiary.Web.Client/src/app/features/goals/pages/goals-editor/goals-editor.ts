@@ -34,6 +34,8 @@ import { recalculateGoals, type RecalculationCommand } from './goals-recalculati
 import { GoalsSideCardsComponent } from './goals-side-cards';
 
 const MONDAY_EPOCH_YEAR = 2024;
+const SAVE_FEEDBACK_DELAY_MS = 500;
+const SAVED_TOAST_DURATION_MS = 2000;
 
 @Component({
     selector: 'fd-goals-editor',
@@ -69,6 +71,8 @@ export class GoalsEditorComponent {
     public readonly saving = input(false);
     public readonly saveRequest = input.required<(request: UpdateGoalsRequest, retry: () => void) => Promise<boolean>>();
     private undoToast?: FdUiToastRef;
+    private savedToast?: FdUiToastRef;
+    private savedTimer?: ReturnType<typeof setTimeout>;
     private pendingWeek?: { before: GoalsDraft['dayCalories']; after: GoalsDraft['dayCalories']; messageKey: string };
     private readonly nutrition = viewChild.required(GoalsNutritionCardComponent);
     protected readonly undoNutrition = signal<Pick<GoalsDraft, 'calories' | 'macros' | 'preset'> | null>(null);
@@ -79,7 +83,7 @@ export class GoalsEditorComponent {
 
     private readonly autosave = new GoalsAutosave(
         () => this.sourceDraft(),
-        async (request, retry) => this.saveRequest()(request, retry),
+        this.saveWithFeedbackAsync.bind(this),
         (confirmed, previous) => {
             if (confirmed.preset !== previous.preset) {
                 this.presetPreference.write(confirmed.preset);
@@ -137,14 +141,9 @@ export class GoalsEditorComponent {
         }
         return keys;
     });
-    protected readonly macroDrafts = computed(() => {
-        const calories = this.displayCalories();
-        const macros = macrosForDay(this.draft(), this.activeDay());
-        return this.macros().map(macro => {
-            const value = macros[macro.key];
-            return { ...macro, value, percent: calculateMacroPercent(macro.key, value, calories) };
-        });
-    });
+    // The week keeps previewing its selected day while the ring edits the base.
+    protected readonly selectedDayMacros = computed(() => this.macrosFor(this.selectedKey()));
+    protected readonly macroDrafts = computed(() => (this.activeDay() === null ? this.macrosFor(null) : this.selectedDayMacros()));
 
     public constructor() {
         const handler: UnsavedChangesHandler = {
@@ -157,8 +156,19 @@ export class GoalsEditorComponent {
         };
         this.unsavedChangesService.register(handler);
         this.destroyRef.onDestroy(() => {
+            this.clearSavedFeedback();
             this.undoToast?.dismiss();
             this.unsavedChangesService.clear(handler);
+        });
+    }
+
+    private macrosFor(day: DayCalorieKey | null): GoalsMacroDraft[] {
+        const draft = this.draft();
+        const calories = day === null ? draft.calories : draft.dayCalories[day];
+        const macros = macrosForDay(draft, day);
+        return this.macros().map(macro => {
+            const value = macros[macro.key];
+            return { ...macro, value, percent: calculateMacroPercent(macro.key, value, calories) };
         });
     }
 
@@ -373,12 +383,39 @@ export class GoalsEditorComponent {
         this.autosave.update(next, true);
     }
 
+    private async saveWithFeedbackAsync(request: UpdateGoalsRequest, retry: () => void): Promise<boolean> {
+        clearTimeout(this.savedTimer);
+        const saved = await this.saveRequest()(request, retry);
+        if (!saved || this.destroyRef.destroyed) {
+            this.clearSavedFeedback();
+            return saved;
+        }
+
+        // Wait for queued writes and skip partial saves while another field is still invalid.
+        this.savedTimer = setTimeout(() => {
+            if (!this.dirty()) {
+                this.savedToast = this.toast.success(this.translate.instant('GOALS_PAGE.STATUS_SAVED'), {
+                    key: 'goals-saved',
+                    duration: SAVED_TOAST_DURATION_MS,
+                });
+            }
+        }, SAVE_FEEDBACK_DELAY_MS);
+        return true;
+    }
+
+    private clearSavedFeedback(): void {
+        clearTimeout(this.savedTimer);
+        this.savedToast?.dismiss();
+        this.savedToast = undefined;
+    }
+
     private confirmWeekChange(confirmed: GoalsDraft): void {
         const change = this.pendingWeek;
         if (change?.after !== confirmed.dayCalories || this.destroyRef.destroyed) {
             return;
         }
         this.pendingWeek = undefined;
+        this.clearSavedFeedback();
         const ref = this.toast.success(this.translate.instant(change.messageKey), {
             action: this.translate.instant('GOALS_PAGE.WEEK.UNDO'),
         });
@@ -397,6 +434,7 @@ export class GoalsEditorComponent {
         this.scalingChoice = undefined;
         this.pendingWeek = undefined;
         this.ratioSource = null;
+        this.clearSavedFeedback();
         this.undoToast?.dismiss();
         this.autosave.discard();
     }

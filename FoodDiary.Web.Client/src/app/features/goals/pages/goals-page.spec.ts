@@ -1,4 +1,4 @@
-import { computed, type Signal, signal, type WritableSignal } from '@angular/core';
+import { type Signal, signal, type WritableSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -118,6 +118,36 @@ describe('GoalsPageComponent current day', () => {
         editor['discard']();
         fixture.detectChanges();
         expect(selected?.valueAsNumber).toBe(EDITED_CALORIE_TARGET);
+    });
+});
+
+describe('GoalsPageComponent weekly preview', () => {
+    beforeEach(setupGoalsPageAsync);
+
+    it('retains the selected day grams while viewing percentages and editing the base, including a zero day', () => {
+        facade.calorieCyclingEnabled.set(true);
+        facade.scaleMacrosWithCalories.set(true);
+        const weekdayCalories = 2000;
+        facade.dayCalories.set({ ...createDayCalories(weekdayCalories), sundayCalories: 0 });
+        const fixture = createComponent();
+        const editor = getEditor(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        const grams = (): string | undefined => host.querySelector('.day-panel__macros [data-key="protein"] strong')?.textContent;
+        // The test profile has only protein and fiber. All 2,000 kcal go to protein.
+        editor['selectedKey'].set('mondayCalories');
+        editor['setPercentMode'](true);
+        fixture.detectChanges();
+        expect(grams()).toBe('500');
+        editor['toggleBase']();
+        fixture.detectChanges();
+        expect(grams()).toBe('500');
+        editor['selectedKey'].set('sundayCalories');
+        fixture.detectChanges();
+        expect(grams()).toBe('0');
+        expect(facade.saveAsync).not.toHaveBeenCalled();
+        editor['updateScaling'](false);
+        fixture.detectChanges();
+        expect(grams()).toBe(String(PROTEIN_TARGET));
     });
 });
 
@@ -448,9 +478,76 @@ describe('GoalsPageComponent independent autosave', () => {
     });
 });
 
+describe('GoalsPageComponent autosave notifications', () => {
+    const quietPeriod = 500;
+    const duration = 2000;
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('announces a burst once after the last response and refreshes the same visible toast', async () => {
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        const toast = TestBed.inject(FdUiToastService);
+        vi.useFakeTimers();
+        editor['updateWater'](RETRY_WATER_TARGET);
+        await handler?.save();
+        await vi.advanceTimersByTimeAsync(quietPeriod - 1);
+        let resolveSave!: (saved: boolean) => void;
+        facade.saveAsync.mockReturnValueOnce(
+            new Promise<boolean>(resolve => {
+                resolveSave = resolve;
+            }),
+        );
+        editor['updateWater'](NEWER_WATER_TARGET);
+        const save = handler?.save();
+        await vi.advanceTimersByTimeAsync(quietPeriod);
+        expect(toast.toasts()).toHaveLength(0);
+        resolveSave(true);
+        await save;
+        await vi.advanceTimersByTimeAsync(quietPeriod);
+        expect(toast.toasts()).toEqual([expect.objectContaining({ message: 'GOALS_PAGE.STATUS_SAVED', duration })]);
+        const id = requiredItem(toast.toasts(), 0).id;
+        editor['updateWater'](WATER_TARGET);
+        await handler?.save();
+        await vi.advanceTimersByTimeAsync(duration);
+        expect(toast.toasts()).toEqual([expect.objectContaining({ id, leaving: false })]);
+        await vi.advanceTimersByTimeAsync(duration);
+        expect(toast.toasts()).toHaveLength(0);
+    });
+
+    it('leaves no success notification after a failed save, a partial save or navigation', async () => {
+        const fixture = createComponent();
+        const editor = getEditor(fixture);
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        const toast = TestBed.inject(FdUiToastService);
+        vi.useFakeTimers();
+        editor['updateWater'](RETRY_WATER_TARGET);
+        await handler?.save();
+        await vi.advanceTimersByTimeAsync(quietPeriod);
+        expect(toast.toasts()).toHaveLength(1);
+        facade.saveAsync.mockResolvedValueOnce(false);
+        editor['updateWater'](NEWER_WATER_TARGET);
+        expect(await handler?.save()).toBe(false);
+        await vi.advanceTimersByTimeAsync(quietPeriod);
+        expect(toast.toasts()).toHaveLength(0);
+        editor['updateMacro']({ key: 'protein', value: -1 });
+        expect(await handler?.save()).toBe(false);
+        await vi.advanceTimersByTimeAsync(quietPeriod);
+        expect(toast.toasts()).toHaveLength(0);
+        editor['updateMacro']({ key: 'protein', value: 160 });
+        expect(await handler?.save()).toBe(true);
+        fixture.destroy();
+        await vi.advanceTimersByTimeAsync(quietPeriod);
+        expect(toast.toasts()).toHaveLength(0);
+    });
+});
+
 describe('GoalsPageComponent confirmed week changes', () => {
     beforeEach(setupGoalsPageAsync);
     afterEach(() => {
+        vi.useRealTimers();
         vi.restoreAllMocks();
     });
 
@@ -484,6 +581,7 @@ describe('GoalsPageComponent confirmed week changes', () => {
         const editor = getEditor(createComponent());
         const handler = TestBed.inject(UnsavedChangesService).getHandler();
         const success = vi.spyOn(TestBed.inject(FdUiToastService), 'success');
+        vi.useFakeTimers();
         facade.saveAsync.mockResolvedValueOnce(false);
         editor['selectedKey'].set('saturdayCalories');
         editor['changeDays']('copy');
@@ -492,6 +590,8 @@ describe('GoalsPageComponent confirmed week changes', () => {
         expect(success).not.toHaveBeenCalled();
         expect(await handler?.save()).toBe(true);
         expect(facade.saveAsync).toHaveBeenLastCalledWith({ sundayCalories: EDITED_CALORIE_TARGET }, expect.any(Function));
+        const feedbackDelay = 1000;
+        await vi.advanceTimersByTimeAsync(feedbackDelay);
         expect(success).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.WEEK.COPIED', expect.any(Object));
     });
 });
@@ -755,7 +855,6 @@ type GoalsFacadeMock = {
     isLoadingGoals: WritableSignal<boolean>;
     isSavingGoals: WritableSignal<boolean>;
     hasLoadError: WritableSignal<boolean>;
-    saveStatusKey: Signal<string | null>;
     macroPresets: MacroPresetCatalog;
     waterValue: WritableSignal<number>;
     macroStates: WritableSignal<MacroState[]>;
@@ -786,7 +885,6 @@ function createFacadeMock(): GoalsFacadeMock {
         isLoadingGoals: signal(false),
         isSavingGoals: signal(false),
         hasLoadError: signal(false),
-        saveStatusKey: computed(() => null),
         macroPresets: MACRO_PRESETS,
         waterValue: signal(WATER_TARGET),
         macroStates: signal([createMacroState('protein'), createMacroState('fiber')]),

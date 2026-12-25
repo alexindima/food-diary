@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 606,
+    "components": 607,
     "componentsWithoutDirectSpecs": 183,
-    "inputs": 2212,
+    "inputs": 2214,
     "outputs": 700,
     "apiCalls": 359,
-    "templatesWithTranslations": 447,
+    "templatesWithTranslations": 448,
     "translationKeys": 2651,
-    "consumerEdges": 1613,
-    "consumedComponents": 405,
+    "consumerEdges": 1615,
+    "consumedComponents": 406,
     "unconsumedComponents": 200
   },
   "components": [
@@ -11410,6 +11410,25 @@
       "specPath": null
     },
     {
+      "class": "GoalsCyclingMacrosComponent",
+      "selector": "fd-goals-cycling-macros",
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.scss"
+      ],
+      "inputs": [
+        {
+          "name": "macros",
+          "type": "readonly DayMacro[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.spec.ts"
+    },
+    {
       "class": "GoalsCyclingRowComponent",
       "selector": "fd-goals-cycling-row",
       "feature": "goals",
@@ -11462,6 +11481,11 @@
         {
           "name": "dayCalories",
           "type": "Record<DayCalorieKey, number>",
+          "required": true
+        },
+        {
+          "name": "macros",
+          "type": "readonly GoalsMacroDraft[]",
           "required": true
         },
         {
@@ -29360,6 +29384,13 @@
     },
     {
       "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.html",
+      "keys": [
+        "GENERAL.UNITS.G"
+      ]
+    },
+    {
+      "feature": "goals",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "keys": [
         "GENERAL.UNITS.KCAL",
@@ -46220,6 +46251,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -52227,6 +52271,18 @@
       ]
     },
     {
+      "component": "GoalsCyclingMacrosComponent",
+      "selector": "fd-goals-cycling-macros",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "macros"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "GoalsCyclingRowComponent",
       "selector": "fd-goals-cycling-row",
       "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
@@ -52241,6 +52297,7 @@
         "enabled",
         "incompleteNumbers",
         "invalidBase",
+        "macros",
         "scaleMacros",
         "selectedKey",
         "todayKey"

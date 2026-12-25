@@ -17,27 +17,6 @@
         color: var(--fd-color-primary-600);
     }
 
-    &__status {
-        --fd-pill-min-height: var(--fd-size-control-md);
-        --fd-pill-padding-inline: var(--fd-space-md);
-        --fd-pill-bg: var(--fd-bg-surface-elevated);
-        --fd-pill-border: transparent;
-        --fd-pill-color: var(--fd-color-text-muted);
-        box-shadow: var(--fd-shadow-highlight-inset-light-lg), var(--fd-shadow-ring-inset-border);
-    }
-
-    &__status--saving {
-        --fd-pill-color: var(--fd-color-primary-700);
-        box-shadow:
-            var(--fd-shadow-highlight-inset-light-lg),
-            var(--fd-shadow-ring-inset-primary-medium),
-            0 10px 24px var(--fd-bg-brand-tint-strong);
-    }
-
-    &__status--loading {
-        --fd-pill-color: var(--fd-color-text-subtle);
-    }
-
     &__skeleton {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));

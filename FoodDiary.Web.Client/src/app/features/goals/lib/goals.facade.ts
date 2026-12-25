@@ -15,8 +15,6 @@ import { type BodyTargetKey, createDayCalories, createDayCaloriesFromGoals, type
 
 export type { BodyTargetKey, MacroKey } from './goals-state.mapper';
 
-const SAVED_STATUS_MS = 1800;
-
 type MacroZone = {
     from: number;
     to: number;
@@ -170,8 +168,6 @@ export class GoalsFacade {
     });
     private loadedRevision?: string;
     private saveError?: FdUiToastRef;
-    private readonly recentlySaved = signal(false);
-    private statusTimer?: ReturnType<typeof setTimeout>;
     private readonly goalsRequest = signal<number | undefined>(undefined);
     private readonly weightResource = rxResource({
         params: this.goalsRequest,
@@ -215,21 +211,8 @@ export class GoalsFacade {
         }),
     );
 
-    public readonly saveStatusKey = computed(() => {
-        if (this.isLoadingGoals()) {
-            return 'GOALS_PAGE.STATUS_LOADING';
-        }
-        if (this.isSavingGoals()) {
-            return 'GOALS_PAGE.STATUS_SAVING';
-        }
-        return this.recentlySaved() ? 'GOALS_PAGE.STATUS_SAVED' : null;
-    });
-
     public constructor() {
-        this.destroyRef.onDestroy(() => {
-            clearTimeout(this.statusTimer);
-            this.saveError?.dismiss();
-        });
+        this.destroyRef.onDestroy(() => this.saveError?.dismiss());
     }
 
     public initialize(): void {
@@ -243,8 +226,6 @@ export class GoalsFacade {
     }
 
     public async saveAsync(request: UpdateGoalsRequest, retry?: () => void): Promise<boolean> {
-        clearTimeout(this.statusTimer);
-        this.recentlySaved.set(false);
         this.saveError?.dismiss();
         this.saveError = undefined;
         this.isSavingGoals.set(true);
@@ -256,12 +237,6 @@ export class GoalsFacade {
 
             this.applyLoadedGoals(goals);
             this.invalidation.reportGoalMutation();
-            if (!this.destroyRef.destroyed) {
-                this.recentlySaved.set(true);
-                this.statusTimer = setTimeout(() => {
-                    this.recentlySaved.set(false);
-                }, SAVED_STATUS_MS);
-            }
             return true;
         } catch (error) {
             const conflict =

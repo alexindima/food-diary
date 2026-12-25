@@ -1,33 +1,22 @@
 @let model = draft();
 <div class="goals-editor" [fdUiPreventUnload]="dirty() || saving()">
-    <div class="goals-editor__content">
-        <fd-goals-nutrition-card
-            data-tour-id="goals-macros"
-            [draft]="model"
-            [canUndo]="undoNutrition() !== null"
-            [calories]="displayCalories()"
-            [selectedDayName]="dayName()"
-            [macros]="macroDrafts()"
-            [incompleteNumbers]="displayIncomplete()"
-            [presetOptions]="presetOptions()"
-            [percentMode]="percentMode()"
-            (recalculate)="recalculate($event)"
-            (toggleBase)="toggleBase()"
-            (percentModeChange)="setPercentMode($event)"
-            (caloriesChange)="updateCalories($event)"
-            (macroChange)="updateMacro($event)"
-            (presetChange)="updatePreset($event)"
-        />
-        <fd-goals-side-cards
-            [currentBody]="currentBody()"
-            [water]="model.water"
-            [waterIncomplete]="model.incompleteNumbers.has('water')"
-            [bodyTargets]="model.bodyTargets"
-            [invalidBodyTargets]="model.invalidBodyTargets"
-            (waterChange)="updateWater($event)"
-            (bodyTargetChange)="updateBodyTarget($event)"
-        />
-    </div>
+    <fd-goals-nutrition-card
+        data-tour-id="goals-macros"
+        [draft]="model"
+        [canUndo]="undoNutrition() !== null"
+        [calories]="displayCalories()"
+        [selectedDayName]="dayName()"
+        [macros]="macroDrafts()"
+        [incompleteNumbers]="displayIncomplete()"
+        [presetOptions]="presetOptions()"
+        [percentMode]="percentMode()"
+        (recalculate)="recalculate($event)"
+        (toggleBase)="toggleBase()"
+        (percentModeChange)="setPercentMode($event)"
+        (caloriesChange)="updateCalories($event)"
+        (macroChange)="updateMacro($event)"
+        (presetChange)="updatePreset($event)"
+    />
     <fd-goals-cycling-row
         data-tour-id="goals-cycling"
         [enabled]="model.cyclingEnabled"
@@ -38,6 +27,7 @@
         [todayKey]="today().key"
         [invalidBase]="invalidBase()"
         [dayCalories]="model.dayCalories"
+        [macros]="selectedDayMacros()"
         [incompleteNumbers]="model.incompleteNumbers"
         [(selectedKey)]="selectedKey"
         (scaleMacrosChange)="updateScaling($event)"
@@ -46,5 +36,14 @@
         (bulkChange)="changeDays($event)"
         (enabledChange)="updateCycling($event)"
         (dayCaloriesChange)="updateDayCalories($event)"
+    />
+    <fd-goals-side-cards
+        [currentBody]="currentBody()"
+        [water]="model.water"
+        [waterIncomplete]="model.incompleteNumbers.has('water')"
+        [bodyTargets]="model.bodyTargets"
+        [invalidBodyTargets]="model.invalidBodyTargets"
+        (waterChange)="updateWater($event)"
+        (bodyTargetChange)="updateBodyTarget($event)"
     />
 </div>

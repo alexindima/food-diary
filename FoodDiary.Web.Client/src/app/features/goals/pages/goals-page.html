@@ -12,16 +12,6 @@
                 d="M5 4 6 8 10 9 6 10 5 14 4 10 0 9 4 8ZM41 24 42 27 45 28 42 29 41 32 40 29 37 28 40 27Z"
             />
         </svg>
-        @if (saveStatusKey(); as statusKey) {
-            <span
-                class="goals__status fd-ui-pill fd-ui-action-text"
-                role="status"
-                [class.goals__status--saving]="isSavingGoals()"
-                [class.goals__status--loading]="isLoadingGoals()"
-            >
-                {{ statusKey | translate }}
-            </span>
-        }
         <fd-ui-button
             data-tour-id="goals-tour-help"
             appearance="toolbar"

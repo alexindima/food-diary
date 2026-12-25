@@ -9,7 +9,6 @@ import { ErrorStateComponent } from '../../../components/shared/error-state/erro
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { SkeletonCardComponent } from '../../../components/shared/skeleton-card/skeleton-card';
-import { UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
@@ -41,7 +40,6 @@ export class GoalsPageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly facade = inject(GoalsFacade);
-    private readonly unsaved = inject(UnsavedChangesService);
     protected readonly scaleMacrosWithCalories = this.facade.scaleMacrosWithCalories;
     protected readonly currentBody = this.facade.currentBody;
 
@@ -49,10 +47,6 @@ export class GoalsPageComponent {
     protected readonly isLoadingGoals = this.facade.isLoadingGoals;
     protected readonly isSavingGoals = this.facade.isSavingGoals;
     protected readonly hasLoadError = this.facade.hasLoadError;
-    protected readonly saveStatusKey = computed(() => {
-        const status = this.facade.saveStatusKey();
-        return status === 'GOALS_PAGE.STATUS_SAVED' && this.unsaved.getHandler()?.hasChanges() === true ? null : status;
-    });
     protected readonly macroPresets = this.facade.macroPresets;
     protected readonly waterValue = this.facade.waterValue;
     protected readonly calorieCyclingEnabled = this.facade.calorieCyclingEnabled;

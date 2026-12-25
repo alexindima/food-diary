@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7827,
+    "productionFiles": 7828,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1123,
@@ -767,6 +767,14 @@
       "structuralRiskScore": 114.66
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.ts",
+      "nonBlankLines": 459,
+      "decisionPoints": 70,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 114.18
+    },
+    {
       "path": "FoodDiary.Presentation.Api/Filters/IdempotencyFilter.cs",
       "nonBlankLines": 526,
       "decisionPoints": 69,
@@ -802,14 +810,6 @@
       "path": ".llm-wiki/tools/LlmWikiAssessmentRunner.ps1",
       "nonBlankLines": 284,
       "decisionPoints": 70,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 112.68
-    },
-    {
-      "path": ".llm-wiki/tools/Update-LlmWikiTaskEvidence.ps1",
-      "nonBlankLines": 359,
-      "decisionPoints": 69,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 112.68
@@ -14658,11 +14658,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.ts",
-      "nonBlankLines": 308,
-      "decisionPoints": 25,
+      "nonBlankLines": 285,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.66
+      "structuralRiskScore": 38.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-autosave.ts",
@@ -14689,12 +14689,20 @@
       "structuralRiskScore": 0.4
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
-      "nonBlankLines": 109,
-      "decisionPoints": 3,
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-macros.ts",
+      "nonBlankLines": 18,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.68
+      "structuralRiskScore": 0.36
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
+      "nonBlankLines": 118,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.models.ts",
@@ -14706,11 +14714,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.ts",
-      "nonBlankLines": 425,
-      "decisionPoints": 64,
+      "nonBlankLines": 459,
+      "decisionPoints": 70,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 104.5
+      "structuralRiskScore": 114.18
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.ts",
@@ -14762,11 +14770,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.ts",
-      "nonBlankLines": 100,
-      "decisionPoints": 1,
+      "nonBlankLines": 94,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.5
+      "structuralRiskScore": 1.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",

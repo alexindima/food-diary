@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "79265bf7514261f6007ebda3867e7e34fe62c271af763cff27f90d420cf50e89",
-          "reviewReason": "Removed the hardcoded preset input on fd-goals-editor and its sole goals-page.html consumer. Preset selection now comes from a validated per-account preference. The PATCH mapper and server contract remain compatible, including inherited days."
+          "sha256": "f95f93a86d3e8af54f95505ec6d963633c0d2a56b7ae6cdf8fde3a550b807454",
+          "reviewReason": "GoalsEditor now passes selected day macros to the only GoalsCyclingRow consumer, which supplies the required macros input of the new GoalsCyclingMacros view. Only private goals templates change. Server contracts, stored preferences and output payloads are unchanged."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Removed the hardcoded preset input on fd-goals-editor and its sole goals-page.html consumer. Preset selection now comes from a validated per-account preference. The PATCH mapper and server contract remain compatible, including inherited days.",
+      "reason": "GoalsEditor now passes selected day macros to the only GoalsCyclingRow consumer, which supplies the required macros input of the new GoalsCyclingMacros view. Only private goals templates change. Server contracts, stored preferences and output payloads are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
-      "reviewedAtUtc": "2026-12-25T21:08:52.7299963Z"
+      "gitHead": "00c94d233ed249e5495af418eb73ea1f2bdff323",
+      "reviewedAtUtc": "2026-12-25T21:25:55.1065464Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "38e888b5f4fe8078409d182805f554777b6e2c0a91630000c0645a2912063ab0",
-          "reviewReason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed."
+          "sha256": "5b2b34eed6721f7e4c94cf889608e76a1a3e159db5157bffe48e118bb8fa156a",
+          "reviewReason": "Inspected the Goals editor, page and facade metrics. The new toast timer and cleanup replace the header state, alongside the weekly preview component. The quality index schema, risk formula and test-reference rules remain unchanged. All 184 goals tests and 17 browser tests passed."
         }
       ],
-      "reason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed.",
+      "reason": "Inspected the Goals editor, page and facade metrics. The new toast timer and cleanup replace the header state, alongside the weekly preview component. The quality index schema, risk formula and test-reference rules remain unchanged. All 184 goals tests and 17 browser tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
-      "reviewedAtUtc": "2026-12-25T21:08:53.6484191Z"
+      "gitHead": "00c94d233ed249e5495af418eb73ea1f2bdff323",
+      "reviewedAtUtc": "2026-12-25T21:43:26.4324693Z"
     },
     {
       "pageId": "system.repository-catalog",

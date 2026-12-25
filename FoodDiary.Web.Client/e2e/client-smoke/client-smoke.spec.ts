@@ -1105,12 +1105,33 @@ async function verifyDisabledScalingAfterReloadAsync(page: Page, writes: unknown
     await expect.poll(() => writes.at(-1)).toMatchObject({ calorieCyclingEnabled: true });
 }
 
+async function expectGoalsLayoutAsync(page: Page, mobile: boolean): Promise<void> {
+    const [nutrition, week, water, body] = await Promise.all([
+        dashboardBoundsAsync(page.locator('fd-goals-nutrition-card')),
+        dashboardBoundsAsync(page.locator('fd-goals-cycling-row')),
+        dashboardBoundsAsync(page.locator('[data-tour-id="goals-water"]')),
+        dashboardBoundsAsync(page.locator('[data-tour-id="goals-body"]')),
+    ]);
+    expect(week.y).toBeGreaterThanOrEqual(nutrition.y + nutrition.height);
+    expect(body.y).toBeGreaterThanOrEqual(water.y + water.height);
+    if (mobile) {
+        expect(water.y).toBeGreaterThanOrEqual(week.y + week.height);
+    } else {
+        expect(water.y).toBeCloseTo(nutrition.y, 0);
+        expect(water.x).toBeGreaterThanOrEqual(nutrition.x + nutrition.width);
+        expect(body.x).toBeCloseTo(water.x, 0);
+        expect(week.y).toBeGreaterThanOrEqual(body.y + body.height);
+        expect(week.x + week.width).toBeCloseTo(water.x + water.width, 0);
+    }
+}
+
 test.describe('goals native recalculation', () => {
     test.use({ serviceWorkers: 'block' });
 
+    const mobileWidth = 360;
     for (const viewport of [
         { width: 1440, height: 960 },
-        { width: 360, height: 800 },
+        { width: mobileWidth, height: 800 },
     ]) {
         test(`previews and saves Russian calorie corrections and enables daily scaling on the first plan at ${viewport.width}px`, async ({
             page,
@@ -1160,6 +1181,8 @@ test.describe('goals native recalculation', () => {
 
             const week = page.locator('fd-goals-cycling-row');
             const plan = week.getByRole('switch', { name: 'План на неделю' });
+            await expect(plan).toHaveAttribute('aria-checked', 'false');
+            await expectGoalsLayoutAsync(page, viewport.width === mobileWidth);
             await plan.click();
             const scale = week.getByRole('switch', { name: /Пересчитывать БЖУ/u });
             await expect(scale).toHaveAttribute('aria-checked', 'true');
@@ -1167,6 +1190,7 @@ test.describe('goals native recalculation', () => {
                 .poll(() => writes.at(-1))
                 .toMatchObject({ calorieCyclingEnabled: true, scaleMacrosWithCalories: true, mondayCalories: 2208, sundayCalories: 2208 });
             await expect(nutrition.getByRole('switch')).toHaveCount(0);
+            await expectGoalsLayoutAsync(page, viewport.width === mobileWidth);
             await expectNoHorizontalOverflowAsync(page);
             await week.screenshot({ path: testInfo.outputPath(`first-week-${viewport.width}.png`), animations: 'disabled' });
 
@@ -1254,6 +1278,16 @@ test.describe('goals native daily nutrition edits', () => {
     });
 });
 
+async function expectSelectedDayMacrosAsync(page: Page, grams: { protein: string; fats: string; carbs: string }): Promise<void> {
+    for (const [key, value] of Object.entries(grams)) {
+        const macro = page.locator(`.day-panel__macros [data-key="${key}"]`);
+        await expect(macro.locator('strong')).toBeVisible();
+        await expect(macro.locator('strong')).toHaveText(value);
+        await expect(macro.locator('small')).toHaveText('g');
+        await expect(page.locator(`#goals-editor-${key}`)).toHaveValue(value);
+    }
+}
+
 test.describe('goals native cycling weekday', () => {
     test.use({ serviceWorkers: 'block' });
 
@@ -1268,13 +1302,16 @@ test.describe('goals native cycling weekday', () => {
             const switchMode = week.getByRole('switch', { name: /Scale macros/ });
             const circle = nutrition.locator('#goals-editor-calories');
             const sunday = week.locator('fd-ui-trend-chart button').last();
+            const sundayMacros = { protein: '258.48', fats: '88.12', carbs: '132.76' };
             await sunday.click();
             await expect(circle).toHaveValue('2358');
             await expect(nutrition.locator('.balance')).toContainText('351');
+            await expectSelectedDayMacrosAsync(page, { protein: '220', fats: '75', carbs: '113' });
             await switchMode.click();
             await expect.poll(() => writes).toEqual([{ scaleMacrosWithCalories: true }]);
             await expect(nutrition.locator('.balance')).toContainText('2,358');
             await expect(circle).toHaveValue('2358');
+            await expectSelectedDayMacrosAsync(page, sundayMacros);
             await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
             expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
             await page.screenshot({ path: testInfo.outputPath('weekly-plan.png'), fullPage: true });
@@ -1286,6 +1323,14 @@ test.describe('goals native cycling weekday', () => {
             await expect(circle).toHaveValue('1900');
             await week.getByRole('button', { name: 'Back to plan' }).click();
             await expect(circle).toHaveValue('2358');
+            const saturday = 5;
+            await week.locator('fd-ui-trend-chart button').nth(saturday).click();
+            await expect(circle).toHaveValue('2308');
+            await expectSelectedDayMacrosAsync(page, { protein: '252.99', fats: '86.25', carbs: '129.95' });
+            await week.getByRole('button', { name: 'Increase target by 50 kcal' }).click();
+            await expect(circle).toHaveValue('2358');
+            await expectSelectedDayMacrosAsync(page, sundayMacros);
+            await expect.poll(() => writes.at(-1)).toEqual({ saturdayCalories: 2358 });
             expect(errors).toEqual([]);
         });
     }
@@ -1314,6 +1359,12 @@ test.describe('goals native plan validation', () => {
             const height = await day.evaluate(panel => panel.clientHeight);
             await bars.nth(saturday).click();
             await expect(day.getByRole('button', { name: 'На оба выходных' })).toBeVisible();
+            const selected = bars.nth(saturday);
+            const plot = await dashboardBoundsAsync(selected.locator('.trend__plot'));
+            const label = await dashboardBoundsAsync(selected.locator('.trend__date strong'));
+            const gap = label.y - (plot.y + plot.height);
+            expect(gap).toBeGreaterThan(0);
+            expect(gap).toBeLessThanOrEqual(label.height / 2);
             expect(await day.evaluate(panel => panel.clientHeight)).toBe(height);
             expect(await week.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
             await week.screenshot({ path: testInfo.outputPath(`week-layout-${viewport.width}.png`) });
@@ -2252,6 +2303,9 @@ test.describe('dashboard regression interactions', () => {
         const choices = chart.locator('fd-ui-trend-chart button[aria-pressed]');
         await expect(choices).toHaveCount(DASHBOARD_WEEK_DAYS);
         await expect(chart.locator('.nutrition-trend__open-day')).toBeHidden();
+        const plot = await dashboardBoundsAsync(choices.first().locator('.trend__plot'));
+        const weekday = await dashboardBoundsAsync(choices.first().locator('.trend__date > span'));
+        expect(weekday.y).toBeGreaterThanOrEqual(plot.y + plot.height);
         const original = await dashboardBoundsAsync(chart);
         await choices.nth(DASHBOARD_PREVIOUS_DAY_INDEX).click();
         await expect(chart.locator('.nutrition-trend__day-calories')).toContainText('1,800');
@@ -3703,13 +3757,14 @@ function readPageSpacing(element: Element): PageSpacingObservation {
     const peerLayouts = Array.from(body.querySelectorAll('.fd-gap-page-card, .dashboard__column, .habit-path, .catalog-grid')).filter(
         layout => layout.getBoundingClientRect().height > 0,
     );
-    const finalCard = body.querySelector('.profile-comparison > :last-child, .fasting-redesign > :last-child, .goals-editor > :last-child');
-    const dashboardCards = Array.from(body.querySelectorAll('.dashboard__column > :not(:empty)')).filter(
-        card => card.getBoundingClientRect().height > 0,
-    );
+    const finalCard = body.querySelector('.profile-comparison > :last-child, .fasting-redesign > :last-child');
+    // The weekly plan moves between rows, and the mobile dashboard ends with its settings action.
+    const layoutItems = Array.from(
+        body.querySelectorAll('.dashboard__column > :not(:empty), .dashboard__mobile-settings, .goals-editor > *'),
+    ).filter(item => item.getBoundingClientRect().height > 0);
     const finalContentBottom =
-        dashboardCards.length > 0
-            ? Math.max(...dashboardCards.map(card => card.getBoundingClientRect().bottom))
+        layoutItems.length > 0
+            ? Math.max(...layoutItems.map(item => item.getBoundingClientRect().bottom))
             : finalCard?.getBoundingClientRect().bottom;
     return {
         route: location.pathname,

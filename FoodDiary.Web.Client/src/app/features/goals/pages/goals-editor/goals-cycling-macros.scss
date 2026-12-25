@@ -1,0 +1,14 @@
+:host {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    color: var(--fd-color-text-strong);
+}
+
+:host > span + span {
+    border-inline-start: var(--fd-border-muted);
+}
+
+strong {
+    font-weight: var(--fd-font-weight-semibold);
+    overflow-wrap: anywhere;
+}

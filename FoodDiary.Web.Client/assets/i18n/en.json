@@ -8363,11 +8363,8 @@
     "GOALS_PAGE": {
         "TITLE": "My goals",
         "SUBTITLE": "Nutrition, water and body targets",
-        "STATUS_LOADING": "Loading goals…",
-        "STATUS_PENDING": "Saving soon…",
-        "STATUS_SAVING": "Saving…",
         "STATUS_ERROR": "Couldn't save changes",
-        "STATUS_SAVED": "Saved",
+        "STATUS_SAVED": "Goals saved",
         "RETRY": "Retry",
         "CONFLICT": "Goals changed in another window. Reload to see the latest values.",
         "NUTRITION_TITLE": "Nutrition goals",
@@ -8401,7 +8398,7 @@
             "FATS": "Fats",
             "FIBER": "Fiber"
         },
-        "CORE_MACROS": "Macronutrients",
+        "CORE_MACROS": "Macros provide",
         "FIBER_GROUP": "Fiber focus",
         "WATER_LABEL": "Water",
         "MACRO_PRESET_LABEL": "Apply preset",

@@ -70,6 +70,11 @@ fd-ui-trend-chart {
     }
 }
 
+.day-panel__macros {
+    grid-column: 1 / -1;
+    margin-block: var(--fd-space-xxs);
+}
+
 .week-link {
     border-top: var(--fd-border-muted);
     padding-top: var(--fd-space-sm);
@@ -130,5 +135,12 @@ fd-ui-trend-chart {
 
     .day-panel__title span:not([hidden]) {
         display: inline;
+    }
+}
+
+@container weekly-plan (max-width: 20rem) {
+    .day-panel__macros {
+        margin-inline: calc(-1 * var(--fd-space-xs));
+        font-size: var(--fd-text-caption-size);
     }
 }

@@ -323,6 +323,7 @@ describe('Routed nutrition goal number edits', () => {
         redraw(harness);
 
         expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ [target]: correction }));
+        expect(host.querySelector('fd-page-header [role="status"]')).toBeNull();
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
     });
 });
@@ -334,8 +335,8 @@ describe('Routed goals load', () => {
         api.getGoalsStrict.mockReturnValueOnce(pending);
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
-        expect(host.querySelector('.goals__status')?.textContent).toContain('GOALS_PAGE.STATUS_LOADING');
-        expect(host.querySelector('.goals__skeleton')).not.toBeNull();
+        expect(host.querySelector('fd-page-header [role="status"]')).toBeNull();
+        expect(host.querySelector('.goals__skeleton')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('fd-goals-editor')).toBeNull();
 
         pending.error(new Error('Goal history unavailable'));
@@ -493,7 +494,7 @@ describe('Routed goal preset catalog', () => {
 describe('Routed goal preset', () => {
     it('recalculates a selected preset for changed calories, then saves a manually customized macro', async () => {
         stubScrollIntoView();
-        const { api, showSuccess, reportChange } = configureGoals();
+        const { api, reportChange } = configureGoals();
         const chosen = { ...GOALS, proteinTarget: 150, fatTarget: 66.67, carbTarget: 200, revision: '2' };
         const recalculated = {
             ...GOALS,
@@ -562,7 +563,6 @@ describe('Routed goal preset', () => {
         expect(api.updateGoalsStrict).toHaveBeenCalledTimes(savedEdits);
         expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({ proteinTarget: EDITED_PROTEIN_GRAMS, expectedRevision: '3' });
         expect(reportChange).toHaveBeenCalledTimes(savedEdits);
-        expect(showSuccess).not.toHaveBeenCalled();
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(protein.value).toBe(String(EDITED_PROTEIN_GRAMS));
     });

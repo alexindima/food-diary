@@ -1,0 +1,12 @@
+@for (macro of macros(); track macro.key) {
+    <span class="fd-inline-center fd-gap-xxs" [attr.data-key]="macro.key" [fdUiHint]="macro.labelKey | translate">
+        <fd-ui-icon size="sm" [name]="macro.icon" [style.color]="macro.accent" />
+        <span class="fd-visually-hidden-focusable">{{ macro.labelKey | translate }}</span>
+        @if (macro.value !== null) {
+            <strong>{{ macro.value | localizedNumber: language() : 0 : 2 }}</strong>
+            <small class="fd-ui-caption fd-ui-text-muted">{{ 'GENERAL.UNITS.G' | translate }}</small>
+        } @else {
+            <strong>—</strong>
+        }
+    </span>
+}

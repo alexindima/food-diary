@@ -295,7 +295,7 @@ function registerManualSaveTests(): void {
             const pending = new Subject<GoalsResponse>();
             goalsService.updateGoalsStrict.mockReturnValueOnce(pending);
             const saved = facade.saveAsync({ dailyCalorieTarget: SAVED_CALORIES, waterGoal: SAVED_MANUAL_WATER });
-            expect(facade.saveStatusKey()).toBe('GOALS_PAGE.STATUS_SAVING');
+            expect(facade.isSavingGoals()).toBe(true);
             expect(facade.waterValue()).toBe(SAVED_WATER);
 
             pending.next({
@@ -314,7 +314,7 @@ function registerManualSaveTests(): void {
             expect(await saved).toBe(true);
             expect(facade.waterValue()).toBe(LATEST_MANUAL_WATER);
             expect(facade.bodyTargetValues()).toEqual({ weight: SAVED_WEIGHT, waist: 0 });
-            expect(facade.saveStatusKey()).toBe('GOALS_PAGE.STATUS_SAVED');
+            expect(facade.isSavingGoals()).toBe(false);
             expect(toastService.success).not.toHaveBeenCalled();
         });
 

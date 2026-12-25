@@ -16,7 +16,8 @@ import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pi
 import { MS_PER_DAY } from '../../../../shared/lib/time.constants';
 import { type DayCalorieKey, DAYS_OF_WEEK } from '../../../../shared/models/goals.data';
 import { GoalsCyclingDayComponent } from './goals-cycling-day';
-import { calculateWeeklyCalories, type GoalNumberKey, isWeekend } from './goals-editor.models';
+import { GoalsCyclingMacrosComponent } from './goals-cycling-macros';
+import { calculateWeeklyCalories, type GoalNumberKey, type GoalsMacroDraft, isGoalNumberValid, isWeekend } from './goals-editor.models';
 
 const MONDAY_UTC = Date.parse('2024-01-01T00:00:00Z');
 const CALORIE_STEP = 50;
@@ -34,6 +35,7 @@ const CALORIE_STEP = 50;
         FdUiFormErrorComponent,
         FdUiTrendChartComponent,
         GoalsCyclingDayComponent,
+        GoalsCyclingMacrosComponent,
     ],
     templateUrl: './goals-cycling-row.html',
     styleUrl: './goals-cycling-row.scss',
@@ -49,6 +51,7 @@ export class GoalsCyclingRowComponent {
     public readonly cannotScale = input(false);
     public readonly selectedKey = model.required<DayCalorieKey>();
     public readonly dayCalories = input.required<Record<DayCalorieKey, number>>();
+    public readonly macros = input.required<readonly GoalsMacroDraft[]>();
     public readonly incompleteNumbers = input.required<ReadonlySet<GoalNumberKey>>();
     public readonly dayCaloriesChange = output<{ key: DayCalorieKey; value: number | null }>();
     public readonly dayActivated = output();
@@ -74,6 +77,12 @@ export class GoalsCyclingRowComponent {
     });
     protected readonly selectedName = computed(() => this.days().find(day => day.key === this.selectedKey())?.name);
     protected readonly selectedIncomplete = computed(() => this.incompleteNumbers().has(this.selectedKey()));
+    protected readonly dayMacros = computed(() => {
+        const macros = this.macros().filter(macro => macro.key !== 'fiber');
+        const invalid = (macro: GoalsMacroDraft): boolean => this.incompleteNumbers().has(macro.key) || !isGoalNumberValid(macro.value);
+        const scalingIncomplete = this.scaleMacros() && (this.selectedIncomplete() || macros.some(invalid));
+        return macros.map(macro => ({ ...macro, value: scalingIncomplete || invalid(macro) ? null : macro.value }));
+    });
     protected readonly cannotDecrease = computed(() => this.selectedIncomplete() || this.dayCalories()[this.selectedKey()] <= 0);
     protected readonly incompleteNames = computed(() =>
         this.days()
