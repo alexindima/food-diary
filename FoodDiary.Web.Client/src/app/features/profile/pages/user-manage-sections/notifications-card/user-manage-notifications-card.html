@@ -1,178 +1,135 @@
-<div class="user-manage__notifications fd-stack fd-gap-card-profile">
-    <div class="user-manage__notifications-item fd-row fd-gap-card-profile fd-justify-between fd-ui-surface fd-ui-surface--primary">
-        <div class="user-manage__notifications-copy fd-stack fd-gap-xxs">
-            <div class="user-manage__notifications-label">{{ 'USER_MANAGE.PUSH_NOTIFICATIONS_LABEL' | translate }}</div>
-            <div class="user-manage__notifications-meta fd-row fd-wrap fd-gap-xs">
-                <span
-                    class="user-manage__notifications-badge user-manage__notifications-badge--account fd-ui-pill fd-ui-pill--primary fd-ui-caption"
-                >
-                    {{ pushNotificationsAccountStatusKey() | translate }}
-                </span>
-                <span class="user-manage__notifications-badge fd-ui-pill fd-ui-pill--muted fd-ui-caption">
-                    {{ pushNotificationsDeviceStatusKey() | translate }}
-                </span>
-            </div>
-            <div class="user-manage__notifications-hint">{{ pushNotificationsHintKey() | translate }}</div>
-            <div class="user-manage__notifications-device-note">{{ 'USER_MANAGE.NOTIFICATIONS_DEVICE_NOTE' | translate }}</div>
-            @if (canEnableCurrentDevice()) {
-                <div class="user-manage__notifications-enable-device fd-row">
-                    <fd-ui-button
-                        type="button"
-                        size="sm"
-                        [disabled]="isUpdatingNotifications() || pushNotificationsBusy()"
-                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                        (click)="pushNotificationsDeviceEnable.emit()"
-                    >
-                        {{ 'USER_MANAGE.NOTIFICATIONS_ENABLE_DEVICE' | translate }}
-                    </fd-ui-button>
-                </div>
-            }
-        </div>
-        <fd-ui-switch
-            [checked]="pushNotificationsEnabled()"
-            [disabled]="isUpdatingNotifications() || pushNotificationsBusy()"
-            [fdUiHint]="'USER_MANAGE.PUSH_NOTIFICATIONS' | translate"
-            [ariaLabel]="'USER_MANAGE.PUSH_NOTIFICATIONS' | translate"
-            (checkedChange)="pushNotificationsToggle.emit()"
-        />
+<div class="row">
+    <div class="copy">
+        <strong>{{ 'USER_MANAGE.PUSH_NOTIFICATIONS_LABEL' | translate }}</strong>
+        <span>{{ 'USER_MANAGE.NOTIFICATIONS_ACCOUNT_SCOPE' | translate }}</span>
     </div>
-
-    @if (pushNotificationsEnabled()) {
-        <div class="user-manage__notifications-category-list fd-stack fd-gap-sm">
-            <div
-                class="user-manage__notifications-item user-manage__notifications-item--nested fd-row fd-gap-card-profile fd-justify-between fd-ui-surface fd-ui-surface--raised"
-            >
-                <div class="user-manage__notifications-copy fd-stack fd-gap-xxs">
-                    <div class="user-manage__notifications-label">{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_LABEL' | translate }}</div>
-                    <div class="user-manage__notifications-hint">{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_HINT' | translate }}</div>
-                </div>
-                <fd-ui-switch
-                    [checked]="fastingPushNotificationsEnabled()"
-                    [disabled]="isUpdatingNotifications()"
-                    [fdUiHint]="'USER_MANAGE.FASTING_NOTIFICATIONS' | translate"
-                    [ariaLabel]="'USER_MANAGE.FASTING_NOTIFICATIONS' | translate"
-                    (checkedChange)="fastingPushNotificationsToggle.emit()"
-                />
-            </div>
-
-            @if (fastingPushNotificationsEnabled()) {
-                <div
-                    class="user-manage__notifications-item user-manage__notifications-item--nested user-manage__notifications-item--reminders fd-row fd-gap-card-profile fd-justify-between fd-ui-surface fd-ui-surface--raised"
-                >
-                    <div class="user-manage__notifications-copy fd-stack fd-gap-xxs">
-                        <div class="user-manage__notifications-label">
-                            {{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_TITLE' | translate }}
-                        </div>
-                        <div class="user-manage__notifications-hint">
-                            {{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_HINT' | translate }}
-                        </div>
-                    </div>
-                    <div class="user-manage__notifications-reminders fd-grid fd-gap-sm">
-                        <div class="user-manage__notifications-reminder-presets fd-stack fd-gap-xs">
-                            <div class="user-manage__notifications-reminder-presets-label">
-                                {{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_PRESETS' | translate }}
-                            </div>
-                            <div class="user-manage__notifications-reminder-presets-list fd-row fd-wrap fd-gap-xs">
-                                @for (preset of fastingReminderPresets(); track preset.id) {
-                                    <fd-ui-button
-                                        class="user-manage__preset-button"
-                                        type="button"
-                                        fill="outline"
-                                        variant="secondary"
-                                        size="sm"
-                                        [disabled]="isUpdatingNotifications()"
-                                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                                        [class.user-manage__preset-button--active]="activeFastingReminderPresetId() === preset.id"
-                                        (click)="fastingReminderPresetApply.emit(preset)"
-                                    >
-                                        {{ preset.labelKey | translate }}
-                                    </fd-ui-button>
-                                }
-                            </div>
-                        </div>
-                        <fd-ui-input
-                            type="number"
-                            size="sm"
-                            [label]="'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_FIRST' | translate"
-                            [value]="fastingCheckInReminderHours()"
-                            [disabled]="isUpdatingNotifications()"
-                            (valueChange)="fastingReminderHoursChange.emit({ value: normalizeReminderHoursValue($event), field: 'first' })"
-                        />
-                        <fd-ui-input
-                            type="number"
-                            size="sm"
-                            [label]="'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_SECOND' | translate"
-                            [value]="fastingCheckInFollowUpReminderHours()"
-                            [disabled]="isUpdatingNotifications()"
-                            (valueChange)="
-                                fastingReminderHoursChange.emit({ value: normalizeReminderHoursValue($event), field: 'followUp' })
-                            "
-                        />
-                        <fd-ui-button
-                            class="user-manage__notifications-reminder-save"
-                            type="button"
-                            fill="outline"
-                            variant="secondary"
-                            [disabled]="isUpdatingNotifications()"
-                            [disabledReason]="isUpdatingNotifications() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                            [loading]="isUpdatingNotifications()"
-                            (click)="fastingReminderHoursSave.emit()"
-                        >
-                            {{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_SAVE' | translate }}
-                        </fd-ui-button>
-                    </div>
-                </div>
-            }
-
-            <div
-                class="user-manage__notifications-item user-manage__notifications-item--nested fd-row fd-gap-card-profile fd-justify-between fd-ui-surface fd-ui-surface--raised"
-            >
-                <div class="user-manage__notifications-copy fd-stack fd-gap-xxs">
-                    <div class="user-manage__notifications-label">{{ 'USER_MANAGE.NOTIFICATIONS_SOCIAL_LABEL' | translate }}</div>
-                    <div class="user-manage__notifications-hint">{{ 'USER_MANAGE.NOTIFICATIONS_SOCIAL_HINT' | translate }}</div>
-                </div>
-                <fd-ui-switch
-                    [checked]="socialPushNotificationsEnabled()"
-                    [disabled]="isUpdatingNotifications()"
-                    [fdUiHint]="'USER_MANAGE.SOCIAL_NOTIFICATIONS' | translate"
-                    [ariaLabel]="'USER_MANAGE.SOCIAL_NOTIFICATIONS' | translate"
-                    (checkedChange)="socialPushNotificationsToggle.emit()"
-                />
-            </div>
+    <fd-ui-switch
+        [checked]="pushNotificationsEnabled()"
+        [disabled]="busy()"
+        [ariaLabel]="'USER_MANAGE.PUSH_NOTIFICATIONS' | translate"
+        (checkedChange)="pushNotificationsToggle.emit()"
+    />
+</div>
+@let current = browser();
+@let seconds = testNotificationSeconds();
+<div class="device-status" [class.device-status--connected]="current.connected" [class.device-status--setup]="current.canEnable">
+    <div class="row device">
+        <fd-ui-icon [name]="current.icon" />
+        <div class="copy">
+            <strong>{{ current.title ?? '' | translate }}</strong>
+            <span>{{ current.device ?? (current.hint ?? '' | translate) }}</span>
         </div>
-
-        <div class="user-manage__notifications-actions fd-row">
+        @if (current.canEnable) {
+            <fd-ui-button
+                class="user-manage__notifications-enable-device"
+                type="button"
+                size="sm"
+                appearance="brand-action"
+                fill="text"
+                [disabled]="busy()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="pushNotificationsDeviceEnable.emit()"
+            >
+                {{ 'USER_MANAGE.NOTIFICATIONS_ENABLE_DEVICE' | translate }}
+            </fd-ui-button>
+        }
+    </div>
+    @if (hasPushAudience()) {
+        <div class="row test">
+            <span>{{
+                (current.connected ? 'USER_MANAGE.NOTIFICATIONS_TEST_HINT' : 'USER_MANAGE.NOTIFICATIONS_TEST_OTHER_DEVICES') | translate
+            }}</span>
             <fd-ui-button
                 class="user-manage__notifications-action-button"
                 type="button"
-                fill="outline"
-                variant="secondary"
-                icon="notifications_active"
+                size="sm"
+                appearance="brand-action"
+                fill="text"
+                iconSize="sm"
+                [icon]="seconds > 0 ? 'schedule' : 'send'"
                 [loading]="isSchedulingTestNotification()"
-                [disabled]="isSchedulingTestNotification() || !pushNotificationsSupported() || !fastingPushNotificationsEnabled()"
-                [disabledReason]="
-                    !pushNotificationsSupported()
-                        ? ('DISABLED_HINTS.PUSH_NOT_SUPPORTED' | translate)
-                        : !fastingPushNotificationsEnabled()
-                          ? ('DISABLED_HINTS.ENABLE_FASTING_NOTIFICATIONS' | translate)
-                          : null
-                "
+                [disabled]="testDisabled()"
+                [disabledReason]="(seconds > 0 ? 'USER_MANAGE.NOTIFICATIONS_TEST_PENDING' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
                 (click)="testNotificationSchedule.emit()"
             >
-                {{ 'USER_MANAGE.NOTIFICATIONS_TEST_BUTTON' | translate }}
+                <span class="test-label">
+                    <span [class.counting]="seconds > 0">{{ 'USER_MANAGE.NOTIFICATIONS_TEST_BUTTON' | translate }}</span>
+                    @if (seconds > 0) {
+                        <span role="timer">{{ 'USER_MANAGE.NOTIFICATIONS_TEST_COUNTDOWN' | translate: { seconds } }}</span>
+                    }
+                </span>
             </fd-ui-button>
         </div>
     }
-
-    <fd-user-manage-connected-devices
-        [isLoading]="isLoadingConnectedDevices()"
-        [hasLoadError]="hasConnectedDevicesLoadError()"
-        [items]="connectedDeviceItems()"
-        [pushNotificationsBusy]="pushNotificationsBusy()"
-        [removingEndpoint]="removingConnectedDeviceEndpoint()"
-        (deviceRemove)="connectedDeviceRemove.emit($event)"
-        (retryLoad)="connectedDevicesRetry.emit()"
-    />
-
-    <!-- Fasting telemetry summary moved to fasting page. -->
 </div>
+<h3>{{ 'USER_MANAGE.NOTIFICATIONS_PERSONAL' | translate }}</h3>
+<fd-personal-reminder
+    kind="meal"
+    [enabled]="mealReminderEnabled()"
+    [minuteOfDay]="mealReminderMinuteOfDay()"
+    [timeZoneId]="timeZoneId()"
+    [disabled]="busy()"
+    [withPush]="hasPushAudience()"
+    (saveReminder)="personalReminderSave.emit($event)"
+/>
+<fd-personal-reminder
+    kind="weight"
+    [enabled]="weightReminderEnabled()"
+    [minuteOfDay]="weightReminderMinuteOfDay()"
+    [isoDayOfWeek]="weightReminderIsoDayOfWeek()"
+    [timeZoneId]="timeZoneId()"
+    [disabled]="busy()"
+    [withPush]="hasPushAudience()"
+    (saveReminder)="personalReminderSave.emit($event)"
+/>
+@if (pushNotificationsEnabled()) {
+    <h3 class="divider">{{ 'USER_MANAGE.NOTIFICATIONS_ADDITIONAL' | translate }}</h3>
+    <div class="row">
+        <fd-ui-icon class="fasting" name="dark_mode" />
+        <div class="copy">
+            <strong>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_LABEL' | translate }}</strong>
+            <span>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_HINT' | translate }}</span>
+        </div>
+        <fd-ui-switch
+            [checked]="fastingPushNotificationsEnabled()"
+            [disabled]="busy()"
+            [ariaLabel]="'USER_MANAGE.FASTING_NOTIFICATIONS' | translate"
+            (checkedChange)="fastingPushNotificationsToggle.emit()"
+        />
+    </div>
+    @if (fastingPushNotificationsEnabled()) {
+        <fd-fasting-reminder
+            [disabled]="busy()"
+            [first]="fastingCheckInReminderHours()"
+            [followUp]="fastingCheckInFollowUpReminderHours()"
+            [presets]="fastingReminderPresets()"
+            [savedVersion]="fastingSavedVersion()"
+            (applyPreset)="fastingReminderPresetApply.emit($event)"
+            (changeHours)="fastingReminderHoursChange.emit($event)"
+            (saveHours)="fastingReminderHoursSave.emit()"
+        />
+    }
+    <div class="row divider">
+        <fd-ui-icon class="teal" name="comment" />
+        <div class="copy">
+            <strong>{{ 'USER_MANAGE.NOTIFICATIONS_SOCIAL_LABEL' | translate }}</strong>
+            <span>{{ 'USER_MANAGE.NOTIFICATIONS_SOCIAL_HINT' | translate }}</span>
+        </div>
+        <fd-ui-switch
+            [checked]="socialPushNotificationsEnabled()"
+            [disabled]="busy()"
+            [ariaLabel]="'USER_MANAGE.SOCIAL_NOTIFICATIONS' | translate"
+            (checkedChange)="socialPushNotificationsToggle.emit()"
+        />
+    </div>
+}
+<fd-user-manage-connected-devices
+    [isLoading]="isLoadingConnectedDevices()"
+    [hasLoadError]="hasConnectedDevicesLoadError()"
+    [items]="connectedDeviceItems()"
+    [pushNotificationsBusy]="busy()"
+    [removingEndpoint]="removingConnectedDeviceEndpoint()"
+    (deviceRemove)="connectedDeviceRemove.emit($event)"
+    (retryLoad)="connectedDevicesRetry.emit()"
+/>
+<span class="fd-visually-hidden-focusable" role="status">{{ notificationsStatusKey() ?? '' | translate }}</span>

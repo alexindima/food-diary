@@ -10,5 +10,10 @@ public sealed record UpdateNotificationPreferencesCommand(
     bool? FastingPushNotificationsEnabled,
     bool? SocialPushNotificationsEnabled,
     int? FastingCheckInReminderHours,
-    int? FastingCheckInFollowUpReminderHours)
+    int? FastingCheckInFollowUpReminderHours,
+    bool? MealReminderEnabled = null,
+    int? MealReminderMinuteOfDay = null,
+    bool? WeightReminderEnabled = null,
+    int? WeightReminderMinuteOfDay = null,
+    int? WeightReminderIsoDayOfWeek = null)
     : ICommand<Result<NotificationPreferencesModel>>, IUserRequest;

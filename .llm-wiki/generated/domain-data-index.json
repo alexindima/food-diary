@@ -6,7 +6,7 @@
     "valueObjects": 145,
     "invariants": 860,
     "persistenceMappings": 111,
-    "indexes": 207,
+    "indexes": 209,
     "relationships": 45
   },
   "domainTypes": [
@@ -834,7 +834,7 @@
       "name": "UserPreferences",
       "role": "entity",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 7
+      "line": 8
     },
     {
       "area": "FoodDiary",
@@ -9008,7 +9008,8 @@
       "table": null,
       "indexes": [
         "e => e.UserId)",
-        "e => new { e.UserId, e.IsRead })"
+        "e => new { e.UserId, e.IsRead })",
+        "e => new { e.UserId, e.Type, e.ReferenceId })"
       ],
       "relationships": [],
       "path": "Modules/Notifications/PersistenceModel/NotificationConfiguration.cs"
@@ -9559,7 +9560,9 @@
       "area": "FoodDiary",
       "entity": "UserPreferences",
       "table": "UserPreferences",
-      "indexes": [],
+      "indexes": [
+        "state => state.Id, \"IX_UserPreferences_PersonalReminders\")"
+      ],
       "relationships": [],
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserPreferencesConfiguration.cs"
     },

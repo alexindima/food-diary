@@ -10,6 +10,11 @@ internal static class NotificationPreferenceMappings {
             user.FastingPushNotificationsEnabled,
             user.SocialPushNotificationsEnabled,
             user.FastingCheckInReminderHours,
-            user.FastingCheckInFollowUpReminderHours);
+            user.FastingCheckInFollowUpReminderHours,
+            user.MealReminderEnabled,
+            user.MealReminderMinuteOfDay,
+            user.WeightReminderEnabled,
+            user.WeightReminderMinuteOfDay,
+            user.WeightReminderIsoDayOfWeek);
 
 }

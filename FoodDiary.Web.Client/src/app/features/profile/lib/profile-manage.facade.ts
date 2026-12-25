@@ -24,6 +24,7 @@ import { UpdateUserAppearanceDto, UpdateUserDto, type User } from '../../../shar
 import {
     type NotificationPreferences,
     NotificationService,
+    type UpdateNotificationPreferencesRequest,
     type WebPushSubscriptionItem,
 } from '../../../shared/notifications/notification.service';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
@@ -143,11 +144,15 @@ export class ProfileManageFacade {
         this.backupEmailFlow.markSent(address);
     }
 
+    private readonly preferences = signal<NotificationPreferences | null>(null);
+    public readonly notificationPreferences = this.preferences.asReadonly();
     public readonly isUpdatingNotifications = signal(false);
     private readonly dietologistRelationshipState = signal<DietologistRelationship | null>(null);
     public readonly dietologistRelationship = this.dietologistRelationshipState.asReadonly();
     private dietologistRelationshipVersion = 0;
-    private readonly profileRequest = signal<{ relationshipVersion: number } | undefined>(undefined);
+    private readonly profileRequest = signal<
+        { relationshipVersion: number; preferencesAtRequest: NotificationPreferences | null } | undefined
+    >(undefined);
     private readonly profileResource = rxResource({
         params: this.profileRequest,
         stream: ({ params }) =>
@@ -155,7 +160,7 @@ export class ProfileManageFacade {
                 tap({
                     next: overview => {
                         if (this.profileRequest() === params) {
-                            this.applyProfileOverview(overview, params.relationshipVersion);
+                            this.applyProfileOverview(overview, params.relationshipVersion, params.preferencesAtRequest);
                         }
                     },
                     error: () => {
@@ -215,7 +220,10 @@ export class ProfileManageFacade {
             this.backupEmailSentTo.set(pendingEmail.email);
             this.backupEmailResendAt.set(pendingEmail.sentAt + BACKUP_EMAIL_RESEND_MS);
         }
-        this.profileRequest.set({ relationshipVersion: this.dietologistRelationshipVersion });
+        this.profileRequest.set({
+            relationshipVersion: this.dietologistRelationshipVersion,
+            preferencesAtRequest: this.lastNotificationPreferenceSave,
+        });
         this.measurementsRequest.update(version => (version ?? 0) + 1);
     }
 
@@ -321,29 +329,39 @@ export class ProfileManageFacade {
         };
     }
 
-    public async updateNotificationPreferencesAsync(preferences: {
-        pushNotificationsEnabled?: boolean;
-        fastingPushNotificationsEnabled?: boolean;
-        socialPushNotificationsEnabled?: boolean;
-        fastingCheckInReminderHours?: number;
-        fastingCheckInFollowUpReminderHours?: number;
-    }): Promise<User | null> {
+    public async updateNotificationPreferencesAsync(preferences: UpdateNotificationPreferencesRequest): Promise<User | null> {
         if (this.isUpdatingNotifications()) {
             return this.user();
         }
 
         this.isUpdatingNotifications.set(true);
+        const sessionChange = this.sessionChanges.pipe(take(1)).subscribe();
 
         try {
             const notificationPreferences = await firstValueFrom(this.notificationService.updateNotificationPreferences(preferences));
+            if (sessionChange.closed) {
+                return null;
+            }
+            if (this.destroyRef.destroyed) {
+                // Finish the original action's analytics without updating a closed view.
+                const owner = this.user();
+                return owner === null ? null : withNotificationPreferences(owner, notificationPreferences);
+            }
             this.lastNotificationPreferenceSave = notificationPreferences;
             this.applyNotificationPreferences(notificationPreferences);
             this.clearGlobalError();
             return this.user();
         } catch {
-            this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
+            if (
+                !sessionChange.closed &&
+                !this.destroyRef.destroyed &&
+                !('mealReminderEnabled' in preferences || 'weightReminderEnabled' in preferences)
+            ) {
+                this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
+            }
             return null;
         } finally {
+            sessionChange.unsubscribe();
             this.isUpdatingNotifications.set(false);
         }
     }
@@ -417,16 +435,22 @@ export class ProfileManageFacade {
         // A submitted update and its session check outlive ordinary Profile navigation.
         const sessionChange = this.sessionChanges.pipe(take(1)).subscribe();
         const ownsSave = (): boolean => !sessionChange.closed && this.user()?.id === owner.id;
+        let saveErrorKey = 'USER_MANAGE.UPDATE_ERROR';
         try {
             if (goals !== undefined) {
                 const saved = await this.saveGoalsAsync(goals, ownsSave);
                 if (!saved || !ownsSave()) {
                     return false;
                 }
+                saveErrorKey = 'USER_MANAGE.GOALS_SAVED_PROFILE_ERROR';
             }
             if (updateData !== null) {
                 const user = await this.updateProfileAsync(updateData);
-                if (!ownsSave() || !this.applySavedDetails(user, preferencesAtRequest, updateData)) {
+                if (!ownsSave()) {
+                    return false;
+                }
+                if (!this.applySavedDetails(user, preferencesAtRequest, updateData)) {
+                    this.setGlobalError(saveErrorKey);
                     return false;
                 }
             }
@@ -435,7 +459,7 @@ export class ProfileManageFacade {
             return true;
         } catch {
             if (ownsSave()) {
-                this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
+                this.setGlobalError(saveErrorKey);
             }
             return false;
         } finally {
@@ -473,7 +497,6 @@ export class ProfileManageFacade {
 
     private applySavedDetails(user: User | null, preferencesAtRequest: NotificationPreferences | null, updateData: ProfileUpdate): boolean {
         if (user === null || user.id !== this.user()?.id) {
-            this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
             return false;
         }
 
@@ -498,14 +521,19 @@ export class ProfileManageFacade {
             : user;
     }
 
-    private applyProfileOverview(overview: UserProfileOverview | null, relationshipVersion: number): void {
+    private applyProfileOverview(
+        overview: UserProfileOverview | null,
+        relationshipVersion: number,
+        preferencesAtRequest: NotificationPreferences | null,
+    ): void {
         if (overview === null) {
             this.setGlobalError('USER_MANAGE.LOAD_ERROR');
             return;
         }
 
         this.user.set(overview.user);
-        this.applyNotificationPreferences(overview.notificationPreferences);
+        const saved = this.lastNotificationPreferenceSave;
+        this.applyNotificationPreferences(saved !== null && saved !== preferencesAtRequest ? saved : overview.notificationPreferences);
         if (this.hasWebPushSubscriptionsLoadError()) {
             this.webPushResource.set([]);
         }
@@ -541,6 +569,7 @@ export class ProfileManageFacade {
     }
 
     private applyNotificationPreferences(preferences: NotificationPreferences): void {
+        this.preferences.set(preferences);
         const current = this.user();
         if (current === null) {
             return;

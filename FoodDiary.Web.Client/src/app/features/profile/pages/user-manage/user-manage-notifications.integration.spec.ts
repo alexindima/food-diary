@@ -20,6 +20,8 @@ import { TelegramBackupEmailFlowService } from '../../../../shared/auth/telegram
 import { TelegramUnlinkFlowService } from '../../../../shared/auth/telegram-unlink-flow.service';
 import { TelegramWebAppService } from '../../../../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
+import { MS_PER_SECOND } from '../../../../shared/lib/time.constants';
+import { DEFAULT_PERSONAL_REMINDERS } from '../../../../shared/models/notification.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserNotificationCapabilityService } from '../../../../shared/notifications/browser-notification-capability.service';
 import {
@@ -36,6 +38,7 @@ import { TEST_NOTIFICATION_DELAY_SECONDS } from '../../lib/user-manage.config';
 import { UserManageComponent } from './user-manage';
 
 const initialPreferences: NotificationPreferences = {
+    ...DEFAULT_PERSONAL_REMINDERS,
     pushNotificationsEnabled: true,
     fastingPushNotificationsEnabled: true,
     socialPushNotificationsEnabled: true,
@@ -116,6 +119,18 @@ function configureProfileNotifications(
 async function setupRoutedProfileAsync(
     providers: Provider[] = [],
 ): Promise<ProfileNotificationBoundaries & { harness: RouterTestingHarness; profile: HTMLElement }> {
+    // The profile also defers unrelated settings panels until they enter the viewport.
+    vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+            public readonly observe = vi.fn();
+            public readonly unobserve = vi.fn();
+            public readonly disconnect = vi.fn();
+        },
+    );
+    onTestFinished(() => {
+        vi.unstubAllGlobals();
+    });
     const boundaries = configureProfileNotifications(
         initialPreferences,
         [
@@ -270,15 +285,26 @@ function categorySwitch(fixture: ComponentFixture<UserManageComponent>, category
     return toggle;
 }
 
+function confirmRemoval(button: HTMLButtonElement, view: { detectChanges: () => void }): void {
+    button.click();
+    view.detectChanges();
+    expect(button.closest('.actions')?.textContent).toContain('COMMON.CANCEL');
+    button.click();
+}
+
 function removeButton(fixture: ComponentFixture<UserManageComponent>, deviceName: string): HTMLButtonElement {
     return deviceRemoveButton(fixture.nativeElement as HTMLElement, deviceName);
 }
 
 function deviceRemoveButton(profile: ParentNode, deviceName: string): HTMLButtonElement {
+    const devices = profile.querySelector('fd-user-manage-connected-devices details');
+    if (devices instanceof HTMLDetailsElement) {
+        devices.open = true;
+    }
     const rows = profile.querySelectorAll<HTMLElement>('.user-manage__notifications-device-item');
     const button = Array.from(rows)
         .find(row => row.textContent.includes(deviceName))
-        ?.querySelector('button');
+        ?.querySelector<HTMLButtonElement>('.remove button');
     if (button === undefined || button === null) {
         throw new Error(`Expected a remove button for ${deviceName}`);
     }
@@ -530,7 +556,7 @@ describe('Profile connected notification devices', () => {
             'USER_MANAGE.NOTIFICATIONS_DEVICE_CURRENT',
         );
 
-        remoteButton.click();
+        confirmRemoval(remoteButton, fixture);
         expect(localButton.disabled).toBe(false);
         localButton.click();
         expect(browser.push.removeSubscriptionAsync).not.toHaveBeenCalled();
@@ -560,7 +586,7 @@ describe('Profile connected notification devices', () => {
     it('removes the current device through the browser adapter and leaves a remote device present', async () => {
         const { fixture, account, browser, recordSubscription } = setup();
         account.getWebPushSubscriptions.mockReturnValueOnce(of([remoteDevice]));
-        removeButton(fixture, 'Chrome / Windows').click();
+        confirmRemoval(removeButton(fixture, 'Chrome / Windows'), fixture);
         browser.push.currentSubscriptionEndpoint.set(null);
         browser.push.isSubscribed.set(false);
         await vi.waitFor(() => {
@@ -582,7 +608,7 @@ describe('Profile connected notification devices', () => {
         account.removeWebPushSubscription.mockReturnValueOnce(pendingRemoval);
         const remoteButton = removeButton(fixture, 'Firefox / Linux');
 
-        remoteButton.click();
+        confirmRemoval(remoteButton, fixture);
         pendingRemoval.error(new Error('Connection lost'));
         await fixture.whenStable();
         fixture.detectChanges();
@@ -593,7 +619,7 @@ describe('Profile connected notification devices', () => {
         expect(account.getWebPushSubscriptions).not.toHaveBeenCalled();
         expect(browser.push.removeSubscriptionAsync).not.toHaveBeenCalled();
         account.getWebPushSubscriptions.mockReturnValueOnce(of([localDevice]));
-        remoteButton.click();
+        confirmRemoval(remoteButton, fixture);
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(element(fixture, 'fd-user-manage-connected-devices').textContent).not.toContain('Firefox / Linux');
@@ -607,7 +633,7 @@ it('keeps known devices after a refresh fails and retries from the notification 
         .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable })))
         .mockReturnValueOnce(of([localDevice]));
 
-    removeButton(fixture, 'Firefox / Linux').click();
+    confirmRemoval(removeButton(fixture, 'Firefox / Linux'), fixture);
     const connectedDevices = (): HTMLElement => element(fixture, 'fd-user-manage-connected-devices');
     await vi.waitFor(() => {
         fixture.detectChanges();
@@ -648,7 +674,7 @@ describe('Profile connected notification device discovery', () => {
             'USER_MANAGE.NOTIFICATIONS_DEVICE_CURRENT',
         );
 
-        remove.click();
+        confirmRemoval(remove, fixture);
         expect(account.removeWebPushSubscription).not.toHaveBeenCalled();
 
         discovery.next(
@@ -736,7 +762,7 @@ describe('Profile device removal with browser discovery unavailable', () => {
         const { fixture, account, toast } = setup(initialPreferences, knownDevices, providers);
         const remote = removeButton(fixture, 'Firefox / Linux');
 
-        remote.click();
+        confirmRemoval(remote, fixture);
         firstRead.error(new Error('Worker read was interrupted'));
         await vi.waitFor(() => {
             fixture.detectChanges();
@@ -748,7 +774,7 @@ describe('Profile device removal with browser discovery unavailable', () => {
 
         read = of(createExistingBrowserSubscription(unsubscribe));
         account.getWebPushSubscriptions.mockReturnValueOnce(of([localDevice]));
-        removeButton(fixture, 'Firefox / Linux').click();
+        confirmRemoval(removeButton(fixture, 'Firefox / Linux'), fixture);
         await waitForDeviceRemovalAsync(fixture, 'Firefox / Linux');
 
         expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
@@ -763,7 +789,7 @@ describe('Profile device removal with browser discovery unavailable', () => {
         const { fixture, account } = setup(initialPreferences, [remoteDevice], providers);
         account.getWebPushSubscriptions.mockReturnValueOnce(of([]));
 
-        removeButton(fixture, 'Firefox / Linux').click();
+        confirmRemoval(removeButton(fixture, 'Firefox / Linux'), fixture);
         await waitForDeviceRemovalAsync(fixture, 'Firefox / Linux');
 
         expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
@@ -800,7 +826,7 @@ describe('Profile disconnect with device registration in flight', () => {
             expect(registration.observed).toBe(true);
         });
 
-        removeButton(fixture, 'Chrome / Windows').click();
+        confirmRemoval(removeButton(fixture, 'Chrome / Windows'), fixture);
         await vi.waitFor(() => {
             expect(unsubscribe).toHaveBeenCalledOnce();
         });
@@ -853,7 +879,7 @@ describe('Profile removed browser registration recovery', () => {
             expect(removeButton(fixture, 'Chrome / Windows').disabled).toBe(false);
         });
 
-        removeButton(fixture, 'Chrome / Windows').click();
+        confirmRemoval(removeButton(fixture, 'Chrome / Windows'), fixture);
         await vi.waitFor(() => {
             expect(deleting.observed).toBe(true);
         });
@@ -940,7 +966,7 @@ describe('Profile disconnect after concurrent browser deactivation', () => {
         });
         account.getWebPushSubscriptions.mockReturnValueOnce(of(knownDevices)).mockReturnValueOnce(of([remoteDevice]));
 
-        removeButton(fixture, 'Chrome / Windows').click();
+        confirmRemoval(removeButton(fixture, 'Chrome / Windows'), fixture);
         await vi.waitFor(() => {
             expect(unsubscribe).toHaveBeenCalledOnce();
         });
@@ -977,7 +1003,7 @@ describe('Profile device ownership across real route navigation', () => {
         const pendingRemoval = new Subject<boolean>();
         browser.push.removeSubscriptionAsync.mockReturnValueOnce(firstValueFrom(pendingRemoval));
 
-        deviceRemoveButton(profile, 'Chrome / Windows').click();
+        confirmRemoval(deviceRemoveButton(profile, 'Chrome / Windows'), harness);
         expect(browser.push.removeSubscriptionAsync).toHaveBeenCalledExactlyOnceWith(localDevice.endpoint, localDevice.revision);
         await harness.navigateByUrl('/diary');
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Diary opened');
@@ -997,7 +1023,7 @@ describe('Profile device ownership across real route navigation', () => {
         const { harness, profile, account, browser, toast, recordSubscription } = await setupRoutedProfileAsync();
         const pendingRemoval = new Subject<void>();
         account.removeWebPushSubscription.mockReturnValueOnce(pendingRemoval);
-        deviceRemoveButton(profile, 'Firefox / Linux').click();
+        confirmRemoval(deviceRemoveButton(profile, 'Firefox / Linux'), harness);
         expect(account.removeWebPushSubscription).toHaveBeenCalledExactlyOnceWith(remoteDevice.endpoint, undefined, remoteDevice.revision);
         expect(browser.push.removeSubscriptionAsync).not.toHaveBeenCalled();
 
@@ -1018,7 +1044,7 @@ describe('Profile connected-device refresh recovery', () => {
         const refresh = new Subject<WebPushSubscriptionItem[]>();
         account.getWebPushSubscriptions.mockReturnValueOnce(refresh).mockReturnValueOnce(of([]));
 
-        removeButton(fixture, 'Firefox / Linux').click();
+        confirmRemoval(removeButton(fixture, 'Firefox / Linux'), fixture);
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(element(fixture, 'fd-user-manage-connected-devices').textContent).toContain(
@@ -1032,7 +1058,7 @@ describe('Profile connected-device refresh recovery', () => {
         expect(element(fixture, 'fd-user-manage-connected-devices').textContent).not.toContain('Firefox / Linux');
         const remaining = removeButton(fixture, 'Chrome / Windows');
         expect(remaining.disabled).toBe(false);
-        remaining.click();
+        confirmRemoval(remaining, fixture);
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(element(fixture, 'fd-user-manage-connected-devices').textContent).toContain(
@@ -1085,9 +1111,115 @@ describe('Profile notification browser permission', () => {
     });
 });
 
+it('does not show a late personal reminder confirmation after leaving the profile', async () => {
+    const { harness, profile, account, toast } = await setupRoutedProfileAsync();
+    const pending = new Subject<NotificationPreferences>();
+    account.updateNotificationPreferences.mockReturnValueOnce(pending);
+    const setupButton = profile.querySelector<HTMLButtonElement>('fd-personal-reminder[kind="meal"] .setup button');
+    expect(setupButton).toBeInstanceOf(HTMLButtonElement);
+    setupButton?.click();
+    harness.detectChanges();
+    const save = profile.querySelector<HTMLButtonElement>('fd-personal-reminder[kind="meal"] .save button');
+    expect(save).toBeInstanceOf(HTMLButtonElement);
+    save?.click();
+    expect(pending.observed).toBe(true);
+    await harness.navigateByUrl('/diary', NotificationDepartureComponent);
+    pending.next({ ...initialPreferences, mealReminderEnabled: true });
+    pending.complete();
+    await waitForAsyncTasksAsync();
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+});
+
+describe('Personal reminder schedules', () => {
+    it('records local meal time without push permission, keeps a failed edit and retries without duplicates', async () => {
+        const saved = { ...initialPreferences, pushNotificationsEnabled: false };
+        const { fixture, account, browser, toast } = setup(saved, []);
+        const minuteOfDay = 1185;
+        const request = { mealReminderEnabled: true, mealReminderMinuteOfDay: minuteOfDay };
+        const pending = new Subject<NotificationPreferences>();
+        account.updateNotificationPreferences.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...saved, ...request }));
+        const card = 'fd-personal-reminder[kind="meal"]';
+        notificationButton(fixture, `${card} .setup button`).click();
+        fixture.detectChanges();
+        expect(account.updateNotificationPreferences).not.toHaveBeenCalled();
+        const time = element(fixture, `${card} fd-ui-time-input input`);
+        time.click();
+        fixture.detectChanges();
+        chooseTimePart(fixture, 'HOURS', '19');
+        chooseTimePart(fixture, 'MINUTES', '45');
+
+        const save = notificationButton(fixture, `${card} .save button`);
+        save.click();
+        save.click();
+        fixture.detectChanges();
+        expect(account.updateNotificationPreferences).toHaveBeenCalledExactlyOnceWith(request);
+        expect(save.disabled).toBe(true);
+        pending.error(new Error('Offline'));
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(toast.error).toHaveBeenCalledWith('USER_MANAGE.NOTIFICATIONS_PERSONAL_SAVE_FAILED');
+        expect(element(fixture, card).querySelector('[role="switch"]')).toBeNull();
+        expect(save.disabled).toBe(false);
+        expect(time).toHaveProperty('value', '19:45');
+        save.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(account.updateNotificationPreferences.mock.calls).toEqual([[request], [request]]);
+        expect(element(fixture, card).textContent).toContain('19:45');
+        expect(notificationButton(fixture, `${card} button[role="switch"]`).getAttribute('aria-checked')).toBe('true');
+        expect(browser.capability.requestPermissionAsync).not.toHaveBeenCalled();
+        expect(browser.push.ensureSubscriptionAsync).not.toHaveBeenCalled();
+    });
+
+    it('changes the ISO weekday, then disables only the weight reminder while preserving the schedule', async () => {
+        const { fixture, account } = setup({ ...initialPreferences, weightReminderEnabled: true });
+        const request = {
+            weightReminderEnabled: true,
+            weightReminderIsoDayOfWeek: 1,
+            weightReminderMinuteOfDay: DEFAULT_PERSONAL_REMINDERS.weightReminderMinuteOfDay,
+        };
+        const off = { ...request, weightReminderEnabled: false };
+        account.updateNotificationPreferences
+            .mockReturnValueOnce(of({ ...initialPreferences, ...request }))
+            .mockReturnValueOnce(of({ ...initialPreferences, ...off }));
+        const card = 'fd-personal-reminder[kind="weight"]';
+        notificationButton(fixture, `${card} .schedule button`).click();
+        fixture.detectChanges();
+        notificationButton(fixture, `${card} fd-ui-select button`).click();
+        fixture.detectChanges();
+        const monday = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(item =>
+            item.textContent.includes('Monday'),
+        );
+        expect(monday).toBeInstanceOf(HTMLElement);
+        monday?.click();
+        fixture.detectChanges();
+        notificationButton(fixture, `${card} .save button`).click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(account.updateNotificationPreferences).toHaveBeenCalledExactlyOnceWith(request);
+        expect(element(fixture, card).textContent).toContain('Monday');
+        notificationButton(fixture, `${card} button[role="switch"]`).click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(account.updateNotificationPreferences).toHaveBeenLastCalledWith(off);
+        expect(element(fixture, card).querySelector('.schedule')).toBeNull();
+    });
+});
+
+function chooseTimePart(fixture: ComponentFixture<UserManageComponent>, group: 'HOURS' | 'MINUTES', value: string): void {
+    const options = document.querySelectorAll<HTMLButtonElement>(`[role="group"][aria-label="MEAL_DETAILS.${group}"] button`);
+    const choice = Array.from(options).find(option => option.textContent.trim() === value);
+    expect(choice).toBeInstanceOf(HTMLButtonElement);
+    choice?.click();
+    fixture.detectChanges();
+}
+
 describe('Profile fasting reminder drafts', () => {
     it('keeps visible reminder edits and validation when an independent category is saved', async () => {
         const { fixture, account, toast } = setup();
+        notificationButton(fixture, 'fd-fasting-reminder .edit button').click();
+        fixture.detectChanges();
         const first = reminderInput(fixture, 0);
         const followUp = reminderInput(fixture, 1);
         const save = notificationButton(fixture, '.user-manage__notifications-reminder-save button');
@@ -1109,7 +1241,10 @@ describe('Profile fasting reminder drafts', () => {
         expect(followUp.value).toBe('0');
 
         save.click();
-        expect(toast.error).toHaveBeenCalledExactlyOnceWith('USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_INPUT_ERROR');
+        expect(save.disabled).toBe(true);
+        expect(element(fixture, 'fd-fasting-reminder [role="alert"]').textContent).toContain(
+            'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_INPUT_ERROR',
+        );
         expect(account.updateNotificationPreferences).toHaveBeenCalledExactlyOnceWith({ socialPushNotificationsEnabled: false });
 
         inputReminder(fixture, followUp, String(correctedFollowUp));
@@ -1134,6 +1269,8 @@ describe('Profile fasting reminder drafts', () => {
 describe('Profile fasting reminder empty fields', () => {
     it('keeps each cleared input empty and saves only after both reminder times are valid', async () => {
         const { fixture, account, toast } = setup();
+        notificationButton(fixture, 'fd-fasting-reminder .edit button').click();
+        fixture.detectChanges();
         const first = reminderInput(fixture, 0);
         const followUp = reminderInput(fixture, 1);
         const save = notificationButton(fixture, '.user-manage__notifications-reminder-save button');
@@ -1145,7 +1282,8 @@ describe('Profile fasting reminder empty fields', () => {
         expect(first.value).toBe('');
         expect(followUp.value).toBe(String(initialPreferences.fastingCheckInFollowUpReminderHours));
         expect(account.updateNotificationPreferences).not.toHaveBeenCalled();
-        expect(toast.error).toHaveBeenCalledExactlyOnceWith(inputError);
+        expect(save.disabled).toBe(true);
+        expect(element(fixture, 'fd-fasting-reminder [role="alert"]').textContent).toContain(inputError);
 
         inputReminder(fixture, first, String(request.fastingCheckInReminderHours));
         inputReminder(fixture, followUp, '');
@@ -1153,7 +1291,8 @@ describe('Profile fasting reminder empty fields', () => {
         expect(first.value).toBe(String(request.fastingCheckInReminderHours));
         expect(followUp.value).toBe('');
         expect(account.updateNotificationPreferences).not.toHaveBeenCalled();
-        expect(toast.error.mock.calls).toEqual([[inputError], [inputError]]);
+        expect(save.disabled).toBe(true);
+        expect(element(fixture, 'fd-fasting-reminder [role="alert"]').textContent).toContain(inputError);
 
         inputReminder(fixture, followUp, String(request.fastingCheckInFollowUpReminderHours));
         account.updateNotificationPreferences.mockReturnValueOnce(of({ ...initialPreferences, ...request }));
@@ -1180,6 +1319,8 @@ describe('Profile fasting reminder preset persistence', () => {
             fastingCheckInFollowUpReminderHours: followUpReminder,
         };
         account.updateNotificationPreferences.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...initialPreferences, ...request }));
+        notificationButton(fixture, 'fd-fasting-reminder .edit button').click();
+        fixture.detectChanges();
         const presets = element(fixture, '.user-manage__notifications-reminder-presets-list');
         const label = 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_PRESET_STEADY';
         const preset = Array.from(presets.querySelectorAll('button')).find(button => button.textContent.includes(label));
@@ -1289,18 +1430,24 @@ describe('Profile current-device enrollment', () => {
 
 describe('Profile test notification scheduling', () => {
     it('locks repeated activation until the server responds, then exposes retry after a rejected schedule', () => {
-        const { fixture, account, toast } = setup();
+        const { fixture, account, toast } = setup({
+            ...initialPreferences,
+            fastingPushNotificationsEnabled: false,
+            socialPushNotificationsEnabled: false,
+        });
         const pending = new Subject<ScheduledNotificationResponse>();
-        const schedule = { type: 'FastingCompleted', delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS };
+        const schedule = { type: 'TestNotification', delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS };
         account.scheduleTestNotification
             .mockReturnValueOnce(pending)
-            .mockReturnValueOnce(of({ ...schedule, scheduledAtUtc: '2026-11-20T07:00:00Z' }));
-        const send = notificationButton(fixture, '.user-manage__notifications-action-button button');
+            .mockReturnValueOnce(of({ ...schedule, scheduledAtUtc: new Date().toISOString() }));
+        expect(element(fixture, 'fd-user-manage-connected-devices details').hasAttribute('open')).toBe(false);
+        const send = notificationButton(fixture, '.device-status .user-manage__notifications-action-button button');
         send.click();
         send.click();
         fixture.detectChanges();
         expect(account.scheduleTestNotification).toHaveBeenCalledExactlyOnceWith(schedule);
         expect(send.disabled).toBe(true);
+        expect(send.querySelector('[role="timer"]')).toBeNull();
 
         pending.error(new Error('Schedule unavailable'));
         fixture.detectChanges();
@@ -1309,8 +1456,40 @@ describe('Profile test notification scheduling', () => {
         send.click();
         fixture.detectChanges();
         expect(account.scheduleTestNotification).toHaveBeenCalledTimes(2);
-        expect(toast.info).toHaveBeenCalledExactlyOnceWith('DASHBOARD.ACTIONS.TEST_PUSH_SCHEDULED');
+        expect(toast.info).not.toHaveBeenCalled();
         expect(send.disabled).toBe(false);
+    });
+
+    it('counts down to the confirmed schedule, skips elapsed time and unlocks without claiming delivery', () => {
+        const { fixture, account, toast } = setup();
+        vi.useFakeTimers();
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+        const remaining = 4;
+        const scheduledAtUtc = new Date(Date.now() + remaining * MS_PER_SECOND).toISOString();
+        account.scheduleTestNotification.mockReturnValue(
+            of({ type: 'TestNotification', delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS, scheduledAtUtc }),
+        );
+        const translations = TestBed.inject(TranslateService);
+        translations.setTranslation('en', { USER_MANAGE: { NOTIFICATIONS_TEST_COUNTDOWN: 'In {{seconds}}s' } }, true);
+        const send = notificationButton(fixture, '.device-status .user-manage__notifications-action-button button');
+        send.click();
+        fixture.detectChanges();
+        expect(send.querySelector('[role="timer"]')?.textContent).toBe('In 4s');
+        expect(send.disabled).toBe(true);
+        send.click();
+        expect(account.scheduleTestNotification).toHaveBeenCalledTimes(1);
+
+        vi.setSystemTime(Date.parse(scheduledAtUtc) - 2 * MS_PER_SECOND);
+        vi.advanceTimersByTime(MS_PER_SECOND);
+        fixture.detectChanges();
+        expect(send.querySelector('[role="timer"]')?.textContent).toBe('In 1s');
+        vi.advanceTimersByTime(MS_PER_SECOND);
+        fixture.detectChanges();
+        expect(send.querySelector('[role="timer"]')).toBeNull();
+        expect(send.disabled).toBe(false);
+        expect(toast.success).not.toHaveBeenCalled();
     });
 });
 
@@ -1385,6 +1564,10 @@ it('finishes an account reminder save without showing its Profile toast on the d
     const followUpReminderHours = 24;
     const request = { fastingCheckInReminderHours: firstReminderHours, fastingCheckInFollowUpReminderHours: followUpReminderHours };
 
+    const edit = profile.querySelector<HTMLButtonElement>('fd-fasting-reminder .edit button');
+    expect(edit).toBeInstanceOf(HTMLButtonElement);
+    edit?.click();
+    harness.detectChanges();
     const preset = Array.from(profile.querySelectorAll<HTMLButtonElement>('.user-manage__notifications-reminder-presets-list button')).find(
         button => button.textContent.includes('USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_PRESET_STEADY'),
     );

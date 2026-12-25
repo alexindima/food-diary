@@ -82,6 +82,7 @@ public sealed class ScheduleAdminTestNotificationTests {
     }
 
     [Theory]
+    [InlineData(20, NotificationTypes.TestNotification)]
     [InlineData(1, NotificationTypes.FastingCompleted)]
     [InlineData(3600, NotificationTypes.FastingCheckInReminder)]
     [InlineData(15, NotificationTypes.EatingWindowStarted)]

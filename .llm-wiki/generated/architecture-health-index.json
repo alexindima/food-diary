@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1796,
+    "productionProjectEdges": 1797,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 181,
+    "componentsWithoutDirectSpecs": 183,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -6688,6 +6688,58 @@
       "specPath": null
     },
     {
+      "class": "FastingReminderComponent",
+      "selector": "fd-fasting-reminder",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.scss"
+      ],
+      "inputs": [
+        {
+          "name": "first",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "followUp",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "presets",
+          "type": "readonly FastingReminderPreset[]",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "savedVersion",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "applyPreset",
+          "type": "FastingReminderPreset"
+        },
+        {
+          "name": "changeHours",
+          "type": "FastingReminderHoursChange"
+        },
+        {
+          "name": "saveHours",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "LocaleChoicesComponent",
       "selector": "fd-locale-choices",
       "feature": "profile",
@@ -6713,6 +6765,16 @@
           "required": true
         },
         {
+          "name": "weightKg",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "waistCm",
+          "type": "number | null",
+          "required": true
+        },
+        {
           "name": "languageDisabled",
           "type": "",
           "required": false
@@ -6731,6 +6793,61 @@
         {
           "name": "systemSelected",
           "type": "MeasurementSystem"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "PersonalReminderComponent",
+      "selector": "fd-personal-reminder",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/notification-rows.scss",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "'meal' | 'weight'",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "minuteOfDay",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "isoDayOfWeek",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "withPush",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "saveReminder",
+          "type": "PersonalReminderChange"
         }
       ],
       "specPath": null

@@ -24,7 +24,8 @@ internal sealed class NotificationWebPushOutboxProcessor(
     IFastingPushEligibility fastingEligibility,
     IWeeklyGoalPushEligibility weeklyGoalEligibility,
     Action? ensureCleanEntry = null,
-    IClientTaskPushEligibility? clientTaskEligibility = null) : INotificationWebPushOutboxProcessor {
+    IClientTaskPushEligibility? clientTaskEligibility = null,
+    IPersonalReminderPushEligibility? personalEligibility = null) : INotificationWebPushOutboxProcessor {
     public bool IsDeliveryPaused => webPushNotificationSender.IsDeliveryPaused;
 
     public Task<int> ProcessDueAsync(int batchSize, CancellationToken cancellationToken = default) {
@@ -49,6 +50,13 @@ internal sealed class NotificationWebPushOutboxProcessor(
                     if (!NotificationTestReference.Matches(notification.Type, notification.ReferenceId) &&
                         !await fastingEligibility.IsCurrentAsync(notification.UserId, notification.Type, notification.ReferenceId, now, token)) {
                         // Complete stale work without recording a delivery attempt or deleting the feed item.
+                        return;
+                    }
+                }
+                if (notification.Type is NotificationTypes.MealReminder or NotificationTypes.WeightReminder) {
+                    ArgumentNullException.ThrowIfNull(personalEligibility);
+                    if (!await personalEligibility.CanDeliverAsync(notification.UserId, notification.Type,
+                            notification.ReferenceId, notification.CreatedOnUtc, now, token)) {
                         return;
                     }
                 }

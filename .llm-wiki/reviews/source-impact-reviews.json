@@ -79,14 +79,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "1585b53c90ca0473de2874538a614416812771d901a9af5e1aa741e12af957c7",
-          "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
+          "sha256": "eaff9da07f523a112e1cd0dea7a0afdd74ac8f082e3da8f1b0f5b5b92ff22f2a",
+          "reviewReason": "The user notification preferences export adds meal and weight opt-ins, minute-of-day values and the ISO weekday. The profile still uses the existing Angular SDK and HttpClient flow documented here. Regenerated the SDK and verified its export tests."
         }
       ],
-      "reason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged.",
+      "reason": "The user notification preferences export adds meal and weight opt-ins, minute-of-day values and the ISO weekday. The profile still uses the existing Angular SDK and HttpClient flow documented here. Regenerated the SDK and verified its export tests.",
       "baseRef": "HEAD",
-      "gitHead": "7f6ad02af04c76f94ea647d50baa817e2e6a6eb0",
-      "reviewedAtUtc": "2026-12-25T00:22:58.8895874Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T02:39:04.0494868Z"
     },
     {
       "pageId": "module.mail-services",
@@ -177,14 +177,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
-          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+          "sha256": "e21a1066da8a107c8424eea4acceecaac81e7a1a85472e0f84078ed3040b95b5",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         }
       ],
-      "reason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret.",
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:32:17.8161165Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:19.3591460Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -193,8 +193,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "43bc1de84813d34e4409222ed71eb926b9bb0ded049f757f5f423f6558a51a40",
-          "reviewReason": "The new profile security link is used by the passkey and session views. Its behavior is exercised by both owner specs. The additional direct-spec candidate, panel signals and stylesheet leave health categories and the project matrix intact."
+          "sha256": "f085419eaa50322b58027eee7a6a5ff7a7259b6be08f6835cd3638aae44a542b",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -203,14 +203,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
-          "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
+          "sha256": "e21a1066da8a107c8424eea4acceecaac81e7a1a85472e0f84078ed3040b95b5",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         }
       ],
-      "reason": "The new profile security link is used by the passkey and session views. Its behavior is exercised by both owner specs. The additional direct-spec candidate, panel signals and stylesheet leave health categories and the project matrix intact.",
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
-      "reviewedAtUtc": "2026-12-24T10:56:37.8060420Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:19.1623185Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -219,19 +219,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "aa14614550432d973931ee5bb1311977275fd6c33e9a0b8062e3e7d0e5cef150",
-          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
+          "sha256": "d005713aa634fb00da202751a7be7e0cc8778a66639039ea8cb2ead63976d2ed",
+          "reviewReason": "Inspected the added TestNotification intent, existing schedule command and the profile card testNotificationSeconds input. The request still accepts a type string, and the countdown uses the existing scheduledAtUtc response. The card, dialog and server tests cover the new type. No changes to contract indexing or tracing semantics."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "a123045d20e8a85651ef303707984415dcf1ef8644f6db92e31650b73bbe8914",
-          "reviewReason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid."
+          "sha256": "1ee99dfd79d8385556129d3b40edcfef9c03aea2107576452568a6f3242eeda6",
+          "reviewReason": "Inspected the added TestNotification intent, existing schedule command and the profile card testNotificationSeconds input. The request still accepts a type string, and the countdown uses the existing scheduledAtUtc response. The card, dialog and server tests cover the new type. No changes to contract indexing or tracing semantics."
         }
       ],
-      "reason": "The existing Google login request accepts an optional authorizationCode flag. The full API snapshot and user and admin SDKs agree. Existing ID-token payloads and response types remain valid.",
+      "reason": "Inspected the added TestNotification intent, existing schedule command and the profile card testNotificationSeconds input. The request still accepts a type string, and the countdown uses the existing scheduledAtUtc response. The card, dialog and server tests cover the new type. No changes to contract indexing or tracing semantics.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:08.5970149Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:20.5577657Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -282,14 +282,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "6deb14d0339b4fd7e700d87c261a25b4b9ddbc514edfd223e58dc24906bd73bf",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
+          "sha256": "a0b3a66409cbd368387d34b3c768c6af6c378d3343f3c1349b288e812b4e6139",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         }
       ],
-      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:07:58.9919879Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:20.8082305Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "69ff94fdc3f055936d3c0316f32bed359efe19b53aa7ca4a6600be37d182bf85",
-          "reviewReason": "Inspected hasPassword wiring in the profile and password row, the new shared security link, expanded/openDetails for key and device panels, and their updated template translations. The contract schema and query commands stay current."
+          "sha256": "d247a6406894fdf10aaf582005fd80b2c386a351b314fab42f119b31f916d6fc",
+          "reviewReason": "Inspected the added TestNotification intent, existing schedule command and the profile card testNotificationSeconds input. The request still accepts a type string, and the countdown uses the existing scheduledAtUtc response. The card, dialog and server tests cover the new type. No changes to contract indexing or tracing semantics."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Inspected hasPassword wiring in the profile and password row, the new shared security link, expanded/openDetails for key and device panels, and their updated template translations. The contract schema and query commands stay current.",
+      "reason": "Inspected the added TestNotification intent, existing schedule command and the profile card testNotificationSeconds input. The request still accepts a type string, and the countdown uses the existing scheduledAtUtc response. The card, dialog and server tests cover the new type. No changes to contract indexing or tracing semantics.",
       "baseRef": "HEAD",
-      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
-      "reviewedAtUtc": "2026-12-24T10:56:38.4367320Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:21.2551736Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -380,15 +380,20 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "1ee99dfd79d8385556129d3b40edcfef9c03aea2107576452568a6f3242eeda6",
+          "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "8454bbe20a26f35f15c9b9112a1c3c322ea6f8b2552af96c16d1401f24c5629d",
-          "reviewReason": "The profile removes PasswordActionState, adds a row component and centralizes session confirmation. Updated file totals and scores still use the documented source inventory and decision-point calculation."
+          "sha256": "d317d3e5d277f7d27ef765af1936f1ba3b39d630a7015786741b8aafd371ea7d",
+          "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
         }
       ],
-      "reason": "The profile removes PasswordActionState, adds a row component and centralizes session confirmation. Updated file totals and scores still use the documented source inventory and decision-point calculation.",
+      "reason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures.",
       "baseRef": "HEAD",
-      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
-      "reviewedAtUtc": "2026-12-24T10:56:39.1144289Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:21.8032869Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -443,8 +448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "9de7dc61014768f8ac652f85fc77170769f4e0b23df14a89c6ab960881980b8e",
-          "reviewReason": "The generated runtime topology changed only its source fingerprint for the MCP code changes. The service, consumer, worker and webhook records are identical."
+          "sha256": "1fdbec154f327ed3c354fe66a599ab585bb011735600941bf57f0768caf19a4c",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         },
         {
           "path": "docker-compose.yml",
@@ -453,8 +458,8 @@
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-          "sha256": "1265effc5aae57d25d7ca526d5723d45486d0e37942557c4a9f3f47bc9b6398a",
-          "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
+          "sha256": "ef8dea96de4261d2b008ebb4fc5d21ceaaf4408bb3d1d2735806b8ce0289f889",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         },
         {
           "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
@@ -487,10 +492,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The generated runtime topology changed only its source fingerprint for the MCP code changes. The service, consumer, worker and webhook records are identical.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:48:34.7829165Z"
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:21.9782614Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -499,14 +504,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "a2be887158b3911b58d22b675e4f04971b5ce6a73b27110860031b6313b4f7ae",
-          "reviewReason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage."
+          "sha256": "0ef2c209d2ac48e571e7e008099f73bac51fca7c106498ec138ec2607d07ed7f",
+          "reviewReason": "The new test type uses static localized copy and the profile route. Account push and active subscription checks still control delivery. The existing reminder settings are included in the profile export. The sensitive data inventory still represents review candidates, with no provider or credential changes."
         }
       ],
-      "reason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage.",
+      "reason": "The new test type uses static localized copy and the profile route. Account push and active subscription checks still control delivery. The existing reminder settings are included in the profile export. The sensitive data inventory still represents review candidates, with no provider or credential changes.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:11.512787Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:22.1590422Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -592,14 +597,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "0ce3af90f1deac9d8fc2cf2a5c7eaa211faa33a9cbf544e8efc977980170bf02",
-          "reviewReason": "Compared the full OpenAPI contract snapshot to HEAD. It adds two non-required measurementSystem properties with no path or header changes. The API tests confirm the metric default and omission preserving the last choice. The comparison workflow remains valid."
+          "sha256": "f9863e6e7dc83a3ca899b0e4d4025c61486a430d9dc23f291883ffeb7b0d53fe",
+          "reviewReason": "The full contract adds five optional update properties and corresponding notification preference response fields. The compact schema representation and compatibility policy are unchanged. Checked the snapshot diff and API integration tests."
         }
       ],
-      "reason": "Compared the full OpenAPI contract snapshot to HEAD. It adds two non-required measurementSystem properties with no path or header changes. The API tests confirm the metric default and omission preserving the last choice. The comparison workflow remains valid.",
+      "reason": "The full contract adds five optional update properties and corresponding notification preference response fields. The compact schema representation and compatibility policy are unchanged. Checked the snapshot diff and API integration tests.",
       "baseRef": "HEAD",
-      "gitHead": "7f6ad02af04c76f94ea647d50baa817e2e6a6eb0",
-      "reviewedAtUtc": "2026-12-25T00:22:59.3764742Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T02:39:08.1898187Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -608,8 +613,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "43bc1de84813d34e4409222ed71eb926b9bb0ded049f757f5f423f6558a51a40",
-          "reviewReason": "Checked both consumers of the new security link and their component tests. The missing standalone spec is an investigation lead with exercised owners. No routing, dependency, cycle or health-review rule changed."
+          "sha256": "f085419eaa50322b58027eee7a6a5ff7a7259b6be08f6835cd3638aae44a542b",
+          "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -618,14 +623,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "632ea2a5caf3ce73f97fe1a5872bb08b7e1c9cabd901757c061ce5e4c7beaf4c",
-          "reviewReason": "Checked the two added module boundaries in the manifest and project matrix, including FeatureRollouts consuming Users. The new sign-in components have template consumers. The workflow for reviewing dependency drift and investigating removal candidates is unchanged."
+          "sha256": "e21a1066da8a107c8424eea4acceecaac81e7a1a85472e0f84078ed3040b95b5",
+          "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
         }
       ],
-      "reason": "Checked both consumers of the new security link and their component tests. The missing standalone spec is an investigation lead with exercised owners. No routing, dependency, cycle or health-review rule changed.",
+      "reason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures.",
       "baseRef": "HEAD",
-      "gitHead": "93866eaa34e996a28aa4b73b8ac55f9ca7a0fda8",
-      "reviewedAtUtc": "2026-12-24T10:56:39.5735016Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:22.3222373Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -981,8 +986,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "6deb14d0339b4fd7e700d87c261a25b4b9ddbc514edfd223e58dc24906bd73bf",
-          "reviewReason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply."
+          "sha256": "a0b3a66409cbd368387d34b3c768c6af6c378d3343f3c1349b288e812b4e6139",
+          "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -990,10 +995,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Checked the combined architecture matrix, generated module pages, test inventory and runtime indexes. EmailTemplates tests retain catalog ownership and Identity tests cover the pending code flow. Existing index query and review instructions still apply.",
+      "reason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:08:04.6670549Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:22.7738034Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1484,8 +1489,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "a2be887158b3911b58d22b675e4f04971b5ce6a73b27110860031b6313b4f7ae",
-          "reviewReason": "The server binds a one-time code to the configured browser origin, performs the exchange without request logging, and validates the signed identity. The new ClientSecret candidate is configuration metadata. No value is stored in source or browser storage."
+          "sha256": "0ef2c209d2ac48e571e7e008099f73bac51fca7c106498ec138ec2607d07ed7f",
+          "reviewReason": "The new test type uses static localized copy and the profile route. Account push and active subscription checks still control delivery. The existing reminder settings are included in the profile export. The sensitive data inventory still represents review candidates, with no provider or credential changes."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1498,10 +1503,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Operational search indexes only Python declaration names and Docker stage aliases in scoped folders. The local SQLite writer retains the existing snapshot boundary. No raw command values or telemetry payloads are added.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:45:22.9226922Z"
+      "reason": "The new test type uses static localized copy and the profile route. Account push and active subscription checks still control delivery. The existing reminder settings are included in the profile export. The sensitive data inventory still represents review candidates, with no provider or credential changes.",
+      "baseRef": "HEAD",
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:23.0545227Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1707,8 +1712,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "9de7dc61014768f8ac652f85fc77170769f4e0b23df14a89c6ab960881980b8e",
-          "reviewReason": "Verified that the regenerated runtime inventory has only a freshness hash change. Runtime routing, network declarations and evidence rules are unchanged."
+          "sha256": "1fdbec154f327ed3c354fe66a599ab585bb011735600941bf57f0768caf19a4c",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1721,10 +1726,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Verified that the regenerated runtime inventory has only a freshness hash change. Runtime routing, network declarations and evidence rules are unchanged.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:48:34.4644417Z"
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:23.6059251Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2000,8 +2005,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "a2be887158b3911b58d22b675e4f04971b5ce6a73b27110860031b6313b4f7ae",
-          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
+          "sha256": "0ef2c209d2ac48e571e7e008099f73bac51fca7c106498ec138ec2607d07ed7f",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         },
         {
           "path": "AGENTS.md",
@@ -2009,10 +2014,10 @@
           "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
         }
       ],
-      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:13.1405968Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:22.5395847Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2095,43 +2100,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "e7544dbcf8ca88cd1b266f1c73a04eb9a99d9a48e96be85ffd5bbf0b02694703",
+      "pageSha256": "5f97629ff1c75a2569aebb76cf98f4307fc54c5a659f3aca04040b879198d55e",
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "1b1416dd5c04988a6c3bb4642a83f3e05805ee1005198b3eaf26e122e9eedcc8",
-          "reviewReason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration."
-        },
-        {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "96a1fb4a8a384c5c74dce69d983f1a61254f658a54071786152dc1418719279b",
-          "reviewReason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "601bc7cef6c821ad4e8666d12e9b9f390931c6b70d14e84e67d396171a5688ec",
-          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
-        },
-        {
-          "path": "AGENTS.md",
-          "sha256": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9",
-          "reviewReason": "The root guidance changes runtime and persistence rules. The catalog lists three added test references and the proposed ADR 0067. MCP discovery, feedback, query routing and the precedence of current source are unchanged."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
-          "sha256": "e477fc2d01c98f4cffe484ed634a09358402c3ea8221e3ab26548acf2d925591",
-          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "0e2563ac5f82d1fa91df165e797d6688a8281dc06f9e2b9f96b6e9d459bac96d",
-          "reviewReason": "Node and .NET share the additional form role in the ranking vocabulary. The C# reader and diagnostics edits are formatting only. Exact C# metadata lookups keep existing evidence fields. Focused SQL and cross-reader comparisons pass."
+          "sha256": "de4123501e1facf33c7db5c9ebed1452a558114708163162e5b5ea6ef01b015e",
+          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         }
       ],
-      "reason": "Checked the merged module map, EF model and runtime registrations. Login challenges belong to Identity and the template catalog and revisions belong to EmailTemplates. The shared context preserves the existing template tables and the pending login migration.",
+      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "62b5f479818bbcfa43a901758b94c28b29d5e575",
-      "reviewedAtUtc": "2026-12-20T22:08:06.1135671Z"
+      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
+      "reviewedAtUtc": "2026-12-25T09:21:23.3902289Z"
     },
     {
       "pageId": "workflow.review-diff",

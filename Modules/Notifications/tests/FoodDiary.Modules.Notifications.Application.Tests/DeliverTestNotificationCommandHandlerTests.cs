@@ -47,6 +47,7 @@ public sealed class DeliverTestNotificationCommandHandlerTests {
     }
 
     [Theory]
+    [InlineData(NotificationTypes.TestNotification)]
     [InlineData(NotificationTypes.FastingCompleted)]
     [InlineData(NotificationTypes.FastingCheckInReminder)]
     [InlineData(NotificationTypes.EatingWindowStarted)]
@@ -67,7 +68,10 @@ public sealed class DeliverTestNotificationCommandHandlerTests {
 
         ResultAssert.Success(result);
         Assert.NotNull(notification);
-        Assert.Equal(string.Equals(type, "unsupported", StringComparison.Ordinal) ? NotificationTypes.FastingCompleted : type, notification.Type);
+        Assert.Equal(string.Equals(type, "unsupported", StringComparison.Ordinal) ? NotificationTypes.TestNotification : type, notification.Type);
+        if (notification.Type is NotificationTypes.TestNotification) {
+            Assert.Equal(NotificationPayloads.Empty(), notification.PayloadJson);
+        }
         Assert.True(NotificationTestReference.Matches(notification.Type, notification.ReferenceId));
         Assert.Equal(userId, notification.UserId.Value);
         await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());

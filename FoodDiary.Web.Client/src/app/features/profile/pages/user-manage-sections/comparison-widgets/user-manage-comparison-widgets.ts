@@ -80,7 +80,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly avatar = input<ImageSelection | null>(null);
     public readonly avatarSelected = output<ImageSelection | null>();
 
-    public readonly notificationsEnabled = input(false);
+    public readonly notificationsStatus = input.required<string>();
     public readonly dietologistStatus = input<'pending' | 'connected' | 'none' | null>(null);
     public readonly securityRequested = input(false);
     public readonly saving = input(false);
@@ -92,6 +92,7 @@ export class UserManageComparisonWidgetsComponent {
     private readonly heightFields = viewChildren<FdUiInputComponent>('heightField');
     private readonly invalidHeightDrafts = signal<readonly HeightField[]>([]);
     public readonly userForm = input.required<FieldTree<UserFormValues>>();
+    public readonly savedProfile = input.required<UserFormValues>();
     public readonly genderOptions = input.required<Array<FdUiSelectOption<Gender | null>>>();
     public readonly languageOptions = input.required<Array<FdUiSelectOption<string | null>>>();
     public readonly activityLevelOptions = input.required<Array<FdUiSelectOption<ActivityLevelOption | null>>>();

@@ -25,6 +25,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Images.Application.Abstractions.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
+using FoodDiary.Modules.Notifications.Application;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
@@ -214,7 +215,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests(PostgresDatab
         services.AddSingleton(context);
         services.AddSingleton<SharedPersistenceDbContext>(context);
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
-        services.AddNotificationsPersistence();
+        services.AddNotificationsModule().AddNotificationsPersistence();
         services.AddFastingModule();
         services.AddWeeklyGoalsModule();
         services.AddDietologistModule();

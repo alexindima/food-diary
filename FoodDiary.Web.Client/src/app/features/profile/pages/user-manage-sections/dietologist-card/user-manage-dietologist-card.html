@@ -9,9 +9,11 @@
         />
         <fd-user-manage-dietologist-permissions
             [permissions]="dietologistPermissions()"
+            [inviting]="dietologistRelationship() === null"
             [isSavingDietologist]="busy() || confirmation() !== null"
             [saved]="permissionsSaved()"
             (permissionChange)="changeDietologistPermission($event)"
+            (invitationPreset)="choosePreset($event)"
         />
     }
 
@@ -33,7 +35,12 @@
                 >
                     {{ 'COMMON.CANCEL' | translate }}
                 </fd-ui-button>
-                <fd-ui-button data-coach-confirm size="sm" variant="danger" (click)="confirm(prompt)">
+                <fd-ui-button
+                    data-coach-confirm
+                    size="sm"
+                    [variant]="prompt.kind === 'nutrition' ? 'primary' : 'danger'"
+                    (click)="confirm(prompt)"
+                >
                     {{ prompt.confirm | translate }}
                 </fd-ui-button>
             </div>

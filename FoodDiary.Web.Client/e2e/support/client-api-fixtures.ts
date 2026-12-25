@@ -200,6 +200,11 @@ export function createUserOverview(): Record<string, unknown> {
         user: createUser(),
         notificationPreferences: {
             pushNotificationsEnabled: true,
+            mealReminderEnabled: false,
+            mealReminderMinuteOfDay: 1200,
+            weightReminderEnabled: false,
+            weightReminderMinuteOfDay: 540,
+            weightReminderIsoDayOfWeek: 7,
             fastingPushNotificationsEnabled: true,
             socialPushNotificationsEnabled: false,
             fastingCheckInReminderHours: 4,

@@ -8,6 +8,18 @@ import { jsonFixture, OpenApiFixtures } from './openapi-fixtures.mjs';
 const RECORD_SEPARATOR = '\u001E';
 const HUB_PING = JSON.stringify({ type: MessageType.Ping }) + RECORD_SEPARATOR;
 const HTTP_NO_CONTENT = 204;
+const PROFILE_PREFERENCES = {
+    pushNotificationsEnabled: false,
+    mealReminderEnabled: false,
+    mealReminderMinuteOfDay: 1200,
+    weightReminderEnabled: false,
+    weightReminderMinuteOfDay: 540,
+    weightReminderIsoDayOfWeek: 7,
+    fastingPushNotificationsEnabled: false,
+    socialPushNotificationsEnabled: false,
+    fastingCheckInReminderHours: 4,
+    fastingCheckInFollowUpReminderHours: 2,
+};
 const PASSKEY_AUTOFILL_OPTIONS = {
     state: 'autofill-fixture',
     optionsJson: JSON.stringify({
@@ -113,13 +125,7 @@ export async function installClientAuthApiAsync(
             },
             '/api/v1/users/overview': () => ({
                 user: state.user,
-                notificationPreferences: {
-                    pushNotificationsEnabled: false,
-                    fastingPushNotificationsEnabled: false,
-                    socialPushNotificationsEnabled: false,
-                    fastingCheckInReminderHours: 4,
-                    fastingCheckInFollowUpReminderHours: 2,
-                },
+                notificationPreferences: PROFILE_PREFERENCES,
                 webPushSubscriptions: [],
                 dietologistRelationship: null,
             }),

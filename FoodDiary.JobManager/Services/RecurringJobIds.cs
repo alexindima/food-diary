@@ -22,6 +22,7 @@ public static class RecurringJobIds {
     public const string MarketingAttributionCleanup = "marketing-attribution-cleanup";
     public const string FastingTelemetryCleanup = "fasting-telemetry-cleanup";
     public const string ClientTaskReminders = "client-task-reminders";
+    public const string PersonalReminders = "personal-reminders";
     public const string WeeklyGoalReminders = "weekly-goal-reminders";
 
     public static readonly string[] All = [
@@ -47,5 +48,6 @@ public static class RecurringJobIds {
         FastingTelemetryCleanup,
         ClientTaskReminders,
         WeeklyGoalReminders,
+        PersonalReminders,
     ];
 }

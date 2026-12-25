@@ -9,6 +9,23 @@
         {{ 'USER_MANAGE.DIETOLOGIST_PERMISSION_COUNT' | translate: permissionCount() }}
     </span>
 </div>
+@if (inviting()) {
+    <div role="group" class="fd-row fd-wrap fd-gap-xs" [attr.aria-label]="'USER_MANAGE.DIETOLOGIST_PERMISSIONS_TITLE' | translate">
+        @for (preset of presets(); track preset.value) {
+            <fd-ui-button
+                size="sm"
+                [attr.data-preset]="preset.value"
+                [ariaPressed]="preset.selected"
+                [variant]="preset.variant"
+                [disabled]="isSavingDietologist()"
+                [disabledReason]="'USER_MANAGE.DIETOLOGIST_PRESET_BUSY' | translate"
+                (click)="invitationPreset.emit(preset.value)"
+            >
+                {{ preset.label | translate }}
+            </fd-ui-button>
+        }
+    </div>
+}
 @for (permission of permissionOptions; track permission.controlName) {
     @let label = permission.labelKey | translate;
     <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- fd-ui-switch nests a native labelable button inside this label. -->

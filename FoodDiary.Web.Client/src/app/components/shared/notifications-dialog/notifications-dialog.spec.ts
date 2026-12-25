@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { EMPTY, firstValueFrom, of, Subject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
@@ -102,6 +102,28 @@ describe('NotificationsDialogComponent background reconciliation', () => {
 
         expect(host.querySelector('.notifications-dialog__item')).not.toBeNull();
         expect(host.querySelector('.notifications-dialog__state')).toBeNull();
+    });
+});
+
+describe('NotificationsDialogComponent delivery check', () => {
+    it('shows the test bell and opens the profile when the user reads the notification', () => {
+        const notification: NotificationItem = {
+            ...createInvitationNotification(),
+            type: decodeNotificationKind('TestNotification'),
+            title: 'It works!',
+            body: 'Food Diary notifications are connected.',
+            targetUrl: '/profile',
+            referenceId: 'test-notification:TestNotification:123',
+        };
+        const { component, fixture, notificationService, router } = setupNotificationsDialog([notification]);
+        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('notifications_active');
+        const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.notifications-dialog__item');
+        assert(card instanceof HTMLButtonElement);
+        expect(card.textContent).toContain(notification.title);
+        expect(card.querySelector('.notifications-dialog__item-icon')).toBeInstanceOf(HTMLElement);
+        card.click();
+        expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith(notification.id);
+        expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith('/profile');
     });
 });
 

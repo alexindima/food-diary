@@ -19,6 +19,7 @@ public static class DependencyInjection {
         services.AddScoped<INotificationDeduplicationService>(serviceProvider =>
             serviceProvider.GetRequiredService<INotificationLookupRepository>());
         services.AddScoped<IProfileNotificationReadService, ProfileNotificationReadService>();
+        services.AddScoped<IPersonalReminderPushEligibility, PersonalReminderPushEligibility>();
         services.AddScoped<IWebPushDeliveryAudienceService, WebPushDeliveryAudienceService>();
         services.AddScoped<INotificationUserContextService, NotificationUserContextService>();
         services.AddScoped<INotificationWriter, NotificationWriter>();

@@ -21,6 +21,8 @@ const fullHeightCm = 170.2;
 const feetOnlyHeightCm = 152.4;
 const inchesOnlyHeightCm = 17.8;
 const tallerHeightCm = 180;
+const invalidHeightCm = 301;
+const weightKg = 64;
 
 beforeEach(() => {
     Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
@@ -40,11 +42,13 @@ beforeEach(() => {
         invalidBirthDate.set(invalid);
     });
     fixture.componentRef.setInput('userForm', userForm);
+    fixture.componentRef.setInput('savedProfile', userForm().value());
     for (const name of ['genderOptions', 'languageOptions', 'activityLevelOptions']) {
         fixture.componentRef.setInput(name, []);
     }
     fixture.componentRef.setInput('currentWeight', null);
     fixture.componentRef.setInput('currentWaist', null);
+    fixture.componentRef.setInput('notificationsStatus', 'USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_DISABLED');
     patched = vi.fn();
     fixture.componentInstance.userFormPatch.subscribe(patch => {
         patched(patch);
@@ -339,6 +343,36 @@ describe('Profile imperial height editing', () => {
     });
 });
 
+describe('Profile unit previews', () => {
+    it('labels unit examples and replaces them with real measurements without mixing the two', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const choices = host.querySelector('fd-locale-choices');
+        const metric = choices?.querySelector('[data-locale-choice="metric"]');
+        const imperial = choices?.querySelector('[data-locale-choice="imperial"]');
+        if (!(choices instanceof HTMLElement) || !(metric instanceof HTMLButtonElement) || !(imperial instanceof HTMLButtonElement)) {
+            throw new Error('Expected both measurement choices');
+        }
+        expect(choices.textContent).toContain('USER_MANAGE.COMPARISON.UNIT_EXAMPLE');
+        expect(metric.textContent).toContain('75');
+        expect(metric.textContent).toContain('80');
+
+        fixture.componentRef.setInput('currentWeight', weightKg);
+        fixture.detectChanges();
+        expect(choices.textContent).not.toContain('USER_MANAGE.COMPARISON.UNIT_EXAMPLE');
+        expect(metric.textContent).toContain('64');
+        expect(metric.textContent).not.toContain('80');
+        expect(imperial.textContent).toMatch(/141[.,]1/);
+        expect(imperial.textContent).toContain('—');
+
+        const waistCm = 73.5;
+        fixture.componentRef.setInput('currentWaist', waistCm);
+        fixture.detectChanges();
+        expect(metric.textContent).toMatch(/73[.,]5/);
+        expect(imperial.textContent).toMatch(/28[.,]94/);
+        expect(imperial.textContent).not.toContain('—');
+    });
+});
+
 describe('Profile account and measurement defaults', () => {
     it('pairs name fields and birth date with gender after the account email', () => {
         const host = fixture.nativeElement as HTMLElement;
@@ -364,6 +398,26 @@ describe('Profile account and measurement defaults', () => {
         fixture.detectChanges();
 
         expect(title?.textContent).toBe('Mira Lee');
+    });
+
+    it('keeps the last saved completion step through invalid and uncommitted height edits', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        userForm.birthDate().value.set('1990-02-01');
+        userForm.gender().value.set(Gender.Female);
+        userForm.activityLevel().value.set('LIGHT');
+        fixture.componentRef.setInput('savedProfile', userForm().value());
+        fixture.componentRef.setInput('currentWeight', weightKg);
+        for (const height of [invalidHeightCm, originalHeightCm]) {
+            userForm.heightCm().value.set(height);
+            fixture.detectChanges();
+            expect(host.querySelector('.cover__ring-trigger')?.textContent).toContain('80%');
+            expect(host.querySelector('.cover__action button')?.textContent).toContain('USER_MANAGE.COVER.HEIGHT');
+        }
+
+        fixture.componentRef.setInput('savedProfile', userForm().value());
+        fixture.detectChanges();
+        expect(host.querySelector('.cover__ring-trigger')?.textContent).toContain('100%');
+        expect(host.querySelector('.cover__action a')?.getAttribute('href')).toBe('/goals');
     });
 
     it('stores the entered metric height and clears it when the input is emptied', () => {

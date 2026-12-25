@@ -28,6 +28,11 @@ export function notificationPreferencesFromSdk(value: NotificationPreferencesHtt
         'socialPushNotificationsEnabled',
         'fastingCheckInReminderHours',
         'fastingCheckInFollowUpReminderHours',
+        'mealReminderEnabled',
+        'mealReminderMinuteOfDay',
+        'weightReminderEnabled',
+        'weightReminderMinuteOfDay',
+        'weightReminderIsoDayOfWeek',
     ]);
 }
 

@@ -1,6 +1,7 @@
 import { DOCUMENT, formatDate, NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
@@ -135,6 +136,8 @@ export class DashboardComponent {
     protected readonly setup = inject(DashboardSetupFacade);
     protected readonly motionActive = signal(false);
 
+    public readonly intent = input<string>();
+    private readonly quickAdd = viewChild(DashboardQuickAddComponent);
     public readonly date = input<string | null, string | string[] | undefined>(null, {
         transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
     });
@@ -399,6 +402,20 @@ export class DashboardComponent {
                 this.facade.initialize(date);
                 this.facade.setSelectedDate(date);
             });
+        });
+        afterRenderEffect(() => {
+            const quickAdd = this.quickAdd();
+            if (quickAdd !== undefined && this.intent() === 'log-meal') {
+                untracked(() => {
+                    quickAdd.focus();
+                    void this.router.navigate([], {
+                        relativeTo: this.route,
+                        queryParams: { intent: null },
+                        queryParamsHandling: 'merge',
+                        replaceUrl: true,
+                    });
+                });
+            }
         });
         afterNextRender(() => {
             this.syncMotion();

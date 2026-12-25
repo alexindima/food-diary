@@ -64,6 +64,27 @@ public sealed class FastingReminderSettingsTests {
     }
 
     [Theory]
+    [InlineData(4, 2)]
+    [InlineData(12, 12)]
+    public void LegacyDelays_AllowUnrelatedPreferencesButRequireOrderOnEdit(int first, int followUp) {
+        var user = User.Create("reminder-legacy@example.com", "hash");
+        user.Preferences.FastingCheckInReminderHours = first;
+        user.Preferences.FastingCheckInFollowUpReminderHours = followUp;
+
+        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true,
+            PersonalReminders: new PersonalReminderUpdate(WeightReminderEnabled: true)));
+
+        Assert.True(user.Preferences.WeightReminderEnabled);
+        Assert.True(user.PushNotificationsEnabled);
+        Assert.Equal(first, user.FastingCheckInReminderHours);
+        Assert.Equal(followUp, user.FastingCheckInFollowUpReminderHours);
+        Assert.Throws<ArgumentOutOfRangeException>(() => user.UpdatePreferences(
+            new UserPreferenceUpdate(new FastingReminderDelayUpdate(FirstHours: first + 1))));
+        user.UpdatePreferences(new UserPreferenceUpdate(new FastingReminderDelayUpdate(FollowUpHours: first + 1)));
+        Assert.Equal(first + 1, user.FastingCheckInFollowUpReminderHours);
+    }
+
+    [Theory]
     [InlineData(20, 12)]
     [InlineData(12, 12)]
     [InlineData(0, 20)]

@@ -69,6 +69,11 @@ const INITIAL_PREFERENCES: NotificationPreferences = {
     socialPushNotificationsEnabled: true,
     fastingCheckInReminderHours: 12,
     fastingCheckInFollowUpReminderHours: 20,
+    mealReminderEnabled: false,
+    mealReminderMinuteOfDay: 1200,
+    weightReminderEnabled: false,
+    weightReminderMinuteOfDay: 540,
+    weightReminderIsoDayOfWeek: 7,
 };
 
 @Component({ template: '<h1>Another page</h1>', changeDetection: ChangeDetectionStrategy.OnPush })

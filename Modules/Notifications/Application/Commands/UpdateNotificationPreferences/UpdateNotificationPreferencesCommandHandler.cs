@@ -37,16 +37,28 @@ public sealed class UpdateNotificationPreferencesCommandHandler(
         }
 
         NotificationPreferencesModel currentPreferences = currentPreferencesResult.Value;
-        int firstReminder = command.FastingCheckInReminderHours ?? currentPreferences.FastingCheckInReminderHours;
-        int followUpReminder = command.FastingCheckInFollowUpReminderHours ?? currentPreferences.FastingCheckInFollowUpReminderHours;
-        if (followUpReminder <= firstReminder) {
+        var delays = new FastingReminderDelayUpdate(
+            command.FastingCheckInReminderHours, command.FastingCheckInFollowUpReminderHours);
+        int firstReminder = delays.FirstHours ?? currentPreferences.FastingCheckInReminderHours;
+        int followUpReminder = delays.FollowUpHours ?? currentPreferences.FastingCheckInFollowUpReminderHours;
+        if (delays != default && followUpReminder <= firstReminder) {
             return Result.Failure<NotificationPreferencesModel>(
                 Errors.Validation.Invalid(
                     nameof(command.FastingCheckInFollowUpReminderHours),
                     "Follow-up reminder hour must be greater than the first reminder hour."));
         }
 
-        var update = new UserPreferenceUpdate(ReminderDelays: new FastingReminderDelayUpdate(FirstHours: command.FastingCheckInReminderHours, FollowUpHours: command.FastingCheckInFollowUpReminderHours), PushNotificationsEnabled: command.PushNotificationsEnabled, FastingPushNotificationsEnabled: command.FastingPushNotificationsEnabled, SocialPushNotificationsEnabled: command.SocialPushNotificationsEnabled);
+        var update = new UserPreferenceUpdate(
+            ReminderDelays: delays,
+            PushNotificationsEnabled: command.PushNotificationsEnabled,
+            FastingPushNotificationsEnabled: command.FastingPushNotificationsEnabled,
+            SocialPushNotificationsEnabled: command.SocialPushNotificationsEnabled,
+            PersonalReminders: new PersonalReminderUpdate(
+                command.MealReminderEnabled,
+                command.MealReminderMinuteOfDay,
+                command.WeightReminderEnabled,
+                command.WeightReminderMinuteOfDay,
+                command.WeightReminderIsoDayOfWeek));
 
         Result<NotificationPreferencesUpdateResult> updateResult = await UpdateAsync(
             userId,

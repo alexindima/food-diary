@@ -6,6 +6,19 @@ namespace FoodDiary.Modules.Notifications.Infrastructure.Tests.Resources;
 
 [ExcludeFromCodeCoverage]
 public sealed class NotificationResourceRendererTests {
+    [Theory]
+    [InlineData("en", "It works!", "Food Diary notifications are enabled.")]
+    [InlineData("ru-RU", "Всё работает!", "Уведомления Food Diary подключены.")]
+    public void RenderFromPayload_TestNotification_ConfirmsConnection(string locale, string title, string body) {
+        var renderer = new NotificationResourceRenderer();
+
+        NotificationText text = renderer.RenderFromPayload(NotificationTypes.TestNotification, "{}", locale);
+
+        Assert.Multiple(
+            () => Assert.Equal(title, text.Title),
+            () => Assert.Equal(body, text.Body));
+    }
+
     [Fact]
     public void Render_WithEmptyType_ThrowsArgumentException() {
         var renderer = new NotificationResourceRenderer();

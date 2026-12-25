@@ -1,0 +1,98 @@
+<div class="fd-row fd-wrap fd-justify-between fd-gap-xs">
+    <strong>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_TITLE' | translate }}</strong>
+    <fd-ui-button
+        class="edit"
+        type="button"
+        icon="edit"
+        iconSize="sm"
+        size="xs"
+        fill="text"
+        [hidden]="editing()"
+        [ariaLabel]="'USER_MANAGE.NOTIFICATIONS_TIMING_EDIT' | translate"
+        [disabled]="disabled()"
+        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+        (click)="edit()"
+        >{{ 'USER_MANAGE.NOTIFICATIONS_EDIT' | translate }}</fd-ui-button
+    >
+</div>
+@if (editing()) {
+    <p>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_HINT' | translate }}</p>
+    <div
+        class="user-manage__notifications-reminder-presets-list"
+        role="group"
+        [attr.aria-label]="'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_PRESETS' | translate"
+    >
+        @for (preset of presets(); track preset.id) {
+            <fd-ui-button
+                class="user-manage__preset-button"
+                fill="outline"
+                variant="secondary"
+                size="sm"
+                [fullWidth]="true"
+                [disabled]="disabled()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                [ariaPressed]="activePreset() === preset"
+                [class.user-manage__preset-button--active]="activePreset() === preset"
+                (click)="select(preset)"
+            >
+                {{ preset.labelKey | translate }}
+            </fd-ui-button>
+        }
+    </div>
+    <div class="user-manage__notifications-reminders fd-grid fd-gap-sm">
+        <fd-ui-input
+            type="number"
+            [formField]="fields.first"
+            [minimum]="1"
+            [label]="'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_FIRST' | translate"
+            [suffixText]="'USER_MANAGE.NOTIFICATIONS_HOUR' | translate"
+        />
+        <fd-ui-input
+            type="number"
+            [formField]="fields.followUp"
+            [minimum]="1"
+            [label]="'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_SECOND' | translate"
+            [suffixText]="'USER_MANAGE.NOTIFICATIONS_HOUR' | translate"
+        />
+    </div>
+    @if (errorKey(); as message) {
+        <p role="alert">{{ message | translate: { max: maxHours } }}</p>
+    }
+    <div class="actions fd-row fd-wrap fd-gap-xs fd-justify-end">
+        <fd-ui-button
+            type="button"
+            fill="text"
+            size="sm"
+            [disabled]="disabled()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="editing.set(false)"
+            >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+        >
+        <fd-ui-button
+            type="button"
+            size="sm"
+            class="user-manage__notifications-reminder-save"
+            [disabled]="saveDisabled()"
+            [disabledReason]="reason() | translate: { max: maxHours }"
+            (click)="save()"
+        >
+            {{ 'COMMON.SAVE' | translate }}
+        </fd-ui-button>
+    </div>
+} @else {
+    <div class="timeline" [class.timeline--single]="due().followUp === null">
+        <span
+            ><fd-ui-icon name="schedule" /><small>{{ 'USER_MANAGE.NOTIFICATIONS_START' | translate }}</small></span
+        >
+        <span
+            ><b>{{ due().first }} {{ 'USER_MANAGE.NOTIFICATIONS_HOUR' | translate }}</b
+            ><small>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_FIRST' | translate }}</small></span
+        >
+        @if (due().followUp !== null) {
+            <span
+                ><b>{{ due().followUp }} {{ 'USER_MANAGE.NOTIFICATIONS_HOUR' | translate }}</b
+                ><small>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_SECOND' | translate }}</small></span
+            >
+        }
+    </div>
+}

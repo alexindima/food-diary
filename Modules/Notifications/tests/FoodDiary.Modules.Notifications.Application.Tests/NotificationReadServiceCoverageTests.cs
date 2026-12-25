@@ -154,6 +154,28 @@ public sealed class NotificationReadServiceCoverageTests {
         await reader.DidNotReceive().GetByUserAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TestNotification_RespectsMasterPushSettingWithAllCategoriesDisabled(bool enabled) {
+        var user = User.Create("test-push@example.com", "hash");
+        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default,
+            PushNotificationsEnabled: enabled, FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: false));
+        var subscription = WebPushSubscription.Create(user.Id, "https://push.example.com/test", "p256", "auth", locale: "ru");
+        IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
+        reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns([subscription]);
+        var service = new WebPushDeliveryAudienceService(reader, Substitute.For<IWebPushSubscriptionCleanup>(), CreateUserProfileService(user));
+        DateTime now = DateTime.UtcNow;
+
+        bool enqueue = await service.HasActiveAudienceAsync(user.Id, NotificationTypes.TestNotification, now, CancellationToken.None);
+        IReadOnlyList<WebPushDeliverySubscription> audience = await service.GetActiveAudienceAsync(
+            user.Id, NotificationTypes.TestNotification, now, CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Equal(enabled, enqueue),
+            () => Assert.Equal(enabled ? 1 : 0, audience.Count));
+    }
+
     [Fact]
     public async Task WebPushDeliveryAudienceService_GetActiveAudienceAsync_WhenCategoryDisabled_ReturnsEmpty() {
         var user = User.Create("push-disabled@example.com", "hash");

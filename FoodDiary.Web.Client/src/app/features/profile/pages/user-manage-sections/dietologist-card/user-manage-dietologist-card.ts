@@ -21,11 +21,12 @@ import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import type { DietologistPermissions, DietologistRelationship } from '../../../../../shared/models/dietologist.data';
 import type { DietologistFormValues, DietologistPermissionChange } from '../../../lib/user-manage.types';
+import type { DietologistInvitationPreset } from '../../../lib/user-manage-dietologist-form.mapper';
 import { UserManageDietologistPermissionsComponent } from '../dietologist-permissions/user-manage-dietologist-permissions';
 import { UserManageDietologistSummaryComponent } from '../dietologist-summary/user-manage-dietologist-summary';
 
 type Confirmation = {
-    kind: 'profile' | 'disconnect';
+    kind: 'profile' | 'nutrition' | 'disconnect';
     title: string;
     message: string;
     confirm: string;
@@ -65,6 +66,7 @@ export class UserManageDietologistCardComponent {
     public readonly dietologistInvite = output();
     public readonly dietologistRevoke = output();
     public readonly dietologistPermissionChange = output<DietologistPermissionChange>();
+    public readonly invitationPreset = output<DietologistInvitationPreset>();
 
     private readonly permissions = viewChild(UserManageDietologistPermissionsComponent);
     protected readonly restoreActionFocus = signal(false);
@@ -132,6 +134,22 @@ export class UserManageDietologistCardComponent {
         }
     }
 
+    protected choosePreset(preset: DietologistInvitationPreset): void {
+        if (this.dietologistRelationship() !== null || this.busy() || this.confirmation() !== null || this.isLoadingDietologist()) {
+            return;
+        }
+        if (preset === 'nutrition' && this.dietologistPermissions().shareProfile) {
+            this.confirmation.set({
+                kind: 'nutrition',
+                title: 'USER_MANAGE.DIETOLOGIST_NUTRITION_TITLE',
+                message: 'USER_MANAGE.DIETOLOGIST_NUTRITION_MESSAGE',
+                confirm: 'USER_MANAGE.DIETOLOGIST_NUTRITION_CONFIRM',
+            });
+            return;
+        }
+        this.invitationPreset.emit(preset);
+    }
+
     protected changeDietologistPermission(change: DietologistPermissionChange): void {
         if (this.busy() || this.confirmation() !== null || this.isLoadingDietologist()) {
             return;
@@ -157,11 +175,15 @@ export class UserManageDietologistCardComponent {
             return;
         }
         this.confirmation.set(null);
-        if (prompt.kind === 'profile') {
-            afterNextRender(() => this.permissions()?.focusProfileSwitch(), { injector: this.injector });
-        } else {
+        if (prompt.kind === 'disconnect') {
             this.restoreActionFocus.set(true);
+        } else {
+            this.restorePermissionFocus(prompt.kind);
         }
+    }
+
+    private restorePermissionFocus(kind: 'profile' | 'nutrition'): void {
+        afterNextRender(() => this.permissions()?.focusPermissionAction(kind), { injector: this.injector });
     }
 
     protected confirm(prompt: Confirmation): void {
@@ -171,6 +193,9 @@ export class UserManageDietologistCardComponent {
         this.confirmation.set(null);
         if (prompt.kind === 'profile') {
             this.dietologistPermissionChange.emit({ controlName: 'shareProfile', value: false });
+        } else if (prompt.kind === 'nutrition') {
+            this.invitationPreset.emit('nutrition');
+            this.restorePermissionFocus('nutrition');
         } else {
             this.dietologistRevoke.emit();
         }

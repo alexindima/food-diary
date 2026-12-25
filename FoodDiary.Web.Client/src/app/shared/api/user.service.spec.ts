@@ -359,6 +359,11 @@ function overviewForUser(user: User): UserProfileOverview {
         user,
         notificationPreferences: {
             pushNotificationsEnabled: true,
+            mealReminderEnabled: false,
+            mealReminderMinuteOfDay: 1200,
+            weightReminderEnabled: false,
+            weightReminderMinuteOfDay: 540,
+            weightReminderIsoDayOfWeek: 7,
             fastingPushNotificationsEnabled: false,
             socialPushNotificationsEnabled: true,
             fastingCheckInReminderHours: FASTING_CHECK_IN_REMINDER_HOURS,
@@ -674,6 +679,11 @@ describe('UserService overview state', () => {
             user: MOCK_USER,
             notificationPreferences: {
                 pushNotificationsEnabled: true,
+                mealReminderEnabled: false,
+                mealReminderMinuteOfDay: 1200,
+                weightReminderEnabled: false,
+                weightReminderMinuteOfDay: 540,
+                weightReminderIsoDayOfWeek: 7,
                 fastingPushNotificationsEnabled: false,
                 socialPushNotificationsEnabled: true,
                 fastingCheckInReminderHours: FASTING_CHECK_IN_REMINDER_HOURS,

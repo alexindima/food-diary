@@ -28,10 +28,11 @@
                     [dietologistStatus]="dietologistStatus()"
                     [attr.inert]="hasLoadedProfile() ? null : ''"
                     [userForm]="userForm"
+                    [savedProfile]="lastSyncedUserFormData()"
                     [planLabel]="planKey() | translate"
                     [avatar]="avatar()"
                     [securityRequested]="focusSecurity() || !!telegramUnlinkError() || !!googleLink()"
-                    [notificationsEnabled]="notifications.pushNotificationsEnabled()"
+                    [notificationsStatus]="notifications.accountStatusKey()"
                     [saving]="isSavingProfile()"
                     [hasChanges]="hasMetricChanges()"
                     [genderOptions]="genderOptions"
@@ -80,6 +81,13 @@
 
                     <fd-user-manage-notifications-card
                         profileNotifications
+                        [mealReminderEnabled]="notifications.personalReminders().mealReminderEnabled"
+                        [mealReminderMinuteOfDay]="notifications.personalReminders().mealReminderMinuteOfDay"
+                        [weightReminderEnabled]="notifications.personalReminders().weightReminderEnabled"
+                        [weightReminderMinuteOfDay]="notifications.personalReminders().weightReminderMinuteOfDay"
+                        [weightReminderIsoDayOfWeek]="notifications.personalReminders().weightReminderIsoDayOfWeek"
+                        [timeZoneId]="notifications.timeZoneId()"
+                        [fastingSavedVersion]="notifications.fastingSavedVersion()"
                         [pushNotificationsEnabled]="notifications.pushNotificationsEnabled()"
                         [isUpdatingNotifications]="notifications.isUpdatingNotifications()"
                         [pushNotificationsBusy]="notifications.pushNotificationsBusy()"
@@ -92,10 +100,12 @@
                         [fastingCheckInReminderHours]="notifications.fastingCheckInReminderHours()"
                         [fastingCheckInFollowUpReminderHours]="notifications.fastingCheckInFollowUpReminderHours()"
                         [isSchedulingTestNotification]="notifications.isSchedulingTestNotification()"
+                        [testNotificationSeconds]="notifications.testNotificationSeconds()"
                         [isLoadingConnectedDevices]="notifications.isLoadingConnectedDevices()"
                         [hasConnectedDevicesLoadError]="notifications.hasConnectedDevicesLoadError()"
                         [connectedDeviceItems]="notifications.connectedDeviceItems()"
                         [removingConnectedDeviceEndpoint]="notifications.removingConnectedDeviceEndpoint()"
+                        (personalReminderSave)="notifications.savePersonalReminderAsync($event)"
                         (pushNotificationsToggle)="notifications.togglePushNotificationsAsync()"
                         (pushNotificationsDeviceEnable)="notifications.enableDeviceNotificationsAsync()"
                         (fastingPushNotificationsToggle)="notifications.toggleFastingPushNotificationsAsync()"
@@ -124,6 +134,7 @@
                         (dietologistInvite)="inviteDietologist()"
                         (dietologistRevoke)="revokeDietologistRelationship()"
                         (dietologistPermissionChange)="onDietologistPermissionChangeRequest($event)"
+                        (invitationPreset)="applyInvitationPreset($event)"
                     />
                 </fd-user-manage-comparison-widgets>
             </div>

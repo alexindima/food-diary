@@ -1163,8 +1163,8 @@
         "tracked:NotificationWebPushOutboxMessage",
         "tracked:WebPushSubscription"
       ],
-      "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "3e6a29ab94356f746ceef49b93a4c1f134957e1a79f0436a5a3b341f47664b54"
+      "reason": "Creates the owned context and supplies owner sets. The worker retains its shared scope guard and checks pending personal reminders through a read-only eligibility port. Replay and purge retain shared transaction coordination.",
+      "technicalSourceSha256": "9378196c5f6ae236197878c639975576c92405392ad8ee1635a1068aa8d8a5fe"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1868,6 +1868,18 @@
       ],
       "reason": "Compose the owner context and narrow repositories; synchronize owner queries with the live IModuleTransactionCoordinator transaction, including after intermediate recognition flush.",
       "technicalSourceSha256": "ea702b4afa55d7832648a4aa7ddd674db16abf97399cd39e25efd47f175119b2"
+    },
+    "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs": {
+      "module": "Notifications",
+      "capabilities": [
+        "entity:FastingOccurrence",
+        "entity:FastingPlan",
+        "entity:Meal",
+        "entity:User",
+        "entity:UserPreferences",
+        "entity:WeightEntry"
+      ],
+      "reason": "Read active opted-in users by keyset and recheck current consent, schedule, fasting phase and absence of the requested entry. No health data leaves the reader."
     },
     "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs": {
       "module": "ReadModelComposition",

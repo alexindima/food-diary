@@ -79,14 +79,14 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Notification, WebPushSubscription, NotificationWebPushOutboxMessage
-- Public contract files: 32
+- Public contract files: 35
 - Observed external consumer groups: 8
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 32
-- Interfaces: 21
+- Public contract types: 35
+- Interfaces: 23
 - DTO/read-model/projection types: 2
 - Enums: 0
 - Exported repository-shaped contracts: 10
@@ -110,6 +110,8 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `interface INotificationWebPushOutbox`
 - `interface INotificationWebPushOutboxProcessor`
 - `interface INotificationWriteRepository`
+- `interface IPersonalReminderPushEligibility`
+- `interface IPersonalReminderReader`
 - `interface ITestNotificationDeliveryDispatcher`
 - `interface IWebPushConfigurationProvider`
 - `interface IWebPushDeliveryAudienceService`
@@ -122,17 +124,15 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `interface IWebPushSubscriptionWriteRepository`
 - `record NotificationReadModel`
 - `record NotificationText`
+- `record PersonalReminderSchedule`
 - `record ScheduledNotificationData`
-- `record WebPushClientConfiguration`
-- `record WebPushDeliveryOutcome`
-- `record WebPushDeliverySubscription`
-- ... 2 more type(s)
+- ... 5 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 40 matching test files across 5 layers.
+Showing 30 of 41 matching test files across 5 layers.
 - [application] `Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [domain] `Modules/Notifications/tests/FoodDiary.Modules.Notifications.Domain.Tests/IdentifierCopyContractTests.cs`
 - [infrastructure] `Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationRepositoryTests.cs`

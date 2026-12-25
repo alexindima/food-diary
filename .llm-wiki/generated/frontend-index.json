@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3248,
-    "symbols": 1000,
+    "typescriptFiles": 3251,
+    "symbols": 1002,
     "routes": 120,
     "features": 47,
-    "specs": 1036,
+    "specs": 1037,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 590,
+      "Component": 592,
       "Directive": 24,
       "Facade": 96,
       "Other": 46,
@@ -1323,9 +1323,11 @@
         "AppearanceLandscapeComponent",
         "AppearanceSamplesComponent",
         "ChangePasswordDialogComponent",
+        "FastingReminderComponent",
         "LocaleChoicesComponent",
         "PasskeysFacade",
         "PasswordSuccessDialogComponent",
+        "PersonalReminderComponent",
         "PrivacyConsentDialogComponent",
         "PrivacyConsentRowComponent",
         "PrivacyMarketingSettingsComponent",
@@ -1369,6 +1371,7 @@
         "FoodDiary.Web.Client/src/app/features/profile/dialogs/update-success-dialog/update-success-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/account-deletion.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/active-sessions.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/profile-goals.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.integration.spec.ts",
@@ -5121,7 +5124,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 119
+      "line": 120
     },
     {
       "name": "DietologistService",
@@ -6549,14 +6552,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
-      "line": 28
+      "line": 33
     },
     {
       "name": "ProfileManageFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 49
+      "line": 50
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6598,21 +6601,21 @@
       "role": "Component",
       "selector": "fd-user-manage-connected-devices",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "UserManageDietologistCardComponent",
       "role": "Component",
       "selector": "fd-user-manage-dietologist-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.ts",
-      "line": 50
+      "line": 51
     },
     {
       "name": "UserManageDietologistPermissionsComponent",
       "role": "Component",
       "selector": "fd-user-manage-dietologist-permissions",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.ts",
-      "line": 17
+      "line": 24
     },
     {
       "name": "UserManageDietologistSummaryComponent",
@@ -6626,7 +6629,21 @@
       "role": "Component",
       "selector": "fd-locale-choices",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.ts",
-      "line": 15
+      "line": 22
+    },
+    {
+      "name": "FastingReminderComponent",
+      "role": "Component",
+      "selector": "fd-fasting-reminder",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.ts",
+      "line": 29
+    },
+    {
+      "name": "PersonalReminderComponent",
+      "role": "Component",
+      "selector": "fd-personal-reminder",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.ts",
+      "line": 55
     },
     {
       "name": "UserManageNotificationsCardComponent",
@@ -6710,14 +6727,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-notifications.facade.ts",
-      "line": 30
+      "line": 37
     },
     {
       "name": "UserManageComponent",
       "role": "Component",
       "selector": "fd-user-manage",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "line": 114
+      "line": 119
     },
     {
       "name": "DietologistPromoComponent",
@@ -9448,8 +9465,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4485,
-      "russianProperties": 4485,
+      "englishProperties": 4520,
+      "russianProperties": 4520,
       "countsMatch": true
     },
     {

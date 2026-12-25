@@ -25,6 +25,11 @@ public sealed class NotificationPreferencesIntegrationTests(TestAuthApiWebApplic
         Assert.False(initialPreferences.PushNotificationsEnabled);
         Assert.True(initialPreferences.FastingPushNotificationsEnabled);
         Assert.True(initialPreferences.SocialPushNotificationsEnabled);
+        Assert.False(initialPreferences.MealReminderEnabled);
+        Assert.Equal(1200, initialPreferences.MealReminderMinuteOfDay);
+        Assert.False(initialPreferences.WeightReminderEnabled);
+        Assert.Equal(540, initialPreferences.WeightReminderMinuteOfDay);
+        Assert.Equal(7, initialPreferences.WeightReminderIsoDayOfWeek);
 
         HttpResponseMessage updateResponse = await client.PutAsJsonAsync(
             "/api/v1/notifications/preferences",
@@ -88,6 +93,38 @@ public sealed class NotificationPreferencesIntegrationTests(TestAuthApiWebApplic
         Assert.Empty(subscriptionsAfterDelete);
     }
 
+    [RequiresDockerFact]
+    public async Task PersonalReminders_PersistIndependentlyOfPushAndValidatePartialUpdates() {
+        User user = await SeedUserAsync();
+        HttpClient client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.UserIdHeader, user.Id.Value.ToString());
+        const string url = "/api/v1/notifications/preferences";
+
+        HttpResponseMessage meals = await client.PutAsJsonAsync(url, new { mealReminderEnabled = true, mealReminderMinuteOfDay = 0 });
+        meals.EnsureSuccessStatusCode();
+        HttpResponseMessage weight = await client.PutAsJsonAsync(url, new {
+            weightReminderEnabled = true, weightReminderMinuteOfDay = 1439, weightReminderIsoDayOfWeek = 1,
+        });
+        weight.EnsureSuccessStatusCode();
+        NotificationPreferencesPayload? updated = await weight.Content.ReadFromJsonAsync<NotificationPreferencesPayload>();
+        Assert.NotNull(updated);
+        Assert.False(updated.PushNotificationsEnabled);
+        Assert.True(updated.MealReminderEnabled);
+        Assert.Equal(0, updated.MealReminderMinuteOfDay);
+        Assert.True(updated.WeightReminderEnabled);
+        Assert.Equal(1439, updated.WeightReminderMinuteOfDay);
+        Assert.Equal(1, updated.WeightReminderIsoDayOfWeek);
+
+        HttpResponseMessage invalid = await client.PutAsJsonAsync(url, new { mealReminderEnabled = false, weightReminderIsoDayOfWeek = 8 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Equal(updated, await client.GetFromJsonAsync<NotificationPreferencesPayload>(url));
+
+        HttpResponseMessage pushOnly = await client.PutAsJsonAsync(url, new { pushNotificationsEnabled = true });
+        pushOnly.EnsureSuccessStatusCode();
+        Assert.Equal(updated with { PushNotificationsEnabled = true }, await client.GetFromJsonAsync<NotificationPreferencesPayload>(url));
+    }
+
     private async Task<User> SeedUserAsync() {
         AsyncServiceScope scope = factory.Services.CreateAsyncScope();
         await using (scope.ConfigureAwait(false)) {
@@ -119,7 +156,12 @@ public sealed class NotificationPreferencesIntegrationTests(TestAuthApiWebApplic
     private sealed record NotificationPreferencesPayload(
         bool PushNotificationsEnabled,
         bool FastingPushNotificationsEnabled,
-        bool SocialPushNotificationsEnabled);
+        bool SocialPushNotificationsEnabled,
+        bool MealReminderEnabled,
+        int MealReminderMinuteOfDay,
+        bool WeightReminderEnabled,
+        int WeightReminderMinuteOfDay,
+        int WeightReminderIsoDayOfWeek);
 
     [ExcludeFromCodeCoverage]
     private sealed record WebPushSubscriptionPayload(

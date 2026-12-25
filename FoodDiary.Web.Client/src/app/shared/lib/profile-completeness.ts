@@ -8,6 +8,7 @@ type ProfileInputs = {
     weightKg: number | null;
 };
 
+export const MAX_PROFILE_HEIGHT_CM = 300;
 const COMPLETE_PROFILE_PERCENTAGE = 100;
 const COMPLETION_STEPS = [
     { field: 'birthDate', target: 'birthDate', label: 'USER_MANAGE.COVER.BIRTH_DATE', title: 'USER_MANAGE.BIRTH_DATE' },
@@ -28,12 +29,16 @@ export type ProfileCompleteness = {
     percentPerField: number;
 };
 
-function hasFieldValue(value: ProfileInputs[keyof ProfileInputs]): boolean {
-    return typeof value === 'number' ? Number.isFinite(value) && value > 0 : (value?.trim().length ?? 0) > 0;
+function hasFieldValue(values: ProfileInputs, field: keyof ProfileInputs): boolean {
+    const value = values[field];
+    if (typeof value === 'number') {
+        return Number.isFinite(value) && value > 0 && (field !== 'heightCm' || value <= MAX_PROFILE_HEIGHT_CM);
+    }
+    return (value?.trim().length ?? 0) > 0;
 }
 
 export const calculateProfileCompleteness = (values: ProfileInputs): ProfileCompleteness => {
-    const steps = COMPLETION_STEPS.map(step => ({ ...step, done: hasFieldValue(values[step.field]) }));
+    const steps = COMPLETION_STEPS.map(step => ({ ...step, done: hasFieldValue(values, step.field) }));
     const completed = steps.filter(step => step.done).length;
     const percentPerField = COMPLETE_PROFILE_PERCENTAGE / steps.length;
     return {

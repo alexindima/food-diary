@@ -4,6 +4,7 @@ namespace FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 public static class NotificationTargetUrlResolver {
     public static string? Resolve(string notificationType, string? referenceId = null) {
         return notificationType switch {
+            NotificationTypes.TestNotification => "/profile",
             NotificationTypes.PasswordSetupSuggested => "/profile?intent=set-password",
             NotificationTypes.FastingCheckInReminder => "/fasting?intent=check-in",
             NotificationTypes.FastingCompleted => "/fasting?intent=session-complete",
@@ -20,6 +21,8 @@ public static class NotificationTargetUrlResolver {
             NotificationTypes.NewClientTask => "/recommendations",
             NotificationTypes.ClientTaskCancelled => "/recommendations",
             NotificationTypes.ClientTaskDueSoon => "/recommendations",
+            NotificationTypes.MealReminder => "/dashboard?intent=log-meal",
+            NotificationTypes.WeightReminder => "/weight-history",
             NotificationTypes.WeeklyGoalReminder => "/weekly-check-in",
             NotificationTypes.ClientTaskChangedForDietologist when !string.IsNullOrWhiteSpace(referenceId) =>
                 $"/dietologist/clients/{referenceId}",

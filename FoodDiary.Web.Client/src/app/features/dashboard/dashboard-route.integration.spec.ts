@@ -935,6 +935,21 @@ describe('Dashboard date filter and route state', () => {
     });
 });
 
+describe('Personal meal reminder destination', () => {
+    it.each([true, false])('focuses the available meal entry action once (premium=%s)', async premium => {
+        useDashboardDay();
+        const { router, harness, readSnapshot } = await renderDashboardAsync(makeSnapshot(), null, {
+            startUrl: '/dashboard?intent=log-meal&campaign=diary',
+            realMealComposer: premium,
+        });
+        await harness.fixture.whenStable();
+        const selector = premium ? '.ai-input-bar__input' : '.ai-input-action-bar__manual button';
+        expect(document.activeElement).toBe(element(harness, `fd-dashboard-quick-add ${selector}`));
+        expect(router.url).toBe('/dashboard?campaign=diary');
+        expect(readSnapshot).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('Dashboard date selection recovery and localization', () => {
     it('rejects a pending registered date change when a different route supersedes it', async () => {
         const { harness, developmentScreens, readSnapshot, router } = await renderDashboardAsync();

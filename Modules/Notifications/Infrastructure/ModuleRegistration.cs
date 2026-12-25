@@ -48,7 +48,8 @@ public static class ModuleRegistration {
                 provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILogger<NotificationWebPushOutboxProcessor>>(),
                 provider.GetRequiredService<IFastingPushEligibility>(),
                 provider.GetRequiredService<IWeeklyGoalPushEligibility>(), scopeGuard.EnsureCleanEntry,
-                provider.GetRequiredService<IClientTaskPushEligibility>());
+                provider.GetRequiredService<IClientTaskPushEligibility>(),
+                provider.GetRequiredService<IPersonalReminderPushEligibility>());
         });
         services.AddScoped<IWebPushSubscriptionLock, WebPushSubscriptionLock>();
         services.AddScoped<IWebPushSubscriptionCleanup, WebPushSubscriptionCleanup>();

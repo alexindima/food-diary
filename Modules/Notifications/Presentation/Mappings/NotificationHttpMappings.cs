@@ -40,7 +40,12 @@ public static class NotificationHttpMappings {
                     request.FastingPushNotificationsEnabled,
                     request.SocialPushNotificationsEnabled,
                     request.FastingCheckInReminderHours,
-                    request.FastingCheckInFollowUpReminderHours);
+                    request.FastingCheckInFollowUpReminderHours,
+                    request.MealReminderEnabled,
+                    request.MealReminderMinuteOfDay,
+                    request.WeightReminderEnabled,
+                    request.WeightReminderMinuteOfDay,
+                    request.WeightReminderIsoDayOfWeek);
     }
 
     public static GetWebPushConfigurationQuery ToWebPushConfigurationQuery() => new();
@@ -93,7 +98,12 @@ public static class NotificationHttpMappings {
                     model.FastingPushNotificationsEnabled,
                     model.SocialPushNotificationsEnabled,
                     model.FastingCheckInReminderHours,
-                    model.FastingCheckInFollowUpReminderHours);
+                    model.FastingCheckInFollowUpReminderHours,
+                    model.MealReminderEnabled,
+                    model.MealReminderMinuteOfDay,
+                    model.WeightReminderEnabled,
+                    model.WeightReminderMinuteOfDay,
+                    model.WeightReminderIsoDayOfWeek);
     }
 
     extension(WebPushSubscriptionModel subscription) {

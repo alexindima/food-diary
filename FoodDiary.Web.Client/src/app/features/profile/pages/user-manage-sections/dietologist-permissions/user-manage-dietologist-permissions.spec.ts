@@ -51,7 +51,7 @@ describe('UserManageDietologistPermissionsComponent', () => {
         if (!(button instanceof HTMLButtonElement)) {
             throw new Error('Expected the profile switch');
         }
-        component.focusProfileSwitch();
+        component.focusPermissionAction('profile');
         expect(document.activeElement).toBe(button);
         button.click();
         fixture.detectChanges();

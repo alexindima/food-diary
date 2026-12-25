@@ -4,10 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { FASTING_REMINDER_PRESETS } from '../../../../../shared/lib/fasting-reminder-presets';
+import { DEFAULT_PERSONAL_REMINDERS } from '../../../../../shared/models/notification.data';
 import { UserManageNotificationsCardComponent } from './user-manage-notifications-card';
 
-const CUSTOM_FIRST_REMINDER_HOURS = 3;
-const CUSTOM_FOLLOW_UP_REMINDER_HOURS = 11;
 const REMINDER_INPUT_COUNT = 2;
 
 let fixture: ComponentFixture<UserManageNotificationsCardComponent>;
@@ -34,76 +33,114 @@ describe('UserManageNotificationsCardComponent status state', () => {
         expect(component['notificationsStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_DEVICE_REMOVING');
     });
 
-    it('derives push notification account, device, and hint states', async () => {
-        await createComponentAsync({
-            pushNotificationsEnabled: false,
-            pushNotificationsSupported: true,
-            pushNotificationsSubscribed: false,
-            notificationPermission: 'default',
-        });
-
-        expect(component['pushNotificationsAccountStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_DISABLED');
-        expect(component['pushNotificationsDeviceStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_DEVICE_IDLE');
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_DISABLED_HINT');
-
-        fixture.componentRef.setInput('pushNotificationsEnabled', true);
+    it('offers personal reminders without prompting for push permission', async () => {
+        await createComponentAsync({ pushNotificationsEnabled: false, pushNotificationsSupported: false });
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_DISABLED_HINT');
+        expect(host.querySelectorAll('fd-personal-reminder')).toHaveLength(2);
+        expect(host.querySelector('fd-fasting-reminder')).toBeNull();
+        const save = vi.fn();
+        component.personalReminderSave.subscribe(save);
+        click('fd-personal-reminder[kind="meal"] .setup button');
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_PREVIEW_IN_APP');
+        expect(host.querySelector('fd-ui-time-input input')).toBeInstanceOf(HTMLInputElement);
+        expect(save).not.toHaveBeenCalled();
+        click('fd-personal-reminder .save button');
+        const evening = 1200;
+        expect(save).toHaveBeenCalledExactlyOnceWith({ mealReminderEnabled: true, mealReminderMinuteOfDay: evening });
+        fixture.componentRef.setInput('mealReminderEnabled', true);
         fixture.detectChanges();
-        expect(component['pushNotificationsAccountStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_ENABLED');
-        expect(component['pushNotificationsDeviceStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_SETUP_REQUIRED');
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_SETUP_REQUIRED_HINT');
-
-        fixture.componentRef.setInput('notificationPermission', 'granted');
-        fixture.detectChanges();
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_PERMISSION_GRANTED_HINT');
-        expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('USER_MANAGE.NOTIFICATIONS_SETUP_REQUIRED_HINT');
-
-        fixture.componentRef.setInput('pushNotificationsSubscribed', true);
-        fixture.detectChanges();
-        expect(component['pushNotificationsDeviceStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_ENABLED');
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_ENABLED_HINT');
+        expect(host.querySelector('fd-ui-time-input')).toBeNull();
+        expect(host.textContent).toContain('20:00');
+        click('fd-personal-reminder[kind="meal"] button[role="switch"]');
+        expect(save).toHaveBeenLastCalledWith({ mealReminderEnabled: false, mealReminderMinuteOfDay: evening });
     });
 
-    it('prioritizes blocked and unsupported device states', async () => {
-        await createComponentAsync({
-            pushNotificationsEnabled: true,
-            pushNotificationsSupported: true,
-            notificationPermission: 'denied',
+    it('retains the saved schedule after cancellation and protects drafts while saving', async () => {
+        await createComponentAsync({ pushNotificationsSubscribed: true });
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.personalReminderSave.subscribe(save);
+        click('fd-personal-reminder[kind="weight"] .setup button');
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_PREVIEW_PUSH');
+        expect(host.textContent).toContain('Sunday');
+        click('fd-personal-reminder .editor fd-ui-button button');
+        expect(save).not.toHaveBeenCalled();
+        expect(host.querySelector('fd-ui-time-input')).toBeNull();
+        click('fd-personal-reminder[kind="weight"] .setup button');
+        fixture.componentRef.setInput('isUpdatingNotifications', true);
+        fixture.detectChanges();
+        click('fd-personal-reminder .save button');
+        expect(save).not.toHaveBeenCalled();
+        fixture.componentRef.setInput('isUpdatingNotifications', false);
+        fixture.detectChanges();
+        click('fd-personal-reminder .save button');
+        const morning = 540;
+        const sunday = 7;
+        expect(save).toHaveBeenCalledExactlyOnceWith({
+            weightReminderEnabled: true,
+            weightReminderMinuteOfDay: morning,
+            weightReminderIsoDayOfWeek: sunday,
         });
+    });
 
-        expect(component['pushNotificationsDeviceStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_BLOCKED');
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_BLOCKED_HINT');
-
+    it('prioritizes blocked and unsupported device states over a stale subscription', async () => {
+        await createComponentAsync({ pushNotificationsSubscribed: true, notificationPermission: 'denied' });
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_STATUS_BLOCKED');
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_BLOCKED_HINT');
         fixture.componentRef.setInput('pushNotificationsSupported', false);
         fixture.detectChanges();
-        expect(component['pushNotificationsDeviceStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_UNSUPPORTED');
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_UNSUPPORTED_HINT');
-
-        fixture.componentRef.setInput('notificationPermission', 'unsupported');
-        fixture.detectChanges();
-        expect(component['pushNotificationsDeviceStatusKey']()).toBe('USER_MANAGE.NOTIFICATIONS_STATUS_UNSUPPORTED');
-        expect(component['pushNotificationsHintKey']()).toBe('USER_MANAGE.NOTIFICATIONS_UNSUPPORTED_HINT');
-    });
-
-    it('derives active fasting preset from reminder hours', async () => {
-        const preset = requiredItem(FASTING_REMINDER_PRESETS, 0);
-        await createComponentAsync({
-            fastingCheckInReminderHours: preset.firstReminderHours,
-            fastingCheckInFollowUpReminderHours: preset.followUpReminderHours,
-        });
-
-        expect(component['activeFastingReminderPresetId']()).toBe(preset.id);
-
-        fixture.componentRef.setInput('fastingCheckInReminderHours', CUSTOM_FIRST_REMINDER_HOURS);
-        fixture.componentRef.setInput('fastingCheckInFollowUpReminderHours', CUSTOM_FOLLOW_UP_REMINDER_HOURS);
-        fixture.detectChanges();
-        expect(component['activeFastingReminderPresetId']()).toBeNull();
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_STATUS_UNSUPPORTED');
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_UNSUPPORTED_HINT');
     });
 });
 
 describe('Notification reminder draft protection', () => {
-    it('locks reminder fields and presets while saving and makes them available again afterward', async () => {
-        await createComponentAsync({ isUpdatingNotifications: true });
+    it.each(['meal', 'weight'])('offers %s setup without announcing the draft as active', async kind => {
+        await createComponentAsync();
         const host = fixture.nativeElement as HTMLElement;
+        const card = `fd-personal-reminder[kind="${kind}"]`;
+        const setup = host.querySelector(`${card} .setup button`);
+        expect(setup).toBeInstanceOf(HTMLButtonElement);
+        expect(setup?.getAttribute('aria-expanded')).toBe('false');
+        click(`${card} .setup button`);
+        expect(setup?.getAttribute('aria-expanded')).toBe('true');
+        const editor = host.querySelector(`${card} .editor`);
+        expect(editor).toBeInstanceOf(HTMLElement);
+        expect(editor?.id).toBe(setup?.getAttribute('aria-controls'));
+        expect(host.querySelector(`${card} [role="switch"]`)).toBeNull();
+        click(`${card} .setup button`);
+        expect(setup?.getAttribute('aria-expanded')).toBe('false');
+        expect(host.querySelector(`${card} .editor`)).toBeNull();
+    });
+
+    it('shows legacy fasting delays in delivery order without saving on open', async () => {
+        const first = 2;
+        const last = 4;
+        await createComponentAsync({ fastingCheckInReminderHours: last, fastingCheckInFollowUpReminderHours: first });
+        const host = fixture.nativeElement as HTMLElement;
+        const due = (): number[] => Array.from(host.querySelectorAll('.timeline b'), item => Number.parseInt(item.textContent, 10));
+        const changed = vi.fn();
+        component.fastingReminderHoursChange.subscribe(changed);
+        expect(due()).toEqual([first, last]);
+        click('fd-fasting-reminder .edit button');
+        const fields = host.querySelectorAll<HTMLInputElement>('.user-manage__notifications-reminders input');
+        expect(Array.from(fields, item => item.valueAsNumber)).toEqual([first, last]);
+        click('fd-fasting-reminder .actions button');
+        expect(changed).not.toHaveBeenCalled();
+        fixture.componentRef.setInput('fastingCheckInReminderHours', first);
+        fixture.detectChanges();
+        expect(due()).toEqual([first]);
+    });
+
+    it('locks fasting reminder fields while saving and commits the selected preset only on save', async () => {
+        await createComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.timeline')).toBeInstanceOf(HTMLElement);
+        click('fd-fasting-reminder .edit button');
+        fixture.componentRef.setInput('isUpdatingNotifications', true);
+        fixture.detectChanges();
         const inputs = host.querySelectorAll<HTMLInputElement>('.user-manage__notifications-reminders input[type="number"]');
         const presets = host.querySelectorAll<HTMLButtonElement>('.user-manage__preset-button button');
         expect(inputs).toHaveLength(REMINDER_INPUT_COUNT);
@@ -118,12 +155,42 @@ describe('Notification reminder draft protection', () => {
         fixture.detectChanges();
         expect(Array.from(inputs).every(input => !input.disabled)).toBe(true);
         expect(Array.from(presets).every(button => !button.disabled)).toBe(true);
-        requiredItem(presets, 0).click();
+        click('.user-manage__preset-button button');
+        expect(applied).not.toHaveBeenCalled();
+        click('.user-manage__notifications-reminder-save button');
         expect(applied).toHaveBeenCalledExactlyOnceWith(FASTING_REMINDER_PRESETS[0]);
+        fixture.componentRef.setInput('fastingSavedVersion', 1);
+        fixture.detectChanges();
+        expect(host.querySelector('.timeline')).toBeInstanceOf(HTMLElement);
     });
 });
 
+function click(selector: string): void {
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(selector);
+    if (button === null) {
+        throw new Error(`Expected a button matching ${selector}`);
+    }
+    button.click();
+    fixture.detectChanges();
+}
+
 describe('Push setup on the current device', () => {
+    it('offers a test next to the connected browser independently of reminder preferences', async () => {
+        await createComponentAsync({
+            pushNotificationsSubscribed: true,
+            fastingPushNotificationsEnabled: false,
+            socialPushNotificationsEnabled: false,
+        });
+        const schedule = vi.fn();
+        component.testNotificationSchedule.subscribe(schedule);
+        const selector = '.device-status .user-manage__notifications-action-button';
+        click(`${selector} button`);
+        expect(schedule).toHaveBeenCalledOnce();
+        fixture.componentRef.setInput('pushNotificationsEnabled', false);
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).querySelector(selector)).toBeNull();
+    });
+
     it('offers device setup when account notifications are enabled without a local subscription', async () => {
         await createComponentAsync();
         const host = fixture.nativeElement as HTMLElement;
@@ -131,6 +198,7 @@ describe('Push setup on the current device', () => {
 
         expect(button, 'An enabled account needs a direct action to set up this PWA device.').not.toBeNull();
         expect(button?.textContent).toContain('USER_MANAGE.NOTIFICATIONS_ENABLE_DEVICE');
+        expect(host.querySelector('.user-manage__notifications-action-button')).toBeNull();
         expect(button?.disabled).toBe(false);
     });
 
@@ -198,6 +266,9 @@ async function createComponentAsync(overrides: Partial<NotificationsCardInputs> 
         ...overrides,
     };
 
+    for (const [key, value] of Object.entries(DEFAULT_PERSONAL_REMINDERS)) {
+        fixture.componentRef.setInput(key, value);
+    }
     fixture.componentRef.setInput('pushNotificationsEnabled', inputs.pushNotificationsEnabled);
     fixture.componentRef.setInput('isUpdatingNotifications', inputs.isUpdatingNotifications);
     fixture.componentRef.setInput('pushNotificationsBusy', inputs.pushNotificationsBusy);

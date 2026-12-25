@@ -15,7 +15,12 @@ import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/re
 import { ProfileManageFacade } from './profile-manage.facade';
 import { DEFAULT_DIETOLOGIST_PERMISSIONS } from './user-manage.config';
 import type { DietologistFormValues, DietologistPermissionChange, DietologistPermissionControlName } from './user-manage.types';
-import { getDietologistPermissions, mapDietologistRelationshipToForm } from './user-manage-dietologist-form.mapper';
+import {
+    DIETOLOGIST_INVITATION_PRESETS,
+    type DietologistInvitationPreset,
+    getDietologistPermissions,
+    mapDietologistRelationshipToForm,
+} from './user-manage-dietologist-form.mapper';
 import { createDietologistFormModel } from './user-manage-form.mapper';
 
 const SAVED_FEEDBACK_MS = 1800;
@@ -131,6 +136,14 @@ export class ProfileDietologistFacade {
                     this.setDietologistError('USER_MANAGE.DIETOLOGIST_INVITE_ERROR');
                 },
             });
+    }
+
+    public applyInvitationPreset(preset: DietologistInvitationPreset): void {
+        if (this.hasDietologistRelationship() || this.isLoadingDietologist() || this.isSavingDietologist() || this.loadFailed()) {
+            return;
+        }
+        this.dietologistFormModel.update(current => ({ ...current, ...DIETOLOGIST_INVITATION_PRESETS[preset] }));
+        this.updateDietologistPermissionsState();
     }
 
     public updateDietologistPermission(controlName: DietologistPermissionControlName, nextValue: boolean): void {

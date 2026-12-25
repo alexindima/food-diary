@@ -51,5 +51,10 @@ internal sealed class UserNotificationProfileService(
             user.FastingPushNotificationsEnabled,
             user.SocialPushNotificationsEnabled,
             user.FastingCheckInReminderHours,
-            user.FastingCheckInFollowUpReminderHours);
+            user.FastingCheckInFollowUpReminderHours,
+            user.Preferences.MealReminderEnabled,
+            user.Preferences.MealReminderMinuteOfDay,
+            user.Preferences.WeightReminderEnabled,
+            user.Preferences.WeightReminderMinuteOfDay,
+            user.Preferences.WeightReminderIsoDayOfWeek);
 }

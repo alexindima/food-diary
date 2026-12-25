@@ -71,7 +71,12 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
             user.Id, user.HasPassword, user.Preferences.Language,
             user.Preferences.PushNotificationsEnabled, user.Preferences.FastingPushNotificationsEnabled,
             user.Preferences.SocialPushNotificationsEnabled, user.Preferences.FastingCheckInReminderHours,
-            user.Preferences.FastingCheckInFollowUpReminderHours), cancellationToken);
+            user.Preferences.FastingCheckInFollowUpReminderHours,
+            user.Preferences.MealReminderEnabled,
+            user.Preferences.MealReminderMinuteOfDay,
+            user.Preferences.WeightReminderEnabled,
+            user.Preferences.WeightReminderMinuteOfDay,
+            user.Preferences.WeightReminderIsoDayOfWeek), cancellationToken);
     }
 
     public async Task<Result<UserAiProfileModel>> GetAiProfileAsync(UserId userId, CancellationToken cancellationToken = default) {

@@ -34,6 +34,7 @@ import { ProfileCompletionComponent } from './profile-completion';
 })
 export class ProfileCoverComponent {
     public readonly userForm = input.required<FieldTree<UserFormValues>>();
+    public readonly savedProfile = input.required<UserFormValues>();
     public readonly currentWeight = input.required<number | null | undefined>();
     public readonly hasWeightLoadError = input(false);
     public readonly weightRetry = output();
@@ -62,19 +63,13 @@ export class ProfileCoverComponent {
     });
 
     protected readonly completion = computed(() => {
-        const form = this.userForm();
         const weightKg = this.currentWeight();
         if (weightKg === undefined || this.hasWeightLoadError()) {
             return null;
         }
 
-        return calculateProfileCompleteness({
-            weightKg,
-            birthDate: form.birthDate().value(),
-            gender: form.gender().value(),
-            heightCm: form.heightCm().value(),
-            activityLevel: form.activityLevel().value(),
-        });
+        const { birthDate, gender, heightCm, activityLevel } = this.savedProfile();
+        return calculateProfileCompleteness({ birthDate, gender, heightCm, activityLevel, weightKg });
     });
 
     protected requestAvatarClear(): void {

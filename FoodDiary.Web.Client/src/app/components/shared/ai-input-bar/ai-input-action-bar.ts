@@ -41,11 +41,16 @@ export class AiInputActionBarComponent {
         return this.mode() === 'emit' ? 'AI_INPUT_BAR.ADD_PRODUCT' : 'AI_INPUT_BAR.ADD_MANUALLY';
     });
 
+    // eslint-disable-next-line local/prefer-protected-template-members -- The parent forwards focus when a meal reminder opens the dashboard.
+    public focus(): void {
+        const target = this.isPremium() ? this.composer() : this.manualButton();
+        target.focus();
+    }
+
     public constructor() {
         afterRenderEffect(() => {
             if (this.inlineMeal() !== null && this.active()) {
-                const target = this.isPremium() ? this.composer() : this.manualButton();
-                target.focus();
+                this.focus();
             }
         });
     }

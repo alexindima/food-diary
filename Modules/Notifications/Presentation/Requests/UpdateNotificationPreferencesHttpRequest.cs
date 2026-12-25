@@ -5,4 +5,9 @@ public sealed record UpdateNotificationPreferencesHttpRequest(
     bool? FastingPushNotificationsEnabled,
     bool? SocialPushNotificationsEnabled,
     int? FastingCheckInReminderHours,
-    int? FastingCheckInFollowUpReminderHours);
+    int? FastingCheckInFollowUpReminderHours,
+    bool? MealReminderEnabled = null,
+    int? MealReminderMinuteOfDay = null,
+    bool? WeightReminderEnabled = null,
+    int? WeightReminderMinuteOfDay = null,
+    int? WeightReminderIsoDayOfWeek = null);

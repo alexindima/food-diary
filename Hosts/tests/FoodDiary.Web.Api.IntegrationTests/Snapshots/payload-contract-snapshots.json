@@ -509,8 +509,13 @@
       "fastingCheckInFollowUpReminderHours",
       "fastingCheckInReminderHours",
       "fastingPushNotificationsEnabled",
+      "mealReminderEnabled",
+      "mealReminderMinuteOfDay",
       "pushNotificationsEnabled",
-      "socialPushNotificationsEnabled"
+      "socialPushNotificationsEnabled",
+      "weightReminderEnabled",
+      "weightReminderIsoDayOfWeek",
+      "weightReminderMinuteOfDay"
     ],
     "webPushSubscriptionsCount": 0,
     "dietologistRelationshipIsNull": true

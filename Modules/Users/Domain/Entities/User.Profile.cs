@@ -120,7 +120,7 @@ public sealed partial class User {
             return;
         }
         TimeZoneId = zone.Id;
-        Preferences.Touch();
+        Preferences.UpdatePersonalReminders(default, preferencesChanged: false, timeZoneChanged: true);
     }
 
     public void UpdatePersonalInfo(
@@ -217,7 +217,8 @@ public sealed partial class User {
 
     public void UpdatePreferences(UserPreferenceUpdate update) {
         EnsureNotDeleted();
-        if (ApplyPreferencesChanges(
+        update.PersonalReminders.Validate();
+        bool preferencesChanged = ApplyPreferencesChanges(
             update.DashboardLayoutJson,
             update.Language,
             update.Theme,
@@ -227,9 +228,8 @@ public sealed partial class User {
             update.SocialPushNotificationsEnabled,
             update.ReminderDelays,
             update.SurfaceStyle,
-            update.MeasurementSystem)) {
-            Preferences.Touch();
-        }
+            update.MeasurementSystem);
+        Preferences.UpdatePersonalReminders(update.PersonalReminders, preferencesChanged);
     }
 
     public void UpdateProfileMedia(

@@ -61,6 +61,8 @@ public sealed class WebPushDeliveryAudienceService(
 
     internal static bool IsCategoryEnabled(UserNotificationProfileModel user, string notificationType) {
         return notificationType switch {
+            NotificationTypes.MealReminder => user.MealReminderEnabled,
+            NotificationTypes.WeightReminder => user.WeightReminderEnabled,
             NotificationTypes.FastingCompleted => user.FastingPushNotificationsEnabled,
             NotificationTypes.EatingWindowStarted => user.FastingPushNotificationsEnabled,
             NotificationTypes.FastingWindowStarted => user.FastingPushNotificationsEnabled,

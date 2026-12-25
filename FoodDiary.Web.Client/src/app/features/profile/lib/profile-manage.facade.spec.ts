@@ -47,6 +47,11 @@ const overview: UserProfileOverview = {
     user,
     notificationPreferences: {
         pushNotificationsEnabled: true,
+        mealReminderEnabled: false,
+        mealReminderMinuteOfDay: 1200,
+        weightReminderEnabled: false,
+        weightReminderMinuteOfDay: 540,
+        weightReminderIsoDayOfWeek: 7,
         fastingPushNotificationsEnabled: false,
         socialPushNotificationsEnabled: true,
         fastingCheckInReminderHours: 12,
@@ -118,11 +123,9 @@ beforeEach(() => {
     notificationService = {
         updateNotificationPreferences: vi.fn().mockReturnValue(
             of({
+                ...overview.notificationPreferences,
                 pushNotificationsEnabled: false,
                 fastingPushNotificationsEnabled: true,
-                socialPushNotificationsEnabled: true,
-                fastingCheckInReminderHours: 12,
-                fastingCheckInFollowUpReminderHours: 20,
             }),
         ),
         getWebPushSubscriptions: vi.fn().mockReturnValue(of(overview.webPushSubscriptions)),
@@ -714,23 +717,26 @@ describe('ProfileManageFacade profile goals', () => {
         expect(facade.user()?.goalsRevision).toBe('3');
     });
 
-    it('keeps a committed goal after a failed second write and retries only the profile', async () => {
-        updateGoals.mockReturnValueOnce(of(goals));
-        userService.update.mockReturnValueOnce(of(null));
-        expect(await facade.saveProfileAsync(profile, patch)).toBe(false);
-        expect(userService.update).toHaveBeenCalledWith(profile);
-        expect(facade.user()).toMatchObject({ goalsRevision: '2', desiredWeightKg: 68 });
-        expect(facade.goalSavedVersion()).toBe(1);
-        expect(facade.profileSavedVersion()).toBe(0);
-        expect(facade.globalError()).toBe('USER_MANAGE.UPDATE_ERROR');
+    it.each([of(null), throwError(() => new Error('unavailable'))])(
+        'reports a committed goal after a failed second write and retries only the profile',
+        async result => {
+            updateGoals.mockReturnValueOnce(of(goals));
+            userService.update.mockReturnValueOnce(result);
+            expect(await facade.saveProfileAsync(profile, patch)).toBe(false);
+            expect(userService.update).toHaveBeenCalledWith(profile);
+            expect(facade.user()).toMatchObject({ goalsRevision: '2', desiredWeightKg: 68 });
+            expect(facade.goalSavedVersion()).toBe(1);
+            expect(facade.profileSavedVersion()).toBe(0);
+            expect(facade.globalError()).toBe('USER_MANAGE.GOALS_SAVED_PROFILE_ERROR');
 
-        userService.update.mockReturnValueOnce(of({ ...facade.user(), heightCm: 170 }));
-        expect(await facade.saveProfileAsync(profile)).toBe(true);
-        expect(facade.user()).toMatchObject({ heightCm: 170, goalsRevision: '2', desiredWeightKg: 68 });
-        expect(facade.profileSavedVersion()).toBe(1);
-        expect(facade.globalError()).toBeNull();
-        expect(updateGoals).toHaveBeenCalledTimes(1);
-    });
+            userService.update.mockReturnValueOnce(of({ ...facade.user(), heightCm: 170 }));
+            expect(await facade.saveProfileAsync(profile)).toBe(true);
+            expect(facade.user()).toMatchObject({ heightCm: 170, goalsRevision: '2', desiredWeightKg: 68 });
+            expect(facade.profileSavedVersion()).toBe(1);
+            expect(facade.globalError()).toBeNull();
+            expect(updateGoals).toHaveBeenCalledTimes(1);
+        },
+    );
 
     it.each([undefined, '', ' ', '0'])('refuses missing or stale revision %s before either write', async expectedRevision => {
         expect(await facade.saveProfileAsync(profile, { ...patch, expectedRevision })).toBe(false);
@@ -961,10 +967,11 @@ describe('ProfileManageFacade pending notification changes', () => {
         expect(facade.user()).toBeNull();
         expect(facade.isUpdatingNotifications()).toBe(false);
 
-        pendingOverview.next({ ...overview, notificationPreferences: saved });
+        pendingOverview.next(overview);
         pendingOverview.complete();
 
-        expect(facade.user()).toEqual({ ...user, ...saved });
+        expect(facade.user()).toEqual({ ...user, ...change });
+        expect(facade.notificationPreferences()).toEqual(saved);
         expect(facade.globalError()).toBeNull();
     });
 

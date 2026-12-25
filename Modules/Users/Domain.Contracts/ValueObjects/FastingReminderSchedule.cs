@@ -19,6 +19,11 @@ public sealed record FastingReminderSchedule {
     public static FastingReminderSchedule FromStoredHours(int firstHours, int followUpHours) => new(firstHours, followUpHours);
 
     public FastingReminderSchedule Merge(FastingReminderDelayUpdate update) {
+        // Existing legacy delays must survive edits to unrelated preferences unchanged.
+        if (update == default) {
+            return this;
+        }
+
         FastingReminderSettings.EnsureHour(update.FirstHours, "fastingCheckInReminderHours");
         FastingReminderSettings.EnsureHour(update.FollowUpHours, "fastingCheckInFollowUpReminderHours");
         int first = update.FirstHours ?? FirstHours;

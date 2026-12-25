@@ -12,6 +12,11 @@ export interface NotificationPreferencesHttpResponse {
     fastingCheckInFollowUpReminderHours?: number;
     fastingCheckInReminderHours?: number;
     fastingPushNotificationsEnabled?: boolean;
+    mealReminderEnabled?: boolean;
+    mealReminderMinuteOfDay?: number;
     pushNotificationsEnabled?: boolean;
     socialPushNotificationsEnabled?: boolean;
+    weightReminderEnabled?: boolean;
+    weightReminderIsoDayOfWeek?: number;
+    weightReminderMinuteOfDay?: number;
 }

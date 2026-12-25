@@ -3,6 +3,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { interval, map, startWith, switchMap, takeWhile } from 'rxjs';
 
 import { FrontendObservabilityService } from '../../../../../services/frontend-observability.service';
 import { LocalizationService } from '../../../../../shared/i18n/localization.service';
@@ -11,6 +12,12 @@ import {
     type FastingReminderPreset,
     resolveFastingReminderPresetId,
 } from '../../../../../shared/lib/fasting-reminder-presets';
+import { MS_PER_SECOND } from '../../../../../shared/lib/time.constants';
+import {
+    DEFAULT_PERSONAL_REMINDERS,
+    type PersonalReminderChange,
+    type PersonalReminderSettings,
+} from '../../../../../shared/models/notification.data';
 import type { User } from '../../../../../shared/models/user.data';
 import { BrowserNotificationCapabilityService } from '../../../../../shared/notifications/browser-notification-capability.service';
 import { NotificationService, type WebPushSubscriptionItem } from '../../../../../shared/notifications/notification.service';
@@ -48,6 +55,12 @@ export class UserManageNotificationsFacade {
     public readonly notificationsChangedVersion = this.notificationService.notificationsChangedVersion;
     public readonly isUpdatingNotifications = this.facade.isUpdatingNotifications;
     public readonly isSchedulingTestNotification = signal(false);
+    public readonly testNotificationSeconds = signal(0);
+    public readonly personalReminders = computed<PersonalReminderSettings>(
+        () => this.facade.notificationPreferences() ?? DEFAULT_PERSONAL_REMINDERS,
+    );
+    public readonly timeZoneId = computed(() => this.facade.user()?.timeZoneId ?? null);
+    public readonly fastingSavedVersion = signal(0);
     public readonly pushNotificationsEnabled = computed(() => this.facade.user()?.pushNotificationsEnabled ?? false);
     public readonly fastingPushNotificationsEnabled = computed(() => this.facade.user()?.fastingPushNotificationsEnabled ?? true);
     public readonly socialPushNotificationsEnabled = computed(() => this.facade.user()?.socialPushNotificationsEnabled ?? true);
@@ -62,6 +75,17 @@ export class UserManageNotificationsFacade {
     public readonly isLoadingConnectedDevices = this.facade.isLoadingWebPushSubscriptions;
     public readonly hasConnectedDevicesLoadError = this.facade.hasWebPushSubscriptionsLoadError;
     public readonly removingConnectedDeviceEndpoint = this.facade.removingWebPushSubscriptionEndpoint;
+    public readonly accountStatusKey = computed(() => {
+        if (!this.pushNotificationsEnabled()) {
+            return 'USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_DISABLED';
+        }
+        const noDevices =
+            !this.isLoadingConnectedDevices() &&
+            !this.hasConnectedDevicesLoadError() &&
+            !this.pushNotificationsSubscribed() &&
+            this.connectedDevices().length === 0;
+        return noDevices ? 'USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_NO_DEVICES' : 'USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_ENABLED';
+    });
     public readonly connectedDeviceItems = computed<ConnectedDeviceViewModel[]>(() => {
         this.languageChange();
         return buildConnectedDeviceItems(
@@ -107,6 +131,22 @@ export class UserManageNotificationsFacade {
             socialEnabled: user.socialPushNotificationsEnabled,
         });
         this.hasTrackedNotificationsView.set(true);
+    }
+
+    public async savePersonalReminderAsync(change: PersonalReminderChange): Promise<void> {
+        const owner = this.facade.user();
+        if (owner === null || this.isUpdatingNotifications()) {
+            return;
+        }
+        const result = await this.facade.updateNotificationPreferencesAsync(change);
+        if (!this.isCurrentProfileUser(owner)) {
+            return;
+        }
+        if (result === null) {
+            this.toastService.error(this.translateService.instant('USER_MANAGE.NOTIFICATIONS_PERSONAL_SAVE_FAILED'));
+            return;
+        }
+        this.toastService.info(this.translateService.instant('USER_MANAGE.NOTIFICATIONS_PERSONAL_SAVED'));
     }
 
     public async togglePushNotificationsAsync(): Promise<void> {
@@ -249,9 +289,15 @@ export class UserManageNotificationsFacade {
             fastingCheckInFollowUpReminderHours: followUpReminder,
         });
         if (user === null) {
+            const saved = this.savedReminderTiming;
+            if (saved !== null) {
+                this.fastingCheckInReminderHours.set(saved.first);
+                this.fastingCheckInFollowUpReminderHours.set(saved.followUp);
+            }
             return;
         }
 
+        this.fastingSavedVersion.update(version => version + 1);
         const activePresetId = this.getActiveFastingReminderPresetId();
         this.frontendObservability.recordFastingReminderTimingSaved({
             firstReminderHours: firstReminder,
@@ -321,33 +367,41 @@ export class UserManageNotificationsFacade {
     }
 
     public scheduleTestNotification(): void {
-        if (this.isSchedulingTestNotification()) {
+        const owner = this.facade.user();
+        if (owner?.pushNotificationsEnabled !== true || this.isSchedulingTestNotification() || this.testNotificationSeconds() > 0) {
             return;
         }
 
+        const request = { type: 'TestNotification', delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS };
         this.isSchedulingTestNotification.set(true);
         this.notificationService
-            .scheduleTestNotification({
-                delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS,
-                type: 'FastingCompleted',
-            })
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: () => {
+            .scheduleTestNotification(request)
+            .pipe(
+                switchMap(({ scheduledAtUtc, delaySeconds }) => {
                     this.isSchedulingTestNotification.set(false);
-                    this.frontendObservability.recordNotificationSubscriptionEvent('test-push.schedule', 'success', {
-                        type: 'FastingCompleted',
-                        delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS,
-                    });
-                    this.toastService.info(this.translateService.instant('DASHBOARD.ACTIONS.TEST_PUSH_SCHEDULED'));
+                    this.frontendObservability.recordNotificationSubscriptionEvent('test-push.schedule', 'success', request);
+                    // Account for request latency and throttled timers when the tab is in the background.
+                    const scheduledTime = Date.parse(scheduledAtUtc);
+                    const latest = Date.now() + delaySeconds * MS_PER_SECOND;
+                    const deadline = Number.isFinite(scheduledTime) ? Math.min(scheduledTime, latest) : latest;
+                    return interval(MS_PER_SECOND).pipe(
+                        startWith(0),
+                        map(() => (this.isCurrentProfileUser(owner) ? Math.max(0, Math.ceil((deadline - Date.now()) / MS_PER_SECOND)) : 0)),
+                        takeWhile(seconds => seconds > 0, true),
+                    );
+                }),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe({
+                next: seconds => {
+                    this.testNotificationSeconds.set(seconds);
                 },
                 error: () => {
                     this.isSchedulingTestNotification.set(false);
-                    this.frontendObservability.recordNotificationSubscriptionEvent('test-push.schedule', 'failed', {
-                        type: 'FastingCompleted',
-                        delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS,
-                    });
-                    this.toastService.error(this.translateService.instant('DASHBOARD.ACTIONS.TEST_PUSH_ERROR'));
+                    this.frontendObservability.recordNotificationSubscriptionEvent('test-push.schedule', 'failed', request);
+                    if (this.isCurrentProfileUser(owner)) {
+                        this.toastService.error(this.translateService.instant('DASHBOARD.ACTIONS.TEST_PUSH_ERROR'));
+                    }
                 },
             });
     }

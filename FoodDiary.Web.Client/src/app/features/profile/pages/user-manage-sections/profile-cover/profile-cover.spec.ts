@@ -14,7 +14,12 @@ import { ProfileCoverComponent } from './profile-cover';
 const heightCm = 168;
 const weightKg = 64;
 
-function setup(): { fixture: ComponentFixture<ProfileCoverComponent>; fields: FieldTree<UserFormValues>; host: HTMLElement } {
+function setup(): {
+    fixture: ComponentFixture<ProfileCoverComponent>;
+    fields: FieldTree<UserFormValues>;
+    save: (patch: Partial<UserFormValues>) => void;
+    host: HTMLElement;
+} {
     TestBed.configureTestingModule({
         imports: [ProfileCoverComponent],
         providers: [provideTranslateTesting(), provideRouter([]), { provide: ImageUploadFacade, useValue: {} }],
@@ -22,14 +27,18 @@ function setup(): { fixture: ComponentFixture<ProfileCoverComponent>; fields: Fi
     const fields = TestBed.runInInjectionContext(() => form(signal(createUserManageFormModel())));
     const fixture = TestBed.createComponent(ProfileCoverComponent);
     fixture.componentRef.setInput('userForm', fields);
+    fixture.componentRef.setInput('savedProfile', fields().value());
     fixture.componentRef.setInput('currentWeight', null);
     fixture.detectChanges();
-    return { fixture, fields, host: fixture.nativeElement as HTMLElement };
+    function save(patch: Partial<UserFormValues>): void {
+        fixture.componentRef.setInput('savedProfile', { ...fixture.componentInstance.savedProfile(), ...patch });
+    }
+    return { fixture, fields, save, host: fixture.nativeElement as HTMLElement };
 }
 
 describe('Profile cover', () => {
     it('guides the user to the first missing field, then to the first measurement or goals', () => {
-        const { fixture, fields, host } = setup();
+        const { fixture, save, host } = setup();
         const complete = vi.fn();
         fixture.componentInstance.complete.subscribe(complete);
         function checkStep(progress: string, target: string): void {
@@ -44,14 +53,14 @@ describe('Profile cover', () => {
         }
 
         checkStep('0', 'birthDate');
-        fields.birthDate().value.set('1990-02-01');
+        save({ birthDate: '1990-02-01' });
         checkStep('20', 'gender');
-        fields.gender().value.set(Gender.Female);
+        save({ gender: Gender.Female });
         checkStep('40', 'height');
-        fields.heightCm().value.set(heightCm);
+        save({ heightCm });
         checkStep('60', 'activity');
         expect(host.textContent).toContain('USER_MANAGE.COVER.PROMPT');
-        fields.activityLevel().value.set('MODERATE');
+        save({ activityLevel: 'MODERATE' });
         fixture.detectChanges();
         expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('80');
         expect(host.textContent).toContain('USER_MANAGE.COVER.LAST_STEP');
@@ -104,12 +113,10 @@ describe('Profile cover', () => {
 
 describe('Profile completion hint', () => {
     it('explains the current percentage on demand without showing personal values or advancing the form', async () => {
-        const { fixture, fields, host } = setup();
+        const { fixture, save, host } = setup();
         const advance = vi.fn();
         fixture.componentInstance.complete.subscribe(advance);
-        fields.birthDate().value.set('1990-02-01');
-        fields.gender().value.set(Gender.Female);
-        fields.heightCm().value.set(heightCm);
+        save({ birthDate: '1990-02-01', gender: Gender.Female, heightCm });
         fixture.componentRef.setInput('currentWeight', weightKg);
         fixture.detectChanges();
 
@@ -133,7 +140,7 @@ describe('Profile completion hint', () => {
         expect(missing?.textContent).toContain('USER_MANAGE.ACTIVITY_LEVEL');
         expect(missing?.textContent).toContain('USER_MANAGE.COVER.MISSING');
 
-        fields.activityLevel().value.set('LIGHT');
+        save({ activityLevel: 'LIGHT' });
         await fixture.whenStable();
         expect(trigger.getAttribute('aria-label')).toContain('100%');
         expect(hint.querySelectorAll('.completion-hint__item--done')).toHaveLength(shares.length);
@@ -146,11 +153,8 @@ describe('Profile completion hint', () => {
 
 describe('Profile measurement availability', () => {
     it('does not suggest adding a measurement or display a partial score before its request resolves', () => {
-        const { fixture, fields, host } = setup();
-        fields.birthDate().value.set('1990-02-01');
-        fields.gender().value.set(Gender.Female);
-        fields.heightCm().value.set(heightCm);
-        fields.activityLevel().value.set('MODERATE');
+        const { fixture, save, host } = setup();
+        save({ birthDate: '1990-02-01', gender: Gender.Female, heightCm, activityLevel: 'MODERATE' });
         fixture.componentRef.setInput('currentWeight', undefined);
         fixture.detectChanges();
         expect(host.querySelector('.cover__completion fd-skeleton')).not.toBeNull();

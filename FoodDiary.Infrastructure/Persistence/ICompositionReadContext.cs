@@ -47,6 +47,7 @@ public interface ICompositionReadContext {
     IQueryable<BillingWebhookEvent> BillingWebhookEvents { get; }
     IQueryable<ContentReport> ContentReports { get; }
     IQueryable<DietologistInvitation> DietologistInvitations { get; }
+    IQueryable<FastingOccurrence> FastingOccurrences { get; }
     IQueryable<FavoriteMeal> FavoriteMeals { get; }
     IQueryable<FavoriteProduct> FavoriteProducts { get; }
     IQueryable<FavoriteRecipe> FavoriteRecipes { get; }

@@ -805,6 +805,11 @@ describe('NotificationService settings endpoints', () => {
             socialPushNotificationsEnabled: true,
             fastingCheckInReminderHours: 12,
             fastingCheckInFollowUpReminderHours: 20,
+            mealReminderEnabled: false,
+            mealReminderMinuteOfDay: 1200,
+            weightReminderEnabled: false,
+            weightReminderMinuteOfDay: 540,
+            weightReminderIsoDayOfWeek: 7,
         });
 
         service.updateNotificationPreferences({ pushNotificationsEnabled: false }).subscribe();
@@ -817,6 +822,11 @@ describe('NotificationService settings endpoints', () => {
             socialPushNotificationsEnabled: true,
             fastingCheckInReminderHours: 12,
             fastingCheckInFollowUpReminderHours: 20,
+            mealReminderEnabled: false,
+            mealReminderMinuteOfDay: 1200,
+            weightReminderEnabled: false,
+            weightReminderMinuteOfDay: 540,
+            weightReminderIsoDayOfWeek: 7,
         });
 
         service.getWebPushSubscriptions().subscribe();

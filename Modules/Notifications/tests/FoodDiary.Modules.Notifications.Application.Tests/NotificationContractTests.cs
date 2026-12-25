@@ -64,6 +64,8 @@ public sealed class NotificationContractTests {
     [InlineData(NotificationTypes.NewClientTask, null, "/recommendations")]
     [InlineData(NotificationTypes.ClientTaskCancelled, null, "/recommendations")]
     [InlineData(NotificationTypes.ClientTaskDueSoon, null, "/recommendations")]
+    [InlineData(NotificationTypes.MealReminder, "2026-12-25", "/dashboard?intent=log-meal")]
+    [InlineData(NotificationTypes.WeightReminder, "2026-12-21", "/weight-history")]
     [InlineData(NotificationTypes.WeeklyGoalReminder, null, "/weekly-check-in")]
     [InlineData(NotificationTypes.ClientTaskChangedForDietologist, null, null)]
     [InlineData(NotificationTypes.ClientTaskChangedForDietologist, "client-id", "/dietologist/clients/client-id")]

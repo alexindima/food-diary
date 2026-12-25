@@ -48,6 +48,7 @@ public sealed partial class FoodDiaryDbContext : ICompositionReadContext {
     IQueryable<BillingWebhookEvent> ICompositionReadContext.BillingWebhookEvents => BillingWebhookEvents.AsNoTracking();
     IQueryable<ContentReport> ICompositionReadContext.ContentReports => ContentReports.AsNoTracking();
     IQueryable<DietologistInvitation> ICompositionReadContext.DietologistInvitations => DietologistInvitations.AsNoTracking();
+    IQueryable<FastingOccurrence> ICompositionReadContext.FastingOccurrences => FastingOccurrences.AsNoTracking();
     IQueryable<FavoriteMeal> ICompositionReadContext.FavoriteMeals => FavoriteMeals.AsNoTracking();
     IQueryable<FavoriteProduct> ICompositionReadContext.FavoriteProducts => FavoriteProducts.AsNoTracking();
     IQueryable<FavoriteRecipe> ICompositionReadContext.FavoriteRecipes => FavoriteRecipes.AsNoTracking();

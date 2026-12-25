@@ -40,7 +40,29 @@ export type WebPushSubscriptionRequest = {
     userAgent: string | null;
 };
 
-export type NotificationPreferences = {
+export type MealReminderSettings = {
+    mealReminderEnabled: boolean;
+    mealReminderMinuteOfDay: number;
+};
+
+export type WeightReminderSettings = {
+    weightReminderEnabled: boolean;
+    weightReminderMinuteOfDay: number;
+    weightReminderIsoDayOfWeek: number;
+};
+
+export type PersonalReminderChange = MealReminderSettings | WeightReminderSettings;
+export type PersonalReminderSettings = MealReminderSettings & WeightReminderSettings;
+
+export const DEFAULT_PERSONAL_REMINDERS: Readonly<PersonalReminderSettings> = {
+    mealReminderEnabled: false,
+    mealReminderMinuteOfDay: 1200,
+    weightReminderEnabled: false,
+    weightReminderMinuteOfDay: 540,
+    weightReminderIsoDayOfWeek: 7,
+};
+
+export type NotificationPreferences = PersonalReminderSettings & {
     pushNotificationsEnabled: boolean;
     fastingPushNotificationsEnabled: boolean;
     socialPushNotificationsEnabled: boolean;
@@ -59,10 +81,4 @@ export type WebPushSubscriptionItem = {
     updatedAtUtc: string | null;
 };
 
-export type UpdateNotificationPreferencesRequest = {
-    pushNotificationsEnabled?: boolean;
-    fastingPushNotificationsEnabled?: boolean;
-    socialPushNotificationsEnabled?: boolean;
-    fastingCheckInReminderHours?: number;
-    fastingCheckInFollowUpReminderHours?: number;
-};
+export type UpdateNotificationPreferencesRequest = Partial<NotificationPreferences>;

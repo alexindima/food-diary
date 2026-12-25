@@ -18,6 +18,13 @@ namespace FoodDiary.Modules.Notifications.Presentation.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class NotificationHttpMappingsTests {
     [Fact]
+    public void ToCommand_WithOmittedType_DefaultsToGenericTestNotification() {
+        ScheduleTestNotificationCommand command = new ScheduleTestNotificationHttpRequest().ToCommand(Guid.NewGuid());
+
+        Assert.Equal("TestNotification", command.Type);
+    }
+
+    [Fact]
     public void ToNotificationsQuery_MapsUserId() {
         var userId = Guid.NewGuid();
 

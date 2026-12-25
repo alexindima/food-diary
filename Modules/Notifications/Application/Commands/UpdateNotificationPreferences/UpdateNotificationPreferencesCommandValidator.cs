@@ -7,6 +7,10 @@ public sealed class UpdateNotificationPreferencesCommandValidator : AbstractVali
         RuleFor(command => command.UserId)
             .NotEmpty();
 
+        RuleFor(command => command.MealReminderMinuteOfDay).InclusiveBetween(0, 1439);
+        RuleFor(command => command.WeightReminderMinuteOfDay).InclusiveBetween(0, 1439);
+        RuleFor(command => command.WeightReminderIsoDayOfWeek).InclusiveBetween(1, 7);
+
         RuleFor(command => command.FastingCheckInReminderHours)
             .InclusiveBetween(1, 168)
             .When(command => command.FastingCheckInReminderHours.HasValue);

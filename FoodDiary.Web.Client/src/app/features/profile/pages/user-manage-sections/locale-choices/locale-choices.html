@@ -16,8 +16,13 @@
     }
 </div>
 <div class="choices" role="group" [attr.aria-label]="'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate">
-    <strong>{{ 'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate }}</strong>
-    @for (option of systems; track option.value) {
+    <strong>
+        {{ 'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate }}
+        @if (useExample()) {
+            <span class="fd-ui-caption fd-ui-text-muted">{{ 'USER_MANAGE.COMPARISON.UNIT_EXAMPLE' | translate }}</span>
+        }
+    </strong>
+    @for (option of systems(); track option.value) {
         <button
             type="button"
             class="choices__sample"
@@ -26,9 +31,15 @@
             [disabled]="systemDisabled()"
             (click)="system() !== option.value && systemSelected.emit(option.value)"
         >
-            {{ option.label | translate }}
-            <span><fd-ui-icon name="monitor_weight" aria-hidden="true" />{{ option.weight | translate }}</span>
-            <span><fd-ui-icon name="straighten" aria-hidden="true" />{{ option.length | translate }}</span>
+            <span class="choices__title">{{ option.label | translate }}</span>
+            <span class="choices__reading">
+                <fd-ui-icon class="choices__weight" name="monitor_weight" aria-hidden="true" />
+                {{ (option.weight | localizedNumber: locale() : 0 : 2) || '—' }} {{ option.weightUnit | translate }}
+            </span>
+            <span class="choices__reading">
+                <fd-ui-icon name="straighten" aria-hidden="true" />
+                {{ (option.waist | localizedNumber: locale() : 0 : 2) || '—' }} {{ option.lengthUnit | translate }}
+            </span>
             <fd-ui-icon class="choices__mark" name="check" aria-hidden="true" />
         </button>
     }

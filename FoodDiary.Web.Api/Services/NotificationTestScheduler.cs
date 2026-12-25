@@ -24,7 +24,7 @@ public sealed class NotificationTestScheduler(
         CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         int normalizedDelaySeconds = Math.Clamp(delaySeconds, 1, 3600);
-        string normalizedType = NormalizeType(type);
+        string normalizedType = NotificationTypes.NormalizeTestType(type);
         DateTime scheduledAtUtc = timeProvider.GetUtcNow().UtcDateTime.AddSeconds(normalizedDelaySeconds);
 
         lock (_sync) {
@@ -115,20 +115,6 @@ public sealed class NotificationTestScheduler(
         } catch (Exception ex) {
             logger.LogError(ex, "Failed to deliver scheduled test notification for user {UserId}.", item.UserId);
         }
-    }
-
-    private static string NormalizeType(string? type) {
-        if (string.IsNullOrWhiteSpace(type)) {
-            return NotificationTypes.FastingCompleted;
-        }
-
-        return type.Trim() switch {
-            NotificationTypes.FastingCompleted => NotificationTypes.FastingCompleted,
-            NotificationTypes.FastingCheckInReminder => NotificationTypes.FastingCheckInReminder,
-            NotificationTypes.EatingWindowStarted => NotificationTypes.EatingWindowStarted,
-            NotificationTypes.FastingWindowStarted => NotificationTypes.FastingWindowStarted,
-            _ => NotificationTypes.FastingCompleted,
-        };
     }
 
     private sealed record ScheduledItem(Guid UserId, string Type, DateTime ScheduledAtUtc);

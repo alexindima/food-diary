@@ -34,6 +34,8 @@ using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.ReadModel.Composition.Admin;
 using FoodDiary.ReadModel.Composition.Dashboard;
+using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
+using FoodDiary.ReadModel.Composition.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -43,6 +45,7 @@ public static class ReadModelCompositionRegistration {
     public static IServiceCollection AddReadModelComposition(this IServiceCollection services) {
         services.TryAddScoped<ICompositionReadContext>(static provider => provider.GetRequiredService<FoodDiaryDbContext>());
         services.TryAddScoped<ITelegramDiaryTransferReader, TelegramDiaryTransferReader>();
+        services.AddScoped<IPersonalReminderReader, PersonalReminderReader>();
         services.AddScoped<IPendingBodyGoalReader, PendingBodyGoalReader>();
         services.AddScoped<IUserCurrentWeightProvider, UserCurrentWeightProvider>();
         services.AddScoped<IPersonalDataArchiveReader, PersonalDataArchiveReader>();

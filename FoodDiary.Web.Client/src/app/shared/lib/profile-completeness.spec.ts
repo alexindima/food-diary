@@ -8,6 +8,7 @@ const ONE_FIELD_PERCENT = 20;
 const TWO_FIELDS_PERCENT = 40;
 const ONE_STEP_LEFT = 80;
 const FULLY_COMPLETE = 100;
+const MAX_HEIGHT_CM = 300;
 
 describe('calculateProfileCompleteness', () => {
     it('starts at zero for both missing user data and empty form values', () => {
@@ -69,5 +70,12 @@ describe('calculateProfileCompleteness', () => {
         const progress = calculateProfileCompleteness(PROFILE);
         expect(progress.percent).toBe(FULLY_COMPLETE);
         expect(progress.nextStep).toBeUndefined();
+    });
+
+    it('uses the same upper height bound as the editor for persisted measurements', () => {
+        expect(calculateProfileCompleteness({ ...PROFILE, heightCm: MAX_HEIGHT_CM }).percent).toBe(FULLY_COMPLETE);
+        const progress = calculateProfileCompleteness({ ...PROFILE, heightCm: MAX_HEIGHT_CM + 1 });
+        expect(progress.percent).toBe(ONE_STEP_LEFT);
+        expect(progress.nextStep?.target).toBe('height');
     });
 });

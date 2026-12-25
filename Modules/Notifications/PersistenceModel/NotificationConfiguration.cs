@@ -31,5 +31,8 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
 
         builder.HasIndex(e => new { e.UserId, e.IsRead });
         builder.HasIndex(e => e.UserId);
+        builder.HasIndex(e => new { e.UserId, e.Type, e.ReferenceId })
+            .IsUnique()
+            .HasFilter("\"Type\" IN ('MealReminder', 'WeightReminder')");
     }
 }

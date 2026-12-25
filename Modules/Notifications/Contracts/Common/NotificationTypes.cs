@@ -1,6 +1,7 @@
 namespace FoodDiary.Modules.Notifications.Contracts.Common;
 
 public static class NotificationTypes {
+    public const string TestNotification = "TestNotification";
     public const string NewRecommendation = "NewRecommendation";
     public const string NewRecommendationComment = "NewRecommendationComment";
     public const string NewRecommendationCommentForDietologist = "NewRecommendationCommentForDietologist";
@@ -19,17 +20,27 @@ public static class NotificationTypes {
     public const string FastingCheckInReminder = "FastingCheckInReminder";
     public const string WeeklyCheckIn = "WeeklyCheckIn";
     public const string WeeklyGoalReminder = "WeeklyGoalReminder";
+    public const string MealReminder = "MealReminder";
+    public const string WeightReminder = "WeightReminder";
     public const string Hydration = "Hydration";
     public const string GoalReached = "GoalReached";
     public const string Lesson = "Lesson";
     public const string MealPlan = "MealPlan";
     public const string Achievement = "Achievement";
 
+    public static bool IsTestType(string? type) => type is
+        TestNotification or FastingCompleted or FastingCheckInReminder or EatingWindowStarted or FastingWindowStarted;
+
+    public static string NormalizeTestType(string? type) {
+        string candidate = type?.Trim() ?? string.Empty;
+        return IsTestType(candidate) ? candidate : TestNotification;
+    }
+
     public static bool IsKnown(string? type) => type is
-        NewRecommendation or NewRecommendationComment or NewRecommendationCommentForDietologist or
+        TestNotification or NewRecommendation or NewRecommendationComment or NewRecommendationCommentForDietologist or
         NewClientTask or ClientTaskChangedForDietologist or ClientTaskCancelled or ClientTaskDueSoon or
         PasswordSetupSuggested or DietologistInvitationReceived or DietologistInvitationAccepted or
         DietologistInvitationDeclined or NewComment or FastingCompleted or EatingWindowStarted or
         FastingWindowStarted or FastingCheckInReminder or WeeklyCheckIn or WeeklyGoalReminder or
-        Hydration or GoalReached or Lesson or MealPlan or Achievement;
+        MealReminder or WeightReminder or Hydration or GoalReached or Lesson or MealPlan or Achievement;
 }

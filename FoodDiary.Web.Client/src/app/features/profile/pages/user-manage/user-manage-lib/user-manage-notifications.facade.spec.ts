@@ -27,6 +27,30 @@ const TEST_NOTIFICATION_DELAY_SECONDS = 20;
 const FRACTIONAL_REMINDER_HOURS = 12.5;
 const EXCESSIVE_REMINDER_HOURS = 169;
 
+describe('Personal reminder edits', () => {
+    it('saves an opted-in reminder independently of the browser permission', async () => {
+        const { facade, toast, browserNotifications } = setup({ permission: 'denied' });
+        const service = TestBed.inject(UserManageNotificationsFacade);
+        const change = { mealReminderEnabled: true, mealReminderMinuteOfDay: 1155 };
+        await service.savePersonalReminderAsync(change);
+        expect(facade.updateNotificationPreferencesAsync).toHaveBeenCalledExactlyOnceWith(change);
+        expect(browserNotifications.requestPermissionAsync).not.toHaveBeenCalled();
+        expect(toast.info).toHaveBeenCalledWith('USER_MANAGE.NOTIFICATIONS_PERSONAL_SAVED');
+    });
+
+    it('reports a rejected schedule without reporting success', async () => {
+        const { facade, toast } = setup();
+        facade.updateNotificationPreferencesAsync.mockResolvedValueOnce(null);
+        await TestBed.inject(UserManageNotificationsFacade).savePersonalReminderAsync({
+            weightReminderEnabled: true,
+            weightReminderMinuteOfDay: 540,
+            weightReminderIsoDayOfWeek: 1,
+        });
+        expect(toast.error).toHaveBeenCalledWith('USER_MANAGE.NOTIFICATIONS_PERSONAL_SAVE_FAILED');
+        expect(toast.info).not.toHaveBeenCalled();
+    });
+});
+
 describe('Reminder edits during preference persistence', () => {
     it('ignores manual and preset changes while saving and permits edits after the request finishes', () => {
         const { facade, observability } = setup();
@@ -132,6 +156,31 @@ describe('UserManageNotificationsFacade push preferences', () => {
         expect(facade.refreshWebPushSubscriptions).not.toHaveBeenCalled();
         expect(observability.recordNotificationSubscriptionEvent).toHaveBeenCalledWith('subscription.ensure', result, { result });
         expect(toast.info).toHaveBeenCalledWith(messageKey);
+    });
+});
+
+describe('UserManageNotificationsFacade account summary', () => {
+    it('distinguishes an enabled account with no devices from connected or disabled push', () => {
+        const { facade, pushNotifications } = setup({ user: createUser({ pushNotificationsEnabled: true }) });
+        const status = TestBed.inject(UserManageNotificationsFacade).accountStatusKey;
+        expect(status()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_NO_DEVICES');
+        pushNotifications.isSubscribed.set(true);
+        expect(status()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_ENABLED');
+        pushNotifications.isSubscribed.set(false);
+        facade.webPushSubscriptions.set([createSubscription('https://push.example/other')]);
+        expect(status()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_ENABLED');
+        facade.user.set(createUser({ pushNotificationsEnabled: false }));
+        expect(status()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_DISABLED');
+    });
+
+    it('does not report an empty device list while loading or when unavailable', () => {
+        const { facade } = setup({ user: createUser({ pushNotificationsEnabled: true }) });
+        const status = TestBed.inject(UserManageNotificationsFacade).accountStatusKey;
+        facade.isLoadingWebPushSubscriptions.set(true);
+        expect(status()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_ENABLED');
+        facade.isLoadingWebPushSubscriptions.set(false);
+        facade.hasWebPushSubscriptionsLoadError.set(true);
+        expect(status()).toBe('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_ENABLED');
     });
 });
 
@@ -335,10 +384,10 @@ describe('UserManageNotificationsFacade test notifications', () => {
         successService.scheduleTestNotification();
 
         expect(successSetup.observability.recordNotificationSubscriptionEvent).toHaveBeenCalledWith('test-push.schedule', 'success', {
-            type: 'FastingCompleted',
+            type: 'TestNotification',
             delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS,
         });
-        expect(successSetup.toast.info).toHaveBeenCalledWith('DASHBOARD.ACTIONS.TEST_PUSH_SCHEDULED');
+        expect(successSetup.toast.info).not.toHaveBeenCalled();
         expect(successService.isSchedulingTestNotification()).toBe(false);
 
         const failureSetup = setup({ scheduleTestNotificationFails: true });
@@ -347,11 +396,12 @@ describe('UserManageNotificationsFacade test notifications', () => {
         failureService.scheduleTestNotification();
 
         expect(failureSetup.observability.recordNotificationSubscriptionEvent).toHaveBeenCalledWith('test-push.schedule', 'failed', {
-            type: 'FastingCompleted',
+            type: 'TestNotification',
             delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS,
         });
         expect(failureSetup.toast.error).toHaveBeenCalledWith('DASHBOARD.ACTIONS.TEST_PUSH_ERROR');
         expect(failureService.isSchedulingTestNotification()).toBe(false);
+        expect(failureService.testNotificationSeconds()).toBe(0);
     });
 });
 
@@ -469,7 +519,15 @@ function createNotificationServiceMock(shouldFail: boolean): {
 } {
     return {
         notificationsChangedVersion: signal(0),
-        scheduleTestNotification: vi.fn().mockReturnValue(shouldFail ? throwError(() => new Error('Schedule failed')) : of(void 0)),
+        scheduleTestNotification: vi.fn().mockReturnValue(
+            shouldFail
+                ? throwError(() => new Error('Schedule failed'))
+                : of({
+                      type: 'TestNotification',
+                      delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS,
+                      scheduledAtUtc: new Date().toISOString(),
+                  }),
+        ),
     };
 }
 

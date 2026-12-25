@@ -287,6 +287,33 @@ public sealed class NotificationWebPushOutboxTests {
     }
 
     [Theory]
+    [InlineData(NotificationTypes.MealReminder)]
+    [InlineData(NotificationTypes.WeightReminder)]
+    public async Task ProcessDueAsync_CompletedPersonalReminderSkipsProviderAndPreservesBellAsync(string type) {
+        await using FoodDiaryDbContext context = CreateContext();
+        var user = User.Create("personal-reminder@example.com", "hash");
+        var notification = Notification.Create(user.Id, type, "{}", "2026-08-10");
+        var clock = new MutableTimeProvider();
+        context.AddRange(user, notification, NotificationWebPushOutboxMessage.Create(notification.Id, clock.UtcNow.UtcDateTime));
+        await context.SaveChangesAsync();
+        var sender = new RecordingWebPushNotificationSender();
+        IPersonalReminderPushEligibility eligibility = Substitute.For<IPersonalReminderPushEligibility>();
+        var processor = new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
+            MsOptions.Create(new OutboxProcessingOptions()), clock, NullLogger<NotificationWebPushOutboxProcessor>.Instance,
+            Substitute.For<IFastingPushEligibility>(), Substitute.For<IWeeklyGoalPushEligibility>(), personalEligibility: eligibility);
+
+        Assert.Equal(1, await processor.ProcessDueAsync(1));
+        await eligibility.Received(1).CanDeliverAsync(user.Id, type, notification.ReferenceId, notification.CreatedOnUtc,
+            clock.UtcNow.UtcDateTime, Arg.Any<CancellationToken>());
+        NotificationWebPushOutboxMessage stored = Assert.Single(context.NotificationWebPushOutbox);
+        Assert.Multiple(
+            () => Assert.Single(context.Notifications),
+            () => Assert.NotNull(stored.ProcessedOnUtc),
+            () => Assert.Null(stored.LastAttemptOnUtc),
+            () => Assert.Empty(sender.NotificationIds));
+    }
+
+    [Theory]
     [InlineData(NotificationTypes.EatingWindowStarted)]
     [InlineData(NotificationTypes.FastingWindowStarted)]
     [InlineData(NotificationTypes.FastingCompleted)]

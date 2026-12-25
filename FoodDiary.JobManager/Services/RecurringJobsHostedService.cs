@@ -161,6 +161,11 @@ public sealed class RecurringJobsHostedService(
             Job.FromExpression<WeeklyGoalReminderJob>(job => job.Execute(CancellationToken.None)),
             ResolveCron(weeklyGoalReminderOptions.Value.Cron, "*/15 * * * *"),
             weeklyGoalReminderOptions.Value.Enabled);
+        Register(
+            PersonalReminderJob.JobName,
+            RecurringJobIds.PersonalReminders,
+            Job.FromExpression<PersonalReminderJob>(job => job.Execute(CancellationToken.None)),
+            "* * * * *");
     }
 
     private void RegisterSessionCleanup() =>

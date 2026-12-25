@@ -243,7 +243,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 120 matching test files across 6 layers.
+Showing 30 of 121 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`
@@ -271,7 +271,7 @@ Showing 30 of 120 matching test files across 6 layers.
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserAiConsentControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/UsersRepositoryOwnershipTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/EmailCodeIdentityTests.cs`
-- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/PremiumAccessEndTests.cs`
+- [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/PersonalReminderPreferencesTests.cs`
 - [integration] `Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/TelegramIdentityConflictTests.cs`
 - [presentation] `Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UserHttpMappingsTests.cs`
 

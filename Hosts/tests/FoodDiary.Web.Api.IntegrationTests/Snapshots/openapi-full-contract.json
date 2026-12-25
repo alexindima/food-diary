@@ -37332,6 +37332,19 @@
           "Nullable": false
         },
         {
+          "Name": "mealReminderEnabled",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "mealReminderMinuteOfDay",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
           "Name": "pushNotificationsEnabled",
           "Required": false,
           "Type": "boolean",
@@ -37341,6 +37354,26 @@
           "Name": "socialPushNotificationsEnabled",
           "Required": false,
           "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "weightReminderEnabled",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "weightReminderIsoDayOfWeek",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "weightReminderMinuteOfDay",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
           "Nullable": false
         }
       ]
@@ -42132,6 +42165,19 @@
           "Nullable": true
         },
         {
+          "Name": "mealReminderEnabled",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": true
+        },
+        {
+          "Name": "mealReminderMinuteOfDay",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
           "Name": "pushNotificationsEnabled",
           "Required": false,
           "Type": "boolean",
@@ -42141,6 +42187,26 @@
           "Name": "socialPushNotificationsEnabled",
           "Required": false,
           "Type": "boolean",
+          "Nullable": true
+        },
+        {
+          "Name": "weightReminderEnabled",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": true
+        },
+        {
+          "Name": "weightReminderIsoDayOfWeek",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "weightReminderMinuteOfDay",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
           "Nullable": true
         }
       ]

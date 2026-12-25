@@ -19,6 +19,7 @@ import { SessionEventsService } from '../../../../shared/auth/session-events.ser
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { FASTING_REMINDER_PRESETS } from '../../../../shared/lib/fasting-reminder-presets';
 import type { DietologistRelationship } from '../../../../shared/models/dietologist.data';
+import { DEFAULT_PERSONAL_REMINDERS } from '../../../../shared/models/notification.data';
 import { calendarDate, utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { Gender, type User } from '../../../../shared/models/user.data';
@@ -1483,6 +1484,54 @@ describe('UserManageComponent profile autosave', () => {
         expect(facade.saveProfileAsync).toHaveBeenCalledTimes(2);
         expect(handler?.hasChanges()).toBe(false);
     });
+});
+
+describe('UserManageComponent autosave recovery', () => {
+    it('retries both failed name fields from the latest toast', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const retry = new FdUiToastRef(vi.fn());
+        toastService.error.mockReturnValueOnce(new FdUiToastRef(vi.fn())).mockReturnValueOnce(retry);
+        facade.saveProfileAsync.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        component['onUserFormPatch']({ firstName: 'Alice' });
+        component['commitField']('firstName');
+        await handler?.pendingAutosave?.();
+        component['onUserFormPatch']({ lastName: 'River' });
+        component['commitField']('lastName');
+        await handler?.pendingAutosave?.();
+
+        facade.saveProfileAsync.mockClear();
+        const first = deferProfileSave({ firstName: 'Alice' });
+        const second = deferProfileSave({ lastName: 'River' });
+        retry.notifyAction();
+        first(true);
+        second(true);
+        await handler?.pendingAutosave?.();
+        expect(facade.saveProfileAsync).toHaveBeenCalledTimes(2);
+        expect(facade.saveProfileAsync).toHaveBeenNthCalledWith(1, expect.objectContaining({ firstName: 'Alice' }));
+        expect(facade.saveProfileAsync).toHaveBeenNthCalledWith(2, expect.objectContaining({ lastName: 'River' }));
+        expect(handler?.hasChanges()).toBe(false);
+    });
+
+    it('keeps newer text unsubmitted when retrying another failed field', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const retry = new FdUiToastRef(vi.fn());
+        toastService.error.mockReturnValueOnce(new FdUiToastRef(vi.fn())).mockReturnValueOnce(retry);
+        facade.saveProfileAsync.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+        component['onUserFormPatch']({ firstName: 'Alice', lastName: 'River' });
+        component['commitField']('firstName');
+        component['commitField']('lastName');
+        await component['pendingAutosave']();
+        component['onUserFormPatch']({ firstName: 'Typing' });
+        facade.saveProfileAsync.mockClear();
+        const finish = deferProfileSave({ lastName: 'River' });
+        retry.notifyAction();
+        finish(true);
+        await component['pendingAutosave']();
+        expect(facade.saveProfileAsync).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ lastName: 'River' }));
+        expect(component['userForm'].firstName().value()).toBe('Typing');
+        expect(component['hasUnsavedProfileChanges']()).toBe(true);
+    });
 
     it('drops queued edits and suppresses retries when the session changes', async () => {
         await createComponentAsync(null, profileSaveUser());
@@ -1799,10 +1848,15 @@ type NotificationServiceMock = {
 };
 
 type UserManageNotificationsFacadeMock = {
+    accountStatusKey: ReturnType<typeof signal<string>>;
+    personalReminders: typeof UserManageNotificationsFacade.prototype.personalReminders;
+    timeZoneId: typeof UserManageNotificationsFacade.prototype.timeZoneId;
+    fastingSavedVersion: typeof UserManageNotificationsFacade.prototype.fastingSavedVersion;
     notificationPermission: ReturnType<typeof signal<NotificationPermission | 'unsupported'>>;
     notificationsChangedVersion: ReturnType<typeof signal<number>>;
     isUpdatingNotifications: ReturnType<typeof signal<boolean>>;
     isSchedulingTestNotification: ReturnType<typeof signal<boolean>>;
+    testNotificationSeconds: ReturnType<typeof signal<number>>;
     pushNotificationsEnabled: ReturnType<typeof signal<boolean>>;
     fastingPushNotificationsEnabled: ReturnType<typeof signal<boolean>>;
     socialPushNotificationsEnabled: ReturnType<typeof signal<boolean>>;
@@ -1967,10 +2021,15 @@ function createUserManageNotificationsFacadeMock(
     notificationsChangedVersion: ReturnType<typeof signal<number>>,
 ): UserManageNotificationsFacadeMock {
     return {
+        accountStatusKey: signal('USER_MANAGE.NOTIFICATIONS_ACCOUNT_STATUS_DISABLED'),
         notificationPermission: signal('unsupported'),
         notificationsChangedVersion,
+        personalReminders: signal(DEFAULT_PERSONAL_REMINDERS),
+        timeZoneId: signal(null),
+        fastingSavedVersion: signal(0),
         isUpdatingNotifications: signal(false),
         isSchedulingTestNotification: signal(false),
+        testNotificationSeconds: signal(0),
         pushNotificationsEnabled: signal(false),
         fastingPushNotificationsEnabled: signal(true),
         socialPushNotificationsEnabled: signal(true),

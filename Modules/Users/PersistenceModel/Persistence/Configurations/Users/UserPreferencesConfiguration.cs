@@ -22,6 +22,14 @@ internal sealed class UserPreferencesConfiguration : IEntityTypeConfiguration<Us
         builder.Property(state => state.SocialPushNotificationsEnabled).HasDefaultValue(value: true);
         builder.Property(state => state.FastingCheckInReminderHours).HasDefaultValue(12);
         builder.Property(state => state.FastingCheckInFollowUpReminderHours).HasDefaultValue(20);
+        builder.Property(state => state.MealReminderEnabled).HasDefaultValue(value: false);
+        builder.Property(state => state.WeightReminderEnabled).HasDefaultValue(value: false);
+        // Midnight is an explicit value, not a sentinel for the database default.
+        builder.Property(state => state.MealReminderMinuteOfDay).HasDefaultValue(1200).ValueGeneratedNever();
+        builder.Property(state => state.WeightReminderMinuteOfDay).HasDefaultValue(540).ValueGeneratedNever();
+        builder.Property(state => state.WeightReminderIsoDayOfWeek).HasDefaultValue(7);
+        builder.HasIndex(state => state.Id, "IX_UserPreferences_PersonalReminders")
+            .HasFilter("\"MealReminderEnabled\" OR \"WeightReminderEnabled\"");
         builder.Property(state => state.DashboardLayoutJson).HasColumnType("jsonb").HasColumnName("DashboardLayout");
     }
 }

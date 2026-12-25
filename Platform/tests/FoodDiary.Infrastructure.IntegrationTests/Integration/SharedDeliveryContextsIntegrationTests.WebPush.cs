@@ -8,6 +8,8 @@ using FoodDiary.Modules.Fasting.Infrastructure;
 using FoodDiary.Modules.WeeklyGoals.Infrastructure;
 using FoodDiary.Modules.Dietologist.Infrastructure;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.ReadModel.Composition;
+using FoodDiary.Modules.Notifications.Application;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Services;
 using FoodDiary.Modules.Notifications.Domain.Entities;
@@ -193,7 +195,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         services.AddSingleton(context);
         services.AddSingleton<SharedPersistenceDbContext>(context);
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
-        services.AddNotificationsPersistence();
+        services.AddNotificationsModule().AddNotificationsPersistence();
+        services.AddReadModelComposition();
         services.AddFastingModule();
         services.AddWeeklyGoalsModule();
         services.AddDietologistModule();

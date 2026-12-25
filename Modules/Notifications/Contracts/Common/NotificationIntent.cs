@@ -13,6 +13,7 @@ public sealed record NotificationIntent {
         IsLegacy = isLegacy;
     }
 
+    public static NotificationIntent TestNotification(string referenceId) => new(NotificationTypes.TestNotification, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent PasswordSetupSuggested(string referenceId) => new(NotificationTypes.PasswordSetupSuggested, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent NewRecommendation(NewRecommendationNotificationPayload payload, string? referenceId = null) =>
         new(NotificationTypes.NewRecommendation, NotificationPayloadSerializer.Serialize(payload), referenceId);
@@ -26,6 +27,8 @@ public sealed record NotificationIntent {
     public static NotificationIntent ClientTaskCancelled(string? referenceId = null) => new(NotificationTypes.ClientTaskCancelled, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent ClientTaskDueSoon(string referenceId) =>
         new(NotificationTypes.ClientTaskDueSoon, NotificationPayloads.Empty(), referenceId);
+    public static NotificationIntent MealReminder(string localDay) => new(NotificationTypes.MealReminder, NotificationPayloads.Empty(), localDay);
+    public static NotificationIntent WeightReminder(string weekStart) => new(NotificationTypes.WeightReminder, NotificationPayloads.Empty(), weekStart);
     public static NotificationIntent WeeklyGoalReminder(string referenceId) => new(NotificationTypes.WeeklyGoalReminder, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent InvitationReceived(DietologistInvitationReceivedNotificationPayload payload, string referenceId) =>
         new(NotificationTypes.DietologistInvitationReceived, NotificationPayloadSerializer.Serialize(payload), referenceId);

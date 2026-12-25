@@ -1,0 +1,44 @@
+:host {
+    container-type: inline-size;
+}
+
+.schedule {
+    justify-self: start;
+    max-width: 100%;
+    --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+}
+
+.editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-sm);
+    font-size: var(--fd-text-caption-size);
+    padding: var(--fd-space-md);
+    margin-block-end: var(--fd-space-md);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-surface-muted);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--fd-space-lg) var(--fd-space-sm);
+    padding-block-start: var(--fd-space-sm);
+
+    > fd-ui-time-input,
+    > fd-ui-select {
+        min-inline-size: 0;
+    }
+}
+
+.preview {
+    padding: var(--fd-space-sm);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-surface-raised);
+    align-items: flex-start;
+    gap: var(--fd-space-xs);
+
+    strong {
+        font-size: inherit;
+    }
+}

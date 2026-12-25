@@ -11,7 +11,12 @@ public static class NotificationProfileHttpResponseMappings {
                     model.FastingPushNotificationsEnabled,
                     model.SocialPushNotificationsEnabled,
                     model.FastingCheckInReminderHours,
-                    model.FastingCheckInFollowUpReminderHours);
+                    model.FastingCheckInFollowUpReminderHours,
+                    model.MealReminderEnabled,
+                    model.MealReminderMinuteOfDay,
+                    model.WeightReminderEnabled,
+                    model.WeightReminderMinuteOfDay,
+                    model.WeightReminderIsoDayOfWeek);
     }
 
     extension(ProfileWebPushSubscriptionModel subscription) {

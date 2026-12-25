@@ -140,6 +140,25 @@ public sealed class NotificationsValidatorTests {
     }
 
     [Fact]
+    public async Task UpdateNotificationPreferences_RejectsInvalidLocalTimeAndIsoDay() {
+        var validator = new UpdateNotificationPreferencesCommandValidator();
+        var command = new UpdateNotificationPreferencesCommand(Guid.NewGuid(),
+            PushNotificationsEnabled: null, FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null,
+            FastingCheckInReminderHours: null, FastingCheckInFollowUpReminderHours: null,
+            MealReminderMinuteOfDay: -1, WeightReminderMinuteOfDay: 1440, WeightReminderIsoDayOfWeek: 0);
+
+        TestValidationResult<UpdateNotificationPreferencesCommand> result = await validator.TestValidateAsync(command);
+        result.ShouldHaveValidationErrorFor(item => item.MealReminderMinuteOfDay);
+        result.ShouldHaveValidationErrorFor(item => item.WeightReminderMinuteOfDay);
+        result.ShouldHaveValidationErrorFor(item => item.WeightReminderIsoDayOfWeek);
+
+        TestValidationResult<UpdateNotificationPreferencesCommand> valid = await validator.TestValidateAsync(command with {
+            MealReminderMinuteOfDay = 0, WeightReminderMinuteOfDay = 1439, WeightReminderIsoDayOfWeek = 7,
+        });
+        valid.ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
     public async Task UpdateNotificationPreferences_WithInvalidReminderHours_HasErrors() {
         var validator = new UpdateNotificationPreferencesCommandValidator();
 

@@ -17,8 +17,9 @@ public sealed class NotificationCleanupConfigurationTests {
         Assert.True(NotificationCleanupOptions.HasValidConfiguration(options));
         Assert.Equal(
             [
-                NotificationTypes.FastingCompleted, NotificationTypes.EatingWindowStarted, NotificationTypes.FastingWindowStarted,
-                NotificationTypes.Hydration, NotificationTypes.GoalReached, NotificationTypes.WeeklyCheckIn,
+                NotificationTypes.TestNotification, NotificationTypes.FastingCompleted, NotificationTypes.EatingWindowStarted, NotificationTypes.FastingWindowStarted,
+                NotificationTypes.Hydration, NotificationTypes.MealReminder, NotificationTypes.WeightReminder,
+                NotificationTypes.GoalReached, NotificationTypes.WeeklyCheckIn,
             ],
             options.TransientTypes, StringComparer.Ordinal);
     }

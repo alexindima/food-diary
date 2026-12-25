@@ -1,6 +1,7 @@
 <div class="profile-comparison fd-stack fd-gap-md">
     <fd-profile-cover
         [userForm]="userForm()"
+        [savedProfile]="savedProfile()"
         [currentWeight]="currentWeight()"
         [hasWeightLoadError]="hasWeightLoadError()"
         [planLabel]="planLabel()"
@@ -227,6 +228,8 @@
                             [languages]="languageOptions()"
                             [language]="userForm().language().value() ?? 'en'"
                             [system]="userForm().measurementSystem().value()"
+                            [weightKg]="currentWeight() ?? null"
+                            [waistCm]="currentWaist()"
                             [languageDisabled]="userForm().language().disabled()"
                             [systemDisabled]="userForm().measurementSystem().disabled()"
                             (languageSelected)="commitSelection('language', $event)"
@@ -250,7 +253,7 @@
                         <fd-ui-icon class="settings__icon" name="notifications_none" /><strong>{{
                             'USER_MANAGE.NOTIFICATIONS_SECTION' | translate
                         }}</strong
-                        ><span>{{ (notificationsEnabled() ? 'USER_MANAGE.SETTINGS.ON' : 'USER_MANAGE.SETTINGS.OFF') | translate }}</span
+                        ><span>{{ notificationsStatus() | translate }}</span
                         ><fd-ui-icon class="settings__arrow" name="expand_more" />
                     </summary>
                     <div class="settings__content"><ng-content select="[profileNotifications]" /></div>

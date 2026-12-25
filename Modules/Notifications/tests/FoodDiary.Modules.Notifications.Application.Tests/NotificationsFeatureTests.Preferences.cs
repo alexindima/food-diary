@@ -39,6 +39,33 @@ public partial class NotificationsFeatureTests {
         Assert.Contains("fastingReminderFollowUp=20", auditLogger.Details, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(4, 2)]
+    [InlineData(12, 12)]
+    public async Task UpdateNotificationPreferences_WithLegacyFastingDelays_OnlyValidatesEditedDelays(int first, int followUp) {
+        User user = CreateUser(email: "legacy-reminders@example.com");
+        typeof(UserPreferences).GetProperty(nameof(UserPreferences.FastingCheckInReminderHours))!.SetValue(user.Preferences, first);
+        typeof(UserPreferences).GetProperty(nameof(UserPreferences.FastingCheckInFollowUpReminderHours))!.SetValue(user.Preferences, followUp);
+        var handler = new UpdateNotificationPreferencesCommandHandler(
+            CreateNotificationPreferencesService(user), new RecordingAuditLogger(), CreateNotificationUserAccessService(user));
+        var command = new UpdateNotificationPreferencesCommand(user.Id.Value, PushNotificationsEnabled: true,
+            FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null, FastingCheckInReminderHours: null,
+            FastingCheckInFollowUpReminderHours: null, MealReminderEnabled: true);
+
+        Result<NotificationPreferencesModel> result = await handler.Handle(command, CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.True(result.Value.PushNotificationsEnabled);
+        Assert.True(result.Value.MealReminderEnabled);
+        Assert.Equal(first, result.Value.FastingCheckInReminderHours);
+        Assert.Equal(followUp, result.Value.FastingCheckInFollowUpReminderHours);
+        Result<NotificationPreferencesModel> rejected = await handler.Handle(
+            command with { FastingCheckInReminderHours = first + 1, MealReminderEnabled = false }, CancellationToken.None);
+        ResultAssert.Failure(rejected);
+        Assert.Equal("Validation.Invalid", rejected.Error.Code);
+        Assert.True(user.Preferences.MealReminderEnabled);
+    }
+
     [Fact]
     public async Task UpdateNotificationPreferences_WhenPartialReminderUpdateWouldInvertOrder_ReturnsValidationFailure() {
         User user = CreateUser(email: "partial-reminders@example.com");

@@ -130,6 +130,7 @@ public static class JobManagerServiceCollectionExtensions {
             services.AddTransient<FastingTelemetryCleanupJob>();
             services.AddTransient<ClientTaskReminderJob>();
             services.AddTransient<WeeklyGoalReminderJob>();
+            services.AddTransient<PersonalReminderJob>();
 
         }
 

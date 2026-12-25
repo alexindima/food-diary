@@ -5346,11 +5346,29 @@
                     "fastingPushNotificationsEnabled": {
                         "type": "boolean"
                     },
+                    "mealReminderEnabled": {
+                        "type": "boolean"
+                    },
+                    "mealReminderMinuteOfDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "pushNotificationsEnabled": {
                         "type": "boolean"
                     },
                     "socialPushNotificationsEnabled": {
                         "type": "boolean"
+                    },
+                    "weightReminderEnabled": {
+                        "type": "boolean"
+                    },
+                    "weightReminderIsoDayOfWeek": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "weightReminderMinuteOfDay": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -8537,6 +8555,15 @@
                         "nullable": true,
                         "type": "boolean"
                     },
+                    "mealReminderEnabled": {
+                        "nullable": true,
+                        "type": "boolean"
+                    },
+                    "mealReminderMinuteOfDay": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "pushNotificationsEnabled": {
                         "nullable": true,
                         "type": "boolean"
@@ -8544,6 +8571,20 @@
                     "socialPushNotificationsEnabled": {
                         "nullable": true,
                         "type": "boolean"
+                    },
+                    "weightReminderEnabled": {
+                        "nullable": true,
+                        "type": "boolean"
+                    },
+                    "weightReminderIsoDayOfWeek": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "weightReminderMinuteOfDay": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
                     }
                 },
                 "type": "object"

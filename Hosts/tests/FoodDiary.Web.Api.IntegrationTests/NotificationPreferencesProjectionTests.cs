@@ -27,7 +27,9 @@ public sealed class NotificationPreferencesProjectionTests(PostgresApiWebApplica
             services.AddDbContext<SharedPersistenceDbContext>(options => options.AddInterceptors(capture))));
         var user = User.Create($"preferences-{Guid.NewGuid():N}@example.com", "test");
         user.UpdatePreferences(new UserPreferenceUpdate(new FastingReminderDelayUpdate(3, 7),
-            PushNotificationsEnabled: true, FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: true));
+            PushNotificationsEnabled: true, FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: true,
+            PersonalReminders: new PersonalReminderUpdate(MealReminderEnabled: true, MealReminderMinuteOfDay: 0,
+                WeightReminderEnabled: true, WeightReminderMinuteOfDay: 525, WeightReminderIsoDayOfWeek: 3)));
         await using (AsyncServiceScope writer = host.Services.CreateAsyncScope()) {
             FoodDiaryDbContext db = writer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
             db.Add(user);
@@ -44,7 +46,9 @@ public sealed class NotificationPreferencesProjectionTests(PostgresApiWebApplica
         ResultAssert.Success(result);
         Assert.Equal(new NotificationPreferencesModel(
             PushNotificationsEnabled: true, FastingPushNotificationsEnabled: false, SocialPushNotificationsEnabled: true,
-            FastingCheckInReminderHours: 3, FastingCheckInFollowUpReminderHours: 7), result.Value);
+            FastingCheckInReminderHours: 3, FastingCheckInFollowUpReminderHours: 7,
+            MealReminderEnabled: true, MealReminderMinuteOfDay: 0,
+            WeightReminderEnabled: true, WeightReminderMinuteOfDay: 525, WeightReminderIsoDayOfWeek: 3), result.Value);
         // One access check and one projection, or a single combined query.
         List<(string Sql, DbContext Context)> reads = capture.Reads.Value;
         Assert.InRange(reads.Count, 1, 2);

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 602,
-    "componentsWithoutDirectSpecs": 181,
-    "inputs": 2169,
-    "outputs": 682,
+    "components": 604,
+    "componentsWithoutDirectSpecs": 183,
+    "inputs": 2195,
+    "outputs": 689,
     "apiCalls": 359,
-    "templatesWithTranslations": 444,
-    "translationKeys": 2638,
-    "consumerEdges": 1585,
-    "consumedComponents": 402,
+    "templatesWithTranslations": 446,
+    "translationKeys": 2644,
+    "consumerEdges": 1597,
+    "consumedComponents": 404,
     "unconsumedComponents": 199
   },
   "components": [
@@ -3875,6 +3875,11 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.scss"
       ],
       "inputs": [
+        {
+          "name": "intent",
+          "type": "string",
+          "required": false
+        },
         {
           "name": "date",
           "type": "string | null, string | string[] | undefined",
@@ -14419,6 +14424,58 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.spec.ts"
     },
     {
+      "class": "FastingReminderComponent",
+      "selector": "fd-fasting-reminder",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.scss"
+      ],
+      "inputs": [
+        {
+          "name": "first",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "followUp",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "presets",
+          "type": "readonly FastingReminderPreset[]",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "savedVersion",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "applyPreset",
+          "type": "FastingReminderPreset"
+        },
+        {
+          "name": "changeHours",
+          "type": "FastingReminderHoursChange"
+        },
+        {
+          "name": "saveHours",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "LocaleChoicesComponent",
       "selector": "fd-locale-choices",
       "feature": "profile",
@@ -14441,6 +14498,16 @@
         {
           "name": "system",
           "type": "MeasurementSystem",
+          "required": true
+        },
+        {
+          "name": "weightKg",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "waistCm",
+          "type": "number | null",
           "required": true
         },
         {
@@ -14476,6 +14543,61 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts"
+    },
+    {
+      "class": "PersonalReminderComponent",
+      "selector": "fd-personal-reminder",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/notification-rows.scss",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "'meal' | 'weight'",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "minuteOfDay",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "isoDayOfWeek",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "withPush",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "saveReminder",
+          "type": "PersonalReminderChange"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "PrivacyConsentDialogComponent",
@@ -14579,6 +14701,11 @@
         {
           "name": "userForm",
           "type": "FieldTree<UserFormValues>",
+          "required": true
+        },
+        {
+          "name": "savedProfile",
+          "type": "UserFormValues",
           "required": true
         },
         {
@@ -14770,9 +14897,9 @@
           "required": false
         },
         {
-          "name": "notificationsEnabled",
-          "type": "",
-          "required": false
+          "name": "notificationsStatus",
+          "type": "string",
+          "required": true
         },
         {
           "name": "dietologistStatus",
@@ -14797,6 +14924,11 @@
         {
           "name": "userForm",
           "type": "FieldTree<UserFormValues>",
+          "required": true
+        },
+        {
+          "name": "savedProfile",
+          "type": "UserFormValues",
           "required": true
         },
         {
@@ -14919,7 +15051,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.scss",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/notification-rows.scss"
       ],
       "inputs": [
         {
@@ -15037,6 +15170,10 @@
         {
           "name": "dietologistPermissionChange",
           "type": "DietologistPermissionChange"
+        },
+        {
+          "name": "invitationPreset",
+          "type": "DietologistInvitationPreset"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.spec.ts"
@@ -15065,12 +15202,21 @@
           "name": "saved",
           "type": "",
           "required": false
+        },
+        {
+          "name": "inviting",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
         {
           "name": "permissionChange",
           "type": "DietologistPermissionChange"
+        },
+        {
+          "name": "invitationPreset",
+          "type": "DietologistInvitationPreset"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.spec.ts"
@@ -15130,7 +15276,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.scss"
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/notification-rows.scss",
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.scss"
       ],
       "inputs": [
         {
@@ -15189,9 +15336,19 @@
           "required": true
         },
         {
+          "name": "fastingSavedVersion",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "isSchedulingTestNotification",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "testNotificationSeconds",
+          "type": "",
+          "required": false
         },
         {
           "name": "isLoadingConnectedDevices",
@@ -15212,9 +15369,43 @@
           "name": "removingConnectedDeviceEndpoint",
           "type": "string | null",
           "required": true
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "mealReminderEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "mealReminderMinuteOfDay",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "weightReminderEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "weightReminderMinuteOfDay",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "weightReminderIsoDayOfWeek",
+          "type": "number",
+          "required": true
         }
       ],
       "outputs": [
+        {
+          "name": "personalReminderSave",
+          "type": "PersonalReminderChange"
+        },
         {
           "name": "pushNotificationsToggle",
           "type": ""
@@ -30004,14 +30195,13 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.html",
       "keys": [
+        "COMMON.CANCEL",
         "DISABLED_HINTS.OPERATION_BUSY",
         "ERRORS.LOAD_FAILED_TITLE",
         "ERRORS.RETRY",
         "USER_MANAGE.NOTIFICATIONS_CONNECTED_DEVICES",
         "USER_MANAGE.NOTIFICATIONS_CONNECTED_DEVICES_EMPTY",
-        "USER_MANAGE.NOTIFICATIONS_CONNECTED_DEVICES_HINT",
         "USER_MANAGE.NOTIFICATIONS_CONNECTED_DEVICES_LOADING",
-        "USER_MANAGE.NOTIFICATIONS_DEVICE_CURRENT",
         "USER_MANAGE.NOTIFICATIONS_DEVICE_REMOVE"
       ]
     },
@@ -30031,6 +30221,7 @@
       "keys": [
         "USER_MANAGE.DIETOLOGIST_PERMISSIONS_TITLE",
         "USER_MANAGE.DIETOLOGIST_PERMISSION_COUNT",
+        "USER_MANAGE.DIETOLOGIST_PRESET_BUSY",
         "USER_MANAGE.DIETOLOGIST_SAVED"
       ]
     },
@@ -30048,31 +30239,58 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.html",
       "keys": [
+        "USER_MANAGE.COMPARISON.UNIT_EXAMPLE",
         "USER_MANAGE.COMPARISON.UNIT_SYSTEM",
         "USER_MANAGE.LANGUAGE"
       ]
     },
     {
       "feature": "profile",
-      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.html",
       "keys": [
-        "DISABLED_HINTS.ENABLE_FASTING_NOTIFICATIONS",
+        "COMMON.CANCEL",
+        "COMMON.SAVE",
         "DISABLED_HINTS.OPERATION_BUSY",
-        "DISABLED_HINTS.PUSH_NOT_SUPPORTED",
-        "USER_MANAGE.FASTING_NOTIFICATIONS",
-        "USER_MANAGE.NOTIFICATIONS_DEVICE_NOTE",
-        "USER_MANAGE.NOTIFICATIONS_ENABLE_DEVICE",
-        "USER_MANAGE.NOTIFICATIONS_FASTING_HINT",
-        "USER_MANAGE.NOTIFICATIONS_FASTING_LABEL",
+        "USER_MANAGE.NOTIFICATIONS_EDIT",
         "USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_FIRST",
         "USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_HINT",
         "USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_PRESETS",
-        "USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_SAVE",
         "USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_SECOND",
         "USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_TITLE",
+        "USER_MANAGE.NOTIFICATIONS_HOUR",
+        "USER_MANAGE.NOTIFICATIONS_START",
+        "USER_MANAGE.NOTIFICATIONS_TIMING_EDIT"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "MEAL_DETAILS.HOURS",
+        "MEAL_DETAILS.MINUTES",
+        "MEAL_DETAILS.TIME",
+        "USER_MANAGE.NOTIFICATIONS_PERSONAL_SETUP",
+        "USER_MANAGE.NOTIFICATIONS_WEEKDAY"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "USER_MANAGE.FASTING_NOTIFICATIONS",
+        "USER_MANAGE.NOTIFICATIONS_ACCOUNT_SCOPE",
+        "USER_MANAGE.NOTIFICATIONS_ADDITIONAL",
+        "USER_MANAGE.NOTIFICATIONS_ENABLE_DEVICE",
+        "USER_MANAGE.NOTIFICATIONS_FASTING_HINT",
+        "USER_MANAGE.NOTIFICATIONS_FASTING_LABEL",
+        "USER_MANAGE.NOTIFICATIONS_PERSONAL",
         "USER_MANAGE.NOTIFICATIONS_SOCIAL_HINT",
         "USER_MANAGE.NOTIFICATIONS_SOCIAL_LABEL",
         "USER_MANAGE.NOTIFICATIONS_TEST_BUTTON",
+        "USER_MANAGE.NOTIFICATIONS_TEST_COUNTDOWN",
         "USER_MANAGE.PUSH_NOTIFICATIONS",
         "USER_MANAGE.PUSH_NOTIFICATIONS_LABEL",
         "USER_MANAGE.SOCIAL_NOTIFICATIONS"
@@ -35752,6 +35970,26 @@
       ]
     },
     {
+      "component": "FastingReminderComponent",
+      "selector": "fd-fasting-reminder",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "first",
+        "followUp",
+        "presets",
+        "savedVersion"
+      ],
+      "outputsHandled": [
+        "applyPreset",
+        "changeHours",
+        "saveHours"
+      ]
+    },
+    {
       "component": "FastingSetupControlsComponent",
       "selector": "fd-fasting-setup-controls",
       "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/setup/fasting-setup-controls.ts",
@@ -39985,12 +40223,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "disabled",
         "disabledReason",
         "fill",
-        "icon",
         "loading",
         "size",
         "type",
@@ -40023,17 +40260,77 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaPressed",
+        "disabled",
+        "disabledReason",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.html",
       "occurrences": 4,
       "inputsUsed": [
+        "ariaLabel",
+        "ariaPressed",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
+        "iconSize",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "appearance",
+        "ariaControls",
+        "ariaExpanded",
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
         "icon",
-        "loading",
+        "iconSize",
         "size",
-        "type",
-        "variant"
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "appearance",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "type"
       ],
       "outputsHandled": []
     },
@@ -45932,6 +46229,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -45973,6 +46283,43 @@
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.html",
       "occurrences": 4,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "occurrences": 3,
       "inputsUsed": [
         "name"
       ],
@@ -47710,18 +48057,15 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.html",
       "occurrences": 2,
       "inputsUsed": [
-        "disabled",
         "label",
-        "size",
-        "type",
-        "value"
+        "minimum",
+        "suffixText",
+        "type"
       ],
-      "outputsHandled": [
-        "valueChange"
-      ]
+      "outputsHandled": []
     },
     {
       "component": "FdUiInputComponent",
@@ -50295,6 +50639,19 @@
       "component": "FdUiSelectComponent",
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "options"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.html",
       "occurrences": 1,
@@ -50643,6 +51000,22 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "checked",
+        "disabled"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiSwitchComponent",
+      "selector": "fd-ui-switch",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
@@ -51219,6 +51592,20 @@
         "label",
         "minutesLabel",
         "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiTimeInputComponent",
+      "selector": "fd-ui-time-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "hoursLabel",
+        "label",
+        "minutesLabel"
       ],
       "outputsHandled": []
     },
@@ -51934,7 +52321,9 @@
         "languageDisabled",
         "languages",
         "system",
-        "systemDisabled"
+        "systemDisabled",
+        "waistCm",
+        "weightKg"
       ],
       "outputsHandled": [
         "languageSelected",
@@ -53759,6 +54148,26 @@
       ]
     },
     {
+      "component": "PersonalReminderComponent",
+      "selector": "fd-personal-reminder",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "disabled",
+        "enabled",
+        "isoDayOfWeek",
+        "kind",
+        "minuteOfDay",
+        "timeZoneId",
+        "withPush"
+      ],
+      "outputsHandled": [
+        "saveReminder"
+      ]
+    },
+    {
       "component": "PremiumAccessBannersComponent",
       "selector": "fd-premium-access-banners",
       "componentPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/access-banners/premium-access-banners.ts",
@@ -54248,6 +54657,7 @@
         "currentWeight",
         "hasWeightLoadError",
         "planLabel",
+        "savedProfile",
         "saving",
         "userForm"
       ],
@@ -55500,8 +55910,9 @@
         "hasWaistLoadError",
         "hasWeightLoadError",
         "languageOptions",
-        "notificationsEnabled",
+        "notificationsStatus",
         "planLabel",
+        "savedProfile",
         "saving",
         "securityRequested",
         "userForm"
@@ -55562,6 +55973,7 @@
         "dietologistInvite",
         "dietologistPermissionChange",
         "dietologistRevoke",
+        "invitationPreset",
         "retry"
       ]
     },
@@ -55573,11 +55985,13 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "inviting",
         "isSavingDietologist",
         "permissions",
         "saved"
       ],
       "outputsHandled": [
+        "invitationPreset",
         "permissionChange"
       ]
     },
@@ -55620,17 +56034,25 @@
         "fastingCheckInReminderHours",
         "fastingPushNotificationsEnabled",
         "fastingReminderPresets",
+        "fastingSavedVersion",
         "hasConnectedDevicesLoadError",
         "isLoadingConnectedDevices",
         "isSchedulingTestNotification",
         "isUpdatingNotifications",
+        "mealReminderEnabled",
+        "mealReminderMinuteOfDay",
         "notificationPermission",
         "pushNotificationsBusy",
         "pushNotificationsEnabled",
         "pushNotificationsSubscribed",
         "pushNotificationsSupported",
         "removingConnectedDeviceEndpoint",
-        "socialPushNotificationsEnabled"
+        "socialPushNotificationsEnabled",
+        "testNotificationSeconds",
+        "timeZoneId",
+        "weightReminderEnabled",
+        "weightReminderIsoDayOfWeek",
+        "weightReminderMinuteOfDay"
       ],
       "outputsHandled": [
         "connectedDeviceRemove",
@@ -55639,6 +56061,7 @@
         "fastingReminderHoursChange",
         "fastingReminderHoursSave",
         "fastingReminderPresetApply",
+        "personalReminderSave",
         "pushNotificationsDeviceEnable",
         "pushNotificationsToggle",
         "socialPushNotificationsToggle",

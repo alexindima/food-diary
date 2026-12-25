@@ -78,6 +78,12 @@
   <data name="NewComment_Title" xml:space="preserve">
     <value>New comment on your recipe</value>
   </data>
+  <data name="TestNotification_Title" xml:space="preserve">
+    <value>It works!</value>
+  </data>
+  <data name="TestNotification_Body" xml:space="preserve">
+    <value>Food Diary notifications are enabled.</value>
+  </data>
   <data name="FastingCompleted_Title" xml:space="preserve">
     <value>Your fasting window is complete</value>
   </data>
@@ -113,6 +119,18 @@
   </data>
   <data name="WeeklyGoalReminder_Body" xml:space="preserve">
     <value>Log today's meals to make progress toward your diary goal.</value>
+  </data>
+  <data name="MealReminder_Title" xml:space="preserve">
+    <value>Food diary</value>
+  </data>
+  <data name="MealReminder_Body" xml:space="preserve">
+    <value>Anything to add to your diary today?</value>
+  </data>
+  <data name="WeightReminder_Title" xml:space="preserve">
+    <value>Weekly check-in</value>
+  </data>
+  <data name="WeightReminder_Body" xml:space="preserve">
+    <value>Would you like to log your weight for this week?</value>
   </data>
   <data name="Hydration_Title" xml:space="preserve">
     <value>Hydration reminder</value>

@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7809,
+    "productionFiles": 7821,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1122,
-    "criticalSymbolsWithTestReferences": 1061,
+    "criticalSymbols": 1123,
+    "criticalSymbolsWithTestReferences": 1062,
     "criticalSymbolsWithoutTestReferences": 61,
     "debtMarkers": 12
   },
@@ -183,6 +183,14 @@
       "structuralRiskScore": 203.74
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
+      "nonBlankLines": 802,
+      "decisionPoints": 125,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 203.54
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
       "nonBlankLines": 670,
       "decisionPoints": 123,
@@ -205,14 +213,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 198.74
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "nonBlankLines": 768,
-      "decisionPoints": 122,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 198.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.ts",
@@ -327,6 +327,14 @@
       "structuralRiskScore": 174.12
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
+      "nonBlankLines": 584,
+      "decisionPoints": 108,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 173.68
+    },
+    {
       "path": "FoodDiary.Telegram.Bot/Operations/TelegramOperationWorker.cs",
       "nonBlankLines": 395,
       "decisionPoints": 109,
@@ -365,14 +373,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 165.16
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "nonBlankLines": 555,
-      "decisionPoints": 101,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 162.6
     },
     {
       "path": ".llm-wiki/tools/Find-LlmWikiTrace.ps1",
@@ -599,6 +599,14 @@
       "structuralRiskScore": 127.82
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-notifications.facade.ts",
+      "nonBlankLines": 454,
+      "decisionPoints": 79,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 127.58
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/weight-entries.service.ts",
       "nonBlankLines": 648,
       "decisionPoints": 76,
@@ -781,14 +789,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 1,
       "structuralRiskScore": 113
-    },
-    {
-      "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "nonBlankLines": 399,
-      "decisionPoints": 70,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 112.98
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiLearningExperiment.ps1",
@@ -3674,11 +3674,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Reads.cs",
-      "nonBlankLines": 133,
+      "nonBlankLines": 134,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.16
+      "structuralRiskScore": 4.18
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Recipes.cs",
@@ -3730,11 +3730,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "nonBlankLines": 131,
+      "nonBlankLines": 132,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.12
+      "structuralRiskScore": 4.14
     },
     {
       "path": "FoodDiary.Infrastructure/Properties/AssemblyInfo.cs",
@@ -4066,11 +4066,11 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/JobManagerServiceCollectionExtensions.cs",
-      "nonBlankLines": 133,
+      "nonBlankLines": 134,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.66
+      "structuralRiskScore": 2.68
     },
     {
       "path": "FoodDiary.JobManager/Services/JobManagerTelemetry.cs",
@@ -4169,6 +4169,14 @@
       "structuralRiskScore": 10.02
     },
     {
+      "path": "FoodDiary.JobManager/Services/PersonalReminderJob.cs",
+      "nonBlankLines": 26,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.52
+    },
+    {
       "path": "FoodDiary.JobManager/Services/RecipeModerationWorker.cs",
       "nonBlankLines": 35,
       "decisionPoints": 6,
@@ -4186,19 +4194,19 @@
     },
     {
       "path": "FoodDiary.JobManager/Services/RecurringJobIds.cs",
-      "nonBlankLines": 49,
+      "nonBlankLines": 51,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.98
+      "structuralRiskScore": 1.02
     },
     {
       "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-      "nonBlankLines": 217,
+      "nonBlankLines": 222,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.34
+      "structuralRiskScore": 16.44
     },
     {
       "path": "FoodDiary.JobManager/Services/TelemetryPrivacyProcessor.cs",
@@ -5057,6 +5065,14 @@
       "structuralRiskScore": 4.04
     },
     {
+      "path": "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs",
+      "nonBlankLines": 78,
+      "decisionPoints": 33,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 51.06
+    },
+    {
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
       "nonBlankLines": 208,
       "decisionPoints": 28,
@@ -5082,11 +5098,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "nonBlankLines": 91,
+      "nonBlankLines": 94,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.82
+      "structuralRiskScore": 1.88
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
@@ -6290,11 +6306,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Services/NotificationTestScheduler.cs",
-      "nonBlankLines": 117,
-      "decisionPoints": 15,
+      "nonBlankLines": 105,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.84
+      "structuralRiskScore": 21.6
     },
     {
       "path": "FoodDiary.Web.Api/Services/RedisAdminSsoCodeStore.cs",
@@ -6370,19 +6386,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/auth-flow-fixtures.ts",
-      "nonBlankLines": 226,
+      "nonBlankLines": 232,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.52
+      "structuralRiskScore": 31.64
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/client-api-fixtures.ts",
-      "nonBlankLines": 608,
+      "nonBlankLines": 613,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.66
+      "structuralRiskScore": 22.76
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/dialog-assertions.ts",
@@ -11490,11 +11506,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.ts",
-      "nonBlankLines": 46,
+      "nonBlankLines": 50,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.42
+      "structuralRiskScore": 5.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.facade.ts",
@@ -12098,11 +12114,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-lib/notification-presentation.ts",
-      "nonBlankLines": 78,
+      "nonBlankLines": 81,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.56
+      "structuralRiskScore": 1.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-lib/notifications-dialog.types.ts",
@@ -13754,11 +13770,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add.ts",
-      "nonBlankLines": 17,
+      "nonBlankLines": 22,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.34
+      "structuralRiskScore": 0.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.ts",
@@ -13786,11 +13802,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "nonBlankLines": 531,
-      "decisionPoints": 63,
+      "nonBlankLines": 548,
+      "decisionPoints": 65,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 105.12
+      "structuralRiskScore": 108.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
@@ -16514,11 +16530,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
-      "nonBlankLines": 262,
-      "decisionPoints": 22,
+      "nonBlankLines": 274,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.24
+      "structuralRiskScore": 44.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-goals.mapper.ts",
@@ -16530,19 +16546,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "nonBlankLines": 555,
-      "decisionPoints": 101,
+      "nonBlankLines": 584,
+      "decisionPoints": 108,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 162.6
+      "structuralRiskScore": 173.68
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/user-manage-dietologist-form.mapper.ts",
-      "nonBlankLines": 27,
+      "nonBlankLines": 41,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.54
+      "structuralRiskScore": 3.82
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/user-manage-form.mapper.ts",
@@ -16610,35 +16626,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "nonBlankLines": 255,
+      "nonBlankLines": 256,
       "decisionPoints": 35,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 57.6
+      "structuralRiskScore": 57.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.ts",
-      "nonBlankLines": 30,
-      "decisionPoints": 2,
+      "nonBlankLines": 53,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.6
+      "structuralRiskScore": 11.56
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.ts",
-      "nonBlankLines": 168,
-      "decisionPoints": 23,
+      "nonBlankLines": 191,
+      "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 37.86
+      "structuralRiskScore": 48.82
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.ts",
-      "nonBlankLines": 33,
+      "nonBlankLines": 51,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.16
+      "structuralRiskScore": 5.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.ts",
@@ -16650,19 +16666,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.ts",
-      "nonBlankLines": 35,
-      "decisionPoints": 0,
+      "nonBlankLines": 53,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.7
+      "structuralRiskScore": 2.56
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/fasting-reminder.ts",
+      "nonBlankLines": 82,
+      "decisionPoints": 16,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 25.64
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/personal-reminder.ts",
+      "nonBlankLines": 133,
+      "decisionPoints": 17,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 28.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.ts",
-      "nonBlankLines": 116,
-      "decisionPoints": 14,
+      "nonBlankLines": 121,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.32
+      "structuralRiskScore": 21.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.ts",
@@ -16674,11 +16706,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.ts",
-      "nonBlankLines": 80,
+      "nonBlankLines": 75,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.6
+      "structuralRiskScore": 10.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
@@ -16754,11 +16786,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-notifications.facade.ts",
-      "nonBlankLines": 401,
-      "decisionPoints": 64,
+      "nonBlankLines": 454,
+      "decisionPoints": 79,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 104.02
+      "structuralRiskScore": 127.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage-lib/user-manage-notifications.mapper.ts",
@@ -16778,11 +16810,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "nonBlankLines": 768,
-      "decisionPoints": 122,
+      "nonBlankLines": 802,
+      "decisionPoints": 125,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 198.36
+      "structuralRiskScore": 203.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/profile.routes.ts",
@@ -20706,11 +20738,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/notification-preferences-http-response.ts",
-      "nonBlankLines": 16,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.42
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/notification-read-status-http-request.ts",
@@ -21554,11 +21586,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/update-notification-preferences-http-request.ts",
-      "nonBlankLines": 16,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.42
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/update-privacy-consent-http-request.ts",
@@ -21970,11 +22002,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/notification-sdk.mapper.ts",
-      "nonBlankLines": 51,
+      "nonBlankLines": 56,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.52
+      "structuralRiskScore": 2.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/products-sdk.ts",
@@ -22746,11 +22778,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/lib/profile-completeness.ts",
-      "nonBlankLines": 40,
-      "decisionPoints": 2,
+      "nonBlankLines": 45,
+      "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.8
+      "structuralRiskScore": 8.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/lib/profile-name.ts",
@@ -23098,19 +23130,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/models/notification-kind.ts",
-      "nonBlankLines": 36,
+      "nonBlankLines": 39,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.72
+      "structuralRiskScore": 0.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/models/notification.data.ts",
-      "nonBlankLines": 60,
+      "nonBlankLines": 72,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.2
+      "structuralRiskScore": 1.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/models/page-of.data.ts",
@@ -48697,6 +48729,22 @@
       "structuralRiskScore": 0.38
     },
     {
+      "path": "Modules/Notifications/Application.Abstractions/Common/IPersonalReminderPushEligibility.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Notifications/Application.Abstractions/Common/IPersonalReminderReader.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
+    },
+    {
       "path": "Modules/Notifications/Application.Abstractions/Common/ITestNotificationDeliveryDispatcher.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
@@ -48786,11 +48834,11 @@
     },
     {
       "path": "Modules/Notifications/Application.Abstractions/Common/NotificationTargetUrlResolver.cs",
-      "nonBlankLines": 38,
+      "nonBlankLines": 41,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.26
+      "structuralRiskScore": 2.32
     },
     {
       "path": "Modules/Notifications/Application.Abstractions/Common/NotificationText.cs",
@@ -48839,6 +48887,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/Notifications/Application.Abstractions/Models/PersonalReminderSchedule.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Notifications/Application.Abstractions/Models/WebPushDeliveryOutcome.cs",
@@ -48962,11 +49018,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Commands/ScheduleAdminTestNotification/ScheduleAdminTestNotificationCommandValidator.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.3
+      "structuralRiskScore": 2.22
     },
     {
       "path": "Modules/Notifications/Application/Commands/ScheduleTestNotification/ScheduleTestNotificationCommand.cs",
@@ -48993,28 +49049,36 @@
       "structuralRiskScore": 2.2
     },
     {
+      "path": "Modules/Notifications/Application/Commands/SendPersonalReminders/SendPersonalRemindersCommandHandler.cs",
+      "nonBlankLines": 54,
+      "decisionPoints": 11,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 19.58
+    },
+    {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommand.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.34
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandHandler.cs",
-      "nonBlankLines": 80,
-      "decisionPoints": 8,
+      "nonBlankLines": 92,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.6
+      "structuralRiskScore": 17.34
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandValidator.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 23,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.4
+      "structuralRiskScore": 5.46
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpsertWebPushSubscription/UpsertWebPushSubscriptionCommand.cs",
@@ -49106,11 +49170,11 @@
     },
     {
       "path": "Modules/Notifications/Application/DependencyInjection.cs",
-      "nonBlankLines": 25,
+      "nonBlankLines": 26,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.5
+      "structuralRiskScore": 0.52
     },
     {
       "path": "Modules/Notifications/Application/Mappings/NotificationMappings.cs",
@@ -49122,11 +49186,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Mappings/NotificationPreferenceMappings.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.34
     },
     {
       "path": "Modules/Notifications/Application/Models/NotificationModel.cs",
@@ -49138,11 +49202,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Models/NotificationPreferencesModel.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Notifications/Application/Models/ScheduledNotificationModel.cs",
@@ -49305,6 +49369,22 @@
       "structuralRiskScore": 3.5
     },
     {
+      "path": "Modules/Notifications/Application/Services/PersonalReminderPushEligibility.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.3
+    },
+    {
+      "path": "Modules/Notifications/Application/Services/PersonalReminderWindow.cs",
+      "nonBlankLines": 50,
+      "decisionPoints": 9,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 14.5
+    },
+    {
       "path": "Modules/Notifications/Application/Services/ProfileNotificationReadService.cs",
       "nonBlankLines": 29,
       "decisionPoints": 1,
@@ -49322,11 +49402,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Services/WebPushDeliveryAudienceService.cs",
-      "nonBlankLines": 74,
+      "nonBlankLines": 76,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.48
+      "structuralRiskScore": 13.52
     },
     {
       "path": "Modules/Notifications/Contracts/Commands/CleanupExpiredNotifications/CleanupExpiredNotificationsCommand.cs",
@@ -49335,6 +49415,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Notifications/Contracts/Commands/SendPersonalReminders/SendPersonalRemindersCommand.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Notifications/Contracts/Common/DietologistInvitationDecisionNotificationPayload.cs",
@@ -49434,11 +49522,11 @@
     },
     {
       "path": "Modules/Notifications/Contracts/Common/NotificationIntent.cs",
-      "nonBlankLines": 43,
+      "nonBlankLines": 46,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.36
+      "structuralRiskScore": 2.42
     },
     {
       "path": "Modules/Notifications/Contracts/Common/NotificationPayloadSerializer.cs",
@@ -49474,11 +49562,11 @@
     },
     {
       "path": "Modules/Notifications/Contracts/Common/NotificationTypes.cs",
-      "nonBlankLines": 33,
-      "decisionPoints": 0,
+      "nonBlankLines": 42,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.66
+      "structuralRiskScore": 2.34
     },
     {
       "path": "Modules/Notifications/Contracts/Common/RecommendationCommentTarget.cs",
@@ -49546,11 +49634,11 @@
     },
     {
       "path": "Modules/Notifications/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 75,
+      "nonBlankLines": 76,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.5
+      "structuralRiskScore": 1.52
     },
     {
       "path": "Modules/Notifications/Infrastructure/Options/WebPushOptions.cs",
@@ -49594,11 +49682,11 @@
     },
     {
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
-      "nonBlankLines": 140,
-      "decisionPoints": 24,
+      "nonBlankLines": 148,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.8
+      "structuralRiskScore": 41.96
     },
     {
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationsDbContext.cs",
@@ -49698,11 +49786,11 @@
     },
     {
       "path": "Modules/Notifications/PersistenceModel/NotificationConfiguration.cs",
-      "nonBlankLines": 28,
+      "nonBlankLines": 31,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.56
+      "structuralRiskScore": 0.62
     },
     {
       "path": "Modules/Notifications/PersistenceModel/NotificationWebPushOutboxMessage.cs",
@@ -49738,11 +49826,11 @@
     },
     {
       "path": "Modules/Notifications/Presentation.Contracts/Responses/NotificationPreferencesHttpResponse.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Notifications/Presentation.Contracts/Responses/WebPushSubscriptionHttpResponse.cs",
@@ -49754,11 +49842,11 @@
     },
     {
       "path": "Modules/Notifications/Presentation.Mappings/Mappings/NotificationProfileHttpResponseMappings.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 31,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.52
+      "structuralRiskScore": 0.62
     },
     {
       "path": "Modules/Notifications/Presentation/Controllers/AdminNotificationsController.cs",
@@ -49818,11 +49906,11 @@
     },
     {
       "path": "Modules/Notifications/Presentation/Mappings/NotificationHttpMappings.cs",
-      "nonBlankLines": 97,
+      "nonBlankLines": 107,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.94
+      "structuralRiskScore": 2.14
     },
     {
       "path": "Modules/Notifications/Presentation/Requests/NotificationReadStatusHttpRequest.cs",
@@ -49850,11 +49938,11 @@
     },
     {
       "path": "Modules/Notifications/Presentation/Requests/UpdateNotificationPreferencesHttpRequest.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Notifications/Presentation/Requests/UpsertWebPushSubscriptionHttpRequest.cs",
@@ -55218,11 +55306,11 @@
     },
     {
       "path": "Modules/Users/Application/Common/UserContextService.cs",
-      "nonBlankLines": 160,
+      "nonBlankLines": 165,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.2
+      "structuralRiskScore": 15.3
     },
     {
       "path": "Modules/Users/Application/Common/UserInputParser.cs",
@@ -55602,11 +55690,11 @@
     },
     {
       "path": "Modules/Users/Application/Services/UserNotificationProfileService.cs",
-      "nonBlankLines": 49,
+      "nonBlankLines": 54,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.48
+      "structuralRiskScore": 2.58
     },
     {
       "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
@@ -56418,19 +56506,19 @@
     },
     {
       "path": "Modules/Users/Contracts/Models/UserNotificationPreferencesModel.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Users/Contracts/Models/UserNotificationProfileModel.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Users/Contracts/Models/UserPasswordResetDeliveryModel.cs",
@@ -56682,11 +56770,11 @@
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/FastingReminderSchedule.cs",
-      "nonBlankLines": 24,
-      "decisionPoints": 5,
+      "nonBlankLines": 28,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.98
+      "structuralRiskScore": 9.56
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/FastingReminderSettings.cs",
@@ -56737,6 +56825,14 @@
       "structuralRiskScore": 1.88
     },
     {
+      "path": "Modules/Users/Domain.Contracts/ValueObjects/PersonalReminderUpdate.cs",
+      "nonBlankLines": 24,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.98
+    },
+    {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/UserCalorieSchedule.cs",
       "nonBlankLines": 88,
       "decisionPoints": 25,
@@ -56770,11 +56866,11 @@
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/UserPreferenceUpdate.cs",
-      "nonBlankLines": 31,
+      "nonBlankLines": 32,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.62
+      "structuralRiskScore": 0.64
     },
     {
       "path": "Modules/Users/Domain/AssemblyInfo.cs",
@@ -56859,10 +56955,10 @@
     {
       "path": "Modules/Users/Domain/Entities/User.Profile.cs",
       "nonBlankLines": 399,
-      "decisionPoints": 70,
+      "decisionPoints": 69,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 112.98
+      "structuralRiskScore": 111.48
     },
     {
       "path": "Modules/Users/Domain/Entities/User.Tdee.cs",
@@ -56914,11 +57010,11 @@
     },
     {
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "nonBlankLines": 25,
-      "decisionPoints": 0,
+      "nonBlankLines": 59,
+      "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.5
+      "structuralRiskScore": 28.18
     },
     {
       "path": "Modules/Users/Domain/Entities/UserPrivacyConsentEvent.cs",
@@ -57370,11 +57466,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs",
-      "nonBlankLines": 191,
+      "nonBlankLines": 196,
       "decisionPoints": 45,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 71.32
+      "structuralRiskScore": 71.42
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileWriteGuardInterceptor.cs",
@@ -57514,11 +57610,11 @@
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserPreferencesConfiguration.cs",
-      "nonBlankLines": 25,
-      "decisionPoints": 0,
+      "nonBlankLines": 33,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.5
+      "structuralRiskScore": 2.16
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserPrivacyConsentEventConfiguration.cs",
@@ -65881,6 +65977,18 @@
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/FastingReminderSemanticBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "SendPersonalRemindersCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Notifications/Application/Commands/SendPersonalReminders/SendPersonalRemindersCommandHandler.cs",
+      "line": 11,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/PersonalReminderTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

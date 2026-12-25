@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261224235754_AddUserMeasurementSystem";
+        public override string LastMigrationId => "20261225021458_PersonalReminderPreferences";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -3977,6 +3977,10 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("UserId", "IsRead");
 
+                    b.HasIndex("UserId", "Type", "ReferenceId")
+                        .IsUnique()
+                        .HasFilter("\"Type\" IN ('MealReminder', 'WeightReminder')");
+
                     b.ToTable("Notifications");
                 });
 
@@ -5452,6 +5456,18 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("en");
 
+                    b.Property<DateTime?>("MealReminderChangedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("MealReminderEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("MealReminderMinuteOfDay")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1200);
+
                     b.Property<string>("MeasurementSystem")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -5493,6 +5509,23 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("classic");
 
+                    b.Property<DateTime?>("WeightReminderChangedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("WeightReminderEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("WeightReminderIsoDayOfWeek")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(7);
+
+                    b.Property<int>("WeightReminderMinuteOfDay")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(540);
+
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -5500,6 +5533,9 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasColumnName("xmin");
 
                     b.HasKey("Id");
+
+                    b.HasIndex(new[] { "Id" }, "IX_UserPreferences_PersonalReminders")
+                        .HasFilter("\"MealReminderEnabled\" OR \"WeightReminderEnabled\"");
 
                     b.ToTable("UserPreferences");
                 });

@@ -1,0 +1,90 @@
+@let text = labels();
+<div class="row">
+    <fd-ui-icon [class.teal]="weekly()" [name]="text.icon" />
+    <div class="copy">
+        <strong>{{ text.title | translate }}</strong>
+        <span>{{ text.hint | translate }}</span>
+        @if (enabled() && !editing()) {
+            <fd-ui-button
+                class="schedule"
+                type="button"
+                fill="text"
+                icon="schedule"
+                iconSize="sm"
+                size="xs"
+                [disabled]="disabled()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="toggleEditor()"
+            >
+                {{ dayLabel() ?? (text.frequency | translate) }} · {{ time() }} <fd-ui-icon name="expand_more" size="sm" />
+            </fd-ui-button>
+        }
+    </div>
+    @if (enabled()) {
+        <fd-ui-switch [ariaLabel]="text.title | translate" [checked]="enabled()" [disabled]="disabled()" (checkedChange)="turnOff()" />
+    } @else {
+        @let setup = 'USER_MANAGE.NOTIFICATIONS_PERSONAL_SETUP' | translate;
+        <fd-ui-button
+            class="setup"
+            type="button"
+            size="sm"
+            fill="text"
+            appearance="brand-action"
+            [ariaLabel]="`${setup} · ${(text.title | translate)}`"
+            [ariaExpanded]="editing()"
+            [ariaControls]="editorId()"
+            [disabled]="disabled()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="toggleEditor()"
+        >
+            {{ setup }} <fd-ui-icon size="sm" [name]="editing() ? 'expand_less' : 'expand_more'" />
+        </fd-ui-button>
+    }
+</div>
+@if (editing()) {
+    <div class="editor" [attr.id]="editorId()">
+        <div class="fd-row fd-wrap fd-justify-between fd-gap-xs">
+            <strong>{{ text.frequency | translate }}</strong>
+            <span class="fd-ui-text-muted">{{ zone() }}</span>
+        </div>
+        <div class="fields">
+            @if (weekly()) {
+                <fd-ui-select [options]="days()" [formField]="fields.day" [label]="'USER_MANAGE.NOTIFICATIONS_WEEKDAY' | translate" />
+            }
+            <fd-ui-time-input
+                [formField]="fields.time"
+                [label]="'MEAL_DETAILS.TIME' | translate"
+                [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
+                [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
+            />
+        </div>
+        <span class="fd-ui-text-muted">{{ text.reason | translate }}</span>
+        <div class="row preview">
+            <fd-ui-icon name="notifications_none" />
+            <div class="copy">
+                <strong>{{ preview() | translate }}</strong>
+                <span>{{ text.sample | translate }}</span>
+            </div>
+        </div>
+        <div class="fd-row fd-wrap fd-gap-xs fd-justify-end">
+            <fd-ui-button
+                type="button"
+                fill="text"
+                size="sm"
+                [disabled]="disabled()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="editing.set(false)"
+                >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+            >
+            <fd-ui-button
+                class="save"
+                type="button"
+                size="sm"
+                [disabled]="!canSubmit()"
+                [disabledReason]="(disabled() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'USER_MANAGE.NOTIFICATIONS_CHANGE_HINT') | translate"
+                (click)="save()"
+                >{{ action() | translate }}</fd-ui-button
+            >
+        </div>
+    </div>
+}

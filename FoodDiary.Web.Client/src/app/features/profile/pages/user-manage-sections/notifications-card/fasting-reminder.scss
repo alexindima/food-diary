@@ -1,0 +1,99 @@
+:host {
+    display: block;
+    background: var(--fd-bg-surface-muted);
+    margin-block-end: var(--fd-space-md);
+    padding: var(--fd-space-sm) var(--fd-space-md) var(--fd-space-md);
+    border-radius: var(--fd-radius-md);
+    font-size: var(--fd-text-caption-size);
+    container-type: inline-size;
+}
+
+strong {
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+p {
+    margin: var(--fd-space-xs) 0 0;
+    color: var(--fd-color-text-muted);
+
+    &[role='alert'] {
+        color: var(--fd-color-danger);
+    }
+}
+
+.timeline {
+    display: grid;
+    align-items: start;
+    grid-template-columns: auto 1fr auto 1fr auto;
+    gap: var(--fd-space-xs);
+    margin-block-start: var(--fd-space-sm);
+    color: var(--fd-color-text-muted);
+    text-align: center;
+
+    &::before,
+    &::after {
+        content: '';
+        height: var(--fd-border-width);
+        background: color-mix(in srgb, var(--fd-color-primary-600) 32%, transparent);
+        margin-block-start: calc(var(--fd-size-icon-md) / 2);
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    &::after {
+        grid-column: 4;
+    }
+
+    &--single {
+        grid-template-columns: auto 1fr auto;
+
+        &::after {
+            display: none;
+        }
+    }
+
+    span {
+        display: grid;
+        grid-template-rows: var(--fd-size-icon-md) auto;
+        place-items: center;
+        gap: var(--fd-space-xxs);
+    }
+
+    small {
+        font-size: inherit;
+    }
+
+    b {
+        color: var(--fd-color-primary-700);
+        font-weight: var(--fd-font-weight-semibold);
+        font-size: var(--fd-text-body-sm-size);
+    }
+}
+
+.user-manage__notifications-reminder-presets-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--fd-space-xs);
+    margin-block: var(--fd-space-md) var(--fd-space-lg);
+    --fd-button-padding-x: var(--fd-space-xxs);
+}
+
+.user-manage__preset-button--active {
+    --fd-button-secondary-background-default: var(--fd-bg-brand-tint);
+    --fd-button-secondary-border-default: var(--fd-color-primary-600);
+    --fd-button-secondary-text-default: var(--fd-color-primary-700);
+}
+
+.user-manage__notifications-reminders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.actions {
+    margin-block-start: var(--fd-space-md);
+}
+
+@container (max-width: 17rem) {
+    .user-manage__notifications-reminder-presets-list {
+        grid-template-columns: 1fr;
+    }
+}

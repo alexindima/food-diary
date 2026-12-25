@@ -5,10 +5,49 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import type { DietologistPermissions } from '../../../../../shared/models/dietologist.data';
+import { DIETOLOGIST_INVITATION_PRESETS } from '../../../lib/user-manage-dietologist-form.mapper';
 import { createDietologistFormModel } from '../../../lib/user-manage-form.mapper';
 import { UserManageDietologistCardComponent } from './user-manage-dietologist-card';
 
 describe('UserManageDietologistCardComponent', () => {
+    it('confirms hiding the profile before applying the nutrition preset, and reflects manual changes', async () => {
+        const fixture = await createComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const preset = vi.fn();
+        fixture.componentInstance.invitationPreset.subscribe(preset);
+        const nutrition = button(host, '[data-preset="nutrition"]');
+        const all = button(host, '[data-preset="all"]');
+        expect(all.getAttribute('aria-pressed')).toBe('true');
+        nutrition.click();
+        fixture.detectChanges();
+        expect(host.textContent).toContain('USER_MANAGE.DIETOLOGIST_NUTRITION_MESSAGE');
+        expect(all.disabled).toBe(true);
+        button(host, '[data-coach-cancel]').click();
+        fixture.detectChanges();
+        expect(host.ownerDocument.activeElement).toBe(nutrition);
+        expect(preset).not.toHaveBeenCalled();
+
+        nutrition.click();
+        fixture.detectChanges();
+        button(host, '[data-coach-confirm]').click();
+        expect(preset).toHaveBeenCalledExactlyOnceWith('nutrition');
+        fixture.componentRef.setInput('dietologistPermissions', DIETOLOGIST_INVITATION_PRESETS.nutrition);
+        fixture.detectChanges();
+        expect(nutrition.getAttribute('aria-pressed')).toBe('true');
+        expect(all.getAttribute('aria-pressed')).toBe('false');
+        expect(host.querySelectorAll('[role="switch"][aria-checked="true"]')).toHaveLength(2);
+
+        fixture.componentRef.setInput('dietologistPermissions', { ...DIETOLOGIST_INVITATION_PRESETS.nutrition, shareWeight: true });
+        fixture.detectChanges();
+        expect(host.querySelector('[aria-pressed="true"]')).toBeNull();
+        nutrition.click();
+        fixture.detectChanges();
+        expect(preset).toHaveBeenCalledTimes(2);
+        expect(host.querySelector('[data-coach-confirm]')).toBeNull();
+        all.click();
+        expect(preset).toHaveBeenLastCalledWith('all');
+    });
+
     it('leaves profile access unchanged on Escape and restores keyboard focus', async () => {
         const fixture = await createComponentAsync();
         const change = vi.fn();
@@ -43,6 +82,14 @@ describe('UserManageDietologistCardComponent', () => {
         expect(change).not.toHaveBeenCalled();
     });
 });
+
+function button(host: HTMLElement, selector: string): HTMLButtonElement {
+    const element = host.querySelector(`${selector} button`);
+    if (!(element instanceof HTMLButtonElement)) {
+        throw new Error(`Expected a button in ${selector}`);
+    }
+    return element;
+}
 
 async function createComponentAsync(): Promise<ComponentFixture<UserManageDietologistCardComponent>> {
     await TestBed.configureTestingModule({

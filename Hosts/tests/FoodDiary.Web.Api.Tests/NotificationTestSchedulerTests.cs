@@ -103,8 +103,9 @@ public sealed class NotificationTestSchedulerTests {
     }
 
     [Theory]
-    [InlineData("", NotificationTypes.FastingCompleted)]
-    [InlineData(" unknown ", NotificationTypes.FastingCompleted)]
+    [InlineData("", NotificationTypes.TestNotification)]
+    [InlineData(" unknown ", NotificationTypes.TestNotification)]
+    [InlineData(" TestNotification ", NotificationTypes.TestNotification)]
     [InlineData(NotificationTypes.FastingCompleted, NotificationTypes.FastingCompleted)]
     [InlineData(NotificationTypes.FastingCheckInReminder, NotificationTypes.FastingCheckInReminder)]
     [InlineData(NotificationTypes.EatingWindowStarted, NotificationTypes.EatingWindowStarted)]
