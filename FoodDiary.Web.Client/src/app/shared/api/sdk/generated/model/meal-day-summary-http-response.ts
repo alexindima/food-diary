@@ -9,7 +9,16 @@
  */
 
 export interface MealDaySummaryHttpResponse {
+    calorieGoal?: number | null;
+    carbGoal?: number | null;
     date?: string;
+    fatGoal?: number | null;
+    fiberGoal?: number | null;
     mealCount?: number;
+    proteinGoal?: number | null;
     totalCalories?: number;
+    totalCarbs?: number;
+    totalFats?: number;
+    totalFiber?: number;
+    totalProteins?: number;
 }

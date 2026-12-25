@@ -472,13 +472,17 @@ export class MealListComponent {
             if (!buckets.has(key)) {
                 const groupDate = normalizeStartOfLocalDay(date);
                 const summary = this.mealListFacade.daySummaries().find(day => day.date === key);
+                const format = new Intl.NumberFormat(resolveAppLocale(this.translateService.getCurrentLang()), {
+                    maximumFractionDigits: 0,
+                });
+                const goal = summary?.calorieGoal;
                 const totalCalories =
                     summary === undefined
                         ? undefined
-                        : new Intl.NumberFormat(resolveAppLocale(this.translateService.getCurrentLang()), {
-                              maximumFractionDigits: 0,
-                          }).format(summary.totalCalories);
-                buckets.set(key, { date: groupDate, dateLabel: this.formatGroupDate(groupDate), totalCalories, items: [] });
+                        : [summary.totalCalories, ...(goal === null || goal === undefined ? [] : [goal])]
+                              .map(n => format.format(n))
+                              .join(' / ');
+                buckets.set(key, { date: groupDate, dateLabel: this.formatGroupDate(groupDate), totalCalories, summary, items: [] });
             }
             buckets.get(key)?.items.push(item);
         }

@@ -5,6 +5,7 @@ import { expect, type Locator, type Page, type Request, test } from '@playwright
 import type { AddFavoriteRecipeHttpRequest } from '../../src/app/shared/api/sdk/generated/model/add-favorite-recipe-http-request';
 import type { CreateProductHttpRequest } from '../../src/app/shared/api/sdk/generated/model/create-product-http-request';
 import type { FavoriteRecipeHttpResponse } from '../../src/app/shared/api/sdk/generated/model/favorite-recipe-http-response';
+import type { GoalsHttpResponse } from '../../src/app/shared/api/sdk/generated/model/goals-http-response';
 import type { ProductHttpResponse } from '../../src/app/shared/api/sdk/generated/model/product-http-response';
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
@@ -1005,6 +1006,44 @@ test.describe('authenticated feature smoke', () => {
     });
 });
 
+test.describe('diary weekly goal totals', () => {
+    test.use({ timezoneId: 'UTC' });
+    for (const viewport of [
+        { width: 390, height: 844 },
+        { width: 1440, height: 920 },
+    ]) {
+        test(`shows the dated targets beside the full day totals at ${viewport.width}px`, async ({ page }, testInfo) => {
+            await page.setViewportSize(viewport);
+            await authenticateUserAsync(page);
+            await mockAuthenticatedClientApiAsync(page);
+            const summary = {
+                date: '2026-05-07',
+                mealCount: 2,
+                totalCalories: 1810,
+                calorieGoal: 2358,
+                totalProteins: 116,
+                proteinGoal: 258.48,
+                totalFats: 90,
+                fatGoal: 88.12,
+                totalCarbs: 132,
+                carbGoal: 132.76,
+                totalFiber: 10,
+                fiberGoal: 13,
+            };
+            await page.route('**/api/v1/meals/overview**', async route =>
+                route.fulfill({ json: { ...createMealsOverview(), daySummaries: [summary] } }),
+            );
+            await page.goto('/meals');
+            const header = page.locator('.meal-list__day-header').first();
+            await expect(header.locator('.meal-list__day-total')).toContainText('1,810 / 2,358');
+            await expect(header.locator('.nutrient').first()).toContainText(/116\s*\/\s*258\.5/u);
+            await expect(header.locator('.nutrient').last()).toContainText(/10\s*\/\s*13/u);
+            expect(await header.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
+            await page.screenshot({ path: testInfo.outputPath('diary-day.png') });
+        });
+    }
+});
+
 test('blocks goal saving while a native number field contains an unfinished weight', async ({ page }) => {
     await authenticateUserAsync(page);
     await mockAuthenticatedClientApiAsync(page);
@@ -1025,15 +1064,14 @@ test('blocks goal saving while a native number field contains an unfinished weig
     });
 
     await page.goto('/goals');
-    const weight = page.getByRole('spinbutton', { name: 'Weight', exact: true });
+    const weight = page.getByRole('spinbutton', { name: 'Edit goal · Weight, kg', exact: true });
     await expect(weight).toHaveValue(String(savedWeight));
     await weight.selectText();
     await weight.pressSequentially('-');
     await expect(weight).toHaveAttribute('aria-invalid', 'true');
     await expect.poll(async () => weight.evaluate((field: HTMLInputElement) => field.validity.badInput)).toBe(true);
-    await expect(page.locator('fd-unsaved-changes-bar').getByRole('button', { name: 'Save changes' })).toBeDisabled();
-
-    await page.getByRole('button', { name: 'Discard changes' }).click();
+    await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
+    await weight.press('Escape');
     await expect(weight).toHaveValue(String(savedWeight));
     await expect(weight).toHaveAttribute('aria-invalid', 'false');
     await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
@@ -1052,21 +1090,227 @@ test.describe('goals native incomplete number', () => {
     });
 });
 
+async function verifyDisabledScalingAfterReloadAsync(page: Page, writes: unknown[]): Promise<void> {
+    const week = page.locator('fd-goals-cycling-row');
+    const plan = week.getByRole('switch', { name: 'План на неделю' });
+    const scale = week.getByRole('switch', { name: /Пересчитывать БЖУ/u });
+    await scale.click();
+    await expect.poll(() => writes.at(-1)).toEqual({ scaleMacrosWithCalories: false });
+    await plan.click();
+    await expect.poll(() => writes.at(-1)).toEqual({ calorieCyclingEnabled: false });
+    await page.reload();
+    await expect(plan).toHaveAttribute('aria-checked', 'false');
+    await plan.click();
+    await expect(scale).toHaveAttribute('aria-checked', 'false');
+    await expect.poll(() => writes.at(-1)).toMatchObject({ calorieCyclingEnabled: true });
+}
+
+test.describe('goals native recalculation', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    for (const viewport of [
+        { width: 1440, height: 960 },
+        { width: 360, height: 800 },
+    ]) {
+        test(`previews and saves Russian calorie corrections and enables daily scaling on the first plan at ${viewport.width}px`, async ({
+            page,
+            baseURL,
+        }, testInfo) => {
+            await page.setViewportSize(viewport);
+            const initial = { proteinTarget: 200, fatTarget: 88.89, carbTarget: 100 };
+            const { writes, errors } = await openGoalsEditorAsync(page, baseURL, true, {
+                ...INCOMPLETE_GOAL_NUMBER_FIXTURE,
+                ...initial,
+                dailyCalorieTarget: 2208,
+                fiberTarget: 13,
+                scaleMacrosWithCalories: false,
+            });
+            const nutrition = page.locator('fd-goals-nutrition-card');
+            const choose = nutrition.getByRole('button', { name: /Пересчитать/u });
+            const undo = nutrition.getByRole('button', { name: /Отменить/u });
+            const menu = page.getByRole('dialog', { name: /Что изменить/u });
+            const carbs = menu.getByRole('button', { name: /Углеводы/u });
+            await choose.click();
+            await expect(carbs).toContainText('152');
+            await expect(menu.getByRole('button', { name: /БЖУ под/u })).toContainText('98,13');
+            await expectNoHorizontalOverflowAsync(page);
+            expect(await menu.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(false);
+            await page.screenshot({ path: testInfo.outputPath(`recalculation-${viewport.width}.png`), animations: 'disabled' });
+            expect(writes).toEqual([]);
+
+            await carbs.click();
+            await expect(menu).toBeHidden();
+            await expect.poll(() => writes).toEqual([{ carbTarget: 152 }]);
+            await expect(nutrition.locator('#goals-editor-carbs')).toHaveValue('152');
+            await undo.click();
+            await expect.poll(() => writes.at(-1)).toEqual({ carbTarget: initial.carbTarget });
+
+            await choose.click();
+            await menu.getByRole('button', { name: /БЖУ под/u }).click();
+            await expect.poll(() => writes.at(-1)).toEqual({ proteinTarget: 220.8, fatTarget: 98.13, carbTarget: 110.4 });
+            await undo.click();
+            await expect.poll(() => writes.at(-1)).toEqual(initial);
+
+            await choose.click();
+            await menu.getByRole('button', { name: /Цель по калориям/u }).click();
+            await expect.poll(() => writes.at(-1)).toEqual({ dailyCalorieTarget: 2000 });
+            await expect(nutrition.locator('#goals-editor-fiber')).toHaveValue('13');
+            await undo.click();
+            await expect.poll(() => writes.at(-1)).toEqual({ dailyCalorieTarget: 2208 });
+
+            const week = page.locator('fd-goals-cycling-row');
+            const plan = week.getByRole('switch', { name: 'План на неделю' });
+            await plan.click();
+            const scale = week.getByRole('switch', { name: /Пересчитывать БЖУ/u });
+            await expect(scale).toHaveAttribute('aria-checked', 'true');
+            await expect
+                .poll(() => writes.at(-1))
+                .toMatchObject({ calorieCyclingEnabled: true, scaleMacrosWithCalories: true, mondayCalories: 2208, sundayCalories: 2208 });
+            await expect(nutrition.getByRole('switch')).toHaveCount(0);
+            await expectNoHorizontalOverflowAsync(page);
+            await week.screenshot({ path: testInfo.outputPath(`first-week-${viewport.width}.png`), animations: 'disabled' });
+
+            await verifyDisabledScalingAfterReloadAsync(page, writes);
+            expect(errors).toEqual([]);
+        });
+    }
+});
+
+test.describe('goals native recalculation keyboard', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    test('prevents negative targets and closes without saving on Escape', async ({ page, baseURL }) => {
+        const { writes, errors } = await openGoalsEditorAsync(page, baseURL, true, {
+            ...INCOMPLETE_GOAL_NUMBER_FIXTURE,
+            dailyCalorieTarget: 1500,
+            proteinTarget: 200,
+            fatTarget: 88.89,
+            carbTarget: 100,
+        });
+        const trigger = page.getByRole('button', { name: /Пересчитать/u });
+        const dialog = page.getByRole('dialog', { name: /Что изменить/u });
+        await trigger.press('Enter');
+        await expect(dialog.getByRole('button', { name: /Углеводы/u })).toBeDisabled();
+        await expect(dialog.getByRole('button', { name: /Белки/u })).toContainText('−125');
+        await expect(dialog.getByRole('button', { name: /Закрыть/u })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(writes).toEqual([]);
+        expect(errors).toEqual([]);
+    });
+});
+
 test.describe('goals native cycling weekday', () => {
     test.use({ serviceWorkers: 'block' });
 
+    const mobileWidth = 390;
+    const desktopWidth = 1440;
+    for (const width of [mobileWidth, desktopWidth]) {
+        test(`scales the selected day and undoes weekend copying at ${width}px`, async ({ page, baseURL }, testInfo) => {
+            await page.setViewportSize({ width, height: 920 });
+            const { writes, errors } = await openCyclingWeekdayAsync(page, baseURL);
+            const week = page.locator('fd-goals-cycling-row');
+            const nutrition = page.locator('fd-goals-nutrition-card');
+            const switchMode = week.getByRole('switch', { name: /Scale macros/ });
+            const circle = nutrition.locator('#goals-editor-calories');
+            const sunday = week.locator('fd-ui-trend-chart button').last();
+            await sunday.click();
+            await expect(circle).toHaveValue('2358');
+            await expect(nutrition.locator('.balance')).toContainText('351');
+            await switchMode.click();
+            await expect.poll(() => writes).toEqual([{ scaleMacrosWithCalories: true }]);
+            await expect(nutrition.locator('.balance')).toContainText('2,358');
+            await expect(circle).toHaveValue('2358');
+            await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+            await page.screenshot({ path: testInfo.outputPath('weekly-plan.png'), fullPage: true });
+            await week.getByRole('button', { name: 'Both weekend days' }).click();
+            await expect.poll(() => writes[1]).toEqual({ saturdayCalories: 2358 });
+            await page.getByRole('button', { name: 'Undo', exact: true }).click();
+            await expect.poll(() => writes[2]).toEqual({ saturdayCalories: 2308 });
+            await nutrition.getByRole('button', { name: /Edit ratios/ }).click();
+            await expect(circle).toHaveValue('1900');
+            await week.getByRole('button', { name: 'Back to plan' }).click();
+            await expect(circle).toHaveValue('2358');
+            expect(errors).toEqual([]);
+        });
+    }
+});
+
+test.describe('goals native plan validation', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    test('keeps Russian weekly controls in place across weekdays and weekends', async ({ page, baseURL }, testInfo) => {
+        const { errors, writes } = await openCyclingWeekdayAsync(page, baseURL, true);
+        const week = page.locator('fd-goals-cycling-row');
+        const reset = week.locator('header').getByRole('button', { name: 'Сбросить неделю' });
+        const day = week.locator('.day-panel');
+        const bars = week.locator('fd-ui-trend-chart button');
+        const friday = 4;
+        const saturday = 5;
+        for (const viewport of [
+            { width: 1440, height: 960 },
+            { width: 768, height: 940 },
+            { width: 360, height: 800 },
+        ]) {
+            await page.setViewportSize(viewport);
+            await bars.nth(friday).click();
+            await expect(day.getByRole('button', { name: 'На все будни' })).toBeVisible();
+            await expect(reset).toBeVisible();
+            const height = await day.evaluate(panel => panel.clientHeight);
+            await bars.nth(saturday).click();
+            await expect(day.getByRole('button', { name: 'На оба выходных' })).toBeVisible();
+            expect(await day.evaluate(panel => panel.clientHeight)).toBe(height);
+            expect(await week.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
+            await week.screenshot({ path: testInfo.outputPath(`week-layout-${viewport.width}.png`) });
+        }
+        expect(writes).toEqual([]);
+        expect(errors).toEqual([]);
+    });
+
+    test('keeps Russian plan actions visible and discards unfinished input on disable', async ({ page, baseURL }, testInfo) => {
+        await page.setViewportSize({ width: 360, height: 800 });
+        const { monday, writes, errors } = await openCyclingWeekdayAsync(page, baseURL, true);
+        const week = page.locator('fd-goals-cycling-row');
+        await monday.fill('1');
+        await monday.pressSequentially('e');
+        await expect(monday).toHaveAttribute('aria-invalid', 'true');
+        const enablePlan = week.getByRole('switch', { name: 'План на неделю' });
+        await enablePlan.click();
+        await expect.poll(() => writes).toEqual([{ calorieCyclingEnabled: false }]);
+        await enablePlan.click();
+        await expect(monday).toHaveValue(String(SAVED_MONDAY_CALORIES));
+        await expect.poll(() => writes.length).toBe(2);
+        await week.locator('fd-ui-trend-chart button').last().click();
+        await expect(week.getByRole('button', { name: 'На оба выходных' })).toBeVisible();
+        await week.screenshot({ path: testInfo.outputPath('week-ru.png') });
+        const nutrition = page.locator('fd-goals-nutrition-card');
+        const scale = week.getByRole('switch', { name: /Пересчитывать БЖУ/u });
+        await expect(scale).toHaveAttribute('aria-checked', 'false');
+        await scale.click();
+        await expect(nutrition.getByRole('button', { name: /Изменить пропорции/u })).toBeVisible();
+        await nutrition.screenshot({ path: testInfo.outputPath('nutrition-ru.png') });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+        expect(errors).toEqual([]);
+    });
+});
+
+test.describe('goals native plan input', () => {
+    test.use({ serviceWorkers: 'block' });
+
     test('blocks saving an incomplete weekday and saves rounded and explicit zero values', async ({ page, baseURL }, testInfo) => {
-        const { monday, save, changeBar, writes, errors } = await openCyclingWeekdayAsync(page, baseURL);
+        const { monday, writes, errors } = await openCyclingWeekdayAsync(page, baseURL);
         await monday.selectText();
         await monday.pressSequentially('-');
-        const nativeDraft = await readCyclingWeekdayAsync(monday, save);
+        const nativeDraft = await readCyclingWeekdayAsync(monday);
         await testInfo.attach('incomplete-weekday', { body: JSON.stringify(nativeDraft), contentType: 'application/json' });
-        expect(nativeDraft).toEqual({ value: '', badInput: true, ariaInvalid: 'true', saveDisabled: true });
-        await expect(monday).toHaveAccessibleDescription('Enter a number greater than or equal to 0.');
-        const repeat = page.getByRole('button', { name: 'Repeat weekdays' });
+        expect(nativeDraft).toEqual({ value: '', badInput: true, ariaInvalid: 'true' });
+        await expect(monday).toHaveAccessibleDescription('Monday · Enter a number greater than or equal to 0.');
+        const repeat = page.getByRole('button', { name: 'Apply to weekdays' });
         await expect(repeat).toBeDisabled();
         await expect(repeat).toHaveAttribute('title', 'Enter a number greater than or equal to 0.');
-        await expect(page.locator('.goals-editor-cycling__summary')).toContainText('3,940');
+        await expect(page.locator('.week-average')).toHaveCount(0);
         expect(writes).toEqual([]);
         await page.screenshot({ path: testInfo.outputPath('incomplete-weekday.png') });
 
@@ -1075,19 +1319,12 @@ test.describe('goals native cycling weekday', () => {
         await monday.fill(corrected);
         await expect(monday).toHaveValue(String(normalizedCalories));
         await expect(monday).toHaveAttribute('aria-invalid', 'false');
-        await expect(save).toBeEnabled();
-        await save.click();
-        await expect(changeBar).toHaveCount(0);
-        expect(writes).toEqual([expect.objectContaining({ mondayCalories: normalizedCalories, tuesdayCalories: SAVED_TUESDAY_CALORIES })]);
+        await monday.press('Enter');
+        await expect.poll(() => writes).toEqual([{ mondayCalories: normalizedCalories }]);
 
         await monday.fill('0');
-        await expect(save).toBeEnabled();
-        await save.click();
-        await expect(changeBar).toHaveCount(0);
-        expect(writes).toEqual([
-            expect.objectContaining({ mondayCalories: normalizedCalories }),
-            expect.objectContaining({ mondayCalories: 0, tuesdayCalories: SAVED_TUESDAY_CALORIES }),
-        ]);
+        await monday.blur();
+        await expect.poll(() => writes).toEqual([{ mondayCalories: normalizedCalories }, { mondayCalories: 0 }]);
         await expect(monday).toHaveValue('0');
         expect(errors).toEqual([]);
     });
@@ -3461,15 +3698,17 @@ type IncompleteGoalNumberCase = {
 const SAVED_MONDAY_CALORIES = 1840;
 const SAVED_TUESDAY_CALORIES = 2100;
 
-type CyclingWeekdayTestPage = {
-    monday: Locator;
-    save: Locator;
-    changeBar: Locator;
+type GoalsTestPage = {
     writes: unknown[];
     errors: string[];
 };
 
-async function openCyclingWeekdayAsync(page: Page, baseURL: string | undefined): Promise<CyclingWeekdayTestPage> {
+async function openGoalsEditorAsync(
+    page: Page,
+    baseURL: string | undefined,
+    russian: boolean,
+    initialGoals: GoalsHttpResponse,
+): Promise<GoalsTestPage> {
     const writes: unknown[] = [];
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -3487,19 +3726,26 @@ async function openCyclingWeekdayAsync(page: Page, baseURL: string | undefined):
     });
     await authenticateUserAsync(page);
     await mockAuthenticatedClientApiAsync(page);
-    let goals = {
-        ...INCOMPLETE_GOAL_NUMBER_FIXTURE,
-        calorieCyclingEnabled: true,
-        mondayCalories: SAVED_MONDAY_CALORIES,
-        tuesdayCalories: SAVED_TUESDAY_CALORIES,
-    };
+    if (russian) {
+        await page.addInitScript(() => {
+            localStorage.setItem('fd_language', 'ru');
+        });
+        const user = { ...createUser(), language: 'ru', theme: 'ocean', uiStyle: 'classic' };
+        await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
+        await page.route('**/api/v1/users/overview', async route => route.fulfill(jsonResponse({ ...createUserOverview(), user })));
+        await page.route('**/api/v1/auth/session', async route =>
+            route.fulfill(jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: ['User'], user })),
+        );
+    }
+    let goals = initialGoals;
     await page.route(/\/api\/v1\/goals(?:\?|$)/u, async route => {
         const request = route.request();
         if (request.method() === 'PATCH') {
             const changes: unknown = request.postDataJSON();
+            expect(new URL(request.url()).searchParams.get('expectedRevision')).toBe(goals.revision);
             writes.push(changes);
             if (typeof changes === 'object' && changes !== null) {
-                goals = { ...goals, ...changes };
+                goals = { ...goals, ...changes, revision: String(writes.length + 1) };
             }
             await route.fulfill(jsonFixture(fixtureContract, 'PATCH', request.url(), goals));
             return;
@@ -3508,27 +3754,48 @@ async function openCyclingWeekdayAsync(page: Page, baseURL: string | undefined):
     });
 
     await page.goto('/goals');
+    await expect(page.locator('#goals-editor-calories')).toBeVisible();
+    await expect(page.locator('fd-unsaved-changes-bar')).toHaveCount(0);
+    return { writes, errors };
+}
+
+async function openCyclingWeekdayAsync(
+    page: Page,
+    baseURL: string | undefined,
+    russian = false,
+): Promise<GoalsTestPage & { monday: Locator }> {
+    const result = await openGoalsEditorAsync(page, baseURL, russian, {
+        ...INCOMPLETE_GOAL_NUMBER_FIXTURE,
+        calorieCyclingEnabled: true,
+        mondayCalories: SAVED_MONDAY_CALORIES,
+        tuesdayCalories: SAVED_TUESDAY_CALORIES,
+        saturdayCalories: 2308,
+        sundayCalories: 2358,
+        proteinTarget: 220,
+        fatTarget: 75,
+        carbTarget: 113,
+        fiberTarget: 13,
+        scaleMacrosWithCalories: false,
+    });
+    await page.locator('fd-goals-cycling-row fd-ui-trend-chart button').first().click();
     const monday = page.locator('#goals-editor-cycling-mondayCalories');
     await expect(monday).toHaveValue(String(SAVED_MONDAY_CALORIES));
-    const changeBar = page.locator('fd-unsaved-changes-bar');
-    const save = changeBar.getByRole('button', { name: 'Save changes' });
-    return { monday, save, changeBar, writes, errors };
+    return { monday, ...result };
 }
 
 type CyclingWeekdayDraft = {
     value: string;
     badInput: boolean;
     ariaInvalid: string | null;
-    saveDisabled: boolean;
 };
 
-async function readCyclingWeekdayAsync(day: Locator, save: Locator): Promise<CyclingWeekdayDraft> {
+async function readCyclingWeekdayAsync(day: Locator): Promise<CyclingWeekdayDraft> {
     const input = await day.evaluate((element: HTMLInputElement) => ({
         value: element.value,
         badInput: element.validity.badInput,
         ariaInvalid: element.getAttribute('aria-invalid'),
     }));
-    return { ...input, saveDisabled: await save.isDisabled() };
+    return input;
 }
 
 const INCOMPLETE_GOAL_NUMBER_FIXTURE = {
@@ -3575,7 +3842,6 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
         await page.goto('/goals');
         const input = page.locator(`#goals-editor-${field}`);
         const changeBar = page.locator('fd-unsaved-changes-bar');
-        const save = changeBar.getByRole('button', { name: 'Save changes' });
         await expect(input).toHaveValue(String(INCOMPLETE_GOAL_NUMBER_FIXTURE[target]));
         await input.selectText();
         await input.pressSequentially('-');
@@ -3586,7 +3852,7 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
             badInput: element.validity.badInput,
         }));
         expect(nativeAfterMinus).toEqual({ value: '', badInput: true });
-        await expect(save).toBeDisabled();
+        await expect(changeBar).toHaveCount(0);
         expect(writes).toEqual([]);
         await testInfo.attach('native-minus', { body: JSON.stringify(nativeAfterMinus), contentType: 'application/json' });
 
@@ -3596,17 +3862,17 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
         if (field === 'water') {
             await input.press('Backspace');
             await expect(input).toHaveAttribute('aria-invalid', 'false');
-            await expect(save).toBeEnabled();
+            expect(writes).toEqual([]);
         }
 
         await input.fill(String(corrected));
         await expect(input).toHaveAttribute('aria-invalid', 'false');
         await expect(input).toHaveValue(String(corrected));
-        await expect(save).toBeEnabled();
-        await save.click();
+        expect(writes).toEqual([]);
+        await input.press('Enter');
         await expect(changeBar).toHaveCount(0);
-        expect(writes).toEqual([expect.objectContaining({ [target]: corrected })]);
-        await expect(input).toHaveValue(String(Math.round(corrected)));
+        await expect.poll(() => writes).toEqual([{ [target]: corrected }]);
+        await expect(input).toHaveValue(String(corrected));
         expect(errors).toEqual([]);
         if (field === 'calories') {
             await page.screenshot({ path: testInfo.outputPath('02-corrected-calories.png') });

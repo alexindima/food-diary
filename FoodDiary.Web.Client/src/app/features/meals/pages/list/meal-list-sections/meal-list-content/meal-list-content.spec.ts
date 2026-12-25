@@ -20,6 +20,32 @@ const TOTAL_ITEMS = 25;
 const TOTAL_PAGES = 3;
 const PAGE_SIZE = 10;
 
+describe('MealListContentComponent daily summary', () => {
+    it('shows whole-day totals and their own dated targets even when the page contains only a subset of meals', async () => {
+        const summary = {
+            date: '2026-12-27',
+            totalCalories: 1200,
+            mealCount: 4,
+            totalProteins: 123,
+            proteinGoal: 258.48,
+            totalFats: 32,
+            fatGoal: 88.12,
+            totalCarbs: 95,
+            carbGoal: 132.76,
+            totalFiber: 10,
+            fiberGoal: 13,
+        };
+        const { fixture } = await setupComponentAsync({ groups: [{ ...createGroup([]), summary }] });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const labels = Array.from(host.querySelectorAll('fd-meal-day-macros .nutrient'), el => el.textContent.replaceAll(',', '.'));
+        const nutrientCount = 4;
+        expect(labels).toHaveLength(nutrientCount);
+        expect(labels[0]).toMatch(/123\s*\/\s*258\.5/);
+        expect(labels[3]).toMatch(/10\s*\/\s*13/);
+    });
+});
+
 describe('MealListContentComponent', () => {
     it('should render error state and emit retry', async () => {
         const { component, fixture } = await setupComponentAsync({ errorKey: 'ERRORS.LOAD_FAILED_TITLE' });

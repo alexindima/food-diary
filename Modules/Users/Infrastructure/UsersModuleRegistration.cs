@@ -37,6 +37,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserBillingProfileReadModelRepository>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserAiProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDashboardProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
+        services.AddScoped<IUserDailyGoalsReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDietologistProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserGamificationProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserHydrationProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());

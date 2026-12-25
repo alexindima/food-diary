@@ -4025,6 +4025,9 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "scaleMacrosWithCalories": {
+                        "type": "boolean"
+                    },
                     "sundayCalories": {
                         "format": "double",
                         "nullable": true,
@@ -4668,15 +4671,56 @@
             "MealDaySummaryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "calorieGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "carbGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "date": {
                         "format": "date",
                         "type": "string"
+                    },
+                    "fatGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "fiberGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "mealCount": {
                         "format": "int32",
                         "type": "integer"
                     },
+                    "proteinGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "totalCalories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "totalCarbs": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "totalFats": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "totalFiber": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "totalProteins": {
                         "format": "double",
                         "type": "number"
                     }
@@ -8391,6 +8435,10 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "scaleMacrosWithCalories": {
+                        "nullable": true,
+                        "type": "boolean"
                     },
                     "sundayCalories": {
                         "format": "double",

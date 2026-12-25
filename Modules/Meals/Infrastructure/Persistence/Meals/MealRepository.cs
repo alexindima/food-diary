@@ -46,7 +46,9 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             .Where(Expression.Lambda<Func<Meal, bool>>(included, meal))
             .GroupBy(Expression.Lambda<Func<Meal, DateOnly>>(day, meal))
             .OrderByDescending(group => group.Key)
-            .Select(group => new MealDaySummary(group.Key, group.Sum(value => value.TotalCalories), group.Count()))
+            .Select(group => new MealDaySummary(group.Key, group.Sum(value => value.TotalCalories), group.Count(),
+                group.Sum(value => value.TotalProteins), group.Sum(value => value.TotalFats),
+                group.Sum(value => value.TotalCarbs), group.Sum(value => value.TotalFiber)))
             .ToListAsync(cancellationToken);
     }
 

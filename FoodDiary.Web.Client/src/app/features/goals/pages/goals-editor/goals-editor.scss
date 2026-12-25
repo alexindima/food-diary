@@ -9,10 +9,6 @@
     gap: var(--fd-space-page-card-gap);
     font-variant-numeric: tabular-nums;
 
-    &--dirty {
-        padding-bottom: calc(var(--fd-size-control-md) + var(--fd-space-xl) + var(--fd-space-sm));
-    }
-
     &__content {
         display: grid;
         grid-template-columns: minmax(0, 1.8fr) minmax(265px, 1fr);

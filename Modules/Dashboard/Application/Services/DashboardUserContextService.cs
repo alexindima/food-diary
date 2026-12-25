@@ -41,5 +41,6 @@ internal sealed class DashboardUserContextService(
             profile.FiberTarget,
             profile.CalorieSchedule,
             profile.TimeZoneId,
-            profile.GoalHistory);
+            profile.GoalHistory,
+            profile.ScaleMacrosWithCalories);
 }

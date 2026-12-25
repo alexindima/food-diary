@@ -2013,7 +2013,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "1ca55cf1588936fe5229d2e952992d8abf737cf099eae15d238f89d34bca8b5d"
+      "technicalSourceSha256": "065a48029cd7ae151f13391083697268a0be8c2d8954795cc18a7f594aa53b9d"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

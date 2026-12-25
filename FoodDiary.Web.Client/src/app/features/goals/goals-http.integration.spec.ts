@@ -5,13 +5,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { stubScrollIntoView } from '../../../testing/dom-testing';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { UserService } from '../../shared/api/user.service';
+import { SessionEventsService } from '../../shared/auth/session-events.service';
 import type { GoalsResponse } from '../../shared/models/goals.data';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import type { User } from '../../shared/models/user.data';
@@ -54,11 +55,14 @@ const UNSAVED_WATER = 2600;
 const QUICK_WATER_TARGET = 2500;
 const toastSuccess = vi.fn<FdUiToastService['success']>();
 const toastError = vi.fn<FdUiToastService['error']>();
+const RETRY_OPTIONS = { action: 'GOALS_PAGE.RETRY', duration: 0 };
+let retry: FdUiToastRef;
 let http: HttpTestingController;
 
 beforeEach(() => {
     toastSuccess.mockClear();
-    toastError.mockClear();
+    retry = new FdUiToastRef(vi.fn());
+    toastError.mockClear().mockReturnValue(retry);
     vi.stubGlobal(
         'matchMedia',
         vi.fn(() => ({ matches: false })),
@@ -92,13 +96,14 @@ describe('Ownership of a submitted goal save after leaving the editor', () => {
         const water = input(editor, '#goals-editor-water');
         setNumber(water, SAVED_WATER);
         harness.detectChanges();
-        button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
         const pendingSave = goalWrite({ waterGoal: SAVED_WATER });
 
-        setNumber(water, UNSAVED_WATER);
-        const departure = TestBed.inject(Router).navigateByUrl(DEPARTURE_URL);
-        await chooseDepartureAsync(harness, 'fd-ui-button:nth-child(2) button');
-        await expect(departure).resolves.toBe(true);
+        water.focus();
+        editNumber(water, UNSAVED_WATER);
+        // Ordinary navigation waits for autosave. An ended session can still leave with a request in flight.
+        await TestBed.inject(SessionEventsService).runSessionEndNavigationAsync(async () =>
+            TestBed.inject(Router).navigateByUrl(DEPARTURE_URL),
+        );
         expect(page(harness).textContent).toContain('Diary history');
         expect(pendingSave.cancelled).toBe(false);
 
@@ -128,6 +133,9 @@ it('keeps the native goal draft when Save and Leave fails and leaves only after 
     setNumber(calories, SAVED_CALORIES);
     const router = TestBed.inject(Router);
 
+    rejectSave(goalWrite({ dailyCalorieTarget: SAVED_CALORIES }));
+    await harness.fixture.whenStable();
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.STATUS_ERROR', RETRY_OPTIONS);
     const failedDeparture = router.navigateByUrl(DEPARTURE_URL);
     await chooseDepartureAsync(harness, '.unsaved-changes-dialog__action--primary button');
     rejectSave(goalWrite({ dailyCalorieTarget: SAVED_CALORIES }));
@@ -136,8 +144,8 @@ it('keeps the native goal draft when Save and Leave fails and leaves only after 
 
     expect(router.url).toBe(GOALS_URL);
     expect(calories.value).toBe(String(SAVED_CALORIES));
-    expect(editor.querySelector('fd-unsaved-changes-bar')).not.toBeNull();
-    expect(toastError).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.STATUS_ERROR');
+    expect(editor.querySelector('fd-unsaved-changes-bar')).toBeNull();
+    expect(toastError).toHaveBeenCalledTimes(2);
     http.expectNone(USER_INFO_API);
 
     const retryDeparture = router.navigateByUrl(DEPARTURE_URL);
@@ -148,7 +156,7 @@ it('keeps the native goal draft when Save and Leave fails and leaves only after 
 
     expect(TestBed.inject(UserService).user()?.dailyCalorieTarget).toBe(SAVED_CALORIES);
     expect(TestBed.inject(NutritionDataInvalidationService).dashboardVersion()).toBe(1);
-    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.SAVED_TOAST');
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(page(harness).textContent).toContain('Diary history');
 });
 
@@ -158,13 +166,12 @@ it('keeps both clear drafts after a rejected PATCH and retries them in a single 
     const weight = input(editor, '#goals-editor-weight');
     const waist = input(editor, '#goals-editor-waist');
     setNumber(weight, '');
+    const firstWrite = goalWrite({ desiredWeightKg: null });
     setNumber(waist, '');
     harness.detectChanges();
 
     const cleared = { desiredWeightKg: null, desiredWaistCm: null };
-    const save = button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
-    save.click();
-    const firstWrite = goalWrite(cleared);
+    http.expectNone({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=1` });
     http.expectNone(WEIGHT_GOAL_API);
     http.expectNone(WAIST_GOAL_API);
     rejectSave(firstWrite);
@@ -173,19 +180,21 @@ it('keeps both clear drafts after a rejected PATCH and retries them in a single 
 
     http.expectNone(USER_INFO_API);
     expect(toastSuccess).not.toHaveBeenCalled();
-    expect(toastError).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.STATUS_ERROR');
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.STATUS_ERROR', RETRY_OPTIONS);
     expect(weight.valueAsNumber).toBe(0);
     expect(waist.valueAsNumber).toBe(0);
-    expect(save.disabled).toBe(false);
+    expect(editor.querySelector('fd-unsaved-changes-bar')).toBeNull();
 
-    save.click();
+    // The user can click Retry on the next event loop turn after the failed request settles.
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    retry.notifyAction();
     acceptSave(goalWrite(cleared), { ...GOALS, ...cleared, revision: '2' });
     http.expectNone(WEIGHT_GOAL_API);
     http.expectNone(WAIST_GOAL_API);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
-    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.SAVED_TOAST');
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(editor.querySelector('fd-unsaved-changes-bar')).toBeNull();
     await harness.navigateByUrl(DEPARTURE_URL, GoalsDepartureComponent);
     await harness.navigateByUrl(GOALS_URL);
@@ -215,16 +224,14 @@ it('keeps the saved low-carb preset values and sends only water on the next edit
     const macros = { proteinTarget: 250, fatTarget: 66.67, carbTarget: 100 };
     const saved = { ...GOALS, ...macros, revision: '2' };
     expect(input(editor, '#goals-editor-protein').valueAsNumber).toBe(macros.proteinTarget);
-    button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
-    acceptSave(goalWrite(macros), saved);
+    acceptSave(await vi.waitFor(() => goalWrite(macros)), saved);
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(input(editor, '#goals-editor-protein').valueAsNumber).toBe(macros.proteinTarget);
 
     setNumber(input(editor, '#goals-editor-water'), QUICK_WATER_TARGET);
     harness.detectChanges();
-    button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
-    const patch = goalWrite({ waterGoal: QUICK_WATER_TARGET }, saved.revision);
+    const patch = await vi.waitFor(() => goalWrite({ waterGoal: QUICK_WATER_TARGET }, saved.revision));
     acceptSave(patch, { ...saved, waterGoal: QUICK_WATER_TARGET, revision: '3' });
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -239,12 +246,10 @@ it('blocks an invalid water target until the user selects a valid visible preset
     const water = input(editor, '#goals-editor-water');
     setNumber(water, -1);
     harness.detectChanges();
-    const save = button(editor, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
 
     expect(water.getAttribute('aria-invalid')).toBe('true');
     expect(editor.querySelector('#goals-editor-water-error')?.textContent).toContain('GOALS_PAGE.EDITOR.NUMBER_RANGE');
-    expect(save.disabled).toBe(true);
-    save.click();
+    expect(editor.querySelector('fd-unsaved-changes-bar')).toBeNull();
     http.expectNone({ method: 'PATCH', url: `${GOALS_API}?expectedRevision=1` });
 
     const preset = button(editor, '.goals-editor-quick-values fd-ui-button:nth-child(3) button');
@@ -254,13 +259,10 @@ it('blocks an invalid water target until the user selects a valid visible preset
     expect(water.valueAsNumber).toBe(QUICK_WATER_TARGET);
     expect(water.getAttribute('aria-invalid')).toBe('false');
     expect(editor.querySelector('#goals-editor-water-error')).toBeNull();
-    expect(save.disabled).toBe(false);
-
-    save.click();
-    acceptSave(goalWrite({ waterGoal: QUICK_WATER_TARGET }), { ...GOALS, waterGoal: QUICK_WATER_TARGET });
+    acceptSave(await vi.waitFor(() => goalWrite({ waterGoal: QUICK_WATER_TARGET })), { ...GOALS, waterGoal: QUICK_WATER_TARGET });
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.SAVED_TOAST');
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(editor.querySelector('fd-unsaved-changes-bar')).toBeNull();
 });
 
@@ -329,6 +331,12 @@ function input(host: ParentNode, selector: string): HTMLInputElement {
 }
 
 function setNumber(control: HTMLInputElement, value: number | ''): void {
+    control.focus();
+    editNumber(control, value);
+    control.blur();
+}
+
+function editNumber(control: HTMLInputElement, value: number | ''): void {
     control.value = String(value);
     control.dispatchEvent(new Event('input', { bubbles: true }));
 }

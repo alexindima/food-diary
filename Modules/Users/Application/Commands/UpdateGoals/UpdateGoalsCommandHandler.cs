@@ -60,7 +60,8 @@ public sealed class UpdateGoalsCommandHandler(
                 ThursdayCalories: command.ThursdayCalories,
                 FridayCalories: command.FridayCalories,
                 SaturdayCalories: command.SaturdayCalories,
-                SundayCalories: command.SundayCalories));
+                SundayCalories: command.SundayCalories,
+                ScaleMacrosWithCalories: command.ScaleMacrosWithCalories));
 
             if (command.DesiredWeightKg.HasValue || command.DesiredWeightSpecified) {
                 await WeightGoalTarget.ApplyAsync(currentUser, command.DesiredWeightKg, currentWeightProvider,

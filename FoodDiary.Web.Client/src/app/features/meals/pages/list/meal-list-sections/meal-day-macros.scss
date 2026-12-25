@@ -1,0 +1,52 @@
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fd-space-xxs) var(--fd-space-md);
+    font-size: var(--fd-text-body-sm-size);
+    color: var(--fd-color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+.nutrient {
+    display: inline-flex;
+    gap: var(--fd-space-xxs);
+    align-items: center;
+    white-space: nowrap;
+}
+
+strong {
+    color: var(--fd-color-text);
+}
+
+@container meal-day (max-width: 1170px) {
+    .nutrient-name {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+}
+
+@container meal-day (max-width: 860px) {
+    :host {
+        order: 1;
+        flex-basis: 100%;
+    }
+}
+
+@container meal-day (max-width: 560px) {
+    :host {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--fd-space-xs);
+    }
+    .nutrient {
+        white-space: normal;
+        flex-wrap: wrap;
+    }
+}

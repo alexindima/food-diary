@@ -3,18 +3,20 @@
 @let grams = 'GENERAL.UNITS.G' | translate;
 @let unit = item.percentMode ? '%' : grams;
 <label [for]="inputId()"><fd-ui-icon size="sm" [name]="item.icon" />{{ name }}</label>
-<div class="step">
-    <fd-ui-button
-        type="button"
-        icon="remove"
-        size="sm"
-        variant="secondary"
-        fill="outline"
-        [disabled]="!canReduce()"
-        [disabledReason]="(item.disabled ? 'GOALS_PAGE.BALANCE.NO_BASE' : 'GOALS_PAGE.BALANCE.MINIMUM') | translate"
-        [ariaLabel]="'GOALS_PAGE.BALANCE.DECREASE' | translate: { name, step: step(), unit }"
-        (click)="change(-1)"
-    />
+<div class="step" [class.step--locked]="item.locked">
+    @if (!item.locked) {
+        <fd-ui-button
+            type="button"
+            icon="remove"
+            size="sm"
+            variant="secondary"
+            fill="outline"
+            [disabled]="!canReduce()"
+            [disabledReason]="(item.disabled ? 'GOALS_PAGE.BALANCE.NO_BASE' : 'GOALS_PAGE.BALANCE.MINIMUM') | translate"
+            [ariaLabel]="'GOALS_PAGE.BALANCE.DECREASE' | translate: { name, step: step(), unit }"
+            (click)="change(-1)"
+        />
+    }
     <!-- Keep the native badInput state while editing the number between the two step buttons. -->
     <div class="value" [class.value--long]="longValue()">
         <span aria-hidden="true"
@@ -35,24 +37,28 @@
             (fdGoalsNumberChange)="valueChange.emit($event)"
         />
     </div>
-    <fd-ui-button
-        type="button"
-        icon="add"
-        size="sm"
-        variant="secondary"
-        fill="outline"
-        [disabled]="item.disabled"
-        [disabledReason]="'GOALS_PAGE.BALANCE.NO_BASE' | translate"
-        [ariaLabel]="'GOALS_PAGE.BALANCE.INCREASE' | translate: { name, step: step(), unit }"
-        (click)="change(1)"
-    />
+    @if (!item.locked) {
+        <fd-ui-button
+            type="button"
+            icon="add"
+            size="sm"
+            variant="secondary"
+            fill="outline"
+            [disabled]="item.disabled"
+            [disabledReason]="'GOALS_PAGE.BALANCE.NO_BASE' | translate"
+            [ariaLabel]="'GOALS_PAGE.BALANCE.INCREASE' | translate: { name, step: step(), unit }"
+            (click)="change(1)"
+        />
+    }
 </div>
 @if (item.invalid) {
     <fd-ui-form-error [id]="`${inputId()}-error`" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
 } @else if (item.energy !== null) {
     <div class="detail">
         <b
-            >{{ (item.percentMode ? item.value : item.percent) | localizedNumber: language() : 0 : (item.percentMode ? 2 : 0)
+            >{{
+                (item.percentMode ? item.value : item.percent)
+                    | localizedNumber: language() : 0 : (item.percentMode || item.locked ? 2 : 0)
             }}{{ item.percentMode ? ` ${grams}` : '%' }}</b
         >
         · {{ item.energy | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}

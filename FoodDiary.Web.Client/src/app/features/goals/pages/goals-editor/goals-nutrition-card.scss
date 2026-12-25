@@ -153,6 +153,18 @@ h2 {
     }
 }
 .balance {
+    &__summary {
+        display: flex;
+        flex-direction: column;
+        gap: var(--fd-space-xxs);
+    }
+    fd-goals-balance-actions {
+        margin-inline-start: auto;
+        max-width: 100%;
+    }
+    fd-goals-balance-actions:empty {
+        display: none;
+    }
     border-top: var(--fd-border-muted);
     padding-top: var(--fd-space-sm);
     color: var(--fd-color-text-muted);
@@ -202,6 +214,14 @@ h2 {
         }
     }
     .balance {
+        &__summary {
+            width: 100%;
+            flex-flow: row wrap;
+            justify-content: space-between;
+        }
+        fd-goals-balance-actions {
+            width: 100%;
+        }
         font-size: var(--fd-text-caption-size);
     }
 }

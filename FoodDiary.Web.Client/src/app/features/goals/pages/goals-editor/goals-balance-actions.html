@@ -1,0 +1,109 @@
+@let title = 'GOALS_PAGE.BALANCE.WHAT_TO_CHANGE' | translate;
+@let lang = language();
+@let unit = 'GENERAL.UNITS.KCAL' | translate;
+@if (action(); as mode) {
+    @let menu = mode === 'menu';
+    <fd-ui-button
+        #trigger
+        class="balance-action"
+        size="sm"
+        fill="text"
+        fullWidth
+        iconSize="sm"
+        [icon]="menu ? 'tune' : mode === 'undo' ? 'undo' : undefined"
+        [ariaHasPopup]="menu ? 'dialog' : null"
+        [ariaExpanded]="menu ? dropdown() : null"
+        [disabled]="mode === 'back' && invalidBase()"
+        [disabledReason]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate"
+        (click)="activate(mode)"
+    >
+        <span class="fd-row fd-gap-xxs">
+            {{ labels[mode] | translate: { amount: (allocated() | localizedNumber: lang) } }}
+            @if (menu) {
+                <fd-ui-icon size="sm" [name]="dropdown() ? 'expand_less' : 'expand_more'" />
+            }
+        </span>
+    </fd-ui-button>
+}
+@if (dropdown()) {
+    <fd-ui-dropdown [origin]="origin()" [ariaLabel]="title" (dismissed)="dropdown.set(false)">
+        <ng-container [ngTemplateOutlet]="choices" />
+    </fd-ui-dropdown>
+}
+<ng-template #choices>
+    @let calories = draft().calories | localizedNumber: lang : 0 : 2;
+    @let grams = 'GENERAL.UNITS.G' | translate;
+    @let result = fit();
+    @let over = draft().calories > 0 && difference() < 0;
+    @let deltaKey = over ? 'GOALS_PAGE.BALANCE.EXCESS' : 'GOALS_PAGE.BALANCE.REMAINING';
+    <div class="choices" tabindex="-1" [class.choices--sheet]="!dropdown()" (keydown.escape)="close()">
+        <div class="choices__heading">
+            <h3>{{ title }}</h3>
+            <span class="choices__delta" [class.choices__delta--over]="over">
+                {{
+                    (draft().calories ? deltaKey : 'GOALS_PAGE.BALANCE.NO_TARGET')
+                        | translate: { amount: (difference() | localizedNumber: lang), excess: (-difference() | localizedNumber: lang) }
+                }}
+            </span>
+            <fd-ui-button
+                size="sm"
+                icon="close"
+                variant="secondary"
+                fill="text"
+                [ariaLabel]="'COMMON.CLOSE' | translate"
+                [fdUiFocusWhen]="dropdown()"
+                (click)="close()"
+            />
+        </div>
+        <div class="choices__main">
+            <button type="button" [disabled]="!result" (click)="select('fit')">
+                <span class="choices__icon"><fd-ui-icon name="bar_chart" /></span>
+                <span>
+                    <strong>{{ 'GOALS_PAGE.BALANCE.FIT' | translate: { amount: calories } }}</strong>
+                    @if (result) {
+                        <small>{{
+                            'GOALS_PAGE.BALANCE.PREVIEW'
+                                | translate
+                                    : {
+                                          protein: (result.protein | localizedNumber: lang : 0 : 2),
+                                          fats: (result.fats | localizedNumber: lang : 0 : 2),
+                                          carbs: (result.carbs | localizedNumber: lang : 0 : 2),
+                                      }
+                        }}</small>
+                    } @else {
+                        <small>{{
+                            (draft().calories ? 'GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS' : 'GOALS_PAGE.BALANCE.NO_BASE') | translate
+                        }}</small>
+                    }
+                </span>
+            </button>
+            <button type="button" [disabled]="!target()" (click)="select('target')">
+                <span class="choices__icon choices__icon--energy"><fd-ui-icon name="local_fire_department" /></span>
+                <span>
+                    <strong>{{ 'GOALS_PAGE.BALANCE.FROM_MACROS' | translate }}</strong>
+                    <small>{{
+                        target()
+                            ? `${calories} → ${(allocated() | localizedNumber: lang)} ${unit}`
+                            : ('GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS' | translate)
+                    }}</small>
+                </span>
+            </button>
+        </div>
+        <h4>{{ 'GOALS_PAGE.BALANCE.SINGLE' | translate }}</h4>
+        <div class="choices__single">
+            @for (part of singles(); track part.key) {
+                <button type="button" [style.--macro-color]="part.color" [disabled]="part.next === undefined" (click)="select(part.key)">
+                    <span><fd-ui-icon size="sm" [name]="part.icon" />{{ part.label | translate }}</span>
+                    <strong>{{
+                        part.next === undefined ? '—' : `${part.sign}${(part.delta | localizedNumber: lang : 0 : 2)} ${grams}`
+                    }}</strong>
+                    <small>{{
+                        part.next === undefined
+                            ? ((draft().calories ? 'GOALS_PAGE.BALANCE.INSUFFICIENT' : 'GOALS_PAGE.BALANCE.NO_TARGET') | translate)
+                            : ('GOALS_PAGE.BALANCE.WILL_BE' | translate: { amount: (part.next | localizedNumber: lang : 0 : 2) })
+                    }}</small>
+                </button>
+            }
+        </div>
+    </div>
+</ng-template>

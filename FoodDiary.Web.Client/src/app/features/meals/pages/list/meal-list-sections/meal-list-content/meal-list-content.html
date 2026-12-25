@@ -39,6 +39,7 @@
                 <div class="meal-list__day-header fd-row fd-gap-sm">
                     <span class="meal-list__day-label"> {{ group.dateLabel }} </span>
                     <span class="meal-list__day-line"></span>
+                    <fd-meal-day-macros [summary]="group.summary" />
                     <span class="meal-list__day-total" [hidden]="group.totalCalories === undefined"
                         >{{ group.totalCalories }} {{ 'MEAL_LIST.KCAL' | translate }}</span
                     >

@@ -20,6 +20,7 @@ public sealed class UserGoalRevision {
     public double? HydrationGoal { get; private set; }
     public int? StepGoal { get; private set; }
     public bool CalorieCyclingEnabled { get; private set; }
+    public bool ScaleMacrosWithCalories { get; private set; }
     public double? MondayCalories { get; private set; }
     public double? TuesdayCalories { get; private set; }
     public double? WednesdayCalories { get; private set; }
@@ -45,6 +46,7 @@ public sealed class UserGoalRevision {
         HydrationGoal = profile.HydrationGoal,
         StepGoal = profile.StepGoal,
         CalorieCyclingEnabled = profile.CalorieCyclingEnabled,
+        ScaleMacrosWithCalories = profile.ScaleMacrosWithCalories,
         MondayCalories = profile.MondayCalories,
         TuesdayCalories = profile.TuesdayCalories,
         WednesdayCalories = profile.WednesdayCalories,
@@ -57,5 +59,5 @@ public sealed class UserGoalRevision {
     public UserDailyGoals ToDailyGoals() => new(
         new UserCalorieSchedule(DailyCalorieTarget, CalorieCyclingEnabled, MondayCalories, TuesdayCalories,
             WednesdayCalories, ThursdayCalories, FridayCalories, SaturdayCalories, SundayCalories),
-        ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal, StepGoal);
+        ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal, StepGoal, ScaleMacrosWithCalories);
 }

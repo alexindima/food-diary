@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -6,6 +7,35 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed partial class UserProfileProjectionService {
+    public async Task<IReadOnlyDictionary<DateOnly, UserDailyGoals>> GetDailyGoalsAsync(
+        UserId userId, IReadOnlyCollection<DateOnly> dates, CancellationToken cancellationToken) {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(dates.Count, PaginationPolicy.MaxPageSize, nameof(dates));
+        if (dates.Count == 0) {
+            return new Dictionary<DateOnly, UserDailyGoals>();
+        }
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+
+        // A filtered diary page can span years. Read only the last applicable revision for each requested date.
+        DateOnly[] days = [.. dates.Distinct()];
+        List<UserGoalRevision> rows = await AccessibleUsers.Where(user => user.Id == userId)
+            .SelectMany(user => user.NutritionProfile.GoalHistory.Where(revision =>
+                days.Select(day => user.NutritionProfile.GoalHistory
+                    .Where(other => other.EffectiveFrom <= day)
+                    .Max(other => other.Revision)).Contains(revision.Revision)))
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+        UserGoalTimeline history = ToGoalTimeline(rows);
+        var result = new Dictionary<DateOnly, UserDailyGoals>(days.Length);
+        foreach (DateOnly day in days) {
+            if (history.GetGoalsForDate(day) is { } goals) {
+                result.Add(day, goals);
+            }
+        }
+        return result;
+    }
+
     private async Task<UserGoalTimeline> ReadGoalHistoryAsync(UserId userId, DateOnly from, DateOnly to, CancellationToken cancellationToken) {
         List<UserGoalRevision> revisions = await GetGoalHistoryQuery(userId, from, to)
             .AsNoTracking()

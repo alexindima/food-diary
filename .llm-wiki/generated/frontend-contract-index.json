@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 604,
-    "componentsWithoutDirectSpecs": 182,
-    "inputs": 2197,
-    "outputs": 691,
+    "components": 606,
+    "componentsWithoutDirectSpecs": 183,
+    "inputs": 2213,
+    "outputs": 700,
     "apiCalls": 359,
-    "templatesWithTranslations": 446,
-    "translationKeys": 2645,
-    "consumerEdges": 1607,
-    "consumedComponents": 404,
-    "unconsumedComponents": 199
+    "templatesWithTranslations": 447,
+    "translationKeys": 2651,
+    "consumerEdges": 1613,
+    "consumedComponents": 405,
+    "unconsumedComponents": 200
   },
   "components": [
     {
@@ -11308,6 +11308,64 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.spec.ts"
     },
     {
+      "class": "GoalsBalanceActionsComponent",
+      "selector": "fd-goals-balance-actions",
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.scss"
+      ],
+      "inputs": [
+        {
+          "name": "draft",
+          "type": "GoalsDraft",
+          "required": true
+        },
+        {
+          "name": "macros",
+          "type": "GoalsMacroDraft[]",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "type": "HTMLElement",
+          "required": true
+        },
+        {
+          "name": "canUndo",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "daySelected",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "invalidBase",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "difference",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "recalculate",
+          "type": "RecalculationCommand"
+        },
+        {
+          "name": "toggleBase",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "GoalsCyclingDayComponent",
       "selector": "fd-goals-cycling-day",
       "feature": "goals",
@@ -11372,8 +11430,33 @@
           "required": true
         },
         {
+          "name": "invalidBase",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "baseCalories",
-          "type": "number",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "editingBase",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "scaleMacros",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "cannotScale",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "selectedKey",
+          "type": "DayCalorieKey",
           "required": true
         },
         {
@@ -11393,8 +11476,28 @@
           "type": "{ key: DayCalorieKey; value: number | null }"
         },
         {
+          "name": "dayActivated",
+          "type": ""
+        },
+        {
+          "name": "bulkChange",
+          "type": "'copy' | 'reset'"
+        },
+        {
+          "name": "toggleBase",
+          "type": ""
+        },
+        {
           "name": "enabledChange",
           "type": "boolean"
+        },
+        {
+          "name": "scaleMacrosChange",
+          "type": ""
+        },
+        {
+          "name": "selectedKeyChange",
+          "type": "DayCalorieKey"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.spec.ts"
@@ -11409,6 +11512,16 @@
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
       ],
       "inputs": [
+        {
+          "name": "scaleMacros",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasSavedWeek",
+          "type": "",
+          "required": false
+        },
         {
           "name": "calories",
           "type": "number",
@@ -11466,7 +11579,7 @@
         },
         {
           "name": "saveRequest",
-          "type": "(request: UpdateGoalsRequest) => Promise<boolean>",
+          "type": "(request: UpdateGoalsRequest, retry: () => void) => Promise<boolean>",
           "required": true
         }
       ],
@@ -11508,8 +11621,18 @@
       ],
       "inputs": [
         {
-          "name": "cyclingEnabled",
+          "name": "draft",
+          "type": "GoalsDraft",
+          "required": true
+        },
+        {
+          "name": "canUndo",
           "type": "",
+          "required": false
+        },
+        {
+          "name": "selectedDayName",
+          "type": "string | null",
           "required": false
         },
         {
@@ -11528,11 +11651,6 @@
           "required": true
         },
         {
-          "name": "preset",
-          "type": "MacroPresetKey",
-          "required": true
-        },
-        {
           "name": "presetOptions",
           "type": "Array<FdUiSelectOption<MacroPresetKey>>",
           "required": true
@@ -11545,6 +11663,18 @@
       ],
       "outputs": [
         {
+          "name": "recalculate",
+          "type": "RecalculationCommand"
+        },
+        {
+          "name": "toggleBase",
+          "type": ""
+        },
+        {
+          "name": "presetChange",
+          "type": "MacroPresetKey"
+        },
+        {
           "name": "caloriesChange",
           "type": "number | null"
         },
@@ -11553,15 +11683,11 @@
           "type": "{ key: MacroKey; value: number | null }"
         },
         {
-          "name": "presetChange",
-          "type": "MacroPresetKey"
-        },
-        {
           "name": "percentModeChange",
           "type": "boolean"
         }
       ],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.spec.ts"
     },
     {
       "class": "GoalsPageComponent",
@@ -12136,6 +12262,25 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/container/meal-container.spec.ts"
+    },
+    {
+      "class": "MealDayMacrosComponent",
+      "selector": "fd-meal-day-macros",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.scss"
+      ],
+      "inputs": [
+        {
+          "name": "summary",
+          "type": "MealDaySummary",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "MealDetailComponent",
@@ -24120,8 +24265,8 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/goals",
       "path": "FoodDiary.Web.Client/src/app/features/goals/api/goals.service.ts",
-      "line": 39,
-      "publicMethod": "updateGoals",
+      "line": 43,
+      "publicMethod": "updateGoalsStrict",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.goals",
       "resolvedUrlExpression": "/api/v{version}/goals"
@@ -29196,6 +29341,23 @@
     },
     {
       "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "GOALS_PAGE.BALANCE.FIT",
+        "GOALS_PAGE.BALANCE.FROM_MACROS",
+        "GOALS_PAGE.BALANCE.PREVIEW",
+        "GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS",
+        "GOALS_PAGE.BALANCE.SINGLE",
+        "GOALS_PAGE.BALANCE.WHAT_TO_CHANGE",
+        "GOALS_PAGE.BALANCE.WILL_BE",
+        "GOALS_PAGE.EDITOR.NUMBER_RANGE"
+      ]
+    },
+    {
+      "feature": "goals",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.html",
       "keys": [
         "GENERAL.UNITS.KCAL"
@@ -29206,8 +29368,11 @@
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "keys": [
         "GENERAL.UNITS.KCAL",
+        "GOALS_PAGE.BALANCE.BASE_LINK",
+        "GOALS_PAGE.BALANCE.RETURN_TO_PLAN",
+        "GOALS_PAGE.BALANCE.SCALE_MACROS",
+        "GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS",
         "GOALS_PAGE.EDITOR.NUMBER_RANGE",
-        "GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS",
         "GOALS_PAGE.EDITOR.RESET_DAYS",
         "GOALS_PAGE.EDITOR.WEEKLY_TOTAL",
         "GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE",
@@ -29217,15 +29382,6 @@
         "GOALS_PAGE.WEEK.RESET",
         "GOALS_PAGE.WEEK.TITLE",
         "GOALS_PAGE.WEEK.TODAY"
-      ]
-    },
-    {
-      "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.html",
-      "keys": [
-        "GOALS_PAGE.EDITOR.DISCARD",
-        "GOALS_PAGE.EDITOR.INVALID_VALUES",
-        "GOALS_PAGE.EDITOR.UNSAVED"
       ]
     },
     {
@@ -29658,6 +29814,13 @@
     },
     {
       "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.html",
+      "keys": [
+        "GENERAL.UNITS.G"
+      ]
+    },
+    {
+      "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.html",
       "keys": [
         "MEAL_LIST.ADD_FIRST_MEAL_BUTTON",
@@ -29681,6 +29844,7 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.html",
       "keys": [
+        "MEAL_LIST.KCAL",
         "MEAL_LIST.PLANNED_TITLE"
       ]
     },
@@ -39295,8 +39459,29 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaExpanded",
+        "ariaHasPopup",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
-      "occurrences": 4,
+      "occurrences": 5,
       "inputsUsed": [
         "ariaLabel",
         "disabled",
@@ -44450,6 +44635,21 @@
       "component": "FdUiDropdownComponent",
       "selector": "fd-ui-dropdown",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "origin"
+      ],
+      "outputsHandled": [
+        "dismissed"
+      ]
+    },
+    {
+      "component": "FdUiDropdownComponent",
+      "selector": "fd-ui-dropdown",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
       "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
       "occurrences": 1,
@@ -46012,8 +46212,21 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "name",
         "size"
@@ -46171,6 +46384,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -50648,6 +50874,7 @@
       "inputsUsed": [
         "appearance",
         "ariaLabel",
+        "disabled",
         "options",
         "size",
         "value"
@@ -51132,10 +51359,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
       "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "ariaLabel",
-        "checked"
+        "checked",
+        "disabled"
       ],
       "outputsHandled": [
         "checkedChange"
@@ -51965,6 +52193,27 @@
       "outputsHandled": []
     },
     {
+      "component": "GoalsBalanceActionsComponent",
+      "selector": "fd-goals-balance-actions",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "canUndo",
+        "daySelected",
+        "difference",
+        "draft",
+        "invalidBase",
+        "macros",
+        "origin"
+      ],
+      "outputsHandled": [
+        "recalculate",
+        "toggleBase"
+      ]
+    },
+    {
       "component": "GoalsCyclingDayComponent",
       "selector": "fd-goals-cycling-day",
       "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-day.ts",
@@ -51991,14 +52240,24 @@
       "occurrences": 1,
       "inputsUsed": [
         "baseCalories",
+        "cannotScale",
         "dayCalories",
+        "editingBase",
         "enabled",
         "incompleteNumbers",
+        "invalidBase",
+        "scaleMacros",
+        "selectedKey",
         "todayKey"
       ],
       "outputsHandled": [
+        "bulkChange",
+        "dayActivated",
         "dayCaloriesChange",
-        "enabledChange"
+        "enabledChange",
+        "scaleMacrosChange",
+        "selectedKeyChange",
+        "toggleBase"
       ]
     },
     {
@@ -52014,12 +52273,14 @@
         "currentBody",
         "cyclingEnabled",
         "dayCalories",
+        "hasSavedWeek",
         "macros",
         "preset",
         "presetOptions",
         "presets",
         "saveRequest",
         "saving",
+        "scaleMacros",
         "water"
       ],
       "outputsHandled": []
@@ -52047,18 +52308,21 @@
       "occurrences": 1,
       "inputsUsed": [
         "calories",
-        "cyclingEnabled",
+        "canUndo",
+        "draft",
         "incompleteNumbers",
         "macros",
         "percentMode",
-        "preset",
-        "presetOptions"
+        "presetOptions",
+        "selectedDayName"
       ],
       "outputsHandled": [
         "caloriesChange",
         "macroChange",
         "percentModeChange",
-        "presetChange"
+        "presetChange",
+        "recalculate",
+        "toggleBase"
       ]
     },
     {
@@ -52598,6 +52862,30 @@
         "favoriteToggle",
         "open"
       ]
+    },
+    {
+      "component": "MealDayMacrosComponent",
+      "selector": "fd-meal-day-macros",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "summary"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealDayMacrosComponent",
+      "selector": "fd-meal-day-macros",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "summary"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "MealDetailItemPreviewComponent",
@@ -56013,26 +56301,6 @@
       ],
       "outputsHandled": [
         "zoneSelected"
-      ]
-    },
-    {
-      "component": "UnsavedChangesBarComponent",
-      "selector": "fd-unsaved-changes-bar",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
-      "consumerFeature": "goals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "discardLabel",
-        "message",
-        "saveDisabled",
-        "saveDisabledReason",
-        "saveLabel",
-        "saving"
-      ],
-      "outputsHandled": [
-        "discard",
-        "save"
       ]
     },
     {

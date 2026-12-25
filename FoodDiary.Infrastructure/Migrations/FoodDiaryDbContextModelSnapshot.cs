@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261225021458_PersonalReminderPreferences";
+        public override string LastMigrationId => "20261225175517_AddGoalMacroScaling";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5300,6 +5300,9 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<double?>("SaturdayCalories")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("ScaleMacrosWithCalories")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("StepGoal")
                         .HasColumnType("integer");
 
@@ -5391,6 +5394,9 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<double?>("SaturdayCalories")
                         .HasColumnType("double precision");
+
+                    b.Property<bool>("ScaleMacrosWithCalories")
+                        .HasColumnType("boolean");
 
                     b.Property<int?>("StepGoal")
                         .HasColumnType("integer");

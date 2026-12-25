@@ -1,18 +1,21 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, tap } from 'rxjs';
 
 import { ProfileMeasurementsService } from '../../../shared/api/profile-measurements.service';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
-import type { DayCalorieKey, GoalsResponse, UpdateGoalsRequest } from '../../../shared/models/goals.data';
+import { type DayCalorieKey, DAYS_OF_WEEK, type GoalsResponse, type UpdateGoalsRequest } from '../../../shared/models/goals.data';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { GoalsService } from '../api/goals.service';
 import { GOALS_DEFAULT_ZONE_ALPHA } from './goals.constants';
 import { type BodyTargetKey, createDayCalories, createDayCaloriesFromGoals, type MacroKey } from './goals-state.mapper';
 
 export type { BodyTargetKey, MacroKey } from './goals-state.mapper';
+
+const SAVED_STATUS_MS = 1800;
 
 type MacroZone = {
     from: number;
@@ -151,6 +154,8 @@ export class GoalsFacade {
 
     public readonly calorieTarget = signal(0);
     public readonly calorieCyclingEnabled = signal(false);
+    public readonly scaleMacrosWithCalories = signal(false);
+    public readonly hasSavedWeek = signal(false);
     public readonly dayCalories = signal<Record<DayCalorieKey, number>>(createDayCalories(0));
     public readonly macroValues = signal<Record<MacroKey, number>>({
         protein: 0,
@@ -165,6 +170,8 @@ export class GoalsFacade {
     });
     private loadedRevision?: string;
     private saveError?: FdUiToastRef;
+    private readonly recentlySaved = signal(false);
+    private statusTimer?: ReturnType<typeof setTimeout>;
     private readonly goalsRequest = signal<number | undefined>(undefined);
     private readonly weightResource = rxResource({
         params: this.goalsRequest,
@@ -212,8 +219,18 @@ export class GoalsFacade {
         if (this.isLoadingGoals()) {
             return 'GOALS_PAGE.STATUS_LOADING';
         }
-        return this.isSavingGoals() ? 'GOALS_PAGE.STATUS_SAVING' : null;
+        if (this.isSavingGoals()) {
+            return 'GOALS_PAGE.STATUS_SAVING';
+        }
+        return this.recentlySaved() ? 'GOALS_PAGE.STATUS_SAVED' : null;
     });
+
+    public constructor() {
+        this.destroyRef.onDestroy(() => {
+            clearTimeout(this.statusTimer);
+            this.saveError?.dismiss();
+        });
+    }
 
     public initialize(): void {
         this.loadGoals();
@@ -225,32 +242,49 @@ export class GoalsFacade {
         }
     }
 
-    public async saveManuallyAsync(request: UpdateGoalsRequest): Promise<boolean> {
+    public async saveAsync(request: UpdateGoalsRequest, retry?: () => void): Promise<boolean> {
+        clearTimeout(this.statusTimer);
+        this.recentlySaved.set(false);
         this.saveError?.dismiss();
         this.saveError = undefined;
         this.isSavingGoals.set(true);
         try {
-            const goals = await firstValueFrom(this.goalsService.updateGoals({ ...request, expectedRevision: this.loadedRevision }));
+            const goals = await firstValueFrom(this.goalsService.updateGoalsStrict({ ...request, expectedRevision: this.loadedRevision }));
             if (goals === null) {
-                return this.reportSaveFailure();
+                return this.reportSaveFailure(retry);
             }
 
             this.applyLoadedGoals(goals);
             this.invalidation.reportGoalMutation();
             if (!this.destroyRef.destroyed) {
-                this.toastService.success(this.translateService.instant('GOALS_PAGE.SAVED_TOAST'));
+                this.recentlySaved.set(true);
+                this.statusTimer = setTimeout(() => {
+                    this.recentlySaved.set(false);
+                }, SAVED_STATUS_MS);
             }
             return true;
-        } catch {
-            return this.reportSaveFailure();
+        } catch (error) {
+            const conflict =
+                error instanceof HttpErrorResponse && [HttpStatusCode.Conflict, HttpStatusCode.PreconditionFailed].includes(error.status);
+            return this.reportSaveFailure(retry, conflict);
         } finally {
             this.isSavingGoals.set(false);
         }
     }
 
-    private reportSaveFailure(): false {
+    private reportSaveFailure(retry?: () => void, conflict = false): false {
         if (!this.destroyRef.destroyed) {
-            this.saveError = this.toastService.error(this.translateService.instant('GOALS_PAGE.STATUS_ERROR'));
+            if (conflict) {
+                this.saveError = this.toastService.error(this.translateService.instant('GOALS_PAGE.CONFLICT'), { duration: 0 });
+            } else if (retry !== undefined) {
+                this.saveError = this.toastService.error(this.translateService.instant('GOALS_PAGE.STATUS_ERROR'), {
+                    action: this.translateService.instant('GOALS_PAGE.RETRY'),
+                    duration: 0,
+                });
+                this.saveError.onAction().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(retry);
+            } else {
+                this.saveError = this.toastService.error(this.translateService.instant('GOALS_PAGE.STATUS_ERROR'));
+            }
         }
         return false;
     }
@@ -274,6 +308,8 @@ export class GoalsFacade {
             waist: goals.desiredWaistCm ?? 0,
         });
         this.calorieCyclingEnabled.set(goals.calorieCyclingEnabled);
+        this.scaleMacrosWithCalories.set(goals.scaleMacrosWithCalories ?? false);
+        this.hasSavedWeek.set(DAYS_OF_WEEK.some(({ key }) => typeof goals[key] === 'number'));
         this.dayCalories.set(createDayCaloriesFromGoals(goals));
     }
 

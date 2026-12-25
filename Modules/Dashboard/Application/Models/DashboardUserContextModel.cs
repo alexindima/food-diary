@@ -17,9 +17,11 @@ public sealed record DashboardUserContextModel(
     double? FiberTarget,
     UserCalorieSchedule CalorieSchedule,
     string? TimeZoneId = null,
-    UserGoalTimeline? GoalHistory = null) {
+    UserGoalTimeline? GoalHistory = null,
+    bool ScaleMacrosWithCalories = false) {
     public UserDailyGoals GetGoalsForDate(DateOnly date) => GoalHistory?.GetGoalsForDate(date)
-        ?? new UserDailyGoals(CalorieSchedule, ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal, StepGoal: null);
+        ?? new UserDailyGoals(CalorieSchedule, ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal,
+            StepGoal: null, ScaleMacrosWithCalories).ForDate(date);
 
     public double? GetCalorieTargetForDate(DateTime date) => GetGoalsForDate(DateOnly.FromDateTime(date)).CalorieSchedule.GetTargetForDate(date);
 

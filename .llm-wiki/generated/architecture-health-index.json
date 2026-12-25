@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 121,
+    "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 182,
+    "componentsWithoutDirectSpecs": 183,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1692,6 +1692,14 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.spec.ts"
+    },
+    {
+      "class": "UnsavedChangesBarComponent",
+      "selector": "fd-unsaved-changes-bar",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.html",
+      "specPath": null
     },
     {
       "class": "UnsavedChangesDialogComponent",
@@ -6093,6 +6101,64 @@
       "specPath": null
     },
     {
+      "class": "GoalsBalanceActionsComponent",
+      "selector": "fd-goals-balance-actions",
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.scss"
+      ],
+      "inputs": [
+        {
+          "name": "draft",
+          "type": "GoalsDraft",
+          "required": true
+        },
+        {
+          "name": "macros",
+          "type": "GoalsMacroDraft[]",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "type": "HTMLElement",
+          "required": true
+        },
+        {
+          "name": "canUndo",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "daySelected",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "invalidBase",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "difference",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "recalculate",
+          "type": "RecalculationCommand"
+        },
+        {
+          "name": "toggleBase",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "GoalsCyclingDayComponent",
       "selector": "fd-goals-cycling-day",
       "feature": "goals",
@@ -6146,6 +6212,16 @@
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.scss"
       ],
       "inputs": [
+        {
+          "name": "scaleMacros",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasSavedWeek",
+          "type": "",
+          "required": false
+        },
         {
           "name": "calories",
           "type": "number",
@@ -6203,7 +6279,7 @@
         },
         {
           "name": "saveRequest",
-          "type": "(request: UpdateGoalsRequest) => Promise<boolean>",
+          "type": "(request: UpdateGoalsRequest, retry: () => void) => Promise<boolean>",
           "required": true
         }
       ],
@@ -6235,69 +6311,22 @@
       "specPath": null
     },
     {
-      "class": "GoalsNutritionCardComponent",
-      "selector": "fd-goals-nutrition-card",
-      "feature": "goals",
-      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.html",
+      "class": "MealDayMacrosComponent",
+      "selector": "fd-meal-day-macros",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.scss"
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.scss"
       ],
       "inputs": [
         {
-          "name": "cyclingEnabled",
-          "type": "",
+          "name": "summary",
+          "type": "MealDaySummary",
           "required": false
-        },
-        {
-          "name": "calories",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "macros",
-          "type": "GoalsMacroDraft[]",
-          "required": true
-        },
-        {
-          "name": "incompleteNumbers",
-          "type": "ReadonlySet<GoalNumberKey>",
-          "required": true
-        },
-        {
-          "name": "preset",
-          "type": "MacroPresetKey",
-          "required": true
-        },
-        {
-          "name": "presetOptions",
-          "type": "Array<FdUiSelectOption<MacroPresetKey>>",
-          "required": true
-        },
-        {
-          "name": "percentMode",
-          "type": "boolean",
-          "required": true
         }
       ],
-      "outputs": [
-        {
-          "name": "caloriesChange",
-          "type": "number | null"
-        },
-        {
-          "name": "macroChange",
-          "type": "{ key: MacroKey; value: number | null }"
-        },
-        {
-          "name": "presetChange",
-          "type": "MacroPresetKey"
-        },
-        {
-          "name": "percentModeChange",
-          "type": "boolean"
-        }
-      ],
+      "outputs": [],
       "specPath": null
     },
     {

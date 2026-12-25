@@ -1,7 +1,6 @@
 @let unit = 'GENERAL.UNITS.KCAL' | translate;
 <!-- This inline stepper needs the browser's native badInput state during unfinished numeric edits. -->
 <input
-    #dayField
     type="number"
     min="0"
     inputmode="numeric"
@@ -12,7 +11,8 @@
     [attr.aria-describedby]="incomplete() ? 'goals-editor-cycling-error' : null"
     [fdGoalsNumber]="value()"
     [fdGoalsNumberIncomplete]="incomplete()"
-    (fdGoalsNumberChange)="updateValue($event, dayField)"
+    [fdGoalsWholeCalories]="true"
+    (fdGoalsNumberChange)="valueChange.emit({ key: dayKey(), value: $event })"
 />
 <strong aria-hidden="true">{{ value() | localizedNumber: language() : 0 : 2 }}</strong>
 <span class="fd-ui-body-sm fd-ui-text-muted" aria-hidden="true">{{ unit }}</span>

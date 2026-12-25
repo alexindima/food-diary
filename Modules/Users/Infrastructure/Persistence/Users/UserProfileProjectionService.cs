@@ -17,7 +17,7 @@ namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed partial class UserProfileProjectionService(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, TimeProvider? timeProvider = null) :
     ICurrentUserAccessService, IUserLocalDayReader, IUserAiProfileReadService, IUserDashboardProfileReadService,
-    IUserDietologistProfileReadService, IUserGamificationProfileReadService,
+    IUserDailyGoalsReadService, IUserDietologistProfileReadService, IUserGamificationProfileReadService,
     IUserHydrationProfileReadService, IUserTdeeProfileReadService, IUserWeeklyCheckInProfileReadService,
     IUserNotificationProfileReadService, IUserBillingProfileReadModelRepository {
     private IQueryable<User> AccessibleUsers => users.AsNoTracking()
@@ -104,7 +104,8 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
             user.NutritionProfile.ProteinTarget, user.NutritionProfile.FatTarget, user.NutritionProfile.CarbTarget, user.NutritionProfile.FiberTarget,
             new UserCalorieSchedule(user.NutritionProfile.DailyCalorieTarget, user.NutritionProfile.CalorieCyclingEnabled,
                 user.NutritionProfile.MondayCalories, user.NutritionProfile.TuesdayCalories, user.NutritionProfile.WednesdayCalories, user.NutritionProfile.ThursdayCalories,
-                user.NutritionProfile.FridayCalories, user.NutritionProfile.SaturdayCalories, user.NutritionProfile.SundayCalories), user.Preferences.TimeZoneId, GoalHistory: null);
+                user.NutritionProfile.FridayCalories, user.NutritionProfile.SaturdayCalories, user.NutritionProfile.SundayCalories), user.Preferences.TimeZoneId,
+            GoalHistory: null, ScaleMacrosWithCalories: user.NutritionProfile.ScaleMacrosWithCalories);
         DateOnly goalsEnd = goalsTo ?? goalsFrom ?? DateOnly.MinValue;
         if (goalsFrom is null || goalsEnd < goalsFrom.Value || goalsEnd.DayNumber - goalsFrom.Value.DayNumber > 366) {
             Result<UserDashboardProfileModel> result = await ReadAsync(userId, projection, cancellationToken);

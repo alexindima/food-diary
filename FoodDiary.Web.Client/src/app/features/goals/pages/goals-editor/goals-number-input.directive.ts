@@ -7,16 +7,15 @@ import { afterRenderEffect, Directive, ElementRef, inject, input, output } from 
         '(input)': 'updateNumber()',
         '(focus)': 'beginEdit()',
         '(blur)': 'finishEdit()',
-        '(keydown.enter)': 'finishWithKeyboard($event, false)',
-        '(keydown.escape)': 'finishWithKeyboard($event, true)',
+        '(keydown.enter)': 'finishWithKeyboard($event)',
     },
 })
 export class GoalsNumberInputDirective {
     private readonly field = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
     public readonly fdGoalsNumber = input.required<number>();
     public readonly fdGoalsNumberIncomplete = input.required<boolean>();
+    public readonly fdGoalsWholeCalories = input(false);
     public readonly fdGoalsNumberChange = output<number | null>();
-    private initialValue = 0;
     private focused = false;
 
     public constructor() {
@@ -33,17 +32,12 @@ export class GoalsNumberInputDirective {
     }
 
     protected beginEdit(): void {
-        this.initialValue = this.fdGoalsNumber();
         this.focused = true;
         this.field.select();
     }
 
-    protected finishWithKeyboard(event: Event, cancel: boolean): void {
+    protected finishWithKeyboard(event: Event): void {
         event.preventDefault();
-        if (cancel && (this.fdGoalsNumberIncomplete() || this.fdGoalsNumber() !== this.initialValue)) {
-            this.field.value = String(this.initialValue);
-            this.fdGoalsNumberChange.emit(this.initialValue);
-        }
         this.field.blur();
     }
 
@@ -55,6 +49,16 @@ export class GoalsNumberInputDirective {
     }
 
     protected updateNumber(): void {
-        this.fdGoalsNumberChange.emit(this.field.validity.badInput ? null : Number(this.field.value));
+        if (this.field.validity.badInput) {
+            this.fdGoalsNumberChange.emit(null);
+            return;
+        }
+        const value = Number(this.field.value);
+        const next = this.fdGoalsWholeCalories() ? Math.max(0, Math.round(value)) : value;
+        // A corrected value can equal the original target, so the signal may not trigger a DOM write.
+        if (next !== value) {
+            this.field.value = String(next);
+        }
+        this.fdGoalsNumberChange.emit(next);
     }
 }

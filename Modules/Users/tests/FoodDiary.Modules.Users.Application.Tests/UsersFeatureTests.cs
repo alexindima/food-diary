@@ -684,12 +684,15 @@ public partial class UsersFeatureTests {
                 FiberTarget: 25,
                 WaterGoal: 2.2,
                 DesiredWeightKg: 72,
-                DesiredWaistCm: 78, ExpectedRevision: user.GoalsRevision),
+                DesiredWaistCm: 78, ExpectedRevision: user.GoalsRevision,
+                CalorieCyclingEnabled: true, SundayCalories: 2358, ScaleMacrosWithCalories: true),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(2000, result.Value.DailyCalorieTarget);
         Assert.Equal(120, result.Value.ProteinTarget);
+        Assert.True(result.Value.ScaleMacrosWithCalories);
+        Assert.Equal(2358, result.Value.SundayCalories);
         Assert.Equal(72, result.Value.DesiredWeightKg);
         Assert.Same(user, repository.UpdatedUser);
     }

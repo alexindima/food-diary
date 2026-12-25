@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5374,
-    "symbols": 5356,
+    "sourceFiles": 5375,
+    "symbols": 5357,
     "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 92,
     "kinds": {
       "class": 2751,
       "enum": 86,
-      "interface": 504,
+      "interface": 505,
       "record": 1853,
       "record class": 5,
       "record struct": 147,
@@ -43,7 +43,7 @@
       "Repository": 113,
       "Request": 204,
       "Response": 302,
-      "Service": 192,
+      "Service": 193,
       "Validator": 243,
       "ValueObject": 186,
       "WriteRepository": 47
@@ -24030,7 +24030,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs",
-      "line": 25
+      "line": 26
     },
     {
       "name": "GetMealsOverviewQueryValidator",
@@ -31145,6 +31145,13 @@
       "line": 5
     },
     {
+      "name": "IUserDailyGoalsReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Contracts/Common/IUserDailyGoalsReadService.cs",
+      "line": 6
+    },
+    {
       "name": "IUserDashboardProfileReadService",
       "kind": "interface",
       "role": "Service",
@@ -32430,7 +32437,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.GoalHistory.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "UserProfileWriteGuardInterceptor",

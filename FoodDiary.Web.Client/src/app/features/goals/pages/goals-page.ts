@@ -10,7 +10,6 @@ import { PageBodyComponent } from '../../../components/shared/page-body/page-bod
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { SkeletonCardComponent } from '../../../components/shared/skeleton-card/skeleton-card';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
-import type { UpdateGoalsRequest } from '../../../shared/models/goals.data';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { GoalsFacade, type MacroKey, type MacroPresetKey } from '../lib/goals.facade';
@@ -41,6 +40,7 @@ export class GoalsPageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly facade = inject(GoalsFacade);
+    protected readonly scaleMacrosWithCalories = this.facade.scaleMacrosWithCalories;
     protected readonly currentBody = this.facade.currentBody;
 
     protected readonly calorieTarget = this.facade.calorieTarget;
@@ -52,6 +52,7 @@ export class GoalsPageComponent {
     protected readonly waterValue = this.facade.waterValue;
     protected readonly calorieCyclingEnabled = this.facade.calorieCyclingEnabled;
     protected readonly dayCalories = this.facade.dayCalories;
+    protected readonly hasSavedWeek = this.facade.hasSavedWeek;
     protected readonly bodyTargetDraftValues = this.facade.bodyTargetValues;
     protected readonly macroPresetOptions = computed<Array<FdUiSelectOption<MacroPresetKey>>>(() => {
         this.translateService.currentLang();
@@ -99,6 +100,5 @@ export class GoalsPageComponent {
         }),
     );
 
-    protected readonly saveGoalsManuallyAsync = async (request: UpdateGoalsRequest): Promise<boolean> =>
-        this.facade.saveManuallyAsync(request);
+    protected readonly saveGoalsAsync = this.facade.saveAsync.bind(this.facade);
 }

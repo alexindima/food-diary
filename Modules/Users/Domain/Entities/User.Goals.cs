@@ -77,7 +77,8 @@ public sealed partial class User {
             ThursdayCalories: update.ThursdayCalories ?? ThursdayCalories,
             FridayCalories: update.FridayCalories ?? FridayCalories,
             SaturdayCalories: update.SaturdayCalories ?? SaturdayCalories,
-            SundayCalories: update.SundayCalories ?? SundayCalories);
+            SundayCalories: update.SundayCalories ?? SundayCalories,
+            ScaleMacrosWithCalories: update.ScaleMacrosWithCalories ?? ScaleMacrosWithCalories);
 
         UserDailyGoals previousGoals = NutritionProfile.GetDailyGoals();
         ApplyGoalState(state);

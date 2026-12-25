@@ -21,6 +21,11 @@ fd-ui-card {
     }
 }
 
+.week-heading__actions,
+.week-average {
+    margin-inline-start: auto;
+}
+
 .week-average span:first-child::before {
     content: '';
     width: var(--fd-space-lg);
@@ -34,7 +39,7 @@ fd-ui-card {
 
 .week-content {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-columns: minmax(0, 1fr) 20rem;
     align-items: center;
     gap: var(--fd-space-lg);
 }
@@ -65,7 +70,16 @@ fd-ui-trend-chart {
     }
 }
 
-@container weekly-plan (max-width: 46rem) {
+.week-link {
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-sm);
+
+    fd-ui-button {
+        margin-inline-start: auto;
+    }
+}
+
+@container weekly-plan (max-width: 51rem) {
     .week-average {
         order: 1;
         width: 100%;
@@ -73,7 +87,7 @@ fd-ui-trend-chart {
 
     .week-content {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-sm);
     }
 
     .day-panel {
@@ -81,10 +95,9 @@ fd-ui-trend-chart {
         align-items: center;
     }
 
-    .goals-editor-cycling__actions {
+    .day-panel__copy {
         grid-column: 1/-1;
-        justify-content: center;
-        gap: var(--fd-space-md);
+        justify-self: center;
     }
 }
 
@@ -104,6 +117,12 @@ fd-ui-trend-chart {
     }
 }
 
+@container weekly-plan (max-width: 28rem) {
+    .week-heading__reset {
+        --fd-button-label-display: none;
+    }
+}
+
 @container weekly-plan (max-width: 23rem) {
     .day-panel {
         grid-template-columns: minmax(0, 1fr);
@@ -111,10 +130,5 @@ fd-ui-trend-chart {
 
     .day-panel__title span:not([hidden]) {
         display: inline;
-    }
-
-    .goals-editor-cycling__actions {
-        gap: var(--fd-space-xxs);
-        justify-content: space-between;
     }
 }

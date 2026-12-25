@@ -139,7 +139,8 @@ public static class UserMappings {
             user.SundayCalories,
             user.HydrationGoal,
             user.StepGoal,
-            user.GoalsRevision
+            user.GoalsRevision,
+            user.ScaleMacrosWithCalories
         );
     }
 }

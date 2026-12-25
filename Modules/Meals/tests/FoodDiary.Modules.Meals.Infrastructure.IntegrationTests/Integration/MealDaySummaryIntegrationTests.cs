@@ -44,6 +44,8 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
             IReadOnlyList<MealDaySummary> totals = await repository.GetDaySummariesAsync(user.Id, [day, day, day.AddDays(1)], zone);
             MealDaySummary total = Assert.Single(totals, value => value.Date == day);
             Assert.Multiple(() => Assert.Equal(600, total.TotalCalories), () => Assert.Equal(3, total.MealCount),
+                () => Assert.Equal(30, total.TotalProteins), () => Assert.Equal(12, total.TotalFats),
+                () => Assert.Equal(60, total.TotalCarbs), () => Assert.Equal(6, total.TotalFiber),
                 () => Assert.Equal(400, Assert.Single(totals, value => value.Date == day.AddDays(1)).TotalCalories),
                 () => Assert.Equal(2, totals.Count));
             var filters = new MealQueryFilters(start, end.AddTicks(-1), [MealType.Breakfast], CaloriesFrom: 150);
@@ -62,7 +64,7 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
 
     private static Meal CreateMeal(User user, DateTime date, double calories) {
         var meal = Meal.Create(user.Id, date, MealType.Breakfast);
-        meal.ApplyNutrition(new MealNutritionUpdate(calories, 0, 0, 0, 0, 0, IsAutoCalculated: false));
+        meal.ApplyNutrition(new MealNutritionUpdate(calories, 10, 4, 20, 2, 0, IsAutoCalculated: false));
         return meal;
     }
 }

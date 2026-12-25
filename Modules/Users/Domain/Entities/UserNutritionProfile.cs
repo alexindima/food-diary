@@ -25,6 +25,7 @@ public sealed class UserNutritionProfile : AggregateRoot<UserId> {
     public double? WaterGoal { get; internal set; }
     public double? HydrationGoal { get; internal set; }
     public bool CalorieCyclingEnabled { get; internal set; }
+    public bool ScaleMacrosWithCalories { get; internal set; }
     public double? MondayCalories { get; internal set; }
     public double? TuesdayCalories { get; internal set; }
     public double? WednesdayCalories { get; internal set; }
@@ -45,7 +46,7 @@ public sealed class UserNutritionProfile : AggregateRoot<UserId> {
     public UserDailyGoals GetDailyGoals() => new(
         new UserCalorieSchedule(DailyCalorieTarget, CalorieCyclingEnabled, MondayCalories, TuesdayCalories,
             WednesdayCalories, ThursdayCalories, FridayCalories, SaturdayCalories, SundayCalories),
-        ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal, StepGoal);
+        ProteinTarget, FatTarget, CarbTarget, FiberTarget, WaterGoal, HydrationGoal, StepGoal, ScaleMacrosWithCalories);
 
     // Shared by the three goal editors. Only changes to daily goals append a dated snapshot.
     internal void AdvanceGoalRevision() => GoalRevision = checked(GoalRevision + 1);

@@ -5,6 +5,37 @@ namespace FoodDiary.Modules.Users.Domain.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class UserGoalTimelineTests {
     [Fact]
+    public void Timeline_ScalesOnlyTheSelectedRevision_WithoutChangingTheStoredGramTargets() {
+        var schedule = new UserCalorieSchedule(2000, CalorieCyclingEnabled: true, MondayCalories: 0, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: 2358);
+        var original = new UserDailyGoals(schedule, 220, 75, 113, 13, 4108, HydrationGoal: null, StepGoal: null);
+        UserDailyGoals scaled = original with { ScaleMacrosWithCalories = true };
+        var sunday = new DateOnly(2026, 10, 4);
+        var history = new UserGoalTimeline([new(1, DateOnly.MinValue, original), new(2, sunday, scaled)]);
+
+        Assert.Same(original, history.GetGoalsForDate(sunday.AddDays(-7)));
+        Assert.Equal(scaled with { ProteinTarget = 258.48, FatTarget = 88.12, CarbTarget = 132.76 }, history.GetGoalsForDate(sunday));
+        Assert.Equal(scaled with { ProteinTarget = 0, FatTarget = 0, CarbTarget = 0 }, history.GetGoalsForDate(sunday.AddDays(1)));
+        Assert.Equal(scaled with { ProteinTarget = 219.23, FatTarget = 74.74, CarbTarget = 112.61 }, history.GetGoalsForDate(sunday.AddDays(2)));
+        Assert.Equal(220, scaled.ProteinTarget);
+    }
+
+    [Fact]
+    public void DailyGoals_DisabledPlanOrMissingBasis_LeavesStoredTargetsAlone() {
+        var date = new DateOnly(2026, 10, 4);
+        var plan = new UserCalorieSchedule(2200, CalorieCyclingEnabled: true, MondayCalories: null, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: 2100);
+        var disabled = new UserCalorieSchedule(2200, CalorieCyclingEnabled: false, MondayCalories: null, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: 2100);
+        var empty = new UserDailyGoals(plan, ProteinTarget: null, 0, 0, 13, WaterGoal: null, HydrationGoal: null, StepGoal: null, ScaleMacrosWithCalories: true);
+        UserDailyGoals overflow = empty with { ProteinTarget = double.MaxValue };
+        UserDailyGoals fixedGoals = empty with { ProteinTarget = 80, CalorieSchedule = disabled };
+        Assert.Same(empty, empty.ForDate(date));
+        Assert.Same(overflow, overflow.ForDate(date));
+        Assert.Same(fixedGoals, fixedGoals.ForDate(date));
+    }
+
+    [Fact]
     public void Timeline_UsesLastApplicableRevision_IncludingSameDayAndTimeZoneChanges() {
         var original = new UserDailyGoals(new UserCalorieSchedule(3000, CalorieCyclingEnabled: false, MondayCalories: null,
             TuesdayCalories: null, WednesdayCalories: null, ThursdayCalories: null, FridayCalories: null, SaturdayCalories: null, SundayCalories: null),

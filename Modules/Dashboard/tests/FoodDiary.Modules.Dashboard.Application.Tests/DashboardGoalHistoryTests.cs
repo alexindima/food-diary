@@ -70,12 +70,33 @@ public sealed class DashboardGoalHistoryTests {
                 CalorieGoal: 2500, ProteinGoal: 120, FatGoal: 75, CarbGoal: 250, FiberGoal: 25), day));
     }
 
+    [Fact]
+    public async Task Snapshot_ScalesBothSummaryAndLocalWeeklyGoals_FromDatedGramShares() {
+        var thursday = new DateTime(2026, 10, 28, 18, 15, 0, DateTimeKind.Utc);
+        DateTime friday = thursday.AddDays(1);
+        DashboardSnapshotModel snapshot = await BuildAsync(30, 30, offsetMinutes: 345, weekly: [
+            new(thursday, friday.AddTicks(-1), 1800, 0, 0, 0, 0),
+            new(friday, friday.AddDays(1).AddTicks(-1), 0, 0, 0, 0, 0),
+        ], scaleMacros: true);
+
+        Assert.Equal(139.21, snapshot.Statistics.ProteinGoal);
+        Assert.Equal(87.01, snapshot.Statistics.FatGoal);
+        Assert.Equal(290.02, snapshot.Statistics.CarbGoal);
+        Assert.Equal(25, snapshot.Statistics.FiberGoal);
+        Assert.Collection(snapshot.WeeklyCalories,
+            day => Assert.Equal(new DailyCaloriesModel(thursday, 1800,
+                CalorieGoal: 3000, ProteinGoal: 150, FatGoal: 75, CarbGoal: 250, FiberGoal: 25), day),
+            day => Assert.Equal(new DailyCaloriesModel(friday, 0,
+                CalorieGoal: 2500, ProteinGoal: 139.21, FatGoal: 87.01, CarbGoal: 290.02, FiberGoal: 25), day));
+    }
+
     private static async Task<DashboardSnapshotModel> BuildAsync(
         int fromDay,
         int toDay,
         bool missingOldWater = false,
         int offsetMinutes = 0,
-        IReadOnlyList<DashboardStatisticsBucketReadModel>? weekly = null) {
+        IReadOnlyList<DashboardStatisticsBucketReadModel>? weekly = null,
+        bool scaleMacros = false) {
         var start = new DateTime(2026, 10, fromDay, 0, 0, 0, DateTimeKind.Utc);
         var end = new DateTime(2026, 10, toDay, 0, 0, 0, DateTimeKind.Utc);
         var userId = UserId.New();
@@ -84,7 +105,9 @@ public sealed class DashboardGoalHistoryTests {
         var newSchedule = new UserCalorieSchedule(2200, CalorieCyclingEnabled: true, MondayCalories: null, TuesdayCalories: null,
             WednesdayCalories: null, ThursdayCalories: null, FridayCalories: 2500, SaturdayCalories: null, SundayCalories: null);
         var oldGoals = new UserDailyGoals(oldSchedule, 150, 75, 250, 25, missingOldWater ? null : 2000, HydrationGoal: null, StepGoal: null);
-        UserDailyGoals newGoals = oldGoals with { CalorieSchedule = newSchedule, ProteinTarget = 120, WaterGoal = 2500 };
+        UserDailyGoals newGoals = oldGoals with {
+            CalorieSchedule = newSchedule, ProteinTarget = 120, WaterGoal = 2500, ScaleMacrosWithCalories = scaleMacros,
+        };
         var user = new DashboardUserContextModel(userId.Value, Email: null, Language: null, DashboardLayoutJson: null,
             DesiredWeightKg: null, DesiredWaistCm: null, HydrationGoal: null, 2500,
             120, 75, 250, 25, newSchedule, "UTC", new UserGoalTimeline([

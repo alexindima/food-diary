@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
@@ -25,6 +25,7 @@ import goalsRoutes from './goals.routes';
 class OtherPageComponent {}
 
 const GOALS: GoalsResponse = {
+    revision: '1',
     dailyCalorieTarget: 2000,
     proteinTarget: 110,
     fatTarget: 65,
@@ -48,12 +49,13 @@ const IMPERIAL_LIMIT_EXCESS = 0.02;
 const BODY_TARGET_INCREMENT = 0.01;
 
 type GoalsApi = {
-    [Method in 'getGoalsStrict' | 'updateGoals']: Mock<GoalsService[Method]>;
+    [Method in 'getGoalsStrict' | 'updateGoalsStrict']: Mock<GoalsService[Method]>;
 };
 
 type GoalsRouteSetup = {
     api: GoalsApi;
     showSuccess: Mock<FdUiToastService['success']>;
+    undo: FdUiToastRef;
     reportChange: Mock<NutritionDataInvalidationService['reportGoalMutation']>;
     startTour: Mock<FdTourService['start']>;
 };
@@ -61,9 +63,10 @@ type GoalsRouteSetup = {
 function configureGoals(): GoalsRouteSetup {
     const api: GoalsApi = {
         getGoalsStrict: vi.fn<GoalsService['getGoalsStrict']>().mockReturnValue(of(GOALS)),
-        updateGoals: vi.fn<GoalsService['updateGoals']>().mockReturnValue(of(GOALS)),
+        updateGoalsStrict: vi.fn<GoalsService['updateGoalsStrict']>().mockReturnValue(of(GOALS)),
     };
-    const showSuccess = vi.fn<FdUiToastService['success']>();
+    const undo = new FdUiToastRef(vi.fn());
+    const showSuccess = vi.fn<FdUiToastService['success']>().mockReturnValue(undo);
     const reportChange = vi.fn<NutritionDataInvalidationService['reportGoalMutation']>();
     const startTour = vi.fn<FdTourService['start']>();
     TestBed.configureTestingModule({
@@ -87,7 +90,7 @@ function configureGoals(): GoalsRouteSetup {
             { provide: FdTourService, useValue: { start: startTour } },
         ],
     });
-    return { api, showSuccess, reportChange, startTour };
+    return { api, showSuccess, undo, reportChange, startTour };
 }
 
 function page(harness: RouterTestingHarness): HTMLElement {
@@ -115,15 +118,18 @@ function requiredButton(host: ParentNode, selector: string): HTMLButtonElement {
 }
 
 function editNumber(input: HTMLInputElement, value: number): void {
+    input.focus();
     input.value = String(value);
     input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 function enterIncompleteNumber(input: HTMLInputElement): void {
+    input.focus();
     // jsdom cannot type a lone minus into number fields. Chrome proves the native keystroke.
     const badInput = vi.spyOn(input.validity, 'badInput', 'get').mockReturnValue(true);
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.blur();
     badInput.mockRestore();
 }
 
@@ -184,7 +190,7 @@ describe('Routed goal save before departure', () => {
         });
     });
 
-    it('keeps a newer edit when the guard waits for a previously submitted save', async () => {
+    it('saves a newer edit with the confirmed revision before leaving without a dialog', async () => {
         const { api, reportChange } = configureGoals();
         const dialogs = TestBed.inject(FdUiDialogService);
         onTestFinished(() => {
@@ -193,36 +199,28 @@ describe('Routed goal save before departure', () => {
         const pending = new Subject<GoalsResponse | null>();
         const submittedWaterGoal = 2300;
         const newerWaterGoal = 2600;
-        api.updateGoals.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...GOALS, waterGoal: newerWaterGoal }));
+        api.updateGoalsStrict.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...GOALS, waterGoal: newerWaterGoal }));
         const harness = await RouterTestingHarness.create('/goals');
         const router = TestBed.inject(Router);
         const host = page(harness);
         const water = requiredInput(host, '#goals-editor-water');
         editNumber(water, submittedWaterGoal);
-        redraw(harness);
-        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+        water.blur();
         redraw(harness);
         expect(pending.observed).toBe(true);
         editNumber(water, newerWaterGoal);
         redraw(harness);
-        const firstDeparture = router.navigateByUrl('/other');
-        await confirmGoalsDepartureAsync(harness, '.unsaved-changes-dialog__action--primary button');
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ waterGoal: submittedWaterGoal }));
-
-        pending.next({ ...GOALS, waterGoal: submittedWaterGoal });
-        pending.complete();
-        await expect(firstDeparture).resolves.toBe(false);
-        redraw(harness);
-        expect(router.url).toBe('/goals');
+        water.blur();
+        const departure = router.navigateByUrl('/other');
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({ waterGoal: submittedWaterGoal, expectedRevision: '1' });
         expect(water.value).toBe(String(newerWaterGoal));
-        expect(host.querySelector('fd-unsaved-changes-bar')).not.toBeNull();
-
-        const secondDeparture = router.navigateByUrl('/other');
-        await confirmGoalsDepartureAsync(harness, '.unsaved-changes-dialog__action--primary button');
-        await expect(secondDeparture).resolves.toBe(true);
-
-        expect(api.updateGoals).toHaveBeenCalledTimes(2);
-        expect(api.updateGoals).toHaveBeenLastCalledWith(expect.objectContaining({ waterGoal: newerWaterGoal }));
+        expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
+        pending.next({ ...GOALS, waterGoal: submittedWaterGoal, revision: '2' });
+        pending.complete();
+        await expect(departure).resolves.toBe(true);
+        expect(document.querySelector('fd-unsaved-changes-dialog')).toBeNull();
+        expect(api.updateGoalsStrict).toHaveBeenCalledTimes(2);
+        expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({ waterGoal: newerWaterGoal, expectedRevision: '2' });
         expect(reportChange).toHaveBeenCalledTimes(2);
         expect(page(harness).textContent).toContain('Other page');
     });
@@ -246,12 +244,12 @@ describe('Routed goal save before departure', () => {
         expect(router.url).toBe('/goals');
         expect(water.value).toBe('-1');
         expect(water.getAttribute('aria-invalid')).toBe('true');
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
         const discard = router.navigateByUrl('/other');
         await confirmGoalsDepartureAsync(harness, 'fd-ui-button:nth-child(2) button');
         await expect(discard).resolves.toBe(true);
         expect(page(harness).textContent).toContain('Other page');
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
     });
 });
 
@@ -283,17 +281,17 @@ describe('Routed body goal validation before departure', () => {
         expect(router.url).toBe('/goals');
         expect(waist.value).toBe(String(belowMinimum));
         expect(waist.getAttribute('aria-describedby')).toBe('goals-editor-waist-error');
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
 
-        api.updateGoals.mockReturnValueOnce(of({ ...GOALS, desiredWaistCm: CANONICAL_WAIST }));
+        api.updateGoalsStrict.mockReturnValueOnce(of({ ...GOALS, desiredWaistCm: CANONICAL_WAIST }));
         editNumber(waist, IMPERIAL_WAIST);
+        waist.blur();
         redraw(harness);
         expect(waist.getAttribute('aria-describedby')).toBeNull();
         const correctedDeparture = router.navigateByUrl('/other');
-        await confirmGoalsDepartureAsync(harness, '.unsaved-changes-dialog__action--primary button');
         await expect(correctedDeparture).resolves.toBe(true);
         expect(page(harness).textContent).toContain('Other page');
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith({ desiredWaistCm: CANONICAL_WAIST });
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({ desiredWaistCm: CANONICAL_WAIST, expectedRevision: '1' });
     });
 });
 
@@ -304,31 +302,27 @@ describe('Routed nutrition goal number edits', () => {
         { field: 'water', target: 'waterGoal', correction: 2210.5 },
     ] as const)('blocks saving an unfinished $field value until it is corrected', async ({ field, target, correction }) => {
         const { api } = configureGoals();
-        api.updateGoals.mockReturnValueOnce(of({ ...GOALS, [target]: correction }));
+        api.updateGoalsStrict.mockReturnValueOnce(of({ ...GOALS, [target]: correction }));
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
         const input = requiredInput(host, `#goals-editor-${field}`);
-        const saveSelector = 'fd-unsaved-changes-bar fd-ui-button:last-child button';
         expect(input.value).toBe(String(GOALS[target]));
 
         enterIncompleteNumber(input);
         redraw(harness);
 
-        const save = requiredButton(host, saveSelector);
         expect(input.value).toBe('');
         expect(input.getAttribute('aria-invalid')).toBe('true');
-        expect(save.disabled).toBe(true);
-        save.click();
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
 
         editNumber(input, correction);
         redraw(harness);
         expect(input.getAttribute('aria-invalid')).toBe('false');
-        requiredButton(host, saveSelector).click();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         await harness.fixture.whenStable();
         redraw(harness);
 
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ [target]: correction }));
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ [target]: correction }));
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
     });
 });
@@ -355,7 +349,7 @@ describe('Routed goals load', () => {
         expect(api.getGoalsStrict).toHaveBeenCalledTimes(2);
         expect(requiredInput(host, '#goals-editor-calories').value).toBe(String(GOALS.dailyCalorieTarget));
         expect(host.querySelector('fd-error-state')).toBeNull();
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
     });
 
     it('releases a pending goals read when the routed editor is left', async () => {
@@ -371,7 +365,7 @@ describe('Routed goals load', () => {
         pending.next(GOALS);
         pending.complete();
         expect(page(harness).textContent).toContain('Other page');
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
     });
 });
 
@@ -387,6 +381,7 @@ describe('Routed macro units', () => {
         expect(protein.value).toBe('22');
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
 
+        calories.focus();
         calories.value = '';
         calories.dispatchEvent(new Event('input', { bubbles: true }));
         redraw(harness);
@@ -404,13 +399,22 @@ describe('Routed macro units', () => {
         expect(requiredInput(host, '#goals-editor-fats').value).toBe('78');
         expect(requiredInput(host, '#goals-editor-carbs').value).toBe('252');
         expect(requiredInput(host, '#goals-editor-fiber').value).toBe(String(GOALS.fiberTarget));
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
+        calories.blur();
+        await harness.fixture.whenStable();
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({
+            dailyCalorieTarget: UPDATED_CALORIES,
+            proteinTarget: 132,
+            fatTarget: 78,
+            carbTarget: 252,
+            expectedRevision: '1',
+        });
     });
 
     it('steps by one percentage point, edits fiber in grams and saves only the changed gram targets', async () => {
         const { api } = configureGoals();
         const saved = { proteinTarget: 150, fiberTarget: 26 };
-        api.updateGoals.mockReturnValueOnce(of({ ...GOALS, ...saved }));
+        api.updateGoalsStrict.mockReturnValueOnce(of({ ...GOALS, ...saved }));
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
         const protein = requiredInput(host, '#goals-editor-protein');
@@ -429,10 +433,11 @@ describe('Routed macro units', () => {
         expect(protein.valueAsNumber).toBe(proteinPercent);
         expect(requiredInput(host, '#goals-editor-fiber').valueAsNumber).toBe(saved.fiberTarget);
 
-        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
+        protein.blur();
         await harness.fixture.whenStable();
         redraw(harness);
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(saved);
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({ ...saved, expectedRevision: '1' });
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
     });
 });
@@ -475,10 +480,13 @@ describe('Routed goal preset catalog', () => {
         expect(control.textContent).toContain('20 / 30 / 50');
         select(0);
         expect(control.textContent).toContain(labels[0]);
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
+        });
         editNumber(requiredInput(host, '#goals-editor-calories'), UPDATED_CALORIES);
         redraw(harness);
         expect(readMacros()).toEqual(enduranceMacros);
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
     });
 });
 
@@ -486,15 +494,19 @@ describe('Routed goal preset', () => {
     it('recalculates a selected preset for changed calories, then saves a manually customized macro', async () => {
         stubScrollIntoView();
         const { api, showSuccess, reportChange } = configureGoals();
-        api.updateGoals.mockReturnValueOnce(
-            of({
-                ...GOALS,
-                dailyCalorieTarget: UPDATED_CALORIES,
-                proteinTarget: EDITED_PROTEIN_GRAMS,
-                fatTarget: CLASSIC_FAT_GRAMS,
-                carbTarget: CLASSIC_CARB_GRAMS,
-            }),
-        );
+        const chosen = { ...GOALS, proteinTarget: 150, fatTarget: 66.67, carbTarget: 200, revision: '2' };
+        const recalculated = {
+            ...GOALS,
+            dailyCalorieTarget: UPDATED_CALORIES,
+            proteinTarget: CLASSIC_PROTEIN_GRAMS,
+            fatTarget: CLASSIC_FAT_GRAMS,
+            carbTarget: CLASSIC_CARB_GRAMS,
+            revision: '3',
+        };
+        api.updateGoalsStrict
+            .mockReturnValueOnce(of(chosen))
+            .mockReturnValueOnce(of(recalculated))
+            .mockReturnValueOnce(of({ ...recalculated, proteinTarget: EDITED_PROTEIN_GRAMS, revision: '4' }));
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
         const presetControl = requiredButton(host, '.goals-editor-nutrition__preset button[aria-haspopup="listbox"]');
@@ -507,16 +519,29 @@ describe('Routed goal preset', () => {
             throw new Error('Classic macro preset is missing');
         }
         preset.click();
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
+        });
         redraw(harness);
 
-        editNumber(requiredInput(host, '#goals-editor-calories'), UPDATED_CALORIES);
+        const calories = requiredInput(host, '#goals-editor-calories');
+        editNumber(calories, UPDATED_CALORIES);
         redraw(harness);
         const protein = requiredInput(host, '#goals-editor-protein');
         expect(protein.value).toBe(String(CLASSIC_PROTEIN_GRAMS));
         expect(requiredInput(host, '#goals-editor-fats').value).toBe(String(CLASSIC_FAT_GRAMS));
         expect(requiredInput(host, '#goals-editor-carbs').value).toBe(String(CLASSIC_CARB_GRAMS));
         expect(requiredInput(host, '#goals-editor-fiber').value).toBe(String(GOALS.fiberTarget));
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
+        calories.blur();
+        await harness.fixture.whenStable();
+        expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({
+            dailyCalorieTarget: UPDATED_CALORIES,
+            proteinTarget: CLASSIC_PROTEIN_GRAMS,
+            fatTarget: CLASSIC_FAT_GRAMS,
+            carbTarget: CLASSIC_CARB_GRAMS,
+            expectedRevision: '2',
+        });
 
         vi.useFakeTimers();
         try {
@@ -524,28 +549,26 @@ describe('Routed goal preset', () => {
             redraw(harness);
             const draftObservationMs = 1000;
             await vi.advanceTimersByTimeAsync(draftObservationMs);
-            expect(api.updateGoals).not.toHaveBeenCalled();
+            expect(api.updateGoalsStrict).toHaveBeenCalledTimes(2);
         } finally {
             vi.useRealTimers();
         }
         expect(presetControl.textContent).toContain('GOALS_PAGE.MACRO_PRESET_CUSTOM');
-        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+        protein.blur();
         await harness.fixture.whenStable();
         redraw(harness);
 
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({
-                dailyCalorieTarget: UPDATED_CALORIES,
-                proteinTarget: EDITED_PROTEIN_GRAMS,
-                fatTarget: CLASSIC_FAT_GRAMS,
-            }),
-        );
-        expect(reportChange).toHaveBeenCalledOnce();
-        expect(showSuccess).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.SAVED_TOAST');
+        const savedEdits = 3;
+        expect(api.updateGoalsStrict).toHaveBeenCalledTimes(savedEdits);
+        expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({ proteinTarget: EDITED_PROTEIN_GRAMS, expectedRevision: '3' });
+        expect(reportChange).toHaveBeenCalledTimes(savedEdits);
+        expect(showSuccess).not.toHaveBeenCalled();
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(protein.value).toBe(String(EDITED_PROTEIN_GRAMS));
     });
+});
 
+describe('Routed goal preset translations and tour', () => {
     it('updates an already mounted preset label on a language change and starts help only from its button', async () => {
         const { api, startTour } = configureGoals();
         const translate = TestBed.inject(TranslateService);
@@ -588,25 +611,22 @@ describe('Routed body goal limits', () => {
             editNumber(input, aboveMaximum);
             redraw(harness);
             expect(input.validity.rangeOverflow).toBe(true);
-            const save = requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
-            expect(save.disabled).toBe(true);
-            save.click();
+            input.blur();
             await harness.fixture.whenStable();
 
-            expect(api.updateGoals).not.toHaveBeenCalled();
+            expect(api.updateGoalsStrict).not.toHaveBeenCalled();
             expect(input.getAttribute('aria-invalid')).toBe('true');
             expect(input.valueAsNumber).toBe(aboveMaximum);
 
-            api.updateGoals.mockReturnValueOnce(of({ ...GOALS, [key]: canonical }));
+            api.updateGoalsStrict.mockReturnValueOnce(of({ ...GOALS, [key]: canonical }));
             editNumber(input, maximum);
             redraw(harness);
             expect(input.validity.valid).toBe(true);
-            expect(save.disabled).toBe(false);
-            save.click();
+            input.blur();
             await harness.fixture.whenStable();
             redraw(harness);
 
-            expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ [key]: canonical }));
+            expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ [key]: canonical }));
             expect(input.valueAsNumber).toBe(maximum);
             expect(input.getAttribute('aria-invalid')).toBe('false');
         },
@@ -614,7 +634,7 @@ describe('Routed body goal limits', () => {
 });
 
 describe('Routed out-of-range body goal editing', () => {
-    it('restores the loaded value on discard after an invalid edit that left the canonical target untouched', async () => {
+    it('restores the loaded value on Escape after an invalid edit that left the canonical target untouched', async () => {
         const { api } = configureGoals();
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
@@ -627,13 +647,13 @@ describe('Routed out-of-range body goal editing', () => {
         expect(weight.validity.rangeOverflow).toBe(true);
         expect(weight.getAttribute('aria-invalid')).toBe('true');
 
-        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:first-child button').click();
+        weight.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         redraw(harness);
         expect(weight.value).toBe(loaded);
         expect(weight.validity.valid).toBe(true);
         expect(weight.getAttribute('aria-invalid')).toBe('false');
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
     });
 
     it('shows out-of-range errors and saves corrected body goals in kilograms and centimeters', async () => {
@@ -653,9 +673,7 @@ describe('Routed out-of-range body goal editing', () => {
         expect(waist.getAttribute('aria-invalid')).toBe('true');
         expect(host.querySelector('#goals-editor-weight-error')?.textContent).toContain('GOALS_PAGE.EDITOR.BODY_RANGE');
         expect(host.querySelector('#goals-editor-waist-error')?.textContent).toContain('GOALS_PAGE.EDITOR.BODY_RANGE');
-        const save = requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
-        expect(save.disabled).toBe(true);
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
 
         editNumber(weight, IMPERIAL_WEIGHT);
         editNumber(waist, IMPERIAL_WAIST);
@@ -664,10 +682,10 @@ describe('Routed out-of-range body goal editing', () => {
         expect(waist.getAttribute('aria-invalid')).toBe('false');
         expect(weight.validity.stepMismatch).toBe(false);
         expect(waist.validity.stepMismatch).toBe(false);
-        save.click();
+        waist.blur();
         await harness.fixture.whenStable();
 
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith(
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ desiredWeightKg: CANONICAL_WEIGHT, desiredWaistCm: CANONICAL_WAIST }),
         );
     });
@@ -677,7 +695,9 @@ describe('Routed optional body goals', () => {
     it('clears empty weight and waist targets while preserving the calorie and water goals', async () => {
         const { api, reportChange } = configureGoals();
         const persisted = { ...GOALS, desiredWeightKg: null, desiredWaistCm: null };
-        api.updateGoals.mockReturnValueOnce(of(persisted));
+        api.updateGoalsStrict
+            .mockReturnValueOnce(of({ ...GOALS, desiredWeightKg: null, revision: '2' }))
+            .mockReturnValueOnce(of({ ...persisted, revision: '3' }));
         TestBed.inject(MeasurementSystemService).setSystem('metric');
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
@@ -686,19 +706,18 @@ describe('Routed optional body goals', () => {
         expect(weight.value).toBe(String(GOALS.desiredWeightKg));
         expect(waist.value).toBe(String(GOALS.desiredWaistCm));
         for (const input of [weight, waist]) {
+            input.focus();
             input.value = '';
             input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.blur();
+            await harness.fixture.whenStable();
         }
         redraw(harness);
-
-        const save = requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
-        expect(save.disabled).toBe(false);
-        save.click();
-        await harness.fixture.whenStable();
-        redraw(harness);
-
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith({ desiredWeightKg: null, desiredWaistCm: null });
-        expect(reportChange).toHaveBeenCalledOnce();
+        expect(api.updateGoalsStrict.mock.calls).toEqual([
+            [{ desiredWeightKg: null, expectedRevision: '1' }],
+            [{ desiredWaistCm: null, expectedRevision: '2' }],
+        ]);
+        expect(reportChange).toHaveBeenCalledTimes(2);
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(weight.getAttribute('aria-invalid')).toBe('false');
         expect(waist.getAttribute('aria-invalid')).toBe('false');
@@ -721,29 +740,30 @@ describe('Routed weekly calorie cycling validation', () => {
         api.getGoalsStrict.mockReturnValueOnce(of({ ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true }));
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
+        requiredButton(host, 'fd-ui-trend-chart button:first-child').click();
+        redraw(harness);
         const monday = requiredInput(host, '#goals-editor-cycling-mondayCalories');
         const repeat = weeklyAction(host, 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS');
 
         enterIncompleteNumber(monday);
         redraw(harness);
-        const save = requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
         expect(monday.value).toBe('');
         expect(monday.getAttribute('aria-describedby')).toBe('goals-editor-cycling-error');
         expect(host.querySelector('#goals-editor-cycling-error')?.textContent).toContain('GOALS_PAGE.EDITOR.NUMBER_RANGE');
-        expect(save.disabled).toBe(true);
         expect(repeat.disabled).toBe(true);
         expect(repeat.getAttribute('title')).toBe('GOALS_PAGE.EDITOR.NUMBER_RANGE');
-        save.click();
         repeat.click();
         expect(requiredInput(host, '#goals-editor-cycling-tuesdayCalories').value).toBe(String(WEEKLY_TARGETS.tuesdayCalories));
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
 
         weeklyAction(host, 'GOALS_PAGE.EDITOR.RESET_DAYS').click();
         redraw(harness);
         expect(visibleWeeklyTargets(host)).toEqual(DAYS_OF_WEEK.map(() => GOALS.dailyCalorieTarget));
         expect(monday.getAttribute('aria-invalid')).toBe('false');
         expect(host.querySelector('#goals-editor-cycling-error')).toBeNull();
-        expect(save.disabled).toBe(false);
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
+        });
         expect(repeat.disabled).toBe(false);
         expect(repeat.getAttribute('title')).toBeNull();
     });
@@ -761,29 +781,28 @@ describe('Routed weekly calorie cycling validation', () => {
 
         toggle.click();
         redraw(harness);
-        const save = requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button');
         expect(host.querySelector('fd-goals-cycling-day')).toBeNull();
         expect(water.getAttribute('aria-invalid')).toBe('true');
-        expect(save.disabled).toBe(true);
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
         toggle.click();
         redraw(harness);
         expectWeeklyTargets(host, WEEKLY_TARGETS);
         expect(host.querySelector('#goals-editor-cycling-error')).toBeNull();
-        expect(save.disabled).toBe(true);
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
 
         editNumber(water, GOALS.waterGoal ?? 0);
         redraw(harness);
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
-        expect(api.updateGoals).not.toHaveBeenCalled();
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
     });
 });
 
 describe('Routed weekly calorie cycling', () => {
-    it('copies the entered Monday target to weekdays, keeps both weekend targets and saves the displayed week', async () => {
+    it('copies Monday to weekdays, keeps both weekend targets and saves just the affected days', async () => {
         const { api, reportChange } = configureGoals();
         const original = { ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true };
         api.getGoalsStrict.mockReturnValueOnce(of(original));
-        const nextWeekday = 2550;
+        const nextWeekday = WEEKLY_TARGETS.mondayCalories;
         const nextTargets = {
             ...WEEKLY_TARGETS,
             mondayCalories: nextWeekday,
@@ -792,23 +811,23 @@ describe('Routed weekly calorie cycling', () => {
             thursdayCalories: nextWeekday,
             fridayCalories: nextWeekday,
         };
-        api.updateGoals.mockReturnValueOnce(of({ ...original, ...nextTargets }));
+        api.updateGoalsStrict.mockReturnValueOnce(of({ ...original, ...nextTargets }));
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
         expectWeeklyTargets(host, WEEKLY_TARGETS);
 
-        editNumber(requiredInput(host, '#goals-editor-cycling-mondayCalories'), nextWeekday);
+        requiredButton(host, 'fd-ui-trend-chart button:first-child').click();
         redraw(harness);
         weeklyAction(host, 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS').click();
         redraw(harness);
         expectWeeklyTargets(host, nextTargets);
-        expect(api.updateGoals).not.toHaveBeenCalled();
-
-        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:last-child button').click();
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
+        });
         await harness.fixture.whenStable();
         redraw(harness);
-        expect(api.updateGoals).toHaveBeenCalledExactlyOnceWith({
-            mondayCalories: nextWeekday,
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({
+            expectedRevision: '1',
             tuesdayCalories: nextWeekday,
             wednesdayCalories: nextWeekday,
             thursdayCalories: nextWeekday,
@@ -818,40 +837,115 @@ describe('Routed weekly calorie cycling', () => {
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expectWeeklyTargets(host, nextTargets);
     });
+});
 
-    it('resets the weekly values to the current calorie draft and restores all loaded targets on discard', async () => {
-        const { api } = configureGoals();
-        api.getGoalsStrict.mockReturnValueOnce(of({ ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true }));
+describe('Routed week reset', () => {
+    it('resets the weekly values to the current calorie base and undoes just the reset', async () => {
+        const { api, showSuccess, undo } = configureGoals();
+        const week = { ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true };
+        const updated = { ...week, dailyCalorieTarget: UPDATED_CALORIES, revision: '2' };
+        const reset = Object.fromEntries(DAYS_OF_WEEK.map(day => [day.key, UPDATED_CALORIES]));
+        api.getGoalsStrict.mockReturnValueOnce(of(week));
+        api.updateGoalsStrict
+            .mockReturnValueOnce(of(updated))
+            .mockReturnValueOnce(of({ ...updated, ...reset, revision: '3' }))
+            .mockReturnValueOnce(of({ ...updated, revision: '4' }));
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
+        requiredButton(host, '.week-link fd-ui-button button').click();
+        redraw(harness);
         const daily = requiredInput(host, '#goals-editor-calories');
         const toggle = requiredButton(host, 'fd-goals-cycling-row button[role="switch"]');
         expect(toggle.getAttribute('aria-checked')).toBe('true');
 
         editNumber(daily, UPDATED_CALORIES);
+        daily.blur();
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledOnce();
+        });
         redraw(harness);
         weeklyAction(host, 'GOALS_PAGE.EDITOR.RESET_DAYS').click();
         redraw(harness);
         expect(visibleWeeklyTargets(host)).toEqual(DAYS_OF_WEEK.map(() => UPDATED_CALORIES));
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledTimes(2);
+        });
+        expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({ ...reset, expectedRevision: '2' });
+        expect(showSuccess).toHaveBeenCalledWith('GOALS_PAGE.WEEK.RESET_DONE', expect.objectContaining({ action: 'GOALS_PAGE.WEEK.UNDO' }));
+        undo.notifyAction();
+        redraw(harness);
+        const savesAfterUndo = 3;
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledTimes(savesAfterUndo);
+        });
+        expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({ ...WEEKLY_TARGETS, expectedRevision: '3' });
+        expectWeeklyTargets(host, WEEKLY_TARGETS);
         toggle.click();
         redraw(harness);
         expect(host.querySelector('fd-goals-cycling-day')).toBeNull();
         toggle.click();
         redraw(harness);
-        expect(visibleWeeklyTargets(host)).toEqual(DAYS_OF_WEEK.map(() => UPDATED_CALORIES));
-
-        requiredButton(host, 'fd-unsaved-changes-bar fd-ui-button:first-child button').click();
-        redraw(harness);
-        expect(daily.value).toBe(String(GOALS.dailyCalorieTarget));
         expectWeeklyTargets(host, WEEKLY_TARGETS);
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
-        expect(api.updateGoals).not.toHaveBeenCalled();
+    });
+});
+
+describe('Routed weekend nutrition targets', () => {
+    it('scales the selected day without changing base grams or fiber, then copies Saturday to Sunday', async () => {
+        const { api } = configureGoals();
+        const week = { ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true };
+        const scaled = { ...week, scaleMacrosWithCalories: true, revision: '2' };
+        const copied = { ...scaled, sundayCalories: week.saturdayCalories, revision: '3' };
+        api.getGoalsStrict.mockReturnValueOnce(of(week));
+        api.updateGoalsStrict.mockReturnValueOnce(of(scaled)).mockReturnValueOnce(of(copied));
+        const harness = await RouterTestingHarness.create('/goals');
+        const host = page(harness);
+        const saturday = requiredButton(host, 'fd-ui-trend-chart button:nth-last-child(2)');
+        saturday.click();
+        redraw(harness);
+        const calories = requiredInput(host, '#goals-editor-calories');
+        const protein = requiredInput(host, '#goals-editor-protein');
+        const fiber = requiredInput(host, '#goals-editor-fiber');
+        expect(calories.valueAsNumber).toBe(week.saturdayCalories);
+        expect(protein.valueAsNumber).toBe(GOALS.proteinTarget);
+        requiredButton(host, '.week-link button[role="switch"]').click();
+        redraw(harness);
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({
+                scaleMacrosWithCalories: true,
+                expectedRevision: '1',
+            });
+        });
+        expect(protein.disabled).toBe(true);
+        expect(protein.value).toBe('153.35');
+        expect(fiber.disabled).toBe(false);
+        expect(fiber.valueAsNumber).toBe(GOALS.fiberTarget);
+        requiredButton(host, 'fd-ui-trend-chart button:last-child').click();
+        redraw(harness);
+        expect(calories.valueAsNumber).toBe(0);
+        expect(protein.valueAsNumber).toBe(0);
+        expect(fiber.valueAsNumber).toBe(GOALS.fiberTarget);
+        requiredButton(host, '.week-link fd-ui-button button').click();
+        redraw(harness);
+        expect(protein.disabled).toBe(false);
+        expect(protein.valueAsNumber).toBe(GOALS.proteinTarget);
+        expect(calories.valueAsNumber).toBe(GOALS.dailyCalorieTarget);
+        saturday.click();
+        redraw(harness);
+        expect(calories.valueAsNumber).toBe(week.saturdayCalories);
+        weeklyAction(host, 'GOALS_PAGE.EDITOR.REPEAT_WEEKEND').click();
+        redraw(harness);
+        await vi.waitFor(() => {
+            expect(api.updateGoalsStrict).toHaveBeenCalledTimes(2);
+        });
+        expect(api.updateGoalsStrict).toHaveBeenLastCalledWith({ sundayCalories: week.saturdayCalories, expectedRevision: '2' });
+        expectWeeklyTargets(host, { ...WEEKLY_TARGETS, sundayCalories: week.saturdayCalories });
     });
 });
 
 function weeklyAction(host: HTMLElement, label: string): HTMLButtonElement {
-    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('.goals-editor-cycling__actions button')).find(action =>
-        action.textContent.includes(label),
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('.week-heading__reset button, .day-panel__copy button')).find(
+        action => action.textContent.includes(label),
     );
     if (button === undefined) {
         throw new Error(`Expected a weekly goal action ${label}`);

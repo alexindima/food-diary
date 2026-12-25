@@ -188,6 +188,7 @@
 }
 
 .meal-list__day-header {
+    container: meal-day / inline-size;
     position: sticky;
     top: 0;
     z-index: 1;

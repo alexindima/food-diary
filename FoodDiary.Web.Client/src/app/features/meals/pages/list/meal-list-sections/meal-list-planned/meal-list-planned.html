@@ -13,6 +13,10 @@
                     <div class="meal-list__day-header fd-row fd-gap-sm">
                         <span class="meal-list__day-label"> {{ group.dateLabel }} </span>
                         <span class="meal-list__day-line"></span>
+                        @if (group.summary; as summary) {
+                            <fd-meal-day-macros [summary]="summary" />
+                            <span class="meal-list__day-total">{{ group.totalCalories }} {{ 'MEAL_LIST.KCAL' | translate }}</span>
+                        }
                     </div>
                     <div class="meal-list__grid fd-grid fd-gap-page-card">
                         @for (meal of group.items; track meal.id) {

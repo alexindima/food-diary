@@ -19,13 +19,15 @@ using FoodDiary.Modules.Meals.Application.Common.Time;
 using FoodDiary.Modules.Meals.Application.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 
 namespace FoodDiary.Modules.Meals.Application.Queries.GetMealsOverview;
 
 public sealed class GetMealsOverviewQueryHandler(
     IMealProjectionReadRepository mealRepository, ISender sender,
     ICurrentUserAccessService currentUserAccessService,
-    IReadSnapshotExecutor snapshots)
+    IReadSnapshotExecutor snapshots,
+    IUserDailyGoalsReadService dailyGoals)
     : IQueryHandler<GetMealsOverviewQuery, Result<MealOverviewModel>> {
     private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 32);
 
@@ -109,7 +111,22 @@ public sealed class GetMealsOverviewQueryHandler(
         var allMeals = MealReadSupport.ToPagedResponse(items, favoritesByMealId, page, limit, totalItems);
 
         DateOnly[] dates = [.. items.Select(item => LocalCalendar.DateAt(item.Date, timeZone)).Distinct()];
-        IReadOnlyList<MealDaySummary> summaries = dates.Length == 0 ? [] : await mealRepository.GetDaySummariesAsync(userId, dates, timeZone, cancellationToken);
-        return new MealOverviewModel(allMeals, favoriteItems, favoriteCount) { DaySummaries = summaries };
+        var overview = new MealOverviewModel(allMeals, favoriteItems, favoriteCount);
+        if (dates.Length == 0) {
+            return overview;
+        }
+        IReadOnlyList<MealDaySummary> summaries = await mealRepository.GetDaySummariesAsync(userId, dates, timeZone, cancellationToken);
+        IReadOnlyDictionary<DateOnly, UserDailyGoals> targets = await dailyGoals.GetDailyGoalsAsync(userId, dates, cancellationToken);
+        return overview with {
+            DaySummaries = [.. summaries.Select(day => targets.TryGetValue(day.Date, out UserDailyGoals? goal)
+                ? day with {
+                    CalorieGoal = goal.CalorieSchedule.GetTargetForDate(day.Date.ToDateTime(TimeOnly.MinValue)),
+                    ProteinGoal = goal.ProteinTarget,
+                    FatGoal = goal.FatTarget,
+                    CarbGoal = goal.CarbTarget,
+                    FiberGoal = goal.FiberTarget,
+                }
+                : day)],
+        };
     }
 }

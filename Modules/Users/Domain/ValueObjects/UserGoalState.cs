@@ -16,7 +16,8 @@ public readonly record struct UserGoalState(
     double? ThursdayCalories = null,
     double? FridayCalories = null,
     double? SaturdayCalories = null,
-    double? SundayCalories = null) {
+    double? SundayCalories = null,
+    bool ScaleMacrosWithCalories = false) {
     public static UserGoalState CreateInitial() {
         return new UserGoalState(
             DailyCalorieTarget: null,

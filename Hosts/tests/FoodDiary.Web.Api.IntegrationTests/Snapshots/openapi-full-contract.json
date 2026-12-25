@@ -35195,6 +35195,12 @@
           "Nullable": true
         },
         {
+          "Name": "scaleMacrosWithCalories",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "sundayCalories",
           "Required": false,
           "Type": "number",
@@ -36343,11 +36349,39 @@
       "Name": "MealDaySummaryHttpResponse",
       "Properties": [
         {
+          "Name": "calorieGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "carbGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "date",
           "Required": false,
           "Type": "string",
           "Format": "date",
           "Nullable": false
+        },
+        {
+          "Name": "fatGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "fiberGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
         },
         {
           "Name": "mealCount",
@@ -36357,7 +36391,42 @@
           "Nullable": false
         },
         {
+          "Name": "proteinGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "totalCalories",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "totalCarbs",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "totalFats",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "totalFiber",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "totalProteins",
           "Required": false,
           "Type": "number",
           "Format": "double",
@@ -41945,6 +42014,12 @@
           "Required": false,
           "Type": "number",
           "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "scaleMacrosWithCalories",
+          "Required": false,
+          "Type": "boolean",
           "Nullable": true
         },
         {

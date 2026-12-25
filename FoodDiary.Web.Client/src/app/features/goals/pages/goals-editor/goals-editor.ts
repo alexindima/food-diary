@@ -1,49 +1,60 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
+import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
-import { UnsavedChangesBarComponent } from '../../../../components/shared/unsaved-changes-bar/unsaved-changes-bar';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../services/unsaved-changes.service';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import { requiredAt } from '../../../../shared/lib/required-at';
 import { type DayCalorieKey, DAYS_OF_WEEK, type UpdateGoalsRequest } from '../../../../shared/models/goals.data';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import type { BodyTargetKey, MacroKey, MacroPresetCatalog, MacroPresetKey } from '../../lib/goals.facade';
-import { createDayCalories, getGoalChanges } from '../../lib/goals-state.mapper';
+import { createDayCalories } from '../../lib/goals-state.mapper';
+import { GoalsAutosave } from './goals-autosave';
 import { GoalsCyclingRowComponent } from './goals-cycling-row';
 import {
     applyMacroPreset,
-    buildDraftRequest,
     calculateMacroPercent,
+    changeWeek,
     type GoalNumberKey,
     type GoalsDraft,
     type GoalsMacroDraft,
     gramsForShare,
-    isGoalsDraftValid,
+    isGoalNumberValid,
+    macroEnergy,
+    macrosForDay,
     rescaleMacros,
 } from './goals-editor.models';
 import { GoalsNutritionCardComponent } from './goals-nutrition-card';
+import { recalculateGoals, type RecalculationCommand } from './goals-recalculation';
 import { GoalsSideCardsComponent } from './goals-side-cards';
+
+const MONDAY_EPOCH_YEAR = 2024;
 
 @Component({
     selector: 'fd-goals-editor',
-    imports: [
-        TranslatePipe,
-        FdUiPreventUnloadDirective,
-        UnsavedChangesBarComponent,
-        GoalsNutritionCardComponent,
-        GoalsSideCardsComponent,
-        GoalsCyclingRowComponent,
-    ],
+    imports: [FdUiPreventUnloadDirective, GoalsNutritionCardComponent, GoalsSideCardsComponent, GoalsCyclingRowComponent],
     templateUrl: './goals-editor.html',
     styleUrl: './goals-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        '(keydown.escape)': 'cancelNumberEdit($event)',
+        '(focusin)': 'numberFocus($event, true)',
+        '(focusout)': 'numberFocus($event, false)',
+    },
 })
 export class GoalsEditorComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly localDay = inject(CurrentLocalDayService);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
+    private readonly toast = inject(FdUiToastService);
+    private readonly translate = inject(TranslateService);
+    private readonly language = injectCurrentLanguage();
+    public readonly scaleMacros = input(false);
+    public readonly hasSavedWeek = input(false);
     public readonly calories = input.required<number>();
     public readonly macros = input.required<GoalsMacroDraft[]>();
     public readonly preset = input.required<MacroPresetKey>();
@@ -55,26 +66,72 @@ export class GoalsEditorComponent {
     public readonly cyclingEnabled = input.required<boolean>();
     public readonly dayCalories = input.required<Record<DayCalorieKey, number>>();
     public readonly saving = input(false);
-    public readonly saveRequest = input.required<(request: UpdateGoalsRequest) => Promise<boolean>>();
-    private pendingSave: Promise<boolean> | null = null;
+    public readonly saveRequest = input.required<(request: UpdateGoalsRequest, retry: () => void) => Promise<boolean>>();
+    private undoToast?: FdUiToastRef;
+    private readonly nutrition = viewChild.required(GoalsNutritionCardComponent);
+    protected readonly undoNutrition = signal<Pick<GoalsDraft, 'calories' | 'macros' | 'preset'> | null>(null);
+    private scalingChoice?: boolean;
     protected readonly percentMode = signal(false);
+    private inputStart: GoalsDraft | null = null;
     private ratioSource: GoalsDraft | null = null;
 
-    private readonly draftOverride = signal<GoalsDraft | null>(null);
-    private readonly original = computed(() => this.sourceDraft());
-    protected readonly draft = computed(() => this.draftOverride() ?? this.original());
-    private readonly changes = computed(() => getGoalChanges(buildDraftRequest(this.draft()), buildDraftRequest(this.original())));
-    protected readonly draftValid = computed(() => isGoalsDraftValid(this.draft()));
-    protected readonly dirty = computed(
-        () => this.draftOverride() !== null && (!this.draftValid() || Object.keys(this.changes()).length > 0),
+    private readonly autosave = new GoalsAutosave(
+        () => this.sourceDraft(),
+        async (request, retry) => this.saveRequest()(request, retry),
     );
+    protected readonly draft = this.autosave.draft;
+    protected readonly dirty = this.autosave.dirty;
     protected readonly today = computed(() => {
         // The dashboard uses the device's calendar day. Our schedule starts on Monday, getDay() starts on Sunday.
         const index = (this.localDay.today().getDay() + DAYS_OF_WEEK.length - 1) % DAYS_OF_WEEK.length;
         return requiredAt(DAYS_OF_WEEK, index);
     });
+    protected readonly selectedKey = linkedSignal(() => this.today().key);
+    protected readonly editingBase = signal(false);
+    protected readonly canScale = computed(() => {
+        const draft = this.draft();
+        const energy = macroEnergy(draft.macros);
+        return (
+            Number.isFinite(energy) &&
+            energy > 0 &&
+            (['protein', 'fats', 'carbs'] as const).every(key => !draft.incompleteNumbers.has(key) && isGoalNumberValid(draft.macros[key]))
+        );
+    });
+    protected readonly invalidBase = computed(
+        () => this.draft().incompleteNumbers.has('calories') || !isGoalNumberValid(this.draft().calories),
+    );
+    private readonly activeDay = computed(() =>
+        this.draft().cyclingEnabled && !this.editingBase() && !this.invalidBase() ? this.selectedKey() : null,
+    );
+    protected readonly dayName = computed(() => {
+        const key = this.activeDay();
+        if (key === null) {
+            return null;
+        }
+        const index = DAYS_OF_WEEK.findIndex(day => day.key === key);
+        const name = new Intl.DateTimeFormat(this.language(), { weekday: 'long', timeZone: 'UTC' }).format(
+            Date.UTC(MONDAY_EPOCH_YEAR, 0, 1 + index),
+        );
+        return name.charAt(0).toLocaleUpperCase(this.language()) + name.slice(1);
+    });
+    protected readonly displayCalories = computed(() => {
+        const day = this.activeDay();
+        return day === null ? this.draft().calories : this.draft().dayCalories[day];
+    });
+    protected readonly displayIncomplete = computed(() => {
+        const day = this.activeDay();
+        const keys = new Set(this.draft().incompleteNumbers);
+        if (day !== null) {
+            keys.delete('calories');
+            if (keys.has(day)) {
+                keys.add('calories');
+            }
+        }
+        return keys;
+    });
     protected readonly macroDrafts = computed(() => {
-        const { calories, macros } = this.draft();
+        const calories = this.displayCalories();
+        const macros = macrosForDay(this.draft(), this.activeDay());
         return this.macros().map(macro => {
             const value = macros[macro.key];
             return { ...macro, value, percent: calculateMacroPercent(macro.key, value, calories) };
@@ -84,21 +141,90 @@ export class GoalsEditorComponent {
     public constructor() {
         const handler: UnsavedChangesHandler = {
             hasChanges: () => this.dirty(),
-            save: this.persistAsync.bind(this),
+            pendingAutosave: this.autosave.pendingAutosaveAsync.bind(this.autosave),
+            save: this.autosave.flushAsync.bind(this.autosave),
             discard: () => {
                 this.discard();
             },
         };
         this.unsavedChangesService.register(handler);
         this.destroyRef.onDestroy(() => {
+            this.undoToast?.dismiss();
             this.unsavedChangesService.clear(handler);
         });
     }
 
+    protected numberFocus(event: FocusEvent, focused: boolean): void {
+        if (event.target instanceof HTMLInputElement && event.target.type === 'number') {
+            if (focused) {
+                this.inputStart = this.draft();
+                this.autosave.beginInput();
+            } else {
+                this.ratioSource = null;
+                this.inputStart = null;
+                this.autosave.endInput();
+            }
+        }
+    }
+
+    protected cancelNumberEdit(event: Event): void {
+        if (event.target instanceof HTMLInputElement && event.target.type === 'number' && this.inputStart !== null) {
+            event.preventDefault();
+            // Reversing the displayed percentage can lose precision. Restore the exact grams and preset.
+            this.autosave.update(this.inputStart);
+            event.target.blur();
+        }
+    }
+
+    protected toggleBase(fromWeek = false): void {
+        this.ratioSource = null;
+        this.editingBase.update(active => !active);
+        if (fromWeek) {
+            this.nutrition().heading().nativeElement.focus();
+        }
+    }
+
+    protected recalculate(action: RecalculationCommand): void {
+        const draft = this.draft();
+        this.ratioSource = null;
+        if (action === 'day') {
+            const day = this.activeDay();
+            if (day !== null && !draft.scaleMacros) {
+                const value = Math.round(macroEnergy(draft.macros));
+                this.applyWeekChange(
+                    draft,
+                    { ...draft, dayCalories: { ...draft.dayCalories, [day]: value } },
+                    'GOALS_PAGE.BALANCE.DAY_UPDATED',
+                );
+            }
+            return;
+        }
+        if (action === 'undo') {
+            const previous = this.undoNutrition();
+            if (previous !== null) {
+                this.undoNutrition.set(null);
+                this.autosave.update({ ...draft, ...previous }, true);
+            }
+            return;
+        }
+        const next = recalculateGoals(draft, action);
+        if (next !== null) {
+            const { calories, macros, preset } = draft;
+            this.undoNutrition.set({ calories, macros, preset });
+            this.autosave.update(next, true);
+        }
+    }
+
     protected updateCalories(value: number | null): void {
+        this.undoNutrition.set(null);
+        const day = this.activeDay();
+        if (day !== null) {
+            this.updateDayCalories({ key: day, value });
+            return;
+        }
         const draft = this.withNumberEdit('calories', value);
         if (value === null) {
-            this.replaceDraft(draft);
+            this.autosave.update(draft);
             return;
         }
         const current = { ...draft, calories: value };
@@ -108,10 +234,10 @@ export class GoalsEditorComponent {
                 this.ratioSource = draft;
             }
             const macros = this.ratioSource !== null ? rescaleMacros(this.ratioSource, value) : draft.macros;
-            this.replaceDraft({ ...current, macros });
+            this.autosave.update({ ...current, macros });
             return;
         }
-        this.replaceDraft(applyMacroPreset(current, this.presets()[current.preset]));
+        this.autosave.update(applyMacroPreset(current, this.presets()[current.preset]));
     }
 
     protected setPercentMode(percent: boolean): void {
@@ -120,95 +246,123 @@ export class GoalsEditorComponent {
     }
 
     protected updateMacro({ key, value }: { key: MacroKey; value: number | null }): void {
+        this.undoNutrition.set(null);
         this.ratioSource = null;
         const draft = this.withNumberEdit(key, value);
         const grams =
             key !== 'fiber' && value !== null && value >= 0 && this.percentMode()
-                ? gramsForShare(key, value / PERCENT_MULTIPLIER, draft.calories)
+                ? gramsForShare(key, value / PERCENT_MULTIPLIER, this.displayCalories())
                 : value;
         const macros = grams === null ? draft.macros : { ...draft.macros, [key]: grams };
-        this.replaceDraft({ ...draft, macros, preset: key === 'fiber' ? draft.preset : 'custom' });
+        this.autosave.update({ ...draft, macros, preset: key === 'fiber' ? draft.preset : 'custom' });
     }
 
     protected updatePreset(value: MacroPresetKey): void {
+        this.undoNutrition.set(null);
         this.ratioSource = null;
-        this.replaceDraft(applyMacroPreset(this.draft(), this.presets()[value]));
+        const draft = this.draft();
+        const preset = applyMacroPreset({ ...draft, calories: this.displayCalories() }, this.presets()[value]);
+        this.autosave.update({ ...preset, calories: draft.calories }, true);
     }
 
     protected updateWater(value: number | null): void {
         const draft = this.withNumberEdit('water', value);
-        this.replaceDraft({ ...draft, water: value ?? draft.water });
+        this.autosave.update({ ...draft, water: value ?? draft.water }, true);
     }
 
     protected updateBodyTarget(change: { key: BodyTargetKey; value: number | null }): void {
         const current = this.draft();
-        this.updateDraft({
+        this.autosave.update({
+            ...current,
             bodyTargets: change.value === null ? current.bodyTargets : { ...current.bodyTargets, [change.key]: change.value },
             invalidBodyTargets: { ...current.invalidBodyTargets, [change.key]: change.value === null },
         });
     }
 
+    protected updateScaling(enabled: boolean): void {
+        this.scalingChoice = enabled;
+        this.autosave.update({ ...this.draft(), scaleMacros: enabled }, true);
+    }
+
     protected updateCycling(enabled: boolean): void {
+        this.editingBase.set(false);
+        this.undoNutrition.set(null);
+        this.undoToast?.dismiss();
         const current = this.draft();
-        const shouldInitializeDays = enabled && current.calories > 0 && Object.values(current.dayCalories).every(value => value === 0);
+        const scaleMacros = enabled ? this.scalingOnEnable(current) : current.scaleMacros;
+        const shouldInitializeDays =
+            enabled && !this.hasSavedWeek() && current.calories > 0 && Object.values(current.dayCalories).every(value => value === 0);
         const incompleteNumbers = new Set(current.incompleteNumbers);
         if (!enabled) {
             for (const day of DAYS_OF_WEEK) {
                 incompleteNumbers.delete(day.key);
             }
         }
-        this.updateDraft({
-            cyclingEnabled: enabled,
-            dayCalories: shouldInitializeDays ? createDayCalories(current.calories) : current.dayCalories,
-            incompleteNumbers,
-        });
+        this.autosave.update(
+            {
+                ...current,
+                cyclingEnabled: enabled,
+                scaleMacros,
+                dayCalories: shouldInitializeDays ? createDayCalories(current.calories) : current.dayCalories,
+                incompleteNumbers,
+            },
+            true,
+        );
+    }
+
+    private scalingOnEnable(current: GoalsDraft): boolean {
+        // Persisted day values survive disabling a plan, including an explicitly zero week.
+        const saved = this.hasSavedWeek() || this.cyclingEnabled();
+        return this.canScale() && (saved ? current.scaleMacros : (this.scalingChoice ?? true));
     }
 
     protected updateDayCalories({ key, value }: { key: DayCalorieKey; value: number | null }): void {
+        this.editingBase.set(false);
         const draft = this.withNumberEdit(key, value);
         const dayCalories = value === null ? draft.dayCalories : { ...draft.dayCalories, [key]: value };
-        this.replaceDraft({ ...draft, dayCalories });
+        this.undoToast?.dismiss();
+        this.autosave.update({ ...draft, dayCalories });
+    }
+
+    protected changeDays(action: 'copy' | 'reset'): void {
+        this.editingBase.set(false);
+        const previous = this.draft();
+        if (action === 'reset' && this.invalidBase()) {
+            return;
+        }
+        const next = changeWeek(previous, this.selectedKey(), action);
+        this.applyWeekChange(previous, next, action === 'reset' ? 'GOALS_PAGE.WEEK.RESET_DONE' : 'GOALS_PAGE.WEEK.COPIED');
+    }
+
+    private applyWeekChange(previous: GoalsDraft, next: GoalsDraft, messageKey: string): void {
+        if (DAYS_OF_WEEK.every(({ key }) => previous.dayCalories[key] === next.dayCalories[key] && !previous.incompleteNumbers.has(key))) {
+            return;
+        }
+        this.autosave.update(next, true);
+        this.undoToast?.dismiss();
+        const ref = this.toast.success(this.translate.instant(messageKey), {
+            action: this.translate.instant('GOALS_PAGE.WEEK.UNDO'),
+        });
+        this.undoToast = ref;
+        ref.onAction()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                if (this.draft().dayCalories === next.dayCalories) {
+                    this.autosave.update({ ...this.draft(), dayCalories: previous.dayCalories }, true);
+                }
+            });
     }
 
     protected discard(): void {
+        this.undoNutrition.set(null);
+        this.scalingChoice = undefined;
         this.ratioSource = null;
-        this.draftOverride.set(null);
-    }
-
-    protected async persistAsync(): Promise<boolean> {
-        if (this.pendingSave !== null) {
-            return this.pendingSave;
-        }
-        const submittedDraft = this.draft();
-        if (!this.draftValid()) {
-            return false;
-        }
-        if (!this.dirty()) {
-            return true;
-        }
-        this.pendingSave = this.saveRequest()(this.changes())
-            .then(saved => {
-                if (saved && this.draft() === submittedDraft) {
-                    this.discard();
-                }
-                return saved && !this.dirty();
-            })
-            .finally(() => {
-                this.pendingSave = null;
-            });
-        return this.pendingSave;
-    }
-
-    private updateDraft(change: Partial<GoalsDraft>): void {
-        this.replaceDraft({ ...this.draft(), ...change });
-    }
-
-    private replaceDraft(draft: GoalsDraft): void {
-        this.draftOverride.set(draft);
+        this.undoToast?.dismiss();
+        this.autosave.discard();
     }
 
     private withNumberEdit(key: GoalNumberKey, value: number | null): GoalsDraft {
-        const draft = this.draft();
+        const draft = value === null && this.inputStart !== null ? this.inputStart : this.draft();
         const incompleteNumbers = new Set(draft.incompleteNumbers);
         if (value === null) {
             incompleteNumbers.add(key);
@@ -238,6 +392,7 @@ export class GoalsEditorComponent {
             bodyTargets: { ...this.bodyTargets() },
             invalidBodyTargets: { weight: false, waist: false },
             cyclingEnabled: this.cyclingEnabled(),
+            scaleMacros: this.scaleMacros(),
             dayCalories: { ...this.dayCalories() },
         };
     }

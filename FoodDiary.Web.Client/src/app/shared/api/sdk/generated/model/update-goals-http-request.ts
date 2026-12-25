@@ -20,6 +20,7 @@ export interface UpdateGoalsHttpRequest {
     mondayCalories?: number | null;
     proteinTarget?: number | null;
     saturdayCalories?: number | null;
+    scaleMacrosWithCalories?: boolean | null;
     sundayCalories?: number | null;
     thursdayCalories?: number | null;
     tuesdayCalories?: number | null;

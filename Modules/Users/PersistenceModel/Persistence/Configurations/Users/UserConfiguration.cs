@@ -98,6 +98,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User> {
         builder.Ignore(user => user.WaterGoal);
         builder.Ignore(user => user.HydrationGoal);
         builder.Ignore(user => user.CalorieCyclingEnabled);
+        builder.Ignore(user => user.ScaleMacrosWithCalories);
         builder.Ignore(user => user.MondayCalories);
         builder.Ignore(user => user.TuesdayCalories);
         builder.Ignore(user => user.WednesdayCalories);

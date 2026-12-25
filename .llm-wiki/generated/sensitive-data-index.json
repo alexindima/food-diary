@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2007,
+    "candidateFields": 2013,
     "credential": 198,
     "identity": 241,
-    "health": 938,
+    "health": 944,
     "financial": 209,
     "privateContent": 421,
     "boundaryFiles": 274,
@@ -5636,7 +5636,7 @@
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Application.Abstractions/Models/MealDaySummary.cs",
-      "line": 3
+      "line": 4
     },
     {
       "category": "health",
@@ -6161,7 +6161,7 @@
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Presentation/Responses/MealDaySummaryHttpResponse.cs",
-      "line": 3
+      "line": 4
     },
     {
       "category": "health",
@@ -7404,6 +7404,13 @@
     },
     {
       "category": "health",
+      "name": "ScaleMacrosWithCalories",
+      "type": "bool?",
+      "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommand.cs",
+      "line": 28
+    },
+    {
+      "category": "health",
       "name": "BirthDate",
       "type": "DateTime?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommand.cs",
@@ -8237,80 +8244,87 @@
     },
     {
       "category": "health",
-      "name": "MondayCalories",
-      "type": "double?",
+      "name": "ScaleMacrosWithCalories",
+      "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 57
     },
     {
       "category": "health",
-      "name": "TuesdayCalories",
+      "name": "MondayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 58
     },
     {
       "category": "health",
-      "name": "WednesdayCalories",
+      "name": "TuesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 59
     },
     {
       "category": "health",
-      "name": "ThursdayCalories",
+      "name": "WednesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 60
     },
     {
       "category": "health",
-      "name": "FridayCalories",
+      "name": "ThursdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 61
     },
     {
       "category": "health",
-      "name": "SaturdayCalories",
+      "name": "FridayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 62
     },
     {
       "category": "health",
-      "name": "SundayCalories",
+      "name": "SaturdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/User.cs",
       "line": 63
     },
     {
       "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/Entities/User.cs",
+      "line": 64
+    },
+    {
+      "category": "health",
       "name": "FastingPushNotificationsEnabled",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 73
+      "line": 74
     },
     {
       "category": "health",
       "name": "FastingCheckInReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 75
+      "line": 76
     },
     {
       "category": "health",
       "name": "FastingCheckInFollowUpReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 76
+      "line": 77
     },
     {
       "category": "health",
       "name": "NutritionProfile",
       "type": "UserNutritionProfile",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 128
+      "line": 129
     },
     {
       "category": "health",
@@ -8321,52 +8335,59 @@
     },
     {
       "category": "health",
-      "name": "MondayCalories",
-      "type": "double?",
+      "name": "ScaleMacrosWithCalories",
+      "type": "bool",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 23
     },
     {
       "category": "health",
-      "name": "TuesdayCalories",
+      "name": "MondayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 24
     },
     {
       "category": "health",
-      "name": "WednesdayCalories",
+      "name": "TuesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 25
     },
     {
       "category": "health",
-      "name": "ThursdayCalories",
+      "name": "WednesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 26
     },
     {
       "category": "health",
-      "name": "FridayCalories",
+      "name": "ThursdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 27
     },
     {
       "category": "health",
-      "name": "SaturdayCalories",
+      "name": "FridayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 28
     },
     {
       "category": "health",
-      "name": "SundayCalories",
+      "name": "SaturdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
       "line": 29
+    },
+    {
+      "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/Entities/UserGoalRevision.cs",
+      "line": 30
     },
     {
       "category": "health",
@@ -8426,52 +8447,59 @@
     },
     {
       "category": "health",
-      "name": "MondayCalories",
-      "type": "double?",
+      "name": "ScaleMacrosWithCalories",
+      "type": "bool",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 28
     },
     {
       "category": "health",
-      "name": "TuesdayCalories",
+      "name": "MondayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 29
     },
     {
       "category": "health",
-      "name": "WednesdayCalories",
+      "name": "TuesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 30
     },
     {
       "category": "health",
-      "name": "ThursdayCalories",
+      "name": "WednesdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 31
     },
     {
       "category": "health",
-      "name": "FridayCalories",
+      "name": "ThursdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 32
     },
     {
       "category": "health",
-      "name": "SaturdayCalories",
+      "name": "FridayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 33
     },
     {
       "category": "health",
-      "name": "SundayCalories",
+      "name": "SaturdayCalories",
       "type": "double?",
       "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
       "line": 34
+    },
+    {
+      "category": "health",
+      "name": "SundayCalories",
+      "type": "double?",
+      "path": "Modules/Users/Domain/Entities/UserNutritionProfile.cs",
+      "line": 35
     },
     {
       "category": "health",
@@ -8696,6 +8724,13 @@
       "type": "double?",
       "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
       "line": 21
+    },
+    {
+      "category": "health",
+      "name": "ScaleMacrosWithCalories",
+      "type": "bool?",
+      "path": "Modules/Users/Domain/ValueObjects/UserGoalUpdate.cs",
+      "line": 22
     },
     {
       "category": "health",
@@ -9063,31 +9098,38 @@
     },
     {
       "category": "health",
+      "name": "ScaleMacrosWithCalories",
+      "type": "bool?",
+      "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
+      "line": 22
+    },
+    {
+      "category": "health",
       "name": "DesiredWeightKg",
       "type": "double?",
       "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
-      "line": 29
+      "line": 30
     },
     {
       "category": "health",
       "name": "DesiredWeightSpecified",
       "type": "bool",
       "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
-      "line": 38
+      "line": 39
     },
     {
       "category": "health",
       "name": "DesiredWaistCm",
       "type": "double?",
       "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
-      "line": 40
+      "line": 41
     },
     {
       "category": "health",
       "name": "DesiredWaistSpecified",
       "type": "bool",
       "path": "Modules/Users/Presentation/Goals/Requests/UpdateGoalsHttpRequest.cs",
-      "line": 49
+      "line": 50
     },
     {
       "category": "health",
@@ -10921,35 +10963,35 @@
       "name": "TelegramUserId",
       "type": "long?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 77
+      "line": 78
     },
     {
       "category": "identity",
       "name": "TelegramLinkVerifiedForRecovery",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 78
+      "line": 79
     },
     {
       "category": "identity",
       "name": "TelegramOidcIssuer",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 79
+      "line": 80
     },
     {
       "category": "identity",
       "name": "TelegramOidcSubject",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 80
+      "line": 81
     },
     {
       "category": "identity",
       "name": "PremiumTrialRestrictedByTelegram",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 87
+      "line": 88
     },
     {
       "category": "identity",
@@ -14022,7 +14064,7 @@
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 65
+      "line": 66
     },
     {
       "category": "privateContent",
@@ -15770,7 +15812,7 @@
       "categories": [
         "health"
       ],
-      "fieldCount": 13
+      "fieldCount": 14
     },
     {
       "path": "Modules/Users/Presentation/Goals/Responses/GoalsHttpResponse.cs",

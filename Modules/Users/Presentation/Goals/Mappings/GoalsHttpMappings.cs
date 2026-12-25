@@ -31,7 +31,8 @@ public static class GoalsHttpMappings {
                     request.SaturdayCalories,
                     request.SundayCalories,
                     request.DesiredWeightSpecified,
-                    request.DesiredWaistSpecified
+                    request.DesiredWaistSpecified,
+                    request.ScaleMacrosWithCalories
                 );
     }
 }

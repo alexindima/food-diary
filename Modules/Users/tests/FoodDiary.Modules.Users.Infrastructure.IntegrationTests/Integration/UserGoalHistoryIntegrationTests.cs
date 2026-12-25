@@ -42,6 +42,43 @@ public sealed class UserGoalHistoryIntegrationTests(PostgresDatabaseFixture data
     }
 
     [RequiresDockerFact]
+    public async Task MacroScaling_ToggleOnly_PersistsBothProfileAndDatedHistory() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        using IDisposable clock = DomainTime.Override(new FixedTimeProvider(new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero)));
+        var user = User.Create("history-scaling@example.com", "hash");
+        user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2000, ProteinTarget: 220, FatTarget: 75, CarbTarget: 113,
+            CalorieCyclingEnabled: true, SundayCalories: 2358));
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        user = await context.Users.SingleAsync();
+        using (DomainTime.Override(new FixedTimeProvider(new DateTimeOffset(2026, 10, 4, 12, 0, 0, TimeSpan.Zero)))) {
+            user.UpdateGoals(new UserGoalUpdate(ScaleMacrosWithCalories: true));
+            await context.SaveChangesAsync();
+        }
+        context.ChangeTracker.Clear();
+        user = await context.Users.AsNoTracking().SingleAsync();
+        Assert.True(user.ScaleMacrosWithCalories);
+        Assert.Equal(220, user.ProteinTarget);
+        var service = new UserProfileProjectionService(context.Users);
+        var before = new DateOnly(2026, 10, 3);
+        var after = new DateOnly(2026, 10, 4);
+        var noTargets = new DateOnly(2020, 1, 1);
+        UserDashboardProfileModel profile = ResultAssert.Success(await service.GetDashboardProfileAsync(user.Id,
+            CancellationToken.None, before, after));
+        UserGoalTimeline timeline = Assert.IsType<UserGoalTimeline>(profile.GoalHistory);
+        Assert.False(timeline.GetGoalsForDate(before)!.ScaleMacrosWithCalories);
+        Assert.True(timeline.GetGoalsForDate(after)!.ScaleMacrosWithCalories);
+        Assert.Equal(258.48, profile.GetGoalsForDate(after).ProteinTarget);
+        IReadOnlyDictionary<DateOnly, UserDailyGoals> days = await service.GetDailyGoalsAsync(user.Id,
+            [before, after, noTargets], CancellationToken.None);
+        Assert.Equal(220, days[before].ProteinTarget);
+        Assert.Equal(258.48, days[after].ProteinTarget);
+        Assert.Null(days[noTargets].ProteinTarget);
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task SavedHistory_UsesLocalDateAndLastSameDayChange_WithoutTrackingOrLoadingFullHistory() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         User user;

@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3252,
-    "symbols": 1002,
+    "typescriptFiles": 3258,
+    "symbols": 1005,
     "routes": 120,
     "features": 47,
-    "specs": 1038,
+    "specs": 1040,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 592,
+      "Component": 594,
       "Directive": 24,
       "Facade": 96,
-      "Other": 46,
+      "Other": 47,
       "Pipe": 8,
       "Service": 235
     }
@@ -933,6 +933,8 @@
       "name": "goals",
       "root": "FoodDiary.Web.Client/src/app/features/goals",
       "symbols": [
+        "GoalsAutosave",
+        "GoalsBalanceActionsComponent",
         "GoalsCyclingDayComponent",
         "GoalsCyclingRowComponent",
         "GoalsEditorComponent",
@@ -955,6 +957,8 @@
         "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.models.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-recalculation.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.spec.ts"
       ]
@@ -1059,6 +1063,7 @@
         "MealAddComponent",
         "MealAiSessionsComponent",
         "MealContainerComponent",
+        "MealDayMacrosComponent",
         "MealDetailActionResult",
         "MealDetailComponent",
         "MealDetailFacade",
@@ -5550,7 +5555,21 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.ts",
-      "line": 86
+      "line": 89
+    },
+    {
+      "name": "GoalsAutosave",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-autosave.ts",
+      "line": 10
+    },
+    {
+      "name": "GoalsBalanceActionsComponent",
+      "role": "Component",
+      "selector": "fd-goals-balance-actions",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.ts",
+      "line": 43
     },
     {
       "name": "GoalsCyclingDayComponent",
@@ -5564,35 +5583,35 @@
       "role": "Component",
       "selector": "fd-goals-cycling-row",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "GoalsEditorComponent",
       "role": "Component",
       "selector": "fd-goals-editor",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.ts",
-      "line": 43
+      "line": 49
     },
     {
       "name": "GoalsMacroControlComponent",
       "role": "Component",
       "selector": "fd-goals-macro-control",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-macro-control.ts",
-      "line": 38
+      "line": 39
     },
     {
       "name": "GoalsNumberInputDirective",
       "role": "Directive",
       "selector": "input[fdGoalsNumber]",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-number-input.directive.ts",
-      "line": 14
+      "line": 13
     },
     {
       "name": "GoalsNutritionCardComponent",
       "role": "Component",
       "selector": "fd-goals-nutrition-card",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-nutrition-card.ts",
-      "line": 34
+      "line": 43
     },
     {
       "name": "GoalsSideCardsComponent",
@@ -5606,7 +5625,7 @@
       "role": "Component",
       "selector": "fd-goals-page",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.ts",
-      "line": 39
+      "line": 38
     },
     {
       "name": "HydrationService",
@@ -6001,11 +6020,18 @@
       "line": 54
     },
     {
+      "name": "MealDayMacrosComponent",
+      "role": "Component",
+      "selector": "fd-meal-day-macros",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
+      "line": 17
+    },
+    {
       "name": "MealListContentComponent",
       "role": "Component",
       "selector": "fd-meal-list-content",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.ts",
-      "line": 32
+      "line": 34
     },
     {
       "name": "MealListFavoritesComponent",
@@ -6019,7 +6045,7 @@
       "role": "Component",
       "selector": "fd-meal-list-planned",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "MealListComponent",
@@ -9464,8 +9490,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4551,
-      "russianProperties": 4551,
+      "englishProperties": 4575,
+      "russianProperties": 4575,
       "countsMatch": true
     },
     {

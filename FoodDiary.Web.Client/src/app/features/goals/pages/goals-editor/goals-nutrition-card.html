@@ -1,6 +1,8 @@
 <fd-ui-card>
     <header class="nutrition-head">
-        <h2><fd-ui-icon name="local_fire_department" size="sm" />{{ 'GOALS_PAGE.EDITOR.NUTRITION_TITLE' | translate }}</h2>
+        <h2 #heading tabindex="-1">
+            <fd-ui-icon name="local_fire_department" size="sm" />{{ 'GOALS_PAGE.EDITOR.NUTRITION_TITLE' | translate }}
+        </h2>
         <div class="nutrition-head__actions">
             <fd-ui-segmented-toggle
                 size="compact"
@@ -19,8 +21,9 @@
                 size="sm"
                 [ariaLabel]="'GOALS_PAGE.MACRO_PRESET_LABEL' | translate"
                 [options]="presetOptions()"
-                [value]="preset()"
-                (valueChange)="$event && preset.set($event)"
+                [disabled]="scaledDay() || noBase()"
+                [value]="draft().preset"
+                (valueChange)="$event && presetChange.emit($event)"
             />
         </div>
     </header>
@@ -70,19 +73,21 @@
                 />
             </svg>
             <div class="energy">
-                <label for="goals-editor-calories">{{ energyLabel() | translate }}</label>
+                <label for="goals-editor-calories">{{ selectedDayName() ?? (energyLabel() | translate) }}</label>
                 <div class="energy__field">
                     <strong aria-hidden="true">{{ calories() | localizedNumber: language() : 0 : 2 }}</strong>
                     <input
                         id="goals-editor-calories"
                         type="number"
-                        step="any"
                         min="0"
-                        inputmode="decimal"
+                        enterkeyhint="done"
+                        [step]="selectedDayName() ? '1' : 'any'"
+                        [attr.inputmode]="selectedDayName() ? 'numeric' : 'decimal'"
                         [attr.aria-invalid]="caloriesInvalid()"
                         [attr.aria-describedby]="caloriesInvalid() ? 'goals-editor-calories-error' : 'goals-energy-unit'"
                         [fdGoalsNumber]="calories()"
                         [fdGoalsNumberIncomplete]="caloriesIncomplete()"
+                        [fdGoalsWholeCalories]="selectedDayName() !== null"
                         (fdGoalsNumberChange)="caloriesChange.emit($event)"
                     />
                 </div>
@@ -104,21 +109,34 @@
         <fd-ui-form-error id="goals-editor-calories-error" [error]="'GOALS_PAGE.EDITOR.NUMBER_RANGE' | translate" />
     }
     @let status = balance();
-    <div class="balance" aria-live="polite" aria-atomic="true">
-        <span
-            >{{ 'GOALS_PAGE.CORE_MACROS' | translate }}
-            <strong>{{ allocation().allocated | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong></span
-        >
-        <span class="balance__status" [attr.data-state]="status.type">
-            <fd-ui-icon size="sm" [name]="status.icon" />
-            {{
-                status.key
-                    | translate
-                        : {
-                              amount: (difference() | localizedNumber: language()),
-                              excess: (allocation().excess | localizedNumber: language()),
-                          }
-            }}
-        </span>
-    </div>
+    <footer #balanceOrigin class="balance">
+        <div class="balance__summary" aria-live="polite" aria-atomic="true">
+            <span
+                >{{ 'GOALS_PAGE.CORE_MACROS' | translate }}
+                <strong>{{ allocation().allocated | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong></span
+            >
+            <span class="balance__status" [attr.data-state]="status.type">
+                <fd-ui-icon size="sm" [name]="status.icon" />
+                {{
+                    status.key
+                        | translate
+                            : {
+                                  amount: (difference() | localizedNumber: language()),
+                                  excess: (-difference() | localizedNumber: language()),
+                              }
+                }}
+            </span>
+        </div>
+        <fd-goals-balance-actions
+            [origin]="balanceOrigin"
+            [draft]="draft()"
+            [macros]="macros()"
+            [canUndo]="canUndo()"
+            [daySelected]="selectedDayName() !== null"
+            [invalidBase]="caloriesInvalid()"
+            [difference]="difference()"
+            (toggleBase)="toggleBase.emit()"
+            (recalculate)="recalculate.emit($event)"
+        />
+    </footer>
 </fd-ui-card>

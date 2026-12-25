@@ -15,7 +15,26 @@
                 <span>{{ 'GOALS_PAGE.EDITOR.WEEKLY_TOTAL' | translate }} {{ total() | localizedNumber: language() }} {{ unit }}</span>
             </div>
         }
-        <fd-ui-switch [checked]="enabled()" [ariaLabel]="title" (checkedChange)="enabled.set($event)" />
+        <div class="week-heading__actions fd-row fd-gap-sm">
+            @if (enabled()) {
+                @let resetDisabled = invalidBase() || incompleteNumbers().has('calories');
+                <fd-ui-button
+                    class="week-heading__reset"
+                    size="sm"
+                    fill="text"
+                    variant="secondary"
+                    icon="restart_alt"
+                    [ariaLabel]="'GOALS_PAGE.EDITOR.RESET_DAYS' | translate"
+                    [fdUiHint]="'GOALS_PAGE.WEEK.RESET' | translate"
+                    [fdUiHintDisabled]="resetDisabled"
+                    [disabled]="resetDisabled"
+                    [disabledReason]="numberError"
+                    (click)="bulkChange.emit('reset')"
+                    >{{ 'GOALS_PAGE.EDITOR.RESET_DAYS' | translate }}</fd-ui-button
+                >
+            }
+            <fd-ui-switch [checked]="enabled()" [ariaLabel]="title" (checkedChange)="enabled.set($event)" />
+        </div>
     </header>
     @if (enabled()) {
         <div class="week-content">
@@ -65,35 +84,55 @@
                         (click)="step(1)"
                     />
                 </div>
-                <div class="goals-editor-cycling__actions fd-row fd-justify-between fd-gap-xxs fd-wrap">
-                    <fd-ui-button
-                        size="sm"
-                        fill="text"
-                        icon="content_copy"
-                        iconSize="sm"
-                        [disabled]="selectedIncomplete()"
-                        [disabledReason]="numberError"
-                        (click)="repeatWeekdays()"
-                        >{{ 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS' | translate }}</fd-ui-button
-                    >
-                    <fd-ui-button
-                        size="sm"
-                        fill="text"
-                        variant="secondary"
-                        [ariaLabel]="'GOALS_PAGE.WEEK.RESET' | translate"
-                        [disabled]="incompleteNumbers().has('calories')"
-                        [disabledReason]="numberError"
-                        (click)="resetDays()"
-                        >{{ 'GOALS_PAGE.EDITOR.RESET_DAYS' | translate }}</fd-ui-button
-                    >
-                </div>
+                <fd-ui-button
+                    class="day-panel__copy"
+                    size="sm"
+                    fill="text"
+                    fullWidth
+                    icon="content_copy"
+                    iconSize="sm"
+                    [disabled]="selectedIncomplete()"
+                    [disabledReason]="numberError"
+                    (click)="bulkChange.emit('copy')"
+                    >{{ copyLabel() | translate }}</fd-ui-button
+                >
             </div>
         </div>
         @if (incompleteNames(); as invalid) {
             <fd-ui-form-error id="goals-editor-cycling-error" [error]="`${invalid} · ${numberError}`" />
         }
-        @if (!hasFiniteTotal()) {
-            <fd-ui-form-error [error]="'GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE' | translate" />
-        }
+        @let totalError = hasFiniteTotal() ? null : ('GOALS_PAGE.EDITOR.WEEKLY_TOTAL_TOO_LARGE' | translate);
+        <fd-ui-form-error [hidden]="!totalError" [error]="totalError" />
+        @let scaleLabel = 'GOALS_PAGE.BALANCE.SCALE_MACROS' | translate;
+        @let scaleHint = (scaleMacros() ? 'GOALS_PAGE.BALANCE.SCALE_ON_HINT' : 'GOALS_PAGE.BALANCE.SCALE_OFF_HINT') | translate;
+        @let scaleReason = 'GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS' | translate;
+        @let baseLabel = 'GOALS_PAGE.BALANCE.BASE_LINK' | translate;
+        @let amount = baseCalories() | localizedNumber: language() : 0 : 2;
+        <footer class="week-link fd-row fd-wrap fd-gap-sm fd-ui-body-sm">
+            <div class="fd-row fd-gap-sm">
+                <fd-ui-switch
+                    [checked]="scaleMacros()"
+                    [ariaLabel]="cannotScale() ? `${scaleLabel}. ${scaleReason}` : scaleLabel"
+                    [disabled]="cannotScale()"
+                    (checkedChange)="scaleMacros.set($event)"
+                />
+                <span class="fd-stack fd-gap-xxs">
+                    {{ scaleLabel }}
+                    <small class="fd-ui-caption fd-ui-text-muted">{{ cannotScale() ? scaleReason : scaleHint }}</small>
+                </span>
+            </div>
+            <fd-ui-button
+                size="sm"
+                fill="text"
+                [disabled]="editingBase() && invalidBase()"
+                [disabledReason]="numberError"
+                (click)="toggleBase.emit()"
+            >
+                <span class="fd-row fd-gap-xxs">
+                    {{ editingBase() ? ('GOALS_PAGE.BALANCE.RETURN_TO_PLAN' | translate) : `${baseLabel} · ${amount} ${unit}` }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </span>
+            </fd-ui-button>
+        </footer>
     }
 </fd-ui-card>

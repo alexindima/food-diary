@@ -17,4 +17,5 @@ public sealed record GoalsHttpResponse(
     double? FridayCalories,
     double? SaturdayCalories,
     double? SundayCalories,
-    string Revision = "");
+    string Revision = "",
+    bool ScaleMacrosWithCalories = false);

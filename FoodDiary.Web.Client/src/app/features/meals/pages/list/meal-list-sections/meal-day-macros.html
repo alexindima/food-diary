@@ -1,0 +1,12 @@
+@for (item of nutrients(); track item.label) {
+    @let label = item.label | translate;
+    <span class="nutrient" [fdUiHint]="label">
+        <fd-ui-icon size="sm" [name]="item.icon" [style.color]="item.color" />
+        <span class="nutrient-name">{{ label }}</span>
+        <strong>{{ item.total | localizedNumber: language() : 0 : 1 }}</strong>
+        @if (item.goal !== null && item.goal !== undefined) {
+            <span>/ {{ item.goal | localizedNumber: language() : 0 : 1 }}</span>
+        }
+        {{ 'GENERAL.UNITS.G' | translate }}
+    </span>
+}

@@ -1,6 +1,7 @@
 import {
     CARB_CALORIES_PER_GRAM,
     FAT_CALORIES_PER_GRAM,
+    NUTRIENT_ROUNDING_FACTOR,
     PERCENT_MULTIPLIER,
     PROTEIN_CALORIES_PER_GRAM,
 } from '../../../../shared/lib/nutrition.constants';
@@ -18,6 +19,7 @@ export type GoalsDraft = {
     bodyTargets: Record<BodyTargetKey, number>;
     invalidBodyTargets: Record<BodyTargetKey, boolean>;
     cyclingEnabled: boolean;
+    scaleMacros: boolean;
     dayCalories: Record<DayCalorieKey, number>;
 };
 
@@ -50,6 +52,54 @@ export function rescaleMacros(source: GoalsDraft, calories: number): GoalsDraft[
     const scaled = (key: Exclude<MacroKey, 'fiber'>): number =>
         calories === source.calories ? source.macros[key] : Number(((source.macros[key] / source.calories) * calories).toFixed(2));
     return { protein: scaled('protein'), fats: scaled('fats'), carbs: scaled('carbs'), fiber: source.macros.fiber };
+}
+
+export function isWeekend(key: DayCalorieKey): boolean {
+    return key === 'saturdayCalories' || key === 'sundayCalories';
+}
+
+export function changeWeek(draft: GoalsDraft, selected: DayCalorieKey, action: 'copy' | 'reset'): GoalsDraft {
+    const dayCalories = { ...draft.dayCalories };
+    const incompleteNumbers = new Set(draft.incompleteNumbers);
+    const target = action === 'reset' ? draft.calories : dayCalories[selected];
+    for (const { key } of DAYS_OF_WEEK) {
+        if (action === 'reset' || isWeekend(key) === isWeekend(selected)) {
+            dayCalories[key] = target;
+            incompleteNumbers.delete(key);
+        }
+    }
+    return { ...draft, dayCalories, incompleteNumbers };
+}
+
+export function macroEnergy({ protein, fats, carbs }: GoalsDraft['macros']): number {
+    return protein * PROTEIN_CALORIES_PER_GRAM + fats * FAT_CALORIES_PER_GRAM + carbs * CARB_CALORIES_PER_GRAM;
+}
+
+// The proportions come from the energy of the saved grams, even when the base goal differs.
+export function macrosForCalories(macros: GoalsDraft['macros'], calories: number): GoalsDraft['macros'] | null {
+    const energy = macroEnergy(macros);
+    if (!Number.isFinite(energy) || energy <= 0) {
+        return null;
+    }
+    const scale = (grams: number): number => roundGoalGrams((grams / energy) * calories);
+    return { protein: scale(macros.protein), fats: scale(macros.fats), carbs: scale(macros.carbs), fiber: macros.fiber };
+}
+
+export function gramsForCalories(key: Exclude<MacroKey, 'fiber'>, calories: number): number {
+    return roundGoalGrams(calories / MACRO_CALORIES_PER_GRAM[key]);
+}
+
+// UserDailyGoals.ForDate rounds non-negative midpoints up, unlike recipe nutrient totals.
+function roundGoalGrams(grams: number): number {
+    return Math.round(grams * NUTRIENT_ROUNDING_FACTOR) / NUTRIENT_ROUNDING_FACTOR;
+}
+
+// Never feed these rounded display values back into the saved targets.
+export function macrosForDay(draft: GoalsDraft, key: DayCalorieKey | null): GoalsDraft['macros'] {
+    if (key === null || !draft.cyclingEnabled || !draft.scaleMacros) {
+        return draft.macros;
+    }
+    return macrosForCalories(draft.macros, draft.dayCalories[key]) ?? draft.macros;
 }
 
 export function applyMacroPreset(draft: GoalsDraft, preset: MacroPreset): GoalsDraft {
@@ -117,6 +167,7 @@ export function buildDraftRequest(draft: GoalsDraft): UpdateGoalsRequest {
         desiredWeightKg: normalizeDesiredBodyTarget(draft.bodyTargets.weight),
         desiredWaistCm: normalizeDesiredBodyTarget(draft.bodyTargets.waist),
         calorieCyclingEnabled: draft.cyclingEnabled,
+        scaleMacrosWithCalories: draft.scaleMacros && (!draft.cyclingEnabled || macroEnergy(draft.macros) > 0),
         ...draft.dayCalories,
     };
 }

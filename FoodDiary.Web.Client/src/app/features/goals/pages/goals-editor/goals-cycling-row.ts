@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
     type FdUiBarChartCategory,
     FdUiButtonComponent,
     FdUiCardComponent,
     FdUiFormErrorComponent,
+    FdUiHintDirective,
     FdUiIconComponent,
     FdUiSwitchComponent,
     FdUiTrendChartComponent,
@@ -15,10 +16,9 @@ import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pi
 import { MS_PER_DAY } from '../../../../shared/lib/time.constants';
 import { type DayCalorieKey, DAYS_OF_WEEK } from '../../../../shared/models/goals.data';
 import { GoalsCyclingDayComponent } from './goals-cycling-day';
-import { calculateWeeklyCalories, type GoalNumberKey } from './goals-editor.models';
+import { calculateWeeklyCalories, type GoalNumberKey, isWeekend } from './goals-editor.models';
 
 const MONDAY_UTC = Date.parse('2024-01-01T00:00:00Z');
-const WEEKDAY_COUNT = 5;
 const CALORIE_STEP = 50;
 
 @Component({
@@ -28,6 +28,7 @@ const CALORIE_STEP = 50;
         LocalizedNumberPipe,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiHintDirective,
         FdUiIconComponent,
         FdUiSwitchComponent,
         FdUiFormErrorComponent,
@@ -41,16 +42,26 @@ const CALORIE_STEP = 50;
 export class GoalsCyclingRowComponent {
     public readonly enabled = model.required<boolean>();
     public readonly todayKey = input.required<DayCalorieKey>();
-    public readonly baseCalories = input.required<number>();
+    public readonly invalidBase = input(false);
+    public readonly baseCalories = input(0);
+    public readonly editingBase = input(false);
+    public readonly scaleMacros = model(false);
+    public readonly cannotScale = input(false);
+    public readonly selectedKey = model.required<DayCalorieKey>();
     public readonly dayCalories = input.required<Record<DayCalorieKey, number>>();
     public readonly incompleteNumbers = input.required<ReadonlySet<GoalNumberKey>>();
     public readonly dayCaloriesChange = output<{ key: DayCalorieKey; value: number | null }>();
+    public readonly dayActivated = output();
+    public readonly bulkChange = output<'copy' | 'reset'>();
+    public readonly toggleBase = output();
 
     protected readonly language = injectCurrentLanguage();
     protected readonly total = computed(() => calculateWeeklyCalories(this.dayCalories()));
     protected readonly hasFiniteTotal = computed(() => Number.isFinite(this.total()));
     protected readonly average = computed(() => Math.round(this.total() / DAYS_OF_WEEK.length));
-    protected readonly selectedKey = linkedSignal(() => this.todayKey());
+    protected readonly copyLabel = computed(() =>
+        isWeekend(this.selectedKey()) ? 'GOALS_PAGE.EDITOR.REPEAT_WEEKEND' : 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS',
+    );
     protected readonly days = computed(() => {
         const locale = this.language();
         const long = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
@@ -87,6 +98,8 @@ export class GoalsCyclingRowComponent {
         const day = DAYS_OF_WEEK[index];
         if (day !== undefined) {
             this.selectedKey.set(day.key);
+            // The same column can be activated again to leave the base target editor.
+            this.dayActivated.emit();
         }
     }
 
@@ -98,21 +111,6 @@ export class GoalsCyclingRowComponent {
     protected step(direction: -1 | 1): void {
         const key = this.selectedKey();
         const value = Math.max(0, this.dayCalories()[key] + direction * CALORIE_STEP);
-        this.dayCaloriesChange.emit({ key, value });
-    }
-
-    protected repeatWeekdays(): void {
-        const value = this.dayCalories()[this.selectedKey()];
-        for (const day of DAYS_OF_WEEK.slice(0, WEEKDAY_COUNT)) {
-            if (day.key !== this.selectedKey()) {
-                this.dayCaloriesChange.emit({ key: day.key, value });
-            }
-        }
-    }
-
-    protected resetDays(): void {
-        for (const day of DAYS_OF_WEEK) {
-            this.dayCaloriesChange.emit({ key: day.key, value: this.baseCalories() });
-        }
+        this.changeDay({ key, value });
     }
 }

@@ -59,19 +59,20 @@ describe('GoalsCyclingRowComponent', () => {
 
         expect(toggle.getAttribute('aria-checked')).toBe('false');
         expect(element.querySelector('fd-goals-cycling-day')).toBeNull();
+        expect(element.querySelector('.week-heading__reset')).toBeNull();
+        expect(element.querySelector('.week-link')).toBeNull();
         expect(changes).toEqual([true, false]);
         expect(fixture.componentInstance.dayCalories().wednesdayCalories).toBe(CHANGED_WEDNESDAY_CALORIES);
     });
 
-    it('emits the base target for every day when reset is selected', () => {
+    it('emits one reset command for the whole week', () => {
         const fixture = createComponent(createDayCalories(CHANGED_WEDNESDAY_CALORIES));
-        const changes: Array<{ key: DayCalorieKey; value: number | null }> = [];
-        fixture.componentInstance.dayCaloriesChange.subscribe(change => changes.push(change));
+        const changes: string[] = [];
+        fixture.componentInstance.bulkChange.subscribe(action => changes.push(action));
 
-        requiredButton(fixture.nativeElement as HTMLElement, 'button[aria-label="GOALS_PAGE.WEEK.RESET"]').click();
+        requiredButton(fixture.nativeElement as HTMLElement, '.week-heading button[aria-label="GOALS_PAGE.EDITOR.RESET_DAYS"]').click();
 
-        expect(changes).toHaveLength(DAYS_PER_WEEK);
-        expect(changes.every(change => change.value === BASE_CALORIES)).toBe(true);
+        expect(changes).toEqual(['reset']);
     });
 
     it('places the average exactly at the bar height when all days share the same goal', () => {
@@ -82,6 +83,56 @@ describe('GoalsCyclingRowComponent', () => {
         expect(chart.referenceValue()).toBe(BASE_CALORIES);
         expect(chart.categories()).toHaveLength(DAYS_PER_WEEK);
         expect(chart.categories().every(day => day.values[0]?.value === BASE_CALORIES)).toBe(true);
+    });
+});
+
+describe('GoalsCyclingRowComponent weekly macro settings', () => {
+    it('keeps the scaling choice independent from the weekly plan and updates its explanation', () => {
+        const fixture = createComponent(createDayCalories(BASE_CALORIES));
+        const host = fixture.nativeElement as HTMLElement;
+        const changes: boolean[] = [];
+        fixture.componentInstance.scaleMacros.subscribe(value => changes.push(value));
+        fixture.componentRef.setInput('scaleMacros', true);
+        fixture.detectChanges();
+        const toggle = requiredButton(host, '.week-link button[role="switch"]');
+        expect(toggle.getAttribute('aria-label')).toBe('GOALS_PAGE.BALANCE.SCALE_MACROS');
+        expect(toggle.getAttribute('aria-checked')).toBe('true');
+        expect(host.textContent).toContain('GOALS_PAGE.BALANCE.SCALE_ON_HINT');
+
+        toggle.click();
+        fixture.detectChanges();
+
+        expect(changes).toEqual([false]);
+        expect(toggle.getAttribute('aria-checked')).toBe('false');
+        expect(host.textContent).toContain('GOALS_PAGE.BALANCE.SCALE_OFF_HINT');
+        expect(fixture.componentInstance.enabled()).toBe(true);
+    });
+
+    it('explains missing macros and keeps the base editor accessible', () => {
+        const fixture = createComponent(createDayCalories(BASE_CALORIES));
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('cannotScale', true);
+        fixture.componentRef.setInput('baseCalories', BASE_CALORIES);
+        fixture.detectChanges();
+        const toggle = requiredButton(host, '.week-link button[role="switch"]');
+        expect(toggle.disabled).toBe(true);
+        expect(toggle.getAttribute('aria-label')).toContain('GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS');
+        expect(host.textContent).toContain('GOALS_PAGE.BALANCE.SCALE_NEEDS_MACROS');
+        const base = requiredButton(host, '.week-link fd-ui-button button');
+        expect(base.textContent).toContain('GOALS_PAGE.BALANCE.BASE_LINK');
+        expect(base.textContent.replaceAll(/[,\s]/g, '')).toContain(BASE_CALORIES.toString());
+        const changes: boolean[] = [];
+        fixture.componentInstance.toggleBase.subscribe(() => changes.push(fixture.componentInstance.editingBase()));
+        base.click();
+        fixture.componentRef.setInput('editingBase', true);
+        fixture.componentRef.setInput('invalidBase', true);
+        fixture.detectChanges();
+        expect(base.textContent).toContain('GOALS_PAGE.BALANCE.RETURN_TO_PLAN');
+        expect(base.disabled).toBe(true);
+        fixture.componentRef.setInput('invalidBase', false);
+        fixture.detectChanges();
+        base.click();
+        expect(changes).toEqual([false, true]);
     });
 });
 
@@ -109,29 +160,46 @@ describe('GoalsCyclingRowComponent day selection', () => {
         ]);
     });
 
-    it('copies the selected weekend goal only to weekdays', () => {
-        const fixture = createComponent({ ...createDayCalories(BASE_CALORIES), sundayCalories: 0 });
+    it('uses the parent selection and leaves base editing even when the same day is selected again', () => {
+        const fixture = createComponent(createDayCalories(BASE_CALORIES));
         const host = fixture.nativeElement as HTMLElement;
-        const changes: Array<{ key: DayCalorieKey; value: number | null }> = [];
-        fixture.componentInstance.dayCaloriesChange.subscribe(change => changes.push(change));
-        requiredButton(host, 'fd-ui-trend-chart button:last-child').click();
+        const activated: DayCalorieKey[] = [];
+        fixture.componentInstance.dayActivated.subscribe(() => activated.push(fixture.componentInstance.selectedKey()));
+        fixture.componentRef.setInput('selectedKey', 'sundayCalories');
         fixture.detectChanges();
-        requiredButton(host, '.goals-editor-cycling__actions fd-ui-button:first-child button').click();
-        expect(changes).toEqual([
-            { key: 'mondayCalories', value: 0 },
-            { key: 'tuesdayCalories', value: 0 },
-            { key: 'wednesdayCalories', value: 0 },
-            { key: 'thursdayCalories', value: 0 },
-            { key: 'fridayCalories', value: 0 },
-        ]);
+        const sunday = requiredButton(host, 'fd-ui-trend-chart button:last-child');
+        expect(sunday.getAttribute('aria-pressed')).toBe('true');
+        sunday.click();
+        expect(activated).toEqual(['sundayCalories']);
     });
 
+    it.each([
+        { index: 4, key: 'fridayCalories', label: 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS' },
+        { index: 5, key: 'saturdayCalories', label: 'GOALS_PAGE.EDITOR.REPEAT_WEEKEND' },
+        { index: SUNDAY_INDEX, key: 'sundayCalories', label: 'GOALS_PAGE.EDITOR.REPEAT_WEEKEND' },
+    ])('labels the copy group and emits one command for $key', ({ index, key, label }) => {
+        const fixture = createComponent({ ...createDayCalories(BASE_CALORIES), sundayCalories: 0 });
+        const host = fixture.nativeElement as HTMLElement;
+        const changes: string[] = [];
+        fixture.componentInstance.bulkChange.subscribe(action => changes.push(action));
+        const bars = Array.from(host.querySelectorAll<HTMLButtonElement>('fd-ui-trend-chart button'));
+        requiredItem(bars, index).click();
+        fixture.detectChanges();
+        const copy = requiredButton(host, '.day-panel__copy button');
+        expect(copy.textContent).toContain(label);
+        copy.click();
+        expect(fixture.componentInstance.selectedKey()).toBe(key);
+        expect(changes).toEqual(['copy']);
+    });
+});
+
+describe('GoalsCyclingRowComponent day validation', () => {
     it('retains invalid day feedback across selection and prevents copying an incomplete target', () => {
         const fixture = createComponent(createDayCalories(BASE_CALORIES));
         const host = fixture.nativeElement as HTMLElement;
         fixture.componentRef.setInput('incompleteNumbers', new Set(['wednesdayCalories']));
         fixture.detectChanges();
-        expect(requiredButton(host, '.goals-editor-cycling__actions fd-ui-button:first-child button').disabled).toBe(true);
+        expect(requiredButton(host, '.day-panel__copy button').disabled).toBe(true);
         expect(host.querySelector('.week-average')).toBeNull();
         requiredButton(host, 'fd-ui-trend-chart button:last-child').click();
         fixture.detectChanges();
@@ -165,7 +233,7 @@ function createComponent(dayCalories: Record<DayCalorieKey, number>): ComponentF
     const fixture = TestBed.createComponent(GoalsCyclingRowComponent);
     fixture.componentRef.setInput('enabled', true);
     fixture.componentRef.setInput('todayKey', 'wednesdayCalories');
-    fixture.componentRef.setInput('baseCalories', BASE_CALORIES);
+    fixture.componentRef.setInput('selectedKey', 'wednesdayCalories');
     fixture.componentRef.setInput('dayCalories', dayCalories);
     fixture.componentRef.setInput('incompleteNumbers', new Set());
     fixture.detectChanges();

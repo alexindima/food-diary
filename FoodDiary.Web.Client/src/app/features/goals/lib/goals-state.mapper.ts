@@ -28,8 +28,11 @@ function getScheduleChanges(current: UpdateGoalsRequest, source: UpdateGoalsRequ
     if (current.calorieCyclingEnabled !== undefined && current.calorieCyclingEnabled !== source.calorieCyclingEnabled) {
         changes.calorieCyclingEnabled = current.calorieCyclingEnabled;
     }
-    // Only submit visible days. On activation, include the whole week the user previewed.
-    if (current.calorieCyclingEnabled === true) {
+    // A last stepper edit can share its autosave with switching off. Keep it in that same PATCH.
+    if ([current.calorieCyclingEnabled, source.calorieCyclingEnabled].includes(true)) {
+        if (current.scaleMacrosWithCalories !== undefined && current.scaleMacrosWithCalories !== source.scaleMacrosWithCalories) {
+            changes.scaleMacrosWithCalories = current.scaleMacrosWithCalories;
+        }
         for (const { key } of DAYS_OF_WEEK) {
             if (current[key] !== undefined && (source.calorieCyclingEnabled !== true || current[key] !== source[key])) {
                 changes[key] = current[key];

@@ -5,10 +5,11 @@ import { FavoritesSectionComponent } from '../../../../../../components/shared/f
 import { MealCardComponent } from '../../../../../../components/shared/meal-card/meal-card';
 import type { Meal } from '../../../../../../shared/models/meal.data';
 import type { MealDateGroupView } from '../../meal-list-lib/meal-list.types';
+import { MealDayMacrosComponent } from '../meal-day-macros';
 
 @Component({
     selector: 'fd-meal-list-planned',
-    imports: [TranslatePipe, FavoritesSectionComponent, MealCardComponent],
+    imports: [TranslatePipe, FavoritesSectionComponent, MealCardComponent, MealDayMacrosComponent],
     templateUrl: './meal-list-planned.html',
     styleUrl: '../../meal-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

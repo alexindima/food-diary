@@ -30,7 +30,7 @@ const measurements = {
 };
 let goalsService: {
     getGoalsStrict: ReturnType<typeof vi.fn>;
-    updateGoals: ReturnType<typeof vi.fn<GoalsService['updateGoals']>>;
+    updateGoalsStrict: ReturnType<typeof vi.fn<GoalsService['updateGoalsStrict']>>;
 };
 let toastService: { error: ReturnType<typeof vi.fn>; success: ReturnType<typeof vi.fn> };
 
@@ -54,7 +54,7 @@ describe('GoalsFacade', () => {
                     desiredWaistCm: SAVED_WAIST,
                 }),
             ),
-            updateGoals: vi.fn<GoalsService['updateGoals']>().mockReturnValue(of({ calorieCyclingEnabled: false })),
+            updateGoalsStrict: vi.fn<GoalsService['updateGoalsStrict']>().mockReturnValue(of({ calorieCyclingEnabled: false })),
         };
         toastService = {
             error: vi.fn(),
@@ -268,24 +268,24 @@ function registerManualSaveTests(): void {
             const failedResponse = failure === 'error' ? throwError(() => new Error('save failed')) : of(null);
             const dismiss = vi.fn();
             toastService.error.mockReturnValueOnce({ dismiss });
-            goalsService.updateGoals
+            goalsService.updateGoalsStrict
                 .mockReturnValueOnce(failedResponse)
                 .mockReturnValueOnce(of({ waterGoal: LATEST_MANUAL_WATER, calorieCyclingEnabled: false }));
 
-            expect(await facade.saveManuallyAsync({ waterGoal: FAILED_MANUAL_WATER })).toBe(false);
+            expect(await facade.saveAsync({ waterGoal: FAILED_MANUAL_WATER })).toBe(false);
             expect(toastService.error).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.STATUS_ERROR');
             expect(facade.waterValue()).toBe(SAVED_WATER);
             expect(reportChange).not.toHaveBeenCalled();
-            expect(await facade.saveManuallyAsync({ waterGoal: LATEST_MANUAL_WATER })).toBe(true);
+            expect(await facade.saveAsync({ waterGoal: LATEST_MANUAL_WATER })).toBe(true);
             expect(dismiss).toHaveBeenCalledOnce();
 
-            expect(goalsService.updateGoals.mock.calls).toEqual([
+            expect(goalsService.updateGoalsStrict.mock.calls).toEqual([
                 [{ waterGoal: FAILED_MANUAL_WATER }],
                 [{ waterGoal: LATEST_MANUAL_WATER }],
             ]);
             expect(facade.waterValue()).toBe(LATEST_MANUAL_WATER);
             expect(reportChange).toHaveBeenCalledOnce();
-            expect(toastService.success).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.SAVED_TOAST');
+            expect(toastService.success).not.toHaveBeenCalled();
             expect(facade.isSavingGoals()).toBe(false);
         });
 
@@ -293,8 +293,8 @@ function registerManualSaveTests(): void {
             facade.initialize();
             await settleReadAsync();
             const pending = new Subject<GoalsResponse>();
-            goalsService.updateGoals.mockReturnValueOnce(pending);
-            const saved = facade.saveManuallyAsync({ dailyCalorieTarget: SAVED_CALORIES, waterGoal: SAVED_MANUAL_WATER });
+            goalsService.updateGoalsStrict.mockReturnValueOnce(pending);
+            const saved = facade.saveAsync({ dailyCalorieTarget: SAVED_CALORIES, waterGoal: SAVED_MANUAL_WATER });
             expect(facade.saveStatusKey()).toBe('GOALS_PAGE.STATUS_SAVING');
             expect(facade.waterValue()).toBe(SAVED_WATER);
 
@@ -314,15 +314,15 @@ function registerManualSaveTests(): void {
             expect(await saved).toBe(true);
             expect(facade.waterValue()).toBe(LATEST_MANUAL_WATER);
             expect(facade.bodyTargetValues()).toEqual({ weight: SAVED_WEIGHT, waist: 0 });
-            expect(facade.saveStatusKey()).toBeNull();
-            expect(toastService.success).toHaveBeenCalledWith('GOALS_PAGE.SAVED_TOAST');
+            expect(facade.saveStatusKey()).toBe('GOALS_PAGE.STATUS_SAVED');
+            expect(toastService.success).not.toHaveBeenCalled();
         });
 
         it.each([true, false])('settles a submitted save after its owner is destroyed, success=%s', async success => {
             facade.initialize();
             const pending = new Subject<GoalsResponse | null>();
-            goalsService.updateGoals.mockReturnValueOnce(pending);
-            const saved = facade.saveManuallyAsync({ waterGoal: LATEST_MANUAL_WATER });
+            goalsService.updateGoalsStrict.mockReturnValueOnce(pending);
+            const saved = facade.saveAsync({ waterGoal: LATEST_MANUAL_WATER });
 
             TestBed.resetTestingModule();
             expect(pending.observed).toBe(true);

@@ -7,6 +7,48 @@ namespace FoodDiary.Modules.Users.Domain.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class UserGoalHistoryTests {
     [Fact]
+    public void MacroScaling_ToggleCreatesDatedVersion_AndOmittedEditsKeepRawTargets() {
+        var user = User.Create("macro-history@example.com", "hash");
+        user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2000, ProteinTarget: 220, FatTarget: 75,
+            CarbTarget: 113, FiberTarget: 13, CalorieCyclingEnabled: true, SundayCalories: 2358));
+        Assert.False(user.ScaleMacrosWithCalories);
+        string previousRevision = user.GoalsRevision;
+        user.UpdateGoals(new UserGoalUpdate(ScaleMacrosWithCalories: true));
+        Assert.NotEqual(previousRevision, user.GoalsRevision, StringComparer.Ordinal);
+        user.UpdateGoals(waterGoal: 2000);
+        user.UpdateDesiredWeight(74);
+        Assert.True(user.ScaleMacrosWithCalories);
+        Assert.Equal(220, user.ProteinTarget);
+        Assert.Equal(2358, user.SundayCalories);
+        user.UpdateGoals(new UserGoalUpdate(ScaleMacrosWithCalories: false));
+        Assert.False(user.ScaleMacrosWithCalories);
+        Assert.Equal([false, false, true, true, false], user.NutritionProfile.GoalHistory
+            .OrderBy(item => item.Revision)
+            .Select(item => item.ToDailyGoals().ScaleMacrosWithCalories));
+    }
+
+    [Fact]
+    public void MacroScaling_ActiveScheduleRejectsEmptyOrOverflowingRatio_BeforeAnyMutation() {
+        var user = User.Create("macro-validation@example.com", "hash");
+        user.UpdateGoals(new UserGoalUpdate(FiberTarget: 30, ScaleMacrosWithCalories: true));
+        string previousRevision = user.GoalsRevision;
+        Assert.Throws<ArgumentOutOfRangeException>(() => user.UpdateGoals(
+            new UserGoalUpdate(WaterGoal: 2300, CalorieCyclingEnabled: true)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => user.UpdateGoals(
+            new UserGoalUpdate(ProteinTarget: double.MaxValue, CalorieCyclingEnabled: true)));
+        Assert.Equal(previousRevision, user.GoalsRevision, StringComparer.Ordinal);
+        Assert.False(user.CalorieCyclingEnabled);
+        Assert.Null(user.WaterGoal);
+        Assert.Null(user.ProteinTarget);
+
+        user.UpdateGoals(new UserGoalUpdate(ProteinTarget: 50, CalorieCyclingEnabled: true));
+        Assert.Throws<ArgumentOutOfRangeException>(() => user.UpdateGoals(proteinTarget: 0));
+        Assert.Equal(50, user.ProteinTarget);
+        user.UpdateGoals(new UserGoalUpdate(ProteinTarget: 0, ScaleMacrosWithCalories: false));
+        Assert.Equal(0, user.ProteinTarget);
+    }
+
+    [Fact]
     public void GoalChanges_PreserveEarlierNutritionHydrationAndCycling() {
         using IDisposable clock = DomainTime.Override(new FixedTimeProvider(new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero)));
         var user = User.Create("goals-history@example.com", "hash");

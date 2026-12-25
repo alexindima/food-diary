@@ -22,4 +22,5 @@ public sealed record GoalsModel(
     double? SundayCalories,
     double? HydrationGoal = null,
     int? StepGoal = null,
-    string Revision = "");
+    string Revision = "",
+    bool ScaleMacrosWithCalories = false);

@@ -18,7 +18,8 @@ public sealed record UpdateGoalsHttpRequest(
     double? ThursdayCalories = null,
     double? FridayCalories = null,
     double? SaturdayCalories = null,
-    double? SundayCalories = null
+    double? SundayCalories = null,
+    bool? ScaleMacrosWithCalories = null
 ) {
     [JsonConstructor]
     public UpdateGoalsHttpRequest() : this(

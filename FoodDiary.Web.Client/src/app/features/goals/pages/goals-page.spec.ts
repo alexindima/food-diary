@@ -51,9 +51,9 @@ describe('GoalsPageComponent', () => {
         const fixture = createComponent();
         const request = { dailyCalorieTarget: CALORIE_TARGET };
 
-        void getEditor(fixture).saveRequest()(request);
+        void getEditor(fixture).saveRequest()(request, vi.fn());
 
-        expect(facade.saveManuallyAsync).toHaveBeenCalledWith(request);
+        expect(facade.saveAsync).toHaveBeenCalledWith(request, expect.any(Function));
     });
 });
 
@@ -95,7 +95,7 @@ describe('GoalsPageComponent current day', () => {
         fixture.detectChanges();
         expect(selected()).toBeNull();
         expect(host.querySelector<HTMLInputElement>('#goals-editor-calories')?.valueAsNumber).toBe(CALORIE_TARGET);
-        expect(facade.saveManuallyAsync).not.toHaveBeenCalled();
+        expect(facade.saveAsync).not.toHaveBeenCalled();
     });
 
     it('uses the current draft for today and restores the saved Friday target on discard', () => {
@@ -122,29 +122,27 @@ describe('GoalsPageComponent current day', () => {
 describe('GoalsPageComponent calorie cycling', () => {
     beforeEach(setupGoalsPageAsync);
 
-    it.each([CALORIE_TARGET, 0])(
-        'initializes an empty cycling week from the %s calorie goal without saving automatically',
-        async calories => {
-            facade.calorieTarget.set(calories);
-            facade.dayCalories.set(createDayCalories(0));
-            const fixture = createComponent();
-            const element = fixture.nativeElement as HTMLElement;
-            const toggle = element.querySelector<HTMLButtonElement>('fd-goals-cycling-row button[role="switch"]');
-            expect(toggle).not.toBeNull();
-            toggle?.click();
-            fixture.detectChanges();
-            const handler = TestBed.inject(UnsavedChangesService).getHandler();
+    it.each([CALORIE_TARGET, 0])('initializes an empty cycling week from the %s calorie goal and submits it atomically', async calories => {
+        facade.calorieTarget.set(calories);
+        facade.dayCalories.set(createDayCalories(0));
+        const fixture = createComponent();
+        const element = fixture.nativeElement as HTMLElement;
+        const toggle = element.querySelector<HTMLButtonElement>('fd-goals-cycling-row button[role="switch"]');
+        expect(toggle).not.toBeNull();
+        toggle?.click();
+        fixture.detectChanges();
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
 
-            const inputs = [...element.querySelectorAll<HTMLInputElement>('fd-goals-cycling-day input')];
-            expect(inputs.map(input => Number(input.value))).toEqual(Array.from({ length: 7 }, () => calories));
-            expect(handler?.hasChanges()).toBe(true);
-            expect(facade.saveManuallyAsync).not.toHaveBeenCalled();
-            expect(await handler?.save()).toBe(true);
-            expect(facade.saveManuallyAsync).toHaveBeenCalledWith(
-                expect.objectContaining({ calorieCyclingEnabled: true, ...createDayCalories(calories) }),
-            );
-        },
-    );
+        const inputs = [...element.querySelectorAll<HTMLInputElement>('fd-goals-cycling-day input')];
+        expect(inputs.map(input => Number(input.value))).toEqual(Array.from({ length: 7 }, () => calories));
+        expect(handler?.hasChanges()).toBe(true);
+        expect(facade.saveAsync).not.toHaveBeenCalled();
+        expect(await handler?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenCalledWith(
+            expect.objectContaining({ calorieCyclingEnabled: true, scaleMacrosWithCalories: true, ...createDayCalories(calories) }),
+            expect.any(Function),
+        );
+    });
 
     it('initializes cycling from the unsaved calorie draft and discards the initialization with that draft', () => {
         facade.dayCalories.set(createDayCalories(0));
@@ -162,12 +160,13 @@ describe('GoalsPageComponent calorie cycling', () => {
         expect(handler?.hasChanges()).toBe(false);
         expect(element.querySelector('fd-goals-cycling-row button[role="switch"]')?.getAttribute('aria-checked')).toBe('false');
         expect(element.querySelector('fd-goals-cycling-day')).toBeNull();
-        expect(facade.saveManuallyAsync).not.toHaveBeenCalled();
+        expect(facade.saveAsync).not.toHaveBeenCalled();
     });
 
     it('preserves a previously configured cycling week, including zero calorie days, when cycling is enabled again', async () => {
         const days = { ...createDayCalories(0), mondayCalories: CALORIE_TARGET, sundayCalories: EDITED_CALORIE_TARGET };
         facade.dayCalories.set(days);
+        facade.hasSavedWeek.set(true);
         const fixture = createComponent();
         const editor = getEditor(fixture);
         editor['updateCycling'](true);
@@ -175,11 +174,196 @@ describe('GoalsPageComponent calorie cycling', () => {
         editor['updateCycling'](true);
 
         expect(await TestBed.inject(UnsavedChangesService).getHandler()?.save()).toBe(true);
-        expect(facade.saveManuallyAsync).toHaveBeenCalledWith(expect.objectContaining({ calorieCyclingEnabled: true, ...days }));
+        expect(facade.saveAsync).toHaveBeenCalledWith({ calorieCyclingEnabled: true, ...days }, expect.any(Function));
+    });
+});
+
+describe('GoalsPageComponent weekly persistence', () => {
+    beforeEach(setupGoalsPageAsync);
+
+    it('sends a pending day edit and immediate deactivation together, then restores the edit', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        const editor = getEditor(createComponent());
+        editor['updateDayCalories']({ key: 'saturdayCalories', value: EDITED_CALORIE_TARGET });
+        editor['updateCycling'](false);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.save();
+        expect(facade.saveAsync).toHaveBeenCalledWith(
+            { calorieCyclingEnabled: false, saturdayCalories: EDITED_CALORIE_TARGET },
+            expect.any(Function),
+        );
+        editor['updateCycling'](true);
+        expect(editor['draft']().dayCalories.saturdayCalories).toBe(EDITED_CALORIE_TARGET);
+    });
+
+    it('leaves an explicitly saved zero week intact when re-enabled', () => {
+        facade.dayCalories.set(createDayCalories(0));
+        facade.hasSavedWeek.set(true);
+        const editor = getEditor(createComponent());
+        editor['updateCycling'](true);
+        expect(editor['draft']().dayCalories).toEqual(createDayCalories(0));
+        expect(editor['draft']().scaleMacros).toBe(false);
+    });
+
+    it('keeps an invalid base visible instead of copying it to all days', () => {
+        facade.calorieCyclingEnabled.set(true);
+        const editor = getEditor(createComponent());
+        editor['toggleBase']();
+        editor['updateCalories'](-1);
+        editor['changeDays']('reset');
+        expect(editor['draft']().dayCalories).toEqual(createDayCalories(CALORIE_TARGET));
+        expect(editor['dayName']()).toBeNull();
+    });
+});
+
+describe('GoalsPageComponent nutrition recalculation', () => {
+    beforeEach(setupGoalsPageAsync);
+
+    it('keeps scaling off when the user opts out and reopens the plan during the first save', async () => {
+        let finish!: (saved: boolean) => void;
+        facade.saveAsync.mockReturnValueOnce(
+            new Promise<boolean>(resolve => {
+                finish = resolve;
+            }),
+        );
+        facade.dayCalories.set(createDayCalories(0));
+        const fixture = createComponent();
+        const editor = getEditor(fixture);
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        editor['updateCycling'](true);
+        fixture.detectChanges();
+        const first = handler?.save();
+        const toggle = weeklyScalingSwitch(fixture);
+        expect(toggle.getAttribute('aria-checked')).toBe('true');
+        toggle.click();
+        editor['updateCycling'](false);
+        editor['updateCycling'](true);
+        const latest = handler?.save();
+        expect(facade.saveAsync).toHaveBeenCalledTimes(1);
+        finish(true);
+        await Promise.all([first, latest]);
+
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ scaleMacrosWithCalories: false }, expect.any(Function));
+        expect(editor['draft']().scaleMacros).toBe(false);
+    });
+
+    it('clears an old scaling preference on reactivation if the user removed all energy macros while the plan was off', async () => {
+        facade.hasSavedWeek.set(true);
+        facade.scaleMacrosWithCalories.set(true);
+        facade.macroStates.set([createMacroState('fiber')]);
+        const editor = getEditor(createComponent());
+        editor['updateCycling'](true);
+        expect(editor['draft']().scaleMacros).toBe(false);
+        expect(await TestBed.inject(UnsavedChangesService).getHandler()?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenCalledWith(
+            expect.objectContaining({ calorieCyclingEnabled: true, scaleMacrosWithCalories: false }),
+            expect.any(Function),
+        );
+    });
+
+    it('still defaults to scaling after an initial on-off gesture and an unrelated save', async () => {
+        const editor = getEditor(createComponent());
+        editor['updateCycling'](true);
+        editor['updateCycling'](false);
+        editor['updateWater'](NEWER_WATER_TARGET);
+        expect(await TestBed.inject(UnsavedChangesService).getHandler()?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenCalledWith({ waterGoal: NEWER_WATER_TARGET }, expect.any(Function));
+        editor['updateCycling'](true);
+        expect(editor['draft']().scaleMacros).toBe(true);
+    });
+
+    it('keeps the weekly switch disabled when fiber is the only target', () => {
+        facade.macroStates.set([createMacroState('fiber')]);
+        const fixture = createComponent();
+        getEditor(fixture)['updateCycling'](true);
+        fixture.detectChanges();
+        const toggle = weeklyScalingSwitch(fixture);
+        expect(toggle.disabled).toBe(true);
+        expect(toggle.getAttribute('aria-checked')).toBe('false');
+    });
+});
+
+describe('GoalsPageComponent one-off recalculation', () => {
+    beforeEach(setupGoalsPageAsync);
+
+    it('undoes a saved macro correction without rolling back a later water edit', async () => {
+        facade.macroStates.update(states => [...states, createMacroState('carbs')]);
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        editor['recalculate']('carbs');
+        expect(await handler?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenCalledWith({ carbTarget: 375 }, expect.any(Function));
+        editor['updateWater'](NEWER_WATER_TARGET);
+        editor['recalculate']('undo');
+        expect(await handler?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ carbTarget: 150, waterGoal: NEWER_WATER_TARGET }, expect.any(Function));
+        expect(editor['undoNutrition']()).toBeNull();
+    });
+
+    it('sets calories from fixed macros only for the selected day', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        const editor = getEditor(createComponent());
+        editor['selectedKey'].set('fridayCalories');
+        editor['recalculate']('day');
+        expect(await TestBed.inject(UnsavedChangesService).getHandler()?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenCalledWith({ fridayCalories: 600 }, expect.any(Function));
     });
 });
 
 describe('GoalsPageComponent saving drafts', () => {
+    beforeEach(setupGoalsPageAsync);
+
+    it('coalesces stepper edits and writes the most recent confirmed change after the active request', async () => {
+        const editor = getEditor(createComponent());
+        let completeSave!: (saved: boolean) => void;
+        facade.saveAsync.mockReturnValueOnce(
+            new Promise<boolean>(resolve => {
+                completeSave = resolve;
+            }),
+        );
+        const delay = 500;
+        const pause = 300;
+        vi.useFakeTimers();
+        try {
+            editor['updateMacro']({ key: 'protein', value: 155 });
+            await vi.advanceTimersByTimeAsync(pause);
+            editor['updateMacro']({ key: 'protein', value: 160 });
+            await vi.advanceTimersByTimeAsync(delay - 1);
+            expect(facade.saveAsync).not.toHaveBeenCalled();
+            await vi.advanceTimersByTimeAsync(1);
+            expect(facade.saveAsync).toHaveBeenCalledWith({ proteinTarget: 160 }, expect.any(Function));
+            editor['updateWater'](NEWER_WATER_TARGET);
+            await vi.advanceTimersByTimeAsync(1);
+            expect(facade.saveAsync).toHaveBeenCalledTimes(1);
+            completeSave(true);
+            await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+            expect(facade.saveAsync).toHaveBeenCalledTimes(2);
+            expect(facade.saveAsync).toHaveBeenLastCalledWith({ waterGoal: NEWER_WATER_TARGET }, expect.any(Function));
+            expect(editor['dirty']()).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('edits the selected calorie goal without overwriting the base or rounded day macros', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        facade.scaleMacrosWithCalories.set(true);
+        const editor = getEditor(createComponent());
+        editor['selectedKey'].set('sundayCalories');
+        editor['updateCalories'](EDITED_CALORIE_TARGET);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.save();
+        expect(facade.saveAsync).toHaveBeenCalledWith({ sundayCalories: EDITED_CALORIE_TARGET }, expect.any(Function));
+        editor['toggleBase']();
+        expect(editor['displayCalories']()).toBe(CALORIE_TARGET);
+        const newBase = 1800;
+        editor['updateCalories'](newBase);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.save();
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ dailyCalorieTarget: 1800 }, expect.any(Function));
+        editor['toggleBase']();
+        expect(editor['displayCalories']()).toBe(EDITED_CALORIE_TARGET);
+    });
+});
+
+describe('GoalsPageComponent unsaved navigation', () => {
     beforeEach(setupGoalsPageAsync);
 
     it('keeps the save bar and navigation guard off for unchanged goals and reverted edits', async () => {
@@ -199,7 +383,7 @@ describe('GoalsPageComponent saving drafts', () => {
         expect(handler?.hasChanges()).toBe(false);
         expect(host.querySelector('fd-unsaved-changes-bar')).toBeNull();
         expect(await handler?.save()).toBe(true);
-        expect(facade.saveManuallyAsync).not.toHaveBeenCalled();
+        expect(facade.saveAsync).not.toHaveBeenCalled();
     });
 
     it('ignores automatic day values when cycling is turned back off', () => {
@@ -211,7 +395,7 @@ describe('GoalsPageComponent saving drafts', () => {
     });
 
     it('preserves unsaved goals after failure and permits a successful retry', async () => {
-        facade.saveManuallyAsync.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        facade.saveAsync.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         const fixture = createComponent();
         getEditor(fixture)['updateWater'](RETRY_WATER_TARGET);
         fixture.detectChanges();
@@ -221,18 +405,18 @@ describe('GoalsPageComponent saving drafts', () => {
         fixture.detectChanges();
         expect(handler?.hasChanges()).toBe(true);
         const element = fixture.nativeElement as HTMLElement;
-        expect(element.querySelector('fd-unsaved-changes-bar')).not.toBeNull();
+        expect(element.querySelector('fd-unsaved-changes-bar')).toBeNull();
 
         expect(await handler?.save()).toBe(true);
         fixture.detectChanges();
         expect(handler?.hasChanges()).toBe(false);
-        expect(facade.saveManuallyAsync).toHaveBeenCalledTimes(2);
-        expect(facade.saveManuallyAsync).toHaveBeenLastCalledWith(expect.objectContaining({ waterGoal: RETRY_WATER_TARGET }));
+        expect(facade.saveAsync).toHaveBeenCalledTimes(2);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith(expect.objectContaining({ waterGoal: RETRY_WATER_TARGET }), expect.any(Function));
     });
 
     it('waits for saving and retains edits made while the request is pending', async () => {
         let completeSave: (saved: boolean) => void = () => {};
-        facade.saveManuallyAsync.mockReturnValue(
+        facade.saveAsync.mockReturnValue(
             new Promise<boolean>(resolve => {
                 completeSave = resolve;
             }),
@@ -249,7 +433,7 @@ describe('GoalsPageComponent saving drafts', () => {
         expect(await firstSave).toBe(false);
         expect(await repeatedSave).toBe(false);
         expect(handler?.hasChanges()).toBe(true);
-        expect(facade.saveManuallyAsync).toHaveBeenCalledTimes(1);
+        expect(facade.saveAsync).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -298,13 +482,12 @@ describe('GoalsPageComponent numeric validation', () => {
         const handler = TestBed.inject(UnsavedChangesService).getHandler();
 
         expect(await handler?.save()).toBe(false);
-        expect(facade.saveManuallyAsync).not.toHaveBeenCalled();
+        expect(facade.saveAsync).not.toHaveBeenCalled();
         expect(handler?.hasChanges()).toBe(true);
         expect(input.getAttribute('aria-invalid')).toBe('true');
         expect(input.getAttribute('aria-describedby')).toBe(`goals-editor-${field}-error`);
         expect(element.querySelector(`#goals-editor-${field}-error`)).not.toBeNull();
-        const buttons = element.querySelectorAll<HTMLButtonElement>('fd-unsaved-changes-bar button');
-        expect(requiredItem(buttons, 1).disabled).toBe(true);
+        expect(element.querySelector('fd-unsaved-changes-bar')).toBeNull();
 
         input.value = '0';
         input.dispatchEvent(new Event('input'));
@@ -312,7 +495,7 @@ describe('GoalsPageComponent numeric validation', () => {
         expect(input.getAttribute('aria-invalid')).toBe('false');
         expect(element.querySelector(`#goals-editor-${field}-error`)).toBeNull();
         expect(await handler?.save()).toBe(true);
-        expect(facade.saveManuallyAsync).toHaveBeenCalledTimes(1);
+        expect(facade.saveAsync).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -335,7 +518,7 @@ describe('GoalsPageComponent browser navigation', () => {
 
     it('keeps the unload warning while a submitted save is pending even if the draft is discarded', async () => {
         let completeSave: (saved: boolean) => void = () => {};
-        facade.saveManuallyAsync.mockReturnValueOnce(
+        facade.saveAsync.mockReturnValueOnce(
             new Promise<boolean>(resolve => {
                 completeSave = resolve;
             }),
@@ -387,6 +570,11 @@ function getEditor(fixture: ComponentFixture<GoalsPageComponent>): GoalsEditorCo
     return fixture.debugElement.query(By.directive(GoalsEditorComponent)).componentInstance as GoalsEditorComponent;
 }
 
+function weeklyScalingSwitch(fixture: ComponentFixture<GoalsPageComponent>): HTMLButtonElement {
+    const host = fixture.nativeElement as HTMLElement;
+    return requiredItem(host.querySelectorAll<HTMLButtonElement>('fd-goals-cycling-row footer button[role="switch"]'), 0);
+}
+
 type MacroState = {
     key: 'protein' | 'fats' | 'carbs' | 'fiber';
     labelKey: string;
@@ -408,12 +596,14 @@ type GoalsFacadeMock = {
     waterValue: WritableSignal<number>;
     macroStates: WritableSignal<MacroState[]>;
     calorieCyclingEnabled: WritableSignal<boolean>;
+    scaleMacrosWithCalories: WritableSignal<boolean>;
+    hasSavedWeek: WritableSignal<boolean>;
     dayCalories: WritableSignal<Record<DayCalorieKey, number>>;
     bodyTargetValues: WritableSignal<{ weight: number; waist: number }>;
     currentBody: Signal<{ weight: number | null; waist: number | null }>;
     initialize: ReturnType<typeof vi.fn>;
     reload: ReturnType<typeof vi.fn>;
-    saveManuallyAsync: ReturnType<typeof vi.fn>;
+    saveAsync: ReturnType<typeof vi.fn>;
 };
 
 function createFacadeMock(): GoalsFacadeMock {
@@ -437,12 +627,14 @@ function createFacadeMock(): GoalsFacadeMock {
         waterValue: signal(WATER_TARGET),
         macroStates: signal([createMacroState('protein'), createMacroState('fiber')]),
         calorieCyclingEnabled: signal(false),
+        scaleMacrosWithCalories: signal(false),
+        hasSavedWeek: signal(false),
         dayCalories: signal(days),
         bodyTargetValues: signal({ weight: BODY_WEIGHT, waist: 0 }),
         currentBody: signal({ weight: null, waist: null }),
         initialize: vi.fn(),
         reload: vi.fn(),
-        saveManuallyAsync: vi.fn().mockResolvedValue(true),
+        saveAsync: vi.fn().mockResolvedValue(true),
     };
 }
 

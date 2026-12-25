@@ -9,6 +9,7 @@ export type GoalsResponse = {
     desiredWeightKg?: number | null;
     desiredWaistCm?: number | null;
     calorieCyclingEnabled: boolean;
+    scaleMacrosWithCalories?: boolean;
     mondayCalories?: number | null;
     tuesdayCalories?: number | null;
     wednesdayCalories?: number | null;
@@ -29,6 +30,7 @@ export type UpdateGoalsRequest = {
     desiredWeightKg?: number | null;
     desiredWaistCm?: number | null;
     calorieCyclingEnabled?: boolean | null;
+    scaleMacrosWithCalories?: boolean;
     mondayCalories?: number | null;
     tuesdayCalories?: number | null;
     wednesdayCalories?: number | null;

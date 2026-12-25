@@ -6,6 +6,7 @@ using FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.ReadModel.Composition;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,8 @@ public sealed class PersonalDataArchiveTests {
         DbContextOptions<FoodDiaryDbContext> options = new DbContextOptionsBuilder<FoodDiaryDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         await using var context = new FoodDiaryDbContext(options);
         var owner = User.Create("archive-owner@example.test", "password-hash-must-not-be-exported");
+        owner.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2000, ProteinTarget: 110,
+            CalorieCyclingEnabled: true, ScaleMacrosWithCalories: true));
         var stranger = User.Create("foreign-account-must-not-be-exported@example.test", "foreign-hash");
         context.Users.AddRange(owner, stranger);
         var firstList = ShoppingList.Create(owner.Id, "Market");
@@ -55,6 +58,10 @@ public sealed class PersonalDataArchiveTests {
         Assert.Contains("2030-01-02T12:00:00Z", json, StringComparison.Ordinal);
         Assert.DoesNotContain("2031-01-02", json, StringComparison.Ordinal);
         Assert.Null(zip.GetEntry("FertilitySignal.json"));
+        using JsonDocument profile = ReadSection(zip, "UserNutritionProfile.json");
+        using JsonDocument history = ReadSection(zip, "UserGoalRevision.json");
+        Assert.True(Assert.Single(profile.RootElement.EnumerateArray()).GetProperty("scaleMacrosWithCalories").GetBoolean());
+        Assert.Contains(history.RootElement.EnumerateArray(), row => row.GetProperty("scaleMacrosWithCalories").GetBoolean());
         AssertOwnShoppingItems(zip, firstList, secondList, checkedAt);
     }
 

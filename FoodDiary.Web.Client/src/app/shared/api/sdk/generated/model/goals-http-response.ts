@@ -21,6 +21,7 @@ export interface GoalsHttpResponse {
     proteinTarget?: number | null;
     revision?: string;
     saturdayCalories?: number | null;
+    scaleMacrosWithCalories?: boolean;
     sundayCalories?: number | null;
     thursdayCalories?: number | null;
     tuesdayCalories?: number | null;

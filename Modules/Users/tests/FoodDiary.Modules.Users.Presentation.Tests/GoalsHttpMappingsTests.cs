@@ -12,6 +12,15 @@ namespace FoodDiary.Modules.Users.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class GoalsHttpMappingsTests {
+    [Theory]
+    [InlineData("{}", null)]
+    [InlineData("""{"scaleMacrosWithCalories":false}""", false)]
+    [InlineData("""{"scaleMacrosWithCalories":true}""", true)]
+    public void MacroScaling_PreservesOmissionAndExplicitChoice(string json, bool? expected) {
+        UpdateGoalsHttpRequest request = JsonSerializer.Deserialize<UpdateGoalsHttpRequest>(json, JsonSerializerOptions.Web)!;
+        Assert.Equal(expected, request.ToCommand(Guid.NewGuid(), "1").ScaleMacrosWithCalories);
+    }
+
     [Fact]
     public void BodyTargets_OmissionIsNotAnImplicitClear() {
         JsonSerializerOptions options = JsonSerializerOptions.Web;
@@ -71,7 +80,7 @@ public sealed class GoalsHttpMappingsTests {
         var model = new GoalsModel(2000, 150, 70, 250, 30, 2500, 75, 80,
             CalorieCyclingEnabled: true, MondayCalories: 1800, TuesdayCalories: 1850,
             WednesdayCalories: 1900, ThursdayCalories: 1950, FridayCalories: 2050,
-            SaturdayCalories: 2100, SundayCalories: 2150);
+            SaturdayCalories: 2100, SundayCalories: 2150, ScaleMacrosWithCalories: true);
 
         GoalsHttpResponse response = model.ToHttpResponse();
 
@@ -85,6 +94,7 @@ public sealed class GoalsHttpMappingsTests {
             () => Assert.Equal(75, response.DesiredWeightKg),
             () => Assert.Equal(80, response.DesiredWaistCm),
             () => Assert.True(response.CalorieCyclingEnabled),
+            () => Assert.True(response.ScaleMacrosWithCalories),
             () => Assert.Equal(1800, response.MondayCalories),
             () => Assert.Equal(1850, response.TuesdayCalories),
             () => Assert.Equal(1900, response.WednesdayCalories),
@@ -104,6 +114,7 @@ public sealed class GoalsHttpMappingsTests {
         Assert.Multiple(
             () => Assert.Null(response.DailyCalorieTarget),
             () => Assert.False(response.CalorieCyclingEnabled),
+            () => Assert.False(response.ScaleMacrosWithCalories),
             () => Assert.Null(response.MondayCalories));
     }
 }

@@ -1,4 +1,4 @@
-import type { FavoriteMeal, Meal } from '../../../../../shared/models/meal.data';
+import type { FavoriteMeal, Meal, MealDaySummary } from '../../../../../shared/models/meal.data';
 
 export type FavoriteMealView = {
     favorite: FavoriteMeal;
@@ -10,5 +10,6 @@ export type MealDateGroupView = {
     date: Date;
     dateLabel: string;
     totalCalories?: string;
+    summary?: MealDaySummary;
     items: Meal[];
 };

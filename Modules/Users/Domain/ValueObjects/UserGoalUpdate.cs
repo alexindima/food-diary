@@ -18,4 +18,5 @@ public readonly record struct UserGoalUpdate(
     double? ThursdayCalories = null,
     double? FridayCalories = null,
     double? SaturdayCalories = null,
-    double? SundayCalories = null);
+    double? SundayCalories = null,
+    bool? ScaleMacrosWithCalories = null);

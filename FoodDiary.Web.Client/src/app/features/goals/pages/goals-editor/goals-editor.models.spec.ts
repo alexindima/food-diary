@@ -7,8 +7,10 @@ import {
     areBodyTargetsValid,
     buildDraftRequest,
     calculateMacroPercent,
+    changeWeek,
     type GoalsDraft,
     isGoalsDraftValid,
+    macrosForDay,
 } from './goals-editor.models';
 
 const WEIGHT_LIMIT = 500;
@@ -24,6 +26,60 @@ const CLASSIC_PRESET: MacroPreset = {
     labelKey: 'GOALS_PAGE.MACRO_PRESET_CLASSIC',
     percent: { protein: 0.3, fats: 0.3, carbs: 0.4 },
 };
+
+describe('weekly macro plan', () => {
+    it('rounds a half-hundredth up in the same way as the API', () => {
+        const draft = createDraft();
+        draft.cyclingEnabled = true;
+        draft.scaleMacros = true;
+        draft.macros = { protein: 165, fats: 60, carbs: 200, fiber: 10 };
+        draft.dayCalories.sundayCalories = 1830;
+        const roundedProtein = 150.98;
+        expect(macrosForDay(draft, 'sundayCalories').protein).toBe(roundedProtein);
+    });
+
+    it('scales the stored macro mix only for the selected day, without changing saved targets', () => {
+        const draft = createDraft();
+        draft.calories = 2000;
+        draft.dayCalories.sundayCalories = 2358;
+        draft.dayCalories.saturdayCalories = 0;
+        draft.cyclingEnabled = true;
+        expect(macrosForDay(draft, 'sundayCalories')).toEqual(draft.macros);
+        draft.scaleMacros = true;
+        expect(macrosForDay(draft, 'sundayCalories')).toEqual({ protein: 258.48, fats: 88.12, carbs: 132.76, fiber: 11 });
+        expect(macrosForDay(draft, 'saturdayCalories')).toEqual({ protein: 0, fats: 0, carbs: 0, fiber: 11 });
+        expect(macrosForDay(draft, null)).toEqual(draft.macros);
+        expect(buildDraftRequest(draft)).toMatchObject({
+            proteinTarget: 220,
+            fatTarget: 75,
+            carbTarget: 113,
+            scaleMacrosWithCalories: true,
+        });
+        draft.cyclingEnabled = false;
+        expect(macrosForDay(draft, 'sundayCalories')).toEqual(draft.macros);
+    });
+
+    it('copies days only within their group and resets the full week without changing the base', () => {
+        const draft = createDraft();
+        draft.dayCalories.sundayCalories = 2358;
+        draft.dayCalories.fridayCalories = 0;
+        const weekend = changeWeek(draft, 'sundayCalories', 'copy');
+        expect(weekend.dayCalories).toEqual({ ...draft.dayCalories, saturdayCalories: 2358 });
+        const weekdays = changeWeek(weekend, 'fridayCalories', 'copy');
+        expect(Object.values(weekdays.dayCalories)).toEqual([
+            0,
+            0,
+            0,
+            0,
+            0,
+            draft.dayCalories.sundayCalories,
+            draft.dayCalories.sundayCalories,
+        ]);
+        expect(Object.values(changeWeek(weekdays, 'saturdayCalories', 'reset').dayCalories)).toEqual(
+            Array.from({ length: 7 }, () => CALORIES),
+        );
+    });
+});
 
 describe('goals page v2 draft calculations', () => {
     it('rejects an overflowing weekly target even when every submitted value is finite', () => {
@@ -137,6 +193,7 @@ function createDraft(): GoalsDraft {
         bodyTargets: { weight: WEIGHT, waist: 0 },
         invalidBodyTargets: { weight: false, waist: false },
         cyclingEnabled: false,
+        scaleMacros: false,
         dayCalories: {
             mondayCalories: CALORIES,
             tuesdayCalories: CALORIES,

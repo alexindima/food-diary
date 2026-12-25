@@ -15,6 +15,7 @@
         @if (saveStatusKey(); as statusKey) {
             <span
                 class="goals__status fd-ui-pill fd-ui-action-text"
+                role="status"
                 [class.goals__status--saving]="isSavingGoals()"
                 [class.goals__status--loading]="isLoadingGoals()"
             >
@@ -52,10 +53,12 @@
                 [water]="waterValue()"
                 [currentBody]="currentBody()"
                 [bodyTargets]="bodyTargetDraftValues()"
+                [scaleMacros]="scaleMacrosWithCalories()"
                 [cyclingEnabled]="calorieCyclingEnabled()"
                 [dayCalories]="dayCalories()"
+                [hasSavedWeek]="hasSavedWeek()"
                 [saving]="isSavingGoals()"
-                [saveRequest]="saveGoalsManuallyAsync"
+                [saveRequest]="saveGoalsAsync"
             />
         }
     </fd-page-body>

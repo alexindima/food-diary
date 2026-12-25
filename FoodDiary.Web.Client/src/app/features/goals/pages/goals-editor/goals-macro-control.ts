@@ -15,6 +15,7 @@ type EditableMacro = GoalsMacroDraft & {
     incomplete: boolean;
     invalid: boolean;
     disabled: boolean;
+    locked: boolean;
 };
 
 const GRAM_STEP = 5;

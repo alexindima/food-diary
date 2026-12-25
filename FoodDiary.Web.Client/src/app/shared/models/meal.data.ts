@@ -155,7 +155,20 @@ export type MealResponseDto = {
     aiSessions?: MealAiSessionResponseDto[];
 };
 
-export type MealDaySummary = { date: string; totalCalories: number; mealCount: number };
+export type MealDaySummary = {
+    date: string;
+    totalCalories: number;
+    mealCount: number;
+    totalProteins?: number;
+    totalFats?: number;
+    totalCarbs?: number;
+    totalFiber?: number;
+    calorieGoal?: number | null;
+    proteinGoal?: number | null;
+    fatGoal?: number | null;
+    carbGoal?: number | null;
+    fiberGoal?: number | null;
+};
 
 export type MealOverview = {
     daySummaries?: MealDaySummary[];

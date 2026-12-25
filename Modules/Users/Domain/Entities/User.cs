@@ -54,6 +54,7 @@ public sealed partial class User : AggregateRoot<UserId> {
     public double? WaterGoal { get => NutritionProfile.WaterGoal; private set => NutritionProfile.WaterGoal = value; }
     public double? HydrationGoal { get => NutritionProfile.HydrationGoal; private set => NutritionProfile.HydrationGoal = value; }
     public bool CalorieCyclingEnabled { get => NutritionProfile.CalorieCyclingEnabled; private set => NutritionProfile.CalorieCyclingEnabled = value; }
+    public bool ScaleMacrosWithCalories { get => NutritionProfile.ScaleMacrosWithCalories; private set => NutritionProfile.ScaleMacrosWithCalories = value; }
     public double? MondayCalories { get => NutritionProfile.MondayCalories; private set => NutritionProfile.MondayCalories = value; }
     public double? TuesdayCalories { get => NutritionProfile.TuesdayCalories; private set => NutritionProfile.TuesdayCalories = value; }
     public double? WednesdayCalories { get => NutritionProfile.WednesdayCalories; private set => NutritionProfile.WednesdayCalories = value; }
@@ -326,7 +327,8 @@ public sealed partial class User : AggregateRoot<UserId> {
             ThursdayCalories,
             FridayCalories,
             SaturdayCalories,
-            SundayCalories);
+            SundayCalories,
+            ScaleMacrosWithCalories);
     }
 
     private void ApplyGoalState(UserGoalState state) {
@@ -341,6 +343,14 @@ public sealed partial class User : AggregateRoot<UserId> {
             state.SaturdayCalories,
             state.SundayCalories);
 
+        if (state.CalorieCyclingEnabled && state.ScaleMacrosWithCalories) {
+            double macroCalories = UserDailyGoals.GetMacroCalories(state.ProteinTarget, state.FatTarget, state.CarbTarget);
+            if (!double.IsFinite(macroCalories) || macroCalories <= 0) {
+                throw new ArgumentOutOfRangeException(nameof(state),
+                    "Scaling requires a positive, finite energy total from protein, fat and carbohydrate targets.");
+            }
+        }
+
         DailyCalorieTarget = state.DailyCalorieTarget;
         ProteinTarget = state.ProteinTarget;
         FatTarget = state.FatTarget;
@@ -353,6 +363,7 @@ public sealed partial class User : AggregateRoot<UserId> {
         DesiredWeightKg = state.DesiredWeightKg;
         DesiredWaistCm = state.DesiredWaistCm;
         CalorieCyclingEnabled = state.CalorieCyclingEnabled;
+        ScaleMacrosWithCalories = state.ScaleMacrosWithCalories;
         MondayCalories = state.MondayCalories;
         TuesdayCalories = state.TuesdayCalories;
         WednesdayCalories = state.WednesdayCalories;

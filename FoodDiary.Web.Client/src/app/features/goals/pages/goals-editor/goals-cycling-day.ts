@@ -19,16 +19,4 @@ export class GoalsCyclingDayComponent {
     public readonly value = input.required<number>();
     public readonly incomplete = input.required<boolean>();
     public readonly valueChange = output<{ key: DayCalorieKey; value: number | null }>();
-
-    protected updateValue(value: number | null, field: HTMLInputElement): void {
-        if (value === null) {
-            this.valueChange.emit({ key: this.dayKey(), value });
-            return;
-        }
-        const calories = Math.max(0, Math.round(value));
-        if (field.value !== '' && field.valueAsNumber !== calories) {
-            field.value = String(calories);
-        }
-        this.valueChange.emit({ key: this.dayKey(), value: calories });
-    }
 }
