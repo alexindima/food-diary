@@ -1,8 +1,5 @@
 <section data-tour-id="gamification-badges" aria-labelledby="collection-title">
-    <header class="collection-heading">
-        <h2 id="collection-title" class="fd-ui-section-title">{{ 'GAMIFICATION.COLLECTION' | translate }}</h2>
-        <span class="fd-ui-body-sm">{{ 'GAMIFICATION.SELECT_BADGE' | translate }}</span>
-    </header>
+    <h2 id="collection-title" class="collection-heading fd-ui-section-title">{{ 'GAMIFICATION.COLLECTION' | translate }}</h2>
     <fd-ui-card class="collection">
         @let active = activeBadge();
         @for (group of groups(); track group.key) {

@@ -7501,7 +7501,6 @@
         "RECORD": "Рекорд {{count}} {{unit}}",
         "TOTAL": "В дневнике",
         "COLLECTION": "Коллекция",
-        "SELECT_BADGE": "Выберите медаль",
         "CLOSE": "Закрыть описание медали",
         "LOCKED": "Пока не получено",
         "PROGRESS": "{{current}} из {{threshold}}",

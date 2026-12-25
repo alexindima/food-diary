@@ -3264,7 +3264,6 @@
         "RECORD": "Best {{count}} {{unit}}",
         "TOTAL": "In your diary",
         "COLLECTION": "Collection",
-        "SELECT_BADGE": "Choose a medal",
         "CLOSE": "Close medal details",
         "LOCKED": "Not yet earned",
         "PROGRESS": "{{current}} of {{threshold}}",

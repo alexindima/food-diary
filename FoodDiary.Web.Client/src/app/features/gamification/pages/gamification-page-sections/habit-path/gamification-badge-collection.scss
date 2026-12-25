@@ -3,12 +3,7 @@
 }
 
 .collection-heading {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--fd-space-xs);
-    margin-bottom: var(--fd-space-sm);
+    margin: 0 0 var(--fd-space-sm);
 }
 
 .collection {
@@ -17,7 +12,6 @@
     --fd-space-card-padding-y: var(--fd-space-xs);
 }
 
-.collection-heading h2,
 .shelf h3 {
     margin: 0;
 }
