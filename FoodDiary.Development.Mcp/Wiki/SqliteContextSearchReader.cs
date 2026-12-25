@@ -903,13 +903,13 @@ public sealed class SqliteContextSearchReader {
             // Mirror code-graph.mjs. Match an artifact by role and filename,
             // not a fixture, helper or handler that merely mentions it.
             if (candidate.RecordType is "code") {
-                bool e2eSpec = browserSpec && normalizedPath.Contains("/e2e/", StringComparison.Ordinal) &&
+                bool isEndToEndSpec = browserSpec && normalizedPath.Contains("/e2e/", StringComparison.Ordinal) &&
                     normalizedPath.EndsWith(".spec.ts", StringComparison.Ordinal);
-                if (e2eSpec ||
+                if (isEndToEndSpec ||
                     (workflow && normalizedPath.StartsWith(".github/workflows/", StringComparison.Ordinal)) ||
                     (directTerms.Contains("dockerfile") && normalizedPath.EndsWith("/dockerfile", StringComparison.Ordinal))) {
                     int hits = terms.Count(term => term.Length >= 3 && !term.Contains('-', StringComparison.Ordinal) && fileIdentityWords.Contains(term));
-                    if (!e2eSpec || hits > 0) {
+                    if (!isEndToEndSpec || hits > 0) {
                         score += 500 + (150 * Math.Min(hits, 3));
                         reasons.Add("requested artifact kind");
                     }

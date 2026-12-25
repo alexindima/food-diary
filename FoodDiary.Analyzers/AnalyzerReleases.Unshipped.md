@@ -47,3 +47,4 @@ FD0040 | Reliability | Disabled | Require a read snapshot for multiple results i
 FD0041 | Reliability | Disabled | Check task and invitation references and revalidate them before delivery
 FD0042 | Reliability | Disabled | Require an explicit cover decision when replacing a product gallery
 FD0043 | Reliability | Disabled | Confine draft edit tokens to recipe publication and update validation
+FD0044 | Style | Disabled | Capitalize letters immediately after digits in property and local variable names

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using FoodDiary.Development.Mcp.Protocol;
 using ModelContextProtocol.Protocol;
@@ -187,7 +188,8 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         public long Timeouts { get; private set; }
         public long TotalMs { get; private set; }
         public long MaxMs { get; private set; }
-        public long Over10s { get; private set; }
+        [JsonPropertyName("over10s")]
+        public long CallsOver10Seconds { get; private set; }
         public long CacheHits { get; private set; }
         public long CacheMisses { get; private set; }
         public long Partial { get; private set; }
@@ -206,7 +208,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             MaxMs = Math.Max(MaxMs, sample.Milliseconds);
             CacheHits += sample.Hits;
             CacheMisses += sample.Misses;
-            if (sample.Milliseconds > 10000) { Over10s++; }
+            if (sample.Milliseconds > 10000) { CallsOver10Seconds++; }
             if (sample.Error) { Errors++; }
             if (sample.Cancelled) { Cancelled++; }
             if (sample.Timeout) { Timeouts++; }

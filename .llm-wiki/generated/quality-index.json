@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7829,
+    "productionFiles": 7830,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1123,
@@ -2657,6 +2657,14 @@
       "structuralRiskScore": 46.84
     },
     {
+      "path": "FoodDiary.Analyzers/CapitalizationAfterDigitAnalyzer.cs",
+      "nonBlankLines": 66,
+      "decisionPoints": 12,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 19.32
+    },
+    {
       "path": "FoodDiary.Analyzers/CatalogEditingAnalyzer.cs",
       "nonBlankLines": 55,
       "decisionPoints": 13,
@@ -2938,11 +2946,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
-      "nonBlankLines": 208,
+      "nonBlankLines": 210,
       "decisionPoints": 47,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 74.66
+      "structuralRiskScore": 74.7
     },
     {
       "path": "FoodDiary.Development.Mcp/Diagnostics/WikiVerificationReceipt.cs",

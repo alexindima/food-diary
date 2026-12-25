@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5377,
-    "symbols": 5359,
+    "sourceFiles": 5378,
+    "symbols": 5360,
     "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 92,
     "kinds": {
-      "class": 2751,
+      "class": 2752,
       "enum": 86,
       "interface": 506,
       "record": 1854,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2344,
+      "Other": 2345,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
@@ -63,6 +63,13 @@
       "role": "Other",
       "path": "FoodDiary.Analyzers/BillingSettlementAnalyzer.cs",
       "line": 9
+    },
+    {
+      "name": "CapitalizationAfterDigitAnalyzer",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Analyzers/CapitalizationAfterDigitAnalyzer.cs",
+      "line": 11
     },
     {
       "name": "CatalogEditingAnalyzer",
@@ -314,7 +321,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "WikiVerificationReceipt",

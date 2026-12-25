@@ -698,18 +698,18 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "7f8ae9ac1ebfccbb372556357413c3ff0c804179c0369337be80ecd6f4f6151d",
+      "pageSha256": "f5778b8bd8f88a655b66226c9919551524f7baff05ca1da0ebf98df120c699d1",
       "sources": [
         {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "96a1fb4a8a384c5c74dce69d983f1a61254f658a54071786152dc1418719279b",
-          "reviewReason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed."
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "35f2ca0b59303164b1a6b491021341e0337ed52410942f4868f7e262cdd874b6",
+          "reviewReason": "The local flag isEndToEndSpec still requires the same browser request, e2e directory and spec suffix. Scoring, file matching and the shared CLI reader are unchanged."
         }
       ],
-      "reason": "The existing login term group now normalizes the English verb authenticate to authentication and auth across providers. Retrieval on the unchanged primary corpus improved from 56 to 57 first matches out of 60. No queries, thresholds, score weights or trust boundaries changed. All 301 focused SQLite reader tests passed.",
+      "reason": "The local flag isEndToEndSpec still requires the same browser request, e2e directory and spec suffix. Scoring, file matching and the shared CLI reader are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "db9df64f728cc0ce400da5a93859f4a1e5f93108",
-      "reviewedAtUtc": "2026-12-20T16:21:00.871005Z"
+      "gitHead": "fa0c455455a83c7902791d398782d38d59dce941",
+      "reviewedAtUtc": "2026-12-25T22:50:25.7865969Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -2106,12 +2106,22 @@
           "path": ".llm-wiki/generated/repository-catalog.json",
           "sha256": "14dcb5834bfb3ae1d7c15461d9644267b43901aba3b5dbdb9c84515ae5407656",
           "reviewReason": "The catalog now includes the new evaluation contract and calendar projections. Its lookup inputs and evidence limits remain unchanged."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
+          "sha256": "b498452a0c01e0e475e9bfb62937495c5f9f0a2386c67242c287be463cb76ea2",
+          "reviewReason": "The C# counter CallsOver10Seconds retains the JSON key over10s and the strict duration threshold. The local spec flag rename preserves the SQLite ranking conditions and weights."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "35f2ca0b59303164b1a6b491021341e0337ed52410942f4868f7e262cdd874b6",
+          "reviewReason": "The C# counter CallsOver10Seconds retains the JSON key over10s and the strict duration threshold. The local spec flag rename preserves the SQLite ranking conditions and weights."
         }
       ],
-      "reason": "The catalog now includes the new evaluation contract and calendar projections. Its lookup inputs and evidence limits remain unchanged.",
+      "reason": "The C# counter CallsOver10Seconds retains the JSON key over10s and the strict duration threshold. The local spec flag rename preserves the SQLite ranking conditions and weights.",
       "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:29.4384834Z"
+      "gitHead": "fa0c455455a83c7902791d398782d38d59dce941",
+      "reviewedAtUtc": "2026-12-25T22:50:28.8878563Z"
     },
     {
       "pageId": "workflow.review-diff",
