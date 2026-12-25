@@ -1,0 +1,19 @@
+<ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin()"
+    [cdkConnectedOverlayOpen]="true"
+    [cdkConnectedOverlayMatchWidth]="true"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayDisableClose]="true"
+    [cdkConnectedOverlayViewportMargin]="8"
+    [cdkConnectedOverlayPositions]="[
+        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
+        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
+    ]"
+    (overlayOutsideClick)="dismissed.emit()"
+    (overlayKeydown)="onKeydown($event)"
+>
+    <div #panel class="fd-ui-dropdown" role="dialog" [attr.aria-label]="ariaLabel()" (focusout)="onFocusOut($event, panel)">
+        <ng-content />
+    </div>
+</ng-template>

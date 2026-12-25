@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -56,53 +55,47 @@ describe('measurement conversions', () => {
     });
 });
 
-describe('MeasurementSystemService test isolation', () => {
-    it('persists an imperial preference for the current test', () => {
+describe('MeasurementSystemService session isolation', () => {
+    it('ignores the old browser-wide preference', () => {
         TestBed.configureTestingModule({ providers: [BrowserStorageService, MeasurementSystemService] });
-        const service = TestBed.inject(MeasurementSystemService);
-
-        service.setSystem('imperial');
-
-        expect(service.system()).toBe('imperial');
-        expect(localStorage.getItem('fd_measurement_system')).toBe('imperial');
-    });
-
-    it('starts the next test with the metric default', () => {
-        TestBed.configureTestingModule({ providers: [BrowserStorageService, MeasurementSystemService] });
-
-        expect(globalThis.localStorage.getItem('fd_measurement_system')).toBeNull();
-        expect(TestBed.inject(DOCUMENT).defaultView?.localStorage.getItem('fd_measurement_system')).toBeNull();
-        expect(TestBed.inject(MeasurementSystemService).system()).toBe('metric');
-    });
-});
-
-describe('stored units in measurement displays', () => {
-    it('restores imperial units, honors explicit metric display and leaves missing measurements blank', () => {
-        TestBed.configureTestingModule({ providers: [MeasurementSystemService, MeasurementUnitPipe, MeasurementValuePipe] });
         const storage = TestBed.inject(BrowserStorageService);
         storage.setItem('local', 'fd_measurement_system', 'imperial');
         try {
-            const measurements = TestBed.inject(MeasurementSystemService);
-            const displayValues = TestBed.inject(MeasurementValuePipe);
-            const displayUnits = TestBed.inject(MeasurementUnitPipe);
-
-            expect(measurements.system()).toBe('imperial');
-            expect(displayValues.transform(WEIGHT_KG, 'weight')).toBe(WEIGHT_LB);
-            expect(displayUnits.transform('weight')).toBe('GENERAL.UNITS.LB');
-            expect(displayValues.transform(WAIST_CM, 'length')).toBe(WAIST_IN);
-            expect(displayUnits.transform('length')).toBe('GENERAL.UNITS.IN');
-            expect(displayValues.transform(null, 'weight')).toBeNull();
-            expect(displayValues.transform(WEIGHT_KG, 'weight', 'metric')).toBe(WEIGHT_KG);
-            expect(measurements.canonicalWeight(WEIGHT_LB)).toBe(ROUND_TRIP_WEIGHT_KG);
-            expect(measurements.canonicalLength(WAIST_IN)).toBe(ROUND_TRIP_WAIST_CM);
-            expect(measurements.weightUnitKey()).toBe('GENERAL.UNITS.LB');
-            expect(measurements.lengthUnitKey()).toBe('GENERAL.UNITS.IN');
-
-            measurements.setSystem('metric');
-            expect(measurements.weightUnitKey()).toBe('GENERAL.UNITS.KG');
-            expect(measurements.lengthUnitKey()).toBe('GENERAL.UNITS.CM');
+            expect(TestBed.inject(MeasurementSystemService).system()).toBe('metric');
         } finally {
             storage.removeItem('local', 'fd_measurement_system');
         }
+    });
+
+    it('does not persist changes for the next account in this browser', () => {
+        TestBed.configureTestingModule({ providers: [BrowserStorageService, MeasurementSystemService] });
+        TestBed.inject(MeasurementSystemService).setSystem('imperial');
+        expect(TestBed.inject(BrowserStorageService).getItem('local', 'fd_measurement_system')).toBeNull();
+    });
+});
+
+describe('profile units in measurement displays', () => {
+    it('applies imperial units, honors explicit metric display and leaves missing measurements blank', () => {
+        TestBed.configureTestingModule({ providers: [MeasurementSystemService, MeasurementUnitPipe, MeasurementValuePipe] });
+        const measurements = TestBed.inject(MeasurementSystemService);
+        const displayValues = TestBed.inject(MeasurementValuePipe);
+        const displayUnits = TestBed.inject(MeasurementUnitPipe);
+
+        measurements.setSystem('imperial');
+        expect(measurements.system()).toBe('imperial');
+        expect(displayValues.transform(WEIGHT_KG, 'weight')).toBe(WEIGHT_LB);
+        expect(displayUnits.transform('weight')).toBe('GENERAL.UNITS.LB');
+        expect(displayValues.transform(WAIST_CM, 'length')).toBe(WAIST_IN);
+        expect(displayUnits.transform('length')).toBe('GENERAL.UNITS.IN');
+        expect(displayValues.transform(null, 'weight')).toBeNull();
+        expect(displayValues.transform(WEIGHT_KG, 'weight', 'metric')).toBe(WEIGHT_KG);
+        expect(measurements.canonicalWeight(WEIGHT_LB)).toBe(ROUND_TRIP_WEIGHT_KG);
+        expect(measurements.canonicalLength(WAIST_IN)).toBe(ROUND_TRIP_WAIST_CM);
+        expect(measurements.weightUnitKey()).toBe('GENERAL.UNITS.LB');
+        expect(measurements.lengthUnitKey()).toBe('GENERAL.UNITS.IN');
+
+        measurements.setSystem('metric');
+        expect(measurements.weightUnitKey()).toBe('GENERAL.UNITS.KG');
+        expect(measurements.lengthUnitKey()).toBe('GENERAL.UNITS.CM');
     });
 });

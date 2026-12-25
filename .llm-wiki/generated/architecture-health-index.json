@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 180,
+    "componentsWithoutDirectSpecs": 181,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -6683,6 +6683,54 @@
         {
           "name": "uiStyleSelected",
           "type": "AppUiStyleName"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "LocaleChoicesComponent",
+      "selector": "fd-locale-choices",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.scss"
+      ],
+      "inputs": [
+        {
+          "name": "languages",
+          "type": "Array<FdUiSelectOption<string | null>>",
+          "required": true
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "system",
+          "type": "MeasurementSystem",
+          "required": true
+        },
+        {
+          "name": "languageDisabled",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "systemDisabled",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "languageSelected",
+          "type": "string | null"
+        },
+        {
+          "name": "systemSelected",
+          "type": "MeasurementSystem"
         }
       ],
       "specPath": null

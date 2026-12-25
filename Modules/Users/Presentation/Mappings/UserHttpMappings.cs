@@ -73,7 +73,9 @@ public static class UserHttpMappings {
                 ProfileImageSpecified: request.ProfileImageSpecified,
                 HeightCmSpecified: request.HeightCmSpecified,
                 ExpectedGoalsRevision: request.ExpectedGoalsRevision,
-                HydrationGoalSpecified: request.HydrationGoalSpecified
+                HydrationGoalSpecified: request.HydrationGoalSpecified,
+                MeasurementSystem: request.MeasurementSystem,
+                MeasurementSystemSpecified: request.MeasurementSystemSpecified
             );
         }
     }

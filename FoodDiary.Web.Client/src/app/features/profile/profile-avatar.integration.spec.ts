@@ -303,6 +303,26 @@ function expectAvatarPatch(update: ProfileFixture['update'], profileImage: strin
     expect(profilePatches(update)).toEqual([{ profileImage, profileImageAssetId }]);
 }
 
+function localeChoice(root: ParentNode, value: string): HTMLButtonElement {
+    const button = root.querySelector(`[data-locale-choice="${value}"]`);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Expected locale choice ${value}`);
+    }
+    return button;
+}
+
+async function chooseProfileUnitsAsync(
+    router: RouterTestingHarness,
+    update: ProfileFixture['update'],
+    measurementSystem: 'metric' | 'imperial',
+): Promise<void> {
+    update.mockReturnValueOnce(of(profileOverview({ measurementSystem }).user));
+    localeChoice(openSettings(router, 'locale'), measurementSystem).click();
+    await expectAutosaveSettledAsync(router);
+    expect(profilePatches(update)).toEqual([{ measurementSystem }]);
+    update.mockClear();
+}
+
 function profilePatches(update: ProfileFixture['update'] | ProfileFixture['updateAppearance']): unknown[] {
     const calls: Array<[unknown]> = update.mock.calls;
     return calls.map(([patch]): unknown => JSON.parse(JSON.stringify(patch)));
@@ -516,8 +536,7 @@ describe('Profile avatar replacement', () => {
 });
 
 describe('Profile measurements and route ownership', () => {
-    it('updates the weight, waist and height input when units change without dirtying the profile', async () => {
-        installOptionScrolling();
+    it('saves only the unit preference and updates measurements without dirtying the profile', async () => {
         const weightResponse = new Subject<number | null>();
         const waistResponse = new Subject<number | null>();
         const { router, update, savedPreferences } = await renderProfileAsync({ weight: weightResponse, waist: waistResponse });
@@ -534,10 +553,7 @@ describe('Profile measurements and route ownership', () => {
             expectMeasurement(waist, WAIST_CM, 'CM');
         });
 
-        getButton(openSettings(router, 'locale'), 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC').click();
-        router.detectChanges();
-        getButton(document, 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL').click();
-        router.detectChanges();
+        await chooseProfileUnitsAsync(router, update, 'imperial');
 
         expectMeasurement(weight, EXPECTED_WEIGHT_LB, 'LB');
         expectMeasurement(waist, EXPECTED_WAIST_IN, 'IN');
@@ -545,8 +561,7 @@ describe('Profile measurements and route ownership', () => {
         expect(profile.querySelectorAll('.profile-comparison__imperial-height input')).toHaveLength(2);
         expect(getButton(profile, 'USER_MANAGE.METRICS.SAVE').disabled).toBe(true);
         expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
-        expect(update).not.toHaveBeenCalled();
-        expect(savedPreferences.get(SYSTEM_PREFERENCE)).toBe('imperial');
+        expect(savedPreferences.has(SYSTEM_PREFERENCE)).toBe(false);
     });
 
     it('releases pending account and measurement reads when leaving the profile', async () => {
@@ -726,41 +741,73 @@ describe('Profile before the application translation bundle loads', () => {
     });
 });
 
-describe('Profile time zone editor', () => {
-    it('keeps uncommitted search local and saves only a chosen time zone', async () => {
+describe('Profile quick choices', () => {
+    it('keeps uncommitted searches local and saves only a chosen time zone', async () => {
         installOptionScrolling();
         const { router, update } = await renderProfileAsync({ account: of(profileOverview({ timeZoneId: PROFILE_ZONE })) });
-        const profile = profilePage(router);
-        openSettings(router, 'locale');
-        const field = accountField(profile, 'fd-ui-autocomplete input');
-        expect(field.value).toBe(PROFILE_ZONE);
-
+        const locale = openSettings(router, 'locale');
+        const search = (): HTMLInputElement => {
+            locale.querySelector<HTMLButtonElement>('.zone-picker__trigger')?.click();
+            router.detectChanges();
+            return accountField(document.body, '.zone-picker__panel input');
+        };
+        const field = search();
         typeIntoProfile(field, 'Unknown Test Zone', router);
-        expect(document.querySelector('[role="listbox"]')?.textContent).toContain('USER_MANAGE.TIME_ZONE_NO_RESULTS');
+        expect(document.querySelector('.zone-picker__empty')?.textContent).toContain('USER_MANAGE.TIME_ZONE_NO_RESULTS');
         field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         router.detectChanges();
-        expect(field.value).toBe(PROFILE_ZONE);
-        expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
-
-        typeIntoProfile(field, 'UTC', router);
-        const sameZone = document.querySelector<HTMLElement>('[role="listbox"] [role="option"]');
-        expect(sameZone?.textContent.trim()).toBe(PROFILE_ZONE);
-        sameZone?.click();
-        router.detectChanges();
-        expect(profile.querySelector('fd-unsaved-changes-bar')).toBeNull();
-
-        typeIntoProfile(field, 'america/new york', router);
-        expect(document.querySelector('[role="listbox"] [role="option"]')?.textContent.trim()).toBe(REPLACEMENT_ZONE);
+        expect(locale.querySelector('.zone-picker__trigger')?.textContent).toContain(PROFILE_ZONE);
+        const city = search();
+        typeIntoProfile(city, 'New York', router);
+        expect(document.querySelector('[data-zone-id="America/New_York"]')).toBeTruthy();
         expect(update).not.toHaveBeenCalled();
         update.mockReturnValueOnce(of(profileOverview({ timeZoneId: REPLACEMENT_ZONE }).user));
         const selectZone = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-        field.dispatchEvent(selectZone);
-        router.detectChanges();
-        expect(selectZone.defaultPrevented).toBe(true);
-        expect(field.value).toBe(REPLACEMENT_ZONE);
+        city.dispatchEvent(selectZone);
         await expectAutosaveSettledAsync(router);
+        expect(selectZone.defaultPrevented).toBe(true);
         expect(profilePatches(update)).toEqual([{ timeZoneId: REPLACEMENT_ZONE }]);
-        expect(field.value).toBe(REPLACEMENT_ZONE);
+        expect(locale.querySelector('.zone-picker__trigger')?.textContent).toContain('New York');
+    });
+
+    it('restores the account units on failure and retries just that preference', async () => {
+        const saved = profileOverview({ measurementSystem: 'imperial' });
+        const { router, update } = await renderProfileAsync({ account: of(saved) });
+        const locale = openSettings(router, 'locale');
+        const toast = TestBed.createComponent(FdUiToastHostComponent);
+        const pending = new Subject<User | null>();
+        update.mockReturnValueOnce(pending).mockReturnValueOnce(of({ ...saved.user, measurementSystem: 'metric' }));
+        expect(localeChoice(locale, 'imperial').getAttribute('aria-pressed')).toBe('true');
+        editMeasurements(router);
+        expect(profilePage(router).querySelector('.profile-comparison__imperial-height')).toBeTruthy();
+        localeChoice(locale, 'metric').click();
+        router.detectChanges();
+        expect(profilePage(router).querySelector('.profile-comparison__imperial-height')).toBeNull();
+        pending.error(new Error('Preferences unavailable'));
+        await expectAutosaveSettledAsync(router);
+        expect(localeChoice(locale, 'imperial').getAttribute('aria-pressed')).toBe('true');
+        expect(profilePage(router).querySelector('.profile-comparison__imperial-height')).toBeTruthy();
+        toast.detectChanges();
+        getButton(toast.nativeElement as HTMLElement, 'ERRORS.RETRY').click();
+        await expectAutosaveSettledAsync(router);
+        expect(profilePatches(update)).toEqual([{ measurementSystem: 'metric' }, { measurementSystem: 'metric' }]);
+        expect(localeChoice(locale, 'metric').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('preserves a newer unit choice while the first request completes', async () => {
+        const { router, update } = await renderProfileAsync();
+        const locale = openSettings(router, 'locale');
+        const pending = new Subject<User | null>();
+        update.mockReturnValueOnce(pending).mockReturnValueOnce(of(profileOverview().user));
+        localeChoice(locale, 'imperial').click();
+        router.detectChanges();
+        localeChoice(locale, 'metric').click();
+        router.detectChanges();
+        pending.next(profileOverview({ measurementSystem: 'imperial' }).user);
+        pending.complete();
+        await expectAutosaveSettledAsync(router);
+        expect(profilePatches(update)).toEqual([{ measurementSystem: 'imperial' }, { measurementSystem: 'metric' }]);
+        expect(localeChoice(locale, 'metric').getAttribute('aria-pressed')).toBe('true');
     });
 });
 
@@ -1321,9 +1368,8 @@ describe('Profile app preferences autosave', () => {
         const height = accountField(profile, '[data-user-field="height"] input');
         typeIntoProfile(height, '180', router);
         const locale = openSettings(router, 'locale');
-        const russian = 'USER_MANAGE.LANGUAGE_OPTIONS.RU';
         update.mockReturnValueOnce(of(profileOverview({ language: 'ru' }).user));
-        chooseProfileSelect(router, locale, 'USER_MANAGE.LANGUAGE_OPTIONS.EN', russian);
+        localeChoice(locale, 'ru').click();
         await expectAutosaveSettledAsync(router);
         expect(profilePatches(update)).toEqual([{ language: 'ru' }]);
         expect(applyLanguage).toHaveBeenLastCalledWith('ru');
@@ -1333,7 +1379,7 @@ describe('Profile app preferences autosave', () => {
 
         getButton(profile, 'USER_MANAGE.METRICS.CANCEL').click();
         router.detectChanges();
-        expect(getButton(locale, russian).textContent).toContain(russian);
+        expect(localeChoice(locale, 'ru').getAttribute('aria-pressed')).toBe('true');
         expect(TestBed.inject(UnsavedChangesService).getHandler()?.hasChanges()).toBe(false);
         expect(update).toHaveBeenCalledOnce();
     });
@@ -1350,12 +1396,10 @@ describe('Profile height editing', () => {
         expect(height.value).toBe('170');
         typeIntoProfile(height, '', router);
 
-        const metric = 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC';
-        const imperial = 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL';
-        chooseProfileSelect(router, profile, metric, imperial);
+        await chooseProfileUnitsAsync(router, update, 'imperial');
         const parts = Array.from(profile.querySelectorAll<HTMLInputElement>('.profile-comparison__imperial-height input'));
         expect(parts.map(part => part.value)).toEqual(['', '']);
-        chooseProfileSelect(router, profile, imperial, metric);
+        await chooseProfileUnitsAsync(router, update, 'metric');
         expect(accountField(profile, '[data-user-field="height"] input').value).toBe('');
 
         const saved = profileOverview();
@@ -1414,22 +1458,20 @@ describe('Profile unfinished metric height drafts', () => {
         const profile = profilePage(router);
         editMeasurements(router);
         openSettings(router, 'locale');
-        const metric = 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC';
-        const imperial = 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL';
         const height = accountField(profile, '[data-user-field="height"] input');
         typeUnfinishedProfileHeight(height, router);
 
-        chooseProfileSelect(router, profile, metric, metric);
+        localeChoice(profile, 'metric').click();
         expect(height.getAttribute('aria-invalid')).toBe('true');
         expect(getButton(profile, 'USER_MANAGE.METRICS.SAVE').disabled).toBe(false);
-
-        chooseProfileSelect(router, profile, metric, imperial);
+        expect(update).not.toHaveBeenCalled();
+        await chooseProfileUnitsAsync(router, update, 'imperial');
         const feet = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:first-child input');
         const inches = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:last-child input');
         expect([feet.value, inches.value]).toEqual(['5', '6.9']);
         expect(inches.getAttribute('aria-invalid')).toBeNull();
         expect(getButton(profile, 'USER_MANAGE.METRICS.SAVE').disabled).toBe(true);
-        chooseProfileSelect(router, profile, imperial, metric);
+        await chooseProfileUnitsAsync(router, update, 'metric');
         expect(accountField(profile, '[data-user-field="height"] input').value).toBe('170');
         expect(update).not.toHaveBeenCalled();
     });
@@ -1438,11 +1480,9 @@ describe('Profile unfinished metric height drafts', () => {
 describe('Profile unfinished imperial height drafts', () => {
     it('requires both invalid parts to be corrected and submits the replacement canonical height', async () => {
         installOptionScrolling();
-        const { router, update } = await renderProfileAsync();
+        const { router, update } = await renderProfileAsync({ account: of(profileOverview({ measurementSystem: 'imperial' })) });
         const profile = profilePage(router);
         editMeasurements(router);
-        openSettings(router, 'locale');
-        chooseProfileSelect(router, profile, 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC', 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL');
         const feet = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:first-child input');
         const inches = accountField(profile, '.profile-comparison__imperial-height fd-ui-input:last-child input');
         typeUnfinishedProfileHeight(feet, router);
@@ -1493,18 +1533,10 @@ describe('Profile height error focus', () => {
         },
     ])('focuses the invalid $system height when Save is pressed and submits the corrected height', async options => {
         installOptionScrolling();
-        const { router, update } = await renderProfileAsync();
+        const measurementSystem = options.system === 'imperial' ? 'imperial' : 'metric';
+        const { router, update } = await renderProfileAsync({ account: of(profileOverview({ measurementSystem })) });
         const profile = profilePage(router);
         editMeasurements(router);
-        if (options.system === 'imperial') {
-            openSettings(router, 'locale');
-            chooseProfileSelect(
-                router,
-                profile,
-                'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC',
-                'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL',
-            );
-        }
         const height = accountField(profile, options.selector);
         typeIntoProfile(height, options.invalid, router);
         expect(height.getAttribute('aria-invalid')).toBe('true');

@@ -9,6 +9,7 @@ import { AuthRecoveryStateService } from '../auth/auth-recovery-state.service';
 import { TelegramWebAppService } from '../auth/telegram-web-app.service';
 import { UserActivityService } from '../auth/user-activity.service';
 import { LocalizationService } from '../i18n/localization.service';
+import { MeasurementSystemService } from '../measurements/measurement-system.service';
 import { BrowserWindowService } from '../platform/browser-window.service';
 import { PrivacyConsentFacade } from '../privacy/privacy-consent.facade';
 import { ThemeService } from '../theme/theme.service';
@@ -16,6 +17,7 @@ import { AppBootstrapService } from './app-bootstrap.service';
 
 let service: AppBootstrapService;
 let authService: {
+    getUserId: ReturnType<typeof vi.fn>;
     isAuthenticated: ReturnType<typeof vi.fn>;
     restoreSessionAsync: ReturnType<typeof vi.fn>;
 };
@@ -48,6 +50,7 @@ let recovery: { pendingLogout: ReturnType<typeof vi.fn>; issue: ReturnType<typeo
 
 beforeEach(() => {
     authService = {
+        getUserId: vi.fn().mockReturnValue('user-1'),
         isAuthenticated: vi.fn().mockReturnValue(true),
         restoreSessionAsync: vi.fn().mockResolvedValue(undefined),
     };
@@ -61,7 +64,9 @@ beforeEach(() => {
         syncWithUserPreferences: vi.fn(),
     };
     userService = {
-        getInfoSilently: vi.fn().mockReturnValue(of({ language: 'ru', theme: 'leaf', uiStyle: 'modern' })),
+        getInfoSilently: vi
+            .fn()
+            .mockReturnValue(of({ id: 'user-1', language: 'ru', theme: 'leaf', uiStyle: 'modern', measurementSystem: 'imperial' })),
     };
     observabilityService = {
         initialize: vi.fn(),
@@ -252,6 +257,15 @@ describe('AppBootstrapService', () => {
         expect(userService.getInfoSilently).toHaveBeenCalled();
         expect(localizationService.applyLanguagePreferenceAsync).toHaveBeenCalledWith('ru');
         expect(themeService.syncWithUserPreferences).toHaveBeenCalledWith('leaf', 'modern', undefined);
+        expect(TestBed.inject(MeasurementSystemService).system()).toBe('imperial');
+    });
+
+    it('ignores preferences returned for a previous account', async () => {
+        authService.getUserId.mockReturnValue('user-2');
+        await service.initializeSessionAsync();
+
+        expect(TestBed.inject(MeasurementSystemService).system()).toBe('metric');
+        expect(themeService.syncWithUserPreferences).not.toHaveBeenCalled();
     });
 
     it('skips user preference loading when session is anonymous', async () => {

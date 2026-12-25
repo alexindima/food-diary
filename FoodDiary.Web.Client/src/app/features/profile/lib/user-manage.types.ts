@@ -1,10 +1,11 @@
 import type { DietologistPermissions } from '../../../shared/models/dietologist.data';
-import type { ActivityLevelOption, Gender, UiStyleOption } from '../../../shared/models/user.data';
+import type { ActivityLevelOption, Gender, MeasurementSystem, UiStyleOption } from '../../../shared/models/user.data';
 import type { WebPushSubscriptionItem } from '../../../shared/notifications/notification.service';
 import type { AppSurfaceStyleName, AppThemeName } from '../../../theme/app-theme.config';
 import type { ProfileGoalValues } from './profile-goals.mapper';
 
 export type UserFormValues = ProfileGoalValues & {
+    measurementSystem: MeasurementSystem;
     timeZoneId: string | null;
     firstName: string | null;
     lastName: string | null;
@@ -23,7 +24,16 @@ export type UserFormValues = ProfileGoalValues & {
 export type UserManageAccountFormPatch = Partial<
     Pick<
         UserFormValues,
-        'firstName' | 'lastName' | 'birthDate' | 'gender' | 'language' | 'theme' | 'uiStyle' | 'surfaceStyle' | 'timeZoneId'
+        | 'firstName'
+        | 'lastName'
+        | 'birthDate'
+        | 'gender'
+        | 'language'
+        | 'theme'
+        | 'uiStyle'
+        | 'surfaceStyle'
+        | 'timeZoneId'
+        | 'measurementSystem'
     >
 >;
 

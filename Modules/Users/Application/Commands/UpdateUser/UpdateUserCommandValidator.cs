@@ -10,6 +10,9 @@ public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCom
     public UpdateUserCommandValidator() {
         RuleFor(x => x.TimeZoneId).Must(UserTimeZoneInput.IsValid)
             .WithErrorCode("Validation.Invalid").WithMessage("TimeZoneId must be a valid IANA time zone or UTC.");
+        RuleFor(x => x.MeasurementSystem).Must(User.IsValidMeasurementSystem)
+            .WithErrorCode("Validation.Invalid").WithMessage("MeasurementSystem must be metric or imperial.")
+            .When(x => x.MeasurementSystemSpecified || x.MeasurementSystem is not null);
         RuleFor(x => x.UserId)
             .Cascade(CascadeMode.Stop)
             .NotNull()

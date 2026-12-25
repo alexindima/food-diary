@@ -389,6 +389,19 @@ describe('UserService optional profile names', () => {
 });
 
 describe('UserService partial profile updates', () => {
+    it.each(['metric', 'imperial'] as const)(
+        'updates the %s measurement system without changing unrelated fields',
+        async measurementSystem => {
+            const pending = firstValueFrom(service.update(new UpdateUserDto({ measurementSystem })));
+            const req = httpMock.expectOne(`${BASE_URL}/info`);
+            expect(req.request.method).toBe('PATCH');
+            expect(req.request.serializeBody()).toBe(JSON.stringify({ measurementSystem }));
+            req.flush({ ...MOCK_USER, measurementSystem });
+            await expect(pending).resolves.toMatchObject({ measurementSystem });
+            expect(service.user()?.measurementSystem).toBe(measurementSystem);
+        },
+    );
+
     it('sends only language, omitting names, height, birth date and avatar', async () => {
         const pending = firstValueFrom(service.update(new UpdateUserDto({ language: 'ru' })));
 

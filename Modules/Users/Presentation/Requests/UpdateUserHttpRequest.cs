@@ -24,7 +24,8 @@ public sealed record UpdateUserHttpRequest(
     DashboardLayoutHttpModel? DashboardLayout,
     bool? IsActive,
     string? TimeZoneId = null,
-    string? ExpectedGoalsRevision = null) {
+    string? ExpectedGoalsRevision = null,
+    string? MeasurementSystem = null) {
     [JsonConstructor]
     public UpdateUserHttpRequest() : this(
         FirstName: null,
@@ -81,6 +82,19 @@ public sealed record UpdateUserHttpRequest(
 
     [JsonIgnore]
     public bool HeightCmSpecified { get; private init; } = HeightCm.HasValue;
+
+    /// <summary>Omit to keep the current system. Accepts metric or imperial.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MeasurementSystem {
+        get;
+        init {
+            field = value;
+            MeasurementSystemSpecified = true;
+        }
+    } = MeasurementSystem;
+
+    [JsonIgnore]
+    public bool MeasurementSystemSpecified { get; private init; } = MeasurementSystem is not null;
 
     /// <summary>Omit both image fields to preserve the avatar, or send null to clear it.</summary>
     public string? ProfileImage {

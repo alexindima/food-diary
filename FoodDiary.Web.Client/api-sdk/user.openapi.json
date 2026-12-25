@@ -8928,6 +8928,10 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "measurementSystem": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "profileImage": {
                         "nullable": true,
                         "type": "string"
@@ -9462,6 +9466,9 @@
                     },
                     "lastName": {
                         "nullable": true,
+                        "type": "string"
+                    },
+                    "measurementSystem": {
                         "type": "string"
                     },
                     "mustChangePassword": {

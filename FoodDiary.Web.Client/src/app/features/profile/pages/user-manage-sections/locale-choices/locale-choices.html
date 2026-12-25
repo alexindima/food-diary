@@ -1,0 +1,35 @@
+<!-- Sample buttons combine a selection mark with a two-line preview of the units. -->
+<div class="choices" role="group" [attr.aria-label]="'USER_MANAGE.LANGUAGE' | translate">
+    <strong>{{ 'USER_MANAGE.LANGUAGE' | translate }}</strong>
+    @for (option of languages(); track option.value) {
+        <button
+            type="button"
+            [attr.lang]="option.value"
+            [attr.data-locale-choice]="option.value"
+            [attr.aria-pressed]="language() === option.value"
+            [disabled]="languageDisabled()"
+            (click)="language() !== option.value && languageSelected.emit(option.value)"
+        >
+            {{ option.label }}
+            <fd-ui-icon class="choices__mark" name="check" aria-hidden="true" />
+        </button>
+    }
+</div>
+<div class="choices" role="group" [attr.aria-label]="'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate">
+    <strong>{{ 'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate }}</strong>
+    @for (option of systems; track option.value) {
+        <button
+            type="button"
+            class="choices__sample"
+            [attr.data-locale-choice]="option.value"
+            [attr.aria-pressed]="system() === option.value"
+            [disabled]="systemDisabled()"
+            (click)="system() !== option.value && systemSelected.emit(option.value)"
+        >
+            {{ option.label | translate }}
+            <span><fd-ui-icon name="monitor_weight" aria-hidden="true" />{{ option.weight | translate }}</span>
+            <span><fd-ui-icon name="straighten" aria-hidden="true" />{{ option.length | translate }}</span>
+            <fd-ui-icon class="choices__mark" name="check" aria-hidden="true" />
+        </button>
+    }
+</div>

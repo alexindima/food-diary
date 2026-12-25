@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 599,
-    "componentsWithoutDirectSpecs": 180,
-    "inputs": 2159,
-    "outputs": 678,
+    "components": 602,
+    "componentsWithoutDirectSpecs": 181,
+    "inputs": 2169,
+    "outputs": 682,
     "apiCalls": 359,
-    "templatesWithTranslations": 442,
-    "translationKeys": 2639,
-    "consumerEdges": 1579,
-    "consumedComponents": 399,
+    "templatesWithTranslations": 444,
+    "translationKeys": 2638,
+    "consumerEdges": 1585,
+    "consumedComponents": 402,
     "unconsumedComponents": 199
   },
   "components": [
@@ -8343,6 +8343,35 @@
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.spec.ts"
     },
     {
+      "class": "FdUiDropdownComponent",
+      "selector": "fd-ui-dropdown",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.scss"
+      ],
+      "inputs": [
+        {
+          "name": "origin",
+          "type": "HTMLElement",
+          "required": true
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dismissed",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.spec.ts"
+    },
+    {
       "class": "FdUiEmojiPickerComponent",
       "selector": "fd-ui-emoji-picker",
       "feature": "fd-ui-kit",
@@ -14388,6 +14417,54 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.spec.ts"
+    },
+    {
+      "class": "LocaleChoicesComponent",
+      "selector": "fd-locale-choices",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.scss"
+      ],
+      "inputs": [
+        {
+          "name": "languages",
+          "type": "Array<FdUiSelectOption<string | null>>",
+          "required": true
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "system",
+          "type": "MeasurementSystem",
+          "required": true
+        },
+        {
+          "name": "languageDisabled",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "systemDisabled",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "languageSelected",
+          "type": "string | null"
+        },
+        {
+          "name": "systemSelected",
+          "type": "MeasurementSystem"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "PasswordSuccessDialogComponent",
@@ -20697,6 +20774,40 @@
       "specPath": "FoodDiary.Web.Client/src/app/shell/sidebar/sidebar-user-menu/sidebar-user-menu.spec.ts"
     },
     {
+      "class": "TimeZonePickerComponent",
+      "selector": "fd-time-zone-picker",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.scss"
+      ],
+      "inputs": [
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "disabledReason",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "zoneSelected",
+          "type": "string"
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.spec.ts"
+    },
+    {
       "class": "ShoppingItemEditComponent",
       "selector": "fd-shopping-item-edit",
       "feature": "shopping-lists",
@@ -24687,7 +24798,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/login",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 214,
+      "line": 216,
       "publicMethod": "requestLogin",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24699,7 +24810,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/register",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 233,
+      "line": 235,
       "publicMethod": "register",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24711,7 +24822,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 258,
+      "line": 260,
       "publicMethod": "verifyEmail",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24723,7 +24834,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/verify-email/resend",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 277,
+      "line": 279,
       "publicMethod": "resendEmailVerification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24735,7 +24846,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/restore",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 294,
+      "line": 296,
       "publicMethod": "restoreAccount",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24747,7 +24858,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 383,
+      "line": 385,
       "publicMethod": "loginWithGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24759,7 +24870,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google/link",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 394,
+      "line": 396,
       "publicMethod": "linkGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24771,7 +24882,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/request",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 470,
+      "line": 472,
       "publicMethod": "requestPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24783,7 +24894,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/confirm",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 483,
+      "line": 485,
       "publicMethod": "confirmPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24795,7 +24906,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/start",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 494,
+      "line": 496,
       "publicMethod": "startAdminSso",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24807,7 +24918,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/refresh",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 512,
+      "line": 514,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24819,7 +24930,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/session",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 513,
+      "line": 515,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24831,7 +24942,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/logout",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 656,
+      "line": 658,
       "publicMethod": "retryPendingLogoutAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -24843,7 +24954,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/impersonation/exchange",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 812,
+      "line": 822,
       "publicMethod": "restoreSessionInternalAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -29870,15 +29981,11 @@
         "USER_MANAGE.BIRTH_DATE",
         "USER_MANAGE.BIRTH_DATE_INVALID",
         "USER_MANAGE.COMPARISON.APPEARANCE",
-        "USER_MANAGE.COMPARISON.UNIT_SYSTEM",
-        "USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL",
-        "USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC",
         "USER_MANAGE.DIETOLOGIST_SECTION",
         "USER_MANAGE.EMAIL",
         "USER_MANAGE.FIRST_NAME",
         "USER_MANAGE.GENDER",
         "USER_MANAGE.HEIGHT_INVALID",
-        "USER_MANAGE.LANGUAGE",
         "USER_MANAGE.LAST_NAME",
         "USER_MANAGE.METRICS.ACTIVITY",
         "USER_MANAGE.METRICS.CHOOSE",
@@ -29890,11 +29997,7 @@
         "USER_MANAGE.SETTINGS.ACCOUNT",
         "USER_MANAGE.SETTINGS.APP",
         "USER_MANAGE.SETTINGS.LOCALE",
-        "USER_MANAGE.SETTINGS.PERSONAL",
-        "USER_MANAGE.TIME_ZONE",
-        "USER_MANAGE.TIME_ZONE_HINT",
-        "USER_MANAGE.TIME_ZONE_NO_RESULTS",
-        "USER_MANAGE.TIME_ZONE_SEARCH"
+        "USER_MANAGE.SETTINGS.PERSONAL"
       ]
     },
     {
@@ -29939,6 +30042,14 @@
         "USER_MANAGE.DIETOLOGIST_EMAIL_PLACEHOLDER",
         "USER_MANAGE.DIETOLOGIST_EMPTY_HINT",
         "USER_MANAGE.DIETOLOGIST_EMPTY_TITLE"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.html",
+      "keys": [
+        "USER_MANAGE.COMPARISON.UNIT_SYSTEM",
+        "USER_MANAGE.LANGUAGE"
       ]
     },
     {
@@ -31366,6 +31477,18 @@
       "keys": [
         "COMMON.CLOSE",
         "RECIPE_MANAGE.USE_AS_TEXT"
+      ]
+    },
+    {
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
+      "keys": [
+        "USER_MANAGE.PROFILE_STATUS_SAVING",
+        "USER_MANAGE.TIME_ZONE",
+        "USER_MANAGE.TIME_ZONE_DEVICE",
+        "USER_MANAGE.TIME_ZONE_NO_RESULTS",
+        "USER_MANAGE.TIME_ZONE_PICK",
+        "USER_MANAGE.TIME_ZONE_SEARCH"
       ]
     },
     {
@@ -35867,30 +35990,6 @@
       "outputsHandled": [
         "optionSelected",
         "queryChange"
-      ]
-    },
-    {
-      "component": "FdUiAutocompleteComponent",
-      "selector": "fd-ui-autocomplete",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/autocomplete/fd-ui-autocomplete.ts",
-      "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "disabled",
-        "emptyText",
-        "label",
-        "options",
-        "placeholder",
-        "showClear",
-        "size",
-        "suffixIcon",
-        "value"
-      ],
-      "outputsHandled": [
-        "optionSelected",
-        "queryChange",
-        "touch"
       ]
     },
     {
@@ -41173,6 +41272,24 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiCalendarComponent",
       "selector": "fd-ui-calendar",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/calendar/fd-ui-calendar.ts",
@@ -43944,6 +44061,21 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiDropdownComponent",
+      "selector": "fd-ui-dropdown",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "origin"
+      ],
+      "outputsHandled": [
+        "dismissed"
+      ]
+    },
+    {
       "component": "FdUiEmojiPickerComponent",
       "selector": "fd-ui-emoji-picker",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/emoji-picker/fd-ui-emoji-picker.ts",
@@ -45839,6 +45971,18 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
       "occurrences": 3,
       "inputsUsed": [
@@ -46296,6 +46440,19 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "weight-history",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weight-history/pages/weight-history-page/weight-history-page.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
       "occurrences": 4,
       "inputsUsed": [
         "name",
@@ -47892,6 +48049,25 @@
         "type"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "autocomplete",
+        "inputMode",
+        "placeholder",
+        "prefixIcon",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
     },
     {
       "component": "FdUiLevelIndicatorComponent",
@@ -50101,7 +50277,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
-      "occurrences": 4,
+      "occurrences": 2,
       "inputsUsed": [
         "floatLabel",
         "label",
@@ -50109,8 +50285,7 @@
         "placeholder",
         "prefixIcon",
         "prefixIconColor",
-        "size",
-        "value"
+        "size"
       ],
       "outputsHandled": [
         "valueChange"
@@ -51745,6 +51920,25 @@
       ],
       "outputsHandled": [
         "lessonOpen"
+      ]
+    },
+    {
+      "component": "LocaleChoicesComponent",
+      "selector": "fd-locale-choices",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "language",
+        "languageDisabled",
+        "languages",
+        "system",
+        "systemDisabled"
+      ],
+      "outputsHandled": [
+        "languageSelected",
+        "systemSelected"
       ]
     },
     {
@@ -55226,6 +55420,21 @@
       "inputsUsed": [],
       "outputsHandled": [
         "selected"
+      ]
+    },
+    {
+      "component": "TimeZonePickerComponent",
+      "selector": "fd-time-zone-picker",
+      "componentPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disabled",
+        "value"
+      ],
+      "outputsHandled": [
+        "zoneSelected"
       ]
     },
     {

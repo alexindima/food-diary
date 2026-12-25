@@ -1,0 +1,16 @@
+:host {
+    display: contents;
+}
+
+.fd-ui-dropdown {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--fd-space-xs);
+    border: var(--fd-surface-popover-border);
+    border-radius: var(--fd-radius-menu);
+    background: var(--fd-surface-popover-background);
+    color: var(--fd-color-text);
+    box-shadow: var(--fd-surface-popover-shadow);
+    backdrop-filter: var(--fd-surface-backdrop-filter);
+    -webkit-backdrop-filter: var(--fd-surface-backdrop-filter);
+}

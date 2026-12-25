@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1876,
     "ambiguousContracts": 35,
-    "consumerEdges": 19905,
+    "consumerEdges": 19906,
     "productionConsumerEdges": 11205,
-    "testConsumerEdges": 8700,
+    "testConsumerEdges": 8701,
     "consumedContracts": 1876,
     "unconsumedContracts": 0
   },
@@ -103479,7 +103479,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 19
+      "referenceCount": 21
     },
     {
       "contract": "IBodyGoalLock",
@@ -185865,7 +185865,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 20
+      "referenceCount": 22
     },
     {
       "contract": "IUserCalendarAchievementEvaluationRequest",
@@ -186554,7 +186554,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 6
     },
     {
       "contract": "IUserContextService",
@@ -186957,7 +186957,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 20
+      "referenceCount": 22
     },
     {
       "contract": "IUserCurrentWeightProvider",
@@ -253489,7 +253489,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 15
     },
     {
       "contract": "UpdateUserCommand",
@@ -253515,7 +253515,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UpdateUserHttpRequestJsonTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 7
     },
     {
       "contract": "UpdateUserCommand",
@@ -253593,7 +253593,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Presentation.Tests/UpdateUserHttpRequestJsonTests.cs",
       "isTest": true,
-      "referenceCount": 19
+      "referenceCount": 22
     },
     {
       "contract": "UpdateUserHttpRequest",
@@ -285301,7 +285301,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 18
+      "referenceCount": 22
     },
     {
       "contract": "UserModel",
@@ -286003,7 +286003,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/CopiedUserUpdateTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "UserPreferenceUpdate",
@@ -286121,6 +286121,19 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserRepositoryIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "UserPreferenceUpdate",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/UserPreferenceUpdate.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserStatePersistenceIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "UserPreferenceUpdate",

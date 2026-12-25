@@ -5,6 +5,7 @@ import type { ImageAssetId, UserId, WaistGoalId, WeightGoalId } from './semantic
 
 export type ActivityLevelOption = 'MINIMAL' | 'LIGHT' | 'MODERATE' | 'HIGH' | 'EXTREME';
 export type UiStyleOption = 'classic' | 'modern';
+export type MeasurementSystem = 'metric' | 'imperial';
 
 export type DashboardLayoutSettings = {
     web?: string[];
@@ -20,6 +21,7 @@ export type User = {
     hasGoogleIdentity?: boolean;
     hasTelegramIdentity?: boolean;
     timeZoneId?: string | null;
+    measurementSystem?: MeasurementSystem;
     mustChangePassword?: boolean;
     firstName?: string;
     lastName?: string;
@@ -59,6 +61,7 @@ export type User = {
 
 export type UpdateUserFormValues = {
     timeZoneId?: string | null;
+    measurementSystem?: MeasurementSystem | null;
     firstName: string | null;
     lastName: string | null;
     birthDate: Date | string | null;
@@ -79,6 +82,7 @@ export type UpdateUserFormValues = {
 
 export class UpdateUserDto {
     public timeZoneId?: string;
+    public measurementSystem?: MeasurementSystem;
     public firstName?: string;
     public lastName?: string;
     public birthDate?: Date | null;
@@ -101,6 +105,7 @@ export class UpdateUserDto {
 
     public constructor(formValues: Partial<UpdateUserFormValues>) {
         this.timeZoneId = normalizeString(formValues.timeZoneId);
+        this.measurementSystem = formValues.measurementSystem ?? undefined;
         this.firstName = normalizeProfileName(formValues.firstName);
         this.lastName = normalizeProfileName(formValues.lastName);
         this.birthDate = normalizeDate(formValues.birthDate);

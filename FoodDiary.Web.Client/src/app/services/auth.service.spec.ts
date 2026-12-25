@@ -28,6 +28,7 @@ import { SessionEventsService } from '../shared/auth/session-events.service';
 import { telegramOAuthCode, telegramOAuthState } from '../shared/auth/telegram-oidc-values';
 import { TelegramWebAppService } from '../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../shared/i18n/localization.service';
+import { MeasurementSystemService } from '../shared/measurements/measurement-system.service';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { PwaInstallService } from '../shared/service-worker/pwa-install.service';
 import { AuthService } from './auth.service';
@@ -616,10 +617,11 @@ describe('server-backed browser sessions', () => {
         const restored = service.restoreSessionAsync();
         const request = requests.expectOne(`${base}/session`);
         expect(request.request.method).toBe('POST');
-        request.flush(response);
+        request.flush({ ...response, user: { ...response.user, measurementSystem: 'imperial' } });
         await restored;
         expect(service.isAuthenticated()).toBe(true);
         expect(service.isAuthReady()).toBe(true);
+        expect(TestBed.inject(MeasurementSystemService).system()).toBe('imperial');
         expect(service.getToken()).toBeNull();
     });
 });
@@ -692,6 +694,32 @@ describe('anonymous browser session restoration', () => {
 });
 
 describe('server-backed browser session isolation', () => {
+    it('uses each signed-in account’s units, defaulting to metric when missing or signed out', () => {
+        const measurements = TestBed.inject(MeasurementSystemService);
+        const imperial = { ...response, user: { ...response.user, measurementSystem: 'imperial' } };
+        service.login(login).subscribe();
+        requests.expectOne(`${base}/login`).flush(imperial);
+        expect(measurements.system()).toBe('imperial');
+
+        service.acceptExternalAuthentication(authResponseFromSdk({ ...response, user: { ...response.user, id: 'another-user' } }));
+        expect(measurements.system()).toBe('metric');
+
+        service.acceptExternalAuthentication(authResponseFromSdk(imperial));
+        expect(measurements.system()).toBe('imperial');
+        service.invalidateLocalSession(false);
+        expect(measurements.system()).toBe('metric');
+    });
+
+    it('keeps a changed measurement preference when a pending session refresh returns an older profile', async () => {
+        signIn();
+        const pending = firstValueFrom(service.refreshSession());
+        const measurements = TestBed.inject(MeasurementSystemService);
+        measurements.setSystem('imperial');
+        requests.expectOne(`${base}/session`).flush({ ...response, user: { ...response.user, measurementSystem: 'metric' } });
+        expect(await pending).toBe(true);
+        expect(measurements.system()).toBe('imperial');
+    });
+
     it('coalesces simultaneous session checks and obtains updated roles from the server', async () => {
         signIn();
         const first = firstValueFrom(service.refreshSession());

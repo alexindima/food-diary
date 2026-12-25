@@ -10,6 +10,7 @@ import { TelegramWebAppService } from '../auth/telegram-web-app.service';
 import { UserActivityService } from '../auth/user-activity.service';
 import { LocalizationService } from '../i18n/localization.service';
 import { MarketingAttributionService } from '../marketing/marketing-attribution.service';
+import { MeasurementSystemService } from '../measurements/measurement-system.service';
 import { BrowserWindowService } from '../platform/browser-window.service';
 import { PrivacyConsentFacade } from '../privacy/privacy-consent.facade';
 import { ThemeService } from '../theme/theme.service';
@@ -21,6 +22,7 @@ export class AppBootstrapService {
     private readonly marketingAttribution = inject(MarketingAttributionService);
     private readonly localizationService = inject(LocalizationService);
     private readonly themeService = inject(ThemeService);
+    private readonly measurements = inject(MeasurementSystemService);
     private readonly userService = inject(UserService);
     private readonly privacy = inject(PrivacyConsentFacade);
     private readonly browserWindow = inject(BrowserWindowService);
@@ -57,10 +59,11 @@ export class AppBootstrapService {
         await this.localizationService.loadApplicationTranslationsAsync();
         const user = await firstValueFrom(this.userService.getInfoSilently());
         await this.privacy.flushPendingWithdrawalAsync();
-        if (user === null) {
+        if (user?.id !== this.authService.getUserId()) {
             return;
         }
 
+        this.measurements.setSystem(user.measurementSystem ?? 'metric');
         await this.localizationService.applyLanguagePreferenceAsync(user.language);
         await this.localizationService.loadApplicationTranslationsAsync();
         this.themeService.syncWithUserPreferences(user.theme, user.uiStyle, user.surfaceStyle);

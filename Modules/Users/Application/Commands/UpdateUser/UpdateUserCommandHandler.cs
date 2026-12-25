@@ -131,6 +131,9 @@ public sealed class UpdateUserCommandHandler(
         if (!UserTimeZoneInput.IsValid(command.TimeZoneId)) {
             return Result.Failure<ParsedUserPreferences>(new Error("Validation.Invalid", "TimeZoneId must be a valid IANA time zone or UTC.", ErrorKind.Validation));
         }
+        if ((command.MeasurementSystemSpecified || command.MeasurementSystem is not null) && !User.IsValidMeasurementSystem(command.MeasurementSystem)) {
+            return Result.Failure<ParsedUserPreferences>(new Error("Validation.Invalid", "MeasurementSystem must be metric or imperial.", ErrorKind.Validation));
+        }
         Result<ActivityLevel?> activityLevelResult = UserInputParser.ParseOptionalEnum<ActivityLevel>(
             command.ActivityLevel,
             nameof(UpdateUserCommand.ActivityLevel),
@@ -229,7 +232,8 @@ public sealed class UpdateUserCommandHandler(
             UiStyle: values.UiStyle,
             PushNotificationsEnabled: command.PushNotificationsEnabled,
             FastingPushNotificationsEnabled: command.FastingPushNotificationsEnabled,
-            SocialPushNotificationsEnabled: command.SocialPushNotificationsEnabled));
+            SocialPushNotificationsEnabled: command.SocialPushNotificationsEnabled,
+            MeasurementSystem: command.MeasurementSystem));
         user.UpdateProfileMedia(new UserProfileMediaUpdate(
             ProfileImage: values.ProfileImage,
             ProfileImageAssetId: values.ProfileImageAssetId,

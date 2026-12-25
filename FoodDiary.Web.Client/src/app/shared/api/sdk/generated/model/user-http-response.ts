@@ -38,6 +38,7 @@ export interface UserHttpResponse {
     language?: string | null;
     lastLoginAtUtc?: string | null;
     lastName?: string | null;
+    measurementSystem?: string;
     mustChangePassword?: boolean;
     profileImage?: string | null;
     profileImageAssetId?: string | null;

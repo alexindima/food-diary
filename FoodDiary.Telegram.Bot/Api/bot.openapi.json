@@ -1071,6 +1071,9 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "measurementSystem": {
+                        "type": "string"
+                    },
                     "mustChangePassword": {
                         "type": "boolean"
                     },

@@ -30,5 +30,7 @@ public record UpdateUserCommand(
     bool ProfileImageSpecified = false,
     bool HeightCmSpecified = false,
     string? ExpectedGoalsRevision = null,
-    bool HydrationGoalSpecified = false
+    bool HydrationGoalSpecified = false,
+    string? MeasurementSystem = null,
+    bool MeasurementSystemSpecified = false
 ) : ICommand<Result<UserModel>>, IAtomicCommand, IUserRequest;

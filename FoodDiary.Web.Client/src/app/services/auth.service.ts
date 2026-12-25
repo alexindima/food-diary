@@ -39,6 +39,7 @@ import { TelegramWebAppService } from '../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../shared/i18n/localization.service';
 import { fallbackApiError, rethrowApiError } from '../shared/lib/api-error.utils';
 import { getStringProperty } from '../shared/lib/unknown-value.utils';
+import { MeasurementSystemService } from '../shared/measurements/measurement-system.service';
 import type { User } from '../shared/models/user.data';
 import { BrowserWindowService } from '../shared/platform/browser-window.service';
 import { PwaInstallService } from '../shared/service-worker/pwa-install.service';
@@ -65,6 +66,7 @@ export class AuthService {
     private readonly telegramWebApp = inject(TelegramWebAppService);
     private readonly localizationService = inject(LocalizationService);
     private readonly themeService = inject(ThemeService);
+    private readonly measurements = inject(MeasurementSystemService);
     private readonly passkeyOffer = inject(PasskeyOfferService);
     private readonly authMetadata = inject(AuthMetadataStorageService);
     private readonly recovery = inject(AuthRecoveryStateService);
@@ -771,6 +773,7 @@ export class AuthService {
         if (!this.browserSession.telegram && response.accessToken !== undefined) {
             throw new Error('Unexpected bearer credential in a browser session response');
         }
+        this.initializeSessionMeasurements(response.user, rememberMe !== undefined);
         this.session.set(response);
         this.browserSession.sessionId.set(response.sessionId ?? null);
         this.browserSession.setContext(response.impersonationContext ?? null);
@@ -787,6 +790,13 @@ export class AuthService {
         this.setEmailConfirmed(response.user.isEmailConfirmed);
         this.mustChangePasswordSignal.set(response.user.mustChangePassword === true);
         this.authMetadata.setMustChangePassword(response.user.mustChangePassword === true);
+    }
+
+    private initializeSessionMeasurements(user: User, signingIn: boolean): void {
+        // A background refresh can race a pending profile save. Only seed units when entering a session.
+        if (signingIn || this.session() === null) {
+            this.measurements.setSystem(user.measurementSystem ?? 'metric');
+        }
     }
 
     private async restoreSessionInternalAsync(): Promise<void> {
@@ -828,6 +838,7 @@ export class AuthService {
 
     private clearSession(): void {
         this.sessionVersion++;
+        this.measurements.setSystem('metric');
         this.sessionEvents.notifySessionEnded();
         this.passkeyOffer.clear();
         this.session.set(null);

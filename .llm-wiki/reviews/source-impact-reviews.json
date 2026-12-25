@@ -69,24 +69,24 @@
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "72bf0a8cb5391fe59d0d63579361323cf2d316a43cb82c20b5386baf84532a22",
-          "reviewReason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation."
+          "sha256": "d144b4e134340de92f2253b5240a548d7041131f4a3a80193901c6cca608601b",
+          "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "3ccf886ccae09f3893004785b0e545f30ecb24144a7b8b495daaf66854c0f320",
-          "reviewReason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation."
+          "sha256": "fe57c2d0cccfde03385ccb12421d8717549fbad929cbcf1203f6efa8454e8f2a",
+          "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "4d59c8085a5466caae4afa5446f87264d3003e5e44215ad9ab7643d00009c734",
-          "reviewReason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation."
+          "sha256": "1585b53c90ca0473de2874538a614416812771d901a9af5e1aa741e12af957c7",
+          "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
         }
       ],
-      "reason": "Reviewed nullable activityLevel in the generated user, admin and Telegram OpenAPI exports. Existing SDK generation boundaries are unchanged. All three SDK drift checks passed and the profile and dashboard share the same completion calculation.",
+      "reason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "f75388a1b11d5c60bd74f37a5b11a6e5c3aed835",
-      "reviewedAtUtc": "2026-12-24T02:03:12.0587638Z"
+      "gitHead": "7f6ad02af04c76f94ea647d50baa817e2e6a6eb0",
+      "reviewedAtUtc": "2026-12-25T00:22:58.8895874Z"
     },
     {
       "pageId": "module.mail-services",
@@ -592,14 +592,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "308917e14e83201afa30cd12e304b3d65363257276151549158805b0db13e2c3",
-          "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
+          "sha256": "0ce3af90f1deac9d8fc2cf2a5c7eaa211faa33a9cbf544e8efc977980170bf02",
+          "reviewReason": "Compared the full OpenAPI contract snapshot to HEAD. It adds two non-required measurementSystem properties with no path or header changes. The API tests confirm the metric default and omission preserving the last choice. The comparison workflow remains valid."
         }
       ],
-      "reason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics.",
+      "reason": "Compared the full OpenAPI contract snapshot to HEAD. It adds two non-required measurementSystem properties with no path or header changes. The API tests confirm the metric default and omission preserving the last choice. The comparison workflow remains valid.",
       "baseRef": "HEAD",
-      "gitHead": "f75388a1b11d5c60bd74f37a5b11a6e5c3aed835",
-      "reviewedAtUtc": "2026-12-24T02:03:12.7178927Z"
+      "gitHead": "7f6ad02af04c76f94ea647d50baa817e2e6a6eb0",
+      "reviewedAtUtc": "2026-12-25T00:22:59.3764742Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

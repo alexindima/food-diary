@@ -63,6 +63,8 @@ export function userFromSdk(response: UserHttpResponse): User {
             'profileImageAssetId',
         ]),
         id: entityId<'user'>(value.id),
+        measurementSystem:
+            value.measurementSystem === 'metric' || value.measurementSystem === 'imperial' ? value.measurementSystem : undefined,
         birthDate: optionalCalendarDate(value.birthDate ?? undefined),
         profileImageAssetId: optionalEntityId<'image-asset'>(value.profileImageAssetId ?? undefined),
         lastLoginAtUtc: optionalUtcInstant(value.lastLoginAtUtc),
@@ -142,6 +144,7 @@ export function waistGoalPageFromSdk(response: WaistGoalHistoryPageHttpResponse)
 export function userUpdateToSdk(data: UpdateUserDto): UpdateUserHttpRequest {
     return {
         timeZoneId: data.timeZoneId,
+        measurementSystem: data.measurementSystem,
         firstName: data.firstName,
         lastName: data.lastName,
         gender: data.gender,

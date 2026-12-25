@@ -23,7 +23,8 @@ public readonly record struct UserProfileState(
     bool SocialPushNotificationsEnabled,
     int FastingCheckInReminderHours,
     int FastingCheckInFollowUpReminderHours,
-    string SurfaceStyle = "normal") {
+    string SurfaceStyle = "normal",
+    string MeasurementSystem = "metric") {
     public static UserProfileState CreateInitial() {
         return new UserProfileState(
             FirstName: null,
@@ -66,5 +67,6 @@ public readonly record struct UserProfileState(
         FastingPushNotificationsEnabled,
         SocialPushNotificationsEnabled,
         FastingReminderSchedule.FromStoredHours(FastingCheckInReminderHours, FastingCheckInFollowUpReminderHours),
-        SurfaceStyle);
+        SurfaceStyle,
+        MeasurementSystem);
 }

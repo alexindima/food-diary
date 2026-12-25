@@ -283,6 +283,30 @@ public sealed class PresentationPayloadContractIntegrationTests(
     }
 
     [RequiresDockerFact]
+    public async Task UserMeasurementSystem_IsRestoredOnAnotherClientAndUnrelatedEditsPreserveIt() {
+        using HttpClient client = apiFactory.CreateClient();
+        string session = await RegisterAndGetBrowserSessionAsync(client);
+        AuthenticationResponseCookies.ApplyBrowserSession(client, session);
+        const string path = "/api/v1/users/info";
+        using var initial = JsonDocument.Parse(await client.GetStringAsync(path));
+        Assert.Equal("metric", initial.RootElement.GetProperty("measurementSystem").GetString());
+
+        using HttpResponseMessage saved = await client.PatchAsJsonAsync(path, new { measurementSystem = "imperial" });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        using HttpResponseMessage locale = await client.PatchAsJsonAsync(path, new { timeZoneId = "Europe/Moscow" });
+        Assert.Equal(HttpStatusCode.OK, locale.StatusCode);
+        using HttpResponseMessage invalid = await client.PatchAsJsonAsync(path, new { measurementSystem = "unknown" });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+
+        using HttpClient otherClient = apiFactory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(otherClient, session);
+        using var overview = JsonDocument.Parse(await otherClient.GetStringAsync("/api/v1/users/overview"));
+        JsonElement user = overview.RootElement.GetProperty("user");
+        Assert.Equal("imperial", user.GetProperty("measurementSystem").GetString());
+        Assert.Equal("Europe/Moscow", user.GetProperty("timeZoneId").GetString());
+    }
+
+    [RequiresDockerFact]
     public async Task UserAppearance_SurfaceStyle_IsPersistedAndValidated() {
         HttpClient client = apiFactory.CreateClient();
         string accessToken = await RegisterAndGetBrowserSessionAsync(client);

@@ -22,6 +22,7 @@ export interface UpdateUserHttpRequest {
     isActive?: boolean | null;
     language?: string | null;
     lastName?: string | null;
+    measurementSystem?: string | null;
     profileImage?: string | null;
     profileImageAssetId?: string | null;
     pushNotificationsEnabled?: boolean | null;

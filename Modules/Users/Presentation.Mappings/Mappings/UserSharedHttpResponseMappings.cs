@@ -48,7 +48,8 @@ public static class UserSharedHttpResponseMappings {
                 model.SurfaceStyle,
                 model.HasTelegramIdentity,
                 model.TimeZoneId,
-                model.GoalsRevision
+                model.GoalsRevision,
+                model.MeasurementSystem
             );
         }
     }

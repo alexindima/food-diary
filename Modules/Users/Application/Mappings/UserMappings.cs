@@ -114,7 +114,8 @@ public static class UserMappings {
             user.SurfaceStyle,
             user.TelegramUserId.HasValue,
             user.TimeZoneId,
-            user.GoalsRevision
+            user.GoalsRevision,
+            user.MeasurementSystem
         );
     }
 

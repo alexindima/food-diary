@@ -15,6 +15,7 @@ import { SessionEventsService } from '../../../shared/auth/session-events.servic
 import { TelegramBackupEmailFlowService } from '../../../shared/auth/telegram-backup-email-flow.service';
 import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.service';
 import { LocalizationService } from '../../../shared/i18n/localization.service';
+import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { GoalsResponse } from '../../../shared/models/goals.data';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { UpdateUserDto, type User } from '../../../shared/models/user.data';
@@ -859,6 +860,27 @@ describe('ProfileManageFacade explicit profile save', () => {
 });
 
 describe('ProfileManageFacade pending overview', () => {
+    it.each(['notifyAuthenticated', 'notifySessionEnded', 'notifyLocalSessionInvalidating'] as const)(
+        'cancels a pending overview on %s before it can restore the previous account’s units',
+        notify => {
+            const pending = new Subject<UserProfileOverview | null>();
+            userService.getOverview.mockReturnValueOnce(pending);
+            initializeFacade();
+            expect(pending.observed).toBe(true);
+
+            TestBed.inject(SessionEventsService)[notify]();
+            expect(pending.observed).toBe(false);
+            pending.next({ ...overview, user: { ...user, measurementSystem: 'imperial' } });
+            pending.complete();
+            TestBed.tick();
+
+            expect(facade.user()).toBeNull();
+            expect(facade.globalError()).toBeNull();
+            expect(TestBed.inject(MeasurementSystemService).system()).toBe('metric');
+            expect(syncProfileTheme).not.toHaveBeenCalled();
+        },
+    );
+
     it('leaves the initial read running when asked to save without an account baseline', async () => {
         const result = new Subject<UserProfileOverview | null>();
         userService.getOverview.mockReturnValueOnce(result);

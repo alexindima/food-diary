@@ -26,6 +26,7 @@ export * from './dialog/fd-ui-dialog-ref';
 export * from './dialog/fd-ui-modal.directive';
 export * from './dialog/provide-dialog-navigation';
 export * from './dialog-shell/fd-ui-dialog-shell';
+export * from './dropdown/fd-ui-dropdown';
 export * from './emoji-picker/fd-ui-emoji-picker';
 export * from './empty-state/fd-ui-empty-state';
 export * from './entity-card/fd-ui-entity-card';

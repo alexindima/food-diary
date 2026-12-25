@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261224014537_AllowUnsetActivityLevel";
+        public override string LastMigrationId => "20261224235754_AddUserMeasurementSystem";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5451,6 +5451,13 @@ namespace FoodDiary.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("text")
                         .HasDefaultValue("en");
+
+                    b.Property<string>("MeasurementSystem")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("metric");
 
                     b.Property<DateTime?>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");

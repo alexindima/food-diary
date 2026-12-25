@@ -34,6 +34,7 @@ import { PwaInstallCardComponent } from '../../../../components/shared/pwa-insta
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../services/unsaved-changes.service';
 import { SessionEventsService } from '../../../../shared/auth/session-events.service';
 import { ImageUploadFacade } from '../../../../shared/lib/image-upload.facade';
+import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import { type ActivityLevelOption, type Gender, UpdateUserAppearanceDto, type User } from '../../../../shared/models/user.data';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
@@ -117,6 +118,7 @@ export class UserManageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly facade = inject(ProfileManageFacade);
+    private readonly measurements = inject(MeasurementSystemService);
     private readonly imageUploadFacade = inject(ImageUploadFacade);
     private readonly unsavedChangesService = inject(UnsavedChangesService);
     private readonly sessions = inject(SessionEventsService);
@@ -415,9 +417,7 @@ export class UserManageComponent {
     protected commitField(field: AutosaveField): void {
         const values = this.readUserFormValues();
         const value = values[field];
-        if (isAppearanceField(field)) {
-            this.facade.previewAppearance(values);
-        }
+        this.previewPreference(field, values);
         if (field === 'birthDate' && this.birthDateInputInvalid()) {
             return;
         }
@@ -431,6 +431,15 @@ export class UserManageComponent {
         }
 
         this.queueAutosave(field, value);
+    }
+
+    private previewPreference(field: AutosaveField, values: UserFormValues): void {
+        if (isAppearanceField(field)) {
+            this.facade.previewAppearance(values);
+        } else if (field === 'measurementSystem' && this.measurements.system() !== values.measurementSystem) {
+            this.comparisonWidgets()?.resetHeightInputDrafts();
+            this.measurements.setSystem(values.measurementSystem);
+        }
     }
 
     private queueAutosave(field: AutosaveField, value: UserFormValues[AutosaveField]): void {
@@ -499,22 +508,23 @@ export class UserManageComponent {
         this.lastSyncedUserFormData.update(baseline => ({ ...baseline, [field]: saved[field] }));
         if (this.readUserFormValues()[field] === submitted[field]) {
             this.userFormModel.update(current => ({ ...current, [field]: saved[field] }));
-            if (isAppearanceField(field) && saved[field] !== submitted[field]) {
-                this.facade.previewAppearance(this.readUserFormValues());
+            if (saved[field] !== submitted[field]) {
+                this.previewPreference(field, this.readUserFormValues());
             }
         }
     }
 
     private handleAutosaveFailure(field: AutosaveField, submitted: UserFormValues): void {
-        if (isAppearanceField(field)) {
+        const revert = isAppearanceField(field) || field === 'measurementSystem' || field === 'language' || field === 'timeZoneId';
+        if (revert) {
             if (this.readUserFormValues()[field] !== submitted[field]) {
                 return;
             }
             const previous = this.lastSyncedUserFormData()[field];
             this.userFormModel.update(current => ({ ...current, [field]: previous }));
-            this.facade.previewAppearance(this.readUserFormValues());
+            this.previewPreference(field, this.readUserFormValues());
         }
-        const retryFrom = isAppearanceField(field) ? this.lastSyncedUserFormData()[field] : submitted[field];
+        const retryFrom = revert ? this.lastSyncedUserFormData()[field] : submitted[field];
         this.autosaveError?.dismiss();
         this.autosaveError = this.toastService.error(this.translateService.instant('USER_MANAGE.UPDATE_ERROR'), {
             action: this.translateService.instant('ERRORS.RETRY'),
@@ -526,7 +536,7 @@ export class UserManageComponent {
                 if (this.readUserFormValues()[field] !== retryFrom) {
                     return;
                 }
-                if (isAppearanceField(field)) {
+                if (revert) {
                     this.userFormModel.update(current => ({ ...current, [field]: submitted[field] }));
                 }
                 this.commitField(field);
@@ -677,6 +687,7 @@ export class UserManageComponent {
             ...userData,
         };
         this.userForm().reset(formData);
+        this.previewPreference('measurementSystem', formData);
         this.lastSyncedUserFormData.set(formData);
     }
 
@@ -751,6 +762,7 @@ export class UserManageComponent {
 
     protected discardUserFormChanges(): void {
         this.userForm().reset(this.lastSyncedUserFormData());
+        this.previewPreference('measurementSystem', this.lastSyncedUserFormData());
         this.editingMetrics.set(false);
         this.comparisonWidgets()?.resetHeightInputDrafts();
         this.facade.clearGlobalError();

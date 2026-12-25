@@ -9,7 +9,8 @@ public readonly record struct UserPreferenceUpdate(
     bool? PushNotificationsEnabled = null,
     bool? FastingPushNotificationsEnabled = null,
     bool? SocialPushNotificationsEnabled = null,
-    string? SurfaceStyle = null) {
+    string? SurfaceStyle = null,
+    string? MeasurementSystem = null) {
     public int? FastingCheckInReminderHours => ReminderDelays.FirstHours;
     public int? FastingCheckInFollowUpReminderHours => ReminderDelays.FollowUpHours;
 
@@ -24,8 +25,9 @@ public readonly record struct UserPreferenceUpdate(
         bool? socialPushNotificationsEnabled = null,
         int? fastingCheckInReminderHours = null,
         int? fastingCheckInFollowUpReminderHours = null,
-        string? surfaceStyle = null)
+        string? surfaceStyle = null,
+        string? measurementSystem = null)
         : this(new FastingReminderDelayUpdate(fastingCheckInReminderHours, fastingCheckInFollowUpReminderHours),
             dashboardLayoutJson, language, theme, uiStyle, pushNotificationsEnabled, fastingPushNotificationsEnabled,
-            socialPushNotificationsEnabled, surfaceStyle) { }
+            socialPushNotificationsEnabled, surfaceStyle, measurementSystem) { }
 }

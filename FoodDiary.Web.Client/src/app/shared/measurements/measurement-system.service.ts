@@ -1,14 +1,13 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, Service, signal } from '@angular/core';
 
-import { BrowserStorageService } from '../platform/browser-storage.service';
+import type { MeasurementSystem } from '../models/user.data';
+
+export type { MeasurementSystem } from '../models/user.data';
 
 const POUNDS_PER_KILOGRAM = 2.2046226218;
 const CENTIMETERS_PER_INCH = 2.54;
 const INCHES_PER_FOOT = 12;
 const DECIMAL_BASE = 10;
-const STORAGE_KEY = 'fd_measurement_system';
-
-export type MeasurementSystem = 'metric' | 'imperial';
 
 export type ImperialHeight = {
     feet: number;
@@ -17,8 +16,7 @@ export type ImperialHeight = {
 
 @Service()
 export class MeasurementSystemService {
-    private readonly storage = inject(BrowserStorageService);
-    private readonly systemState = signal<MeasurementSystem>(this.readStoredSystem());
+    private readonly systemState = signal<MeasurementSystem>('metric');
 
     public readonly system = this.systemState.asReadonly();
     public readonly weightUnitKey = computed(() => (this.system() === 'imperial' ? 'GENERAL.UNITS.LB' : 'GENERAL.UNITS.KG'));
@@ -26,7 +24,6 @@ export class MeasurementSystemService {
 
     public setSystem(system: MeasurementSystem): void {
         this.systemState.set(system);
-        this.storage.setItem('local', STORAGE_KEY, system);
     }
 
     public displayWeight(weightKg: number, fractionDigits = 1): number {
@@ -51,10 +48,6 @@ export class MeasurementSystemService {
 
     public canonicalHeight(feet: number, inches: number): number {
         return imperialHeightToCentimeters(feet, inches);
-    }
-
-    private readStoredSystem(): MeasurementSystem {
-        return this.storage.getItem('local', STORAGE_KEY) === 'imperial' ? 'imperial' : 'metric';
     }
 }
 

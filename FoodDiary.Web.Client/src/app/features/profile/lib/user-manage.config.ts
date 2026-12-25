@@ -14,7 +14,7 @@ export const MAX_FASTING_REMINDER_HOURS = 168;
 export const TEST_NOTIFICATION_DELAY_SECONDS = 20;
 
 export const ACTIVITY_LEVEL_OPTIONS: ActivityLevelOption[] = ['MINIMAL', 'LIGHT', 'MODERATE', 'HIGH', 'EXTREME'];
-export const LANGUAGE_CODES = ['en', 'ru'];
+export const LANGUAGE_CODES = ['ru', 'en'];
 
 export const DEFAULT_DIETOLOGIST_PERMISSIONS: DietologistPermissions = {
     shareProfile: true,

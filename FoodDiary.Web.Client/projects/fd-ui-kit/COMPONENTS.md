@@ -1061,6 +1061,12 @@ The sidebar exposes one navigation landmark named by `brandTitle`. Its visual se
 
 Route items can supply `activeMatchOptions` for Angular's active-link comparison. A report link can match its path exactly while ignoring filter query parameters.
 
+#### `fd-ui-dropdown`
+
+Use a dropdown for custom interactive content such as a search field and results. Render it with `@if` while open, pass the native trigger as `[origin]`, and give the panel a localized `ariaLabel`. The panel matches the trigger width and can open above or below it.
+
+Set `aria-haspopup="dialog"` and `aria-expanded` on the trigger. Handle `(dismissed)` by closing the panel. Escape restores trigger focus. Clicking outside leaves the clicked control available. The consumer handles initial focus, selection and returning focus after a choice. See **Components/Dropdown/CitySearch**.
+
 #### `fd-ui-menu`, `fd-ui-menu-item`, `fd-ui-menu-trigger`, `fd-ui-menu-divider`
 
 Tab and Shift+Tab dismiss the portal and let the browser continue from the native trigger in document order. Escape and item selection return focus to that trigger. A projected search field can use `fdUiFocusWhen` to focus after attachment on each opening; see **Components/Menu/WithSearch**.

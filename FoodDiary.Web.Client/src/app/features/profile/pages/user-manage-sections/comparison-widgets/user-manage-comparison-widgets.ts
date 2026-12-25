@@ -18,7 +18,6 @@ import {
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { fdUiIsComposing } from 'fd-ui-kit';
-import { FdUiAutocompleteComponent, type FdUiAutocompleteOption } from 'fd-ui-kit/autocomplete/fd-ui-autocomplete';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -29,10 +28,12 @@ import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-
 import { MeasurementSystemService } from '../../../../../shared/measurements/measurement-system.service';
 import type { ImageSelection } from '../../../../../shared/models/image-upload.data';
 import type { ActivityLevelOption, Gender } from '../../../../../shared/models/user.data';
+import { TimeZonePickerComponent } from '../../../../../shared/ui/time-zone-picker/time-zone-picker';
 import { APP_THEMES_BY_NAME, DEFAULT_APP_THEME } from '../../../../../theme/app-theme.config';
 import type { UserFormValues, UserManageAccountFormPatch, UserManageBodyFormPatch } from '../../../lib/user-manage.types';
 import type { AutosaveField } from '../../../lib/user-manage-form.mapper';
 import { AppearanceSamplesComponent } from '../appearance-samples/appearance-samples';
+import { LocaleChoicesComponent } from '../locale-choices/locale-choices';
 import { ProfileCoverComponent } from '../profile-cover/profile-cover';
 import { ProfileMetricsComponent } from './profile-metrics';
 
@@ -52,7 +53,8 @@ type ImperialHeightDraft = {
         AppearanceSamplesComponent,
         ProfileCoverComponent,
         ProfileMetricsComponent,
-        FdUiAutocompleteComponent,
+        TimeZonePickerComponent,
+        LocaleChoicesComponent,
         FdUiCardComponent,
         FdUiDateInputComponent,
         FdUiIconComponent,
@@ -105,7 +107,6 @@ export class UserManageComparisonWidgetsComponent {
     public readonly heightInputInvalidChange = output<boolean>();
     public readonly weightRetry = output();
     public readonly waistRetry = output();
-    protected readonly timeZoneQuery = signal<string | null>(null);
     protected readonly dietologistStatusKey = computed(() => {
         const status = this.dietologistStatus();
         if (status === null) {
@@ -117,42 +118,11 @@ export class UserManageComparisonWidgetsComponent {
             connected: 'USER_MANAGE.DIETOLOGIST_STATUS_CONNECTED',
         }[status];
     });
-    protected readonly timeZoneValue = computed(() => this.timeZoneQuery() ?? this.userForm().timeZoneId().value());
-    protected readonly timeZoneOptions = computed<Array<FdUiAutocompleteOption<string>>>(() => {
-        const selected = this.userForm().timeZoneId().value();
-        const available = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
-        const zones = new Set(['UTC', ...available]);
-        if (selected !== null && selected.length > 0) {
-            zones.add(selected);
-        }
-        return [...zones].sort().map(value => ({ label: value, value }));
-    });
-    protected readonly filteredTimeZoneOptions = computed(() => {
-        const query = (this.timeZoneQuery() ?? '').trim().replaceAll('_', ' ').toLowerCase();
-        return this.timeZoneOptions().filter(option => option.label.replaceAll('_', ' ').toLowerCase().includes(query));
-    });
-
-    protected resetTimeZoneSearch(): void {
-        this.timeZoneQuery.set(null);
-    }
-
-    protected onTimeZoneTouch(): void {
-        this.resetTimeZoneSearch();
-        this.userForm().timeZoneId().markAsTouched();
-    }
-
-    protected onTimeZoneSelected(option: FdUiAutocompleteOption<string>): void {
-        this.resetTimeZoneSearch();
-        if (option.value !== this.userForm().timeZoneId().value()) {
-            this.commitSelection('timeZoneId', option.value);
-        }
-    }
-
     protected readonly measurementSystem = this.measurements.system;
 
     protected readonly selectedTheme = computed(() => APP_THEMES_BY_NAME[this.userForm().theme().value() ?? DEFAULT_APP_THEME].labelKey);
     protected readonly selectedLanguage = computed(
-        () => this.languageOptions().find(option => option.value === this.userForm().language().value())?.label,
+        () => this.languageOptions().find(option => option.value === (this.userForm().language().value() ?? 'en'))?.label,
     );
 
     protected onSectionClick(event: MouseEvent): void {
@@ -262,7 +232,7 @@ export class UserManageComparisonWidgetsComponent {
         }
     }
 
-    protected commitSelection<K extends 'gender' | 'theme' | 'uiStyle' | 'surfaceStyle' | 'language' | 'timeZoneId'>(
+    protected commitSelection<K extends 'gender' | 'theme' | 'uiStyle' | 'surfaceStyle' | 'language' | 'timeZoneId' | 'measurementSystem'>(
         field: K,
         value: UserFormValues[K],
     ): void {
@@ -272,11 +242,6 @@ export class UserManageComparisonWidgetsComponent {
 
     protected onHeightChange(value: string | number | null): void {
         this.userFormPatch.emit({ heightCm: this.heightPartValue(value) });
-    }
-
-    protected onMeasurementSystemChange(value: string | null): void {
-        this.resetHeightInputDrafts();
-        this.measurements.setSystem(value === 'imperial' ? 'imperial' : 'metric');
     }
 
     protected readonly heightErrors = computed(() => {

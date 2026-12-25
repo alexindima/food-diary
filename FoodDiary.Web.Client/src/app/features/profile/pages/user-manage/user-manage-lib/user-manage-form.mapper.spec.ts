@@ -98,6 +98,7 @@ describe('user manage form mapper', () => {
     it('should normalize legacy user values into form patch', () => {
         expect(mapUserToForm(USER)).toEqual({
             timeZoneId: null,
+            measurementSystem: 'metric',
             email: USER.email,
             firstName: USER.firstName,
             lastName: USER.lastName,
@@ -151,8 +152,8 @@ describe('user manage form mapper', () => {
             value: 'MINIMAL',
         });
         expect(options.languageOptions).toEqual([
-            { label: 'translated:USER_MANAGE.LANGUAGE_OPTIONS.EN', value: 'en' },
             { label: 'translated:USER_MANAGE.LANGUAGE_OPTIONS.RU', value: 'ru' },
+            { label: 'translated:USER_MANAGE.LANGUAGE_OPTIONS.EN', value: 'en' },
         ]);
     });
 });

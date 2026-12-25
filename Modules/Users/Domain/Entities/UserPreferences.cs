@@ -7,6 +7,7 @@ namespace FoodDiary.Modules.Users.Domain.Entities;
 public sealed class UserPreferences : AggregateRoot<UserId> {
     public string? DashboardLayoutJson { get; internal set; }
     public string? Language { get; internal set; }
+    public string MeasurementSystem { get; internal set; } = "metric";
     public string? Theme { get; internal set; }
     public string? UiStyle { get; internal set; }
     public string SurfaceStyle { get; internal set; } = SurfaceStyleCode.Default.Value;

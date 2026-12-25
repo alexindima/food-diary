@@ -14,9 +14,7 @@ import { UserManageComparisonWidgetsComponent } from './user-manage-comparison-w
 
 let fixture: ComponentFixture<UserManageComparisonWidgetsComponent>;
 let userForm: FieldTree<UserFormValues>;
-let input: HTMLInputElement;
 let patched: Mock<(patch: Partial<UserFormValues>) => void>;
-let originalMeasurementSystem: string | null;
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
 const originalHeightCm = 170;
 const fullHeightCm = 170.2;
@@ -25,7 +23,6 @@ const inchesOnlyHeightCm = 17.8;
 const tallerHeightCm = 180;
 
 beforeEach(() => {
-    originalMeasurementSystem = localStorage.getItem('fd_measurement_system');
     Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
     vi.spyOn(Intl, 'supportedValuesOf').mockReturnValue(['America/New_York', 'Asia/Tbilisi', 'Europe/Paris']);
     TestBed.configureTestingModule({
@@ -62,19 +59,9 @@ beforeEach(() => {
         }
     });
     fixture.detectChanges();
-    const control = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('fd-ui-autocomplete input');
-    if (control === null) {
-        throw new Error('Time zone search input was not rendered');
-    }
-    input = control;
 });
 
 afterEach(() => {
-    if (originalMeasurementSystem === null) {
-        localStorage.removeItem('fd_measurement_system');
-    } else {
-        localStorage.setItem('fd_measurement_system', originalMeasurementSystem);
-    }
     vi.restoreAllMocks();
     if (originalScrollIntoView === undefined) {
         Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
@@ -270,97 +257,24 @@ describe('Personal picker commits', () => {
     });
 });
 
-describe('Profile time zone saved selection', () => {
-    it('preserves the saved zone without dirtying the profile when Enter follows focus alone', async () => {
-        input.focus();
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        fixture.detectChanges();
-
-        expect(input.value).toBe('Asia/Tbilisi');
-        expect(userForm.timeZoneId().value()).toBe('Asia/Tbilisi');
-        expect(userForm().dirty()).toBe(false);
-        expect(patched).not.toHaveBeenCalled();
-    });
-});
-
-describe('Profile time zone search', () => {
-    it('filters city names without changing or dirtying the saved time zone', () => {
-        search('NEW YORK');
-
-        expect(optionLabels()).toEqual(['America/New_York']);
-        expect(userForm.timeZoneId().value()).toBe('Asia/Tbilisi');
-        expect(userForm().dirty()).toBe(false);
-        expect(patched).not.toHaveBeenCalled();
-    });
-
-    it('restores the selected time zone when a search is cancelled or blurred', () => {
-        search('Paris');
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        fixture.detectChanges();
-
-        expect(input.value).toBe('Asia/Tbilisi');
-        expect(input.getAttribute('aria-expanded')).toBe('false');
-
-        search('no matching zone');
-        expect(document.querySelector('[role="listbox"]')?.textContent).toContain('USER_MANAGE.TIME_ZONE_NO_RESULTS');
-        input.dispatchEvent(new FocusEvent('blur'));
-        fixture.detectChanges();
-
-        expect(input.value).toBe('Asia/Tbilisi');
-        expect(userForm.timeZoneId().value()).toBe('Asia/Tbilisi');
-        expect(userForm().dirty()).toBe(false);
-        expect(patched).not.toHaveBeenCalled();
-    });
-
-    it('commits only the chosen option when selected with the keyboard', () => {
-        search('Paris');
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        fixture.detectChanges();
-
-        expect(patched).toHaveBeenCalledExactlyOnceWith({ timeZoneId: 'Europe/Paris' });
-        expect(userForm.timeZoneId().value()).toBe('Europe/Paris');
-        expect(input.value).toBe('Europe/Paris');
-        expect(input.getAttribute('aria-expanded')).toBe('false');
-    });
-
-    it('can select with Enter after correcting a search with no matches', () => {
-        search('no matching zone');
-        search('Paris');
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        fixture.detectChanges();
-
-        expect(patched).toHaveBeenCalledExactlyOnceWith({ timeZoneId: 'Europe/Paris' });
-        expect(input.value).toBe('Europe/Paris');
-    });
-
-    it('commits a mouse selection without losing it when focus returns to the field', () => {
-        search('New York');
-        const option = document.querySelector<HTMLButtonElement>('[role="option"]');
-        if (option === null) {
-            throw new Error('Matching time zone option was not rendered');
+describe('Profile time zone selection', () => {
+    it('keeps the quick choices visible and closes the dropdown with its section without committing a search', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        const section = host.querySelector<HTMLDetailsElement>('[data-profile-settings="locale"]');
+        if (section === null) {
+            throw new Error('Expected locale settings');
         }
-        input.dispatchEvent(new FocusEvent('blur', { relatedTarget: option }));
-        option.click();
+        section.open = true;
+        section.querySelector<HTMLButtonElement>('.zone-picker__trigger')?.click();
         fixture.detectChanges();
-
-        expect(patched).toHaveBeenCalledExactlyOnceWith({ timeZoneId: 'America/New_York' });
-        expect(input.value).toBe('America/New_York');
-        expect(document.activeElement).toBe(input);
-        expect(input.getAttribute('aria-expanded')).toBe('false');
-    });
-
-    it('keeps a saved IANA alias selectable when the browser does not list it', () => {
-        userForm.timeZoneId().value.set('Europe/Kyiv');
+        expect(document.querySelector('.zone-picker__panel input')).toBeTruthy();
+        expect(section.querySelector('fd-locale-choices')).toBeTruthy();
+        section.open = false;
+        section.dispatchEvent(new Event('toggle'));
         fixture.detectChanges();
-        search('Kyiv');
-
-        expect(optionLabels()).toEqual(['Europe/Kyiv']);
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        fixture.detectChanges();
-        expect(input.value).toBe('Europe/Kyiv');
+        expect(section.querySelector('fd-locale-choices')).toBeTruthy();
+        expect(document.querySelector('.zone-picker__panel')).toBeNull();
+        expect(userForm.timeZoneId().value()).toBe('Asia/Tbilisi');
         expect(patched).not.toHaveBeenCalled();
     });
 });
@@ -426,31 +340,6 @@ describe('Profile imperial height editing', () => {
 });
 
 describe('Profile account and measurement defaults', () => {
-    it('keeps the saved zone and allows selecting UTC when the browser has no time zone enumeration', () => {
-        const saved = Object.getOwnPropertyDescriptor(Intl, 'supportedValuesOf');
-        if (saved === undefined) {
-            throw new Error('Expected an installed time zone enumeration fixture');
-        }
-        Object.defineProperty(Intl, 'supportedValuesOf', { configurable: true, value: undefined });
-        try {
-            userForm.timeZoneId().value.set('Europe/Kyiv');
-            fixture.detectChanges();
-
-            search('Kyiv');
-            expect(optionLabels()).toEqual(['Europe/Kyiv']);
-            expect(patched).not.toHaveBeenCalled();
-            search('UTC');
-            expect(optionLabels()).toEqual(['UTC']);
-            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-            fixture.detectChanges();
-
-            expect(userForm.timeZoneId().value()).toBe('UTC');
-            expect(patched).toHaveBeenCalledExactlyOnceWith({ timeZoneId: 'UTC' });
-        } finally {
-            Object.defineProperty(Intl, 'supportedValuesOf', saved);
-        }
-    });
-
     it('pairs name fields and birth date with gender after the account email', () => {
         const host = fixture.nativeElement as HTMLElement;
         const fields = host.querySelectorAll('[data-profile-settings="personal"] .settings__fields > *');
@@ -541,15 +430,4 @@ function editImperialPart(index: number, value: string): void {
     control.value = value;
     control.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-}
-
-function search(query: string): void {
-    input.focus();
-    input.value = query;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    fixture.detectChanges();
-}
-
-function optionLabels(): string[] {
-    return Array.from(document.querySelectorAll('[role="option"]'), option => option.textContent.trim());
 }

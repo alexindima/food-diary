@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3240,
-    "symbols": 997,
+    "typescriptFiles": 3248,
+    "symbols": 1000,
     "routes": 120,
     "features": 47,
-    "specs": 1034,
+    "specs": 1036,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 587,
+      "Component": 590,
       "Directive": 24,
       "Facade": 96,
       "Other": 46,
@@ -1323,6 +1323,7 @@
         "AppearanceLandscapeComponent",
         "AppearanceSamplesComponent",
         "ChangePasswordDialogComponent",
+        "LocaleChoicesComponent",
         "PasskeysFacade",
         "PasswordSuccessDialogComponent",
         "PrivacyConsentDialogComponent",
@@ -2090,6 +2091,13 @@
       "selector": "ng-template[fdUiModal]",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-modal.directive.ts",
       "line": 8
+    },
+    {
+      "name": "FdUiDropdownComponent",
+      "role": "Component",
+      "selector": "fd-ui-dropdown",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
+      "line": 11
     },
     {
       "name": "FdUiEmojiPickerComponent",
@@ -6548,7 +6556,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "PrivacySettingsComponent",
@@ -6583,7 +6591,7 @@
       "role": "Component",
       "selector": "fd-user-manage-comparison-widgets",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "line": 68
+      "line": 70
     },
     {
       "name": "UserManageConnectedDevicesComponent",
@@ -6612,6 +6620,13 @@
       "selector": "fd-user-manage-dietologist-summary",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-summary/user-manage-dietologist-summary.ts",
       "line": 20
+    },
+    {
+      "name": "LocaleChoicesComponent",
+      "role": "Component",
+      "selector": "fd-locale-choices",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/locale-choices/locale-choices.ts",
+      "line": 15
     },
     {
       "name": "UserManageNotificationsCardComponent",
@@ -6702,7 +6717,7 @@
       "role": "Component",
       "selector": "fd-user-manage",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "line": 113
+      "line": 114
     },
     {
       "name": "DietologistPromoComponent",
@@ -7696,7 +7711,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 54
+      "line": 55
     },
     {
       "name": "GlobalErrorHandler",
@@ -8354,7 +8369,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/bootstrap/app-bootstrap.service.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "DevelopmentToolError",
@@ -8515,7 +8530,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/measurements/measurement-system.service.ts",
-      "line": 19
+      "line": 18
     },
     {
       "name": "ProductFilters",
@@ -8529,14 +8544,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 80
+      "line": 83
     },
     {
       "name": "UpdateUserAppearanceDto",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/models/user.data.ts",
-      "line": 125
+      "line": 130
     },
     {
       "name": "BrowserNotificationCapabilityService",
@@ -8756,11 +8771,18 @@
       "line": 5
     },
     {
+      "name": "TimeZonePickerComponent",
+      "role": "Component",
+      "selector": "fd-time-zone-picker",
+      "path": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.ts",
+      "line": 37
+    },
+    {
       "name": "AppComponent",
       "role": "Component",
       "selector": "fd-root",
       "path": "FoodDiary.Web.Client/src/app/shell/app.ts",
-      "line": 83
+      "line": 85
     },
     {
       "name": "AdminPanelLauncherService",
@@ -9426,8 +9448,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4477,
-      "russianProperties": 4477,
+      "englishProperties": 4485,
+      "russianProperties": 4485,
       "countsMatch": true
     },
     {

@@ -184,6 +184,7 @@ public sealed class UserHttpMappingsTests {
         Assert.Equal(lastLoginAtUtc, response.LastLoginAtUtc);
         Assert.Equal(aiConsentAcceptedAt, response.AiConsentAcceptedAt);
         Assert.True(response.HasGoogleIdentity);
+        Assert.Equal("imperial", response.MeasurementSystem);
     }
 
     [Fact]
@@ -234,6 +235,7 @@ public sealed class UserHttpMappingsTests {
         ProfileOverviewHttpResponse response = model.ToHttpResponse();
 
         Assert.Equal(userId, response.User.Id);
+        Assert.Equal("imperial", response.User.MeasurementSystem);
         Assert.True(response.NotificationPreferences.PushNotificationsEnabled);
         Assert.Single(response.WebPushSubscriptions);
         Assert.Equal("push.example", response.WebPushSubscriptions[0].EndpointHost);
@@ -284,5 +286,6 @@ public sealed class UserHttpMappingsTests {
             IsEmailConfirmed: true,
             LastLoginAtUtc: lastLoginAtUtc,
             AiConsentAcceptedAt: aiConsentAcceptedAt,
-            HasGoogleIdentity: true);
+            HasGoogleIdentity: true,
+            MeasurementSystem: "imperial");
 }

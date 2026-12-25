@@ -11,7 +11,8 @@ public readonly record struct UserPreferenceState(
     bool FastingPushNotificationsEnabled,
     bool SocialPushNotificationsEnabled,
     FastingReminderSchedule ReminderDelays,
-    string SurfaceStyle = "normal") {
+    string SurfaceStyle = "normal",
+    string MeasurementSystem = "metric") {
     public int FastingCheckInReminderHours => ReminderDelays.FirstHours;
     public int FastingCheckInFollowUpReminderHours => ReminderDelays.FollowUpHours;
     public static UserPreferenceState CreateInitial() {

@@ -217,6 +217,23 @@
     white-space: nowrap;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .fd-animated-details::details-content {
+        display: grid;
+        grid-template-rows: minmax(0, 0fr);
+
+        // Clip the collapsing row vertically while keeping field focus rings visible at both sides.
+        overflow: visible clip;
+        transition:
+            grid-template-rows 220ms ease,
+            content-visibility 220ms allow-discrete;
+    }
+
+    .fd-animated-details[open]::details-content {
+        grid-template-rows: minmax(0, 1fr);
+    }
+}
+
 .fd-visually-hidden-focusable {
     &:not(:focus):not(:where(:focus-visible)) {
         position: absolute;

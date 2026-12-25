@@ -61,6 +61,8 @@ internal sealed class UserHttpResponse {
     public DateTime? LastLoginAtUtc { get; init; } = default!;
     [JsonPropertyName("lastName")]
     public string? LastName { get; init; } = default!;
+    [JsonPropertyName("measurementSystem")]
+    public string MeasurementSystem { get; init; } = default!;
     [JsonPropertyName("mustChangePassword")]
     public bool MustChangePassword { get; init; } = default!;
     [JsonPropertyName("profileImage")]

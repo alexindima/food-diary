@@ -1,3 +1,4 @@
+using FluentValidation.Results;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
@@ -134,6 +135,52 @@ public sealed class UpdateUserCommandHandlerTests {
             Assert.Equal("Europe/Paris", user.TimeZoneId);
             Assert.Null(user.FirstName);
         }
+    }
+
+    [Fact]
+    public async Task Handle_MeasurementSystemDefaultsToMetricAndIsPreservedWhenOmitted() {
+        var user = User.Create("units@example.com", "hash");
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(), CreateUserRepository(user),
+            CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
+        UpdateUserCommand command = CreateCommand(user.Id.Value);
+        Assert.Equal("metric", user.MeasurementSystem);
+
+        Result<UserModel> changed = await handler.Handle(command with { MeasurementSystem = "imperial" }, CancellationToken.None);
+        Result<UserModel> languageOnly = await handler.Handle(command with { Language = "ru" }, CancellationToken.None);
+        Result<UserModel> reset = await handler.Handle(command with { MeasurementSystem = "metric" }, CancellationToken.None);
+
+        Assert.Equal("imperial", changed.Value.MeasurementSystem);
+        Assert.Equal("imperial", languageOnly.Value.MeasurementSystem);
+        Assert.Equal("ru", languageOnly.Value.Language);
+        Assert.Equal("metric", reset.Value.MeasurementSystem);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("us")]
+    [InlineData("Imperial")]
+    public async Task Handle_RejectsInvalidMeasurementSystemBeforeMutatingTheProfile(string? measurementSystem) {
+        var user = User.Create("units@example.com", "hash");
+        IUserContextService repository = CreateUserRepository(user);
+        var handler = new UpdateUserCommandHandler(Substitute.For<IBodyGoalLock>(), repository,
+            CreateProfileImageService(CreateImageAssetCleanupService(), AllowImageAssetAccessService.Instance),
+            Substitute.For<IUserCalendarAchievementEvaluationRequest>(), Substitute.For<IUserCurrentWeightProvider>());
+        UpdateUserCommand command = CreateCommand(user.Id.Value) with {
+            FirstName = "Updated",
+            MeasurementSystem = measurementSystem,
+            MeasurementSystemSpecified = true,
+        };
+
+        ValidationResult validation = await new UpdateUserCommandValidator().ValidateAsync(command, CancellationToken.None);
+        Result<UserModel> result = await handler.Handle(command, CancellationToken.None);
+
+        Assert.Contains(validation.Errors, item => string.Equals(item.PropertyName, nameof(UpdateUserCommand.MeasurementSystem), StringComparison.Ordinal));
+        Assert.Equal("Validation.Invalid", result.Error.Code);
+        Assert.Null(user.FirstName);
+        Assert.Equal("metric", user.MeasurementSystem);
+        await repository.DidNotReceive().UpdateUserAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

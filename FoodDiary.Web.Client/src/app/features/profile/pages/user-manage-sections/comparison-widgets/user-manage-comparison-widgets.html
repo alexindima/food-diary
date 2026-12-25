@@ -100,7 +100,7 @@
             <fd-ui-card>
                 <details
                     #personal
-                    class="settings__details"
+                    class="settings__details fd-animated-details"
                     name="profile-account"
                     data-profile-settings="personal"
                     data-tour-id="user-manage-account"
@@ -159,7 +159,12 @@
                         </div>
                     </div>
                 </details>
-                <details class="settings__details" name="profile-account" data-profile-settings="security" [open]="securityRequested()">
+                <details
+                    class="settings__details fd-animated-details"
+                    name="profile-account"
+                    data-profile-settings="security"
+                    [open]="securityRequested()"
+                >
                     <summary>
                         <fd-ui-icon class="settings__icon" name="lock_outline" /><strong>{{
                             'USER_MANAGE.SECURITY_SECTION' | translate
@@ -169,7 +174,7 @@
                     <div class="settings__content"><ng-content select="[profileSecurity]" /></div>
                 </details>
                 <details
-                    class="settings__details"
+                    class="settings__details fd-animated-details"
                     name="profile-account"
                     data-profile-settings="coach"
                     data-tour-id="user-manage-dietologist"
@@ -188,7 +193,7 @@
         <section>
             <h2>{{ 'USER_MANAGE.SETTINGS.APP' | translate }}</h2>
             <fd-ui-card>
-                <details class="settings__details" name="profile-application" data-profile-settings="appearance">
+                <details class="settings__details fd-animated-details" name="profile-application" data-profile-settings="appearance">
                     <summary>
                         <fd-ui-icon class="settings__icon" name="palette" /><strong>{{
                             'USER_MANAGE.COMPARISON.APPEARANCE' | translate
@@ -205,52 +210,38 @@
                         (surfaceStyleSelected)="commitSelection('surfaceStyle', $event)"
                     />
                 </details>
-                <details class="settings__details" name="profile-application" data-profile-settings="locale">
+                <details
+                    #localeSection
+                    class="settings__details fd-animated-details"
+                    name="profile-application"
+                    data-profile-settings="locale"
+                    (toggle)="!localeSection.open && zonePicker.resetSearch()"
+                >
                     <summary>
                         <fd-ui-icon class="settings__icon" name="language" /><strong>{{ 'USER_MANAGE.SETTINGS.LOCALE' | translate }}</strong
                         ><span>{{ selectedLanguage() }}</span
                         ><fd-ui-icon class="settings__arrow" name="expand_more" />
                     </summary>
-                    <div class="settings__content">
-                        <div class="settings__fields">
-                            <fd-ui-select
-                                size="sm"
-                                [formField]="userForm().language"
-                                [label]="'USER_MANAGE.LANGUAGE' | translate"
-                                [options]="languageOptions()"
-                                (valueChange)="commitSelection('language', $event)"
-                            />
-                            <fd-ui-autocomplete
-                                size="sm"
-                                suffixIcon="expand_more"
-                                [showClear]="false"
-                                [value]="timeZoneValue()"
-                                [disabled]="userForm().timeZoneId().disabled()"
-                                [label]="'USER_MANAGE.TIME_ZONE' | translate"
-                                [placeholder]="'USER_MANAGE.TIME_ZONE_SEARCH' | translate"
-                                [emptyText]="'USER_MANAGE.TIME_ZONE_NO_RESULTS' | translate"
-                                [options]="filteredTimeZoneOptions()"
-                                (queryChange)="timeZoneQuery.set($event)"
-                                (optionSelected)="onTimeZoneSelected($event)"
-                                (touch)="onTimeZoneTouch()"
-                                (keydown.escape)="resetTimeZoneSearch()"
-                            />
-                            <p>{{ 'USER_MANAGE.TIME_ZONE_HINT' | translate }}</p>
-                            <fd-ui-select
-                                size="sm"
-                                [value]="measurementSystem()"
-                                [label]="'USER_MANAGE.COMPARISON.UNIT_SYSTEM' | translate"
-                                [options]="[
-                                    { value: 'metric', label: 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_METRIC' | translate },
-                                    { value: 'imperial', label: 'USER_MANAGE.COMPARISON.UNIT_SYSTEM_IMPERIAL' | translate },
-                                ]"
-                                (valueChange)="onMeasurementSystemChange($event)"
-                            />
-                        </div>
+                    <div class="settings__locale">
+                        <fd-locale-choices
+                            [languages]="languageOptions()"
+                            [language]="userForm().language().value() ?? 'en'"
+                            [system]="userForm().measurementSystem().value()"
+                            [languageDisabled]="userForm().language().disabled()"
+                            [systemDisabled]="userForm().measurementSystem().disabled()"
+                            (languageSelected)="commitSelection('language', $event)"
+                            (systemSelected)="commitSelection('measurementSystem', $event)"
+                        />
+                        <fd-time-zone-picker
+                            #zonePicker
+                            [value]="userForm().timeZoneId().value()"
+                            [disabled]="userForm().timeZoneId().disabled()"
+                            (zoneSelected)="commitSelection('timeZoneId', $event)"
+                        />
                     </div>
                 </details>
                 <details
-                    class="settings__details"
+                    class="settings__details fd-animated-details"
                     name="profile-application"
                     data-profile-settings="notifications"
                     data-tour-id="user-manage-notifications"

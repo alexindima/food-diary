@@ -43,4 +43,5 @@ public sealed record UserHttpResponse(
     string SurfaceStyle = "normal",
     bool HasTelegramIdentity = false,
     string? TimeZoneId = null,
-    string GoalsRevision = "");
+    string GoalsRevision = "",
+    string MeasurementSystem = "metric");

@@ -10,6 +10,19 @@ public sealed class UpdateUserHttpRequestJsonTests {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
     [Theory]
+    [InlineData("{\"language\":\"ru\"}", false, null)]
+    [InlineData("{\"measurementSystemSpecified\":true}", false, null)]
+    [InlineData("{\"measurementSystem\":null}", true, null)]
+    [InlineData("{\"measurementSystem\":\"imperial\"}", true, "imperial")]
+    public void Deserialize_TracksMeasurementSystemOnlyWhenIncluded(string json, bool specified, string? value) {
+        UpdateUserHttpRequest request = Assert.IsType<UpdateUserHttpRequest>(JsonSerializer.Deserialize<UpdateUserHttpRequest>(json, Options));
+        UpdateUserCommand command = request.ToCommand(Guid.NewGuid());
+
+        Assert.Equal(specified, command.MeasurementSystemSpecified);
+        Assert.Equal(value, command.MeasurementSystem);
+    }
+
+    [Theory]
     [InlineData("{}", false)]
     [InlineData("{\"language\":\"ru\"}", false)]
     [InlineData("{\"heightCm\":null}", true)]

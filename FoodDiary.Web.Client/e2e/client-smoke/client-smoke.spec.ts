@@ -2359,6 +2359,66 @@ async function observeMetricHeightDraftAsync(height: Locator): Promise<void> {
     });
 }
 
+test('keeps the focus ring visible on both sides of animated profile fields', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await authenticateUserAsync(page);
+    await mockAuthenticatedClientApiAsync(page);
+    await page.goto('/profile');
+
+    const personal = page.locator('details[data-profile-settings="personal"]');
+    await personal.locator('summary').click();
+    const firstName = personal.locator('[data-user-field="firstName"] input');
+    await firstName.click();
+    await expect(firstName).toBeFocused();
+    await expect(personal.locator('.fd-ui-input__control-wrap:focus-within')).not.toHaveCSS('box-shadow', 'none');
+    expect(await personal.evaluate(element => getComputedStyle(element, '::details-content').overflowX)).toBe('visible');
+    await expectNoHorizontalOverflowAsync(page);
+});
+
+test('keeps profile controls and time zone search in place while loading and filtering cities', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await authenticateUserAsync(page);
+    await mockAuthenticatedClientApiAsync(page);
+    await page.goto('/profile');
+    const locale = page.locator('[data-profile-settings="locale"]');
+    await locale.locator('summary').click();
+    const trigger = locale.locator('.zone-picker__trigger');
+    await trigger.scrollIntoViewIfNeeded();
+    const anchor = await trigger.boundingBox();
+    await trigger.click();
+    const panel = page.getByRole('dialog', { name: 'City and time zone' });
+    const search = panel.getByRole('textbox');
+    await expect(search).toBeFocused();
+    await expect(locale.locator('fd-locale-choices')).toBeVisible();
+    const rows = panel.locator('[data-zone-id]');
+    const originalCount = await rows.count();
+    expect(originalCount).toBeGreaterThan(0);
+    const before = await search.boundingBox();
+    await panel.locator('.zone-picker__list').evaluate(el => (el.scrollTop = el.scrollHeight));
+    await expect.poll(async () => rows.count()).toBeGreaterThan(originalCount);
+    await search.fill('Moscow');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('UTC+3');
+    expect(await search.boundingBox()).toEqual(before);
+    expect(await trigger.boundingBox()).toEqual(anchor);
+    await page.setViewportSize({ width: 390, height: 640 });
+    const resizedAnchor = await trigger.boundingBox();
+    await expect.poll(async () => panel.evaluate(el => el.getBoundingClientRect().width)).toBe(resizedAnchor?.width);
+    const panelTop = await panel.evaluate(el => el.getBoundingClientRect().top);
+    const scrollDelta = await page.locator('.fd-root__viewport').evaluate(el => {
+        const previous = el.scrollTop;
+        el.scrollTop -= 24;
+        return previous - el.scrollTop;
+    });
+    expect(scrollDelta).toBeGreaterThan(0);
+    await expect.poll(async () => panel.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(panelTop + scrollDelta, 0);
+    await search.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expectNoHorizontalOverflowAsync(page);
+});
+
 test('crops a profile photo and automatically saves both the upload and removal', async ({ page, baseURL }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const runtimeErrors: string[] = [];

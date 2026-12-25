@@ -13,6 +13,7 @@ internal sealed class UserPreferencesConfiguration : IEntityTypeConfiguration<Us
         builder.Property<uint>("xmin").IsRowVersion();
         builder.Property(state => state.TimeZoneId).HasMaxLength(100);
         builder.Property(state => state.Language).HasDefaultValue("en");
+        builder.Property(state => state.MeasurementSystem).HasMaxLength(16).HasDefaultValue("metric").IsRequired();
         builder.Property(state => state.Theme).HasDefaultValue("ocean");
         builder.Property(state => state.UiStyle).HasDefaultValue("classic");
         builder.Property(state => state.SurfaceStyle).HasMaxLength(16).HasDefaultValue("normal").IsRequired();

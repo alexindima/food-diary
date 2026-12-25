@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
 using FoodDiary.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Entities;
 
 namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
@@ -11,7 +12,7 @@ namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 public sealed class UserStatePersistenceIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private const string ProfileValues = """
         {"DashboardLayout":{"web":["meals","stats"]},"Language":"ru","Theme":"dark","UiStyle":"modern",
-         "SurfaceStyle":"soft","PushNotificationsEnabled":true,"FastingPushNotificationsEnabled":false,
+         "SurfaceStyle":"soft","MeasurementSystem":"imperial","PushNotificationsEnabled":true,"FastingPushNotificationsEnabled":false,
          "SocialPushNotificationsEnabled":false,"FastingCheckInReminderHours":16,"FastingCheckInFollowUpReminderHours":32,
          "TimeZoneId":"Asia/Tbilisi","BirthDate":"1996-01-02T00:00:00+00:00","Gender":"Male",
          "WeightKg":82.5,"DesiredWeightKg":75,"DesiredWaistCm":80,"HeightCm":180,"ActivityLevel":"High",
@@ -20,6 +21,25 @@ public sealed class UserStatePersistenceIntegrationTests(PostgresDatabaseFixture
          "TuesdayCalories":2002,"WednesdayCalories":2003,"ThursdayCalories":2004,"FridayCalories":2005,
          "SaturdayCalories":2006,"SundayCalories":2007}
         """;
+
+    [RequiresDockerFact]
+    public async Task MeasurementSystem_DefaultsToMetricAndSurvivesIndependentProfileChanges() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        context.Users.Add(User.Create("units@example.com", "hash"));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        User user = await context.Users.SingleAsync();
+        Assert.Equal("metric", user.MeasurementSystem);
+
+        user.UpdatePreferences(new UserPreferenceUpdate(measurementSystem: "imperial"));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        user = await context.Users.SingleAsync();
+        user.SetLanguage("ru");
+        await context.SaveChangesAsync();
+
+        Assert.Equal("imperial", await context.Users.Select(item => item.Preferences.MeasurementSystem).SingleAsync());
+    }
 
     [RequiresDockerFact]
     public async Task OwnedProfiles_PreserveEveryMappedValueAndLatestChanges() {

@@ -124,6 +124,7 @@ public sealed class CopiedUserUpdateTests {
             Theme = "dark",
             UiStyle = "modern",
             SurfaceStyle = "matte",
+            MeasurementSystem = "imperial",
             PushNotificationsEnabled = true,
             FastingPushNotificationsEnabled = false,
             SocialPushNotificationsEnabled = false,
@@ -140,6 +141,7 @@ public sealed class CopiedUserUpdateTests {
             () => Assert.Equal("dark", user.Theme),
             () => Assert.Equal("modern", user.UiStyle),
             () => Assert.Equal("matte", user.SurfaceStyle),
+            () => Assert.Equal("imperial", user.MeasurementSystem),
             () => Assert.True(user.PushNotificationsEnabled),
             () => Assert.False(user.FastingPushNotificationsEnabled),
             () => Assert.False(user.SocialPushNotificationsEnabled),
@@ -147,6 +149,18 @@ public sealed class CopiedUserUpdateTests {
             () => Assert.Equal(9, update.FastingCheckInFollowUpReminderHours),
             () => Assert.Equal(4, user.FastingCheckInReminderHours),
             () => Assert.Equal(9, user.FastingCheckInFollowUpReminderHours));
+    }
+
+    [Fact]
+    public void InvalidMeasurementSystem_DoesNotPartiallyApplyPreferences() {
+        var user = User.Create("units@example.test", "hash");
+        user.UpdatePreferences(new UserPreferenceUpdate(language: "ru", measurementSystem: "imperial"));
+
+        Assert.Throws<ArgumentOutOfRangeException>("measurementSystem", () =>
+            user.UpdatePreferences(new UserPreferenceUpdate(language: "en", measurementSystem: "unknown")));
+
+        Assert.Equal("ru", user.Language);
+        Assert.Equal("imperial", user.MeasurementSystem);
     }
 
     [Fact]

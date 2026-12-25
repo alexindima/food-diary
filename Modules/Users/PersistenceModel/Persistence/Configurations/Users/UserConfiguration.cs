@@ -75,6 +75,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User> {
         builder.Ignore(user => user.Theme);
         builder.Ignore(user => user.UiStyle);
         builder.Ignore(user => user.SurfaceStyle);
+        builder.Ignore(user => user.MeasurementSystem);
         builder.Ignore(user => user.PushNotificationsEnabled);
         builder.Ignore(user => user.FastingPushNotificationsEnabled);
         builder.Ignore(user => user.SocialPushNotificationsEnabled);

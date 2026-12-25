@@ -213,6 +213,8 @@ public sealed partial class User {
         }
     }
 
+    public static bool IsValidMeasurementSystem(string? value) => value is "metric" or "imperial";
+
     public void UpdatePreferences(UserPreferenceUpdate update) {
         EnsureNotDeleted();
         if (ApplyPreferencesChanges(
@@ -224,7 +226,8 @@ public sealed partial class User {
             update.FastingPushNotificationsEnabled,
             update.SocialPushNotificationsEnabled,
             update.ReminderDelays,
-            update.SurfaceStyle)) {
+            update.SurfaceStyle,
+            update.MeasurementSystem)) {
             Preferences.Touch();
         }
     }
@@ -363,7 +366,8 @@ public sealed partial class User {
         bool? fastingPushNotificationsEnabled,
         bool? socialPushNotificationsEnabled,
         FastingReminderDelayUpdate reminderDelays,
-        string? surfaceStyle = null) {
+        string? surfaceStyle = null,
+        string? measurementSystem = null) {
         UserPreferenceState state = GetPreferenceState();
         int? fastingCheckInReminderHours = reminderDelays.FirstHours;
         int? fastingCheckInFollowUpReminderHours = reminderDelays.FollowUpHours;
@@ -375,6 +379,12 @@ public sealed partial class User {
         FastingReminderSettings.EnsureHour(fastingCheckInFollowUpReminderHours, nameof(fastingCheckInFollowUpReminderHours));
 
         UserPreferenceState nextState = ApplyPreferenceTextChanges(state, dashboardLayoutJson, language, theme, uiStyle);
+        if (measurementSystem is not null) {
+            if (!IsValidMeasurementSystem(measurementSystem)) {
+                throw new ArgumentOutOfRangeException(nameof(measurementSystem), "Measurement system must be metric or imperial.");
+            }
+            nextState = nextState with { MeasurementSystem = measurementSystem };
+        }
         if (surfaceStyle is not null) {
             if (!SurfaceStyleCode.TryParse(surfaceStyle, out SurfaceStyleCode parsedSurface)) {
                 throw new ArgumentOutOfRangeException(nameof(surfaceStyle), "Surface style must be one of the supported codes.");

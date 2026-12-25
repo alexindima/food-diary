@@ -26,6 +26,7 @@ export function createUserManageFormModel(): UserFormValues {
     return {
         ...profileGoals(null),
         timeZoneId: null,
+        measurementSystem: 'metric',
         email: '',
         firstName: null,
         lastName: null,
@@ -68,6 +69,7 @@ export function buildUserManageSelectOptions(translate: (key: string) => string)
 export function mapUserToForm(user: User): Partial<UserFormValues> {
     return {
         timeZoneId: user.timeZoneId ?? null,
+        measurementSystem: user.measurementSystem ?? 'metric',
         email: user.email,
         firstName: toNullable(user.firstName),
         lastName: toNullable(user.lastName),
@@ -83,7 +85,7 @@ export function mapUserToForm(user: User): Partial<UserFormValues> {
     };
 }
 
-const profileFields = ['firstName', 'lastName', 'birthDate', 'gender', 'language', 'timeZoneId'] as const;
+const profileFields = ['firstName', 'lastName', 'birthDate', 'gender', 'language', 'timeZoneId', 'measurementSystem'] as const;
 export const autosaveFields = [...profileFields, 'theme', 'uiStyle', 'surfaceStyle'] as const;
 export type AutosaveField = (typeof autosaveFields)[number];
 

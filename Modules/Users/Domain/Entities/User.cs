@@ -68,6 +68,7 @@ public sealed partial class User : AggregateRoot<UserId> {
     public string? Theme { get => Preferences.Theme; private set => Preferences.Theme = value; }
     public string? UiStyle { get => Preferences.UiStyle; private set => Preferences.UiStyle = value; }
     public string SurfaceStyle { get => Preferences.SurfaceStyle; private set => Preferences.SurfaceStyle = value; }
+    public string MeasurementSystem { get => Preferences.MeasurementSystem; private set => Preferences.MeasurementSystem = value; }
     public bool PushNotificationsEnabled { get => Preferences.PushNotificationsEnabled; private set => Preferences.PushNotificationsEnabled = value; }
     public bool FastingPushNotificationsEnabled { get => Preferences.FastingPushNotificationsEnabled; private set => Preferences.FastingPushNotificationsEnabled = value; }
     public bool SocialPushNotificationsEnabled { get => Preferences.SocialPushNotificationsEnabled; private set => Preferences.SocialPushNotificationsEnabled = value; }
@@ -390,7 +391,8 @@ public sealed partial class User : AggregateRoot<UserId> {
             SocialPushNotificationsEnabled,
             FastingCheckInReminderHours,
             FastingCheckInFollowUpReminderHours,
-            SurfaceStyle);
+            SurfaceStyle,
+            MeasurementSystem);
     }
 
     private UserPersonalProfileState GetPersonalProfileState() {
@@ -421,6 +423,7 @@ public sealed partial class User : AggregateRoot<UserId> {
         Theme = state.Theme;
         UiStyle = state.UiStyle;
         SurfaceStyle = state.SurfaceStyle;
+        MeasurementSystem = state.MeasurementSystem;
         PushNotificationsEnabled = state.PushNotificationsEnabled;
         FastingPushNotificationsEnabled = state.FastingPushNotificationsEnabled;
         SocialPushNotificationsEnabled = state.SocialPushNotificationsEnabled;

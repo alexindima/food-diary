@@ -1,0 +1,82 @@
+<div class="zone-picker__heading">
+    <span>{{ 'USER_MANAGE.TIME_ZONE' | translate }}</span>
+    @if (device(); as current) {
+        <fd-ui-button
+            class="zone-picker__device"
+            variant="primary"
+            fill="text"
+            size="sm"
+            iconSize="sm"
+            [icon]="onDevice() ? 'check_circle' : 'smartphone'"
+            [disabled]="disabled() || onDevice()"
+            [disabledReason]="
+                onDevice()
+                    ? ('USER_MANAGE.TIME_ZONE_DEVICE' | translate)
+                    : (disabledReason() ?? ('USER_MANAGE.PROFILE_STATUS_SAVING' | translate))
+            "
+            (click)="select(current.id)"
+        >
+            {{ (onDevice() ? 'USER_MANAGE.TIME_ZONE_DEVICE' : 'USER_MANAGE.TIME_ZONE_USE_DEVICE') | translate }}
+        </fd-ui-button>
+    }
+</div>
+<button
+    #trigger
+    type="button"
+    class="zone-picker__trigger"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="searching()"
+    [disabled]="disabled()"
+    [attr.title]="disabled() ? (disabledReason() ?? ('USER_MANAGE.PROFILE_STATUS_SAVING' | translate)) : null"
+    [attr.aria-label]="`${('USER_MANAGE.TIME_ZONE' | translate)} ${selected()?.city ?? value()} ${selected()?.offset ?? ''}`"
+    [fdUiFocusWhen]="restoreFocus()"
+    (fdUiFocused)="restoreFocus.set(false)"
+    (click)="toggle()"
+>
+    <fd-ui-icon name="schedule" />
+    <span>{{ selected()?.city ?? value() }}</span>
+    <span class="zone-picker__offset">{{ selected()?.offset }}</span>
+    <fd-ui-icon name="expand_more" />
+</button>
+<div class="zone-picker__hint">
+    <fd-ui-icon name="info_outline" size="sm" />
+    <span>{{ (value() ? 'USER_MANAGE.TIME_ZONE_HINT' : 'USER_MANAGE.TIME_ZONE_DEFAULT_HINT') | translate }}</span>
+</div>
+@if (searching()) {
+    <fd-ui-dropdown [origin]="trigger" [ariaLabel]="'USER_MANAGE.TIME_ZONE_PICK' | translate" (dismissed)="resetSearch()">
+        <div class="zone-picker__panel" tabindex="-1" (keydown.tab)="leave(trigger)">
+            <fd-ui-input
+                prefixIcon="search"
+                inputMode="search"
+                autocomplete="off"
+                [ariaLabel]="'USER_MANAGE.TIME_ZONE_SEARCH' | translate"
+                [placeholder]="'USER_MANAGE.TIME_ZONE_SEARCH' | translate"
+                [fdUiFocusWhen]="true"
+                [value]="query()"
+                (valueChange)="setQuery($event)"
+                (keydown)="onSearchKey($event)"
+            />
+            <div #list class="zone-picker__list" (scroll)="onScroll(list)">
+                @for (option of matches().rows; track option.id) {
+                    <button
+                        #optionButton
+                        tabindex="-1"
+                        type="button"
+                        class="zone-picker__option"
+                        [attr.data-zone-id]="option.id"
+                        [attr.aria-pressed]="option.id === value()"
+                        [disabled]="disabled()"
+                        (click)="select(option.id)"
+                        (keydown)="onOptionKey($event, $index)"
+                    >
+                        <span>{{ option.city }}</span>
+                        <span class="zone-picker__offset">{{ option.offset }}</span>
+                        <fd-ui-icon name="check_circle" />
+                    </button>
+                } @empty {
+                    <div class="zone-picker__empty" role="status">{{ 'USER_MANAGE.TIME_ZONE_NO_RESULTS' | translate }}</div>
+                }
+            </div>
+        </div>
+    </fd-ui-dropdown>
+}

@@ -31,19 +31,6 @@
         &:last-child {
             border: none;
         }
-        @media (prefers-reduced-motion: no-preference) {
-            &::details-content {
-                display: grid;
-                grid-template-rows: minmax(0, 0fr);
-                overflow: clip;
-                transition:
-                    grid-template-rows 220ms ease,
-                    content-visibility 220ms allow-discrete;
-            }
-            &[open]::details-content {
-                grid-template-rows: minmax(0, 1fr);
-            }
-        }
     }
     summary {
         display: grid;
@@ -123,12 +110,14 @@
     &__details:where([open]) .settings__arrow {
         transform: rotate(180deg);
     }
+    &__locale {
+        min-block-size: 0;
+    }
     &__fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--fd-space-md) var(--fd-space-sm);
         > p,
-        fd-ui-autocomplete,
         fd-ui-input[type='email'] {
             grid-column: 1/-1;
         }

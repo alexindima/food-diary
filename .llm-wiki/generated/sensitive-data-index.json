@@ -92,7 +92,7 @@
       "name": "MustChangePassword",
       "type": "bool",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 65
+      "line": 67
     },
     {
       "category": "credential",
@@ -3263,7 +3263,7 @@
       "name": "WeightKg",
       "type": "double?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 89
+      "line": 91
     },
     {
       "category": "health",
@@ -8191,28 +8191,28 @@
       "name": "FastingPushNotificationsEnabled",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 72
+      "line": 73
     },
     {
       "category": "health",
       "name": "FastingCheckInReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 74
+      "line": 75
     },
     {
       "category": "health",
       "name": "FastingCheckInFollowUpReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 75
+      "line": 76
     },
     {
       "category": "health",
       "name": "NutritionProfile",
       "type": "UserNutritionProfile",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 127
+      "line": 128
     },
     {
       "category": "health",
@@ -8380,21 +8380,21 @@
       "name": "FastingPushNotificationsEnabled",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 14
+      "line": 15
     },
     {
       "category": "health",
       "name": "FastingCheckInReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 16
+      "line": 17
     },
     {
       "category": "health",
       "name": "FastingCheckInFollowUpReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "health",
@@ -9094,42 +9094,42 @@
       "name": "BirthDate",
       "type": "DateTime?",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 52
+      "line": 53
     },
     {
       "category": "health",
       "name": "BirthDateSpecified",
       "type": "bool",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 61
+      "line": 62
     },
     {
       "category": "health",
       "name": "HydrationGoal",
       "type": "double?",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 63
+      "line": 64
     },
     {
       "category": "health",
       "name": "HydrationGoalSpecified",
       "type": "bool",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 72
+      "line": 73
     },
     {
       "category": "health",
       "name": "HeightCm",
       "type": "double?",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 74
+      "line": 75
     },
     {
       "category": "health",
       "name": "HeightCmSpecified",
       "type": "bool",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 83
+      "line": 84
     },
     {
       "category": "health",
@@ -10795,35 +10795,35 @@
       "name": "TelegramUserId",
       "type": "long?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 76
+      "line": 77
     },
     {
       "category": "identity",
       "name": "TelegramLinkVerifiedForRecovery",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 77
+      "line": 78
     },
     {
       "category": "identity",
       "name": "TelegramOidcIssuer",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 78
+      "line": 79
     },
     {
       "category": "identity",
       "name": "TelegramOidcSubject",
       "type": "string?",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 79
+      "line": 80
     },
     {
       "category": "identity",
       "name": "PremiumTrialRestrictedByTelegram",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/User.cs",
-      "line": 86
+      "line": 87
     },
     {
       "category": "identity",
@@ -11208,7 +11208,7 @@
       "name": "ProfileImageAssetId",
       "type": "Guid?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserHttpResponse.cs",
-      "line": 69
+      "line": 71
     },
     {
       "category": "privateContent",
@@ -13938,7 +13938,7 @@
       "name": "ProfileImageAssetId",
       "type": "Guid?",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
-      "line": 94
+      "line": 108
     }
   ],
   "boundaryFiles": [

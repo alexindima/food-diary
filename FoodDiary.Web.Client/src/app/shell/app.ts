@@ -1,3 +1,4 @@
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { DOCUMENT, ViewportScroller } from '@angular/common';
 import {
     afterNextRender,
@@ -62,6 +63,7 @@ type AppShellMode = 'authenticated' | 'public';
 @Component({
     selector: 'fd-root',
     imports: [
+        CdkScrollable,
         RouterOutlet,
         SidebarComponent,
         QuickMealDrawerComponent,

@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { finalize, firstValueFrom, merge, type Subscription, take, takeUntil, tap } from 'rxjs';
+import { defaultIfEmpty, finalize, firstValueFrom, merge, type Subscription, take, takeUntil, tap } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
 import { type UserProfileOverview, UserService } from '../../../shared/api/user.service';
@@ -17,6 +17,7 @@ import { TelegramWebAppService } from '../../../shared/auth/telegram-web-app.ser
 import { LocalizationService } from '../../../shared/i18n/localization.service';
 import { translatedMessage } from '../../../shared/i18n/translated-message';
 import { getStringProperty } from '../../../shared/lib/unknown-value.utils';
+import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { DietologistRelationship } from '../../../shared/models/dietologist.data';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import { UpdateUserAppearanceDto, UpdateUserDto, type User } from '../../../shared/models/user.data';
@@ -58,6 +59,7 @@ export class ProfileManageFacade {
     private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly localizationService = inject(LocalizationService);
     private readonly notificationService = inject(NotificationService);
+    private readonly measurements = inject(MeasurementSystemService);
     private readonly themeService = inject(ThemeService);
     private readonly profileMeasurementsService = inject(ProfileMeasurementsService);
     private readonly telegram = inject(TelegramWebAppService);
@@ -67,7 +69,7 @@ export class ProfileManageFacade {
 
     public readonly user = signal<User | null>(null);
     public readonly planKey = this.subscriptionPlan.profileLabelKey;
-    private readonly saveSessionChanges = merge(
+    private readonly sessionChanges = merge(
         this.sessionEvents.authenticated$,
         this.sessionEvents.sessionEnded$,
         this.sessionEvents.localSessionInvalidating$,
@@ -165,6 +167,8 @@ export class ProfileManageFacade {
                         }
                     },
                 }),
+                takeUntil(this.sessionChanges),
+                defaultIfEmpty(null),
             ),
     });
     private readonly webPushRequest = signal<number | undefined>(undefined);
@@ -354,7 +358,7 @@ export class ProfileManageFacade {
             return;
         }
         this.isSavingProfile.set(true);
-        const sessionChange = this.saveSessionChanges.pipe(take(1)).subscribe();
+        const sessionChange = this.sessionChanges.pipe(take(1)).subscribe();
         const ownsSave = (): boolean => !sessionChange.closed && this.user()?.id === owner.id;
         try {
             const updated = await firstValueFrom(this.userService.update(new UpdateUserDto({ profileImage: image })));
@@ -411,7 +415,7 @@ export class ProfileManageFacade {
         this.isSavingProfile.set(true);
         const preferencesAtRequest = this.lastNotificationPreferenceSave;
         // A submitted update and its session check outlive ordinary Profile navigation.
-        const sessionChange = this.saveSessionChanges.pipe(take(1)).subscribe();
+        const sessionChange = this.sessionChanges.pipe(take(1)).subscribe();
         const ownsSave = (): boolean => !sessionChange.closed && this.user()?.id === owner.id;
         try {
             if (goals !== undefined) {
@@ -451,7 +455,7 @@ export class ProfileManageFacade {
             this.setGlobalError('USER_MANAGE.UPDATE_ERROR');
             return false;
         }
-        const saved = await firstValueFrom(this.goalActions.updateGoals(goals).pipe(takeUntil(this.saveSessionChanges)));
+        const saved = await firstValueFrom(this.goalActions.updateGoals(goals).pipe(takeUntil(this.sessionChanges)));
         const current = this.user();
         if (current === null || !ownsSave()) {
             return false;
@@ -513,6 +517,7 @@ export class ProfileManageFacade {
             this.backupEmailFlow.clear();
         }
         void this.localizationService.applyLanguagePreferenceAsync(overview.user.language ?? null);
+        this.measurements.setSystem(overview.user.measurementSystem ?? 'metric');
         this.themeService.syncWithUserPreferences(overview.user.theme, overview.user.uiStyle, overview.user.surfaceStyle);
     }
 

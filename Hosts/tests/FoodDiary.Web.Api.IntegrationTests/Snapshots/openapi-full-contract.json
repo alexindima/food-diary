@@ -42681,6 +42681,12 @@
           "Nullable": true
         },
         {
+          "Name": "measurementSystem",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "profileImage",
           "Required": false,
           "Type": "string",
@@ -43427,6 +43433,12 @@
         },
         {
           "Name": "lastName",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "measurementSystem",
           "Required": false,
           "Type": "string",
           "Nullable": true
