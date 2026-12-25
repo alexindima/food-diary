@@ -2,7 +2,7 @@ import { computed, DestroyRef, inject, signal } from '@angular/core';
 
 import type { UpdateGoalsRequest } from '../../../../shared/models/goals.data';
 import { getGoalChanges } from '../../lib/goals-state.mapper';
-import { buildDraftRequest, type GoalsDraft, isGoalsDraftValid } from './goals-editor.models';
+import { buildDraftRequest, type GoalsDraft, isGoalsDraftValid, saveableDraft } from './goals-editor.models';
 
 const STEP_DELAY_MS = 500;
 
@@ -15,16 +15,21 @@ export class GoalsAutosave {
     public readonly draft = computed(() => this.override() ?? this.baseline());
     public readonly dirty = computed(() => {
         const current = this.override();
-        return current !== null && (!isGoalsDraftValid(current) || Object.keys(this.diff(current)).length > 0);
+        return (
+            current !== null &&
+            (!isGoalsDraftValid(current) || current.preset !== this.baseline().preset || Object.keys(this.diff(current)).length > 0)
+        );
     });
     private timer?: ReturnType<typeof setTimeout>;
     private editing = false;
     private queued: GoalsDraft | null = null;
+    private writing: GoalsDraft | null = null;
     private pending: Promise<boolean> | null = null;
 
     public constructor(
         private readonly initial: () => GoalsDraft,
         private readonly write: (request: UpdateGoalsRequest, retry: () => void) => Promise<boolean>,
+        private readonly onConfirmed: (draft: GoalsDraft, previous: GoalsDraft) => void,
     ) {
         this.destroyRef.onDestroy(() => {
             this.cancelTimer();
@@ -67,16 +72,18 @@ export class GoalsAutosave {
     public async flushAsync(): Promise<boolean> {
         this.cancelTimer();
         const current = this.draft();
-        if (isGoalsDraftValid(current) && (this.pending !== null || this.dirty())) {
-            this.queued = current;
+        if (this.pending !== null || this.dirty()) {
+            // A later invalid edit must not displace an earlier complete edit waiting for its turn.
+            this.queued = saveableDraft(current, this.queued ?? this.writing ?? this.baseline());
         }
-        if (this.pending === null && this.queued !== null) {
-            this.pending = this.drainAsync().finally(() => {
+        // A no-op or a local-only preset can finish synchronously. Recheck edits queued before its promise settled.
+        while (!this.destroyRef.destroyed && (this.queued !== null || this.pending !== null)) {
+            this.pending ??= this.drainAsync().finally(() => {
                 this.pending = null;
             });
-        }
-        if (this.pending !== null && !(await this.pending)) {
-            return false;
+            if (!(await this.pending)) {
+                return false;
+            }
         }
         return !this.dirty();
     }
@@ -85,25 +92,45 @@ export class GoalsAutosave {
         while (this.queued !== null && !this.destroyRef.destroyed) {
             const submitted = this.queued;
             this.queued = null;
+            const previous = this.baseline();
             const changes = this.diff(submitted);
-            if (Object.keys(changes).length === 0) {
+            if (Object.keys(changes).length > 0) {
+                this.writing = submitted;
+                const saved = await this.write(changes, this.retry.bind(this));
+                this.writing = null;
+                if (!saved) {
+                    this.queued = null;
+                    return false;
+                }
+            } else if (submitted.preset === previous.preset) {
                 continue;
             }
-            if (!(await this.write(changes, this.retry.bind(this)))) {
-                this.queued = null;
-                return false;
-            }
-            this.confirmed.set({
-                ...submitted,
-                scaleMacros: changes.scaleMacrosWithCalories ?? this.baseline().scaleMacros,
-                dayCalories:
-                    submitted.cyclingEnabled || this.baseline().cyclingEnabled ? submitted.dayCalories : this.baseline().dayCalories,
-            });
-            if (this.override() === submitted) {
-                this.override.set(null);
-            }
+            this.confirm(submitted, previous, changes);
         }
         return true;
+    }
+
+    private confirm(submitted: GoalsDraft, previous: GoalsDraft, changes: UpdateGoalsRequest): void {
+        const wroteSchedule = submitted.cyclingEnabled || previous.cyclingEnabled;
+        const confirmed = {
+            ...submitted,
+            scaleMacros: changes.scaleMacrosWithCalories ?? previous.scaleMacros,
+            dayCalories: wroteSchedule ? submitted.dayCalories : previous.dayCalories,
+            weekUnconfigured: wroteSchedule ? submitted.weekUnconfigured : previous.weekUnconfigured,
+        };
+        this.confirmed.set(confirmed);
+        this.onConfirmed(confirmed, previous);
+        const current = this.override();
+        if (current === submitted) {
+            this.override.set(null);
+        } else if (
+            current?.macros === submitted.macros &&
+            current.scaleMacros === submitted.scaleMacros &&
+            current.scaleMacros !== confirmed.scaleMacros
+        ) {
+            // Empty energy macros turn off scaling even when another section still has a validation error.
+            this.override.set({ ...current, scaleMacros: confirmed.scaleMacros });
+        }
     }
 
     private retry(): void {

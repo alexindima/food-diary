@@ -6233,11 +6233,6 @@
           "required": true
         },
         {
-          "name": "preset",
-          "type": "MacroPresetKey",
-          "required": true
-        },
-        {
           "name": "presets",
           "type": "MacroPresetCatalog",
           "required": true

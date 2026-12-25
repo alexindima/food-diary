@@ -193,8 +193,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "bd4c1c41bd8450c185f2521f083c80ad3cb37a5daca70d6a4a75891f584b8b4a",
-          "reviewReason": "Checked the Goals balance component and its new weekly footer consumer against the frontend index. Project dependencies are unchanged."
+          "sha256": "38f4f01df827d2836658ae408b59e4bb88f07a51b3e9625d545ddf14fb3cadfe",
+          "reviewReason": "The architecture health and frontend contract indexes drop only the old editor input, with the same consumer kept. The quality index reflects the new preference helper and goals branches. The linked index views and review instructions are still current."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -207,10 +207,10 @@
           "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
         }
       ],
-      "reason": "Checked the Goals balance component and its new weekly footer consumer against the frontend index. Project dependencies are unchanged.",
+      "reason": "The architecture health and frontend contract indexes drop only the old editor input, with the same consumer kept. The quality index reflects the new preference helper and goals branches. The linked index views and review instructions are still current.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T19:22:48.9685957Z"
+      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
+      "reviewedAtUtc": "2026-12-25T21:08:52.1243719Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "37e201e92167bf69172634a4082f8a3f9934239909c3f5317333e27c66a5d12b",
-          "reviewReason": "Reviewed GoalsBalanceActionsComponent and the nutrition and weekly row bindings in the generated frontend contract against the editor templates. The feature still uses the existing goals PATCH. Selector lookup and contract review guidance remain accurate."
+          "sha256": "79265bf7514261f6007ebda3867e7e34fe62c271af763cff27f90d420cf50e89",
+          "reviewReason": "Removed the hardcoded preset input on fd-goals-editor and its sole goals-page.html consumer. Preset selection now comes from a validated per-account preference. The PATCH mapper and server contract remain compatible, including inherited days."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed GoalsBalanceActionsComponent and the nutrition and weekly row bindings in the generated frontend contract against the editor templates. The feature still uses the existing goals PATCH. Selector lookup and contract review guidance remain accurate.",
+      "reason": "Removed the hardcoded preset input on fd-goals-editor and its sole goals-page.html consumer. Preset selection now comes from a validated per-account preference. The PATCH mapper and server contract remain compatible, including inherited days.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T19:22:49.4235332Z"
+      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
+      "reviewedAtUtc": "2026-12-25T21:08:52.7299963Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +386,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "d5bc21d436142e2b37c7f9cd715604e1e9881348b60a46c3470c48010f4fe182",
-          "reviewReason": "Checked the new recalculation helper, balance component and editor in the quality and architecture indexes. The component is exercised through the Goals page, browser previews, Escape, undo and first-week tests. No project edge or review procedure changed."
+          "sha256": "38e888b5f4fe8078409d182805f554777b6e2c0a91630000c0645a2912063ab0",
+          "reviewReason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed."
         }
       ],
-      "reason": "Checked the new recalculation helper, balance component and editor in the quality and architecture indexes. The component is exercised through the Goals page, browser previews, Escape, undo and first-week tests. No project edge or review procedure changed.",
+      "reason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T19:22:50.0930877Z"
+      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
+      "reviewedAtUtc": "2026-12-25T21:08:53.6484191Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -613,8 +613,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "bd4c1c41bd8450c185f2521f083c80ad3cb37a5daca70d6a4a75891f584b8b4a",
-          "reviewReason": "Checked the new recalculation helper, balance component and editor in the quality and architecture indexes. The component is exercised through the Goals page, browser previews, Escape, undo and first-week tests. No project edge or review procedure changed."
+          "sha256": "38f4f01df827d2836658ae408b59e4bb88f07a51b3e9625d545ddf14fb3cadfe",
+          "reviewReason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -627,10 +627,10 @@
           "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
         }
       ],
-      "reason": "Checked the new recalculation helper, balance component and editor in the quality and architecture indexes. The component is exercised through the Goals page, browser previews, Escape, undo and first-week tests. No project edge or review procedure changed.",
+      "reason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T19:22:50.3934946Z"
+      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
+      "reviewedAtUtc": "2026-12-25T21:08:54.1369751Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

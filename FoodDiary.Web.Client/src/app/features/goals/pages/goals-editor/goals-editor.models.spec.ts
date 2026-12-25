@@ -194,6 +194,7 @@ function createDraft(): GoalsDraft {
         invalidBodyTargets: { weight: false, waist: false },
         cyclingEnabled: false,
         scaleMacros: false,
+        weekUnconfigured: false,
         dayCalories: {
             mondayCalories: CALORIES,
             tuesdayCalories: CALORIES,

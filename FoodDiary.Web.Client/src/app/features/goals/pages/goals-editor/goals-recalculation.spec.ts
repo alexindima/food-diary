@@ -15,6 +15,7 @@ const BASE_GOALS: GoalsDraft = {
     invalidBodyTargets: { weight: false, waist: false },
     cyclingEnabled: false,
     scaleMacros: true,
+    weekUnconfigured: false,
     dayCalories: createDayCalories(SAVED_DAY_CALORIES),
 };
 const ACTIONS: RecalculationAction[] = ['target', 'fit', 'protein', 'fats', 'carbs'];

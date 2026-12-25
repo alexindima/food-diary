@@ -734,6 +734,100 @@ const WEEKLY_TARGETS: Record<DayCalorieKey, number> = {
     sundayCalories: 0,
 };
 
+describe('Routed calorie field corrections', () => {
+    it.each([
+        { finish: 'blur', weekly: false },
+        { finish: 'Enter', weekly: true },
+        { finish: 'Escape', weekly: true },
+    ])('restores the original calories and proportions after clearing a partial base edit with $finish', async ({ finish, weekly }) => {
+        const { api } = configureGoals();
+        if (weekly) {
+            api.getGoalsStrict.mockReturnValueOnce(
+                of({ ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true, scaleMacrosWithCalories: true }),
+            );
+        }
+        const harness = await RouterTestingHarness.create('/goals');
+        const host = page(harness);
+        if (weekly) {
+            requiredButton(host, '.week-link fd-ui-button button').click();
+            redraw(harness);
+        }
+        requiredButton(host, 'fd-ui-segmented-toggle button[value="percent"]').click();
+        redraw(harness);
+        const field = requiredInput(host, '#goals-editor-calories');
+        editNumber(field, UPDATED_CALORIES);
+        redraw(harness);
+        field.value = '';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        redraw(harness);
+        expect(field.value).toBe('');
+        expect(requiredInput(host, '#goals-editor-protein').value).toBe('22');
+        if (finish === 'blur') {
+            field.blur();
+        } else {
+            field.dispatchEvent(new KeyboardEvent('keydown', { key: finish, bubbles: true }));
+        }
+        await harness.fixture.whenStable();
+        redraw(harness);
+        expect(field.valueAsNumber).toBe(GOALS.dailyCalorieTarget);
+        expect(field.getAttribute('aria-invalid')).toBe('false');
+        requiredButton(host, 'fd-ui-segmented-toggle button[value="grams"]').click();
+        redraw(harness);
+        expect(requiredInput(host, '#goals-editor-protein').valueAsNumber).toBe(GOALS.proteinTarget);
+        expect(requiredInput(host, '#goals-editor-fats').valueAsNumber).toBe(GOALS.fatTarget);
+        expect(requiredInput(host, '#goals-editor-carbs').valueAsNumber).toBe(GOALS.carbTarget);
+        if (weekly) {
+            expect(requiredButton(host, '.week-link button[role="switch"]').getAttribute('aria-checked')).toBe('true');
+            expectWeeklyTargets(host, WEEKLY_TARGETS);
+        }
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
+    });
+
+    it('saves a deliberately entered zero calorie target', async () => {
+        const { api } = configureGoals();
+        api.updateGoalsStrict.mockReturnValueOnce(of({ ...GOALS, dailyCalorieTarget: 0 }));
+        const harness = await RouterTestingHarness.create('/goals');
+        const field = requiredInput(page(harness), '#goals-editor-calories');
+        editNumber(field, 0);
+        field.blur();
+        await harness.fixture.whenStable();
+        redraw(harness);
+        expect(field.valueAsNumber).toBe(0);
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({ dailyCalorieTarget: 0, expectedRevision: '1' });
+    });
+});
+
+describe('Routed negative daily calories', () => {
+    it.each([
+        { selector: '#goals-editor-calories', value: -500 },
+        { selector: '#goals-editor-cycling-mondayCalories', value: -0.1 },
+    ])('keeps $value out of the plan until corrected in $selector', async ({ selector, value }) => {
+        const { api } = configureGoals();
+        const week = { ...GOALS, ...WEEKLY_TARGETS, calorieCyclingEnabled: true };
+        api.getGoalsStrict.mockReturnValueOnce(of(week));
+        api.updateGoalsStrict.mockReturnValueOnce(of({ ...week, mondayCalories: UPDATED_CALORIES }));
+        const harness = await RouterTestingHarness.create('/goals');
+        const host = page(harness);
+        requiredButton(host, 'fd-ui-trend-chart button:first-child').click();
+        redraw(harness);
+        const field = requiredInput(host, selector);
+        editNumber(field, value);
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        await harness.fixture.whenStable();
+        redraw(harness);
+        expect(field.valueAsNumber).toBe(value);
+        expect(field.getAttribute('aria-invalid')).toBe('true');
+        expect(weeklyAction(host, 'GOALS_PAGE.EDITOR.REPEAT_WEEKDAYS').disabled).toBe(true);
+        expect(api.updateGoalsStrict).not.toHaveBeenCalled();
+        editNumber(field, UPDATED_CALORIES);
+        field.blur();
+        await harness.fixture.whenStable();
+        redraw(harness);
+        expect(field.getAttribute('aria-invalid')).toBe('false');
+        expect(api.updateGoalsStrict).toHaveBeenCalledExactlyOnceWith({ mondayCalories: UPDATED_CALORIES, expectedRevision: '1' });
+    });
+});
+
 describe('Routed weekly calorie cycling validation', () => {
     it('keeps an incomplete Monday out of saves and weekday copying until Reset replaces it', async () => {
         const { api } = configureGoals();

@@ -1,4 +1,4 @@
-import { afterRenderEffect, Directive, ElementRef, inject, input, output } from '@angular/core';
+import { afterRenderEffect, Directive, ElementRef, inject, input, output, signal } from '@angular/core';
 
 @Directive({
     selector: 'input[fdGoalsNumber]',
@@ -15,15 +15,16 @@ export class GoalsNumberInputDirective {
     public readonly fdGoalsNumber = input.required<number>();
     public readonly fdGoalsNumberIncomplete = input.required<boolean>();
     public readonly fdGoalsWholeCalories = input(false);
+    public readonly fdGoalsRestoreEmpty = input(false);
     public readonly fdGoalsNumberChange = output<number | null>();
-    private focused = false;
+    private readonly focused = signal(false);
 
     public constructor() {
         afterRenderEffect({
             write: () => {
                 const value = this.fdGoalsNumber();
                 // Writing a value replaces the browser's incomplete number edit.
-                const emptyEdit = this.focused && this.field.value === '' && value === 0;
+                const emptyEdit = this.focused() && this.field.value === '' && value === 0;
                 if (!emptyEdit && !this.fdGoalsNumberIncomplete() && this.field.valueAsNumber !== value) {
                     this.field.value = String(value);
                 }
@@ -32,7 +33,7 @@ export class GoalsNumberInputDirective {
     }
 
     protected beginEdit(): void {
-        this.focused = true;
+        this.focused.set(true);
         this.field.select();
     }
 
@@ -42,19 +43,21 @@ export class GoalsNumberInputDirective {
     }
 
     protected finishEdit(): void {
-        this.focused = false;
-        if (this.field.value === '' && !this.field.validity.badInput) {
+        this.focused.set(false);
+        if (this.field.value === '' && !this.field.validity.badInput && !this.fdGoalsRestoreEmpty()) {
             this.field.value = '0';
         }
     }
 
     protected updateNumber(): void {
-        if (this.field.validity.badInput) {
+        const value = Number(this.field.value);
+        const wholeCalories = this.fdGoalsWholeCalories();
+        // Keep a negative day invalid even when it would round to zero. Empty base edits are cancelled on focusout.
+        if (this.field.validity.badInput || (wholeCalories && value < 0) || (this.fdGoalsRestoreEmpty() && this.field.value === '')) {
             this.fdGoalsNumberChange.emit(null);
             return;
         }
-        const value = Number(this.field.value);
-        const next = this.fdGoalsWholeCalories() ? Math.max(0, Math.round(value)) : value;
+        const next = wholeCalories ? Math.round(value) : value;
         // A corrected value can equal the original target, so the signal may not trigger a DOM write.
         if (next !== value) {
             this.field.value = String(next);

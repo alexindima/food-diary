@@ -3,7 +3,7 @@
   "summary": {
     "components": 606,
     "componentsWithoutDirectSpecs": 183,
-    "inputs": 2213,
+    "inputs": 2212,
     "outputs": 700,
     "apiCalls": 359,
     "templatesWithTranslations": 447,
@@ -11530,11 +11530,6 @@
         {
           "name": "macros",
           "type": "GoalsMacroDraft[]",
-          "required": true
-        },
-        {
-          "name": "preset",
-          "type": "MacroPresetKey",
           "required": true
         },
         {
@@ -52275,7 +52270,6 @@
         "dayCalories",
         "hasSavedWeek",
         "macros",
-        "preset",
         "presetOptions",
         "presets",
         "saveRequest",

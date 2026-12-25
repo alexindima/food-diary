@@ -2,13 +2,15 @@ import { computed, type Signal, signal, type WritableSignal } from '@angular/cor
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import type { DayCalorieKey } from '../../../shared/models/goals.data';
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
+import { GoalPresetPreference } from '../lib/goal-preset-preference';
 import { GoalsFacade, MACRO_PRESETS, type MacroPresetCatalog } from '../lib/goals.facade';
 import { createDayCalories } from '../lib/goals-state.mapper';
 import { GoalsEditorComponent } from './goals-editor/goals-editor';
@@ -139,7 +141,7 @@ describe('GoalsPageComponent calorie cycling', () => {
         expect(facade.saveAsync).not.toHaveBeenCalled();
         expect(await handler?.save()).toBe(true);
         expect(facade.saveAsync).toHaveBeenCalledWith(
-            expect.objectContaining({ calorieCyclingEnabled: true, scaleMacrosWithCalories: true, ...createDayCalories(calories) }),
+            { calorieCyclingEnabled: true, scaleMacrosWithCalories: true, ...(calories > 0 ? createDayCalories(calories) : {}) },
             expect.any(Function),
         );
     });
@@ -202,6 +204,17 @@ describe('GoalsPageComponent weekly persistence', () => {
         editor['updateCycling'](true);
         expect(editor['draft']().dayCalories).toEqual(createDayCalories(0));
         expect(editor['draft']().scaleMacros).toBe(false);
+    });
+
+    it('leaves manually entered days alone when setting the first base', () => {
+        facade.calorieTarget.set(0);
+        facade.dayCalories.set(createDayCalories(0));
+        const editor = getEditor(createComponent());
+        editor['updateCycling'](true);
+        editor['updateDayCalories']({ key: 'sundayCalories', value: EDITED_CALORIE_TARGET });
+        editor['toggleBase']();
+        editor['updateCalories'](CALORIE_TARGET);
+        expect(editor['draft']().dayCalories).toEqual({ ...createDayCalories(0), sundayCalories: EDITED_CALORIE_TARGET });
     });
 
     it('keeps an invalid base visible instead of copying it to all days', () => {
@@ -360,6 +373,157 @@ describe('GoalsPageComponent saving drafts', () => {
         expect(facade.saveAsync).toHaveBeenLastCalledWith({ dailyCalorieTarget: 1800 }, expect.any(Function));
         editor['toggleBase']();
         expect(editor['displayCalories']()).toBe(EDITED_CALORIE_TARGET);
+    });
+});
+
+describe('GoalsPageComponent independent autosave', () => {
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('keeps an invalid weight visible and retries only the valid edits, including waist', async () => {
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        const waist = 82;
+        editor['updateBodyTarget']({ key: 'weight', value: null });
+        editor['updateBodyTarget']({ key: 'waist', value: waist });
+        editor['updateWater'](NEWER_WATER_TARGET);
+        facade.saveAsync.mockResolvedValueOnce(false);
+        expect(await handler?.save()).toBe(false);
+        expect(await handler?.save()).toBe(false);
+        expect(facade.saveAsync).toHaveBeenCalledTimes(2);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ waterGoal: NEWER_WATER_TARGET, desiredWaistCm: waist }, expect.any(Function));
+        expect(editor['draft']().invalidBodyTargets.weight).toBe(true);
+        expect(handler?.hasChanges()).toBe(true);
+        editor['updateBodyTarget']({ key: 'weight', value: BODY_WEIGHT + 1 });
+        expect(await handler?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ desiredWeightKg: BODY_WEIGHT + 1 }, expect.any(Function));
+    });
+
+    it('does not undo a pending water save when the next edit is invalid', async () => {
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        let finish!: (saved: boolean) => void;
+        facade.saveAsync.mockReturnValueOnce(
+            new Promise<boolean>(resolve => {
+                finish = resolve;
+            }),
+        );
+        editor['updateWater'](NEWER_WATER_TARGET);
+        const saving = handler?.save();
+        editor['updateWater'](-1);
+        editor['updateCalories'](EDITED_CALORIE_TARGET);
+        const latest = handler?.save();
+        finish(true);
+        await Promise.all([saving, latest]);
+        expect(facade.saveAsync).toHaveBeenCalledTimes(2);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ dailyCalorieTarget: EDITED_CALORIE_TARGET }, expect.any(Function));
+        expect(editor['draft']().water).toBe(-1);
+        handler?.discard();
+        expect(editor['draft']().water).toBe(NEWER_WATER_TARGET);
+    });
+
+    it('preserves a finished day edit in the queue when a subsequent value is incomplete', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        let finish!: (saved: boolean) => void;
+        facade.saveAsync.mockReturnValueOnce(
+            new Promise<boolean>(resolve => {
+                finish = resolve;
+            }),
+        );
+        editor['updateWater'](NEWER_WATER_TARGET);
+        const saving = handler?.save();
+        editor['updateDayCalories']({ key: 'mondayCalories', value: EDITED_CALORIE_TARGET });
+        const queued = handler?.save();
+        editor['updateDayCalories']({ key: 'mondayCalories', value: null });
+        const invalid = handler?.save();
+        finish(true);
+        await Promise.all([saving, queued, invalid]);
+        expect(facade.saveAsync).toHaveBeenCalledTimes(2);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ mondayCalories: EDITED_CALORIE_TARGET }, expect.any(Function));
+        expect(editor['draft']().incompleteNumbers.has('mondayCalories')).toBe(true);
+    });
+});
+
+describe('GoalsPageComponent confirmed week changes', () => {
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('saves a calorie correction for a day of a plan with no base or explicit days', async () => {
+        facade.calorieTarget.set(0);
+        facade.calorieCyclingEnabled.set(true);
+        facade.dayCalories.set(createDayCalories(0));
+        const editor = getEditor(createComponent());
+        editor['selectedKey'].set('mondayCalories');
+        editor['recalculate']('day');
+        expect(await TestBed.inject(UnsavedChangesService).getHandler()?.save()).toBe(true);
+        const proteinCalories = 600;
+        expect(facade.saveAsync).toHaveBeenCalledWith({ ...createDayCalories(0), mondayCalories: proteinCalories }, expect.any(Function));
+    });
+
+    it('keeps scaling consistent with a confirmed zero macro mix even while water is invalid', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        facade.scaleMacrosWithCalories.set(true);
+        const editor = getEditor(createComponent());
+        editor['updateWater'](-1);
+        editor['updateMacro']({ key: 'protein', value: 0 });
+        expect(await TestBed.inject(UnsavedChangesService).getHandler()?.save()).toBe(false);
+        expect(facade.saveAsync).toHaveBeenCalledWith({ proteinTarget: 0, scaleMacrosWithCalories: false }, expect.any(Function));
+        expect(editor['draft']().scaleMacros).toBe(false);
+        expect(editor['draft']().water).toBe(-1);
+    });
+
+    it('only announces a copied week after the server acknowledges the retry', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        facade.dayCalories.set({ ...createDayCalories(CALORIE_TARGET), saturdayCalories: EDITED_CALORIE_TARGET });
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        const success = vi.spyOn(TestBed.inject(FdUiToastService), 'success');
+        facade.saveAsync.mockResolvedValueOnce(false);
+        editor['selectedKey'].set('saturdayCalories');
+        editor['changeDays']('copy');
+        expect(success).not.toHaveBeenCalled();
+        expect(await handler?.save()).toBe(false);
+        expect(success).not.toHaveBeenCalled();
+        expect(await handler?.save()).toBe(true);
+        expect(facade.saveAsync).toHaveBeenLastCalledWith({ sundayCalories: EDITED_CALORIE_TARGET }, expect.any(Function));
+        expect(success).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.WEEK.COPIED', expect.any(Object));
+    });
+});
+
+describe('GoalsPageComponent preset persistence', () => {
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('only remembers confirmed changes, including an explicit switch to custom with the same values', async () => {
+        const remember = vi.spyOn(GoalPresetPreference.prototype, 'write');
+        const editor = getEditor(createComponent());
+        const handler = TestBed.inject(UnsavedChangesService).getHandler();
+        facade.saveAsync.mockResolvedValueOnce(false);
+        editor['updatePreset']('classic');
+        expect(await handler?.save()).toBe(false);
+        expect(remember).not.toHaveBeenCalled();
+        expect(await handler?.save()).toBe(true);
+        expect(remember).toHaveBeenCalledWith('classic');
+        editor['updatePreset']('custom');
+        expect(await handler?.save()).toBe(true);
+        expect(remember).toHaveBeenLastCalledWith('custom');
+        expect(facade.saveAsync).toHaveBeenCalledTimes(2);
+    });
+
+    it('ignores a remembered preset after the saved macro targets have changed elsewhere', () => {
+        vi.spyOn(GoalPresetPreference.prototype, 'read').mockReturnValue('classic');
+        const editor = getEditor(createComponent());
+        expect(editor['draft']().preset).toBe('custom');
+        editor['updateCalories'](EDITED_CALORIE_TARGET);
+        expect(editor['draft']().macros.protein).toBe(PROTEIN_TARGET);
     });
 });
 

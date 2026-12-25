@@ -208,9 +208,9 @@ describe('GoalsCyclingRowComponent day validation', () => {
     });
 
     it.each([
-        { entered: '-1', initial: 0, expected: 0 },
+        { entered: '-1', initial: 0, expected: null },
         { entered: '1.4', initial: 1, expected: 1 },
-    ])('shows the saved calorie value after entering $entered', ({ entered, initial, expected }) => {
+    ])('rounds non-negative calories and leaves invalid input visible for $entered', ({ entered, initial, expected }) => {
         const fixture = createComponent(createDayCalories(initial));
         const changes: Array<{ key: DayCalorieKey; value: number | null }> = [];
         fixture.componentInstance.dayCaloriesChange.subscribe(change => changes.push(change));
@@ -224,8 +224,8 @@ describe('GoalsCyclingRowComponent day validation', () => {
         fixture.detectChanges();
 
         expect(changes).toEqual([{ key: 'wednesdayCalories', value: expected }]);
-        expect(input.value).toBe(String(expected));
-        expect(input.validity.valid).toBe(true);
+        expect(input.value).toBe(expected === null ? entered : String(expected));
+        expect(input.validity.valid).toBe(expected !== null);
     });
 });
 

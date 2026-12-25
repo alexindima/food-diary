@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3258,
-    "symbols": 1005,
+    "typescriptFiles": 3260,
+    "symbols": 1006,
     "routes": 120,
     "features": 47,
-    "specs": 1040,
+    "specs": 1041,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
       "Component": 594,
       "Directive": 24,
       "Facade": 96,
-      "Other": 47,
+      "Other": 48,
       "Pipe": 8,
       "Service": 235
     }
@@ -933,6 +933,7 @@
       "name": "goals",
       "root": "FoodDiary.Web.Client/src/app/features/goals",
       "symbols": [
+        "GoalPresetPreference",
         "GoalsAutosave",
         "GoalsBalanceActionsComponent",
         "GoalsCyclingDayComponent",
@@ -953,6 +954,7 @@
         "FoodDiary.Web.Client/src/app/features/goals/api/goals.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/goals-http.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/goals.integration.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/goals/lib/goal-preset-preference.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/lib/goals-state.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.spec.ts",
@@ -5551,6 +5553,13 @@
       "line": 14
     },
     {
+      "name": "GoalPresetPreference",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/goals/lib/goal-preset-preference.ts",
+      "line": 7
+    },
+    {
       "name": "GoalsFacade",
       "role": "Facade",
       "selector": null,
@@ -5590,7 +5599,7 @@
       "role": "Component",
       "selector": "fd-goals-editor",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-editor.ts",
-      "line": 49
+      "line": 50
     },
     {
       "name": "GoalsMacroControlComponent",
@@ -5625,7 +5634,7 @@
       "role": "Component",
       "selector": "fd-goals-page",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.ts",
-      "line": 38
+      "line": 39
     },
     {
       "name": "HydrationService",

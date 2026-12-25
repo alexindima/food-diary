@@ -33,6 +33,7 @@ beforeEach(() => {
         cyclingEnabled: true,
         scaleMacros: false,
         preset: 'custom',
+        weekUnconfigured: false,
         dayCalories: createDayCalories(DAY_CALORIES),
     } satisfies GoalsDraft);
     fixture.componentRef.setInput('selectedDayName', 'Sunday');
@@ -56,13 +57,13 @@ it('normalizes the same daily target as the weekly stepper while allowing a deci
     expect(field.value).toBe(String(DAY_CALORIES));
     field.value = '-1';
     field.dispatchEvent(new Event('input'));
-    expect(field.value).toBe('0');
+    expect(field.value).toBe('-1');
     fixture.componentRef.setInput('selectedDayName', null);
     fixture.detectChanges();
     field.value = entered;
     field.dispatchEvent(new Event('input'));
     expect(field.value).toBe(entered);
-    expect(changes).toEqual([DAY_CALORIES, 0, Number(entered)]);
+    expect(changes).toEqual([DAY_CALORIES, null, Number(entered)]);
 });
 
 it('protects shared gram targets from applying a percentage preset on a zero-calorie day', () => {

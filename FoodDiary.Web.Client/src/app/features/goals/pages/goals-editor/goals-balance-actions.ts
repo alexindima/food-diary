@@ -20,7 +20,7 @@ import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
-import { type GoalsDraft, type GoalsMacroDraft, isGoalsDraftValid, macroEnergy } from './goals-editor.models';
+import { type GoalsDraft, type GoalsMacroDraft, isNutritionValid, macroEnergy } from './goals-editor.models';
 import { recalculateGoals, type RecalculationAction, type RecalculationCommand } from './goals-recalculation';
 
 type BalanceAction = 'undo' | 'menu' | 'edit' | 'back' | 'day';
@@ -60,7 +60,7 @@ export class GoalsBalanceActionsComponent {
     private sheet?: FdUiDialogRef;
     protected readonly dropdown = signal(false);
     protected readonly allocated = computed(() => Math.round(macroEnergy(this.draft().macros)));
-    private readonly valid = computed(() => isGoalsDraftValid(this.draft()) && Number.isFinite(this.allocated()));
+    private readonly valid = computed(() => isNutritionValid(this.draft()) && Number.isFinite(this.allocated()));
     protected readonly action = computed((): BalanceAction | null => {
         const draft = this.draft();
         if (this.canUndo()) {

@@ -1201,6 +1201,59 @@ test.describe('goals native recalculation keyboard', () => {
     });
 });
 
+test.describe('goals native daily nutrition edits', () => {
+    test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+
+    const dailyGoals = {
+        revision: '1',
+        calorieCyclingEnabled: false,
+        dailyCalorieTarget: 2000,
+        proteinTarget: 200,
+        fatTarget: 88.89,
+        carbTarget: 100,
+        fiberTarget: 13,
+    };
+
+    test('restores cleared calories without losing the original grams on Enter and blur in percent mode', async ({ page, baseURL }) => {
+        const { errors, writes } = await openGoalsEditorAsync(page, baseURL, true, dailyGoals);
+        const nutrition = page.locator('fd-goals-nutrition-card');
+        const calories = nutrition.locator('#goals-editor-calories');
+        await nutrition.getByRole('radio', { name: '%' }).click();
+        await calories.clear();
+        await calories.press('Enter');
+        await expect(calories).toHaveValue(String(dailyGoals.dailyCalorieTarget));
+        await calories.clear();
+        await calories.blur();
+        await expect(calories).toHaveValue(String(dailyGoals.dailyCalorieTarget));
+        await nutrition.getByRole('radio', { name: 'г', exact: true }).click();
+        await expect(nutrition.locator('#goals-editor-protein')).toHaveValue(String(dailyGoals.proteinTarget));
+        await expect(nutrition.locator('#goals-editor-fats')).toHaveValue(String(dailyGoals.fatTarget));
+        await expect(nutrition.locator('#goals-editor-carbs')).toHaveValue(String(dailyGoals.carbTarget));
+        await expect(nutrition.locator('#goals-editor-fiber')).toHaveValue(String(dailyGoals.fiberTarget));
+        expect(writes).toEqual([]);
+        expect(errors).toEqual([]);
+    });
+
+    test('keeps the classic preset active after reload and recalculates all three macros on a calorie edit', async ({ page, baseURL }) => {
+        const { errors, writes } = await openGoalsEditorAsync(page, baseURL, true, dailyGoals);
+        const preset = page.getByRole('button', { name: 'Предустановки' });
+        await preset.click();
+        await page.getByRole('option', { name: '30/30/40 · классика' }).click();
+        const classic = { proteinTarget: 150, fatTarget: 66.67, carbTarget: 200 };
+        await expect.poll(() => writes).toEqual([classic]);
+        await page.reload();
+        await expect(preset).toContainText('30 / 30 / 40');
+        const calories = page.locator('#goals-editor-calories');
+        await calories.fill('2400');
+        await calories.press('Enter');
+        await expect
+            .poll(() => writes)
+            .toEqual([classic, { dailyCalorieTarget: 2400, proteinTarget: 180, fatTarget: 80, carbTarget: 240 }]);
+        await expect(preset).toContainText('30 / 30 / 40');
+        expect(errors).toEqual([]);
+    });
+});
+
 test.describe('goals native cycling weekday', () => {
     test.use({ serviceWorkers: 'block' });
 
@@ -1296,8 +1349,89 @@ test.describe('goals native plan validation', () => {
     });
 });
 
+test.describe('goals native weekly autosave', () => {
+    test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+
+    test('saves a valid day and copies it to weekdays without submitting or discarding invalid water', async ({ page, baseURL }) => {
+        const { monday, writes, errors } = await openCyclingWeekdayAsync(page, baseURL, true);
+        const water = page.locator('#goals-editor-water');
+        const waterError = page.locator('#goals-editor-water-error');
+        await water.fill('-1');
+        await water.press('Enter');
+        await expect(waterError).toBeVisible();
+
+        const goal = 2050;
+        await monday.fill(String(goal));
+        await monday.press('Enter');
+        await expect.poll(() => writes).toEqual([{ mondayCalories: goal }]);
+        await page.getByRole('button', { name: 'На все будни' }).click();
+        const weekdays = { tuesdayCalories: goal, wednesdayCalories: goal, thursdayCalories: goal, fridayCalories: goal };
+        await expect.poll(() => writes).toEqual([{ mondayCalories: goal }, weekdays]);
+        await expect(water).toHaveValue('-1');
+        await expect(water).toHaveAttribute('aria-invalid', 'true');
+        await expect(waterError).toHaveText('Введите число не меньше 0.');
+
+        await water.fill('2100');
+        await water.blur();
+        await expect.poll(() => writes).toEqual([{ mondayCalories: goal }, weekdays, { waterGoal: 2100 }]);
+        await expect(waterError).toBeHidden();
+        expect(errors).toEqual([]);
+    });
+
+    test('initializes all seven days from the first base entered after enabling a blank plan', async ({ page, baseURL }) => {
+        const { writes, errors } = await openGoalsEditorAsync(page, baseURL, true, { revision: '1', calorieCyclingEnabled: false });
+        const week = page.locator('fd-goals-cycling-row');
+        await week.getByRole('switch', { name: 'План на неделю' }).click();
+        await expect.poll(() => writes).toEqual([{ calorieCyclingEnabled: true }]);
+        await page.reload();
+        await week.getByRole('button', { name: /База/u }).click();
+        const calories = page.locator('#goals-editor-calories');
+        const goal = 2000;
+        await calories.selectText();
+        await calories.pressSequentially(String(goal));
+        await calories.press('Enter');
+        await expect
+            .poll(() => writes.at(-1))
+            .toMatchObject({
+                dailyCalorieTarget: goal,
+                mondayCalories: goal,
+                tuesdayCalories: goal,
+                wednesdayCalories: goal,
+                thursdayCalories: goal,
+                fridayCalories: goal,
+                saturdayCalories: goal,
+                sundayCalories: goal,
+            });
+        await week.getByRole('button', { name: 'Вернуться к плану' }).click();
+        await expect(calories).toHaveValue(String(goal));
+        await expect(week.locator('fd-goals-cycling-day:visible input')).toHaveValue(String(goal));
+        expect(errors).toEqual([]);
+    });
+});
+
 test.describe('goals native plan input', () => {
     test.use({ serviceWorkers: 'block' });
+
+    for (const field of ['weekday', 'ring']) {
+        test(`rejects negative calories in the ${field} without converting to a zero goal`, async ({ page, baseURL }) => {
+            const { monday, writes, errors } = await openCyclingWeekdayAsync(page, baseURL, true);
+            const input = field === 'weekday' ? monday : page.locator('#goals-editor-calories');
+            const error = page.locator(field === 'weekday' ? '#goals-editor-cycling-error' : '#goals-editor-calories-error');
+            await input.fill('-500');
+            await input.press('Enter');
+            await expect(input).toHaveValue('-500');
+            await expect(input).toHaveAttribute('aria-invalid', 'true');
+            await expect(error).toBeVisible();
+            await expect(error).toContainText('Введите число не меньше 0.');
+            expect(writes).toEqual([]);
+
+            await input.fill('2100');
+            await input.blur();
+            await expect.poll(() => writes).toEqual([{ mondayCalories: 2100 }]);
+            await expect(error).toBeHidden();
+            expect(errors).toEqual([]);
+        });
+    }
 
     test('blocks saving an incomplete weekday and saves rounded and explicit zero values', async ({ page, baseURL }, testInfo) => {
         const { monday, writes, errors } = await openCyclingWeekdayAsync(page, baseURL);

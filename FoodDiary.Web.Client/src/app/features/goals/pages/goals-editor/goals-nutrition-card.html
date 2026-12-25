@@ -88,6 +88,7 @@
                         [fdGoalsNumber]="calories()"
                         [fdGoalsNumberIncomplete]="caloriesIncomplete()"
                         [fdGoalsWholeCalories]="selectedDayName() !== null"
+                        [fdGoalsRestoreEmpty]="selectedDayName() === null"
                         (fdGoalsNumberChange)="caloriesChange.emit($event)"
                     />
                 </div>

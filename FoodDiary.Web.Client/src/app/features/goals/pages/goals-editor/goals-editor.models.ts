@@ -19,6 +19,8 @@ export type GoalsDraft = {
     bodyTargets: Record<BodyTargetKey, number>;
     invalidBodyTargets: Record<BodyTargetKey, boolean>;
     cyclingEnabled: boolean;
+    // Omitted day targets inherit the base on the server. Explicit zeroes must stay zeroes.
+    weekUnconfigured: boolean;
     scaleMacros: boolean;
     dayCalories: Record<DayCalorieKey, number>;
 };
@@ -168,7 +170,7 @@ export function buildDraftRequest(draft: GoalsDraft): UpdateGoalsRequest {
         desiredWaistCm: normalizeDesiredBodyTarget(draft.bodyTargets.waist),
         calorieCyclingEnabled: draft.cyclingEnabled,
         scaleMacrosWithCalories: draft.scaleMacros && (!draft.cyclingEnabled || macroEnergy(draft.macros) > 0),
-        ...draft.dayCalories,
+        ...(draft.weekUnconfigured ? {} : draft.dayCalories),
     };
 }
 
@@ -194,14 +196,40 @@ export function calculateWeeklyCalories(dayCalories: Record<DayCalorieKey, numbe
     return DAYS_OF_WEEK.reduce((sum, day) => sum + dayCalories[day.key], 0);
 }
 
-export function isGoalsDraftValid(draft: GoalsDraft): boolean {
+export function isNutritionValid(draft: GoalsDraft): boolean {
     const weeklyCalories = draft.cyclingEnabled ? calculateWeeklyCalories(draft.dayCalories) : draft.calories * DAYS_OF_WEEK.length;
     return (
-        draft.incompleteNumbers.size === 0 &&
-        !draft.invalidBodyTargets.weight &&
-        !draft.invalidBodyTargets.waist &&
+        [...draft.incompleteNumbers].every(key => key === 'water') &&
         Number.isFinite(weeklyCalories) &&
-        [draft.calories, draft.water, ...Object.values(draft.macros), ...Object.values(draft.dayCalories)].every(isGoalNumberValid) &&
-        areBodyTargetsValid(draft.bodyTargets)
+        [draft.calories, ...Object.values(draft.macros), ...Object.values(draft.dayCalories)].every(isGoalNumberValid)
     );
+}
+
+function waterValid(draft: GoalsDraft): boolean {
+    return !draft.incompleteNumbers.has('water') && isGoalNumberValid(draft.water);
+}
+
+function bodyValid(draft: GoalsDraft, key: BodyTargetKey): boolean {
+    return !draft.invalidBodyTargets[key] && isBodyTargetValid(key, draft.bodyTargets[key]);
+}
+
+export function isGoalsDraftValid(draft: GoalsDraft): boolean {
+    return isNutritionValid(draft) && waterValid(draft) && bodyValid(draft, 'weight') && bodyValid(draft, 'waist');
+}
+
+// Keep linked energy and schedule edits atomic. Never replace the user's invalid text with the confirmed fallback.
+export function saveableDraft(draft: GoalsDraft, baseline: GoalsDraft): GoalsDraft {
+    if (isGoalsDraftValid(draft)) {
+        return draft;
+    }
+    return {
+        ...(isNutritionValid(draft) ? draft : baseline),
+        incompleteNumbers: baseline.incompleteNumbers,
+        invalidBodyTargets: baseline.invalidBodyTargets,
+        water: waterValid(draft) ? draft.water : baseline.water,
+        bodyTargets: {
+            weight: bodyValid(draft, 'weight') ? draft.bodyTargets.weight : baseline.bodyTargets.weight,
+            waist: bodyValid(draft, 'waist') ? draft.bodyTargets.waist : baseline.bodyTargets.waist,
+        },
+    };
 }
