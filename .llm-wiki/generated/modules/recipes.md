@@ -92,15 +92,15 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Recipe, RecipeIngredient, RecipeStep
-- Public contract files: 38
+- Public contract files: 39
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 38
-- Interfaces: 16
-- DTO/read-model/projection types: 0
+- Public contract types: 39
+- Interfaces: 17
+- DTO/read-model/projection types: 1
 - Enums: 1
 - Exported repository-shaped contracts: 3
 - Contracts referencing domain entities: 3
@@ -112,6 +112,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `class RecipeServingRevision`
 - `enum RecipeModerationActionOutcome`
 - `interface IRecipeAccessService`
+- `interface IRecipeAchievementEvaluationRequest`
 - `interface IRecipeCatalogIdReadService`
 - `interface IRecipeCoverFileReader`
 - `interface IRecipeLookupService`
@@ -136,8 +137,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `record RecipeModerationPage`
 - `record RecipeModerationPolicyInput`
 - `record RecipeModerationPolicyVersion`
-- `record RecipeModerationPolicyView`
-- ... 8 more type(s)
+- ... 9 more type(s)
 
 ## Focused Tests
 

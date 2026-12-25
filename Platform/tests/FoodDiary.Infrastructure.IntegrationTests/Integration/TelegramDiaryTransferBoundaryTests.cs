@@ -3,8 +3,12 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
 using FoodDiary.Modules.BodyMetrics.Domain.Entities.Tracking;
+using FoodDiary.Modules.Gamification.Infrastructure;
+using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
+using FoodDiary.Modules.Hydration.Infrastructure;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Infrastructure;
 using FoodDiary.Persistence.Abstractions;
@@ -36,6 +40,30 @@ public sealed class TelegramDiaryTransferBoundaryTests(PostgresDatabaseFixture d
         Assert.Equal("Diary transfer requires a caller transaction.", error.Message);
         Assert.Empty(sessions.ReceivedCalls());
         Assert.Empty(await database.Users.ToListAsync());
+    }
+
+    [RequiresDockerFact]
+    public async Task WaterOnlyTransfer_RequestsEvaluationForTheDestinationOnlyAfterConfirmation() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        var source = User.CreateTelegram(456, "hash");
+        var target = User.Create("water-target@example.test", "hash");
+        target.SetEmailConfirmed(isConfirmed: true);
+        target.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        database.Users.AddRange(source, target);
+        database.HydrationEntries.Add(HydrationEntry.Create(source.Id, DateTime.UtcNow, 250));
+        await database.SaveChangesAsync();
+        var proof = new TelegramDiaryProof(source.Id, source.SecurityVersion, target.Id, target.SecurityVersion, target.Email!, AdminTargetConfirmed: false);
+        await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!, Substitute.For<IUserSessionRevocationService>());
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        IModuleTransactionCoordinator transactions = scope.ServiceProvider.GetRequiredService<IModuleTransactionCoordinator>();
+        IUserTelegramDiaryTransfer transfer = scope.ServiceProvider.GetRequiredService<IUserTelegramDiaryTransfer>();
+
+        ResultAssert.Success(await transactions.ExecuteAsync((_, token) => transfer.TransferAsync(proof, useTelegramGoals: null, token), CancellationToken.None));
+        Assert.False(await database.AchievementEvaluationOutbox.AnyAsync());
+
+        ResultAssert.Success(await transactions.ExecuteAsync((_, token) => transfer.TransferAsync(proof, useTelegramGoals: false, token), CancellationToken.None));
+        Assert.Equal(target.Id, await database.HydrationEntries.Select(entry => entry.UserId).SingleAsync());
+        Assert.Equal(target.Id, await database.AchievementEvaluationOutbox.Select(message => message.UserId).SingleAsync());
     }
 
     [RequiresDockerFact]
@@ -138,6 +166,8 @@ public sealed class TelegramDiaryTransferBoundaryTests(PostgresDatabaseFixture d
         services.AddInfrastructure(configuration);
         services.AddApplicationRuntime();
         services.AddUsersPersistence();
+        services.AddGamificationModule();
+        services.AddHydrationModule();
         services.AddReadModelComposition();
         services.AddSingleton(sessions);
         return services.BuildServiceProvider();

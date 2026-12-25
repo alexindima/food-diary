@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
@@ -22,7 +23,7 @@ public partial class RecipesFeatureTests {
             .Returns(Result.Failure<UserModel>(error));
         var handler = new CreateRecipeCommandHandler(repository, repository, new StubUserRepository(user),
             AllowImageAssetAccessService.Instance, new AllowAllProductLookupService(), new AllowAllRecipeLookupService(),
-            new ImmediateRecipeMutationTransactionRunner(), profiles);
+            new ImmediateRecipeMutationTransactionRunner(), profiles, Substitute.For<IRecipeAchievementEvaluationRequest>());
 
         Result<RecipeModel> result = await handler.Handle(CreateRecipeCommand(user.Id.Value), CancellationToken.None);
 

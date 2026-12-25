@@ -1,5 +1,6 @@
 using System.Data.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -9,7 +10,8 @@ namespace FoodDiary.Modules.Gamification.Infrastructure.Persistence;
 
 internal sealed class AchievementEvaluationOutbox(
     DbContext context, DbSet<AchievementEvaluationOutboxMessage> messages,
-    TimeProvider timeProvider, Func<DbTransaction?>? currentTransaction = null) : IAchievementEvaluationOutbox, IMealAchievementEvaluationRequest, IUserCalendarAchievementEvaluationRequest {
+    TimeProvider timeProvider, Func<DbTransaction?>? currentTransaction = null) :
+    IAchievementEvaluationOutbox, IMealAchievementEvaluationRequest, IRecipeAchievementEvaluationRequest, IUserCalendarAchievementEvaluationRequest {
     public async Task EnqueueAsync(UserId userId, CancellationToken cancellationToken = default) {
         DateTime requestedOnUtc = timeProvider.GetUtcNow().UtcDateTime;
         if (!context.Database.IsRelational()) {

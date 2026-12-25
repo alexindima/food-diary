@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
+using FoodDiary.Modules.Gamification.Infrastructure;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
 using FoodDiary.Modules.Images.Domain.ValueObjects;
@@ -58,10 +60,12 @@ public sealed partial class SerializedOwnerCommandsIntegrationTests(PostgresData
             .Returns(call => actual.AddAsync(call.Arg<HydrationOperationReceipt>(), call.Arg<CancellationToken>()));
         var firstHandler = new CreateHydrationFromOperationCommandHandler(
             firstProvider.GetRequiredService<IHydrationEntryWriteRepository>(), paused,
-            Substitute.For<ICurrentUserAccessService>(), firstProvider.GetRequiredService<IHydrationOperationTransactionRunner>());
+            Substitute.For<ICurrentUserAccessService>(), firstProvider.GetRequiredService<IHydrationOperationTransactionRunner>(),
+            firstProvider.GetRequiredService<IAchievementEvaluationOutbox>());
         var secondHandler = new CreateHydrationFromOperationCommandHandler(
             secondProvider.GetRequiredService<IHydrationEntryWriteRepository>(), secondProvider.GetRequiredService<IHydrationOperationReceiptRepository>(),
-            Substitute.For<ICurrentUserAccessService>(), secondProvider.GetRequiredService<IHydrationOperationTransactionRunner>());
+            Substitute.For<ICurrentUserAccessService>(), secondProvider.GetRequiredService<IHydrationOperationTransactionRunner>(),
+            secondProvider.GetRequiredService<IAchievementEvaluationOutbox>());
         var command = new CreateHydrationFromOperationCommand(user.Id.Value, operationId, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), 250);
         Task<Result<HydrationOperationModel>> first = firstHandler.Handle(command, timeout.Token);
         await entered.Task.WaitAsync(timeout.Token);
@@ -76,6 +80,8 @@ public sealed partial class SerializedOwnerCommandsIntegrationTests(PostgresData
             Assert.Equal("Hydration.OperationConflict", results[1].Error.Code);
         }
         Assert.Equal(1, await firstContext.HydrationEntries.AsNoTracking().CountAsync(entry => entry.UserId == user.Id, timeout.Token));
+        Assert.Equal(1L, await firstContext.AchievementEvaluationOutbox.AsNoTracking()
+            .Where(message => message.UserId == user.Id).Select(message => message.Revision).SingleAsync(timeout.Token));
     }
 
     [RequiresDockerFact]
@@ -122,6 +128,7 @@ public sealed partial class SerializedOwnerCommandsIntegrationTests(PostgresData
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddSingleton(TimeProvider.System);
         services.AddHydrationModule();
+        services.AddGamificationModule();
         services.AddImagesModule();
         services.AddSingleton(storage ?? Substitute.For<IImageStorageService>());
         services.AddImagesInfrastructure();

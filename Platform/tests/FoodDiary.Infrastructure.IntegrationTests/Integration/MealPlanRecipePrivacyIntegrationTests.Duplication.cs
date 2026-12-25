@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
@@ -53,13 +54,15 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests {
         await using ServiceProvider provider = CreateProvider(context);
         var handler = new DuplicateRecipeCommandHandler(provider.GetRequiredService<IRecipeReadRepository>(),
             provider.GetRequiredService<IRecipeWriteRepository>(), provider.GetRequiredService<IRecipeNutritionWriter>(),
-            new OwnedUserAccess(viewer.Id), provider.GetRequiredService<IRecipeMutationTransactionRunner>());
+            new OwnedUserAccess(viewer.Id), provider.GetRequiredService<IRecipeMutationTransactionRunner>(),
+            provider.GetRequiredService<IRecipeAchievementEvaluationRequest>());
 
         Result<RecipeModel> result = await handler.Handle(
             new DuplicateRecipeCommand(viewer.Id.Value, original.Id.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
         await using FoodDiaryDbContext observer = databaseFixture.CreateDbContext(context.Database.GetConnectionString()!);
+        Assert.Equal(viewer.Id, await observer.AchievementEvaluationOutbox.Select(message => message.UserId).SingleAsync());
         var copyId = new RecipeId(result.Value.Id);
         Recipe copy = await observer.Recipes.AsNoTracking().Include(recipe => recipe.Steps)
             .ThenInclude(item => item.Ingredients).SingleAsync(recipe => recipe.Id == copyId);

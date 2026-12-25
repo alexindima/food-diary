@@ -1409,7 +1409,10 @@
         "METRICS": {
             "LONGEST_STREAK": "Самая длинная серия",
             "TOTAL_MEALS": "Всего приёмов пищи",
-            "TOTAL_ACADEMY_ARTICLES_READ": "Прочитано статей Академии"
+            "TOTAL_ACADEMY_ARTICLES_READ": "Прочитано статей Академии",
+            "TOTAL_DIARY_DAYS": "Дней с записями о питании",
+            "TOTAL_WATER_DAYS": "Дней с записями о воде",
+            "TOTAL_RECIPES": "Рецептов в «Моих рецептах»"
         },
         "ERRORS": {
             "LOAD": "Не удалось загрузить определения достижений.",

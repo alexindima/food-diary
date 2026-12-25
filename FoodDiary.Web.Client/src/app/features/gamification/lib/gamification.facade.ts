@@ -1,12 +1,15 @@
 import { computed, inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { GamificationService } from '../api/gamification.service';
 
 @Service()
 export class GamificationFacade {
     private readonly gamificationService = inject(GamificationService);
     private readonly dataResource = rxResource({
+        // Badge titles and descriptions are localized by the API.
+        params: injectCurrentLanguage(),
         stream: () => this.gamificationService.getData(),
     });
 

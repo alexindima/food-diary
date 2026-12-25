@@ -8,4 +8,6 @@ public sealed record BadgeHttpResponse(
     string Title,
     string Description,
     string Icon,
-    DateTime? EarnedAtUtc);
+    DateTime? EarnedAtUtc,
+    string Metric = "Other",
+    int Progress = 0);

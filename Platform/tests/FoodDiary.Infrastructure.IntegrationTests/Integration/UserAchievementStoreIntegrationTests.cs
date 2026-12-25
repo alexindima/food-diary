@@ -6,6 +6,8 @@ using FoodDiary.Modules.Gamification.Domain.Contracts.Enums;
 using FoodDiary.Outbox.Infrastructure.Options;
 using FoodDiary.Modules.Gamification.Contracts.Models;
 using FoodDiary.ReadModel.Composition.Gamification;
+using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Models;
 using FoodDiary.Modules.Gamification.Domain.Entities.Achievements;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
@@ -171,12 +173,36 @@ public sealed class UserAchievementStoreIntegrationTests(PostgresDatabaseFixture
 
         IReadOnlyList<AchievementDefinition> active = await store.GetActiveAsync();
         Assert.Multiple(
-            () => Assert.Equal(14, seeded.Count),
+            () => Assert.Equal(20, seeded.Count),
             () => Assert.Contains(seeded, item =>
                 string.Equals(item.Key, "academy_articles_25", StringComparison.Ordinal) &&
                 item.Metric == AchievementMetric.TotalAcademyArticlesRead),
             () => Assert.DoesNotContain(active, item => string.Equals(item.Key, "streak_3", StringComparison.Ordinal)),
             () => Assert.Equal(2, definition.Version));
+    }
+
+    [RequiresDockerFact]
+    public async Task AchievementMetricReader_GroupsWaterByProfileDayAndCountsOnlyOwnedRecipes() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"habits-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"other-{Guid.NewGuid():N}@example.com", "hash");
+        context.Users.AddRange(user, other);
+        DateTime start = new(2026, 8, 10, 19, 59, 0, DateTimeKind.Utc);
+        context.HydrationEntries.AddRange(
+            HydrationEntry.Create(user.Id, start, 100),
+            HydrationEntry.Create(user.Id, start.AddMinutes(1), 150),
+            HydrationEntry.Create(user.Id, start.AddHours(6), 200),
+            HydrationEntry.Create(other.Id, start.AddDays(3), 250));
+        context.Recipes.AddRange(Recipe.Create(user.Id, "Soup", 1), Recipe.Create(other.Id, "Salad", 2));
+        await context.SaveChangesAsync();
+        var reader = new AchievementMetricReader(context);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tbilisi");
+
+        IReadOnlyList<DateTime> dates = await reader.GetWaterDatesAsync(user.Id, zone, CancellationToken.None);
+        int recipes = await reader.GetRecipeCountAsync(user.Id, CancellationToken.None);
+
+        Assert.Equal([start.Date.AddDays(1), start.Date], dates);
+        Assert.Equal(1, recipes);
     }
 
     [RequiresDockerFact]

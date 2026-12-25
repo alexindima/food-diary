@@ -58,7 +58,8 @@ public partial class RecipesFeatureTests {
             imageAssetAccessService,
             productLookupService,
             recipeLookupService,
-            new ImmediateRecipeMutationTransactionRunner(), CreateUserProfileReadService(currentUserAccessService));
+            new ImmediateRecipeMutationTransactionRunner(), CreateUserProfileReadService(currentUserAccessService),
+            Substitute.For<IRecipeAchievementEvaluationRequest>());
 
     private static IUserProfileReadService CreateUserProfileReadService(ICurrentUserAccessService access) {
         IUserProfileReadService service = Substitute.For<IUserProfileReadService>();
@@ -79,16 +80,17 @@ public partial class RecipesFeatureTests {
             currentUserAccessService ?? new StubUserRepository(User.Create("recipe-deleter@example.com", "hash")),
             new ImmediateRecipeMutationTransactionRunner());
 
-    private static DuplicateRecipeCommandHandler DuplicateRecipeHandler(IRecipeRepository repository) =>
+    private static DuplicateRecipeCommandHandler DuplicateRecipeHandler(
+        IRecipeRepository repository,
+        ICurrentUserAccessService? currentUserAccessService = null,
+        IRecipeAchievementEvaluationRequest? evaluations = null) =>
         new(
             repository,
             repository,
             repository,
-            new StubUserRepository(User.Create("recipe-duplicator@example.com", "hash")),
-            new ImmediateRecipeMutationTransactionRunner());
-
-    private static DuplicateRecipeCommandHandler DuplicateRecipeHandler(IRecipeRepository repository, ICurrentUserAccessService currentUserAccessService) =>
-        new(repository, repository, repository, currentUserAccessService, new ImmediateRecipeMutationTransactionRunner());
+            currentUserAccessService ?? new StubUserRepository(User.Create("recipe-duplicator@example.com", "hash")),
+            new ImmediateRecipeMutationTransactionRunner(),
+            evaluations ?? Substitute.For<IRecipeAchievementEvaluationRequest>());
 
     private static UpdateRecipeCommandHandler UpdateRecipeHandler(
         IRecipeRepository repository,

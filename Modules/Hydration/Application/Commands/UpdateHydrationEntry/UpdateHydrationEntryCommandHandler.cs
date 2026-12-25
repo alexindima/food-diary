@@ -6,6 +6,7 @@ using FoodDiary.Modules.Hydration.Domain.ValueObjects;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Hydration.Application.Internal;
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Hydration.Application.Abstractions.Common;
 
 using FoodDiary.Modules.Hydration.Contracts.Models;
@@ -17,7 +18,8 @@ namespace FoodDiary.Modules.Hydration.Application.Commands.UpdateHydrationEntry;
 
 public sealed class UpdateHydrationEntryCommandHandler(
     IHydrationEntryWriteRepository repository,
-    ICurrentUserAccessService currentUserAccessService) : ICommandHandler<UpdateHydrationEntryCommand, Result<HydrationEntryModel>> {
+    ICurrentUserAccessService currentUserAccessService,
+    IAchievementEvaluationOutbox evaluations) : ICommandHandler<UpdateHydrationEntryCommand, Result<HydrationEntryModel>> {
     public async Task<Result<HydrationEntryModel>> Handle(
         UpdateHydrationEntryCommand command,
         CancellationToken cancellationToken) {
@@ -63,8 +65,12 @@ public sealed class UpdateHydrationEntryCommandHandler(
             ? UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(command.TimestampUtc.Value)
             : null;
         HydrationAmount? amount = command.AmountMl.HasValue ? HydrationAmount.FromMilliliters(command.AmountMl.Value) : null;
+        DateTime previousTimestamp = entry.Timestamp;
         entry.UpdateDetails(amount, timestampUtc);
         await repository.UpdateAsync(entry, cancellationToken);
+        if (entry.Timestamp != previousTimestamp) {
+            await evaluations.EnqueueAsync(userId, cancellationToken);
+        }
 
         return Result.Success(entry.ToModel());
     }

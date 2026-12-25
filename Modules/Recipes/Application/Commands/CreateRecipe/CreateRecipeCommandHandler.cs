@@ -28,6 +28,7 @@ public sealed class CreateRecipeCommandHandler(
     IRecipeLookupService recipeLookupService,
     IRecipeMutationTransactionRunner transactionRunner,
     IUserProfileReadService userProfileReadService,
+    IRecipeAchievementEvaluationRequest evaluations,
     IRecipePublicationQueue? publicationQueue = null)
     : ICommandHandler<CreateRecipeCommand, Result<RecipeModel>> {
     public Task<Result<RecipeModel>> Handle(CreateRecipeCommand command, CancellationToken cancellationToken) =>
@@ -103,7 +104,9 @@ public sealed class CreateRecipeCommandHandler(
         await recipeRepository.AddAsync(recipe, cancellationToken);
         await RecipeNutritionUpdater.EnsureNutritionAsync(recipe, recipeNutritionWriter, cancellationToken);
 
-        return Result.Success(await RecipePublicationDraft.StageNewAsync(recipe, publicationQueue, cancellationToken));
+        RecipeModel model = await RecipePublicationDraft.StageNewAsync(recipe, publicationQueue, cancellationToken);
+        await evaluations.EnqueueAsync(recipe.UserId, cancellationToken);
+        return Result.Success(model);
     }
 
     private Task<Result> EnsureIngredientsAccessibleAsync(

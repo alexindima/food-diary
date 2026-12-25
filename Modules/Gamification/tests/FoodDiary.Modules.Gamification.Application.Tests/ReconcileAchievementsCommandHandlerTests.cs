@@ -30,6 +30,9 @@ public sealed class ReconcileAchievementsCommandHandlerTests {
         activity.Send(Arg.Is<ReadTotalMealCountQuery>(q => q.UserId == userId), Arg.Any<CancellationToken>()).Returns(10);
         IAchievementMetricReader metricReader = Substitute.For<IAchievementMetricReader>();
         metricReader.GetCompletedAcademyArticleCountAsync(userId, Arg.Any<CancellationToken>()).Returns(4);
+        metricReader.GetRecipeCountAsync(userId, Arg.Any<CancellationToken>()).Returns(1);
+        metricReader.GetWaterDatesAsync(userId, Arg.Is<TimeZoneInfo>(z => z.Id == expectedZone), Arg.Any<CancellationToken>())
+            .Returns([new DateTime(2026, 8, 13), new DateTime(2026, 8, 10), new DateTime(2026, 8, 5)]);
         IAchievementAwardService awards = Substitute.For<IAchievementAwardService>();
         awards.EvaluateAndGrantAsync(userId, Arg.Any<AchievementMetricSnapshot>(), Arg.Any<CancellationToken>(), Arg.Any<DateTime?>())
             .Returns(Task.FromResult<IReadOnlyList<BadgeModel>>([]));
@@ -47,7 +50,7 @@ public sealed class ReconcileAchievementsCommandHandlerTests {
             query.TimeZone != null && query.TimeZone.Id == expectedZone && query.DateTo == DateTime.MaxValue), Arg.Any<CancellationToken>());
         await awards.Received(1).EvaluateAndGrantAsync(
             userId,
-            new AchievementMetricSnapshot(3, 10, 4),
+            new AchievementMetricSnapshot(3, 10, 4, 3, 2, 1),
             Arg.Any<CancellationToken>(),
             occurredAtUtc);
     }

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5375,
-    "symbols": 5357,
+    "sourceFiles": 5377,
+    "symbols": 5359,
     "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 92,
     "kinds": {
       "class": 2751,
       "enum": 86,
-      "interface": 505,
-      "record": 1853,
+      "interface": 506,
+      "record": 1854,
       "record class": 5,
       "record struct": 147,
       "struct": 1,
@@ -35,13 +35,13 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2343,
+      "Other": 2344,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 113,
-      "Request": 204,
+      "Request": 205,
       "Response": 302,
       "Service": 193,
       "Validator": 243,
@@ -17222,6 +17222,13 @@
       "line": 9
     },
     {
+      "name": "AchievementDays",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Gamification/Application/Models/AchievementDays.cs",
+      "line": 5
+    },
+    {
       "name": "AchievementMetricSnapshot",
       "kind": "record",
       "role": "Other",
@@ -17233,7 +17240,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Gamification/Application/Models/BadgeModel.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "GamificationModel",
@@ -17275,7 +17282,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "line": 19
+      "line": 21
     },
     {
       "name": "AchievementAwardService",
@@ -17408,7 +17415,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Gamification/Infrastructure/ModuleRegistration.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "AchievementDefinitionStore",
@@ -17422,7 +17429,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "AchievementEvaluationOutboxProcessor",
@@ -17590,7 +17597,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "CreateHydrationEntryCommandValidator",
@@ -17611,7 +17618,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Hydration/Application/Commands/CreateHydrationFromOperation/CreateHydrationFromOperationCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DeleteHydrationEntryCommand",
@@ -17646,7 +17653,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommandHandler.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "UpdateHydrationEntryCommandValidator",
@@ -28343,6 +28350,13 @@
       "role": "Service",
       "path": "Modules/Recipes/Contracts/Common/IRecipeAccessService.cs",
       "line": 7
+    },
+    {
+      "name": "IRecipeAchievementEvaluationRequest",
+      "kind": "interface",
+      "role": "Request",
+      "path": "Modules/Recipes/Contracts/Common/IRecipeAchievementEvaluationRequest.cs",
+      "line": 5
     },
     {
       "name": "IRecipeLookupService",

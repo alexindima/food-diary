@@ -1,5 +1,12 @@
 <div class="gamification" fdPageContainer>
-    <fd-page-header [title]="'GAMIFICATION.TITLE' | translate" [subtitle]="'GAMIFICATION.SUBTITLE' | translate">
+    <fd-page-header [title]="'GAMIFICATION.TITLE' | translate">
+        @if (showSummary()) {
+            <span class="gamification__summary fd-ui-body-sm">
+                <fd-ui-icon name="emoji_events" />
+                <strong>{{ 'GAMIFICATION.COUNT' | translate: collection() }}</strong>
+                <span>{{ 'GAMIFICATION.EARNED' | translate }}</span>
+            </span>
+        }
         <fd-ui-button
             data-tour-id="gamification-tour-help"
             appearance="toolbar"
@@ -14,7 +21,7 @@
 
     <fd-page-body>
         @if (isLoading()) {
-            <div class="gamification__loader fd-ui-body-sm">{{ 'GAMIFICATION.LOADING' | translate }}</div>
+            <div role="status" class="gamification__loader fd-ui-body-sm">{{ 'GAMIFICATION.LOADING' | translate }}</div>
         } @else if (hasError()) {
             <p role="alert">{{ 'GAMIFICATION.LOAD_ERROR' | translate }}</p>
             <fd-ui-button (click)="retryLoad()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
@@ -23,9 +30,7 @@
                 [currentStreak]="currentStreak()"
                 [longestStreak]="longestStreak()"
                 [totalMealsLogged]="totalMealsLogged()"
-                [healthScore]="healthScore()"
-                [weeklyGoalProgress]="weeklyGoalProgress()"
-                [badges]="badges()"
+                [collection]="collection()"
             />
         }
     </fd-page-body>

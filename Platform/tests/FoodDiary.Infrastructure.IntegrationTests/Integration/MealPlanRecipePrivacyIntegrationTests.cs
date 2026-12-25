@@ -34,6 +34,7 @@ using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Application.Commands.UpdateRecipe;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Contracts.Common;
+using FoodDiary.Modules.Gamification.Infrastructure;
 using FoodDiary.Modules.Recipes.Infrastructure;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -336,6 +337,7 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         services.AddSingleton<IDomainEventPublisher, NoEvents>();
         services.AddSingleton<IProductSnapshotReadService>(new ProductSnapshotReadService(context.Products));
         services.AddReadModelComposition();
+        services.AddGamificationModule();
         services.AddRecipesPersistence();
         services.AddMealPlanningModule();
         return services.BuildServiceProvider();

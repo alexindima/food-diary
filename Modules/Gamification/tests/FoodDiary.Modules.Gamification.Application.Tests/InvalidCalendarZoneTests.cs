@@ -1,4 +1,5 @@
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Gamification.Application.Common;
 using FoodDiary.Modules.Gamification.Application.Queries.GetGamification;
 using FoodDiary.Modules.Meals.Contracts.Common;
@@ -23,7 +24,7 @@ public sealed class InvalidCalendarZoneTests {
         IMealNutritionStatisticsReadService statistics = Substitute.For<IMealNutritionStatisticsReadService>();
         IAchievementBadgeReader awards = Substitute.For<IAchievementBadgeReader>();
         TimeProvider clock = Substitute.For<TimeProvider>();
-        var handler = new GetGamificationQueryHandler(activity, statistics, profiles, awards, clock, access);
+        var handler = new GetGamificationQueryHandler(activity, statistics, profiles, awards, Substitute.For<IAchievementMetricReader>(), clock, access);
 
         Error error = ResultAssert.Failure(await handler.Handle(
             new GetGamificationQuery(user.Value, TimeZoneId: "FoodDiary/Unknown"), cancellation.Token));

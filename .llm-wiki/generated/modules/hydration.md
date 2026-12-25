@@ -16,8 +16,8 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Hydration/Application/FoodDiary.Modules.Hydration.Application.csproj`
-- Business-module dependencies: Users
-- Abstraction-contract dependencies: Users
+- Business-module dependencies: Gamification, Users
+- Abstraction-contract dependencies: Gamification, Users
 - Business-module consumers: Dashboard, Statistics, WeeklyCheckIn
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -26,8 +26,9 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
+| Hydration | `Gamification.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:7` |
 | Hydration | `Users.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:1` |
-| Hydration | `Users.Domain.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:13` |
+| Hydration | `Users.Domain.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:14` |
 | Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:10` |
 | Statistics | `Hydration.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:2` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |

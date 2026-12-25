@@ -5,6 +5,7 @@ using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Results;
+using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Commands.DuplicateRecipe;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -129,13 +130,16 @@ public partial class RecipesFeatureTests {
         step.AddProductIngredient(ProductId.New(), ProductUnitQuantity.FromUnits(100));
         step.AddNestedRecipeIngredient(RecipeId.New(), RecipeServingQuantity.FromServings(1));
         var repository = new SingleRecipeRepository(original);
-        DuplicateRecipeCommandHandler handler = DuplicateRecipeHandler(repository, new StubUserRepository(caller));
+        IRecipeAchievementEvaluationRequest evaluations = Substitute.For<IRecipeAchievementEvaluationRequest>();
+        DuplicateRecipeCommandHandler handler = DuplicateRecipeHandler(repository, new StubUserRepository(caller), evaluations);
 
         Result<RecipeModel> result = await handler.Handle(
             new DuplicateRecipeCommand(caller.Id.Value, original.Id.Value),
             CancellationToken.None);
 
         ResultAssert.Success(result);
+        await evaluations.Received(1).EnqueueAsync(caller.Id, CancellationToken.None);
+        await evaluations.DidNotReceive().EnqueueAsync(owner.Id, Arg.Any<CancellationToken>());
         Assert.NotNull(repository.LastAddedRecipe);
         Assert.Null(repository.LastAddedRecipe.Comment);
         Assert.Null(repository.LastAddedRecipe.ImageAssetId);

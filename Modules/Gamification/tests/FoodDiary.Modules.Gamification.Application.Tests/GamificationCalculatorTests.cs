@@ -201,7 +201,7 @@ public class GamificationCalculatorTests {
     }
 
     [Fact]
-    public void CalculateWeeklyAdherence_WithNoGoal_AndMealsExist_Returns1() {
+    public void CalculateWeeklyAdherence_WithNoGoal_DoesNotGrantAdherencePointsForLogging() {
         IReadOnlyDictionary<DateTime, double> dailyCalories = new Dictionary<DateTime, double> {
             [Today.Date] = 2000,
         };
@@ -209,7 +209,8 @@ public class GamificationCalculatorTests {
         WeeklyCalorieGoalProgress adherence = GamificationCalculator.CalculateWeeklyAdherence(
             dailyCalories, _ => null, Today);
 
-        Assert.Equal(new WeeklyCalorieGoalProgress(0, 0, 1.0), adherence);
+        Assert.Equal(new WeeklyCalorieGoalProgress(0, 0, 0.0), adherence);
+        Assert.Equal(0, GamificationCalculator.CalculateHealthScore(0, adherence.Adherence, 1));
     }
 
     [Fact]

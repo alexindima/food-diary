@@ -1,34 +1,99 @@
-<fd-ui-card class="habit-path__collection" data-tour-id="gamification-badges" [title]="'GAMIFICATION.HABIT_PATH.COLLECTION' | translate">
-    <div class="habit-path__collection-toolbar">
-        <div class="habit-path__filters" role="group" [attr.aria-label]="'GAMIFICATION.HABIT_PATH.FILTERS' | translate">
-            @for (filter of filters; track filter) {
-                <button
-                    type="button"
-                    [class.habit-path__filter--active]="activeFilter() === filter"
-                    [attr.aria-pressed]="activeFilter() === filter"
-                    (click)="setFilter(filter)"
-                >
-                    {{ `GAMIFICATION.HABIT_PATH.FILTER_${(filter | uppercase)}` | translate }}
-                </button>
-            }
-        </div>
-        <span class="habit-path__collection-count">
-            <strong>{{ earnedCount() }}</strong> {{ 'GAMIFICATION.HABIT_PATH.RECEIVED_SHORT' | translate }} ·
-            <strong>{{ badges().length - earnedCount() }}</strong> {{ 'GAMIFICATION.HABIT_PATH.AHEAD' | translate }}
-        </span>
-    </div>
-    <div class="habit-path__badge-grid">
-        @for (badge of filteredBadges(); track badge.key) {
-            <article class="habit-path__badge" [class.habit-path__badge--earned]="badge.isEarned">
-                <span class="habit-path__badge-mark">
-                    <fd-ui-icon [name]="badge.iconName" />
-                    <strong>{{ badge.threshold }}</strong>
-                    @if (!badge.isEarned) {
-                        <fd-ui-icon class="habit-path__lock" name="lock" />
-                    }
-                </span>
-                <span class="habit-path__badge-title fd-ui-body-sm">{{ badge.title || (badge.nameKey | translate) }}</span>
-            </article>
+<section data-tour-id="gamification-badges" aria-labelledby="collection-title">
+    <header class="collection-heading">
+        <h2 id="collection-title" class="fd-ui-section-title">{{ 'GAMIFICATION.COLLECTION' | translate }}</h2>
+        <span class="fd-ui-body-sm">{{ 'GAMIFICATION.SELECT_BADGE' | translate }}</span>
+    </header>
+    <fd-ui-card class="collection">
+        @let active = activeBadge();
+        @for (group of groups(); track group.key) {
+            <section class="shelf" [attr.data-category]="group.key" [attr.aria-label]="group.titleKey | translate">
+                <div class="shelf__row">
+                    <header>
+                        <h3 class="fd-ui-card-title">{{ group.titleKey | translate }}</h3>
+                        <span class="fd-ui-body-sm">{{
+                            'GAMIFICATION.COUNT' | translate: { earned: group.earned, total: group.badges.length }
+                        }}</span>
+                    </header>
+                    <div class="shelf__medals">
+                        @for (badge of group.badges; track badge.key) {
+                            @let title = badge.title || (badge.nameKey | translate);
+                            @let status = badge.statusKey | translate: { current: badge.current, threshold: badge.threshold };
+                            <!-- A medal is a custom disclosure trigger with a numbered SVG face. -->
+                            <button
+                                #trigger
+                                type="button"
+                                class="medal"
+                                [attr.data-badge]="badge.key"
+                                [attr.data-metric]="badge.metric"
+                                [class.medal--earned]="badge.isEarned"
+                                [attr.aria-expanded]="active?.key === badge.key"
+                                [attr.aria-label]="`${title}, ${status}`"
+                                (click)="toggle(badge.key, trigger)"
+                            >
+                                <span class="medal__art" aria-hidden="true">
+                                    <svg viewBox="0 0 72 78">
+                                        <path d="M21 44 12 71l11-4 7 9 7-24 5 24 8-9 10 4-9-27" fill="var(--ribbon)" />
+                                        <circle cx="36" cy="33" r="30" fill="var(--rim)" />
+                                        <circle cx="36" cy="33" r="27.4" fill="var(--fd-bg-surface-raised)" />
+                                        <circle cx="36" cy="33" r="24" fill="var(--face)" />
+                                        <text
+                                            x="36"
+                                            y="50"
+                                            text-anchor="middle"
+                                            font-size="18"
+                                            font-weight="700"
+                                            fill="currentColor"
+                                            lengthAdjust="spacingAndGlyphs"
+                                            [attr.textLength]="badge.threshold > 999 ? 36 : null"
+                                        >
+                                            {{ badge.threshold }}
+                                        </text>
+                                        <path
+                                            class="medal__spark"
+                                            d="M10 1l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM63 15l1.6 4.4L69 21l-4.4 1.6L63 27l-1.6-4.4L57 21l4.4-1.6Z"
+                                        />
+                                    </svg>
+                                    <fd-ui-icon [name]="badge.iconName" />
+                                </span>
+                            </button>
+                        }
+                    </div>
+                </div>
+                @if (active && active.group === group.key) {
+                    <div #details class="medal-details fd-ui-body-sm">
+                        <div role="status">
+                            <strong>{{ active.title || (active.nameKey | translate) }}</strong>
+                            <p>
+                                {{
+                                    active.conditionKey
+                                        | translate
+                                            : {
+                                                  count: active.threshold,
+                                                  unit: (active.unitKey | translate),
+                                                  description: active.description,
+                                              }
+                                }}
+                            </p>
+                            <strong class="medal-details__status">
+                                {{ active.statusKey | translate: { current: active.current, threshold: active.threshold } }}
+                                @if (active.isEarned && active.earnedAtUtc) {
+                                    <time [attr.datetime]="active.earnedAtUtc">{{
+                                        active.earnedAtUtc | userDateTime: 'mediumDate' : locale()
+                                    }}</time>
+                                }
+                            </strong>
+                        </div>
+                        <fd-ui-button
+                            size="sm"
+                            variant="secondary"
+                            appearance="muted-icon"
+                            icon="close"
+                            [ariaLabel]="'GAMIFICATION.CLOSE' | translate"
+                            (click)="close()"
+                        />
+                    </div>
+                }
+            </section>
         }
-    </div>
-</fd-ui-card>
+    </fd-ui-card>
+</section>

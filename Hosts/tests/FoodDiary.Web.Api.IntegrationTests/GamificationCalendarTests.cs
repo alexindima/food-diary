@@ -3,6 +3,9 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
 using FoodDiary.Modules.Gamification.Domain.Entities.Achievements;
 using FoodDiary.Modules.Gamification.Domain.ValueObjects;
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
+using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
+using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
@@ -20,6 +23,60 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 [ExcludeFromCodeCoverage]
 public sealed class GamificationCalendarTests(TestAuthApiWebApplicationFactory factory)
     : IClassFixture<TestAuthApiWebApplicationFactory> {
+    [RequiresDockerFact]
+    public async Task NewMilestones_RequirePersistedGrantsAndRemainEarnedAfterReevaluationAsync() {
+        var clock = new CalendarClock();
+        await using WebApplicationFactory<Program> host = factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<TimeProvider>(clock)));
+        await using AsyncServiceScope setup = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = setup.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        User user = CreateUser("Asia/Tbilisi");
+        db.Users.Add(user);
+        DateTime now = clock.Now.UtcDateTime;
+        for (int index = 0; index < 250; index++) {
+            // 30 non-consecutive days, including multiple meals on each.
+            db.Meals.Add(Meal.Create(user.Id, now.AddDays(-2 * (index % 30)).AddMinutes(-index)));
+        }
+        for (int day = 0; day < 7; day++) {
+            db.HydrationEntries.Add(HydrationEntry.Create(user.Id, now.AddDays(-2 * day), 150));
+        }
+        var recipe = Recipe.Create(user.Id, "Soup", 2);
+        db.Recipes.Add(recipe);
+        await db.SaveChangesAsync();
+        using HttpClient client = host.CreateClient();
+        Authenticate(client, user);
+        string[] keys = ["meals_1", "meals_250", "diary_days_7", "diary_days_30", "water_days_7", "recipes_1"];
+        JsonElement[] pending = await GetBadgesAsync();
+        Assert.Equal(keys.Length, pending.Length);
+        Assert.All(pending, badge => {
+            Assert.False(badge.GetProperty("isEarned").GetBoolean());
+            Assert.Equal(badge.GetProperty("threshold").GetInt32(), badge.GetProperty("progress").GetInt32());
+            Assert.False(string.IsNullOrWhiteSpace(badge.GetProperty("metric").GetString()));
+        });
+        await ReevaluateAsync();
+        db.Recipes.Remove(recipe);
+        await db.SaveChangesAsync();
+        clock.Now = clock.Now.AddDays(2);
+        await ReevaluateAsync();
+        JsonElement[] earned = await GetBadgesAsync();
+        Assert.Equal(keys.Length, earned.Length);
+        Assert.All(earned, badge => {
+            Assert.True(badge.GetProperty("isEarned").GetBoolean());
+            Assert.Equal(now, badge.GetProperty("earnedAtUtc").GetDateTime());
+        });
+
+        async Task<JsonElement[]> GetBadgesAsync() {
+            JsonElement result = await client.GetFromJsonAsync<JsonElement>("/api/v1/gamification?timeZoneId=UTC");
+            return [.. result.GetProperty("badges").EnumerateArray()
+                .Where(item => keys.Contains(item.GetProperty("key").GetString(), StringComparer.Ordinal))];
+        }
+
+        async Task ReevaluateAsync() {
+            await using AsyncServiceScope worker = host.Services.CreateAsyncScope();
+            await worker.ServiceProvider.GetRequiredService<IAchievementEvaluationOutbox>().EnqueueAsync(user.Id);
+            await worker.ServiceProvider.GetRequiredService<IAchievementEvaluationOutboxProcessor>().ProcessDueAsync(50);
+        }
+    }
+
     [RequiresDockerFact]
     public async Task NoZoneAndUtc_IncludeTheLastMealButExcludeNextMidnightAsync() {
         var clock = new CalendarClock();

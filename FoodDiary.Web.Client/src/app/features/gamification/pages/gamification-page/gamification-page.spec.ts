@@ -7,7 +7,6 @@ import { provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -78,8 +77,9 @@ describe('GamificationPageComponent', () => {
         expect(facade.initialize).toHaveBeenCalled();
         expect(element.textContent).toContain('GAMIFICATION.TITLE');
         expect(element.textContent).toContain(CURRENT_STREAK.toString());
-        expect(element.textContent).toContain(HEALTH_SCORE.toString());
-        expect(element.textContent).toContain('GAMIFICATION.BADGE_STREAK_3');
+        expect(element.querySelector('.gamification__summary')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('.habit-path__next h2')?.textContent).toContain('GAMIFICATION.COMPLETE');
+        expect(element.querySelector('button[data-badge="streak_3"]')).toBeInstanceOf(HTMLButtonElement);
     });
 
     it('renders loading state', () => {
@@ -166,7 +166,7 @@ describe('Gamification progress route', () => {
         await harness.fixture.whenStable();
         harness.detectChanges();
 
-        expect(harness.routeNativeElement?.textContent).toContain('GAMIFICATION.BADGE_STREAK_3');
+        expect(harness.routeNativeElement?.querySelector('button[data-badge="streak_3"]')).toBeInstanceOf(HTMLButtonElement);
         expect(harness.routeNativeElement?.textContent).not.toContain('GAMIFICATION.LOADING');
         http.verify();
     });
@@ -194,26 +194,19 @@ describe('Rendered Progress retry and achievement ownership', () => {
         expect(host.querySelector('[role="alert"]')).toBeNull();
         expectProgressRequest(http).flush(PROGRESS);
         await redrawProgressAsync(harness);
-        const viewAll = requireElement(host.querySelector<HTMLButtonElement>('.habit-path__view-all button'));
+        const medal = requireElement(host.querySelector<HTMLButtonElement>('[data-badge="academy_articles_1"]'));
+        medal.click();
+        await redrawProgressAsync(harness);
+        const details = requireElement(host.querySelector('.medal-details'));
+        expect(details.textContent).toContain('GAMIFICATION.BADGE_ACADEMY_ARTICLES_1');
+        expect(details.querySelector('time')?.getAttribute('datetime')).toBe('2026-05-03T12:00:00Z');
 
-        viewAll.click();
-        await redrawProgressAsync(harness);
-        const manuallyClosed = requireElement(document.querySelector('fd-gamification-achievements-dialog'));
-        expect(manuallyClosed.querySelectorAll('.achievements-dialog__item')).toHaveLength(ROUTE_BADGES.length);
-        requireElement(manuallyClosed.querySelector<HTMLButtonElement>('button[aria-label="COMMON.CLOSE"]')).click();
-        await redrawProgressAsync(harness);
-        expect(manuallyClosed.isConnected).toBe(false);
-
-        viewAll.click();
-        await redrawProgressAsync(harness);
-        const leavingDialog = requireElement(document.querySelector('fd-gamification-achievements-dialog'));
-        expect(leavingDialog.textContent).toContain('GAMIFICATION.BADGE_ACADEMY_ARTICLES_1');
         await harness.navigateByUrl('/other', ProgressExitFixtureComponent);
         expect(harness.routeNativeElement?.textContent).toContain('Other page');
-        expect(leavingDialog.isConnected).toBe(false);
+        expect(details.isConnected).toBe(false);
     });
 
-    it('shows the new user’s locked rewards while leaving the recent list empty', async () => {
+    it('shows the new user’s locked rewards and highlights a real first step', async () => {
         const { harness, http, host } = await renderProgressAsync();
         expectProgressRequest(http).flush({
             currentStreak: 0,
@@ -225,34 +218,26 @@ describe('Rendered Progress retry and achievement ownership', () => {
         } satisfies GamificationData);
         await redrawProgressAsync(harness);
 
-        expect(host.querySelector('.habit-path__recent-list')?.textContent).toContain('GAMIFICATION.HABIT_PATH.NO_RECENT');
-        expect(host.querySelectorAll('.habit-path__badge')).toHaveLength(ROUTE_BADGES.length);
-        expect(host.querySelector('.habit-path__badge--earned')).toBeNull();
-        expect(host.querySelector('.habit-path__view-all')).toBeNull();
+        expect(host.querySelector('.habit-path__next h2')?.textContent).toContain('GAMIFICATION.BADGE_MEALS_12');
+        expect(host.querySelectorAll('[data-badge]')).toHaveLength(ROUTE_BADGES.length);
+        expect(host.querySelector('.medal--earned')).toBeNull();
+        expect(host.querySelector('.medal-details')).toBeNull();
     });
 
-    it('shows missing badge icons by category and keeps supplied icons in the collection and all achievements', async () => {
+    it('shows missing badge icons by category and keeps supplied icons in the collection', async () => {
         const { harness, http, host } = await renderProgressAsync();
         expectProgressRequest(http).flush(PROGRESS);
         await redrawProgressAsync(harness);
 
-        const streak = ['GAMIFICATION.BADGE_STREAK_3', 'local_fire_department'];
-        const meals = ['GAMIFICATION.BADGE_MEALS_12', 'restaurant'];
-        const academy = ['GAMIFICATION.BADGE_ACADEMY_ARTICLES_1', 'school'];
-        const collection = Array.from(host.querySelectorAll('.habit-path__badge'), badge => [
-            badge.querySelector('.habit-path__badge-title')?.textContent.trim(),
+        const collection = Array.from(host.querySelectorAll('[data-badge]'), badge => [
+            badge.getAttribute('data-badge'),
             badge.querySelector('.fd-ui-icon__glyph')?.textContent.trim(),
         ]);
-        expect(collection).toEqual([streak, meals, academy]);
-
-        requireElement(host.querySelector<HTMLButtonElement>('.habit-path__view-all button')).click();
-        await redrawProgressAsync(harness);
-        const dialog = requireElement(document.querySelector('fd-gamification-achievements-dialog'));
-        const achievements = Array.from(dialog.querySelectorAll('.achievements-dialog__item'), badge => [
-            badge.querySelector('.achievements-dialog__copy strong')?.textContent.trim(),
-            badge.querySelector('.fd-ui-icon__glyph')?.textContent.trim(),
+        expect(collection).toEqual([
+            ['meals_12', 'restaurant'],
+            ['streak_3', 'local_fire_department'],
+            ['academy_articles_1', 'school'],
         ]);
-        expect(achievements).toEqual([academy, meals, streak]);
     });
 });
 
@@ -270,9 +255,7 @@ async function renderProgressAsync(): Promise<{ host: HTMLElement; harness: Rout
         ],
     });
     const http = TestBed.inject(HttpTestingController);
-    const dialogs = TestBed.inject(FdUiDialogService);
     onTestFinished(() => {
-        dialogs.closeAll();
         http.verify();
         vi.unstubAllGlobals();
     });

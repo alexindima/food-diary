@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
+import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { GamificationService } from '../api/gamification.service';
 import type { GamificationData } from '../models/gamification.data';
 import { GamificationFacade } from './gamification.facade';
@@ -32,7 +34,7 @@ beforeEach(() => {
     };
 
     TestBed.configureTestingModule({
-        providers: [GamificationFacade, { provide: GamificationService, useValue: gamificationService }],
+        providers: [provideTranslateTesting(), GamificationFacade, { provide: GamificationService, useValue: gamificationService }],
     });
 
     facade = TestBed.inject(GamificationFacade);
@@ -61,6 +63,19 @@ describe('GamificationFacade', () => {
         expect(facade.healthScore()).toBe(HEALTH_SCORE);
         expect(facade.weeklyGoalProgress()).toEqual(MOCK_DATA.weeklyGoalProgress);
         expect(facade.badges()).toEqual(MOCK_DATA.badges);
+    });
+
+    it('refreshes localized titles and descriptions on a language change', async () => {
+        const translate = TestBed.inject(TranslateService);
+        translate.use('en');
+        await waitForAsync(() => facade.data() !== null);
+        const title = 'Первая запись';
+        gamificationService.getData.mockReturnValue(
+            of({ ...MOCK_DATA, badges: [{ key: 'meals_1', category: 'meals', threshold: 1, isEarned: true, title }] }),
+        );
+        translate.use('ru');
+        await waitForAsync(() => facade.badges()[0]?.title === title);
+        expect(facade.badges()[0]?.title).toBe(title);
     });
 
     it('reloads data on each initialize call', async () => {

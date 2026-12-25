@@ -97,7 +97,7 @@
         "tracked:UserAchievement"
       ],
       "reason": "Creates the owned runtime context and supplies owner sets. Worker entry checks the shared scope; replay and purge retain shared transactional coordination.",
-      "technicalSourceSha256": "96a8228f46a17fa219525389c49b610e40459675cb7a9ade2f52131f7289ec4f"
+      "technicalSourceSha256": "b24e65fb7e4c3a89fd85d0f24ca7cbea23091dd16f131df74363462c9e5a7771"
     },
     "Modules/Images/Infrastructure/DependencyInjection.cs": {
       "module": "Images",
@@ -127,9 +127,11 @@
     "FoodDiary.ReadModel.Composition/Gamification/AchievementMetricReader.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "entity:HydrationEntry",
+        "entity:Recipe",
         "entity:UserLessonProgress"
       ],
-      "reason": "Gamification reads Lessons progress for achievement metrics; no Lessons writes."
+      "reason": "Gamification reads distinct hydration dates and counts owned recipes and completed lessons for achievements."
     },
     "Modules/RecentItems/Infrastructure/ModuleRegistration.cs": {
       "module": "RecentItems",
@@ -859,7 +861,7 @@
         "write:AchievementEvaluationOutboxMessage"
       ],
       "reason": "Gamification owns evaluation outbox rows; conflict upsert coalesces requests and preserves revisions.",
-      "technicalSourceSha256": "0e3ff21bcd60c0220e7eb41ce57398dda8ce621189936cbb900d24777e7a444f"
+      "technicalSourceSha256": "f02404d163ce9f42cd2fa0dd4fa48b7edeeb1dc87115981bc7f40be2eb7312d9"
     },
     "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxProcessor.cs": {
       "module": "Gamification",
@@ -2280,8 +2282,8 @@
         "context:Database",
         "entity:User"
       ],
-      "reason": "Locks both Users rows in stable ID order, checks the browser-bound account proofs and coordinates source-filtered owner transfers in the caller transaction. The intermediate unit-of-work save releases the source identity keys before linking the target. No independent commit.",
-      "technicalSourceSha256": "21c479ceaa1f1adbbc948b615d08287c839347a34432910a7bd002b89020ae8d"
+      "reason": "Locks both Users rows in stable ID order, checks the browser-bound account proofs and coordinates source-filtered owner transfers in the caller transaction. Requests achievement evaluation for water or recipe transfers when no meals moved. The intermediate unit-of-work save releases the source identity keys before linking the target. No independent commit.",
+      "technicalSourceSha256": "dd13cb1aef395bdae9dcafc39e735006a5bbed17699452643f09b54449fe86d1"
     },
     "Modules/Recipes/Infrastructure/Moderation/RecipePublicationStore.cs": {
       "module": "Recipes",

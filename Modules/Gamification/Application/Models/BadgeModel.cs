@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Gamification.Domain.Contracts.Enums;
+
 namespace FoodDiary.Modules.Gamification.Application.Models;
 
 public sealed record BadgeModel(
@@ -10,4 +12,7 @@ public sealed record BadgeModel(
     string DescriptionRu = "",
     string DescriptionEn = "",
     string Icon = "trophy",
-    DateTime? EarnedAtUtc = null);
+    DateTime? EarnedAtUtc = null) {
+    public AchievementMetric Metric { get; init; }
+    public int Progress { get; init; }
+}

@@ -9,14 +9,14 @@
   },
   "summary": {
     "typescriptFiles": 3262,
-    "symbols": 1007,
+    "symbols": 1006,
     "routes": 120,
     "features": 47,
-    "specs": 1042,
+    "specs": 1043,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 595,
+      "Component": 594,
       "Directive": 24,
       "Facade": 96,
       "Other": 48,
@@ -911,7 +911,6 @@
       "name": "gamification",
       "root": "FoodDiary.Web.Client/src/app/features/gamification",
       "symbols": [
-        "GamificationAchievementsDialogComponent",
         "GamificationBadgeCollectionComponent",
         "GamificationFacade",
         "GamificationHabitPathComponent",
@@ -923,6 +922,7 @@
       ],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/gamification/api/gamification.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification-badge-view.spec.ts",
         "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.spec.ts",
         "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.spec.ts"
@@ -2577,7 +2577,7 @@
       "role": "Component",
       "selector": "fd-admin-achievements",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-achievements/pages/admin-achievements.ts",
-      "line": 61
+      "line": 70
     },
     {
       "name": "AdminAcquisitionService",
@@ -5513,39 +5513,32 @@
       "line": 16
     },
     {
-      "name": "GamificationAchievementsDialogComponent",
-      "role": "Component",
-      "selector": "fd-gamification-achievements-dialog",
-      "path": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.ts",
-      "line": 23
-    },
-    {
       "name": "GamificationFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification.facade.ts",
-      "line": 7
+      "line": 8
     },
     {
       "name": "GamificationBadgeCollectionComponent",
       "role": "Component",
       "selector": "fd-gamification-badge-collection",
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.ts",
-      "line": 18
+      "line": 29
     },
     {
       "name": "GamificationHabitPathComponent",
       "role": "Component",
       "selector": "fd-gamification-habit-path",
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.ts",
-      "line": 48
+      "line": 17
     },
     {
       "name": "GamificationPageComponent",
       "role": "Component",
       "selector": "fd-gamification-page",
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.ts",
-      "line": 31
+      "line": 34
     },
     {
       "name": "GoalsService",
@@ -9508,16 +9501,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4572,
-      "russianProperties": 4572,
+      "englishProperties": 4605,
+      "russianProperties": 4605,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2166,
-      "russianProperties": 2166,
+      "englishProperties": 2169,
+      "russianProperties": 2169,
       "countsMatch": true
     },
     {

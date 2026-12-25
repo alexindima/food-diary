@@ -4,6 +4,7 @@ using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
 using FoodDiary.Modules.Hydration.Domain.ValueObjects;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Hydration.Application.Abstractions.Common;
 using FoodDiary.Modules.Hydration.Application.Internal;
 
@@ -16,7 +17,8 @@ namespace FoodDiary.Modules.Hydration.Application.Commands.CreateHydrationEntry;
 
 public sealed class CreateHydrationEntryCommandHandler(
     IHydrationEntryWriteRepository repository,
-    ICurrentUserAccessService currentUserAccessService) : ICommandHandler<CreateHydrationEntryCommand, Result<HydrationEntryModel>> {
+    ICurrentUserAccessService currentUserAccessService,
+    IAchievementEvaluationOutbox evaluations) : ICommandHandler<CreateHydrationEntryCommand, Result<HydrationEntryModel>> {
     public async Task<Result<HydrationEntryModel>> Handle(
         CreateHydrationEntryCommand command,
         CancellationToken cancellationToken) {
@@ -37,6 +39,7 @@ public sealed class CreateHydrationEntryCommandHandler(
         DateTime timestampUtc = UtcDateNormalizer.NormalizeInstantPreservingUnspecifiedAsUtc(command.TimestampUtc);
         var entry = HydrationEntry.CreateWithAmount(userId, timestampUtc, HydrationAmount.FromMilliliters(command.AmountMl));
         await repository.AddAsync(entry, cancellationToken);
+        await evaluations.EnqueueAsync(userId, cancellationToken);
 
         return Result.Success(entry.ToModel());
     }

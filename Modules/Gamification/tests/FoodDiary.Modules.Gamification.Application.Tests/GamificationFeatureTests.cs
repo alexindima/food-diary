@@ -7,6 +7,8 @@ using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Gamification.Application.Queries.GetGamification;
 using FoodDiary.Modules.Gamification.Application.Common;
+using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
+using FoodDiary.Modules.Gamification.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -22,6 +24,35 @@ namespace FoodDiary.Modules.Gamification.Application.Tests;
 [ExcludeFromCodeCoverage]
 public partial class GamificationFeatureTests {
     private static readonly DateTime Today = new(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public async Task GetGamification_ReturnsProgressByMetricWithoutIssuingGrantsOrLosingEarnedBadges() {
+        var user = User.Create("milestones@example.com", "hashed");
+        IAchievementMetricReader metrics = Substitute.For<IAchievementMetricReader>();
+        metrics.GetWaterDatesAsync(user.Id, Arg.Is<TimeZoneInfo>(zone => zone.Equals(TimeZoneInfo.Utc)), Arg.Any<CancellationToken>())
+            .Returns([Today.AddDays(1), Today, Today.AddDays(-5)]);
+        metrics.GetCompletedAcademyArticleCountAsync(user.Id, Arg.Any<CancellationToken>()).Returns(3);
+        metrics.GetRecipeCountAsync(user.Id, Arg.Any<CancellationToken>()).Returns(2);
+        IAchievementBadgeReader badges = CreateBadgeReader();
+        badges.GetBadgesAsync(user.Id, Arg.Any<CancellationToken>()).Returns([
+            new BadgeModel("custom", "other", 5, IsEarned: false) { Metric = AchievementMetric.TotalAcademyArticlesRead },
+            new BadgeModel("days", "habits", 7, IsEarned: false) { Metric = AchievementMetric.TotalDiaryDays },
+            new BadgeModel("water", "habits", 7, IsEarned: false) { Metric = AchievementMetric.TotalWaterDays },
+            new BadgeModel("recipe", "habits", 1, IsEarned: false) { Metric = AchievementMetric.TotalRecipes },
+            new BadgeModel("run", "streak", 7, IsEarned: false) { Metric = AchievementMetric.LongestStreak },
+            new BadgeModel("earned", "meals", 50, IsEarned: true) { Metric = AchievementMetric.TotalMeals },
+        ]);
+        GetGamificationQueryHandler handler = CreateGamificationHandler(
+            CreateMealRepository([Today, Today.AddDays(-3), Today.AddDays(-4), Today.AddDays(-5)]),
+            CreateStatisticsReadService(), CreateUserProfileService(user), CreateCurrentUserAccessService(user), badges, metrics);
+
+        GamificationModel result = ResultAssert.Success(await handler.Handle(
+            new GetGamificationQuery(user.Id.Value, "Asia/Tbilisi"), CancellationToken.None));
+
+        Assert.Equal(3, result.LongestStreak);
+        Assert.Equal([3, 4, 2, 1, 1, 50], result.Badges.Select(badge => badge.Progress));
+        Assert.Equal("earned", Assert.Single(result.Badges, badge => badge.IsEarned).Key);
+    }
 
     [Fact]
     public async Task GetGamification_WithNullUserId_ReturnsFailure() {
@@ -217,12 +248,14 @@ public partial class GamificationFeatureTests {
     private static GetGamificationQueryHandler CreateGamificationHandler(
         IMealActivityReadRepository mealRepository,
         IMealNutritionStatisticsReadService statisticsReadService,
-        IUserGamificationProfileReadService userProfileService, ICurrentUserAccessService? access = null) =>
+        IUserGamificationProfileReadService userProfileService, ICurrentUserAccessService? access = null,
+        IAchievementBadgeReader? badges = null, IAchievementMetricReader? metrics = null) =>
         new(
             RequestTestSender.Create(new ReadMealCountQueryHandler(mealRepository), new ReadDistinctMealDatesQueryHandler(mealRepository), new ReadTotalMealCountQueryHandler(mealRepository)),
             statisticsReadService,
             userProfileService,
-            CreateBadgeReader(),
+            badges ?? CreateBadgeReader(),
+            metrics ?? Substitute.For<IAchievementMetricReader>(),
             new StubDateTimeProvider(), access ?? Substitute.For<ICurrentUserAccessService>());
 
     private static IAchievementBadgeReader CreateBadgeReader() {

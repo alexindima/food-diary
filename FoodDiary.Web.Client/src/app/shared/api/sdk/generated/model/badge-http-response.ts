@@ -15,6 +15,8 @@ export interface BadgeHttpResponse {
     icon?: string;
     isEarned?: boolean;
     key?: string;
+    metric?: string;
+    progress?: number;
     threshold?: number;
     title?: string;
 }

@@ -315,6 +315,13 @@
                     "key": {
                         "type": "string"
                     },
+                    "metric": {
+                        "type": "string"
+                    },
+                    "progress": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "threshold": {
                         "format": "int32",
                         "type": "integer"

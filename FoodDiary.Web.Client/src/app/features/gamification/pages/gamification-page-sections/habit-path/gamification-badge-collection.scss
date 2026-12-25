@@ -1,131 +1,186 @@
-@use 'variables' as variables;
 :host {
     display: block;
-    min-width: 0;
 }
-.habit-path {
-    &__collection-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--fd-space-sm);
+
+.collection-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--fd-space-xs);
+    margin-bottom: var(--fd-space-sm);
+}
+
+.collection {
+    --fd-space-card-content-gap: 0;
+    --fd-card-density-default-padding-bottom: var(--fd-space-xs);
+    --fd-space-card-padding-y: var(--fd-space-xs);
+}
+
+.collection-heading h2,
+.shelf h3 {
+    margin: 0;
+}
+
+header span,
+.medal-details p {
+    color: var(--fd-color-text-muted);
+}
+
+.shelf {
+    --tone: var(--fd-color-primary-600);
+
+    &[data-category='streak'] {
+        --tone: var(--fd-color-orange-500);
     }
 
-    &__filters {
-        display: flex;
-        gap: var(--fd-space-2xs);
-
-        button {
-            min-height: var(--fd-size-control-sm);
-            padding: 0 var(--fd-space-sm);
-            color: var(--fd-color-text-muted);
-            background: transparent;
-            border: 0;
-            border-radius: var(--fd-radius-sm);
-            font-family: inherit;
-            font-size: var(--fd-text-body-sm-size);
-            cursor: pointer;
-        }
-
-        button:hover,
-        button.habit-path__filter--active {
-            color: var(--fd-color-primary-600);
-            background: color-mix(in srgb, var(--fd-color-primary-500) 14%, transparent);
-        }
-
-        button:focus-visible {
-            outline: var(--fd-outline-focus);
-            outline-offset: var(--fd-outline-offset);
-        }
+    &[data-category='academy'] {
+        --tone: var(--fd-color-purple-500);
     }
 
-    &__collection-count {
-        color: var(--fd-color-text-muted);
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+}
 
-        strong {
-            color: var(--fd-color-primary-400);
-        }
+.shelf__row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 26% 1fr;
+    gap: var(--fd-space-sm);
+    padding: var(--fd-space-sm) 0;
+}
+
+.shelf__medals {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: center;
+}
+
+.medal {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-width: 0;
+    min-height: var(--fd-size-control-lg);
+    border: 0;
+    border-radius: var(--fd-radius-md);
+    cursor: pointer;
+    background: transparent;
+    padding: var(--fd-space-xs) 0;
+    font-family: inherit;
+    color: var(--fd-color-text-muted);
+
+    &[data-metric='TotalDiaryDays'] {
+        --tone: var(--fd-color-teal-500);
     }
 
-    &__badge-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-        gap: var(--fd-space-sm);
+    &[data-metric='TotalRecipes'] {
+        --tone: var(--fd-color-purple-500);
     }
 
-    &__badge {
-        display: grid;
-        justify-items: center;
-        gap: var(--fd-space-xs);
-        min-width: 0;
-        padding: var(--fd-space-sm) var(--fd-space-xs);
-        color: var(--fd-color-text-muted);
-        text-align: center;
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-md);
-        opacity: 1;
+    &[aria-expanded='true'],
+    &:hover {
+        background: color-mix(in srgb, var(--tone) 10%, transparent);
     }
 
-    &__badge-title {
-        min-width: 0;
-        max-width: 100%;
-        overflow-wrap: normal;
-        hyphens: auto;
+    &:focus-visible {
+        z-index: 1;
+        outline: 2px solid var(--fd-color-primary-500);
+    }
+}
+
+.medal__art {
+    --rim: color-mix(in srgb, var(--fd-color-text-muted) 22%, var(--fd-bg-surface-raised));
+    --ribbon: var(--rim);
+    --face: color-mix(in srgb, var(--tone) 4%, var(--fd-bg-surface-raised));
+    display: block;
+    position: relative;
+    width: min(100%, 60px);
+    container-type: inline-size;
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
     }
 
-    &__badge-mark {
-        display: grid;
-        place-items: center;
-        border: var(--fd-border-width-strong) solid var(--fd-color-border-strong);
-        border-radius: 50%;
-        position: relative;
-        width: 68px;
-        aspect-ratio: 1;
-        color: var(--fd-color-text-muted);
-
-        fd-ui-icon:first-child,
-        strong {
-            grid-area: 1 / 1;
-        }
-
-        fd-ui-icon:first-child {
-            transform: translateY(-10px);
-        }
-
-        strong {
-            transform: translateY(11px);
-        }
-    }
-
-    &__lock {
+    fd-ui-icon {
         position: absolute;
-        right: -2px;
-        bottom: -2px;
-        padding: var(--fd-space-2xs);
-        background: var(--fd-bg-surface);
-        border-radius: 50%;
-        font-size: var(--fd-size-icon-xs);
+        top: 28%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 33cqi;
+    }
+}
+
+.medal__spark {
+    fill: transparent;
+}
+
+.medal--earned {
+    color: color-mix(in srgb, var(--tone) 72%, var(--fd-color-text-strong));
+
+    .medal__art {
+        --rim: var(--fd-color-yellow-300);
+        --ribbon: var(--tone);
+        --face: color-mix(in srgb, var(--tone) 12%, var(--fd-bg-surface-raised));
     }
 
-    &__badge--earned {
-        color: var(--fd-color-text);
-        opacity: 1;
+    .medal__spark {
+        fill: var(--fd-color-amber-500);
+        transform-origin: center;
 
-        .habit-path__badge-mark {
-            color: var(--fd-color-amber-300);
-            border-color: var(--fd-color-amber-500);
+        @media (prefers-reduced-motion: no-preference) {
+            animation: sparkle 540ms ease-out;
         }
     }
+}
 
-    @media #{variables.$media-tablet} {
-        &__collection-toolbar {
-            align-items: flex-start;
-            flex-direction: column;
-        }
+@keyframes sparkle {
+    0% {
+        opacity: 0;
+        transform: scale(0.65);
+    }
+    70% {
+        transform: scale(1.06);
+    }
+}
 
-        &__filters {
-            width: 100%;
-            flex-wrap: wrap;
+.medal-details {
+    scroll-margin-block-end: var(--fd-space-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: var(--fd-radius-md);
+    gap: var(--fd-space-sm);
+    padding: var(--fd-space-md);
+    margin-bottom: var(--fd-space-sm);
+    background: var(--fd-bg-surface-muted);
+    overflow-wrap: anywhere;
+
+    p {
+        margin: var(--fd-space-xs) 0;
+    }
+}
+
+.medal-details__status {
+    color: var(--fd-color-primary-700);
+}
+
+@container awards (max-width: 610px) {
+    .collection {
+        --fd-space-card-padding-x: var(--fd-space-sm);
+    }
+
+    .shelf__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-xs);
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
     }
 }

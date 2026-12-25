@@ -33,8 +33,8 @@ are reported separately; `none observed` never means proven isolation.
 | [Fasting](fasting.md) | aggregate-owner | 2 | 2 | 1 | 3 | project-reference-matrix |
 | [Favorites](favorites.md) | aggregate-owner | 1 | 4 | 3 | 3 | project-reference-matrix |
 | [FeatureRollouts](feature-rollouts.md) | aggregate-owner | 1 | 1 | 0 | 3 | project-reference-matrix |
-| [Gamification](gamification.md) | aggregate-owner | 2 | 2 | 2 | 3 | project-reference-matrix |
-| [Hydration](hydration.md) | aggregate-owner | 1 | 1 | 3 | 2 | project-reference-matrix |
+| [Gamification](gamification.md) | aggregate-owner | 2 | 2 | 3 | 3 | project-reference-matrix |
+| [Hydration](hydration.md) | aggregate-owner | 2 | 2 | 3 | 2 | project-reference-matrix |
 | [Identity](identity.md) | aggregate-owner | 3 | 3 | 3 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Images](images.md) | aggregate-owner | 1 | 1 | 4 | 3 | project-reference-matrix |
 | [Lessons](lessons.md) | aggregate-owner | 2 | 2 | 1 | 2 | project-reference-matrix-and-module-boundary-tests |

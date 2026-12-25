@@ -111,6 +111,18 @@
       "reason": "Gamification relational enqueue executes SQL immediately. Meals Create/Repeat opt into IAtomicCommand so handler and save share a transaction; recognition creation already owns its serialized transaction. Other direct enqueue consumers may autocommit. InMemory staging is not evidence of SQL atomicity."
     },
     {
+      "contract": "IRecipeAchievementEvaluationRequest",
+      "contractOwner": "Recipes",
+      "provider": "Gamification",
+      "implementation": "AchievementEvaluationOutbox",
+      "source": "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs",
+      "consumers": [
+        "Recipes"
+      ],
+      "transaction": "caller-unit-of-work",
+      "reason": "Recipe creation and duplication enqueue evaluation for the new owner in the same serializable mutation or replay transaction."
+    },
+    {
       "contract": "IUserCalendarAchievementEvaluationRequest",
       "contractOwner": "Users",
       "provider": "Gamification",
@@ -120,7 +132,7 @@
         "Users"
       ],
       "transaction": "caller-unit-of-work",
-      "reason": "An effective change to the saved calendar requests evaluation of meal streaks. UpdateUserCommand owns the transaction containing the profile write and the immediate SQL upsert."
+      "reason": "A calendar change or diary transfer requests evaluation for the affected account. The caller transaction owns the account change and the immediate SQL upsert."
     },
     {
       "contract": "IProfileDietologistReadService",

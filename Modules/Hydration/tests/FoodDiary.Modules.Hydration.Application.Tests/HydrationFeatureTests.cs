@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationEntries;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
@@ -241,7 +242,8 @@ public class HydrationFeatureTests {
     public async Task CreateHydrationEntryCommandHandler_WithUnspecifiedTimestamp_PreservesInstantAsUtc() {
         var user = User.Create("hydration-create@example.com", "hash");
         var repository = new InMemoryHydrationEntryRepository();
-        var handler = new CreateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        IAchievementEvaluationOutbox evaluations = Substitute.For<IAchievementEvaluationOutbox>();
+        var handler = new CreateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user), evaluations);
         var timestamp = new DateTime(2026, 3, 26, 14, 30, 0, DateTimeKind.Unspecified);
 
         Result<HydrationEntryModel> result = await handler.Handle(
@@ -252,13 +254,15 @@ public class HydrationFeatureTests {
         Assert.Equal(DateTimeKind.Utc, result.Value.TimestampUtc.Kind);
         Assert.Equal(DateTime.SpecifyKind(timestamp, DateTimeKind.Utc), result.Value.TimestampUtc);
         Assert.Equal(result.Value.TimestampUtc, repository.AddedEntry?.Timestamp);
+        await evaluations.Received(1).EnqueueAsync(user.Id, CancellationToken.None);
     }
 
     [Fact]
     public async Task CreateHydrationEntryCommandHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new CreateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("hydration-create-empty@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("hydration-create-empty@example.com", "hash")),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new CreateHydrationEntryCommand(Guid.Empty, DateTime.UtcNow, 250),
@@ -274,7 +278,8 @@ public class HydrationFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new CreateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new CreateHydrationEntryCommand(user.Id.Value, DateTime.UtcNow, 250),
@@ -289,7 +294,8 @@ public class HydrationFeatureTests {
         var user = User.Create("hydration-create-invalid@example.com", "hash");
         var handler = new CreateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new CreateHydrationEntryCommand(user.Id.Value, DateTime.UtcNow, 0),
@@ -303,7 +309,7 @@ public class HydrationFeatureTests {
     public async Task CreateHydrationEntryCommandHandler_WhenSameTimestampIsUsedTwice_CreatesTwoEntries() {
         var user = User.Create("hydration-retry@example.com", "hash");
         var repository = new InMemoryHydrationEntryRepository();
-        var handler = new CreateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new CreateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user), Substitute.For<IAchievementEvaluationOutbox>());
         var command = new CreateHydrationEntryCommand(user.Id.Value, DateTime.UtcNow, 250);
 
         Result<HydrationEntryModel> first = await handler.Handle(command, CancellationToken.None);
@@ -318,7 +324,7 @@ public class HydrationFeatureTests {
     public async Task CreateHydrationEntryCommandHandler_WhenTimestampIsReusedWithDifferentAmount_CreatesSecondEntry() {
         var user = User.Create("hydration-conflict@example.com", "hash");
         var repository = new InMemoryHydrationEntryRepository();
-        var handler = new CreateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new CreateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user), Substitute.For<IAchievementEvaluationOutbox>());
         DateTime timestampUtc = DateTime.UtcNow;
         await handler.Handle(new CreateHydrationEntryCommand(user.Id.Value, timestampUtc, 250), CancellationToken.None);
 
@@ -335,7 +341,8 @@ public class HydrationFeatureTests {
         var user = User.Create("hydration-update@example.com", "hash");
         var entry = HydrationEntry.Create(user.Id, new DateTime(2026, 3, 25, 12, 0, 0, DateTimeKind.Utc), 250);
         var repository = new InMemoryHydrationEntryRepository(entry);
-        var handler = new UpdateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        IAchievementEvaluationOutbox evaluations = Substitute.For<IAchievementEvaluationOutbox>();
+        var handler = new UpdateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user), evaluations);
         var timestamp = new DateTime(2026, 3, 26, 14, 30, 0, DateTimeKind.Unspecified);
 
         Result<HydrationEntryModel> result = await handler.Handle(
@@ -345,6 +352,7 @@ public class HydrationFeatureTests {
         ResultAssert.Success(result);
         Assert.Equal(DateTimeKind.Utc, result.Value.TimestampUtc.Kind);
         Assert.Equal(DateTime.SpecifyKind(timestamp, DateTimeKind.Utc), result.Value.TimestampUtc);
+        await evaluations.Received(1).EnqueueAsync(user.Id, CancellationToken.None);
     }
 
     [Fact]
@@ -352,21 +360,24 @@ public class HydrationFeatureTests {
         var user = User.Create("hydration-update-amount@example.com", "hash");
         var entry = HydrationEntry.Create(user.Id, DateTime.UtcNow.AddHours(-1), 250);
         var repository = new InMemoryHydrationEntryRepository(entry);
-        var handler = new UpdateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user));
+        IAchievementEvaluationOutbox evaluations = Substitute.For<IAchievementEvaluationOutbox>();
+        var handler = new UpdateHydrationEntryCommandHandler(repository, CreateCurrentUserAccessService(user), evaluations);
 
         Result<HydrationEntryModel> result = await handler.Handle(
-            new UpdateHydrationEntryCommand(user.Id.Value, entry.Id.Value, DateTime.UtcNow, 750),
+            new UpdateHydrationEntryCommand(user.Id.Value, entry.Id.Value, TimestampUtc: null, 750),
             CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Equal(750, result.Value.AmountMl);
+        Assert.Empty(evaluations.ReceivedCalls());
     }
 
     [Fact]
     public async Task UpdateHydrationEntryCommandHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new UpdateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("hydration-update-empty@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("hydration-update-empty@example.com", "hash")),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new UpdateHydrationEntryCommand(Guid.Empty, Guid.NewGuid(), DateTime.UtcNow, 250),
@@ -383,7 +394,8 @@ public class HydrationFeatureTests {
         var entry = HydrationEntry.Create(user.Id, DateTime.UtcNow, 250);
         var handler = new UpdateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(entry),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new UpdateHydrationEntryCommand(user.Id.Value, entry.Id.Value, DateTime.UtcNow, 500),
@@ -398,7 +410,8 @@ public class HydrationFeatureTests {
         var user = User.Create("hydration-update-missing@example.com", "hash");
         var handler = new UpdateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user),
+            Substitute.For<IAchievementEvaluationOutbox>());
         var entryId = Guid.NewGuid();
 
         Result<HydrationEntryModel> result = await handler.Handle(
@@ -415,7 +428,8 @@ public class HydrationFeatureTests {
         var entry = HydrationEntry.Create(UserId.New(), DateTime.UtcNow, 250);
         var handler = new UpdateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(entry),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new UpdateHydrationEntryCommand(user.Id.Value, entry.Id.Value, DateTime.UtcNow, 500),
@@ -431,7 +445,8 @@ public class HydrationFeatureTests {
         var entry = HydrationEntry.Create(user.Id, DateTime.UtcNow, 250);
         var handler = new UpdateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(entry),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new UpdateHydrationEntryCommand(user.Id.Value, entry.Id.Value, DateTime.UtcNow, 0),
@@ -537,7 +552,8 @@ public class HydrationFeatureTests {
     public async Task UpdateHydrationEntryCommandHandler_WithEmptyHydrationEntryId_ReturnsValidationFailure() {
         var handler = new UpdateHydrationEntryCommandHandler(
             new InMemoryHydrationEntryRepository(),
-            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("user@example.com", "hash")),
+            Substitute.For<IAchievementEvaluationOutbox>());
 
         Result<HydrationEntryModel> result = await handler.Handle(
             new UpdateHydrationEntryCommand(Guid.NewGuid(), Guid.Empty, DateTime.UtcNow, 250),

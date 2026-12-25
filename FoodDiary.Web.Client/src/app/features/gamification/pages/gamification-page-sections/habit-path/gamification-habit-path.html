@@ -1,128 +1,89 @@
 <section class="habit-path" [attr.aria-label]="'GAMIFICATION.TITLE' | translate">
-    <fd-ui-card class="habit-path__hero-card" data-tour-id="gamification-health-score">
-        <div class="habit-path__hero">
-            <section class="habit-path__health" aria-labelledby="health-score-title">
-                <fd-ui-progress-ring
-                    class="habit-path__health-ring"
-                    [value]="healthScore()"
-                    [ariaLabel]="'GAMIFICATION.HEALTH_SCORE_TITLE' | translate"
-                >
-                    <strong class="fd-ui-metric-hero">{{ healthScore() }}</strong>
-                    <span>/ 100</span>
-                </fd-ui-progress-ring>
-                <div class="habit-path__health-copy">
-                    <h2 id="health-score-title" class="fd-ui-card-title">{{ 'GAMIFICATION.HEALTH_SCORE_TITLE' | translate }}</h2>
-                    <p>{{ 'GAMIFICATION.HABIT_PATH.HEALTH_SCORE_HINT' | translate }}</p>
-                </div>
-            </section>
-
-            <section class="habit-path__streak" aria-labelledby="current-streak-title">
-                <span id="current-streak-title" class="habit-path__label">
-                    <fd-ui-icon name="local_fire_department" />{{ 'GAMIFICATION.CURRENT_STREAK' | translate }}
-                </span>
-                <div class="habit-path__streak-value">
-                    <strong>{{ currentStreak() }}</strong>
-                    <span>{{ streakDayLabelKey() | translate }}</span>
-                </div>
-                <small>{{ 'GAMIFICATION.HABIT_PATH.BEST_STREAK' | translate: { count: longestStreak() } }}</small>
-            </section>
-
-            @if (nextReward(); as reward) {
-                <section class="habit-path__next" aria-labelledby="next-reward-title">
-                    <span id="next-reward-title" class="habit-path__label">{{ 'GAMIFICATION.HABIT_PATH.NEXT_REWARD' | translate }}</span>
-                    <div class="habit-path__next-heading">
-                        <strong>{{
-                            (reward.key === 'weekly_goal'
-                                ? 'GAMIFICATION.HABIT_PATH.WEEKLY_GOAL'
-                                : `GAMIFICATION.BADGE_${(reward.key | uppercase)}`
-                            ) | translate
-                        }}</strong>
-                        <span>{{ reward.current }} / {{ reward.target }}</span>
-                    </div>
+    <fd-ui-card class="habit-path__hero-card">
+        <div class="habit-path__hero" data-tour-id="gamification-next-reward">
+            <svg class="habit-path__landscape" viewBox="0 0 384 172" aria-hidden="true">
+                <defs>
+                    <linearGradient id="gamification-mist">
+                        <stop stop-color="var(--fd-bg-surface-raised)" stop-opacity="0" />
+                        <stop offset="1" stop-color="var(--fd-color-primary-500)" stop-opacity=".27" />
+                    </linearGradient>
+                </defs>
+                <circle cx="270" cy="90" r="78" fill="var(--fd-color-primary-500)" opacity=".055" />
+                <circle cx="270" cy="90" r="62" fill="var(--fd-color-primary-500)" opacity=".06" />
+                <path fill="url(#gamification-mist)" d="M0 146 83 99l30 9 50-45 48 38 77-35 26 17 43-35 27 13v111H0Z" />
+                <path fill="var(--fd-color-primary-500)" opacity=".19" d="m28 172 98-39 64-11 78-23 24 6 92-33v100Z" />
+                <path fill="var(--fd-color-primary-500)" opacity=".4" d="M101 172 225 132l71-6 88-25v71Z" />
+                <path fill="var(--fd-color-teal-500)" opacity=".45" d="m185 172 119-30 80-23v53Z" />
+                <path fill="var(--fd-color-primary-500)" opacity=".75" d="m240 172 144-37v37Z" />
+                <g transform="translate(270 88) rotate(8)">
+                    <ellipse cx="4" cy="51" rx="54" ry="6" fill="var(--fd-color-primary-500)" opacity=".16" />
+                    <path
+                        d="M-30-36h-23q3 32 32 34M30-36h23Q50-4 21-2"
+                        fill="none"
+                        stroke="#e99c21"
+                        stroke-width="7"
+                        stroke-linecap="round"
+                    />
+                    <path fill="#e48d20" d="M-9 6h18l-3 18 14 6v5h-40v-5l14-6Z" />
+                    <path fill="#ffbd39" d="M-38-46h76Q36 11 0 14-36 11-38-46" />
+                    <path fill="#ffe797" d="M-36-45h46Q-19-20-18 5q-16-11-18-50" />
+                    <path fill="#e58d11" d="M33-44h5Q36 11 0 14 26 3 33-44" />
+                    <rect x="-42" y="-49" width="84" height="8" rx="4" fill="#ffcc54" />
+                    <path d="M0-35 5-24 17-23 8-14 10-2 0-8-10-2-8-14-17-23-5-24Z" fill="#fffbdf" />
+                    <rect x="-25" y="31" width="50" height="16" rx="4" fill="#2047a4" />
+                    <rect x="-32" y="43" width="64" height="7" rx="3" fill="#2e65dc" />
+                    <rect x="-11" y="35" width="22" height="5" rx="2" fill="#ffda70" />
+                </g>
+                <path fill="#ffaf27" d="m191 26 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM341 64l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" />
+                <path fill="var(--fd-color-primary-500)" d="m213 86 2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM318 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+            </svg>
+            <div class="habit-path__next">
+                @if (collection().next; as reward) {
+                    <span class="habit-path__label fd-ui-body-sm">{{ 'GAMIFICATION.NEXT' | translate }}</span>
+                    <h2 id="next-reward-title">{{ reward.title || (reward.nameKey | translate) }}</h2>
                     <div
                         class="habit-path__progress"
                         role="progressbar"
-                        [attr.aria-label]="'GAMIFICATION.HABIT_PATH.NEXT_REWARD_PROGRESS' | translate"
+                        aria-labelledby="next-reward-title"
+                        aria-valuemin="0"
                         [attr.aria-valuenow]="reward.current"
-                        [attr.aria-valuemin]="0"
-                        [attr.aria-valuemax]="reward.target"
+                        [attr.aria-valuemax]="reward.threshold"
                     >
-                        <span [style.width.%]="reward.percent"></span>
+                        <span [style.width.%]="percentage()"></span>
                     </div>
-                    <small>{{ 'GAMIFICATION.HABIT_PATH.REMAINING' | translate: { count: reward.target - reward.current } }}</small>
-                </section>
-            }
+                    <div class="habit-path__remaining fd-ui-body-sm">
+                        <span>{{
+                            'GAMIFICATION.REMAINING' | translate: { count: reward.remaining, unit: (reward.remainingKey | translate) }
+                        }}</span>
+                        <strong>{{ reward.current }} / {{ reward.threshold }}</strong>
+                    </div>
+                } @else {
+                    <h2>{{ `GAMIFICATION.${stateKey()}` | translate }}</h2>
+                    <span class="fd-ui-body-sm">{{ `GAMIFICATION.${stateKey()}_HINT` | translate }}</span>
+                }
+            </div>
         </div>
+        <footer class="habit-path__stats fd-ui-body-sm" data-tour-id="gamification-stats">
+            <span class="habit-path__streak">
+                <fd-ui-icon name="local_fire_department" />
+                <strong>{{
+                    currentStreak()
+                        ? ('GAMIFICATION.STREAK' | translate: { count: currentStreak(), unit: (streakUnit() | translate) })
+                        : ('GAMIFICATION.START_STREAK' | translate)
+                }}</strong>
+            </span>
+            <span class="habit-path__record"
+                ><fd-ui-icon name="emoji_events" />{{
+                    'GAMIFICATION.RECORD' | translate: { count: longestStreak(), unit: (bestUnit() | translate) }
+                }}</span
+            >
+            <span class="habit-path__total"
+                >{{ 'GAMIFICATION.TOTAL' | translate }} <strong>{{ totalMealsLogged() }} {{ mealUnit() | translate }}</strong></span
+            >
+        </footer>
     </fd-ui-card>
 
-    <div class="habit-path__middle">
-        <fd-ui-card
-            class="habit-path__goals"
-            data-tour-id="gamification-stats"
-            [title]="'GAMIFICATION.HABIT_PATH.CLOSEST_GOALS' | translate"
-        >
-            <div class="habit-path__goal-list">
-                @for (goal of goals(); track goal.key) {
-                    <article class="habit-path__goal" [class.habit-path__goal--nutrition]="goal.category === 'nutrition'">
-                        <span class="habit-path__goal-icon"><fd-ui-icon [name]="goal.icon" /></span>
-                        <div class="habit-path__goal-copy">
-                            <strong>{{
-                                (goal.key === 'weekly_goal'
-                                    ? 'GAMIFICATION.HABIT_PATH.WEEKLY_GOAL'
-                                    : `GAMIFICATION.BADGE_${(goal.key | uppercase)}`
-                                ) | translate
-                            }}</strong>
-                            <small>{{ `GAMIFICATION.HABIT_PATH.GOAL_HINT_${(goal.category | uppercase)}` | translate }}</small>
-                        </div>
-                        <div class="habit-path__goal-progress">
-                            <strong
-                                >{{ goal.current }} <span>/ {{ goal.target }}</span></strong
-                            >
-                            <div class="habit-path__progress"><span [style.width.%]="goal.percent"></span></div>
-                        </div>
-                    </article>
-                }
-            </div>
-        </fd-ui-card>
-
-        <fd-ui-card class="habit-path__recent" [title]="'GAMIFICATION.HABIT_PATH.RECENT' | translate">
-            <div class="habit-path__recent-list">
-                @for (badge of recentBadges(); track badge.key) {
-                    <article class="habit-path__recent-item">
-                        <span class="habit-path__medal"
-                            ><fd-ui-icon [name]="badge.iconName" /><strong>{{ badge.threshold }}</strong></span
-                        >
-                        <div class="habit-path__recent-copy">
-                            <strong>{{ badge.title || (badge.nameKey | translate) }}</strong>
-                            <small>{{ badge.description || ('GAMIFICATION.HABIT_PATH.RECEIVED_HINT' | translate) }}</small>
-                        </div>
-                        <div class="habit-path__received-meta">
-                            <span>{{ 'GAMIFICATION.HABIT_PATH.RECEIVED' | translate }}</span>
-                            @if (badge.earnedAtUtc) {
-                                <time [attr.datetime]="badge.earnedAtUtc">{{
-                                    badge.earnedAtUtc | userDateTime: 'mediumDate' : language()
-                                }}</time>
-                            }
-                        </div>
-                    </article>
-                } @empty {
-                    <p class="habit-path__empty">{{ 'GAMIFICATION.HABIT_PATH.NO_RECENT' | translate }}</p>
-                }
-            </div>
-            @if (earnedBadges().length > recentBadges().length) {
-                <fd-ui-button
-                    class="habit-path__view-all"
-                    type="button"
-                    variant="secondary"
-                    fill="outline"
-                    icon="open_in_new"
-                    (click)="openAchievementsDialog()"
-                >
-                    {{ 'GAMIFICATION.HABIT_PATH.VIEW_ALL' | translate }}
-                </fd-ui-button>
-            }
-        </fd-ui-card>
-    </div>
-
-    <fd-gamification-badge-collection [badges]="badges()" [earnedCount]="earnedBadges().length" />
+    @if (collection().total) {
+        <fd-gamification-badge-collection [groups]="collection().groups" />
+    }
 </section>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1797,
+    "productionProjectEdges": 1799,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 122,
+    "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 183,
+    "componentsWithoutDirectSpecs": 182,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -85,6 +85,20 @@
       "role": "aggregate-owner"
     },
     {
+      "module": "Gamification",
+      "fanIn": 3,
+      "fanOut": 2,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
+      "module": "Hydration",
+      "fanIn": 3,
+      "fanOut": 2,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
       "module": "Images",
       "fanIn": 4,
       "fanOut": 1,
@@ -128,20 +142,6 @@
     },
     {
       "module": "Favorites",
-      "fanIn": 3,
-      "fanOut": 1,
-      "level": "informational",
-      "role": "aggregate-owner"
-    },
-    {
-      "module": "Gamification",
-      "fanIn": 2,
-      "fanOut": 2,
-      "level": "informational",
-      "role": "aggregate-owner"
-    },
-    {
-      "module": "Hydration",
       "fanIn": 3,
       "fanOut": 1,
       "level": "informational",
@@ -1348,14 +1348,6 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.ts",
       "templatePath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.html",
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/table/admin-data-table-row.spec.ts"
-    },
-    {
-      "class": "GamificationAchievementsDialogComponent",
-      "selector": "fd-gamification-achievements-dialog",
-      "feature": "gamification",
-      "path": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.html",
-      "specPath": null
     },
     {
       "class": "MealDetailComponent",
@@ -6064,19 +6056,6 @@
       "specPath": null
     },
     {
-      "class": "GamificationAchievementsDialogComponent",
-      "selector": "fd-gamification-achievements-dialog",
-      "feature": "gamification",
-      "path": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "GamificationBadgeCollectionComponent",
       "selector": "fd-gamification-badge-collection",
       "feature": "gamification",
@@ -6087,13 +6066,8 @@
       ],
       "inputs": [
         {
-          "name": "badges",
-          "type": "readonly Badge[]",
-          "required": true
-        },
-        {
-          "name": "earnedCount",
-          "type": "number",
+          "name": "groups",
+          "type": "BadgeCollection['groups']",
           "required": true
         }
       ],

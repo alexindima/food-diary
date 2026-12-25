@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 607,
-    "componentsWithoutDirectSpecs": 183,
-    "inputs": 2214,
+    "components": 606,
+    "componentsWithoutDirectSpecs": 182,
+    "inputs": 2211,
     "outputs": 700,
     "apiCalls": 359,
-    "templatesWithTranslations": 448,
-    "translationKeys": 2651,
-    "consumerEdges": 1615,
+    "templatesWithTranslations": 447,
+    "translationKeys": 2643,
+    "consumerEdges": 1613,
     "consumedComponents": 406,
-    "unconsumedComponents": 200
+    "unconsumedComponents": 199
   },
   "components": [
     {
@@ -11214,19 +11214,6 @@
       "specPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/app.spec.ts"
     },
     {
-      "class": "GamificationAchievementsDialogComponent",
-      "selector": "fd-gamification-achievements-dialog",
-      "feature": "gamification",
-      "path": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "GamificationBadgeCollectionComponent",
       "selector": "fd-gamification-badge-collection",
       "feature": "gamification",
@@ -11237,13 +11224,8 @@
       ],
       "inputs": [
         {
-          "name": "badges",
-          "type": "readonly Badge[]",
-          "required": true
-        },
-        {
-          "name": "earnedCount",
-          "type": "number",
+          "name": "groups",
+          "type": "BadgeCollection['groups']",
           "required": true
         }
       ],
@@ -11276,18 +11258,8 @@
           "required": true
         },
         {
-          "name": "healthScore",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "weeklyGoalProgress",
-          "type": "WeeklyGoalProgress | null",
-          "required": false
-        },
-        {
-          "name": "badges",
-          "type": "Badge[]",
+          "name": "collection",
+          "type": "BadgeCollection",
           "required": true
         }
       ],
@@ -29309,41 +29281,25 @@
     },
     {
       "feature": "gamification",
-      "path": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.html",
-      "keys": [
-        "GAMIFICATION.HABIT_PATH.ALL_ACHIEVEMENTS",
-        "GAMIFICATION.HABIT_PATH.RECEIVED",
-        "GAMIFICATION.HABIT_PATH.RECEIVED_HINT"
-      ]
-    },
-    {
-      "feature": "gamification",
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.html",
       "keys": [
-        "GAMIFICATION.HABIT_PATH.AHEAD",
-        "GAMIFICATION.HABIT_PATH.COLLECTION",
-        "GAMIFICATION.HABIT_PATH.FILTERS",
-        "GAMIFICATION.HABIT_PATH.RECEIVED_SHORT"
+        "GAMIFICATION.CLOSE",
+        "GAMIFICATION.COLLECTION",
+        "GAMIFICATION.COUNT",
+        "GAMIFICATION.SELECT_BADGE"
       ]
     },
     {
       "feature": "gamification",
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
       "keys": [
-        "GAMIFICATION.CURRENT_STREAK",
-        "GAMIFICATION.HABIT_PATH.BEST_STREAK",
-        "GAMIFICATION.HABIT_PATH.CLOSEST_GOALS",
-        "GAMIFICATION.HABIT_PATH.HEALTH_SCORE_HINT",
-        "GAMIFICATION.HABIT_PATH.NEXT_REWARD",
-        "GAMIFICATION.HABIT_PATH.NEXT_REWARD_PROGRESS",
-        "GAMIFICATION.HABIT_PATH.NO_RECENT",
-        "GAMIFICATION.HABIT_PATH.RECEIVED",
-        "GAMIFICATION.HABIT_PATH.RECEIVED_HINT",
-        "GAMIFICATION.HABIT_PATH.RECENT",
-        "GAMIFICATION.HABIT_PATH.REMAINING",
-        "GAMIFICATION.HABIT_PATH.VIEW_ALL",
-        "GAMIFICATION.HEALTH_SCORE_TITLE",
-        "GAMIFICATION.TITLE"
+        "GAMIFICATION.NEXT",
+        "GAMIFICATION.RECORD",
+        "GAMIFICATION.REMAINING",
+        "GAMIFICATION.START_STREAK",
+        "GAMIFICATION.STREAK",
+        "GAMIFICATION.TITLE",
+        "GAMIFICATION.TOTAL"
       ]
     },
     {
@@ -29351,9 +29307,10 @@
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
       "keys": [
         "ERRORS.RETRY",
+        "GAMIFICATION.COUNT",
+        "GAMIFICATION.EARNED",
         "GAMIFICATION.LOADING",
         "GAMIFICATION.LOAD_ERROR",
-        "GAMIFICATION.SUBTITLE",
         "GAMIFICATION.TITLE",
         "GAMIFICATION.TOUR.START_TOUR"
       ]
@@ -39454,12 +39411,13 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "gamification",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.html",
       "occurrences": 1,
       "inputsUsed": [
-        "fill",
+        "appearance",
+        "ariaLabel",
         "icon",
-        "type",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -42530,9 +42488,7 @@
       "consumerFeature": "gamification",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "title"
-      ],
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -42541,10 +42497,8 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "gamification",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
-      "occurrences": 3,
-      "inputsUsed": [
-        "title"
-      ],
+      "occurrences": 1,
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -44564,19 +44518,6 @@
       "component": "FdUiDialogShellComponent",
       "selector": "fd-ui-dialog-shell",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
-      "consumerFeature": "gamification",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "size",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogShellComponent",
-      "selector": "fd-ui-dialog-shell",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.html",
       "occurrences": 1,
@@ -46202,7 +46143,7 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "gamification",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.html",
       "occurrences": 1,
       "inputsUsed": [
         "name"
@@ -46214,7 +46155,7 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "gamification",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
       "occurrences": 2,
       "inputsUsed": [
         "name"
@@ -46226,8 +46167,8 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "gamification",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
-      "occurrences": 3,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
+      "occurrences": 1,
       "inputsUsed": [
         "name"
       ],
@@ -50022,19 +49963,6 @@
       "component": "FdUiProgressRingComponent",
       "selector": "fd-ui-progress-ring",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
-      "consumerFeature": "gamification",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "value"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiProgressRingComponent",
-      "selector": "fd-ui-progress-ring",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
       "occurrences": 1,
@@ -52209,8 +52137,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.html",
       "occurrences": 1,
       "inputsUsed": [
-        "badges",
-        "earnedCount"
+        "groups"
       ],
       "outputsHandled": []
     },
@@ -52222,12 +52149,10 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "badges",
+        "collection",
         "currentStreak",
-        "healthScore",
         "longestStreak",
-        "totalMealsLogged",
-        "weeklyGoalProgress"
+        "totalMealsLogged"
       ],
       "outputsHandled": []
     },
@@ -54286,7 +54211,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "subtitle",
         "title"
       ],
       "outputsHandled": []

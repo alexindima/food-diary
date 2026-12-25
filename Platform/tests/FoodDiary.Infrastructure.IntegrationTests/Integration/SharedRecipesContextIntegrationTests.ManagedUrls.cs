@@ -55,7 +55,7 @@ public sealed partial class SharedRecipesContextIntegrationTests {
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         string? responseUrl;
         if (duplicate) {
-            var copy = new DuplicateRecipeCommandHandler(read, write, nutrition, access, runner);
+            var copy = new DuplicateRecipeCommandHandler(read, write, nutrition, access, runner, Substitute.For<IRecipeAchievementEvaluationRequest>());
             RecipeModel copied = ResultAssert.Success(await copy.Handle(
                 new DuplicateRecipeCommand(viewer.Id.Value, original.Id.Value), CancellationToken.None));
             responseUrl = copied.ImageUrl;

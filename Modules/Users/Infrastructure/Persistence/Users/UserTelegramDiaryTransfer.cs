@@ -21,6 +21,7 @@ internal sealed class UserTelegramDiaryTransfer(
     IUserCurrentWeightProvider weights,
     IUserCurrentWaistProvider waists,
     IEnumerable<ITelegramDiaryContentTransfer> content,
+    IUserCalendarAchievementEvaluationRequest evaluations,
     IUserSessionRevocationService sessions,
     TimeProvider timeProvider) : IUserTelegramDiaryTransfer {
     public async Task<TelegramDiaryTarget?> FindTargetAsync(string verifiedEmail, CancellationToken cancellationToken) {
@@ -92,6 +93,10 @@ internal sealed class UserTelegramDiaryTransfer(
         string? subject = source.TelegramOidcSubject;
         foreach (ITelegramDiaryContentTransfer participant in content.OrderBy(item => item.Order)) {
             await participant.TransferAsync(source.Id, target.Id, cancellationToken);
+        }
+        // A meal transfer already requests evaluation for the combined diary.
+        if (records.Value.Meals == 0 && (records.Value.WaterEntries > 0 || records.Value.Recipes > 0)) {
+            await evaluations.EnqueueAsync(target.Id, cancellationToken);
         }
         source.RetireTelegramDiary(now);
         await sessions.RevokeAllAsync(source.Id, now, cancellationToken);

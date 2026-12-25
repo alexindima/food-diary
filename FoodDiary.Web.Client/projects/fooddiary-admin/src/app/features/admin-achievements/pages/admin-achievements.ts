@@ -16,13 +16,22 @@ import { adminId } from '../../../shared/models/semantics/admin-meaning';
 import { navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
 import { adminPage, firstAdminQueryValue } from '../../../shared/period/admin-query';
 import { AdminAchievementsFacade } from '../lib/admin-achievements.facade';
-import type {
-    AchievementMetric,
-    AdminAchievementDefinition,
-    CreateAdminAchievementDefinitionRequest,
+import {
+    ACHIEVEMENT_METRICS,
+    type AchievementMetric,
+    type AdminAchievementDefinition,
+    type CreateAdminAchievementDefinitionRequest,
 } from '../models/admin-achievement.data';
 
 const INTEGER_MAX_VALUE = 2147483647;
+const METRIC_LABELS: Record<AchievementMetric, string> = {
+    LongestStreak: 'ADMIN_ACHIEVEMENTS.METRICS.LONGEST_STREAK',
+    TotalMeals: 'ADMIN_ACHIEVEMENTS.METRICS.TOTAL_MEALS',
+    TotalAcademyArticlesRead: 'ADMIN_ACHIEVEMENTS.METRICS.TOTAL_ACADEMY_ARTICLES_READ',
+    TotalDiaryDays: 'ADMIN_ACHIEVEMENTS.METRICS.TOTAL_DIARY_DAYS',
+    TotalWaterDays: 'ADMIN_ACHIEVEMENTS.METRICS.TOTAL_WATER_DAYS',
+    TotalRecipes: 'ADMIN_ACHIEVEMENTS.METRICS.TOTAL_RECIPES',
+};
 
 const EMPTY_MODEL: CreateAdminAchievementDefinitionRequest = {
     key: '',
@@ -87,14 +96,10 @@ export class AdminAchievementsComponent {
     protected readonly loadFailed = computed(() => this.definitionsResource.error() !== undefined);
     protected readonly isSaving = signal(false);
     protected readonly error = signal<string | null>(null);
-    protected readonly metricOptions: Array<FdUiSelectOption<AchievementMetric>> = [
-        { value: 'LongestStreak', label: this.translateMetric('ADMIN_ACHIEVEMENTS.METRICS.LONGEST_STREAK') },
-        { value: 'TotalMeals', label: this.translateMetric('ADMIN_ACHIEVEMENTS.METRICS.TOTAL_MEALS') },
-        {
-            value: 'TotalAcademyArticlesRead',
-            label: this.translateMetric('ADMIN_ACHIEVEMENTS.METRICS.TOTAL_ACADEMY_ARTICLES_READ'),
-        },
-    ];
+    protected readonly metricOptions: Array<FdUiSelectOption<AchievementMetric>> = ACHIEVEMENT_METRICS.map(value => ({
+        value,
+        label: this.translateMetric(METRIC_LABELS[value]),
+    }));
     protected readonly formModel = signal<CreateAdminAchievementDefinitionRequest>({ ...EMPTY_MODEL });
     protected readonly form = form(this.formModel, path => {
         disabled(path, { when: () => this.isSaving() });

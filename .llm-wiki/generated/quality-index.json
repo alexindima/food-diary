@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7828,
+    "productionFiles": 7829,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1123,
@@ -4986,11 +4986,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Gamification/AchievementMetricReader.cs",
-      "nonBlankLines": 13,
-      "decisionPoints": 0,
+      "nonBlankLines": 24,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 1.98
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Identity/UserLoginEventQuery.cs",
@@ -8042,19 +8042,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-achievements/models/admin-achievement.data.ts",
-      "nonBlankLines": 20,
+      "nonBlankLines": 28,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.56
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-achievements/pages/admin-achievements.ts",
-      "nonBlankLines": 231,
+      "nonBlankLines": 236,
       "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.62
+      "structuralRiskScore": 25.72
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/admin-acquisition.routes.ts",
@@ -14529,14 +14529,6 @@
       "structuralRiskScore": 7.16
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/gamification/dialogs/gamification-achievements-dialog/gamification-achievements-dialog.ts",
-      "nonBlankLines": 24,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
-    },
-    {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/gamification.routes.ts",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -14546,51 +14538,51 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification-badge-view.ts",
-      "nonBlankLines": 8,
-      "decisionPoints": 1,
+      "nonBlankLines": 114,
+      "decisionPoints": 19,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.66
+      "structuralRiskScore": 30.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification.facade.ts",
-      "nonBlankLines": 22,
+      "nonBlankLines": 25,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.44
+      "structuralRiskScore": 9.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/models/gamification.data.ts",
-      "nonBlankLines": 24,
+      "nonBlankLines": 26,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
+      "structuralRiskScore": 0.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.ts",
-      "nonBlankLines": 35,
-      "decisionPoints": 2,
+      "nonBlankLines": 69,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.7
+      "structuralRiskScore": 7.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.ts",
-      "nonBlankLines": 133,
-      "decisionPoints": 10,
+      "nonBlankLines": 39,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.66
+      "structuralRiskScore": 5.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.ts",
-      "nonBlankLines": 50,
-      "decisionPoints": 0,
+      "nonBlankLines": 55,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1
+      "structuralRiskScore": 4.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-tour.ts",
@@ -19634,11 +19626,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/badge-http-response.ts",
-      "nonBlankLines": 19,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.42
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/billing-overview-http-response.ts",
@@ -39994,11 +39986,11 @@
     },
     {
       "path": "Modules/Gamification/Application.Abstractions/Achievements/Common/IAchievementMetricReader.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Gamification/Application.Abstractions/Achievements/Common/IUserAchievementStore.cs",
@@ -40034,11 +40026,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
-      "nonBlankLines": 60,
-      "decisionPoints": 5,
+      "nonBlankLines": 57,
+      "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.7
+      "structuralRiskScore": 7.64
     },
     {
       "path": "Modules/Gamification/Application/Commands/UpdateAchievementDefinition/UpdateAchievementDefinitionCommandHandler.cs",
@@ -40073,20 +40065,28 @@
       "structuralRiskScore": 0.32
     },
     {
+      "path": "Modules/Gamification/Application/Models/AchievementDays.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.32
+    },
+    {
       "path": "Modules/Gamification/Application/Models/AchievementMetricSnapshot.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Gamification/Application/Models/BadgeModel.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Gamification/Application/Models/GamificationModel.cs",
@@ -40098,11 +40098,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Models/StreakMilestones.cs",
-      "nonBlankLines": 15,
-      "decisionPoints": 2,
+      "nonBlankLines": 24,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.3
+      "structuralRiskScore": 4.98
     },
     {
       "path": "Modules/Gamification/Application/Models/WeeklyCalorieGoalProgress.cs",
@@ -40130,11 +40130,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "nonBlankLines": 85,
-      "decisionPoints": 5,
+      "nonBlankLines": 115,
+      "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.2
+      "structuralRiskScore": 13.3
     },
     {
       "path": "Modules/Gamification/Application/Services/AchievementAwardService.cs",
@@ -40154,11 +40154,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Services/GamificationCalculator.cs",
-      "nonBlankLines": 102,
+      "nonBlankLines": 104,
       "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.04
+      "structuralRiskScore": 20.08
     },
     {
       "path": "Modules/Gamification/Contracts/Achievements/Common/IAchievementEvaluationOutbox.cs",
@@ -40234,11 +40234,11 @@
     },
     {
       "path": "Modules/Gamification/Domain.Contracts/Enums/AchievementMetric.cs",
-      "nonBlankLines": 6,
+      "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/Gamification/Domain/Entities/Achievements/AchievementDefinition.cs",
@@ -40290,11 +40290,11 @@
     },
     {
       "path": "Modules/Gamification/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 50,
+      "nonBlankLines": 52,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1
+      "structuralRiskScore": 1.04
     },
     {
       "path": "Modules/Gamification/Infrastructure/Persistence/AchievementDefinitionStore.cs",
@@ -40306,11 +40306,11 @@
     },
     {
       "path": "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutbox.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 50,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.96
+      "structuralRiskScore": 7
     },
     {
       "path": "Modules/Gamification/Infrastructure/Persistence/AchievementEvaluationOutboxProcessor.cs",
@@ -40402,19 +40402,19 @@
     },
     {
       "path": "Modules/Gamification/Presentation/Mappings/GamificationHttpMappings.cs",
-      "nonBlankLines": 34,
+      "nonBlankLines": 36,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.68
+      "structuralRiskScore": 0.72
     },
     {
       "path": "Modules/Gamification/Presentation/Responses/BadgeHttpResponse.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Gamification/Presentation/Responses/GamificationHttpResponse.cs",
@@ -40506,11 +40506,11 @@
     },
     {
       "path": "Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs",
-      "nonBlankLines": 37,
+      "nonBlankLines": 40,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.74
+      "structuralRiskScore": 5.8
     },
     {
       "path": "Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandValidator.cs",
@@ -40530,11 +40530,11 @@
     },
     {
       "path": "Modules/Hydration/Application/Commands/CreateHydrationFromOperation/CreateHydrationFromOperationCommandHandler.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 51,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.96
+      "structuralRiskScore": 12.02
     },
     {
       "path": "Modules/Hydration/Application/Commands/DeleteHydrationEntry/DeleteHydrationEntryCommand.cs",
@@ -40570,11 +40570,11 @@
     },
     {
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommandHandler.cs",
-      "nonBlankLines": 61,
-      "decisionPoints": 9,
+      "nonBlankLines": 67,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.72
+      "structuralRiskScore": 18.34
     },
     {
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommandValidator.cs",
@@ -52194,11 +52194,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs",
-      "nonBlankLines": 109,
+      "nonBlankLines": 112,
       "decisionPoints": 12,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.18
+      "structuralRiskScore": 22.24
     },
     {
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandValidator.cs",
@@ -52266,11 +52266,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs",
-      "nonBlankLines": 166,
+      "nonBlankLines": 169,
       "decisionPoints": 29,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 48.82
+      "structuralRiskScore": 48.88
     },
     {
       "path": "Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandValidator.cs",
@@ -52831,6 +52831,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/Recipes/Contracts/Common/IRecipeAchievementEvaluationRequest.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Recipes/Contracts/Common/IRecipeLookupService.cs",
@@ -57578,11 +57586,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserTelegramDiaryTransfer.cs",
-      "nonBlankLines": 129,
-      "decisionPoints": 53,
+      "nonBlankLines": 134,
+      "decisionPoints": 57,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 82.08
+      "structuralRiskScore": 88.18
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/UsersDbContext.cs",
@@ -64150,7 +64158,7 @@
       "name": "CreateHydrationEntryCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
@@ -64163,7 +64171,7 @@
       "name": "CreateHydrationFromOperationCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Hydration/Application/Commands/CreateHydrationFromOperation/CreateHydrationFromOperationCommandHandler.cs",
-      "line": 13,
+      "line": 14,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/CreateHydrationFromOperationTests.cs",
@@ -66651,7 +66659,7 @@
       "name": "UpdateHydrationEntryCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Hydration/Application/Commands/UpdateHydrationEntry/UpdateHydrationEntryCommandHandler.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
@@ -70193,7 +70201,7 @@
       "name": "GetGamificationQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "line": 19,
+      "line": 21,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.DatedProfile.cs",

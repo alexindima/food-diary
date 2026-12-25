@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
 using FoodDiary.Modules.Hydration.Domain.ValueObjects;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Hydration.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Hydration.Application.Models;
@@ -14,7 +15,8 @@ public sealed class CreateHydrationFromOperationCommandHandler(
     IHydrationEntryWriteRepository entries,
     IHydrationOperationReceiptRepository receipts,
     ICurrentUserAccessService currentUserAccessService,
-    IHydrationOperationTransactionRunner transactionRunner) : ICommandHandler<CreateHydrationFromOperationCommand, Result<HydrationOperationModel>> {
+    IHydrationOperationTransactionRunner transactionRunner,
+    IAchievementEvaluationOutbox evaluations) : ICommandHandler<CreateHydrationFromOperationCommand, Result<HydrationOperationModel>> {
     public async Task<Result<HydrationOperationModel>> Handle(CreateHydrationFromOperationCommand command, CancellationToken cancellationToken) {
         Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(command.UserId, currentUserAccessService, cancellationToken);
         if (owner.IsFailure) {
@@ -44,6 +46,7 @@ public sealed class CreateHydrationFromOperationCommandHandler(
         // The serialized transaction saves the entry and permanent receipt together.
         await entries.AddAsync(entry, cancellationToken);
         await receipts.AddAsync(receipt, cancellationToken);
+        await evaluations.EnqueueAsync(userId, cancellationToken);
         return Result.Success(ToModel(receipt));
     }
 

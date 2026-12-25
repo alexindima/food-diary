@@ -25,6 +25,7 @@ public sealed class DuplicateRecipeCommandHandler(
     IRecipeNutritionWriter recipeNutritionWriter,
     ICurrentUserAccessService currentUserAccessService,
     IRecipeMutationTransactionRunner transactionRunner,
+    IRecipeAchievementEvaluationRequest evaluations,
     IRecipePublicationQueue? publicationQueue = null)
     : ICommandHandler<DuplicateRecipeCommand, Result<RecipeModel>> {
     public Task<Result<RecipeModel>> Handle(DuplicateRecipeCommand command, CancellationToken cancellationToken) =>
@@ -68,7 +69,9 @@ public sealed class DuplicateRecipeCommandHandler(
         await recipeWriteRepository.AddAsync(duplicate, cancellationToken);
         await RecipeNutritionUpdater.EnsureNutritionAsync(duplicate, recipeNutritionWriter, cancellationToken);
 
-        return Result.Success(await RecipePublicationDraft.StageNewAsync(duplicate, publicationQueue, cancellationToken));
+        RecipeModel model = await RecipePublicationDraft.StageNewAsync(duplicate, publicationQueue, cancellationToken);
+        await evaluations.EnqueueAsync(duplicate.UserId, cancellationToken);
+        return Result.Success(model);
     }
 
     private static Recipe CreateDuplicate(UserId userId, Recipe original) {

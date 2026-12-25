@@ -12,11 +12,11 @@ export const GAMIFICATION_TOUR: LocalizedTourConfig = {
             placement: 'bottom',
         },
         {
-            id: 'health-score',
-            target: 'gamification-health-score',
-            titleKey: 'HEALTH_SCORE_TITLE',
-            descriptionKey: 'HEALTH_SCORE_DESCRIPTION',
-            placement: 'right',
+            id: 'reward',
+            target: 'gamification-next-reward',
+            titleKey: 'REWARD_TITLE',
+            descriptionKey: 'REWARD_DESCRIPTION',
+            placement: 'bottom',
         },
         {
             id: 'badges',

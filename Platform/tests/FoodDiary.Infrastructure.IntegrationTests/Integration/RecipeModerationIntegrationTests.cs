@@ -19,6 +19,7 @@ using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Contracts.Moderation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Entities;
+using FoodDiary.Modules.Gamification.Infrastructure;
 using FoodDiary.Modules.Recipes.Infrastructure;
 using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -314,6 +315,7 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
             services.AddSingleton(mistral);
         }
         services.AddProductsPersistence();
+        services.AddGamificationModule();
         services.AddRecipesModule().AddRecipePublicationWorker(configuration);
         services.AddReadModelComposition();
         if (clock is not null) {

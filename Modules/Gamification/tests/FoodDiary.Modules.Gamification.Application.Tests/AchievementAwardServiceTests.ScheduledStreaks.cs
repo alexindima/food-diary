@@ -56,6 +56,8 @@ public sealed partial class AchievementAwardServiceTests {
                 () => Assert.Equal(occurred, earned["streak_2"]),
                 () => Assert.Equal(thirdDay, earned["streak_3"]),
                 () => Assert.Equal(fourthDay, earned["streak_4"]),
+                () => Assert.Equal(thirdDay, earned["diary_3"]),
+                () => Assert.Equal(fourthDay, earned["water_2"]),
                 () => Assert.Equal(occurred, earned["meals"]),
                 () => Assert.Equal(occurred, earned["article"]));
         }
@@ -70,6 +72,8 @@ public sealed partial class AchievementAwardServiceTests {
         activity.Send(Arg.Any<ReadTotalMealCountQuery>(), Arg.Any<CancellationToken>()).Returns(9);
         IAchievementMetricReader metrics = Substitute.For<IAchievementMetricReader>();
         metrics.GetCompletedAcademyArticleCountAsync(userId, Arg.Any<CancellationToken>()).Returns(1);
+        metrics.GetWaterDatesAsync(userId, Arg.Any<TimeZoneInfo>(), Arg.Any<CancellationToken>())
+            .Returns([new DateTime(2026, 3, 9), new DateTime(2026, 3, 1)]);
         IUserGamificationProfileReadService profiles = Substitute.For<IUserGamificationProfileReadService>();
         profiles.GetGamificationProfileAsync(userId, Arg.Any<CancellationToken>())
             .Returns(Result.Success(new UserGamificationProfileModel(default, TimeZoneId: zone)));
@@ -78,6 +82,8 @@ public sealed partial class AchievementAwardServiceTests {
             Definition("streak_2", AchievementMetric.LongestStreak, 2),
             Definition("streak_3", AchievementMetric.LongestStreak, 3),
             Definition("streak_4", AchievementMetric.LongestStreak, 4),
+            Definition("diary_3", AchievementMetric.TotalDiaryDays, 3),
+            Definition("water_2", AchievementMetric.TotalWaterDays, 2),
             Definition("meals", AchievementMetric.TotalMeals, 9),
             Definition("article", AchievementMetric.TotalAcademyArticlesRead, 1),
         ]);

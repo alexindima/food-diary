@@ -80,6 +80,22 @@ describe('AdminAchievementsComponent', () => {
         expect(host.querySelector('.definition-card')?.textContent).toContain('20 meals');
     });
 
+    it.each([
+        ['TotalDiaryDays', 'TOTAL_DIARY_DAYS'],
+        ['TotalWaterDays', 'TOTAL_WATER_DAYS'],
+        ['TotalRecipes', 'TOTAL_RECIPES'],
+    ] as const)('shows the label for %s and keeps its metric on save', (metric, translation) => {
+        fixture.componentInstance['edit']({ ...DEFINITION, category: 'habits', metric });
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('form fd-ui-select')?.textContent).toContain(`ADMIN_ACHIEVEMENTS.METRICS.${translation}`);
+        host.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit'));
+        fixture.detectChanges();
+
+        expect(facade.update).toHaveBeenCalledWith(DEFINITION.id, expect.objectContaining({ metric }));
+    });
+
     it('submits an update with the current version and without the immutable key', () => {
         const host = fixture.nativeElement as HTMLElement;
         host.querySelector<HTMLButtonElement>('.definition-card')?.click();

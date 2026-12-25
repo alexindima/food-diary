@@ -28952,6 +28952,19 @@
           "Nullable": true
         },
         {
+          "Name": "metric",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "progress",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
           "Name": "threshold",
           "Required": false,
           "Type": "integer",

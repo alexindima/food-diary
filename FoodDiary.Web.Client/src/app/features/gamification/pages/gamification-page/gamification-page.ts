@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { GamificationFacade } from '../../lib/gamification.facade';
+import { buildBadgeCollection } from '../../lib/gamification-badge-view';
 import { GamificationHabitPathComponent } from '../gamification-page-sections/habit-path/gamification-habit-path';
 import { GAMIFICATION_TOUR } from './gamification-tour';
 
@@ -18,6 +20,7 @@ import { GAMIFICATION_TOUR } from './gamification-tour';
         TranslatePipe,
         FdUiHintDirective,
         FdUiButtonComponent,
+        FdUiIconComponent,
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
@@ -38,9 +41,11 @@ export class GamificationPageComponent {
     protected readonly currentStreak = this.facade.currentStreak;
     protected readonly longestStreak = this.facade.longestStreak;
     protected readonly totalMealsLogged = this.facade.totalMealsLogged;
-    protected readonly healthScore = this.facade.healthScore;
-    protected readonly weeklyGoalProgress = this.facade.weeklyGoalProgress;
-    protected readonly badges = this.facade.badges;
+    private readonly language = injectCurrentLanguage();
+    protected readonly collection = computed(() =>
+        buildBadgeCollection(this.facade.badges(), this.currentStreak(), this.totalMealsLogged(), this.language()),
+    );
+    protected readonly showSummary = computed(() => !this.isLoading() && !this.hasError() && this.collection().total > 0);
 
     public constructor() {
         this.facade.initialize();

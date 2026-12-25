@@ -1,142 +1,42 @@
-import { UpperCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiIconComponent, FdUiProgressRingComponent } from 'fd-ui-kit';
-import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { map } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
 
-import { UserDateTimePipe } from '../../../../../shared/i18n/user-date-time.pipe';
-import {
-    GamificationAchievementsDialogComponent,
-    type GamificationAchievementsDialogData,
-} from '../../../dialogs/gamification-achievements-dialog/gamification-achievements-dialog';
-import { buildBadgeView } from '../../../lib/gamification-badge-view';
-import type { Badge, WeeklyGoalProgress } from '../../../models/gamification.data';
-import { GamificationBadgeCollectionComponent, type RewardFilter } from './gamification-badge-collection';
-type ProgressGoal = {
-    key: string;
-    icon: string;
-    current: number;
-    target: number;
-    percent: number;
-    category: RewardFilter;
-};
-
-const WEEK_DAYS = 7;
-const PERCENT_MAX = 100;
-const DEFAULT_MEALS_TARGET = 50;
-const RECENT_ACHIEVEMENT_LIMIT = 2;
+import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
+import { PERCENT_MULTIPLIER } from '../../../../../shared/lib/nutrition.constants';
+import { type BadgeCollection, unitKey } from '../../../lib/gamification-badge-view';
+import { GamificationBadgeCollectionComponent } from './gamification-badge-collection';
 
 @Component({
     selector: 'fd-gamification-habit-path',
-    imports: [
-        GamificationBadgeCollectionComponent,
-        UpperCasePipe,
-        TranslatePipe,
-        UserDateTimePipe,
-        FdUiButtonComponent,
-        FdUiCardComponent,
-        FdUiIconComponent,
-        FdUiProgressRingComponent,
-    ],
+    imports: [GamificationBadgeCollectionComponent, TranslatePipe, FdUiCardComponent, FdUiIconComponent],
     templateUrl: './gamification-habit-path.html',
     styleUrl: './gamification-habit-path.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GamificationHabitPathComponent {
-    private readonly dialogService = inject(FdUiDialogService);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly translate = inject(TranslateService);
-    protected readonly language = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
-        initialValue: this.translate.getCurrentLang() ?? 'en',
-    });
-    protected readonly streakDayLabelKey = computed(
-        () => `GAMIFICATION.HABIT_PATH.DAYS_IN_A_ROW_${new Intl.PluralRules(this.language()).select(this.currentStreak()).toUpperCase()}`,
-    );
-
+    private readonly language = injectCurrentLanguage();
     public readonly currentStreak = input.required<number>();
     public readonly longestStreak = input.required<number>();
     public readonly totalMealsLogged = input.required<number>();
-    public readonly healthScore = input.required<number>();
-    public readonly weeklyGoalProgress = input<WeeklyGoalProgress | null>(null);
-    public readonly badges = input.required<Badge[]>();
+    public readonly collection = input.required<BadgeCollection>();
 
-    protected readonly earnedBadges = computed(() =>
-        this.badges()
-            .filter(badge => badge.isEarned)
-            .sort((left, right) => Date.parse(right.earnedAtUtc ?? '') - Date.parse(left.earnedAtUtc ?? '')),
-    );
-    protected readonly recentBadges = computed(() => this.earnedBadges().slice(0, RECENT_ACHIEVEMENT_LIMIT).map(buildBadgeView));
-    private readonly weeklyGoal = computed(() => {
-        const progress = this.weeklyGoalProgress();
-        if (progress === null || progress.goalDays === 0) {
-            return null;
+    private readonly rules = computed(() => new Intl.PluralRules(this.language()));
+    protected readonly streakUnit = computed(() => unitKey('DAYS', this.currentStreak(), this.rules()));
+    protected readonly bestUnit = computed(() => unitKey('DAYS', this.longestStreak(), this.rules()));
+    protected readonly mealUnit = computed(() => unitKey('MEALS', this.totalMealsLogged(), this.rules()));
+    protected readonly percentage = computed(() => {
+        const next = this.collection().next;
+        return next !== null ? (1 - next.remaining / next.threshold) * PERCENT_MULTIPLIER : 0;
+    });
+    protected readonly stateKey = computed(() => {
+        const { earned, total, groups } = this.collection();
+        if (total === 0) {
+            return 'NO_BADGES';
         }
-        return this.createGoal({
-            key: 'weekly_goal',
-            icon: 'event_available',
-            current: progress.metDays,
-            target: progress.goalDays,
-            category: 'habits',
-        });
+        if (earned === total) {
+            return 'COMPLETE';
+        }
+        return groups.some(group => group.badges.some(badge => !badge.isEarned && badge.current === null)) ? 'IN_PROGRESS' : 'PENDING';
     });
-    protected readonly goals = computed<ProgressGoal[]>(() => {
-        const nextStreak = this.nextBadge('streak');
-        const nextMeals = this.nextBadge('meals');
-        const weeklyGoal = this.weeklyGoal();
-
-        return [
-            this.createGoal({
-                key: nextStreak?.key ?? 'streak_7',
-                icon: 'local_fire_department',
-                current: this.currentStreak(),
-                target: nextStreak?.threshold ?? WEEK_DAYS,
-                category: 'habits',
-            }),
-            this.createGoal({
-                key: nextMeals?.key ?? 'meals_50',
-                icon: 'restaurant',
-                current: this.totalMealsLogged(),
-                target: nextMeals?.threshold ?? DEFAULT_MEALS_TARGET,
-                category: 'nutrition',
-            }),
-            ...(weeklyGoal === null ? [] : [weeklyGoal]),
-        ];
-    });
-    protected readonly nextReward = computed(
-        () =>
-            this.goals()
-                .filter(goal => goal.current < goal.target)
-                .sort((a, b) => b.percent - a.percent)[0],
-    );
-
-    protected openAchievementsDialog(): void {
-        const dialog = this.dialogService.open<GamificationAchievementsDialogComponent, GamificationAchievementsDialogData>(
-            GamificationAchievementsDialogComponent,
-            {
-                data: { badges: this.earnedBadges() },
-                preset: 'form',
-            },
-        );
-        const unregisterClose = this.destroyRef.onDestroy(() => {
-            dialog.close();
-        });
-        dialog.afterClosed().subscribe({ complete: unregisterClose });
-    }
-
-    private nextBadge(category: string): Badge | undefined {
-        return this.badges()
-            .filter(badge => badge.category === category && !badge.isEarned)
-            .sort((a, b) => a.threshold - b.threshold)[0];
-    }
-
-    private createGoal(goal: Omit<ProgressGoal, 'percent'>): ProgressGoal {
-        return {
-            ...goal,
-            current: Math.min(goal.current, goal.target),
-            percent: Math.min(PERCENT_MAX, Math.round((goal.current / goal.target) * PERCENT_MAX)),
-        };
-    }
 }

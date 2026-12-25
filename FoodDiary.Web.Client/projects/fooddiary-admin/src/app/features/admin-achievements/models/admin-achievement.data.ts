@@ -1,5 +1,14 @@
 import type { AdminId } from '../../../shared/models/semantics/admin-meaning';
-export type AchievementMetric = 'LongestStreak' | 'TotalMeals' | 'TotalAcademyArticlesRead';
+
+export const ACHIEVEMENT_METRICS = [
+    'LongestStreak',
+    'TotalMeals',
+    'TotalAcademyArticlesRead',
+    'TotalDiaryDays',
+    'TotalWaterDays',
+    'TotalRecipes',
+] as const;
+export type AchievementMetric = (typeof ACHIEVEMENT_METRICS)[number];
 
 export type AdminAchievementDefinition = {
     id: AdminId<'achievement-definition'>;

@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Gamification/Application/FoodDiary.Modules.Gamification.Application.csproj`
 - Business-module dependencies: Meals, Users
 - Abstraction-contract dependencies: Meals, Users
-- Business-module consumers: Admin, Lessons
+- Business-module consumers: Admin, Hydration, Lessons
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -31,6 +31,7 @@ sources:
 | Gamification | `Users.Domain.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:13` |
 | Admin | `Gamification.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommand.cs:2` |
 | Admin | `Gamification.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminAchievementDefinition/CreateAdminAchievementDefinitionCommandValidator.cs:1` |
+| Hydration | `Gamification.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:7` |
 | Lessons | `Gamification.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:3` |
 
 ## Source Areas
@@ -55,7 +56,7 @@ Source: `Modules/Gamification/Presentation/Controllers/GamificationController.cs
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: AchievementDefinition, UserAchievement, AchievementEvaluationOutboxMessage
 - Public contract files: 15
-- Observed external consumer groups: 5
+- Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

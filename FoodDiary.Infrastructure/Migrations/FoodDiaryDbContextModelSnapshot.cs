@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261225175517_AddGoalMacroScaling";
+        public override string LastMigrationId => "20261225215710_ExpandAchievementCatalog";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {

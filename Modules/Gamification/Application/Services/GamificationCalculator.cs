@@ -54,12 +54,15 @@ public static class GamificationCalculator {
             definition.TitleEn,
             definition.DescriptionRu,
             definition.DescriptionEn,
-            definition.Icon);
+            definition.Icon) { Metric = definition.Metric };
 
     public static int GetMetricValue(AchievementMetric metric, AchievementMetricSnapshot metrics) => metric switch {
         AchievementMetric.LongestStreak => metrics.LongestStreak,
         AchievementMetric.TotalMeals => metrics.TotalMeals,
         AchievementMetric.TotalAcademyArticlesRead => metrics.TotalAcademyArticlesRead,
+        AchievementMetric.TotalDiaryDays => metrics.TotalDiaryDays,
+        AchievementMetric.TotalWaterDays => metrics.TotalWaterDays,
+        AchievementMetric.TotalRecipes => metrics.TotalRecipes,
         _ => throw new ArgumentOutOfRangeException(nameof(metric)),
     };
 
@@ -113,8 +116,7 @@ public static class GamificationCalculator {
             }
         }
 
-        double noGoalAdherence = dailyCalories.Count > 0 ? 1.0 : 0.0;
-        double adherence = daysWithGoal > 0 ? (double)metDays / daysWithGoal : noGoalAdherence;
+        double adherence = daysWithGoal > 0 ? (double)metDays / daysWithGoal : 0.0;
         return new WeeklyCalorieGoalProgress(metDays, daysWithGoal, adherence);
     }
 }

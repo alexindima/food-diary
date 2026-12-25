@@ -79,14 +79,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "c9d80b98899514c3fdb5b0a48d00f826b3dd50e007fa708ae8c0342bcc0830b8",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "b37cb698ce8a3819f7b447ed04bd1085aa44d02387469c9ba669d948cdc1576a",
+          "reviewReason": "The regenerated user schema adds optional BadgeHttpResponse.metric and .progress properties. The frontend still consumes the generated SDK through its service and mapping layer. Existing transport, translation and component guidance applies."
         }
       ],
-      "reason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources.",
+      "reason": "The regenerated user schema adds optional BadgeHttpResponse.metric and .progress properties. The frontend still consumes the generated SDK through its service and mapping layer. Existing transport, translation and component guidance applies.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T18:24:56.6464379Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:18.4920905Z"
     },
     {
       "pageId": "module.mail-services",
@@ -162,8 +162,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
-          "reviewReason": "EmailTemplates owns the template catalog and FeatureRollouts owns tester membership. The manifest and project tests keep both inside the existing hosts. The default persistent web session is requested through the same API, preserving the fixed admin session policy described on the page."
+          "sha256": "7575afb04238b7aecce93d7be9842fc872b7696638954c675f396526aa267603",
+          "reviewReason": "Hydration requests the existing achievement evaluation contract and recipe writes use their own contract with an infrastructure adapter. Both reuse the caller transaction and preserve the module ownership rules described here."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
@@ -177,14 +177,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e21a1066da8a107c8424eea4acceecaac81e7a1a85472e0f84078ed3040b95b5",
-          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
+          "sha256": "946090472da2bc314c225247af36f38479b1e517443cb6145ceb7903f49ffd75",
+          "reviewReason": "Hydration requests the existing achievement evaluation contract and recipe writes use their own contract with an infrastructure adapter. Both reuse the caller transaction and preserve the module ownership rules described here."
         }
       ],
-      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
+      "reason": "Hydration requests the existing achievement evaluation contract and recipe writes use their own contract with an infrastructure adapter. Both reuse the caller transaction and preserve the module ownership rules described here.",
       "baseRef": "HEAD",
-      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
-      "reviewedAtUtc": "2026-12-25T09:21:19.3591460Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:19.8563649Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -193,24 +193,24 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "38f4f01df827d2836658ae408b59e4bb88f07a51b3e9625d545ddf14fb3cadfe",
-          "reviewReason": "The architecture health and frontend contract indexes drop only the old editor input, with the same consumer kept. The quality index reflects the new preference helper and goals branches. The linked index views and review instructions are still current."
+          "sha256": "1eda7a1bdab21fce1daa100275391480ad41a95c1025129b35fce5f5f18fc08d",
+          "reviewReason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
-          "reviewReason": "The dependency matrix tracks the new EmailTemplates and FeatureRollouts projects. The generated health index reports no enforced drift and now lists the sign-in child views. The index schema and its project-edge and Angular component queries remain the same."
+          "sha256": "7575afb04238b7aecce93d7be9842fc872b7696638954c675f396526aa267603",
+          "reviewReason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e21a1066da8a107c8424eea4acceecaac81e7a1a85472e0f84078ed3040b95b5",
-          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
+          "sha256": "946090472da2bc314c225247af36f38479b1e517443cb6145ceb7903f49ffd75",
+          "reviewReason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change."
         }
       ],
-      "reason": "The architecture health and frontend contract indexes drop only the old editor input, with the same consumer kept. The quality index reflects the new preference helper and goals branches. The linked index views and review instructions are still current.",
+      "reason": "Checked the project matrix and module manifest against the Hydration.Application reference to Gamification.Contracts and the Gamification.Infrastructure adapter for Recipes.Contracts. Existing edge checks and read-only candidate guidance cover this change.",
       "baseRef": "HEAD",
-      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
-      "reviewedAtUtc": "2026-12-25T21:08:52.1243719Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:19.1752612Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -219,19 +219,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "b1b4b6af35a4cd920031783b2e93fba6ac0822c4da34764a3bd854dcf4229057",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "c9dda06a88abadc3907cd9b8614992bf7c62dc11c5010e6e2f6ea889ce69f63a",
+          "reviewReason": "Checked the badge response and newly declared recipe evaluation request. Their uses now appear in the generated symbol and consumer indexes. Existing CLI fields and the static-analysis limitations still apply."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "67884508e641ab6897a541272ebce3bb81c2050970649a874cbe1fb5f456b880",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "ddc4c8905d5ab6280c6e3ba04ee10a427533183445739e901aee3c8c5bd7579d",
+          "reviewReason": "Checked the badge response and newly declared recipe evaluation request. Their uses now appear in the generated symbol and consumer indexes. Existing CLI fields and the static-analysis limitations still apply."
         }
       ],
-      "reason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources.",
+      "reason": "Checked the badge response and newly declared recipe evaluation request. Their uses now appear in the generated symbol and consumer indexes. Existing CLI fields and the static-analysis limitations still apply.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T18:24:57.6860083Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:23.0141529Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -298,8 +298,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "f95f93a86d3e8af54f95505ec6d963633c0d2a56b7ae6cdf8fde3a550b807454",
-          "reviewReason": "GoalsEditor now passes selected day macros to the only GoalsCyclingRow consumer, which supplies the required macros input of the new GoalsCyclingMacros view. Only private goals templates change. Server contracts, stored preferences and output payloads are unchanged."
+          "sha256": "323733ab09a29d0e52af8b51a380d2646a198eb18bf6db026ce3696b466ec75d",
+          "reviewReason": "Reviewed the changed inputs and templates for the achievement shelf and its dialog. The regenerated Angular records use the documented selector and spec references with no change to the extraction contract."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +307,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "GoalsEditor now passes selected day macros to the only GoalsCyclingRow consumer, which supplies the required macros input of the new GoalsCyclingMacros view. Only private goals templates change. Server contracts, stored preferences and output payloads are unchanged.",
+      "reason": "Reviewed the changed inputs and templates for the achievement shelf and its dialog. The regenerated Angular records use the documented selector and spec references with no change to the extraction contract.",
       "baseRef": "HEAD",
-      "gitHead": "00c94d233ed249e5495af418eb73ea1f2bdff323",
-      "reviewedAtUtc": "2026-12-25T21:25:55.1065464Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:24.8892547Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -381,19 +381,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "67884508e641ab6897a541272ebce3bb81c2050970649a874cbe1fb5f456b880",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "ddc4c8905d5ab6280c6e3ba04ee10a427533183445739e901aee3c8c5bd7579d",
+          "reviewReason": "New metric readers and achievement command tests are reflected in the structural index. Scoring inputs and the requirement to verify actual behavior in source are unchanged."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "5b2b34eed6721f7e4c94cf889608e76a1a3e159db5157bffe48e118bb8fa156a",
-          "reviewReason": "Inspected the Goals editor, page and facade metrics. The new toast timer and cleanup replace the header state, alongside the weekly preview component. The quality index schema, risk formula and test-reference rules remain unchanged. All 184 goals tests and 17 browser tests passed."
+          "sha256": "1892033ac2c184ecf92eb6a44363c174b66b611143192a39175684bc54cb8789",
+          "reviewReason": "New metric readers and achievement command tests are reflected in the structural index. Scoring inputs and the requirement to verify actual behavior in source are unchanged."
         }
       ],
-      "reason": "Inspected the Goals editor, page and facade metrics. The new toast timer and cleanup replace the header state, alongside the weekly preview component. The quality index schema, risk formula and test-reference rules remain unchanged. All 184 goals tests and 17 browser tests passed.",
+      "reason": "New metric readers and achievement command tests are reflected in the structural index. Scoring inputs and the requirement to verify actual behavior in source are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "00c94d233ed249e5495af418eb73ea1f2bdff323",
-      "reviewedAtUtc": "2026-12-25T21:43:26.4324693Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:26.1248895Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -427,8 +427,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "7575afb04238b7aecce93d7be9842fc872b7696638954c675f396526aa267603",
+          "reviewReason": "The new source files and declared dependency edges are present in the regenerated Git inventory. The navigation scope and limitations of the catalog have not changed."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -436,10 +436,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "The new source files and declared dependency edges are present in the regenerated Git inventory. The navigation scope and limitations of the catalog have not changed.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:14.5518408Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:26.5930597Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -448,8 +448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "27b84bb0c583e2943c65b5d8b98ff218b714c973dff26915c2a053b2b9f3c8b7",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "601bfe6818cc3aba537396e990307b212a79587e1e347e6eeeb26c3b68501add",
+          "reviewReason": "Only the source fingerprint and inventory count changed. The existing achievement worker still performs evaluation. There is no new hosted service, provider or schedule."
         },
         {
           "path": "docker-compose.yml",
@@ -492,10 +492,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources.",
+      "reason": "Only the source fingerprint and inventory count changed. The existing achievement worker still performs evaluation. There is no new hosted service, provider or schedule.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T18:24:58.7676804Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:31:16.1024719Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -597,14 +597,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "80c1da05d43d3fdf21c5aed386c91bc0f9644f62ed9c6e2c7315550ce593f57a",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "44d6a9d7fd3b41cdd908c7806004bbd790900606194117e1d160764fd2d54266",
+          "reviewReason": "The updated contract snapshot adds optional metric and progress properties to badge responses. Existing endpoint headers, request shapes and compatibility classification rules remain valid."
         }
       ],
-      "reason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources.",
+      "reason": "The updated contract snapshot adds optional metric and progress properties to badge responses. Existing endpoint headers, request shapes and compatibility classification rules remain valid.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T18:24:59.1557351Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:27.6747471Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -613,8 +613,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "38f4f01df827d2836658ae408b59e4bb88f07a51b3e9625d545ddf14fb3cadfe",
-          "reviewReason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed."
+          "sha256": "1eda7a1bdab21fce1daa100275391480ad41a95c1025129b35fce5f5f18fc08d",
+          "reviewReason": "The matrix reflects direct contract references for two emitting modules. The documented dependency review still checks the actual call sites, project references and absence of module cycles."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -623,14 +623,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e21a1066da8a107c8424eea4acceecaac81e7a1a85472e0f84078ed3040b95b5",
-          "reviewReason": "The health index reports one intentional read-model reference and zero dependency violations. The two reminder subcomponents are exercised through the card and profile integration specs. Checked the changed notification contracts, preference mappings, schedule tests and affected quality index against the existing boundary review procedures."
+          "sha256": "946090472da2bc314c225247af36f38479b1e517443cb6145ceb7903f49ffd75",
+          "reviewReason": "The matrix reflects direct contract references for two emitting modules. The documented dependency review still checks the actual call sites, project references and absence of module cycles."
         }
       ],
-      "reason": "Reviewed updated GoalsEditor, GoalsAutosave and validation branches plus the new goal-preset-preference helper. Component and routed tests cover invalid partial saves, pending requests, confirmed preset choices and retry. No architecture or quality workflow rules changed.",
+      "reason": "The matrix reflects direct contract references for two emitting modules. The documented dependency review still checks the actual call sites, project references and absence of module cycles.",
       "baseRef": "HEAD",
-      "gitHead": "07019b0e092b663e8bfe537428c612492bc97f21",
-      "reviewedAtUtc": "2026-12-25T21:08:54.1369751Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:28.0162639Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1390,14 +1390,14 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "4e81f1f2c7e44abe7123e6d8a3864e04e3175a51df60e526f83606d975d7913d",
-          "reviewReason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply."
+          "sha256": "7575afb04238b7aecce93d7be9842fc872b7696638954c675f396526aa267603",
+          "reviewReason": "Confirmed the added dependency on Gamification and the recipe-owned evaluation request in the owning modules and contract provider. The downstream navigation workflow remains applicable."
         }
       ],
-      "reason": "Verified the 36-module catalog, separated Identity sessions from EmailTemplates and corrected outgoing mail ownership. Shared EF tables, rendering and transport remain compatible. The index and runtime descriptions still apply.",
+      "reason": "Confirmed the added dependency on Gamification and the recipe-owned evaluation request in the owning modules and contract provider. The downstream navigation workflow remains applicable.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T20:28:19.3127788Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:28.6027406Z"
     },
     {
       "pageId": "workflow-performance-observability-review",
@@ -1712,8 +1712,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "27b84bb0c583e2943c65b5d8b98ff218b714c973dff26915c2a053b2b9f3c8b7",
-          "reviewReason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources."
+          "sha256": "601bfe6818cc3aba537396e990307b212a79587e1e347e6eeeb26c3b68501add",
+          "reviewReason": "New hydration and recipe writes route through the existing persisted evaluation outbox. Runtime workflows still inventory the same deployment units and worker lookup paths."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1726,10 +1726,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Reviewed the generated user SDK, OpenAPI and affected index changes. Optional goal scaling and dated nutrient summaries extend existing calls, retain the revision contract, and pass SDK export and compatibility checks. The added Users projection aliases an existing scoped reader, uses the same user snapshot, and adds no new worker, host, cross-owner write, provider or external transfer. Both goal history and the personal archive include the flag. The refreshed Angular bindings, domain fields and test references change indexed entries only. The frontend guide, scanner descriptions and workflow rules still match these sources.",
+      "reason": "New hydration and recipe writes route through the existing persisted evaluation outbox. Runtime workflows still inventory the same deployment units and worker lookup paths.",
       "baseRef": "HEAD",
-      "gitHead": "18da3b4f81b22404e6ba16332b6299c7435f973f",
-      "reviewedAtUtc": "2026-12-25T18:25:00.0552414Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:31:16.5096102Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2104,14 +2104,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "de4123501e1facf33c7db5c9ebed1452a558114708163162e5b5ea6ef01b015e",
-          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
+          "sha256": "14dcb5834bfb3ae1d7c15461d9644267b43901aba3b5dbdb9c84515ae5407656",
+          "reviewReason": "The catalog now includes the new evaluation contract and calendar projections. Its lookup inputs and evidence limits remain unchanged."
         }
       ],
-      "reason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply.",
+      "reason": "The catalog now includes the new evaluation contract and calendar projections. Its lookup inputs and evidence limits remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "be83a0419f04b7b62c4ea0b40b256196c7d70bc4",
-      "reviewedAtUtc": "2026-12-25T09:21:23.3902289Z"
+      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
+      "reviewedAtUtc": "2026-12-25T22:21:29.4384834Z"
     },
     {
       "pageId": "workflow.review-diff",

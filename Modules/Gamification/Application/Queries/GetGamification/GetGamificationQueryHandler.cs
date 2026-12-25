@@ -4,6 +4,8 @@ using FoodDiary.Mediator;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadDistinctMealDates;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadTotalMealCount;
 using FoodDiary.Modules.Gamification.Application.Services;
+using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Common;
+using FoodDiary.Modules.Gamification.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Contracts.Common;
@@ -21,6 +23,7 @@ public sealed class GetGamificationQueryHandler(
     IMealNutritionStatisticsReadService statisticsReadService,
     IUserGamificationProfileReadService userProfileReadService,
     IAchievementBadgeReader badgeReader,
+    IAchievementMetricReader metricReader,
     TimeProvider dateTimeProvider,
     ICurrentUserAccessService currentUserAccessService)
     : IQueryHandler<GetGamificationQuery, Result<GamificationModel>> {
@@ -45,7 +48,8 @@ public sealed class GetGamificationQueryHandler(
         if (!LocalCalendar.TryResolve(query.TimeZoneId, offsetMinutes: null, out TimeZoneInfo timeZone)) {
             return Result.Failure<GamificationModel>(Errors.Validation.Invalid(nameof(query.TimeZoneId), "Provide a valid calendar time zone."));
         }
-        var today = LocalCalendar.DateAt(dateTimeProvider.GetUtcNow().UtcDateTime, timeZone).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
+        var today = LocalCalendar.DateAt(now, timeZone).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         DateTime dayEnd = LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(today).AddDays(1), timeZone).AddTicks(-1);
         DateTime streakFrom = DateTime.UnixEpoch;
 
@@ -75,6 +79,15 @@ public sealed class GetGamificationQueryHandler(
             ToDailyCalories(weeklyCaloriesResult.Value, timeZone), userProfile.GetCalorieTargetForDate, today);
 
         IReadOnlyList<BadgeModel> badges = await badgeReader.GetBadgesAsync(userId, cancellationToken);
+        if (badges.Count > 0) {
+            TimeZoneInfo zone = AchievementDays.ResolveZone(userProfile.TimeZoneId);
+            DateOnly localDate = LocalCalendar.DateAt(now, zone);
+            // Display statistics can use a requested calendar. Awards always follow the profile.
+            IReadOnlyList<DateTime> diary = string.Equals(zone.Id, timeZone.Id, StringComparison.Ordinal) ? mealDates : await mealActivityReadService.Send(
+                new ReadDistinctMealDatesQuery(userId, streakFrom, LocalCalendar.StartOfDayUtc(localDate.AddDays(1), zone).AddTicks(-1), zone),
+                cancellationToken);
+            badges = await ReadProgressAsync(userId, badges, diary, totalMeals, zone, localDate, cancellationToken);
+        }
         int healthScore = GamificationCalculator.CalculateHealthScore(currentStreak, weeklyGoalProgress.Adherence, totalMeals);
 
         return Result.Success(new GamificationModel(
@@ -86,6 +99,24 @@ public sealed class GetGamificationQueryHandler(
             badges) {
             WeeklyGoalProgress = weeklyGoalProgress,
         });
+    }
+
+    private async Task<IReadOnlyList<BadgeModel>> ReadProgressAsync(
+        UserId userId, IReadOnlyList<BadgeModel> badges, IReadOnlyList<DateTime> diary,
+        int totalMeals, TimeZoneInfo zone, DateOnly localDate, CancellationToken cancellationToken) {
+        var today = localDate.ToDateTime(TimeOnly.MinValue);
+        (int current, int longest) = GamificationCalculator.CalculateStreaks(diary, today);
+        var water = AchievementDays.ThroughToday(
+            await metricReader.GetWaterDatesAsync(userId, zone, cancellationToken), today);
+        var metrics = new AchievementMetricSnapshot(longest, totalMeals,
+            await metricReader.GetCompletedAcademyArticleCountAsync(userId, cancellationToken),
+            diary.Count, water.Dates.Count, await metricReader.GetRecipeCountAsync(userId, cancellationToken));
+        return [.. badges.Select(badge => {
+            int value = badge.Metric == AchievementMetric.LongestStreak
+                ? current
+                : GamificationCalculator.GetMetricValue(badge.Metric, metrics);
+            return badge with { Progress = badge.IsEarned ? badge.Threshold : Math.Min(value, badge.Threshold) };
+        })];
     }
 
     private static IReadOnlyDictionary<DateTime, double> ToDailyCalories(IReadOnlyList<MealNutritionStatisticsBucket> buckets, TimeZoneInfo timeZone) =>

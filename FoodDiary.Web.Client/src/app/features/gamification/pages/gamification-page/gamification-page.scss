@@ -1,4 +1,27 @@
 .gamification {
+    &__summary {
+        display: inline-flex;
+        align-self: center;
+        align-items: center;
+        gap: var(--fd-space-xs);
+        color: var(--fd-color-text-muted);
+        white-space: nowrap;
+
+        strong {
+            color: var(--fd-color-text-strong);
+        }
+
+        fd-ui-icon {
+            color: var(--fd-color-orange-500);
+        }
+
+        @media (max-width: 470px) {
+            span {
+                display: none;
+            }
+        }
+    }
+
     &__loader {
         margin: 0;
         padding: var(--fd-space-section-state-compact-padding);

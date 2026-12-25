@@ -17,7 +17,7 @@ const MOCK_DATA: GamificationData = {
     healthScore: 76,
     weeklyAdherence: 1,
     weeklyGoalProgress: { metDays: 1, goalDays: 1 },
-    badges: [{ key: 'streak_3', category: 'streak', threshold: 3, isEarned: true }],
+    badges: [{ key: 'streak_3', category: 'streak', threshold: 3, isEarned: true, metric: 'LongestStreak', progress: 3 }],
 };
 
 describe('GamificationService', () => {

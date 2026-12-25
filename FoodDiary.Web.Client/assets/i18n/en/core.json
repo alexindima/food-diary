@@ -1409,7 +1409,10 @@
         "METRICS": {
             "LONGEST_STREAK": "Longest streak",
             "TOTAL_MEALS": "Total meals",
-            "TOTAL_ACADEMY_ARTICLES_READ": "Academy articles read"
+            "TOTAL_ACADEMY_ARTICLES_READ": "Academy articles read",
+            "TOTAL_DIARY_DAYS": "Days with meals logged",
+            "TOTAL_WATER_DAYS": "Days with water logged",
+            "TOTAL_RECIPES": "Recipes in My recipes"
         },
         "ERRORS": {
             "LOAD": "Failed to load achievement definitions.",

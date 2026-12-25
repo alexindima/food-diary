@@ -41,6 +41,20 @@ describe('AdminAchievementsService', () => {
         http.verify();
     });
 
+    it('loads and preserves the diary, hydration and recipe metrics in one catalog', async () => {
+        const result = firstValueFrom(service.getAll());
+        const items = ['TotalDiaryDays', 'TotalWaterDays', 'TotalRecipes'].map(metric => ({
+            ...create,
+            id: metric,
+            key: metric.toLowerCase(),
+            category: 'habits',
+            metric,
+            version: 1,
+        }));
+        http.expectOne(request => request.url === BASE_URL).flush(items);
+        expect(await result).toEqual(items);
+    });
+
     it('uses separate create and versioned update contracts', () => {
         service.create(create).subscribe();
         const createRequest = http.expectOne(BASE_URL);

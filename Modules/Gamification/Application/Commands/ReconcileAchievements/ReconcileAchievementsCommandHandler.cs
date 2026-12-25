@@ -30,34 +30,31 @@ public sealed class ReconcileAchievementsCommandHandler(
         }
 
         // Only the persisted calendar controls permanent awards. Legacy accounts default to UTC.
-        if (!LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
-            zone = TimeZoneInfo.Utc;
-        }
+        TimeZoneInfo zone = AchievementDays.ResolveZone(profile.Value.TimeZoneId);
         DateOnly localDate = LocalCalendar.DateAt(timeProvider.GetUtcNow().UtcDateTime, zone);
         var today = localDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         // Read ordered local day labels once. Future days schedule a later pass but cannot earn a streak today.
         IReadOnlyList<DateTime> mealDates = await mealActivityReadService.Send(
             new ReadDistinctMealDatesQuery(userId, DateTime.UnixEpoch, DateTime.MaxValue, zone), cancellationToken);
-        int futureDays = 0;
-        while (futureDays < mealDates.Count && mealDates[futureDays] > today) {
-            futureDays++;
-        }
-        IReadOnlyList<DateTime> activeDates = futureDays == 0 ? mealDates : [.. mealDates.Skip(futureDays)];
+        var meals = AchievementDays.ThroughToday(mealDates, today);
+        var water = AchievementDays.ThroughToday(
+            await achievementMetricReader.GetWaterDatesAsync(userId, zone, cancellationToken), today);
         // A delayed evaluation can span several local days. The scheduled instant alone
-        // cannot identify when each new streak became eligible.
+        // cannot identify when each new threshold became eligible.
         StreakMilestones? milestones = LocalCalendar.DateAt(occurredAtUtc, zone) < localDate
-            ? new StreakMilestones(zone)
+            ? new StreakMilestones(zone, meals.Dates, water.Dates)
             : null;
-        (_, int longestStreak) = GamificationCalculator.CalculateStreaks(activeDates, today, milestones);
+        (_, int longestStreak) = GamificationCalculator.CalculateStreaks(meals.Dates, today, milestones);
         int totalMeals = await mealActivityReadService.Send(new ReadTotalMealCountQuery(userId), cancellationToken);
         int totalAcademyArticlesRead = await achievementMetricReader
             .GetCompletedAcademyArticleCountAsync(userId, cancellationToken);
-        var metrics = new AchievementMetricSnapshot(longestStreak, totalMeals, totalAcademyArticlesRead) {
+        int recipes = await achievementMetricReader.GetRecipeCountAsync(userId, cancellationToken);
+        var metrics = new AchievementMetricSnapshot(
+            longestStreak, totalMeals, totalAcademyArticlesRead, meals.Dates.Count, water.Dates.Count, recipes) {
             Milestones = milestones,
         };
         await achievementAwardService.EvaluateAndGrantAsync(userId, metrics, cancellationToken, occurredAtUtc);
-        return futureDays == 0
-            ? null
-            : LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(mealDates[futureDays - 1]), zone);
+        DateTime? next = meals.NextDay is null || water.NextDay < meals.NextDay ? water.NextDay : meals.NextDay;
+        return next is null ? null : LocalCalendar.StartOfDayUtc(DateOnly.FromDateTime(next.Value), zone);
     }
 }

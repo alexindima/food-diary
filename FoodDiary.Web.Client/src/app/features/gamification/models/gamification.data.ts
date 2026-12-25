@@ -18,6 +18,8 @@ export type WeeklyGoalProgress = {
 export type Badge = {
     key: string;
     category: string;
+    metric?: string;
+    progress?: number;
     threshold: number;
     isEarned: boolean;
     title?: string;

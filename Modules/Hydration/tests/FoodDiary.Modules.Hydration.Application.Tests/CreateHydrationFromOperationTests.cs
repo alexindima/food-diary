@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Hydration.Application.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
@@ -27,12 +28,15 @@ public sealed class CreateHydrationFromOperationTests {
         DateTime timestamp = string.Equals(scenario, "timestamp", StringComparison.Ordinal) ? DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified) : DateTime.UtcNow;
         int amount = string.Equals(scenario, "amount", StringComparison.Ordinal) ? 0 : 250;
 
-        Result<HydrationOperationModel> result = await new CreateHydrationFromOperationCommandHandler(entries, receipts, access, new InlineHydrationTransactionRunner())
+        IAchievementEvaluationOutbox evaluations = Substitute.For<IAchievementEvaluationOutbox>();
+        Result<HydrationOperationModel> result = await new CreateHydrationFromOperationCommandHandler(
+            entries, receipts, access, new InlineHydrationTransactionRunner(), evaluations)
             .Handle(new CreateHydrationFromOperationCommand(owner.Value, operation, timestamp, amount), CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Empty(receipts.ReceivedCalls());
         Assert.Empty(entries.ReceivedCalls());
+        Assert.Empty(evaluations.ReceivedCalls());
     }
 
     [Fact]
@@ -42,11 +46,14 @@ public sealed class CreateHydrationFromOperationTests {
         DateTime timestamp = new(2026, 9, 12, 12, 0, 0, DateTimeKind.Utc);
         IHydrationEntryWriteRepository entries = Substitute.For<IHydrationEntryWriteRepository>();
         IHydrationOperationReceiptRepository receipts = Substitute.For<IHydrationOperationReceiptRepository>();
-        var handler = new CreateHydrationFromOperationCommandHandler(entries, receipts, Substitute.For<ICurrentUserAccessService>(), new InlineHydrationTransactionRunner());
+        IAchievementEvaluationOutbox evaluations = Substitute.For<IAchievementEvaluationOutbox>();
+        var handler = new CreateHydrationFromOperationCommandHandler(
+            entries, receipts, Substitute.For<ICurrentUserAccessService>(), new InlineHydrationTransactionRunner(), evaluations);
 
         Result<HydrationOperationModel> result = await handler.Handle(new CreateHydrationFromOperationCommand(owner.Value, operationId, timestamp, 250), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
+        await evaluations.Received(1).EnqueueAsync(owner, CancellationToken.None);
         await entries.Received(1).AddAsync(Arg.Is<HydrationEntry>(entry => entry.Id.Value == result.Value.EntryId && entry.AmountMl == 250 && entry.Timestamp == timestamp), Arg.Any<CancellationToken>());
         await receipts.Received(1).AddAsync(Arg.Is<HydrationOperationReceipt>(receipt => receipt.EntryId.Value == result.Value.EntryId && receipt.OperationId == operationId), Arg.Any<CancellationToken>());
     }
@@ -63,11 +70,14 @@ public sealed class CreateHydrationFromOperationTests {
         IHydrationEntryWriteRepository entries = Substitute.For<IHydrationEntryWriteRepository>();
         IHydrationOperationReceiptRepository receipts = Substitute.For<IHydrationOperationReceiptRepository>();
         receipts.FindAsync(owner, operationId, Arg.Any<CancellationToken>()).Returns(receipt);
-        var handler = new CreateHydrationFromOperationCommandHandler(entries, receipts, Substitute.For<ICurrentUserAccessService>(), new InlineHydrationTransactionRunner());
+        IAchievementEvaluationOutbox evaluations = Substitute.For<IAchievementEvaluationOutbox>();
+        var handler = new CreateHydrationFromOperationCommandHandler(
+            entries, receipts, Substitute.For<ICurrentUserAccessService>(), new InlineHydrationTransactionRunner(), evaluations);
 
         Result<HydrationOperationModel> result = await handler.Handle(new CreateHydrationFromOperationCommand(owner.Value, operationId, timestamp, amount), CancellationToken.None);
 
         Assert.Equal(matches, result.IsSuccess);
+        Assert.Empty(evaluations.ReceivedCalls());
         if (matches) {
             Assert.Equal(entry.Id.Value, result.Value.EntryId);
         } else {
