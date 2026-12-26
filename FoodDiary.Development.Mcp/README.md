@@ -130,6 +130,9 @@ the checkout produces `invalid_repository_path`.
   three path limits to eight for that interface. An exact module declaration
   (including commands and DTOs) gets up to eight direct tests. Handler tests
   can use spare slots in this ten-test sample, up to eight per group.
+  When sampling, tests that reference a seed handler take priority. The
+  sample spans different consumer areas and favors test paths that earlier
+  links have not shown. Counts still include all known tests for each link.
   Implementations across different modules take priority over registrations.
   `ownerReferencePaths` and `ownerReferenceCount` report uses within the
   declaring module separately from external consumers.
@@ -231,6 +234,11 @@ The server does not expose generation, delivery, repair, arbitrary shell command
 or source edits. Wiki output remains derived navigation: callers must verify
 change-sensitive conclusions in the referenced code, tests, ADRs, current docs,
 and scoped `AGENTS.md` files.
+
+The hosted executor schedules passive WAL checkpoints after incremental
+graph refreshes. The Node writer commits the complete snapshot before replying.
+Each executor runs at most one checkpoint at a time and cancels it on shutdown.
+Standalone tools keep SQLite's default checkpoint policy.
 
 `get_development_context` reads the existing SQLite FTS projection through an
 in-process, read-only `Microsoft.Data.Sqlite` reader. A fresh, non-empty result

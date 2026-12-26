@@ -271,6 +271,22 @@ resolves those hashes against the current checkout. With `CODEX_THREAD_ID`
 available, retries for the same gap in one thread count once per UTC day.
 No conversation or search text is collected.
 
+After using a discovery, follow the `used` rule in `AGENTS.md`. Select one
+representative file per outcome per task. For example, record `consumer`
+when following a contract link revealed a worker that needed its own change.
+Skip sources you already knew and suggestions you did not use. Keep reporting
+confirmed misses even after a useful follow-up.
+
+The separate `codex-uses` directory stores only the UTC day, tool, outcome
+and optional thread pseudonym. The tracked file contributes to an opaque key
+that deduplicates retries per thread, day, tool, outcome and file. The
+`usefulness` section counts confirmed uses by tool and outcome. Its
+`mcpSessions` counts identified threads with observed MCP calls. Both CLI
+and MCP feedback in the reporting window can match a thread. A thread with
+both uses and misses contributes to both counts and to `both`. Threads with
+neither are `unlabelled`. Uses without a matching thread remain in
+`unlinkedUses`. These observations do not measure task success or time saved.
+
 The `usage` section combines daily counters from
 `<git-common-dir>/llm-wiki/codex-usage` for up to 30 UTC days. Each MCP
 process publishes its own snapshot asynchronously. Calls to the four

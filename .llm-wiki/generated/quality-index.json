@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2153,
-      "decisionPoints": 641,
+      "nonBlankLines": 2182,
+      "decisionPoints": 677,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1004.56
+      "structuralRiskScore": 1059.14
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -152,11 +152,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 467,
-      "decisionPoints": 139,
+      "nonBlankLines": 488,
+      "decisionPoints": 143,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 217.84
+      "structuralRiskScore": 224.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
@@ -3258,19 +3258,19 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs",
-      "nonBlankLines": 369,
-      "decisionPoints": 41,
+      "nonBlankLines": 433,
+      "decisionPoints": 54,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 68.88
+      "structuralRiskScore": 89.66
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2153,
-      "decisionPoints": 641,
+      "nonBlankLines": 2182,
+      "decisionPoints": 677,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1004.56
+      "structuralRiskScore": 1059.14
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -3282,11 +3282,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 467,
-      "decisionPoints": 139,
+      "nonBlankLines": 488,
+      "decisionPoints": 143,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 217.84
+      "structuralRiskScore": 224.26
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",

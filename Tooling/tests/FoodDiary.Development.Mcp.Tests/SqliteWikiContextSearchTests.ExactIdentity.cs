@@ -4,6 +4,11 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
+    [InlineData("client smoke test", "FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts", "named frontend test")]
+    [InlineData("интеграционные тесты маршрутов Angular", "FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts", "named frontend test")]
+    [InlineData("Invite form tests", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts", "named frontend test")]
+    [InlineData("Invite form HTML template", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.html", "named frontend view")]
+    [InlineData("Invite form Angular", "FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts", "named frontend view")]
     [InlineData("Playwright invite e2e", "FoodDiary.Web.Client/e2e/client-smoke/invite.spec.ts", "requested artifact kind")]
     [InlineData("GitHub Actions publish workflow", ".github/workflows/publish.yml", "requested artifact kind")]
     [InlineData("sample Dockerfile", "FoodDiary.Sample/Dockerfile", "requested artifact kind")]
@@ -23,6 +28,11 @@ public sealed partial class SqliteWikiContextSearchTests {
     }
 
     [Theory]
+    [InlineData("Invite form styles", "named frontend view")]
+    [InlineData("Invite form tests", "named frontend view")]
+    [InlineData("Invite form template", "named frontend test")]
+    [InlineData("auth service", "named frontend view")]
+    [InlineData("authentication service tests", "named frontend test")]
     [InlineData("Playwright invite fixtures", "requested artifact kind")]
     [InlineData("e2e invite config", "requested artifact kind")]
     [InlineData("publish workflow docs", "requested artifact kind")]
@@ -43,7 +53,14 @@ public sealed partial class SqliteWikiContextSearchTests {
         DELETE FROM context_search_identity;
         INSERT INTO context_search VALUES
             ('code','fixture','FoodDiary.Web.Client/e2e/support/invite-fixtures.ts','','typescript','invite','playwright invite e2e'),
+            ('code','auth-service','FoodDiary.Web.Client/services/auth.service.ts','','typescript','auth','authentication service'),
+            ('code','auth-tests','FoodDiary.Web.Client/services/auth.service.spec.ts','','typescript','auth','authentication service tests'),
             ('code','spec','FoodDiary.Web.Client/e2e/client-smoke/invite.spec.ts','','typescript','',''),
+            ('code','smoke','FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts','','typescript','',''),
+            ('code','config','FoodDiary.Web.Client/playwright.client.smoke.config.ts','','typescript','',''),
+            ('code','integration','FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts','','typescript','',''),
+            ('code','form-tests','FoodDiary.Web.Client/components/invite/invite-form/invite-form.spec.ts','','typescript','',''),
+            ('code','form-template','FoodDiary.Web.Client/components/invite/invite-form/invite-form.html','','html','',''),
             ('code','view','FoodDiary.Web.Client/components/invite/invite.ts','','typescript','InviteComponent',''),
             ('code','form','FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts','','typescript','InviteFormComponent',''),
             ('code','workflow','.github/workflows/publish.yml','','yaml','',''),

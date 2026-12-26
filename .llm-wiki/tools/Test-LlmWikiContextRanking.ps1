@@ -110,6 +110,15 @@ $weeklyCalculator = 'Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCal
 $weeklyTests = 'Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs'
 $authView = 'FoodDiary.Web.Client/src/app/features/auth/components/auth'
 $ownerCases = @(
+    @{ query = 'render weight history chart in Angular'; paths = @('FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts'); maxRank = 1 },
+    @{ query = 'client smoke test'; paths = @('FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts'); maxRank = 1 },
+    @{ query = 'интеграционные тесты маршрутов Angular'; paths = @('FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts'); maxRank = 1 },
+    @{ query = 'hydration history tests'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.spec.ts'); maxRank = 2 },
+    @{ query = 'дашборд голодание карточка'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts'); maxRank = 2 },
+    @{ query = 'Dashboard hydration card'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.ts'); maxRank = 1 },
+    @{ query = 'где шаблон страницы dashboard'; paths = @('FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html'); maxRank = 2 },
+    @{ query = 'landing preview tour template'; paths = @('FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.html'); maxRank = 1 },
+    @{ query = 'lesson detail page angular'; paths = @('FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.ts'); maxRank = 1 },
     @{ query = 'Где форма входа по коду из письма и экран авторизации?'; paths = @(
         "$authView/auth.ts", "$authView/auth-email-code-form/auth-email-code-form.ts"
     ); maxRank = 4 },

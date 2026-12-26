@@ -22,6 +22,9 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
     private readonly TimeProvider _timeProvider = TimeProvider.System;
     private ITimer? _expiration;
     private bool _disposed;
+    private const string CheckpointVariable = "FOODDIARY_MCP_IDLE_CHECKPOINT";
+    private CancellationTokenSource? _checkpoint;
+    private string? _pendingCheckpoint;
 
     internal int? StandbyProcessId {
         get {
@@ -106,6 +109,11 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
                     wikiPath,
                     bridgePath,
                     cancellationToken);
+                if (_standbyLifetime.HasValue && string.Equals(command, "graph-build", StringComparison.Ordinal) &&
+                    result.StructuredOutput is JsonElement { ValueKind: JsonValueKind.Object } graph &&
+                    graph.TryGetProperty("checkpointRequested", out JsonElement flag) && flag.ValueKind == JsonValueKind.True) {
+                    ScheduleCheckpoint(repositoryRoot);
+                }
                 // Prepare at most one replacement while we still own the finished command's slot.
                 if (string.Equals(command, "brief", StringComparison.Ordinal) && _standbyLifetime.HasValue) {
                     PrepareStandby(repositoryRoot, wikiPath, bridgePath);
@@ -136,7 +144,7 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
     }
 
     // No repository code is loaded until the caller supplies the one-shot request.
-    private static Process StartShell(string repositoryRoot, string wikiPath, string bridgePath) {
+    private Process StartShell(string repositoryRoot, string wikiPath, string bridgePath) {
         Process process = new() {
             StartInfo = new ProcessStartInfo {
                 FileName = "pwsh",
@@ -152,6 +160,8 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
             },
         };
         GitProcessEnvironment.ClearLocalRepositoryVariables(process.StartInfo);
+        if (_standbyLifetime.HasValue) { process.StartInfo.Environment[CheckpointVariable] = "1"; }
+        else { process.StartInfo.Environment.Remove(CheckpointVariable); }
 
         process.StartInfo.ArgumentList.Add("-NoLogo");
         process.StartInfo.ArgumentList.Add("-NoProfile");
@@ -181,6 +191,61 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
         } catch {
             process.Dispose();
             throw;
+        }
+    }
+
+    // One worker per host. New requests during the delay reset the quiet period.
+    // Requests during a checkpoint queue only one follow-up after it finishes.
+    private void ScheduleCheckpoint(string root) {
+        lock (_standbyLock) {
+            if (_disposed) { return; }
+            if (_checkpoint is not null) {
+                _pendingCheckpoint = root;
+                return;
+            }
+            _checkpoint = new CancellationTokenSource();
+            _ = CheckpointAsync(root, _checkpoint.Token);
+        }
+    }
+
+    private async Task CheckpointAsync(string root, CancellationToken shutdown) {
+        try {
+            await Task.Delay(TimeSpan.FromSeconds(1), _timeProvider, shutdown).ConfigureAwait(false);
+            lock (_standbyLock) {
+                if (_disposed || _pendingCheckpoint is not null) { return; }
+            }
+            ProcessStartInfo start = new("node") {
+                WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            };
+            GitProcessEnvironment.ClearLocalRepositoryVariables(start);
+            start.ArgumentList.Add(Path.Combine(root, ".llm-wiki", "tools", "code-graph-checkpoint.mjs"));
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(shutdown);
+            timeout.CancelAfter(TimeSpan.FromSeconds(90));
+            using var process = Process.Start(start);
+            if (process is null) { return; }
+            await using CancellationTokenRegistration stop = timeout.Token.Register(() => TryKill(process));
+            try {
+                process.StandardInput.Close();
+                await Task.WhenAll(
+                    process.StandardOutput.BaseStream.CopyToAsync(Stream.Null, timeout.Token),
+                    process.StandardError.BaseStream.CopyToAsync(Stream.Null, timeout.Token),
+                    process.WaitForExitAsync(timeout.Token)).WaitAsync(timeout.Token).ConfigureAwait(false);
+            } finally {
+                TryKill(process);
+            }
+        } catch (Exception exception) when (exception is Win32Exception or IOException or InvalidOperationException
+            or OperationCanceledException or UnauthorizedAccessException) {
+            // Maintenance is optional. SQLite retains committed changes in the WAL.
+        } finally {
+            lock (_standbyLock) {
+                _checkpoint?.Dispose();
+                _checkpoint = null;
+                if (_pendingCheckpoint is { } pending) {
+                    _pendingCheckpoint = null;
+                    ScheduleCheckpoint(pending);
+                }
+            }
         }
     }
 
@@ -232,6 +297,7 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
     public void Dispose() {
         lock (_standbyLock) {
             _disposed = true;
+            _checkpoint?.Cancel();
             ReleaseStandby();
         }
     }

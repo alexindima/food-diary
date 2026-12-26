@@ -123,6 +123,13 @@ Use the actual MCP tool name or `wiki-cli`. Choose `missing`, `wrong-owner`,
 Use tracked repository-relative paths only. Include a misleading first result
 when useful. Never pass a prompt, user data, logs, or free text.
 
+When Wiki discovery changes your work, also run
+`node scripts/ai/wiki-feedback.mjs used <tool> <outcome> <used-file>`.
+Choose `source` for a newly found implementation that informed a decision,
+`consumer` for a verified dependency that changed scope, or `test` for a
+suggested test you actually ran. Record one representative tracked file per
+outcome per task. A useful follow-up can coexist with a confirmed miss.
+
 Skip routine source verification, deliberate negative tests, evaluations and
 unconfirmed suspicions. Record each distinct gap once per task. Feedback is
 local and best-effort. Respect read-only requests and continue the main task

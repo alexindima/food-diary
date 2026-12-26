@@ -20,6 +20,7 @@ const reasons = [
     "truncated",
     "unavailable",
 ];
+const outcomes = ["source", "consumer", "test"];
 // Mirror ContextRoutingTelemetryStore.NormalizeFallbackReason. Never echo raw diagnostics.
 const routeReasons = new Set([
     "graph-refresh-failed",
@@ -32,9 +33,11 @@ const routeReasons = new Set([
 ]);
 const usage = [
     "node scripts/ai/wiki-feedback.mjs record <tool> <reason> <expected-file> [suggested-file]",
+    "node scripts/ai/wiki-feedback.mjs used <tool> <outcome> <used-file>",
     "node scripts/ai/wiki-feedback.mjs report [days]",
     tools.join(" | "),
     reasons.join(" | "),
+    outcomes.join(" | "),
 ].join("\n");
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
@@ -143,6 +146,58 @@ function usageSummary(common, since, day, confirmed, tagged, currentSession) {
     return summary;
 }
 
+function validDay(day) {
+    return typeof day === "string" && /^\d{4}-\d\d-\d\d$/u.test(day) &&
+        Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
+}
+
+// Confirmed use and a confirmed gap can coexist. Never infer either from
+// successful transport, missing feedback, or activity in an untagged process.
+function summarizeUsefulness(directory, since, day, sessions) {
+    const reach = { total: 0, withUses: 0, withMisses: 0, both: 0, unlabelled: 0 };
+    const summary = {
+        confirmedUses: 0, byTool: {}, byOutcome: {}, unlinkedUses: 0, unreadable: 0, mcpSessions: reach,
+    };
+    const tagged = new Map();
+    let files;
+    try {
+        files = entries(directory);
+    } catch {
+        summary.unreadable++;
+        files = [];
+    }
+    for (const entry of files) {
+        if (!entry.isFile() || !/^[a-f0-9]{64}\.json$/u.test(entry.name)) continue;
+        try {
+            const path = join(directory, entry.name);
+            if (statSync(path).size > 1024) throw new Error("Oversized use record");
+            const row = JSON.parse(readFileSync(path, "utf8"));
+            if (!tools.includes(row.tool) || !outcomes.includes(row.outcome) || !validDay(row.day) ||
+                (row.session !== undefined && (typeof row.session !== "string" || !/^[a-f0-9]{24}$/u.test(row.session))))
+                throw new Error("Invalid use record");
+            if (Date.parse(row.day) < since || row.day > day) continue;
+            summary.confirmedUses++;
+            summary.byTool[row.tool] = (summary.byTool[row.tool] ?? 0) + 1;
+            summary.byOutcome[row.outcome] = (summary.byOutcome[row.outcome] ?? 0) + 1;
+            if (row.session) tagged.set(row.session, (tagged.get(row.session) ?? 0) + 1);
+        } catch {
+            summary.unreadable++;
+        }
+    }
+    summary.unlinkedUses = summary.confirmedUses;
+    for (const group of sessions) {
+        if (group.sources.includes("process")) continue;
+        group.confirmedUses = tagged.get(group.session) ?? 0;
+        summary.unlinkedUses -= group.confirmedUses;
+        reach.total++;
+        if (group.confirmedUses) reach.withUses++;
+        if (group.confirmed) reach.withMisses++;
+        if (group.confirmedUses && group.confirmed) reach.both++;
+        if (!group.confirmedUses && !group.confirmed) reach.unlabelled++;
+    }
+    return summary;
+}
+
 function routeTiming(durations) {
     durations.sort((a, b) => a - b);
     const samples = durations.length;
@@ -221,16 +276,18 @@ export function wikiFeedback(
         "--git-common-dir",
     ).trimEnd();
     const directory = join(common, "llm-wiki", "codex-misses");
+    const usesDirectory = join(common, "llm-wiki", "codex-uses");
     const tracked = git("ls-files", "--cached", "--full-name", "-z")
         .split("\0")
         .filter(Boolean);
     const day = now.toISOString().slice(0, 10);
-    if (action === "record") {
+    const used = action === "used";
+    if (action === "record" || used) {
         if (
             args.length < 4 ||
-            args.length > 5 ||
+            args.length > (used ? 4 : 5) ||
             !tools.includes(tool) ||
-            !reasons.includes(reason)
+            !(used ? outcomes : reasons).includes(reason)
         )
             throw new Error(usage);
         const file = (input) => {
@@ -239,22 +296,26 @@ export function wikiFeedback(
                 throw new Error("Use a tracked repository-relative file.");
             return hash(path);
         };
-        const event = {
+        const evidence = file(expected);
+        const session = sessionTag(thread);
+        // For a use the tracked path contributes only to the opaque deduplication key.
+        const event = used ? { day, tool, outcome: reason, session } : {
             day,
             tool,
             reason,
-            expected: file(expected),
+            expected: evidence,
             suggested: suggested === undefined ? null : file(suggested),
-            session: sessionTag(thread),
+            session,
         };
         // Independent exclusive files let simultaneous sessions write without
         // sharing a lock. Retrying a gap with a new suggestion counts once.
         const key = hash(
-            JSON.stringify([day, thread || randomUUID(), tool, reason, event.expected]),
+            JSON.stringify([day, thread || randomUUID(), tool, reason, evidence]),
         );
-        mkdirSync(directory, { recursive: true });
+        const target = used ? usesDirectory : directory;
+        mkdirSync(target, { recursive: true });
         try {
-            writeFileSync(join(directory, key + ".json"), JSON.stringify(event), {
+            writeFileSync(join(target, key + ".json"), JSON.stringify(event), {
                 flag: "wx",
                 mode: 0o600,
             });
@@ -286,19 +347,13 @@ export function wikiFeedback(
             if (
                 !tools.includes(row.tool) ||
                 !reasons.includes(row.reason) ||
-                !/^\d{4}-\d\d-\d\d$/u.test(row.day) ||
+                !validDay(row.day) ||
                 !/^[a-f0-9]{64}$/u.test(row.expected) ||
                 (row.suggested !== null && !/^[a-f0-9]{64}$/u.test(row.suggested))
             ) {
                 throw new Error("Invalid feedback");
             }
-            const recorded = Date.parse(row.day);
-            if (
-                !Number.isFinite(recorded) ||
-                new Date(recorded).toISOString().slice(0, 10) !== row.day
-            )
-                throw new Error("Invalid feedback date");
-            if (recorded < since || row.day > day) continue;
+            if (Date.parse(row.day) < since || row.day > day) continue;
             const key = [row.tool, row.reason, row.expected].join("/");
             const group = groups.get(key) ?? {
                 tool: row.tool,
@@ -330,13 +385,15 @@ export function wikiFeedback(
             b.lastSeen.localeCompare(a.lastSeen) ||
             a.expected.localeCompare(b.expected),
     );
+    const activity = usageSummary(common, since, day, confirmed, tagged, sessionTag(thread));
     return {
         days,
         confirmed,
         misses,
         unreadable,
         routing: routeSummary(common, since, now),
-        usage: usageSummary(common, since, day, confirmed, tagged, sessionTag(thread)),
+        usage: activity,
+        usefulness: summarizeUsefulness(usesDirectory, since, day, activity.sessions),
     };
 }
 

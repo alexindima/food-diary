@@ -111,7 +111,7 @@
       "id": "waist-history-chart",
       "query": "render waist history chart card in the frontend",
       "changeType": "Frontend",
-      "expectedPaths": ["FoodDiary.Web.Client/src/app/features/waist-history/components/waist-history-chart-card/waist-history-chart-card.ts"]
+      "expectedPaths": ["FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts"]
     },
     {
       "id": "mailbox-smtp-filter",

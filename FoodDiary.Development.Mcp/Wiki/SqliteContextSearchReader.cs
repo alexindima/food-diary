@@ -841,6 +841,13 @@ public sealed class SqliteContextSearchReader {
             terms.Overlaps(["form", "component"]);
         HashSet<string> sourceNames = [with(StringComparer.OrdinalIgnoreCase),
             .. trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
+        bool frontendFiles = (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
+            !backendIntent && !requestsGuidance && !wikiIntent;
+        bool template = terms.Overlaps(["template", "html"]);
+        bool routeTest = explicitlyRequestsTest && terms.Overlaps(["app", "angular", "frontend"]) &&
+            terms.Overlaps(["route", "routes", "routing"]);
         HashSet<string> subjectTerms = [with(directTerms, StringComparer.Ordinal)];
         foreach (string term in directTerms.Where(term => term is [.., 's'])) {
             subjectTerms.UnionWith(directTermVariants[term]);
@@ -919,6 +926,28 @@ public sealed class SqliteContextSearchReader {
                     if (words.Length > 1 && words.All(terms.Contains)) {
                         score += 500;
                         reasons.Add("complete script identity");
+                    }
+                }
+                if (frontendFiles && normalizedPath.StartsWith("fooddiary.web.client/", StringComparison.Ordinal) &&
+                    Path.GetExtension(normalizedPath) is ".ts" or ".html") {
+                    bool spec = normalizedPath.EndsWith(".spec.ts", StringComparison.Ordinal);
+                    string stemName = Path.GetFileNameWithoutExtension(normalizedPath);
+                    if (spec) { stemName = stemName[..^5]; }
+                    string[] stemWords = stemName.Split('-', '.');
+                    bool view = stemWords[^1] is "card" or "page" or "form" or "component";
+                    bool translated = !spec && (template || (view && stemWords.Length >= 3));
+                    bool complete = translated ? stemWords.All(terms.Contains) : stemWords.All(directTerms.Contains);
+                    if (spec && (sourceNames.Contains(fileName) ||
+                        (explicitlyRequestsTest && !browserSpec && stemWords.Length > 1 && complete) ||
+                        (routeTest && stemName.EndsWith(".routes.integration", StringComparison.Ordinal) && (terms.Contains("integration") || complete)))) {
+                        score += 700;
+                        reasons.Add("named frontend test");
+                    } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
+                        ((template && normalizedPath.EndsWith(".html", StringComparison.Ordinal)) ||
+                         (!template && view && stemWords.Length > 1 && normalizedPath.EndsWith(".ts", StringComparison.Ordinal) &&
+                          !normalizedPath.EndsWith(".d.ts", StringComparison.Ordinal) && !directTerms.Overlaps(["scss", "css", "styles"])))) {
+                        score += 500;
+                        reasons.Add("named frontend view");
                     }
                 }
                 if (normalizedPath.EndsWith(".ts", StringComparison.Ordinal) && !isTest && !browserSpec) {

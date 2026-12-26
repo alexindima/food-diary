@@ -197,6 +197,7 @@ $rankingRequests = @(
     @{ query='MCP PowerShell command stage telemetry'; limit=10; changeType='Any' }
     @{ query='Mail inbox SMTP rate limiter'; limit=10; changeType='Any' }
     @{ query='weight history measurements'; limit=10; changeType='Any' }
+    @{ query='render weight history chart'; limit=10; changeType='Any' }
     @{ query='periodic cleanup fasting telemetry registration'; limit=10; changeType='Any' }
     @{ query='регистрация resource renderer для уведомлений в JobManager'; limit=10; changeType='Any' }
     @{ query=$russianServerQuery; limit=10; changeType='Any' }
@@ -256,7 +257,8 @@ if (-not $compiledContext.ready -or
 foreach ($searchCase in @(
     @{ Query = 'MCP PowerShell command stage telemetry'; ExpectedPath = 'FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs' }
     @{ Query = 'Mail inbox SMTP rate limiter'; ExpectedPath = 'Services/MailInbox/FoodDiary.MailInbox.Infrastructure/Services/MailInboxMailboxFilter.cs' }
-    @{ Query = 'weight history measurements'; ExpectedPath = 'FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.ts' }
+    @{ Query = 'weight history measurements'; ExpectedPath = 'FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts' }
+    @{ Query = 'render weight history chart'; ExpectedPath = 'FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts' }
     @{ Query = 'periodic cleanup fasting telemetry registration'; ExpectedPath = 'FoodDiary.JobManager/Services/FastingTelemetryCleanupJob.cs' }
     @{ Query = 'регистрация resource renderer для уведомлений в JobManager'; ExpectedPath = 'Modules/Notifications/Infrastructure/ModuleRegistration.cs' }
     @{ Query = $russianServerQuery; ExpectedPath = 'AGENTS.md' }

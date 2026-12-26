@@ -17,6 +17,9 @@ sources:
   - .llm-wiki/tools/roslyn-extractor/Program.cs
   - .llm-wiki/tools/Test-LlmWikiRoslynExtractor.ps1
   - .llm-wiki/tools/code-graph.mjs
+  - .llm-wiki/tools/code-graph-checkpoint.mjs
+  - FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs
+  - Tooling/tests/FoodDiary.Development.Mcp.Tests/PowerShellWikiCommandExecutorTests.cs
   - .llm-wiki/tools/code-graph-dotnet-runtime.mjs
   - .llm-wiki/tools/code-graph-dotnet-runtime.test.mjs
   - Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.Batch.cs
@@ -180,6 +183,18 @@ reuse after all three mirrors lose the same trailing row.
 The dependency file must also match the publication recorded in SQLite after
 ownership validation. An interrupted publication therefore needs a full check.
 The normal CLI build still runs its maintenance and PowerShell reader setup.
+
+For an incremental snapshot mismatch, the long-lived MCP host opts into
+background SQLite WAL checkpoints. The writer uses FULL synchronous commits
+and returns only after the graph and its publication metadata are committed.
+When the WAL reaches about 4 MiB, the host schedules a passive checkpoint on
+the local graph after a short delay. It coalesces requests and stops the
+worker on shutdown or after 90 seconds. A reader can keep its old snapshot
+through the checkpoint. The next reader sees the committed version immediately.
+SQLite retains automatic checkpoints at 65,536 pages and on last close.
+If maintenance is busy or interrupted, committed frames remain in the WAL.
+Never discard the WAL separately from its database. Profile the foreground
+commit and subsequent checkpoint separately when comparing response times.
 During automatic recovery of the compiled test-plan projection, Node reads
 the result directly. That recovery skips the separate PowerShell reader build
 and repeats the original readiness check.

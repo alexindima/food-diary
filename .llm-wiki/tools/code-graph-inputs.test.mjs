@@ -162,6 +162,74 @@ test('tracked names are reusable only while the same ordinary Git index survives
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('MCP publishes a durable WAL snapshot before passive maintenance and keeps the last reader safe', () => {
+  const root = mkdtempSync(join(tmpdir(), 'wiki-checkpoint-'));
+  const tools = join(root, '.llm-wiki/tools');
+  const graph = join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
+  const run = (file, args = [], enabled = true) => execFileSync(process.execPath, [join(tools, file), ...args], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, FOODDIARY_MCP_IDLE_CHECKPOINT: enabled ? '1' : '0' },
+  });
+  let reader;
+  try {
+    mkdirSync(tools, { recursive: true });
+    mkdirSync(join(root, '.llm-wiki/policies'));
+    for (const file of readdirSync(import.meta.dirname)) {
+      if (/^(?:code-graph.*|wiki-markdown-links)\.mjs$/.test(file) && !file.endsWith('.test.mjs')) {
+        copyFileSync(join(import.meta.dirname, file), join(tools, file));
+      }
+    }
+    writeFileSync(join(root, '.llm-wiki/policies/context-search-ranking.json'), '{"schemaVersion":1}');
+    writeFileSync(join(root, '.gitignore'), '.artifacts/\n.llm-wiki/tools/\n');
+    writeFileSync(join(root, 'Source.ps1'), 'function Get-First {}');
+    const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+    git('init', '-q');
+    git('add', '.');
+    git('-c', 'user.name=Wiki test', '-c', 'user.email=wiki@example.invalid', '-c', 'commit.gpgsign=false',
+      'commit', '--quiet', '-m', 'initial');
+    const checkpoint = () => run('code-graph-checkpoint.mjs');
+    checkpoint();
+    assert.equal(existsSync(graph), false);
+    const build = (enabled = true) => JSON.parse(run('code-graph.mjs', ['build', '--reuse-current'], enabled));
+    assert.equal(build().checkpointRequested, undefined);
+    // Cross the normal SQLite auto-checkpoint threshold without generating a large Git fixture.
+    const setup = new DatabaseSync(graph);
+    setup.exec(`CREATE TABLE padding(id INTEGER PRIMARY KEY, data BLOB);
+      CREATE TRIGGER large_update AFTER INSERT ON files BEGIN
+        INSERT INTO padding(data) VALUES (zeroblob(5000000)); END;`);
+    setup.close();
+    reader = new DatabaseSync(graph, { readOnly: true });
+    const count = () => reader.prepare('SELECT count(*) n FROM padding').get().n;
+    assert.equal(count(), 0);
+    const before = readFileSync(graph);
+    writeFileSync(join(root, 'Source.ps1'), 'function Get-Second {}');
+    const result = build();
+    assert.equal(result.checkpointRequested, true);
+    assert.equal(count(), 1);
+    assert.ok(before.equals(readFileSync(graph)), 'foreground copied pages back to main database');
+    assert.equal(build().reusedCurrent, true);
+    checkpoint();
+    assert.ok(!before.equals(readFileSync(graph)));
+    assert.equal(count(), 1);
+    reader.exec('BEGIN');
+    assert.equal(count(), 1);
+    writeFileSync(join(root, 'Source.ps1'), 'function Get-Third {}');
+    assert.equal(build().checkpointRequested, true);
+    checkpoint();
+    assert.equal(count(), 1);
+    reader.exec('COMMIT');
+    assert.equal(count(), 2);
+    checkpoint();
+    writeFileSync(join(root, 'Source.ps1'), 'function Get-Fourth {}');
+    assert.equal(build(false).checkpointRequested, undefined);
+    assert.equal(count(), 3);
+    assert.equal(reader.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+  } finally {
+    reader?.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('the graph writer inventories new sources, documentation and projects again after rollback', () => {
   const root = mkdtempSync(join(tmpdir(), 'wiki-retry-inventory-'));
   const tools = join(root, '.llm-wiki/tools');

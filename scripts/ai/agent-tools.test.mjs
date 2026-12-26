@@ -105,6 +105,51 @@ test("Wiki misses are local, deduplicated per thread and distinct from failed ro
     assert.equal(git("status", "--porcelain"), before);
 });
 
+test("Wiki uses need confirmed tracked evidence and do not store paths or change miss counts", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "fd-wiki-uses-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+    git("init", "--quiet");
+    writeFileSync(join(root, "Тест.spec.ts"), "");
+    git("add", "--", "Тест.spec.ts");
+    const before = git("status", "--porcelain");
+    const now = new Date("2026-12-26T00:01:00Z");
+    const id = randomUUID();
+    const use = ["used", "wiki-cli", "test", "Тест.spec.ts"];
+    const record = (...args) => wikiFeedback(root, args, id, now);
+    assert.throws(() => record(...use, "private query"));
+    assert.throws(() => record("used", "wiki-cli", "private query", use[3]));
+    assert.throws(() => record("used", "private query", "test", use[3]));
+    assert.throws(() => record("used", "wiki-cli", "source", "../Тест.spec.ts"), /tracked/u);
+    assert.equal(record(...use).recorded, true);
+    assert.equal(record(...use.slice(0, 3), "./Тест.spec.ts").duplicate, true);
+    wikiFeedback(root, use, randomUUID(), now);
+    wikiFeedback(root, use, id, new Date("2026-12-25T23:59:59Z"));
+    const directory = join(root, ".git", "llm-wiki", "codex-uses");
+    const files = readdirSync(directory);
+    assert.equal(files.length, 3);
+    for (const file of files) {
+        const data = readFileSync(join(directory, file), "utf8");
+        assert.doesNotMatch(data, /Тест|private query/u);
+        assert.equal(data.includes(id), false);
+        assert.equal(data.includes(createHash("sha256").update(use[3]).digest("hex")), false);
+    }
+    writeFileSync(join(directory, "f".repeat(64) + ".json"), JSON.stringify({
+        day: "2026-12-26", tool: "wiki-cli", outcome: "private query",
+    }));
+    const report = record("report", "1");
+    assert.equal(report.confirmed, 0);
+    assert.deepEqual(report.misses, []);
+    assert.equal(report.usefulness.confirmedUses, 2);
+    assert.equal(report.usefulness.unlinkedUses, 2);
+    assert.deepEqual(report.usefulness.byTool, { "wiki-cli": 2 });
+    assert.deepEqual(report.usefulness.byOutcome, { test: 2 });
+    assert.equal(report.usefulness.unreadable, 1);
+    assert.equal(record("report", "2").usefulness.confirmedUses, 3);
+    assert.doesNotMatch(JSON.stringify(report), /Тест|private query/u);
+    assert.equal(git("status", "--porcelain"), before);
+});
+
 test("Wiki session report combines concurrent writers and only links positively identified misses", (t) => {
     const root = mkdtempSync(join(tmpdir(), "fd-wiki-sessions-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -141,7 +186,9 @@ test("Wiki session report combines concurrent writers and only links positively 
     write({ ...row, key: { ...key, tool: "private query" } });
     write(row, "2026-12-16");
     write(row, "2026-12-18");
-    const { usage } = wikiFeedback(root, ["report", "1"], id, now);
+    const { usage, usefulness } = wikiFeedback(root, ["report", "1"], id, now);
+    assert.equal(usefulness.confirmedUses, 0);
+    assert.deepEqual(usefulness.mcpSessions, { total: 1, withUses: 0, withMisses: 1, both: 0, unlabelled: 0 });
     assert.equal(usage.calls, 3);
     assert.equal(usage.currentSession, session);
     assert.equal(usage.succeeded, 2);
@@ -173,6 +220,17 @@ test("Wiki session report combines concurrent writers and only links positively 
     assert.equal(updated.contractsTruncated, 1);
     assert.equal(updated.compactContractsFiltered, 1);
     assert.equal(updated.sessions[0].tools.get_development_context.truncated, 2);
+    wikiFeedback(root, ["used", "get_development_context", "consumer", "Owner.cs"], id, now);
+    wikiFeedback(root, ["used", "get_test_plan", "source", "Owner.cs"], id, now);
+    write({ ...row, key: { ...key, session: "c".repeat(24) } });
+    const labelled = wikiFeedback(root, ["report", "1"], id, now);
+    assert.equal(labelled.confirmed, 2);
+    assert.equal(labelled.usefulness.confirmedUses, 2);
+    assert.deepEqual(labelled.usefulness.byOutcome, { consumer: 1, source: 1 });
+    assert.equal(labelled.usefulness.unlinkedUses, 0);
+    assert.deepEqual(labelled.usefulness.mcpSessions, { total: 2, withUses: 1, withMisses: 1, both: 1, unlabelled: 1 });
+    assert.equal(labelled.usage.sessions.find((s) => s.session === session).confirmedUses, 2);
+    assert.doesNotMatch(JSON.stringify(labelled.usefulness), /Owner\.cs|00000000-0000/u);
     rmSync(directory, { recursive: true });
     writeFileSync(directory, "blocked");
     const unavailable = wikiFeedback(root, ["report"], id, now);

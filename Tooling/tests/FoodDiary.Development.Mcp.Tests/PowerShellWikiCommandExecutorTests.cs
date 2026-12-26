@@ -308,6 +308,65 @@ public sealed class PowerShellWikiCommandExecutorTests {
         Assert.Contains("standard output exceeded 1024", failure.Message, StringComparison.Ordinal);
     }
 
+    [PowerShellFact]
+    public async Task Checkpoint_HostedGraphUsesStandbyAndCoalescesWhileAWorkerIsRunning() {
+        using var repository = new WikiCheckout();
+        using var executor = new PowerShellWikiCommandExecutor(1, 4096, standbyLifetime: TimeSpan.FromMinutes(1));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        string log = Path.Combine(repository.Root, "checkpoint.pid");
+        await File.WriteAllTextAsync(Path.Combine(repository.Root, ".llm-wiki", "tools", "code-graph-checkpoint.mjs"), """
+            import fs from 'node:fs';
+            if (process.argv.length !== 2) process.exit(3);
+            fs.appendFileSync('checkpoint.pid', process.pid + '\n');
+            process.stdout.write('x'.repeat(250000));
+            process.stderr.write('y'.repeat(250000));
+            setInterval(() => {}, 1000);
+            """, timeout.Token);
+        repository.WriteBridge("@{ enabled = $env:FOODDIARY_MCP_IDLE_CHECKPOINT; checkpointRequested = $true } | ConvertTo-Json");
+        await executor.ExecuteAsync("brief", [], timeout.Token);
+        WikiCommandResult result = await executor.ExecuteAsync("graph-build", [], timeout.Token);
+        Assert.Equal("1", result.StructuredOutput!.Value.GetProperty("enabled").GetString());
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(25));
+        while (!File.Exists(log) || new FileInfo(log).Length == 0) {
+            await timer.WaitForNextTickAsync(timeout.Token);
+        }
+
+        using var worker = Process.GetProcessById(int.Parse(Assert.Single(await File.ReadAllLinesAsync(log, timeout.Token)), CultureInfo.InvariantCulture));
+        await executor.ExecuteAsync("graph-build", [], timeout.Token);
+        await Task.Delay(TimeSpan.FromMilliseconds(1500), timeout.Token);
+        Assert.False(worker.HasExited);
+        Assert.Single(await File.ReadAllLinesAsync(log, timeout.Token));
+        executor.Dispose();
+        await worker.WaitForExitAsync(timeout.Token);
+        Assert.True(worker.HasExited);
+    }
+
+    [PowerShellFact]
+    public async Task Checkpoint_IgnoresInheritedFlagsForStandaloneAndNonBooleanOrWrongCommandResponses() {
+        const string variable = "FOODDIARY_MCP_IDLE_CHECKPOINT";
+        using var repository = new WikiCheckout();
+        using var standalone = new PowerShellWikiCommandExecutor();
+        using var hosted = new PowerShellWikiCommandExecutor(1, 4096, standbyLifetime: TimeSpan.FromMinutes(1));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        string marker = Path.Combine(repository.Root, "unexpected");
+        await File.WriteAllTextAsync(Path.Combine(repository.Root, ".llm-wiki", "tools", "code-graph-checkpoint.mjs"),
+            "import fs from 'node:fs'; fs.writeFileSync('unexpected','ran');", timeout.Token);
+        string? previous = Environment.GetEnvironmentVariable(variable);
+        try {
+            Environment.SetEnvironmentVariable(variable, "1");
+            repository.WriteBridge("@{ enabled = $env:FOODDIARY_MCP_IDLE_CHECKPOINT; checkpointRequested = $true } | ConvertTo-Json");
+            WikiCommandResult result = await standalone.ExecuteAsync("graph-build", [], timeout.Token);
+            Assert.Equal(JsonValueKind.Null, result.StructuredOutput!.Value.GetProperty("enabled").ValueKind);
+        } finally {
+            Environment.SetEnvironmentVariable(variable, previous);
+        }
+        await hosted.ExecuteAsync("brief", [], timeout.Token);
+        repository.WriteBridge("@{ checkpointRequested = 'true' } | ConvertTo-Json");
+        await hosted.ExecuteAsync("graph-build", [], timeout.Token);
+        await Task.Delay(TimeSpan.FromSeconds(2), timeout.Token);
+        Assert.False(File.Exists(marker));
+    }
+
     private static Process GetStandby(PowerShellWikiCommandExecutor executor) =>
         Process.GetProcessById(Assert.IsType<int>(executor.StandbyProcessId));
 

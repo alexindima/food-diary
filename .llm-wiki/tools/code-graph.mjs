@@ -1347,6 +1347,13 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     const current = currentGraphForWaiter(database, databasePath, startingChangeSet);
     if (current) return current;
   }
+  // A long-lived MCP reader keeps the WAL open between lookups. Publish
+  // durable commits now, then let the host checkpoint outside the lookup.
+  // SQLite still checkpoints on last close and at ~256 MiB (4 KiB pages)
+  // if the host exits, the worker fails or writes outrun it.
+  const idleCheckpoint = reuseCurrent && !force && !skipTypeScript &&
+    databasePath === defaultDatabasePath && process.env.FOODDIARY_MCP_IDLE_CHECKPOINT === '1';
+  if (idleCheckpoint) database.exec('PRAGMA synchronous = FULL; PRAGMA wal_autocheckpoint = 65536');
   let phaseStarted = performance.now();
   // Only the tracked block can be prefetched. Untracked paths and generated
   // input contents must reflect the completed worktree snapshot.
@@ -1494,6 +1501,8 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     ownership,
     changeSetFingerprint: startingChangeSet.fingerprint,
     changeSetGitHead: startingChangeSet.head,
+    ...(idleCheckpoint && statSync(databasePath + '-wal', { throwIfNoEntry: false })?.size >= 4096000
+      ? { checkpointRequested: true } : {}),
     durationMs: Math.round((performance.now() - started) * 100) / 100,
   };
 }
@@ -2870,6 +2879,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     !directTerms.some(term => ['template', 'html', 'scss', 'css', 'styles'].includes(term)) &&
     ['any', 'frontend'].includes(changeType) && boostTerms.some(term => ['form', 'component'].includes(term));
   const sourceNames = new Set(trimmedQuery.toLowerCase().split(/[\s,]+/));
+  const frontendFiles = ['any', 'tests', 'frontend'].includes(changeType) &&
+    !backendIntent && !requestsGuidance && !wikiIntent;
+  const template = boostTerms.includes('template') || boostTerms.includes('html');
+  const routeTest = explicitlyRequestsTest && boostTerms.some(term => ['app', 'angular', 'frontend'].includes(term)) &&
+    boostTerms.some(term => ['route', 'routes', 'routing'].includes(term));
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
   // Expand only compact module roles here. FTS and the leading ranks keep the original query.
   const navigationRoleTerms = new Set(boostTerms);
@@ -2931,6 +2945,27 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         if (words.length > 1 && words.every(term => boostTerms.includes(term))) {
           score += 500;
           reasons.push('complete script identity');
+        }
+      }
+      // Match the complete feature name before choosing the .ts, template or spec sibling.
+      if (frontendFiles && normalizedPath.startsWith('fooddiary.web.client/') && /\.(?:ts|html)$/.test(normalizedPath)) {
+        const stem = fileName.toLowerCase().replace(/(?:\.spec)?\.(?:ts|html)$/, '');
+        const words = stem.split(/[-.]/);
+        const spec = normalizedPath.endsWith('.spec.ts');
+        const view = ['card', 'page', 'form', 'component'].includes(words.at(-1));
+        const translated = !spec && (template || (view && words.length >= 3));
+        const complete = words.every(word => (translated ? boostTerms : directTerms).includes(word));
+        if (spec && (sourceNames.has(fileName.toLowerCase()) ||
+            (explicitlyRequestsTest && !browserSpec && words.length > 1 && complete) ||
+            (routeTest && stem.endsWith('.routes.integration') && (boostTerms.includes('integration') || complete)))) {
+          score += 700;
+          reasons.push('named frontend test');
+        } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
+            ((template && normalizedPath.endsWith('.html')) ||
+             (!template && view && words.length > 1 && normalizedPath.endsWith('.ts') &&
+              !normalizedPath.endsWith('.d.ts') && !directTerms.some(t => ['scss','css','styles'].includes(t))))) {
+          score += 500;
+          reasons.push('named frontend view');
         }
       }
       if (normalizedPath.endsWith('.ts') && !isTest && !browserSpec) {

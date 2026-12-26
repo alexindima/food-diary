@@ -232,6 +232,86 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Equal(2, link.HandlerTestPaths!.Count);
     }
 
+    [Fact]
+    public async Task ReadAsync_TestSampleSpansConsumerModulesAndKeepsToolingBehindLocalEvidence() {
+        const string recipeTest = "Modules/Recipes/tests/RecipeFeatureTests.cs";
+        AddEdge("Modules/Recipes/Application/RecordUsage.cs");
+        AddEdge("Modules/Meals/tests/AnotherTest.cs", isTest: true);
+        AddEdge(recipeTest, isTest: true);
+        AddEdge("Tooling/tests/Architecture.cs", isTest: true);
+
+        ModuleContractScope scope = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        Assert.Multiple(
+            () => Assert.True(scope.Truncated),
+            () => Assert.Equal(4, link.TestCount),
+            () => Assert.Equal(["Modules/Meals/tests/AnotherTest.cs", recipeTest], link.TestPaths));
+    }
+
+    [Fact]
+    public async Task ReadAsync_FocusedPortKeepsLessFrequentConsumerTestsInsideTheEightPathLimit() {
+        const string recipeTest = "Modules/Recipes/tests/RecipeFeatureTests.cs";
+        AddEdge("Modules/Recipes/Application/RecordUsage.cs");
+        AddEdge(recipeTest, isTest: true);
+        for (int i = 0; i < 9; i++) {
+            AddEdge(FormattableString.Invariant($"Modules/Meals/tests/Test{i}.cs"), isTest: true);
+        }
+
+        ModuleContractScope scope = await _reader.ReadAsync([Definition], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        Assert.Multiple(
+            () => Assert.True(scope.Truncated),
+            () => Assert.Equal(11, link.TestCount),
+            () => Assert.Equal(8, link.TestPaths.Count),
+            () => Assert.Contains(recipeTest, link.TestPaths, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task ReadAsync_SampledLinksKeepDifferentEvidenceUnlessOnlySharedTestsExist() {
+        const string second = "IRecentFoodRecorder";
+        const string declaration = "Modules/RecentItems/Contracts/IRecentFoodRecorder.cs";
+        AddEdge(Create, second, [declaration]);
+        foreach (string test in new[] { Test, "Modules/Meals/tests/A.cs", "Modules/Meals/tests/B.cs", "Modules/Meals/tests/C.cs" }) {
+            AddEdge(test, isTest: true);
+            AddEdge(test, second, [declaration], isTest: true);
+        }
+        AddEdge("Modules/Meals/tests/Handler.cs", "CreateMealCommandHandler", [Create], isTest: true);
+
+        ModuleContractScope scope = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.True(scope.Truncated),
+            () => Assert.Equal(2, scope.Links.Count),
+            () => Assert.Equal(4, scope.Links.SelectMany(link => link.TestPaths).Distinct(StringComparer.Ordinal).Count()),
+            () => Assert.All(scope.Links, link => {
+                Assert.Equal(4, link.TestCount);
+                Assert.Equal(2, link.TestPaths.Count);
+                Assert.Equal(["Modules/Meals/tests/Handler.cs"], link.HandlerTestPaths);
+            }));
+    }
+
+    [Fact]
+    public async Task ReadAsync_KeepsTestsOfTheSeedHandlerInBothDirectAndIndirectSamples() {
+        const string direct = "Modules/Meals/tests/ZDirectTest.cs";
+        const string indirect = "Modules/Meals/tests/ZIndirectTest.cs";
+        AddEdge(direct, isTest: true);
+        AddEdge("Modules/Meals/tests/B.cs", isTest: true);
+        AddEdge(direct, "CreateMealCommandHandler", [Create], isTest: true);
+        AddEdge(indirect, "CreateMealCommandHandler", [Create], isTest: true);
+        foreach (string path in new[] { indirect, "Modules/Meals/tests/C.cs", "Modules/Meals/tests/D.cs" }) {
+            AddEdge(path, "UpdateMealCommandHandler", [Update], isTest: true);
+        }
+
+        ModuleContractScope scope = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(scope.Links);
+        Assert.Multiple(
+            () => Assert.True(scope.Truncated),
+            () => Assert.Equal(3, link.TestCount),
+            () => Assert.Equal(3, link.HandlerTestCount),
+            () => Assert.Equal(direct, link.TestPaths[0]),
+            () => Assert.Equal(indirect, link.HandlerTestPaths![0]),
+            () => Assert.DoesNotContain(direct, link.HandlerTestPaths!, StringComparer.Ordinal));
+    }
+
     [Theory]
     [InlineData(3, 7, 3, 7, false)]
     [InlineData(1, 9, 1, 8, true)]

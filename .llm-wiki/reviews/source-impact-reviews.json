@@ -18,8 +18,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9",
-          "reviewReason": "AGENTS adds the reviewed billing, delivery, editing and MailRelay invariants with an ADR link. Repository entry points, project ownership and the index navigation remain unchanged."
+          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
+          "reviewReason": "Reviewed local usefulness labels. The entrypoint and navigation remain unchanged and the query-context workflow documents the new command."
         },
         {
           "path": "docs/ARCHITECTURE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:30.7876466Z"
+      "reason": "Reviewed local usefulness labels. The entrypoint and navigation remain unchanged and the query-context workflow documents the new command.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:06:18.9899034Z"
     },
     {
       "pageId": "module.frontend",
@@ -360,8 +360,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9",
-          "reviewReason": "Root rules point at the durable ownership and lifecycle proposal. The ADR index marks 0067 Proposed. Accepted decision precedence and the role of current source and tests remain the same."
+          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
+          "reviewReason": "Optional pseudonymous usefulness events stay in the common Git directory. They do not alter the source of truth, compiled pages or knowledge model."
         },
         {
           "path": "docs/adr/README.md",
@@ -374,10 +374,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged.",
+      "reason": "Optional pseudonymous usefulness events stay in the common Git directory. They do not alter the source of truth, compiled pages or knowledge model.",
       "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:23.9580933Z"
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:06:19.3239535Z"
     },
     {
       "pageId": "system.quality-index",
@@ -385,20 +385,15 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "c00ce94e3cd0d3f34819cbd9f2b1050c1cef146c074e4a73236bc56b9c6c8a71",
-          "reviewReason": "Production registrations and bounded snapshot concurrency scenarios are covered by targeted tests. Existing assembly names and test owners are preserved."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a901092c058430cd393b0020e3b362c30279d4ffa404cf3e351e4b36b1c0ad23",
-          "reviewReason": "Production registrations and bounded snapshot concurrency scenarios are covered by targeted tests. Existing assembly names and test owners are preserved."
+          "sha256": "87b338f14e2ae25fe9b0b7fe9ba788914f028ddc560e914d91621c03602e7028",
+          "reviewReason": "Reviewed structural hotspot count changes in graph and MCP sources. Definitions and scope of the quality signals are unchanged."
         }
       ],
-      "reason": "Production registrations and bounded snapshot concurrency scenarios are covered by targeted tests. Existing assembly names and test owners are preserved.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:16.9513375Z"
+      "reason": "Reviewed structural hotspot count changes in graph and MCP sources. Definitions and scope of the quality signals are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:18.1969602Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -444,7 +439,7 @@
       "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
       "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
       "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:30.6242580Z"
+      "reviewedAtUtc": "2026-12-26T14:22:30.624258Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -453,8 +448,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "34611e946b1a6512b58931e293771084cf005bc3808528f6b2eb4a8478a77bb4",
-          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
+          "sha256": "43d908eefbc26572065d1fab83c6210c6bd30ee0a5bfeaf66711d70ac09f5c53",
+          "reviewReason": "Confirmed only the source fingerprint changed after MCP changes. Runtime services and network and webhook records are unchanged."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +492,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:17.5692405Z"
+      "reason": "Confirmed only the source fingerprint changed after MCP changes. Runtime services and network and webhook records are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:18.4401315Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -649,14 +644,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
-          "reviewReason": "Compared incremental and full contract navigation with duplicate consumers, ambiguous declarations and null owners. The generator and public contract review inputs are unchanged."
+          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
+          "reviewReason": "Checked the SQLite refresh and reader boundary. Only checkpoint timing and sampling of test evidence change. Contract inventory, edge meanings and ownership rules remain the same."
         }
       ],
-      "reason": "Compared incremental and full contract navigation with duplicate consumers, ambiguous declarations and null owners. The generator and public contract review inputs are unchanged.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:45:23.4039936Z"
+      "reason": "Checked the SQLite refresh and reader boundary. Only checkpoint timing and sampling of test evidence change. Contract inventory, edge meanings and ownership rules remain the same.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:18.6584084Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -981,18 +976,18 @@
     {
       "pageId": "workflow-developer-experience",
       "pagePath": ".llm-wiki/workflows/developer-experience.md",
-      "pageSha256": "ae53a00908f544feef9136cd0568ca5a40167bedfe8eb37392973335ae7ca7d4",
+      "pageSha256": "b62b0ea09b3fb77fc128cb7a84983d14c050b874b9e05d85a6a643e1ddbf4940",
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "8b60d31b7ac6bb209393b2c45fe96c14f400f6074dfa6fe69568a3e9643dac8c",
-          "reviewReason": "The role matching term affects ordering for conversational queries. Search arguments, context selection and development commands remain the same."
+          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
+          "reviewReason": "Inspected the bounded one-shot WAL maintenance after the read-only client obtains a committed graph. The existing benchmark and client launch instructions still apply."
         }
       ],
-      "reason": "The role matching term affects ordering for conversational queries. Search arguments, context selection and development commands remain the same.",
+      "reason": "Inspected the bounded one-shot WAL maintenance after the read-only client obtains a committed graph. The existing benchmark and client launch instructions still apply.",
       "baseRef": "HEAD",
-      "gitHead": "3e9ab5e9875130fd89e3b772c3e39c1eba14267f",
-      "reviewedAtUtc": "2026-12-21T09:35:13.4074129Z"
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:18.9360895Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1013,7 +1008,7 @@
       "reason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files.",
       "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
       "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:14.7832170Z"
+      "reviewedAtUtc": "2026-12-26T02:00:14.783217Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1127,8 +1122,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
-          "reviewReason": "Checked dirty source reads, contract consumers and graph snapshots. Selective SQLite writes keep the existing change boundary and final snapshot check for impact analysis."
+          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
+          "reviewReason": "Verified existing change-set checks and graph publication are preserved, including a reader snapshot held across passive checkpoints. Change impact rules are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1141,10 +1136,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Checked dirty source reads, contract consumers and graph snapshots. Selective SQLite writes keep the existing change boundary and final snapshot check for impact analysis.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:45:25.4137945Z"
+      "reason": "Verified existing change-set checks and graph publication are preserved, including a reader snapshot held across passive checkpoints. Change impact rules are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:19.2186437Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1503,14 +1498,9 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
-          "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "1a6dcf38b324f251957bf9467c3d1cacd908ce2c2b4b914c4338cd9df82a7c89",
-          "reviewReason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
-          "reviewReason": "Operational search indexes only Python declaration names and Docker stage aliases in scoped folders. The local SQLite writer retains the existing snapshot boundary. No raw command values or telemetry payloads are added."
+          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
+          "reviewReason": "Confirmed the background process takes a fixed graph path only and the new usefulness event stores outcome, UTC day, tool and optional thread pseudonym without query text or paths."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1518,10 +1508,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:19.7531909Z"
+      "reason": "Confirmed the background process takes a fixed graph path only and the new usefulness event stores outcome, UTC day, tool and optional thread pseudonym without query text or paths.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:19.5269462Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1727,8 +1717,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "34611e946b1a6512b58931e293771084cf005bc3808528f6b2eb4a8478a77bb4",
-          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
+          "sha256": "43d908eefbc26572065d1fab83c6210c6bd30ee0a5bfeaf66711d70ac09f5c53",
+          "reviewReason": "Verified the topology refresh only updates its input fingerprint. Runtime impact evidence and security guidance remain unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1741,10 +1731,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:20.4442035Z"
+      "reason": "Verified the topology refresh only updates its input fingerprint. Runtime impact evidence and security guidance remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:19.8700268Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1753,8 +1743,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "b410d0422fe40faaec7b8bf8fb899725252de708b6cb7387850247d37744f949",
-          "reviewReason": "Reviewed ranking expansion and removal of redundant boosts. This changes discovery of existing code only. The security evidence queries, mandatory checks and review rules remain unchanged."
+          "sha256": "7a7a73f8fc3dc2b6693508004e2e460d1010f7324b0e614fe91903fd8886e1e2",
+          "reviewReason": "Reviewed the dashboard and measurement synonyms, chart rendering, extension and learning retrieval and removal of the obsolete Identity email folder boost. They only affect ranking. Security-review evidence and mandatory verifications are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1772,10 +1762,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "Reviewed ranking expansion and removal of redundant boosts. This changes discovery of existing code only. The security evidence queries, mandatory checks and review rules remain unchanged.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:45:24.6813985Z"
+      "reason": "Reviewed the dashboard and measurement synonyms, chart rendering, extension and learning retrieval and removal of the obsolete Identity email folder boost. They only affect ranking. Security-review evidence and mandatory verifications are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:20.2293305Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2019,20 +2009,15 @@
       "pageSha256": "bda2ca434b954c55871f3cad625d5a9e8a93b4998598d735a3571e5d4dcea0b9",
       "sources": [
         {
-          "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "1a6dcf38b324f251957bf9467c3d1cacd908ce2c2b4b914c4338cd9df82a7c89",
-          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
-        },
-        {
           "path": "AGENTS.md",
-          "sha256": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9",
-          "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
+          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
+          "reviewReason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate."
         }
       ],
-      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:18.9781837Z"
+      "reason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:06:20.6500032Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2160,14 +2145,14 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "1869a210ec3d162c514a73ccbdbd1c01e5e2a6884ee089a208b370e4b03b40e9",
-          "reviewReason": "The new rules add review concerns for owner state, drafts, notification versions and relay snapshots. Reviewed source mapping, scoped instructions and diff inputs are unchanged."
+          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
+          "reviewReason": "The optional local usefulness record does not affect what a diff review must prove or which findings must be reported."
         }
       ],
-      "reason": "The new rules add review concerns for owner state, drafts, notification versions and relay snapshots. Reviewed source mapping, scoped instructions and diff inputs are unchanged.",
+      "reason": "The optional local usefulness record does not affect what a diff review must prove or which findings must be reported.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:23:04.5244907Z"
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:06:22.0814648Z"
     },
     {
       "pageId": "workflow.self-maintenance",
@@ -2201,14 +2186,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "44eeb0cc434bf834708d6717956115dd5956c6541dfff1825e689952b63b9069",
-          "reviewReason": "The public graph fingerprint still covers the entire project inventory. Ownership validation, missing mirror recovery and stale cache replacement are retained. Unknown project roles remain reportable."
+          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
+          "reviewReason": "Graph recovery still validates fingerprints and ownership before commit. A passive checkpoint on an existing WAL cannot republish a stale snapshot. CLI maintenance is unchanged."
         }
       ],
-      "reason": "The public graph fingerprint still covers the entire project inventory. Ownership validation, missing mirror recovery and stale cache replacement are retained. Unknown project roles remain reportable.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:45:28.1058879Z"
+      "reason": "Graph recovery still validates fingerprints and ownership before commit. A passive checkpoint on an existing WAL cannot republish a stale snapshot. CLI maintenance is unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
+      "reviewedAtUtc": "2026-12-26T17:26:20.5904668Z"
     }
   ]
 }

@@ -204,6 +204,7 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
         truncated |= matches.Length > LinkLimit;
         List<ModuleContractLink> links = [];
+        HashSet<string> sampledTests = [with(StringComparer.Ordinal)];
         foreach (Candidate candidate in matches.Take(LinkLimit)) {
             cancellationToken.ThrowIfCancellationRequested();
             bool focused = !candidate.Shared && seeds.Length == 1 &&
@@ -215,19 +216,20 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             // A single declaration has ten test slots. Commands and DTOs can
             // afford the same sample as ports because only ports collect
             // implementations and owner references. Keep broad queries small.
-            string[] tests = SampleTests(candidate.Tests, areas, focused ? FocusedPathLimit : TestLimit);
+            HashSet<string> seedTests = [with(StringComparer.Ordinal)];
+            string[] handlerTests = await ReadHandlerTestsAsync(command,
+                candidate.Consumers.Keys.Concat(candidate.OwnerReferences).Concat(candidate.Origins).Distinct(StringComparer.Ordinal),
+                candidate.Tests, seeds, seedTests, cancellationToken);
+            string[] tests = SampleTests(candidate.Tests, areas, focused ? FocusedPathLimit : TestLimit, seedTests, sampledTests);
             int handlerTestLimit = focused
                 ? Math.Min(FocusedPathLimit, FocusedPathLimit + TestLimit - tests.Length)
                 : TestLimit;
-            string[] handlerTests = await ReadHandlerTestsAsync(command,
-                candidate.Consumers.Keys.Concat(candidate.OwnerReferences).Concat(candidate.Origins).Distinct(StringComparer.Ordinal),
-                candidate.Tests, cancellationToken);
             truncated |= candidate.Implementations.Count > limit || candidate.Consumers.Count > limit ||
                 candidate.OwnerReferences.Count > limit || candidate.Tests.Count > tests.Length || handlerTests.Length > handlerTestLimit;
             links.Add(new ModuleContractLink(candidate.Shared ? "Shared" : candidate.Owner!, candidate.Symbol,
                 candidate.Declaration, consumers, tests, candidate.Consumers.Count,
                 allAreas.Length, candidate.Tests.Count,
-                SampleTests(handlerTests, areas, handlerTestLimit), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
+                SampleTests(handlerTests, areas, handlerTestLimit, seedTests, sampledTests), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
                 hasTypes ? SampleImplementations(candidate, limit) : null, candidate.Implementations.Count, candidate.Via,
                 candidate.OwnerReferences.Count > 0
                     ? [.. seeds.Where(candidate.OwnerReferences.Contains).Union(candidate.OwnerReferences, StringComparer.Ordinal).Take(limit)]
@@ -458,29 +460,49 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         [.. candidate.Implementations.DistinctBy(path => Area(path), StringComparer.Ordinal)
             .Concat(candidate.Implementations).Distinct(StringComparer.Ordinal).Take(limit)];
 
-    private static string[] SampleTests(IEnumerable<string> tests, string[] areas, int limit) =>
-        [.. tests.OrderBy(path => path.StartsWith("Tooling/tests/", StringComparison.Ordinal))
-            .ThenBy(path => areas.TakeWhile(area => !path.StartsWith($"Modules/{area}/tests/", StringComparison.Ordinal) &&
-                !path.Contains($"/{area}.Tests/", StringComparison.Ordinal)).Count())
-            .ThenBy(path => path, StringComparer.Ordinal).Take(limit)];
+    // Two contracts often point at the same test suite. Preserve evidence for the
+    // actual seed handler and use spare slots for distinct consumers and tests.
+    private static string[] SampleTests(IEnumerable<string> tests, string[] areas, int limit,
+        HashSet<string> seedTests, HashSet<string> sampled) {
+        int AreaRank(string path) => Array.FindIndex(areas, area =>
+            path.StartsWith($"Modules/{area}/tests/", StringComparison.Ordinal) ||
+            path.Contains($"/{area}.Tests/", StringComparison.Ordinal));
+
+        (string Path, int Area)[] ordered = [.. tests.Select(path => (Path: path, Area: AreaRank(path)))
+            .OrderByDescending(item => seedTests.Contains(item.Path))
+            .ThenBy(item => item.Path.StartsWith("Tooling/tests/", StringComparison.Ordinal))
+            .ThenBy(item => item.Area < 0)
+            .ThenBy(item => sampled.Contains(item.Path))
+            .ThenBy(item => item.Area)
+            .ThenBy(item => item.Path, StringComparer.Ordinal)];
+        string[] result = [.. ordered.Where(item => item.Area >= 0 || seedTests.Contains(item.Path))
+            .DistinctBy(item => item.Area).Concat(ordered)
+            .Select(item => item.Path).Distinct(StringComparer.Ordinal).Take(limit)];
+        sampled.UnionWith(result);
+        return result;
+    }
 
     private static async Task<string[]> ReadHandlerTestsAsync(
-        SqliteCommand command, IEnumerable<string> consumers, HashSet<string> direct, CancellationToken cancellationToken) {
+        SqliteCommand command, IEnumerable<string> consumers, HashSet<string> direct,
+        string[] seeds, HashSet<string> seedTests, CancellationToken cancellationToken) {
         string[] handlers = [.. consumers.Where(path => path.EndsWith("Handler.cs", StringComparison.Ordinal))];
         if (handlers.Length == 0) { return []; }
         command.Parameters.Clear();
         command.Parameters.AddWithValue("$handlers", JsonSerializer.Serialize(handlers));
+        command.Parameters.AddWithValue("$seeds", JsonSerializer.Serialize(seeds));
         command.CommandText = """
-            SELECT DISTINCT edge.consumer
+            SELECT edge.consumer, MAX(edge.declaration IN (SELECT value FROM json_each($seeds)))
             FROM module_contract_edges edge
             WHERE edge.declaration IN (SELECT value FROM json_each($handlers))
                 AND edge.is_test = 1 AND edge.definition_count = 1
-                AND substr(edge.declaration, -length(edge.symbol) - 4) = '/' || edge.symbol || '.cs';
+                AND substr(edge.declaration, -length(edge.symbol) - 4) = '/' || edge.symbol || '.cs'
+            GROUP BY edge.consumer;
             """;
         List<string> tests = [];
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken)) {
             string path = reader.GetString(0);
+            if (reader.GetBoolean(1)) { seedTests.Add(path); }
             if (!direct.Contains(path)) { tests.Add(path); }
         }
         return [.. tests];
