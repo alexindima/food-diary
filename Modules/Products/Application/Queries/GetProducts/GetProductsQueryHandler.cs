@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Products.Application.Mappings;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Products.Application.Common;
@@ -20,8 +21,11 @@ namespace FoodDiary.Modules.Products.Application.Queries.GetProducts;
 public sealed class GetProductsQueryHandler(
     IProductOverviewReadService productOverviewReadService,
     ICurrentUserAccessService currentUserAccessService,
-    ISender sender)
+    ISender sender,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetProductsQuery, Result<PagedResponse<ProductModel>>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 8);
+
     public async Task<Result<PagedResponse<ProductModel>>> Handle(
         GetProductsQuery query,
         CancellationToken cancellationToken) {
@@ -35,7 +39,12 @@ public sealed class GetProductsQueryHandler(
             return CurrentUserAccessResolver.ToFailure<PagedResponse<ProductModel>>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadAsync(userIdResult.Value, query, pageNumber, pageSize, token), cancellationToken);
+    }
+
+    private async Task<Result<PagedResponse<ProductModel>>> ReadAsync(
+        UserId userId, GetProductsQuery query, int pageNumber, int pageSize, CancellationToken cancellationToken) {
         ProductType[]? productTypes = ProductEnumFilterParser.ParseMany<ProductType>(query.ProductTypes);
 
         (IReadOnlyList<ProductOverviewReadItem> items, int totalItems) = await productOverviewReadService.GetPagedAsync(

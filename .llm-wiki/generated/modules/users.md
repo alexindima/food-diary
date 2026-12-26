@@ -27,8 +27,8 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Users | `Images.Contracts` | `Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs:3` |
-| Admin | `Users.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:11` |
-| Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:17` |
+| Admin | `Users.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:12` |
+| Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:18` |
 | Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:2` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | AiPromptTemplates | `Users.Domain.Contracts` | `Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs:6` |

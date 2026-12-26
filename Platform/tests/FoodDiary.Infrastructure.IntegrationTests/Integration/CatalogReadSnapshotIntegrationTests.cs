@@ -5,6 +5,8 @@ using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
+using FoodDiary.Modules.Favorites.Infrastructure;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadFavoriteRecipeOverview;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
@@ -12,7 +14,18 @@ using FoodDiary.Modules.MealPlanning.Application.MealPlans.Queries.GetMealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.MealPlanning.Infrastructure;
+using FoodDiary.Modules.Products.Application.Models;
+using FoodDiary.Modules.Products.Application.Queries.GetProducts;
+using FoodDiary.Modules.Products.Application.Queries.GetProductsOverview;
+using FoodDiary.Modules.Products.Application.Queries.GetRecentProducts;
+using FoodDiary.Modules.Products.Application.Services;
+using FoodDiary.Modules.Products.Contracts.Common;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.RecentItems.Contracts.Common;
+using FoodDiary.Modules.RecentItems.Domain.Entities.Recents;
+using FoodDiary.Modules.RecentItems.Domain.Enums;
+using FoodDiary.Modules.RecentItems.Infrastructure;
 using FoodDiary.Modules.RecentItems.Contracts.Queries.ReadRecentRecipes;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Models;
@@ -39,6 +52,93 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Products_DeleteDuringPageRead_KeepsCountFavoritesAndRecentItemsConsistent(bool overview) {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("products-page@example.test", "hash");
+        var product = Product.Create(owner.Id, "Rice", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
+        var favorite = FavoriteProduct.Create(owner.Id, product.Id);
+        var recent = RecentItem.Create(owner.Id, RecentItemType.Product, product.Id.Value);
+        writer.AddRange(owner, product, favorite, recent);
+        await writer.SaveChangesAsync();
+
+        var gate = new ChangeBetweenQueries();
+        await using ServiceProvider services = CreateProvider(writer, gate);
+        await using AsyncServiceScope scope = services.CreateAsyncScope();
+        IProductOverviewReadService reader = scope.ServiceProvider.GetRequiredService<IProductOverviewReadService>();
+        IReadSnapshotExecutor snapshots = scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>();
+        ISender sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        ICurrentUserAccessService access = AccessFor(owner);
+        // After the count for the plain page, or after both count and page for the overview.
+        gate.Arm(overview ? 3 : 2, async token => {
+            writer.RemoveRange(favorite, recent, product);
+            await writer.SaveChangesAsync(token);
+        });
+
+        PagedResponse<ProductModel> during;
+        PagedResponse<ProductModel> after;
+        if (overview) {
+            var handler = new GetProductsOverviewQueryHandler(reader, new RecentProductLoader(sender, reader), sender, access, snapshots);
+            var query = new GetProductsOverviewQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: false);
+            ProductOverviewModel original = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+            during = original.AllProducts;
+            Assert.Equal(product.Id.Value, Assert.Single(original.RecentItems).Id);
+            Assert.Equal(favorite.Id.Value, Assert.Single(original.RecentItems).FavoriteProductId);
+            Assert.Equal(favorite.Id.Value, Assert.Single(original.FavoriteItems).Id);
+            Assert.Equal(1, original.FavoriteTotalCount);
+            ProductOverviewModel updated = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+            after = updated.AllProducts;
+            Assert.Empty(updated.RecentItems);
+            Assert.Empty(updated.FavoriteItems);
+            Assert.Equal(0, updated.FavoriteTotalCount);
+        } else {
+            var handler = new GetProductsQueryHandler(reader, access, sender, snapshots);
+            var query = new GetProductsQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: false);
+            during = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+            after = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        }
+
+        Assert.True(gate.Triggered);
+        Assert.Equal(1, during.TotalItems);
+        Assert.Equal(1, during.TotalPages);
+        ProductModel item = Assert.Single(during.Data);
+        Assert.Equal(product.Id.Value, item.Id);
+        Assert.Equal(favorite.Id.Value, item.FavoriteProductId);
+        Assert.True(item.IsFavorite);
+        Assert.Empty(after.Data);
+        Assert.Equal(0, after.TotalItems);
+        Assert.Equal(0, after.TotalPages);
+    }
+
+    [RequiresDockerFact]
+    public async Task RecentProducts_DeleteAfterReadingUsage_KeepsTheOriginalProductUntilTheNextRequest() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("products-recent@example.test", "hash");
+        var product = Product.Create(owner.Id, "Oats", MeasurementUnit.G, 100, 100, 130, 2, 1, 28, 4, 0);
+        var recent = RecentItem.Create(owner.Id, RecentItemType.Product, product.Id.Value);
+        writer.AddRange(owner, product, recent);
+        await writer.SaveChangesAsync();
+
+        var gate = new ChangeBetweenQueries();
+        await using ServiceProvider services = CreateProvider(writer, gate);
+        await using AsyncServiceScope scope = services.CreateAsyncScope();
+        var loader = new RecentProductLoader(scope.ServiceProvider.GetRequiredService<ISender>(),
+            scope.ServiceProvider.GetRequiredService<IProductOverviewReadService>());
+        var handler = new GetRecentProductsQueryHandler(loader, AccessFor(owner), scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>());
+        var query = new GetRecentProductsQuery(owner.Id.Value, 10, IncludePublic: false);
+        gate.Arm(2, async token => {
+            writer.RemoveRange(recent, product);
+            await writer.SaveChangesAsync(token);
+        });
+
+        IReadOnlyList<ProductModel> during = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.True(gate.Triggered);
+        Assert.Equal(product.Id.Value, Assert.Single(during).Id);
+        Assert.Empty(ResultAssert.Success(await handler.Handle(query, CancellationToken.None)));
+    }
+
     [RequiresDockerTheory]
     [InlineData(true)]
     [InlineData(false)]
@@ -153,6 +253,8 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
             }).Build();
         services.AddSingleton(configuration);
         services.AddInfrastructure(configuration);
+        services.AddFavoritesModule();
+        services.AddRecentItemsModule();
         services.AddRecipesPersistence();
         services.AddMealPlanningPersistence();
         services.AddReadModelComposition();

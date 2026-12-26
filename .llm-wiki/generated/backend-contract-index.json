@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1893,
     "ambiguousContracts": 35,
-    "consumerEdges": 20094,
-    "productionConsumerEdges": 11306,
-    "testConsumerEdges": 8788,
+    "consumerEdges": 20111,
+    "productionConsumerEdges": 11317,
+    "testConsumerEdges": 8794,
     "consumedContracts": 1893,
     "unconsumedContracts": 0
   },
@@ -2812,7 +2812,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -5223,7 +5223,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -17556,7 +17556,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -17573,7 +17573,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -19481,7 +19481,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -19532,7 +19532,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -27721,7 +27721,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -30062,7 +30062,7 @@
         "FoodDiary"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -38905,9 +38905,9 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationKind.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpOperationMappings.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 2
     },
     {
       "contract": "AdminMcpOperationKind",
@@ -38918,9 +38918,9 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationKind.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpPreparationPolicy.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 7
     },
     {
       "contract": "AdminMcpOperationKind",
@@ -39024,7 +39024,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 19
+      "referenceCount": 20
     },
     {
       "contract": "AdminMcpOperationModel",
@@ -39035,7 +39035,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 6
     },
@@ -39048,7 +39048,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 8
     },
@@ -39061,7 +39061,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpOperationMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -39074,7 +39074,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 4
     },
@@ -39206,7 +39206,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 14
+      "referenceCount": 17
     },
     {
       "contract": "AdminMcpOperationStatus",
@@ -39217,7 +39217,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 5
     },
@@ -39230,7 +39230,46 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "AdminMcpOperationStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "AdminMcpOperationStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "AdminMcpOperationStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpOperationMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -39243,9 +39282,9 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpQaAccountMappings.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 2
     },
     {
       "contract": "AdminMcpOperationStatus",
@@ -39256,9 +39295,9 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpQaAccountMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpOperationPolicy.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 10
     },
     {
       "contract": "AdminMcpOperationStatus",
@@ -39269,9 +39308,22 @@
         "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 3
+    },
+    {
+      "contract": "AdminMcpOperationStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Models/AdminMcpOperationStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "AdminMcpOperationStatus",
@@ -39388,7 +39440,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 14
+      "referenceCount": 17
     },
     {
       "contract": "AdminMcpOperationStatus",
@@ -39401,7 +39453,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 7
     },
     {
       "contract": "AdminMcpQaAccountModel",
@@ -39412,7 +39464,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 5
     },
@@ -39425,7 +39477,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 4
     },
@@ -39438,9 +39490,9 @@
         "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpQaAccountMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpQaAccountMappings.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 2
     },
     {
       "contract": "AdminMcpQaAccountModel",
@@ -39451,7 +39503,7 @@
         "Modules/Admin/Contracts/Models/AdminMcpQaAccountModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 4
     },
@@ -39557,7 +39609,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 11
     },
     {
       "contract": "AdminMcpUserModel",
@@ -39568,9 +39620,22 @@
         "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpOperationMappings.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
+    },
+    {
+      "contract": "AdminMcpUserModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Models/AdminMcpUserModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpUserMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "AdminMcpUserModel",
@@ -43976,10 +44041,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -43989,7 +44054,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Presentation/Mappings/DietologistHttpMappings.cs",
@@ -44002,7 +44067,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
@@ -44015,7 +44080,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
@@ -50109,7 +50174,7 @@
         "Modules/Admin/Contracts/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -51344,7 +51409,7 @@
         "Modules/Admin/Contracts/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -51435,7 +51500,7 @@
         "Modules/Admin/Contracts/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -51476,7 +51541,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "ConfirmAdminMcpQaAccountCommand",
@@ -56643,10 +56708,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -56656,10 +56721,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandValidator.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandValidator.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -56669,7 +56734,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Presentation/Mappings/DietologistHttpMappings.cs",
@@ -56682,7 +56747,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HttpCreationReplayTests.cs",
@@ -56695,7 +56760,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
@@ -56708,7 +56773,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
@@ -57153,7 +57218,7 @@
         "Modules/Users/Contracts/Commands/CreateUserByAdministrator/CreateUserByAdministratorCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -57647,33 +57712,33 @@
         "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "CurrentUserAccessResolver",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "CurrentUserAccessResolver",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -58102,19 +58167,6 @@
         "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "CurrentUserAccessResolver",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
@@ -58181,19 +58233,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "CurrentUserAccessResolver",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -58287,19 +58326,6 @@
       "consumerPath": "Modules/Dietologist/Application/Commands/UpdateDietologistPermissions/UpdateDietologistPermissionsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
-    },
-    {
-      "contract": "CurrentUserAccessResolver",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
     },
     {
       "contract": "CurrentUserAccessResolver",
@@ -58466,7 +58492,46 @@
         "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -79416,7 +79481,7 @@
         "Modules/Admin/Contracts/Queries/GetAdminMcpOperation/GetAdminMcpOperationQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -79496,7 +79561,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "GetAdminMcpQaAccountQuery",
@@ -79507,7 +79572,7 @@
         "Modules/Admin/Contracts/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -79561,7 +79626,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "GetAdminOutgoingEmailsHttpQuery",
@@ -88183,7 +88248,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "GetProductsOverviewQuery",
@@ -88264,6 +88329,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetProductsOverviewQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "GetProductsQuery",
       "roles": [
         "Query"
@@ -88274,7 +88352,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "GetProductsQuery",
@@ -88353,6 +88431,19 @@
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "GetProductsQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetProducts/GetProductsQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "GetProductsQuery",
@@ -88754,6 +88845,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetRecentProductsQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetRecentProducts/GetRecentProductsQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -90443,7 +90547,7 @@
         "Modules/Users/Contracts/Queries/GetUserAdministrationState/GetUserAdministrationStateQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -90456,7 +90560,7 @@
         "Modules/Users/Contracts/Queries/GetUserAdministrationState/GetUserAdministrationStateQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -90469,7 +90573,7 @@
         "Modules/Users/Contracts/Queries/GetUserAdministrationState/GetUserAdministrationStateQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -90510,7 +90614,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 10
     },
     {
       "contract": "GetUserAdministrationStateQuery",
@@ -96356,7 +96460,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -96369,7 +96473,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -96382,7 +96486,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -96395,7 +96499,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -96473,7 +96577,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -96486,7 +96590,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -96499,7 +96603,7 @@
         "Modules/Admin/Application.Abstractions/Common/IAdminMcpQaAccountRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -99697,7 +99801,7 @@
         "Shared/FoodDiary.Audit.Contracts/Common/Abstractions/Audit/IAuditLogger.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -99710,7 +99814,7 @@
         "Shared/FoodDiary.Audit.Contracts/Common/Abstractions/Audit/IAuditLogger.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -99959,7 +100063,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "IAuditLogger",
@@ -105885,32 +105989,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -105925,6 +106003,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -106184,19 +106288,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -106263,19 +106354,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommand",
-      "roles": [
-        "Command"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -106392,7 +106470,33 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -108277,7 +108381,7 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -108290,7 +108394,33 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -108434,32 +108564,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/MarkAdminMailInboxMessageRead/MarkAdminMailInboxMessageReadCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -108654,32 +108758,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -108694,6 +108772,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -108953,19 +109057,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -109032,19 +109123,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICommandHandler",
-      "roles": [
-        "CommandHandler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -109174,7 +109252,33 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -111930,33 +112034,33 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICurrentUserAccessService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICurrentUserAccessService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -112372,19 +112476,6 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICurrentUserAccessService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -112450,19 +112541,6 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICurrentUserAccessService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/DisconnectDietologist/DisconnectDietologistCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -112516,19 +112594,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/UpdateDietologistPermissions/UpdateDietologistPermissionsCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICurrentUserAccessService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -112710,7 +112775,46 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -115650,7 +115754,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "ICurrentUserAccessService",
@@ -129792,7 +129896,7 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IIdempotentAtomicCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -144817,10 +144921,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -144830,10 +144934,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandValidator.cs",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandValidator.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -144843,7 +144947,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Presentation/Recipes/Mappings/RecipeImportHttpMappings.cs",
@@ -144856,7 +144960,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/RecipeImportCommandTests.cs",
@@ -144869,7 +144973,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/RecipeTextImportTests.cs",
@@ -144882,10 +144986,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -144895,10 +144999,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandValidator.cs",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandValidator.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -144908,7 +145012,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Presentation/Recipes/Mappings/RecipeImportHttpMappings.cs",
@@ -144921,7 +145025,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/RecipeImportCommandTests.cs",
@@ -144934,7 +145038,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/RecipeVideoImportTests.cs",
@@ -149726,32 +149830,6 @@
         "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IOpenAiFoodService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IOpenAiFoodService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -149779,6 +149857,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/DependencyInjection.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IOpenAiFoodService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IOpenAiFoodService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -153873,6 +153977,19 @@
         "Modules/Products/Contracts/Common/IProductOverviewReadService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "IProductOverviewReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Common/IProductOverviewReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.Tests/DependencyInjectionTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -155784,7 +155901,7 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -158176,7 +158293,7 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -159879,6 +159996,45 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Application/Queries/GetRecentProducts/GetRecentProductsQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/Application/Queries/ExploreRecipes/ExploreRecipesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -160152,6 +160308,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/TestReadSnapshot.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/TestReadSnapshot.cs",
       "isTest": true,
       "referenceCount": 1
@@ -160219,7 +160388,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 6
     },
     {
       "contract": "IReadSnapshotExecutor",
@@ -163659,7 +163828,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Services/OpenAiFoodService.cs",
@@ -163672,7 +163841,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Infrastructure/AiProviderRegistration.cs",
@@ -163685,7 +163854,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeSourceReader.cs",
@@ -163698,7 +163867,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/RecipeImportTests.cs",
@@ -163802,7 +163971,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Services/OpenAiFoodService.cs",
@@ -163815,7 +163984,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Infrastructure/AiProviderRegistration.cs",
@@ -163828,7 +163997,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeVideoProcessor.cs",
@@ -163841,7 +164010,7 @@
         "Other"
       ],
       "definitionPaths": [
-        "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs"
+        "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/RecipeVideoImportTests.cs",
@@ -164988,7 +165157,7 @@
         "Modules/Dietologist/Application.Abstractions/Common/IRecommendationTemplateReadModelRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -165157,7 +165326,7 @@
         "Modules/Dietologist/Application.Abstractions/Common/IRecommendationTemplateWriteRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -165170,7 +165339,7 @@
         "Modules/Dietologist/Application.Abstractions/Common/IRecommendationTemplateWriteRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -165183,7 +165352,7 @@
         "Modules/Dietologist/Application.Abstractions/Common/IRecommendationTemplateWriteRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -169603,7 +169772,33 @@
         "Shared/FoodDiary.Mediator/IRequestHandler.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -169695,32 +169890,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpInboxMessage/GetAdminMcpInboxMessageQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IRequestHandler",
-      "roles": [
-        "Handler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IRequestHandler",
-      "roles": [
-        "Handler"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -172489,7 +172658,7 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -172502,7 +172671,33 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -172620,19 +172815,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ISender",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/ISender.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -172932,19 +173114,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpInboxMessage/GetAdminMcpInboxMessageQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ISender",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Mediator/ISender.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -176404,7 +176573,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "ISender",
@@ -178302,7 +178471,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 5
     },
     {
       "contract": "ISender",
@@ -193003,33 +193172,33 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -193432,19 +193601,6 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -193511,19 +193667,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -193628,19 +193771,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/UpdateDietologistPermissions/UpdateDietologistPermissionsCommand.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "IUserRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -193809,7 +193939,46 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -213816,6 +213985,19 @@
         "Modules/Products/Domain.Contracts/Enums/MeasurementUnit.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "MeasurementUnit",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/MeasurementUnit.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CommunityPlanningContextIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -218589,7 +218771,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "PagedResponse",
@@ -219291,7 +219473,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "PagedResponse",
@@ -220017,7 +220199,7 @@
         "Modules/Admin/Contracts/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -220095,7 +220277,7 @@
         "Modules/Admin/Contracts/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -245342,10 +245524,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -245355,10 +245537,10 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryValidator.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryValidator.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -245368,7 +245550,7 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Presentation/Mappings/DietologistHttpMappings.cs",
@@ -245381,7 +245563,7 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
@@ -245394,7 +245576,7 @@
         "Query"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
@@ -245553,7 +245735,7 @@
         "Modules/Identity/Contracts/Authentication/Common/SecurityTokenGenerator.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -247282,7 +247464,7 @@
         "Modules/Users/Contracts/Commands/SetUserManualPremiumGrant/SetUserManualPremiumGrantCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -255515,10 +255697,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -255528,10 +255710,10 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandValidator.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandValidator.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -255541,7 +255723,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Presentation/Mappings/DietologistHttpMappings.cs",
@@ -255554,7 +255736,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
@@ -255567,7 +255749,7 @@
         "Command"
       ],
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs"
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Presentation.Tests/DietologistNewEndpointsCoverageTests.cs",
@@ -255934,7 +256116,7 @@
         "Modules/Users/Contracts/Commands/UpdateUserByAdministrator/UpdateUserByAdministratorCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -258625,7 +258807,7 @@
         "Modules/Users/Contracts/Models/UserAdminCreateModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -258963,7 +259145,7 @@
         "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -258976,7 +259158,20 @@
         "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserAdministrationStateModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpOperationPolicy.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -258989,9 +259184,9 @@
         "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpPreparationPolicy.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 1
     },
     {
       "contract": "UserAdministrationStateModel",
@@ -259002,7 +259197,20 @@
         "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserAdministrationStateModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserAdministrationStateModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpUserMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -259082,7 +259290,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 20
     },
     {
       "contract": "UserAdministrationStateModel",
@@ -259132,7 +259340,7 @@
         "Modules/Users/Contracts/Models/UserAdminReadModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -259587,7 +259795,7 @@
         "Modules/Users/Contracts/Models/UserAdminUpdateModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -263708,7 +263916,7 @@
         "Modules/Users/Contracts/Common/UserErrors.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -263721,7 +263929,7 @@
         "Modules/Users/Contracts/Common/UserErrors.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -265919,7 +266127,7 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -265932,7 +266140,85 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpOperationPolicy.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpPreparationPolicy.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -265959,32 +266245,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 4
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -266075,19 +266335,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Mappings/AdminMcpQaAccountMappings.cs",
-      "isTest": false,
-      "referenceCount": 3
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Mappings/AdminUserMappings.cs",
       "isTest": false,
       "referenceCount": 2
@@ -266130,32 +266377,6 @@
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
       "isTest": false,
       "referenceCount": 7
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
     },
     {
       "contract": "UserId",
@@ -266517,32 +266738,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Commands/ParseFoodText/ParseFoodTextCommandHandler.cs",
       "isTest": false,
       "referenceCount": 3
@@ -266622,6 +266817,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Queries/ListFoodRecognitions/ListFoodRecognitionsQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -268467,19 +268688,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 8
@@ -268548,19 +268756,6 @@
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandHandler.cs",
       "isTest": false,
       "referenceCount": 6
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
     },
     {
       "contract": "UserId",
@@ -268650,19 +268845,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/UpdateDietologistPermissions/UpdateDietologistPermissionsCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -268922,7 +269104,46 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -274748,7 +274969,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 10
+      "referenceCount": 9
     },
     {
       "contract": "UserId",
@@ -279090,7 +279311,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 11
     },
     {
       "contract": "UserId",
@@ -285666,7 +285887,7 @@
         "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -285679,7 +285900,59 @@
         "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 4
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserIdParser",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -285695,32 +285968,6 @@
       "consumerPath": "Modules/Admin/Application/Commands/CreateAdminUser/CreateAdminUserCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 4
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
     },
     {
       "contract": "UserIdParser",
@@ -285810,32 +286057,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Queries/GetAdminDiaryFeedbackPreview/GetAdminDiaryFeedbackPreviewQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "UserIdParser",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/Validation/UserIdParser.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -293907,7 +294128,7 @@
     {
       "contract": "ArchiveRecommendationTemplateCommandHandler",
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs"
       ],
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
       "isTest": true
@@ -294075,7 +294296,7 @@
     {
       "contract": "CleanupAdminMcpDraftsCommandHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpDraftCleanupTests.cs",
       "isTest": true
@@ -294259,7 +294480,7 @@
     {
       "contract": "ConfirmAdminMcpOperationCommandHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true
@@ -294267,7 +294488,7 @@
     {
       "contract": "ConfirmAdminMcpQaAccountCommandHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true
@@ -294731,7 +294952,7 @@
     {
       "contract": "CreateRecommendationTemplateCommandHandler",
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs"
       ],
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
       "isTest": true
@@ -295555,7 +295776,7 @@
     {
       "contract": "GetAdminMcpOperationQueryHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true
@@ -295563,7 +295784,7 @@
     {
       "contract": "GetAdminMcpQaAccountQueryHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true
@@ -296801,11 +297022,27 @@
       "isTest": true
     },
     {
+      "contract": "GetProductsOverviewQueryHandler",
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
+      "isTest": true
+    },
+    {
       "contract": "GetProductsQueryHandler",
       "definitionPaths": [
         "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs"
       ],
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.ReadQueryTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetProductsQueryHandler",
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true
     },
     {
@@ -296870,6 +297107,14 @@
         "Modules/Products/Application/Queries/GetRecentProducts/GetRecentProductsQueryHandler.cs"
       ],
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.ReadQueryTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetRecentProductsQueryHandler",
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetRecentProducts/GetRecentProductsQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true
     },
     {
@@ -297619,7 +297864,7 @@
     {
       "contract": "ImportRecipeCommandHandler",
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs"
       ],
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/RecipeImportCommandTests.cs",
       "isTest": true
@@ -297627,7 +297872,7 @@
     {
       "contract": "ImportRecipeVideoCommandHandler",
       "definitionPaths": [
-        "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs"
+        "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs"
       ],
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/RecipeImportCommandTests.cs",
       "isTest": true
@@ -297859,7 +298104,7 @@
     {
       "contract": "PrepareAdminMcpOperationCommandHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true
@@ -297867,7 +298112,7 @@
     {
       "contract": "PrepareAdminMcpQaAccountCommandHandler",
       "definitionPaths": [
-        "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs"
+        "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs"
       ],
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpQaAccountTests.cs",
       "isTest": true
@@ -299419,7 +299664,7 @@
     {
       "contract": "SearchRecommendationTemplatesQueryHandler",
       "definitionPaths": [
-        "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs"
       ],
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
       "isTest": true
@@ -300379,7 +300624,7 @@
     {
       "contract": "UpdateRecommendationTemplateCommandHandler",
       "definitionPaths": [
-        "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs"
+        "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs"
       ],
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationTemplateHandlerTests.cs",
       "isTest": true

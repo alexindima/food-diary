@@ -73,6 +73,7 @@ public sealed class RecipeVideoDownloadTests {
     [Theory]
     [InlineData(null, "Ai.InvalidRecipeVideo")]
     [InlineData("http://example.org/video", "Ai.InvalidRecipeUrl")]
+    [InlineData("https://vk.ru/away.php?to=https%3A%2F%2Fuser%40example.org%2Fvideo", "Ai.InvalidRecipeUrl")]
     public async Task InvalidSource_IsRejectedBeforeSendingRequests(string? url, string code) {
         using var handler = new SequenceHandler((_, _) => throw new InvalidOperationException("No request expected."));
         using var http = new HttpClient(handler);
@@ -117,6 +118,7 @@ public sealed class RecipeVideoDownloadTests {
 
     [Theory]
     [InlineData("missing-location", 1)]
+    [InlineData("invalid-wrapped-redirect", 1)]
     [InlineData("no-video", 1)]
     [InlineData("http-video", 1)]
     [InlineData("unsupported-type", 1)]
@@ -126,6 +128,9 @@ public sealed class RecipeVideoDownloadTests {
     public async Task UnusableSource_ReturnsControlledFailureWithBoundedRequests(string failure, int expectedRequests) {
         using var handler = new SequenceHandler((_, _) => failure switch {
             "missing-location" => new HttpResponseMessage(HttpStatusCode.Found),
+            "invalid-wrapped-redirect" => new HttpResponseMessage(HttpStatusCode.Found) {
+                Headers = { Location = new Uri("https://vk.ru/away.php?to=http%3A%2F%2Fexample.org%2Fvideo") },
+            },
             "no-video" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<p>No media</p>", Encoding.UTF8, "text/html") },
             "http-video" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<video src='http://127.0.0.1/private'></video>", Encoding.UTF8, "text/html") },
             "unsupported-type" => VideoResponse("text/plain"),

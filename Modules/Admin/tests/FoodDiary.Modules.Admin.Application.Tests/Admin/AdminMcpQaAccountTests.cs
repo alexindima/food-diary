@@ -2,9 +2,9 @@ using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
-using FoodDiary.Modules.Admin.Application.Commands.ConfirmAdminMcpQaAccount;
-using FoodDiary.Modules.Admin.Application.Commands.PrepareAdminMcpQaAccount;
-using FoodDiary.Modules.Admin.Application.Queries.GetAdminMcpQaAccount;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.ConfirmAdminMcpQaAccount;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.PrepareAdminMcpQaAccount;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Queries.GetAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Errors;
@@ -128,6 +128,33 @@ public sealed class AdminMcpQaAccountTests {
 
         ResultAssert.Failure(await handler.Handle(request, CancellationToken.None),
             missingActor ? AdminMcpOperationErrors.InvalidActor.Code : AdminMcpOperationErrors.NotFound.Code);
+        Assert.Empty(users.ReceivedCalls());
+        Assert.Empty(audit.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(true, AdminMcpOperationStatus.Applied)]
+    [InlineData(false, AdminMcpOperationStatus.Expired)]
+    public async Task AtDeadline_ReviewAndConfirmationAgreeWithoutCreatingOrAuditing(bool applied, AdminMcpOperationStatus expected) {
+        var slot = AdminMcpQaAccount.Reserve(1, _actor, Now.AddMinutes(-15));
+        if (applied) {
+            slot.Apply(UserId.New(), Now.AddMinutes(-1));
+        }
+        _accounts.FindAsync(_actor, slot.OperationId, CancellationToken.None).Returns(
+            new AdminMcpQaAccountReadModel(slot.OperationId, slot.Email, slot.UserId, slot.ExpiresAtUtc, slot.AppliedAtUtc));
+        _accounts.FindForConfirmationAsync(_actor, slot.OperationId, CancellationToken.None).Returns(slot);
+        ISender users = Substitute.For<ISender>();
+        IAuditLogger audit = Substitute.For<IAuditLogger>();
+        var review = new GetAdminMcpQaAccountQueryHandler(_accounts, new FixedClock());
+        var confirm = new ConfirmAdminMcpQaAccountCommandHandler(_accounts, users, audit, new FixedClock());
+
+        AdminMcpQaAccountModel preview = ResultAssert.Success(await review.Handle(
+            new GetAdminMcpQaAccountQuery(_actor.Value, slot.OperationId), CancellationToken.None));
+        AdminMcpQaAccountModel result = ResultAssert.Success(await confirm.Handle(
+            new ConfirmAdminMcpQaAccountCommand(_actor.Value, slot.OperationId), CancellationToken.None));
+
+        Assert.Equal(expected, preview.Status);
+        Assert.Equal(preview, result);
         Assert.Empty(users.ReceivedCalls());
         Assert.Empty(audit.ReceivedCalls());
     }

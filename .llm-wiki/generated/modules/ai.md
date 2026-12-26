@@ -83,13 +83,13 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiQuotaPeriod, AiQuotaReservation
-- Public contract files: 28
+- Public contract files: 29
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 31
+- Public contract types: 32
 - Interfaces: 10
 - DTO/read-model/projection types: 3
 - Enums: 1
@@ -102,6 +102,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `class FoodRecognitionResult`
 - `class Pending`
 - `class Ready`
+- `class RecipeSourceUrlPolicy`
 - `class Unusable`
 - `enum AiQuotaReservationStatus`
 - `interface IAiPromptPreviewRenderer`
@@ -124,14 +125,13 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `record ProductImageAnalysis`
 - `record RecipeAudio`
 - `record RecipeSource`
-- `record UserAiUsageModel`
-- ... 1 more type(s)
+- ... 2 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 57 matching test files across 7 layers.
+Showing 30 of 58 matching test files across 7 layers.
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptWorkbenchTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/AiIdConversionTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Diagnostics/AiQuotaTelemetryTests.cs`

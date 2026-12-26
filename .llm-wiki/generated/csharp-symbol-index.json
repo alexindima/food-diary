@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5401,
-    "symbols": 5382,
+    "sourceFiles": 5405,
+    "symbols": 5386,
     "interfaceImplementationLinks": 255,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2764,
+      "class": 2768,
       "enum": 85,
       "interface": 507,
       "record": 1862,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2361,
+      "Other": 2365,
       "Query": 342,
       "QueryHandler": 253,
       "ReadModelRepository": 33,
@@ -3715,22 +3715,78 @@
       "name": "CleanupAdminMcpDraftsCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "path": "Modules/Admin/Application/AdminOperations/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
       "line": 7
     },
     {
       "name": "ConfirmAdminMcpOperationCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
-      "line": 22
+      "path": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs",
+      "line": 23
     },
     {
       "name": "ConfirmAdminMcpQaAccountCommandHandler",
       "kind": "class",
       "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
-      "line": 19
+      "path": "Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs",
+      "line": 20
+    },
+    {
+      "name": "PrepareAdminMcpOperationCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "line": 21
+    },
+    {
+      "name": "PrepareAdminMcpQaAccountCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "AdminMcpOperationMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpOperationMappings.cs",
+      "line": 7
+    },
+    {
+      "name": "AdminMcpQaAccountMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/AdminOperations/Mappings/AdminMcpQaAccountMappings.cs",
+      "line": 7
+    },
+    {
+      "name": "AdminMcpOperationPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpOperationPolicy.cs",
+      "line": 8
+    },
+    {
+      "name": "AdminMcpPreparationPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpPreparationPolicy.cs",
+      "line": 9
+    },
+    {
+      "name": "GetAdminMcpOperationQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
+      "line": 17
+    },
+    {
+      "name": "GetAdminMcpQaAccountQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/AdminOperations/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
+      "line": 15
     },
     {
       "name": "CreateAdminAchievementDefinitionCommand",
@@ -3948,20 +4004,6 @@
       "role": "Validator",
       "path": "Modules/Admin/Application/Commands/MarkAdminMailInboxMessageRead/MarkAdminMailInboxMessageReadCommandValidator.cs",
       "line": 5
-    },
-    {
-      "name": "PrepareAdminMcpOperationCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
-      "line": 19
-    },
-    {
-      "name": "PrepareAdminMcpQaAccountCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Admin/Application/Commands/PrepareAdminMcpQaAccount/PrepareAdminMcpQaAccountCommandHandler.cs",
-      "line": 14
     },
     {
       "name": "QueueAdminDiaryFeedbackCommand",
@@ -4321,18 +4363,11 @@
       "line": 6
     },
     {
-      "name": "AdminMcpOperationMappings",
+      "name": "AdminMcpUserMappings",
       "kind": "class",
       "role": "Other",
-      "path": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
-      "line": 8
-    },
-    {
-      "name": "AdminMcpQaAccountMappings",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Admin/Application/Mappings/AdminMcpQaAccountMappings.cs",
-      "line": 8
+      "path": "Modules/Admin/Application/Mappings/AdminMcpUserMappings.cs",
+      "line": 6
     },
     {
       "name": "AdminUserMappings",
@@ -4956,20 +4991,6 @@
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpInboxMessage/GetAdminMcpInboxMessageQueryHandler.cs",
       "line": 12
-    },
-    {
-      "name": "GetAdminMcpOperationQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminMcpOperation/GetAdminMcpOperationQueryHandler.cs",
-      "line": 16
-    },
-    {
-      "name": "GetAdminMcpQaAccountQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminMcpQaAccount/GetAdminMcpQaAccountQueryHandler.cs",
-      "line": 14
     },
     {
       "name": "GetAdminOutgoingEmailsQuery",
@@ -6999,7 +7020,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodClient.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "IOpenAiFoodService",
@@ -7007,20 +7028,6 @@
       "role": "Service",
       "path": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs",
       "line": 7
-    },
-    {
-      "name": "IRecipeSourceReader",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs",
-      "line": 5
-    },
-    {
-      "name": "IRecipeVideoProcessor",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs",
-      "line": 5
     },
     {
       "name": "OpenAiFoodClientResponse",
@@ -7037,20 +7044,6 @@
       "line": 3
     },
     {
-      "name": "RecipeAudio",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Ai/Application.Abstractions/Common/RecipeAudio.cs",
-      "line": 3
-    },
-    {
-      "name": "RecipeSource",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Ai/Application.Abstractions/Common/RecipeSource.cs",
-      "line": 3
-    },
-    {
       "name": "UserAiUsageModel",
       "kind": "record",
       "role": "Other",
@@ -7063,6 +7056,41 @@
       "role": "Other",
       "path": "Modules/Ai/Application.Abstractions/Prompts/AiPromptDraftValidation.cs",
       "line": 6
+    },
+    {
+      "name": "IRecipeSourceReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs",
+      "line": 5
+    },
+    {
+      "name": "IRecipeVideoProcessor",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs",
+      "line": 5
+    },
+    {
+      "name": "RecipeAudio",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/RecipeImport/RecipeAudio.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipeSource",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/RecipeImport/RecipeSource.cs",
+      "line": 3
+    },
+    {
+      "name": "RecipeSourceUrlPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/RecipeImport/RecipeSourceUrlPolicy.cs",
+      "line": 5
     },
     {
       "name": "AnalyzeFoodImageCommand",
@@ -7119,48 +7147,6 @@
       "role": "CommandHandler",
       "path": "Modules/Ai/Application/Commands/DeleteFoodRecognition/DeleteFoodRecognitionCommandHandler.cs",
       "line": 9
-    },
-    {
-      "name": "ImportRecipeCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommand.cs",
-      "line": 7
-    },
-    {
-      "name": "ImportRecipeCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
-      "line": 10
-    },
-    {
-      "name": "ImportRecipeCommandValidator",
-      "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Ai/Application/Commands/ImportRecipe/ImportRecipeCommandValidator.cs",
-      "line": 5
-    },
-    {
-      "name": "ImportRecipeVideoCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs",
-      "line": 8
-    },
-    {
-      "name": "ImportRecipeVideoCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
-      "line": 10
-    },
-    {
-      "name": "ImportRecipeVideoCommandValidator",
-      "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Ai/Application/Commands/ImportRecipeVideo/ImportRecipeVideoCommandValidator.cs",
-      "line": 5
     },
     {
       "name": "ParseFoodTextCommand",
@@ -7317,6 +7303,48 @@
       "line": 10
     },
     {
+      "name": "ImportRecipeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "ImportRecipeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandHandler.cs",
+      "line": 10
+    },
+    {
+      "name": "ImportRecipeCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipe/ImportRecipeCommandValidator.cs",
+      "line": 6
+    },
+    {
+      "name": "ImportRecipeVideoCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "ImportRecipeVideoCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandHandler.cs",
+      "line": 10
+    },
+    {
+      "name": "ImportRecipeVideoCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Ai/Application/RecipeImport/Commands/ImportRecipeVideo/ImportRecipeVideoCommandValidator.cs",
+      "line": 6
+    },
+    {
       "name": "AiQuotaWindow",
       "kind": "record",
       "role": "Other",
@@ -7342,21 +7370,21 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Ai/Application/Services/OpenAiFoodService.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "OpenAiFoodService",
       "kind": "class",
       "role": "Service",
       "path": "Modules/Ai/Application/Services/OpenAiFoodService.RecipeImport.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "OpenAiFoodService",
       "kind": "class",
       "role": "Service",
       "path": "Modules/Ai/Application/Services/OpenAiFoodService.RecipeVideoImport.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "ProcessNextFoodRecognitionCommand",
@@ -7573,7 +7601,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/AiProviderRegistration.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "AiQuotaTelemetry",
@@ -7706,7 +7734,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.RecipeTranscription.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "OpenAiFoodResponseDecoder",
@@ -7741,14 +7769,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeSourceReader.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "NonPublicRecipeSourceException",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeSourceReader.cs",
-      "line": 96
+      "line": 79
     },
     {
       "name": "RecipeSourceTextExtractor",
@@ -7762,7 +7790,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeVideoProcessor.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "RecipeVideoSourceException",
@@ -12651,20 +12679,6 @@
       "line": 17
     },
     {
-      "name": "ArchiveRecommendationTemplateCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
-      "line": 6
-    },
-    {
-      "name": "ArchiveRecommendationTemplateCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Dietologist/Application/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
-      "line": 12
-    },
-    {
       "name": "BulkCreateRecommendationsCommand",
       "kind": "record",
       "role": "Command",
@@ -12781,27 +12795,6 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandValidator.cs",
-      "line": 5
-    },
-    {
-      "name": "CreateRecommendationTemplateCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
-      "line": 8
-    },
-    {
-      "name": "CreateRecommendationTemplateCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
-      "line": 12
-    },
-    {
-      "name": "CreateRecommendationTemplateCommandValidator",
-      "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Dietologist/Application/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandValidator.cs",
       "line": 5
     },
     {
@@ -12945,27 +12938,6 @@
       "line": 12
     },
     {
-      "name": "UpdateRecommendationTemplateCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs",
-      "line": 7
-    },
-    {
-      "name": "UpdateRecommendationTemplateCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
-      "line": 14
-    },
-    {
-      "name": "UpdateRecommendationTemplateCommandValidator",
-      "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Dietologist/Application/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandValidator.cs",
-      "line": 5
-    },
-    {
       "name": "ClientTaskMapping",
       "kind": "class",
       "role": "Mapping",
@@ -13034,13 +13006,6 @@
       "role": "Service",
       "path": "Modules/Dietologist/Application/Common/IDietologistUserContextService.cs",
       "line": 8
-    },
-    {
-      "name": "RecommendationTemplateMapping",
-      "kind": "class",
-      "role": "Mapping",
-      "path": "Modules/Dietologist/Application/Common/RecommendationTemplateMapping.cs",
-      "line": 7
     },
     {
       "name": "DietologistEnumValueParser",
@@ -13386,24 +13351,87 @@
       "line": 16
     },
     {
+      "name": "ArchiveRecommendationTemplateCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "ArchiveRecommendationTemplateCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/ArchiveRecommendationTemplate/ArchiveRecommendationTemplateCommandHandler.cs",
+      "line": 12
+    },
+    {
+      "name": "CreateRecommendationTemplateCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "CreateRecommendationTemplateCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandHandler.cs",
+      "line": 12
+    },
+    {
+      "name": "CreateRecommendationTemplateCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/CreateRecommendationTemplate/CreateRecommendationTemplateCommandValidator.cs",
+      "line": 5
+    },
+    {
+      "name": "UpdateRecommendationTemplateCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "UpdateRecommendationTemplateCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "UpdateRecommendationTemplateCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Commands/UpdateRecommendationTemplate/UpdateRecommendationTemplateCommandValidator.cs",
+      "line": 5
+    },
+    {
+      "name": "RecommendationTemplateMapping",
+      "kind": "class",
+      "role": "Mapping",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Mappings/RecommendationTemplateMapping.cs",
+      "line": 7
+    },
+    {
       "name": "SearchRecommendationTemplatesQuery",
       "kind": "record",
       "role": "Query",
-      "path": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQuery.cs",
       "line": 7
     },
     {
       "name": "SearchRecommendationTemplatesQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
-      "path": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryHandler.cs",
       "line": 13
     },
     {
       "name": "SearchRecommendationTemplatesQueryValidator",
       "kind": "class",
       "role": "Validator",
-      "path": "Modules/Dietologist/Application/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryValidator.cs",
+      "path": "Modules/Dietologist/Application/RecommendationTemplates/Queries/SearchRecommendationTemplates/SearchRecommendationTemplatesQueryValidator.cs",
       "line": 5
     },
     {
@@ -26676,7 +26704,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs",
-      "line": 20
+      "line": 21
     },
     {
       "name": "GetProductsQueryValidator",
@@ -26697,7 +26725,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "GetProductsOverviewQueryValidator",
@@ -26732,7 +26760,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetRecentProducts/GetRecentProductsQueryHandler.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "GetRecentProductsQueryValidator",
@@ -39065,7 +39093,7 @@
     },
     {
       "interface": "IRecipeSourceReader",
-      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IRecipeSourceReader.cs",
+      "interfacePath": "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs",
       "implementation": "RecipeSourceReader",
       "implementationPath": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeSourceReader.cs",
       "confidence": "naming-convention"
@@ -39086,7 +39114,7 @@
     },
     {
       "interface": "IRecipeVideoProcessor",
-      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IRecipeVideoProcessor.cs",
+      "interfacePath": "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeVideoProcessor.cs",
       "implementation": "RecipeVideoProcessor",
       "implementationPath": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeVideoProcessor.cs",
       "confidence": "naming-convention"

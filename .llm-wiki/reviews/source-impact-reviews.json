@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "ebf3dd4be63fa7e7f5001c82d360e97849b0e4ea9770f7ccf88bd33f70844a93",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
+          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The production runbook now covers deployment and rollback of MailRelay capture and links the RabbitMQ installer. The index keeps its canonical runtime guide link and component boundaries.",
-      "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:23.5702455Z"
+      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:12.4961155Z"
     },
     {
       "pageId": "module.frontend",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "ebf3dd4be63fa7e7f5001c82d360e97849b0e4ea9770f7ccf88bd33f70844a93",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
+          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:25.0694090Z"
+      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:13.2776461Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -136,8 +136,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "ebf3dd4be63fa7e7f5001c82d360e97849b0e4ea9770f7ccf88bd33f70844a93",
-          "reviewReason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed."
+          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
+          "reviewReason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:25.8057943Z"
+      "reason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:13.9836494Z"
     },
     {
       "pageId": "system.architecture",
@@ -182,8 +182,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "ebf3dd4be63fa7e7f5001c82d360e97849b0e4ea9770f7ccf88bd33f70844a93",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
+          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -196,10 +196,10 @@
           "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:27.3218947Z"
+      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:14.6625348Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -234,19 +234,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "172ef152a1bced29f959fa3c8fa54b67543f47dafbb4e167abf94c9a787a8c01",
-          "reviewReason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed."
+          "sha256": "72d53ed840af54be6d7bbcb2ade09f6210d6ed1b9830646fc56ebacc9398bd2b",
+          "reviewReason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "67f7c2c4bcc6032ecb591339558eb29cff2d8715ceb8c0d83eca8c58a64daa7e",
-          "reviewReason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed."
+          "sha256": "c00ce94e3cd0d3f34819cbd9f2b1050c1cef146c074e4a73236bc56b9c6c8a71",
+          "reviewReason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints."
         }
       ],
-      "reason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:28.9711365Z"
+      "reason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:16.0991191Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -396,19 +396,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "67f7c2c4bcc6032ecb591339558eb29cff2d8715ceb8c0d83eca8c58a64daa7e",
-          "reviewReason": "Direct project and request ownership checks reflect the new graph. Added focused coverage for UTC boundaries, consent, dispatch, partial preferences and dated goals."
+          "sha256": "c00ce94e3cd0d3f34819cbd9f2b1050c1cef146c074e4a73236bc56b9c6c8a71",
+          "reviewReason": "Production registrations and bounded snapshot concurrency scenarios are covered by targeted tests. Existing assembly names and test owners are preserved."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "936e81545f5e07229ef0b684c43cd26a25ec934eb9ff7e12c05de6bd30c52759",
-          "reviewReason": "Direct project and request ownership checks reflect the new graph. Added focused coverage for UTC boundaries, consent, dispatch, partial preferences and dated goals."
+          "sha256": "a901092c058430cd393b0020e3b362c30279d4ffa404cf3e351e4b36b1c0ad23",
+          "reviewReason": "Production registrations and bounded snapshot concurrency scenarios are covered by targeted tests. Existing assembly names and test owners are preserved."
         }
       ],
-      "reason": "Direct project and request ownership checks reflect the new graph. Added focused coverage for UTC boundaries, consent, dispatch, partial preferences and dated goals.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:29.9297361Z"
+      "reason": "Production registrations and bounded snapshot concurrency scenarios are covered by targeted tests. Existing assembly names and test owners are preserved.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:16.9513375Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -463,8 +463,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "c895aa9749467e15d8eefa39aaee30c033a2e89513ba27f484ceb38e93ba6c36",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "34611e946b1a6512b58931e293771084cf005bc3808528f6b2eb4a8478a77bb4",
+          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
         },
         {
           "path": "docker-compose.yml",
@@ -507,10 +507,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:31.3657842Z"
+      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:17.5692405Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -519,14 +519,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6e2c240fa9d204ed228638c015c270897bf42335dcb7e3e2e532cc14a5aacfb7",
-          "reviewReason": "The new readers scope each query to the accessible account. The email route enforces current-user authorization, health consent and rate limiting. No user data is exposed to a new endpoint."
+          "sha256": "1a6dcf38b324f251957bf9467c3d1cacd908ce2c2b4b914c4338cd9df82a7c89",
+          "reviewReason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners."
         }
       ],
-      "reason": "The new readers scope each query to the accessible account. The email route enforces current-user authorization, health consent and rate limiting. No user data is exposed to a new endpoint.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:32.0372223Z"
+      "reason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:18.3038989Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -1519,8 +1519,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6e2c240fa9d204ed228638c015c270897bf42335dcb7e3e2e532cc14a5aacfb7",
-          "reviewReason": "The new readers scope each query to the accessible account. The email route enforces current-user authorization, health consent and rate limiting. No user data is exposed to a new endpoint."
+          "sha256": "1a6dcf38b324f251957bf9467c3d1cacd908ce2c2b4b914c4338cd9df82a7c89",
+          "reviewReason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1533,10 +1533,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The new readers scope each query to the accessible account. The email route enforces current-user authorization, health consent and rate limiting. No user data is exposed to a new endpoint.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:34.9582524Z"
+      "reason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:19.7531909Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1742,8 +1742,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "c895aa9749467e15d8eefa39aaee30c033a2e89513ba27f484ceb38e93ba6c36",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "34611e946b1a6512b58931e293771084cf005bc3808528f6b2eb4a8478a77bb4",
+          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1756,10 +1756,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:36.5308426Z"
+      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:20.4442035Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2035,8 +2035,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "6e2c240fa9d204ed228638c015c270897bf42335dcb7e3e2e532cc14a5aacfb7",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "1a6dcf38b324f251957bf9467c3d1cacd908ce2c2b4b914c4338cd9df82a7c89",
+          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
         },
         {
           "path": "AGENTS.md",
@@ -2044,10 +2044,10 @@
           "reviewReason": "The added root rules govern billing, aggregate replacement, recipient checks and relay data access. The sensitive inventory changes source lines only. These rules do not change policy triggers or the evidence workflow."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:33.4072137Z"
+      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
+      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
+      "reviewedAtUtc": "2026-12-26T15:26:18.9781837Z"
     },
     {
       "pageId": "workflow.evals",

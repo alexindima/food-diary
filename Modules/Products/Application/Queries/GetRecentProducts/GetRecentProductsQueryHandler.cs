@@ -4,6 +4,7 @@ using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Application.Services;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Users.Contracts.Common;
 
@@ -11,8 +12,11 @@ namespace FoodDiary.Modules.Products.Application.Queries.GetRecentProducts;
 
 public sealed class GetRecentProductsQueryHandler(
     RecentProductLoader recentProductLoader,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetRecentProductsQuery, Result<IReadOnlyList<ProductModel>>> {
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 4);
+
     public async Task<Result<IReadOnlyList<ProductModel>>> Handle(
         GetRecentProductsQuery query,
         CancellationToken cancellationToken) {
@@ -27,14 +31,12 @@ public sealed class GetRecentProductsQueryHandler(
         UserId userId = userIdResult.Value;
         int recentLimit = Math.Clamp(query.Limit, 1, 50);
 
-        IReadOnlyList<ProductModel> response = await GetRecentAsync(
-            userId,
-            recentLimit,
-            query.IncludePublic,
-            cancellationToken);
+        IReadOnlyList<ProductModel> response = await snapshots.ExecuteAsync(SnapshotBudget,
+            token => GetRecentAsync(userId, recentLimit, query.IncludePublic, token), cancellationToken);
 
         return Result.Success(response);
     }
+
     private async Task<IReadOnlyList<ProductModel>> GetRecentAsync(
         UserId userId,
         int limit,

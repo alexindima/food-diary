@@ -2,11 +2,11 @@ using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FluentValidation.TestHelper;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
-using FoodDiary.Modules.Dietologist.Application.Commands.ArchiveRecommendationTemplate;
-using FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationTemplate;
-using FoodDiary.Modules.Dietologist.Application.Commands.UpdateRecommendationTemplate;
+using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands.ArchiveRecommendationTemplate;
+using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands.CreateRecommendationTemplate;
+using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands.UpdateRecommendationTemplate;
 using FoodDiary.Modules.Dietologist.Application.Models;
-using FoodDiary.Modules.Dietologist.Application.Queries.SearchRecommendationTemplates;
+using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Queries.SearchRecommendationTemplates;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
@@ -20,6 +20,13 @@ namespace FoodDiary.Modules.Dietologist.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class RecommendationTemplateHandlerTests {
+    [Fact]
+    public void CreateRecommendationTemplate_PreservesStoredReceiptResponseType() {
+        // Atomic receipts compare the full Result<T> type name when replaying a committed request.
+        Assert.Equal("FoodDiary.Modules.Dietologist.Application.Models.RecommendationTemplateModel",
+            typeof(RecommendationTemplateModel).FullName);
+    }
+
     [Fact]
     public async Task CreateRecommendationTemplate_CreatesMapsAndPersistsTemplate() {
         var dietologist = User.Create("dietologist@example.com", "hash");

@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Ai.Application.Commands.ImportRecipeVideo;
+using FoodDiary.Modules.Ai.Application.RecipeImport.Commands.ImportRecipeVideo;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Presentation.Recipes;
 using FoodDiary.Modules.Ai.Presentation.Recipes.Controllers;

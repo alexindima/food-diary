@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

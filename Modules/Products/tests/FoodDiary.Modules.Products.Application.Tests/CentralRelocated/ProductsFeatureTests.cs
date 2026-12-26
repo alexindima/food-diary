@@ -49,12 +49,13 @@ public partial class ProductsFeatureTests {
             overviewReadService,
             new RecentProductLoader(RequestTestSender.Create(new ReadRecentProductsQueryHandler(recentRepository)), overviewReadService),
             RequestTestSender.Create(new ReadFavoriteProductOverviewQueryHandler(favoriteRepository), new ReadProductFavoriteStatusQueryHandler(favoriteRepository)),
-            currentUserAccessService);
+            currentUserAccessService, new TestReadSnapshot());
 
     private static GetRecentProductsQueryHandler CreateRecentProductsHandler(
         StubRecentItemRepository recentRepository,
         IProductOverviewReadService overviewReadService) =>
-        new(new RecentProductLoader(RequestTestSender.Create(new ReadRecentProductsQueryHandler(recentRepository)), overviewReadService), Substitute.For<ICurrentUserAccessService>());
+        new(new RecentProductLoader(RequestTestSender.Create(new ReadRecentProductsQueryHandler(recentRepository)), overviewReadService),
+            Substitute.For<ICurrentUserAccessService>(), new TestReadSnapshot());
 
     [ExcludeFromCodeCoverage]
     private sealed class ImmediateProductMutationTransactionRunner : IProductMutationTransactionRunner {

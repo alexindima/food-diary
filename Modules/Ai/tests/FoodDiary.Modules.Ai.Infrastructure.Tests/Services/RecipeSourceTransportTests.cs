@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Services.Recipes;
 using FoodDiary.Testing.Assertions;
 
@@ -48,6 +48,7 @@ public sealed class RecipeSourceTransportTests {
     [Theory]
     [InlineData("redirect-limit", 4)]
     [InlineData("missing-location", 1)]
+    [InlineData("invalid-wrapped-redirect", 1)]
     [InlineData("status", 1)]
     [InlineData("media-type", 1)]
     [InlineData("empty-text", 1)]
@@ -55,6 +56,9 @@ public sealed class RecipeSourceTransportTests {
         using var handler = new SourceHandler((_, _) => failure switch {
             "redirect-limit" => new HttpResponseMessage(HttpStatusCode.Found) { Headers = { Location = new Uri("/again", UriKind.Relative) } },
             "missing-location" => new HttpResponseMessage(HttpStatusCode.Found),
+            "invalid-wrapped-redirect" => new HttpResponseMessage(HttpStatusCode.Found) {
+                Headers = { Location = new Uri("https://vk.ru/away.php?to=https%3A%2F%2Fexample.org%3A8443%2Frecipe") },
+            },
             "status" => new HttpResponseMessage(HttpStatusCode.NotFound),
             "media-type" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("video", Encoding.UTF8, "video/mp4") },
             "empty-text" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("  ", Encoding.UTF8, "text/plain") },

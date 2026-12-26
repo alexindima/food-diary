@@ -1,5 +1,5 @@
-using FoodDiary.Modules.Ai.Application.Commands.ImportRecipeVideo;
-using FoodDiary.Modules.Ai.Application.Commands.ImportRecipe;
+using FoodDiary.Modules.Ai.Application.RecipeImport.Commands.ImportRecipe;
+using FoodDiary.Modules.Ai.Application.RecipeImport.Commands.ImportRecipeVideo;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Presentation.Recipes.Requests;
 using FoodDiary.Modules.Ai.Presentation.Responses;

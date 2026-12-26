@@ -353,7 +353,7 @@
         "tracked:AdminMcpOperation"
       ],
       "reason": "Admin composition supplies the owned impersonation session and MCP operation sets to their adapters. Impersonation reads use the existing composed query port, and MCP status uses a no-tracking projection.",
-      "technicalSourceSha256": "4d77d84a13bb09792b23eba0fc2dc8ff191c0f07e19c554d0c1be18dbc3d0174"
+      "technicalSourceSha256": "17b6707f91dd5ab230c91999cf7e59a2f443d80db992a7932032cf8ffa2580fe"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminImpersonationSessionRepository.cs": {
       "module": "Admin",

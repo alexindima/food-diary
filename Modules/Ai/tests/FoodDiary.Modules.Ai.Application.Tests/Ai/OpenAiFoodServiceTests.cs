@@ -5,6 +5,7 @@ using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Contracts.Models;
 
 using FoodDiary.Modules.Ai.Application.Services;

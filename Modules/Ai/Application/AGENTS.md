@@ -12,6 +12,8 @@ Rules for `Modules/Ai/Application/`.
 - Keep provider SDKs, HTTP clients, and persistence implementations outside this project.
 - Do not reference the legacy `FoodDiary.Application` project.
 
+RecipeImport/Commands contains the text and video import slices. Both check current-user access before invoking OpenAiFoodService. Supplied recipe text takes precedence over downloads. Use RecipeSourceUrlPolicy for attribution and pass the original URL to the reader when text is absent. Video transcription and recipe parsing retain separate quota reservations and usage reconciliation.
+
 ## Commands
 
 - Build: `dotnet build Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj`

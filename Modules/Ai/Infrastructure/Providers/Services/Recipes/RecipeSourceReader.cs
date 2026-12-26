@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using FoodDiary.Integrations.Http.Http;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Infrastructure.Diagnostics;
 using FoodDiary.Results;
 
@@ -48,26 +49,8 @@ public sealed class RecipeSourceReader(HttpClient httpClient) : IRecipeSourceRea
         return Result.Failure<RecipeSource>(AiErrors.RecipeSourceUnavailable());
     }
 
-    public static bool TryNormalizeUrl(string source, out Uri? url) {
-        if (!Uri.TryCreate(source.Trim(), UriKind.Absolute, out url) || !IsAllowedUrl(url)) {
-            return false;
-        }
-        if (url.Host.Equals("vk.ru", StringComparison.OrdinalIgnoreCase) && string.Equals(url.AbsolutePath, "/away.php", StringComparison.Ordinal)) {
-            string? target = url.Query.TrimStart('?').Split('&')
-                .FirstOrDefault(x => x.StartsWith("to=", StringComparison.Ordinal))?[3..];
-            if (target is null || !Uri.TryCreate(Uri.UnescapeDataString(target), UriKind.Absolute, out url) || !IsAllowedUrl(url)) {
-                return false;
-            }
-        }
-        if (url.Host.Equals("instagram.com", StringComparison.OrdinalIgnoreCase) ||
-            url.Host.Equals("www.instagram.com", StringComparison.OrdinalIgnoreCase)) {
-            url = new UriBuilder(url) { Query = string.Empty, Fragment = string.Empty }.Uri;
-        }
-        return true;
-    }
-
-    private static bool IsAllowedUrl(Uri url) => string.Equals(url.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal) && url.Port == 443 &&
-        string.IsNullOrEmpty(url.UserInfo) && !string.IsNullOrEmpty(url.Host) && url.AbsoluteUri.Length <= 1400;
+    public static bool TryNormalizeUrl(string source, out Uri? url) =>
+        RecipeSourceUrlPolicy.TryNormalizeForDownload(source, out url);
 
     // DNS is checked at connection time and the validated address is used for the actual socket,
     // preventing redirects or DNS rebinding from reaching private infrastructure.

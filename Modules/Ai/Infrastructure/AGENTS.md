@@ -6,6 +6,8 @@ Own OpenAI transport/request construction/error metadata/options in Providers. H
 
 Shared HTTP bounds, URI validation and integration telemetry are owned by `Shared/FoodDiary.Integrations.Http`. Reference that narrow project directly; provider helpers must not acquire the Billing/mail bridge assembly `FoodDiary.Integrations`.
 
+Recipe text and video downloads use RecipeSourceUrlPolicy from Ai.Application.Abstractions.RecipeImport on every source and redirect target. Preserve public-address checks at connection time, the separate YouTube host allowlist, bounded reads, cancellation and media processing limits.
+
 Usage readers consume IAiUsageQuery directly, implemented by host ReadModel.Composition. Usage is written only by AiQuotaRepository during reconciliation; do not restore the unused standalone usage writer. Hosts register AddReadModelComposition for reporting. Quota and job-store transaction boundaries remain unchanged.
 
 AiDbContext owns usage, quota and recognition records. Independent quota/job contexts receive copied provider options and preserve per-operation contexts, execution strategy, locks and local commits; never bind them to the scoped owner context.

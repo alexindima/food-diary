@@ -242,7 +242,7 @@ public sealed partial class HttpCreationReplayTests(TestAuthApiWebApplicationFac
     [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.CreateClientTask.CreateClientTaskCommand")]
     [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendation.CreateRecommendationCommand")]
-    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationTemplate.CreateRecommendationTemplateCommand")]
+    [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands.CreateRecommendationTemplate.CreateRecommendationTemplateCommand")]
     [WriteGuarantee("FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationComment.CreateRecommendationCommentCommand")]
     public async Task Dietologist_RetriesDoNotRepeatTasksRecommendationsCommentsOrNotificationsAsync() {
         var cache = new LosingCompletionStore();

@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Admin.Application;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
-using FoodDiary.Modules.Admin.Application.Commands.CleanupAdminMcpDrafts;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.CleanupAdminMcpDrafts;
 using FoodDiary.Modules.Admin.Contracts.Commands.CleanupAdminMcpDrafts;
 using FoodDiary.Modules.Admin.Infrastructure.Authentication;
 using Microsoft.Extensions.DependencyInjection;

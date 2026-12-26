@@ -6511,14 +6511,14 @@
       "name": "CaloriesFrom",
       "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 34
+      "line": 36
     },
     {
       "category": "health",
       "name": "CaloriesTo",
       "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 35
+      "line": 37
     },
     {
       "category": "health",

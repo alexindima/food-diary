@@ -42,14 +42,17 @@ public partial class ProductsFeatureTests {
         ISender sender = CreateProductFavoritesSender();
         sender.Send(Arg.Any<ReadFavoriteProductOverviewQuery>(), Arg.Any<CancellationToken>())
             .Returns(new FavoriteProductOverviewModel([favorite], [], 1));
+        var snapshots = new TestReadSnapshot();
         var handler = new GetProductsQueryHandler(
             new OverviewProductReadService([(favoriteProduct, 0), (ordinaryProduct, 0)]),
-            new StubUserRepository(user), sender);
+            new StubUserRepository(user), sender, snapshots);
         using var cancellation = new CancellationTokenSource();
 
         PagedResponse<ProductModel> response = ResultAssert.Success(await handler.Handle(
             new GetProductsQuery(user.Id.Value, 1, 10, Search: "oats", IncludePublic: true), cancellation.Token));
 
+        Assert.Equal(1, snapshots.Calls);
+        Assert.Equal(cancellation.Token, snapshots.OuterToken);
         ProductModel favoriteItem = Assert.Single(response.Data, item => item.Id == favoriteProduct.Id.Value);
         ProductModel ordinaryItem = Assert.Single(response.Data, item => item.Id == ordinaryProduct.Id.Value);
         Assert.Multiple(
@@ -59,7 +62,7 @@ public partial class ProductsFeatureTests {
             () => Assert.Null(ordinaryItem.FavoriteProductId));
         await sender.Received(1).Send(Arg.Is<ReadFavoriteProductOverviewQuery>(query =>
             query.UserId == user.Id && query.PreviewLimit == 0 && query.ProductIds.Count == 2 &&
-            query.ProductIds.Contains(favoriteProduct.Id) && query.ProductIds.Contains(ordinaryProduct.Id)), cancellation.Token);
+            query.ProductIds.Contains(favoriteProduct.Id) && query.ProductIds.Contains(ordinaryProduct.Id)), snapshots.ReadToken);
     }
 
     [Fact]
@@ -84,7 +87,7 @@ public partial class ProductsFeatureTests {
 
     [Fact]
     public async Task GetProductsQueryHandler_WithMissingUserId_ReturnsInvalidToken() {
-        var handler = new GetProductsQueryHandler(new OverviewProductReadService(), new StubUserRepository(User.Create("user@example.com", "hash")), CreateProductFavoritesSender());
+        var handler = new GetProductsQueryHandler(new OverviewProductReadService(), new StubUserRepository(User.Create("user@example.com", "hash")), CreateProductFavoritesSender(), new TestReadSnapshot());
         var query = new GetProductsQuery(UserId: null, 1, 10, Search: null, IncludePublic: true);
 
         Result<PagedResponse<ProductModel>> result = await handler.Handle(query, CancellationToken.None);
@@ -125,7 +128,7 @@ public partial class ProductsFeatureTests {
             productType: ProductType.Dairy,
             visibility: Visibility.Private);
         var repository = new OverviewProductReadService([(owned, 4), (supplement, 2)]);
-        var handler = new GetProductsQueryHandler(repository, new StubUserRepository(user), CreateProductFavoritesSender());
+        var handler = new GetProductsQueryHandler(repository, new StubUserRepository(user), CreateProductFavoritesSender(), new TestReadSnapshot());
 
         Result<PagedResponse<ProductModel>> result = await handler.Handle(
             new GetProductsQuery(user.Id.Value, Page: 0, Limit: 0, Search: "ignored", IncludePublic: true, ProductTypes: ["fruit", "Fruit", "invalid"]),
@@ -143,7 +146,7 @@ public partial class ProductsFeatureTests {
     [Fact]
     public async Task GetProductsQueryHandler_WithExtremePaging_ClampsBeforeCreatingResponse() {
         var user = User.Create("products-extreme-page@example.com", "hash");
-        var handler = new GetProductsQueryHandler(new OverviewProductReadService(), new StubUserRepository(user), CreateProductFavoritesSender());
+        var handler = new GetProductsQueryHandler(new OverviewProductReadService(), new StubUserRepository(user), CreateProductFavoritesSender(), new TestReadSnapshot());
 
         Result<PagedResponse<ProductModel>> result = await handler.Handle(
             new GetProductsQuery(user.Id.Value, int.MaxValue, int.MaxValue, Search: null, IncludePublic: true),
@@ -202,7 +205,7 @@ public partial class ProductsFeatureTests {
     public async Task GetProductsQueryHandler_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("deleted-product@example.com", "hash");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new GetProductsQueryHandler(new OverviewProductReadService(), new StubUserRepository(user), CreateProductFavoritesSender());
+        var handler = new GetProductsQueryHandler(new OverviewProductReadService(), new StubUserRepository(user), CreateProductFavoritesSender(), new TestReadSnapshot());
 
         Result<PagedResponse<ProductModel>> result = await handler.Handle(
             new GetProductsQuery(user.Id.Value, 1, 10, Search: null, IncludePublic: true),

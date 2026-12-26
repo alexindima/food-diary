@@ -259,6 +259,11 @@ Exercises ownership: `Modules/Exercises/Application` owns slices and read-servic
 
 Ai owns provider execution, workbench scenarios and previews, recognition jobs, consent checks and the usage ledger. It resolves active text through `ResolveAiPromptQuery`. The administrative editor combines one uncached projection of supported keys and locales with the provider response format. Catalog edits, conflict detection and persistence belong to AiPromptTemplates. The three hosts compose both modules. See [AI ownership](ai/ai-ownership-inventory.md).
 
+The `Application/RecipeImport` area groups text and video import commands.
+`Application.Abstractions/RecipeImport` owns the source ports and `RecipeSourceUrlPolicy`.
+A link supplied with recipe text is attribution only. Download targets and redirects
+use the download rules. DNS, connection checks and media limits stay in Infrastructure.
+
 ## Dashboard logical extraction
 
 Dashboard owns Application, Application.Abstractions, Contracts and HTTP presentation
@@ -292,6 +297,11 @@ Recipes use cases, ports, read contracts, persistence model and adapters live un
 
 ## Admin physical ownership
 
+`Modules/Admin/Application/AdminOperations` groups preparation, confirmation,
+status queries and cleanup for operation drafts and temporary QA accounts.
+Policies handle target validation, snapshot comparisons and expiry. The public
+request types stay in Admin Contracts. MCP transport remains in McpIntegration.
+
 Role-audit reads and both scoped aliases are owned by Admin Infrastructure;
 Users still owns the underlying role-audit entities and mappings. See
 `docs/ai/admin-role-audit-persistence.md` for the bounded follow-up.
@@ -314,7 +324,20 @@ in its Infrastructure and the technical consumed-assertion record/configuration
 in its PersistenceModel. Shared DbContext/migrations and unchanged auth callers
 remain with existing owners; see `docs/ai/identity-telegram-replay-persistence.md`.
 
+## Dietologist recommendation templates
+
+`Modules/Dietologist/Application/RecommendationTemplates` groups template
+creation, edits, archival, search and mapping. Keep `RecommendationTemplateModel`
+in the existing application models namespace. Creation receipts store the
+response type name and check it again when replaying a request.
+
 ## Products physical ownership
+
+After the caller passes the access check, each product list handler reads its
+response under one bounded `IReadSnapshotExecutor` scope. The page count,
+products and favorite flags use the same committed state. The overview also
+includes recent usage and the favorites preview in that scope. The standalone
+recent list resolves its usage rows and visible products in one snapshot.
 
 Products owns Product, ProductId contracts, product-only value objects, use cases,
 ports, persistence adapters, EF model and focused tests under `Modules/Products`.

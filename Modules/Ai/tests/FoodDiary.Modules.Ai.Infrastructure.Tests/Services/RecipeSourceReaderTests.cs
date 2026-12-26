@@ -1,7 +1,7 @@
 using System.Text;
 using System.Net;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Services.Recipes;
-using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Results;
 using FoodDiary.Testing.Assertions;
 

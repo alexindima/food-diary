@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using FoodDiary.Integrations.Http.Http;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Infrastructure.Diagnostics;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Options;
 using FoodDiary.Results;
@@ -24,7 +25,7 @@ public sealed partial class RecipeVideoProcessor(
 
     public async Task<Result<RecipeAudio>> ExtractAudioAsync(Stream? video, string? sourceUrl, CancellationToken cancellationToken) {
         Uri? source = null;
-        if (!string.IsNullOrWhiteSpace(sourceUrl) && !RecipeSourceReader.TryNormalizeUrl(sourceUrl, out source)) {
+        if (!string.IsNullOrWhiteSpace(sourceUrl) && !RecipeSourceUrlPolicy.TryNormalizeForDownload(sourceUrl, out source)) {
             return Fail(AiErrors.InvalidRecipeUrl(), "validate_input", "invalid_source_url");
         }
         if (video is null && source is null) {
@@ -192,10 +193,10 @@ public sealed partial class RecipeVideoProcessor(
 
     private static Uri NormalizeTarget(Uri basis, string? target, string reason) {
         if (string.IsNullOrWhiteSpace(target) || !Uri.TryCreate(basis, target, out Uri? resolved) ||
-            !RecipeSourceReader.TryNormalizeUrl(resolved.AbsoluteUri, out Uri? normalized)) {
+            !RecipeSourceUrlPolicy.TryNormalizeForDownload(resolved.AbsoluteUri, out Uri? normalized)) {
             throw new RecipeVideoSourceException(reason);
         }
-        return normalized!;
+        return normalized;
     }
 
     public static string? FindVideoUrl(string html) {

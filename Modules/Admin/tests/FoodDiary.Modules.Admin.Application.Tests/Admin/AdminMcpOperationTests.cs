@@ -2,9 +2,9 @@ using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
-using FoodDiary.Modules.Admin.Application.Commands.ConfirmAdminMcpOperation;
-using FoodDiary.Modules.Admin.Application.Commands.PrepareAdminMcpOperation;
-using FoodDiary.Modules.Admin.Application.Queries.GetAdminMcpOperation;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.ConfirmAdminMcpOperation;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.PrepareAdminMcpOperation;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Errors;
@@ -95,6 +95,7 @@ public sealed class AdminMcpOperationTests {
     [Theory]
     [InlineData(true, null, true)]
     [InlineData(true, 60, true)]
+    [InlineData(true, 30, true)]
     [InlineData(true, 20, false)]
     [InlineData(false, null, false)]
     public async Task Prepare_PreviewIdentifiesWhenAssignedPremiumAlreadyCoversRequestedEnd(bool hasAssigned, int? assignedDays, bool expected) {
@@ -133,19 +134,68 @@ public sealed class AdminMcpOperationTests {
         _audit.Received(1).Log("admin.mcp.user.premium.extend", _actor, "User", _target.ToString(), $"operationId={operation.Id}");
     }
 
-    [Fact]
-    public async Task Confirm_DeactivationAfterAccountChangeRequiresNewApproval() {
+    [Theory]
+    [InlineData(null)]
+    [InlineData(nameof(UserAdministrationStateModel.SecurityVersion))]
+    [InlineData(nameof(UserAdministrationStateModel.Email))]
+    [InlineData(nameof(UserAdministrationStateModel.IsActive))]
+    [InlineData(nameof(UserAdministrationStateModel.ManualPremiumEndsAtUtc))]
+    [InlineData(nameof(UserAdministrationStateModel.IsOwner))]
+    public async Task Deactivation_ReviewAndConfirmationRejectTheSameChangesWithoutWritingOrAuditing(string? changedField) {
         UserAdministrationStateModel before = Target();
         AdminMcpOperation operation = await PrepareAsync(before, AdminMcpOperationKind.DeactivateAccount);
-        _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None).Returns(before with { SecurityVersion = before.SecurityVersion + 1 });
-        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
+        UserAdministrationStateModel? current = changedField switch {
+            null => null,
+            nameof(UserAdministrationStateModel.SecurityVersion) => before with { SecurityVersion = before.SecurityVersion + 1 },
+            nameof(UserAdministrationStateModel.Email) => before with { Email = "ACCOUNT@example.com" },
+            nameof(UserAdministrationStateModel.IsActive) => before with { IsActive = false },
+            nameof(UserAdministrationStateModel.ManualPremiumEndsAtUtc) => before with { ManualPremiumEndsAtUtc = Now.AddDays(1) },
+            nameof(UserAdministrationStateModel.IsOwner) => before with { IsOwner = true },
+            _ => throw new ArgumentOutOfRangeException(nameof(changedField)),
+        };
+        _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None).Returns(current);
+        _users.ClearReceivedCalls();
+        var clock = new FixedClock(Now);
+        var review = new GetAdminMcpOperationQueryHandler(_operations, _users, clock);
+        var confirm = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, clock);
+        var command = new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id);
 
-        Result<AdminMcpOperationModel> result = await handler.Handle(new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id), CancellationToken.None);
+        AdminMcpOperationModel preview = ResultAssert.Success(await review.Handle(
+            new GetAdminMcpOperationQuery(_actor.Value, operation.Id), CancellationToken.None));
+        Assert.Equal(AdminMcpOperationStatus.Stale, preview.Status);
+        Assert.False(operation.IsStale);
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(AdminMcpOperationStatus.Stale, result.Value.Status);
+        AdminMcpOperationModel result = ResultAssert.Success(await confirm.Handle(command, CancellationToken.None));
+        AdminMcpOperationModel replay = ResultAssert.Success(await confirm.Handle(command, CancellationToken.None));
+
+        Assert.Equal(preview, result);
+        Assert.Equal(result, replay);
         Assert.True(operation.IsStale);
+        Assert.Null(operation.AppliedAtUtc);
+        Assert.Empty(_audit.ReceivedCalls());
+        await _users.Received(2).Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None);
         await _users.DidNotReceive().Send(Arg.Any<UpdateUserByAdministratorCommand>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(false, AdminMcpOperationStatus.Pending, true)]
+    [InlineData(true, AdminMcpOperationStatus.Stale, false)]
+    public async Task PremiumReview_OnlyPendingOperationsShowCurrentAssignedCoverage(bool changed, AdminMcpOperationStatus status, bool covered) {
+        UserAdministrationStateModel before = Target() with { IsOwner = true };
+        DateTimeOffset end = Now.AddDays(30);
+        AdminMcpOperation operation = await PrepareAsync(before, AdminMcpOperationKind.ExtendManualPremium, end);
+        _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None).Returns(before with {
+            HasAssignedPremium = true,
+            AssignedPremiumEndsAtUtc = end,
+            SecurityVersion = changed ? before.SecurityVersion + 1 : before.SecurityVersion,
+        });
+        var handler = new GetAdminMcpOperationQueryHandler(_operations, _users, new FixedClock(Now));
+
+        AdminMcpOperationModel result = ResultAssert.Success(await handler.Handle(
+            new GetAdminMcpOperationQuery(_actor.Value, operation.Id), CancellationToken.None));
+
+        Assert.Equal(status, result.Status);
+        Assert.Equal(covered, result.AssignedPremiumAlreadyCoversRequestedEnd);
     }
 
     [Fact]
@@ -254,9 +304,6 @@ public sealed class AdminMcpOperationTests {
         _users.ClearReceivedCalls();
         _users.Send(new GetUserAdministrationStateQuery(_target), CancellationToken.None)
             .Returns(targetChanged ? target with { SecurityVersion = target.SecurityVersion + 1 } : target);
-        _operations.FindAsync(_actor, operation.Id, CancellationToken.None).Returns(new AdminMcpOperationReadModel(operation.Id,
-            _target, target.Email, target.IsActive, target.SecurityVersion, TargetManualPremiumEndsAtUtc: null, operation.Reason,
-            PremiumEndsAtUtc: null, operation.ExpiresAtUtc, AppliedAtUtc: null, IsStale: false));
         var handler = new GetAdminMcpOperationQueryHandler(_operations, _users, new FixedClock(expired ? operation.ExpiresAtUtc : Now));
 
         AdminMcpOperationModel result = ResultAssert.Success(await handler.Handle(new GetAdminMcpOperationQuery(_actor.Value, operation.Id), CancellationToken.None));
@@ -297,6 +344,9 @@ public sealed class AdminMcpOperationTests {
         Assert.True(result.IsSuccess);
         Assert.NotNull(captured);
         AdminMcpOperation operation = captured;
+        _operations.FindAsync(_actor, operation.Id, CancellationToken.None).Returns(new AdminMcpOperationReadModel(operation.Id,
+            _target, snapshot.Email, snapshot.IsActive, snapshot.SecurityVersion, snapshot.ManualPremiumEndsAtUtc, operation.Reason,
+            operation.PremiumEndsAtUtc, operation.ExpiresAtUtc, AppliedAtUtc: null, IsStale: false));
         _operations.FindForConfirmationAsync(_actor, operation.Id, CancellationToken.None).Returns(operation);
         return operation;
     }

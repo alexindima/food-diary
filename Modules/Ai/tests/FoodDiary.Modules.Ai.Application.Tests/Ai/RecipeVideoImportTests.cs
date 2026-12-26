@@ -1,6 +1,7 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Application.Services;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;

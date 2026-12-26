@@ -10,6 +10,7 @@ using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavoriteProductOverview;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Validation;
@@ -22,7 +23,8 @@ public sealed class GetProductsOverviewQueryHandler(
     IProductOverviewReadService productOverviewReadService,
     RecentProductLoader recentProductLoader,
     ISender sender,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetProductsOverviewQuery, Result<ProductOverviewModel>> {
     private sealed record ProductOverviewOptions(
         UserId UserId,
@@ -39,6 +41,8 @@ public sealed class GetProductsOverviewQueryHandler(
             new(search, ProductTypes, CaloriesFrom, CaloriesTo, HasImage) { Language = Language };
     }
 
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 12);
+
     public async Task<Result<ProductOverviewModel>> Handle(
         GetProductsOverviewQuery query,
         CancellationToken cancellationToken) {
@@ -50,9 +54,13 @@ public sealed class GetProductsOverviewQueryHandler(
             return CurrentUserAccessResolver.ToFailure<ProductOverviewModel>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        ProductOverviewOptions options = CreateOptions(query, userId);
+        ProductOverviewOptions options = CreateOptions(query, userIdResult.Value);
+        return await snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadAsync(options, query, token), cancellationToken);
+    }
 
+    private async Task<Result<ProductOverviewModel>> ReadAsync(
+        ProductOverviewOptions options, GetProductsOverviewQuery query, CancellationToken cancellationToken) {
         (IReadOnlyList<ProductOverviewReadItem> items, int totalItems) = await productOverviewReadService.GetPagedAsync(
             options.UserId,
             query.IncludePublic,

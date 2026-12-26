@@ -1,5 +1,5 @@
 using FoodDiary.Modules.Dietologist.Application.Commands.SetAttentionSignalState;
-using FoodDiary.Modules.Dietologist.Application.Queries.SearchRecommendationTemplates;
+using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Queries.SearchRecommendationTemplates;
 
 namespace FoodDiary.Modules.Dietologist.Presentation;
 

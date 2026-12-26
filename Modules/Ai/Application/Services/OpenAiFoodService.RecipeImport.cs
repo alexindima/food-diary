@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -18,16 +19,10 @@ public sealed partial class OpenAiFoodService {
 
             string? canonicalUrl = null;
             if (!string.IsNullOrWhiteSpace(sourceUrl)) {
-                // Supplied text takes precedence, so inaccessible social posts can still be imported.
-                if (!Uri.TryCreate(sourceUrl.Trim(), UriKind.Absolute, out Uri? uri) ||
-                    !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal) || !string.IsNullOrEmpty(uri.UserInfo) || uri.Port != 443 || uri.AbsoluteUri.Length > 1400) {
+                if (!RecipeSourceUrlPolicy.TryNormalizeForAttribution(sourceUrl, out Uri? uri)) {
                     return Result.Failure<RecipeImportDraftModel>(AiErrors.InvalidRecipeUrl());
                 }
-                var canonical = new UriBuilder(uri) { Fragment = string.Empty };
-                if (uri.Host.Equals("instagram.com", StringComparison.OrdinalIgnoreCase) || uri.Host.Equals("www.instagram.com", StringComparison.OrdinalIgnoreCase)) {
-                    canonical.Query = string.Empty;
-                }
-                canonicalUrl = canonical.Uri.AbsoluteUri;
+                canonicalUrl = uri.AbsoluteUri;
             }
 
             string sourceText = text?.Trim() ?? string.Empty;

@@ -1,6 +1,7 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
 using FoodDiary.Modules.Ai.Application.Services;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -34,10 +35,11 @@ public sealed class RecipeImportTests {
     [Fact]
     public async Task Import_WithReadableSource_UsesTheReaderTextAndCanonicalUrl() {
         OpenAiFoodService service = CreateService();
-        _source.ReadAsync("https://example.org/original", Arg.Any<CancellationToken>())
+        const string original = "https://example.org/original#method";
+        _source.ReadAsync(original, Arg.Any<CancellationToken>())
             .Returns(Result.Success(new RecipeSource("Ingredients and instructions", "https://example.org/final")));
 
-        RecipeImportDraftModel result = ResultAssert.Success(await service.ImportRecipeAsync("https://example.org/original", text: null, _userId, RequestId, CancellationToken.None));
+        RecipeImportDraftModel result = ResultAssert.Success(await service.ImportRecipeAsync(original, text: null, _userId, RequestId, CancellationToken.None));
 
         Assert.Equal("https://example.org/final", result.SourceUrl);
         await _client.Received(1).ImportRecipeAsync("Ingredients and instructions", "ru", Arg.Any<CancellationToken>());
@@ -93,14 +95,16 @@ public sealed class RecipeImportTests {
         Assert.Empty(_quota.ReceivedCalls());
     }
 
-    [Fact]
-    public async Task Import_WithCaption_SkipsLoadingAndPreservesUnknownQuantities() {
+    [Theory]
+    [InlineData("https://www.instagram.com/reel/example/?stkn=tracking#post", "https://www.instagram.com/reel/example/")]
+    [InlineData("https://example.org/recipe?portions=2#steps", "https://example.org/recipe?portions=2")]
+    [InlineData("https://vk.ru/away.php?to=https://example.org/recipe#post", "https://vk.ru/away.php?to=https://example.org/recipe")]
+    public async Task Import_WithCaption_SkipsLoadingAndPreservesUnknownQuantities(string sourceUrl, string attribution) {
         OpenAiFoodService service = CreateService();
-        Result<RecipeImportDraftModel> result = await service.ImportRecipeAsync(
-            "https://www.instagram.com/reel/example/?stkn=tracking", "caption", _userId, RequestId, CancellationToken.None);
+        Result<RecipeImportDraftModel> result = await service.ImportRecipeAsync(sourceUrl, "caption", _userId, RequestId, CancellationToken.None);
         RecipeImportDraftModel draft = ResultAssert.Success(result);
         Assert.Multiple(
-            () => Assert.Equal("https://www.instagram.com/reel/example/", draft.SourceUrl),
+            () => Assert.Equal(attribution, draft.SourceUrl),
             () => Assert.Equal("pinch", draft.Ingredients[0].Amount),
             () => Assert.Null(draft.Servings));
         Assert.Empty(_source.ReceivedCalls());

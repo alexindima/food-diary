@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Ai.Application.Commands.ImportRecipe;
+using FoodDiary.Modules.Ai.Application.RecipeImport.Commands.ImportRecipe;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Presentation.Controllers;
 using FoodDiary.Modules.Ai.Presentation.Requests;

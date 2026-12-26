@@ -1,5 +1,5 @@
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
-using FoodDiary.Modules.Admin.Application.Commands.CleanupAdminMcpDrafts;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.CleanupAdminMcpDrafts;
 using FoodDiary.Modules.Admin.Contracts.Commands.CleanupAdminMcpDrafts;
 
 namespace FoodDiary.Modules.Admin.Application.Tests.Admin;
