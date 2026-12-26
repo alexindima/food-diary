@@ -323,10 +323,11 @@ RecipeCommunity (two entities) and MealPlanning (six entities) also own runtime
 write contexts. MealPlanning delegates composed recipe/product reads through its port to
 ReadModel.Composition; user purge and migrations remain central. See ADR 0040.
 
-Lessons owns its two-entity runtime `LessonsDbContext`. Its repository receives only
-NutritionLesson and UserLessonProgress sets from that context; publication, locale
-filters and completion-count SQL stay together. Shared unit-of-work saving, central
-migrations and User cascade relationships remain unchanged (ADR 0040).
+Lessons owns `NutritionLesson`, `UserLessonProgress` and `LessonCategoryDefinition`
+in its runtime `LessonsDbContext`. Each `(Locale, Category)` pair has its own label,
+icon and color. The repository keeps publication filters, locale selection and
+completion counts together. Shared unit-of-work saving, central migrations and
+User cascade relationships remain unchanged (ADR 0040).
 
 DailyAdvices owns a single-entity runtime context for its no-tracking advice
 projections. Initializer seeding and historical migrations remain central;

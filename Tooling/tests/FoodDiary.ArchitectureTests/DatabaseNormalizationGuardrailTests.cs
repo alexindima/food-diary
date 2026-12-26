@@ -14,6 +14,11 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
         "HydrationOperationReceipt.AmountMl",
         "HydrationOperationReceipt.EntryId",
         "HydrationOperationReceipt.TimestampUtc",
+        // A category can have a different label, icon and color in each locale.
+        // These values belong to the complete (Locale, Category) key.
+        "LessonCategoryDefinition.Color",
+        "LessonCategoryDefinition.Icon",
+        "LessonCategoryDefinition.Label",
         // Minute and day counters can start at the same UTC instant. The request count belongs
         // to the full provider, start time, and window size key.
         "RecipeModerationBudget.Requests",
@@ -100,6 +105,7 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
         new("RecentItem", ["UserId", "ItemType", "ItemId"]),
         new("RecipeLike", ["UserId", "RecipeId"]),
         new("RecipeModerationBudget", ["Provider", "WindowStart", "WindowSeconds"]),
+        new("LessonCategoryDefinition", ["Locale", "Category"]),
         new("UserLessonProgress", ["UserId", "LessonId"]),
         new("FavoriteMeal", ["UserId", "MealId"]),
         new("FavoriteProduct", ["UserId", "ProductId"]),

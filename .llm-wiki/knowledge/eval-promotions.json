@@ -7179,6 +7179,63 @@
       },
       "reason": "",
       "eventHash": "d79b43df8210058636977208026e512fd83050a561e78bd53e1ed7bc6917e8f2"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 47,
+      "kind": "observed",
+      "candidateId": "learned-5b8fe4d7a4f195e7",
+      "createdAtUtc": "2026-12-26T16:46:00.2308939Z",
+      "previousHash": "d79b43df8210058636977208026e512fd83050a561e78bd53e1ed7bc6917e8f2",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/fix-lessons-tdee",
+        "retrospectiveHash": "f0169a145fac7fb6a2dd52a6c729486d6f34be597d95e73f8eb2807ba4c2fcfa",
+        "packetFingerprint": "c842dd75da459991df7a141d77778fc1ab02bf9fd78cabd3a8fe3d2a9dcfa187",
+        "signals": [
+          {
+            "id": "cost-wiki-verify",
+            "type": "cost-calibration",
+            "score": 70,
+            "statement": "Adjust the expected cost of 'wiki-verify'; the previous forecast overestimated actual effort.",
+            "evidence": [
+              "error=3005.88%",
+              "wiki-verify"
+            ]
+          }
+        ],
+        "case": {
+          "id": "learned-5b8fe4d7a4f195e7",
+          "changedPaths": [
+            "docs/ARCHITECTURE.md",
+            "docs/BACKEND_MODULE_MAP.md",
+            "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
+            "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MeasurementBoundaryTests.cs",
+            "Modules/Lessons/AGENTS.md",
+            "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserStatePersistenceIntegrationTests.cs",
+            "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedLessonsContextCompositionIntegrationTests.cs",
+            "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
+          ],
+          "expectedModules": [
+            "Lessons",
+            "Users"
+          ],
+          "expectedScopes": [
+            "Backend",
+            "Documentation",
+            "Tests"
+          ],
+          "expectedRules": [
+            "llm-wiki"
+          ],
+          "expectedChecks": [
+            "wiki-verify"
+          ],
+          "expectedViolationRules": []
+        },
+        "caseHash": "0a5b0991c964df511a713c742a67746099ad4e8e50d97099d15f17cdd30f0e31"
+      },
+      "reason": "",
+      "eventHash": "441d84fe959d06919f55f25dbd7407014108ba02a3af86fb55458944d5a0ee19"
     }
   ]
 }

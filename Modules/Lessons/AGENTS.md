@@ -33,10 +33,11 @@ relationship is composed by LessonsCrossModuleRelationships in central
 Infrastructure after owned models. Keep local mappings and same-owner relationships
 unchanged; do not restore a Users.Domain dependency to the model.
 
-Lessons owns its two-entity runtime `LessonsDbContext`. Its repository receives only
-NutritionLesson and UserLessonProgress sets from that context; publication, locale
-filters and completion-count SQL stay together. Shared unit-of-work saving, central
-migrations and User cascade relationships remain unchanged (ADR 0040).
+Lessons owns `NutritionLesson`, `UserLessonProgress` and `LessonCategoryDefinition`
+in its runtime `LessonsDbContext`. Each `(Locale, Category)` pair has its own label,
+icon and color. The repository keeps publication filters, locale selection and
+completion counts together. Shared unit-of-work saving, central migrations and
+User cascade relationships remain unchanged (ADR 0040).
 
 Use canonical FoodDiary.Modules.Lessons project identities and folder namespaces, including tests. Projects are siblings. Preserve historical migration metadata and relational schema.
 

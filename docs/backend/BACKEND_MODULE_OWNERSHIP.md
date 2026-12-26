@@ -359,7 +359,7 @@ Operational cleanup remains owned by the corresponding application module. JobMa
 
 ## Lessons and Daily Advice boundaries
 
-Lessons owns both `NutritionLesson` and `UserLessonProgress`. Admin does not acquire the Lessons write repository: create, update, delete and bulk import flow through `ILessonAdministrationService`, which keeps aggregate construction, tracking loads and persistence inside Lessons. Admin may consume the dedicated lesson read-model projection for management screens. Lesson and progress configurations live in `Configurations/Lessons`.
+Lessons owns `NutritionLesson`, `UserLessonProgress` and `LessonCategoryDefinition`. A category can have a different label, icon and color in each locale. Admin sends create, update, delete and import commands through Lessons contracts and reads management projections. Lessons handles tracking and persistence. EF mappings live in `Modules/Lessons/PersistenceModel/Configurations`.
 
 Daily Advice is a read-oriented content module that owns `DailyAdvice`, `DailyAdviceId`, storage, selection behavior, its repository port/adapter, and EF configuration under `Modules/DailyAdvices`. Dashboard composes it by sending the Daily Advice query through the module Application surface; it does not acquire the repository, Domain, or Infrastructure. Legacy CLR namespaces and EF model identity remain stable, while the shared `FoodDiaryDbContext`, migrations, and model snapshot remain central.
 

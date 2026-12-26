@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1895,
     "ambiguousContracts": 35,
-    "consumerEdges": 20160,
+    "consumerEdges": 20161,
     "productionConsumerEdges": 11340,
-    "testConsumerEdges": 8820,
+    "testConsumerEdges": 8821,
     "consumedContracts": 1895,
     "unconsumedContracts": 0
   },
@@ -33768,6 +33768,19 @@
       "consumerPath": "Modules/Users/Domain/ValueObjects/UserProfileState.cs",
       "isTest": false,
       "referenceCount": 4
+    },
+    {
+      "contract": "ActivityLevel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MeasurementBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "ActivityLevel",

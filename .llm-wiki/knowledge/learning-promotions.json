@@ -22043,6 +22043,58 @@
       "targetId": "",
       "reason": "",
       "eventHash": "2cc8542d6ea7547020ea2d3c48541f5cb8ed5e66a3d821f0f99fdc2ed03cf6b4"
+    },
+    {
+      "schemaVersion": 1,
+      "sequence": 172,
+      "kind": "observed",
+      "id": "learning-08a457b53cbcc7519a45",
+      "createdAtUtc": "2026-12-26T16:45:58.0115067Z",
+      "previousHash": "2cc8542d6ea7547020ea2d3c48541f5cb8ed5e66a3d821f0f99fdc2ed03cf6b4",
+      "observation": {
+        "workspace": ".artifacts/llm-wiki/tasks/fix-lessons-tdee",
+        "retrospectiveHash": "f0169a145fac7fb6a2dd52a6c729486d6f34be597d95e73f8eb2807ba4c2fcfa",
+        "completionFingerprint": "17733d0a6e903658ebabdd3fa7477a8cb52354270f5ac2ab5b17145def123b39",
+        "packetFingerprint": "c842dd75da459991df7a141d77778fc1ab02bf9fd78cabd3a8fe3d2a9dcfa187",
+        "sourceCandidateId": "cost-wiki-verify",
+        "type": "cost-calibration",
+        "target": "verification-calibration",
+        "statement": "Adjust the expected cost of 'wiki-verify'; the previous forecast overestimated actual effort.",
+        "rationale": "Expected 1056s versus 34s, error 3005.88%.",
+        "score": 70,
+        "evidence": [
+          "error=3005.88%",
+          "wiki-verify"
+        ],
+        "tags": [
+          "calibration",
+          "cost",
+          "verification"
+        ],
+        "data": {
+          "checkId": "wiki-verify",
+          "recommendedSeconds": 34.0,
+          "expectedSeconds": 1056.0,
+          "errorPercent": 3005.88
+        },
+        "changedPaths": [
+          "docs/ARCHITECTURE.md",
+          "docs/BACKEND_MODULE_MAP.md",
+          "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
+          "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/MeasurementBoundaryTests.cs",
+          "Modules/Lessons/AGENTS.md",
+          "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserStatePersistenceIntegrationTests.cs",
+          "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedLessonsContextCompositionIntegrationTests.cs",
+          "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
+        ],
+        "subjectIds": [
+          "wiki-verify"
+        ]
+      },
+      "decision": null,
+      "targetId": "",
+      "reason": "",
+      "eventHash": "959804945b44e0b085092de551a6dc3388b728d9b2bce2f7c72fc115cbe6deef"
     }
   ],
   "hashSchemaVersion": 2

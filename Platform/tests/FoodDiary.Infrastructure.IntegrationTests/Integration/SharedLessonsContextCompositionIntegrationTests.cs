@@ -18,6 +18,7 @@ using FoodDiary.Infrastructure.Persistence;
 
 using FoodDiary.Modules.Lessons.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,13 +28,20 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class SharedLessonsContextCompositionIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [Fact]
-    public void ModelContainsOnlyTwoOwnedEntities() {
+    public void ModelContainsOnlyLessonsOwnedEntities() {
         using var context = new LessonsDbContext(new DbContextOptionsBuilder<LessonsDbContext>()
             .UseNpgsql("Host=localhost;Database=model_only").Options);
-        Type[] expected = [typeof(NutritionLesson), typeof(UserLessonProgress)];
+        Type[] expected = [typeof(LessonCategoryDefinition), typeof(NutritionLesson), typeof(UserLessonProgress)];
         Assert.Equal(expected.OrderBy(type => type.Name, StringComparer.Ordinal),
             context.Model.GetEntityTypes().Select(entity => entity.ClrType).OrderBy(type => type.Name, StringComparer.Ordinal));
+        IEntityType? category = context.Model.FindEntityType(typeof(LessonCategoryDefinition));
+        Assert.NotNull(category);
         Assert.Multiple(
+            () => Assert.Equal("LessonCategoryDefinitions", category.GetTableName()),
+            () => Assert.Equal(
+                [nameof(LessonCategoryDefinition.Locale), nameof(LessonCategoryDefinition.Category)],
+                category.FindPrimaryKey()!.Properties.Select(property => property.Name),
+                StringComparer.Ordinal),
             () => Assert.Equal("NutritionLessons", context.Model.FindEntityType(typeof(NutritionLesson))!.GetTableName()),
             () => Assert.Equal("UserLessonProgress", context.Model.FindEntityType(typeof(UserLessonProgress))!.GetTableName()));
     }

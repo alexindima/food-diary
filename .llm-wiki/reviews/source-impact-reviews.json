@@ -23,13 +23,13 @@
         },
         {
           "path": "docs/ARCHITECTURE.md",
-          "sha256": "1c9b6851cb93b9776d5b8beb1e34de2149a6938fe79d23ae884ac86a0518ed42",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
+          "sha256": "beb1bc0fc7f1afe57239cf45a68d938e46421d92382cf403fef5f7607698a817",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
-          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
+          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:12.4961155Z"
+      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:30.7876466Z"
     },
     {
       "pageId": "module.frontend",
@@ -105,19 +105,19 @@
       "sources": [
         {
           "path": "docs/ARCHITECTURE.md",
-          "sha256": "1c9b6851cb93b9776d5b8beb1e34de2149a6938fe79d23ae884ac86a0518ed42",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
+          "sha256": "beb1bc0fc7f1afe57239cf45a68d938e46421d92382cf403fef5f7607698a817",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
-          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
+          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         }
       ],
-      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:13.2776461Z"
+      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:32.5369109Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -136,13 +136,13 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
-          "reviewReason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints."
+          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
+          "reviewReason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
-          "sha256": "cf57b717718076ace35868ab4fd1c3af946bdffaf09f337239fbcd248ba5e6ad",
-          "reviewReason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed."
+          "sha256": "503e78a01d093777a226a13d6863b1b0f1f9ca1e26891076bdac90e039de69b2",
+          "reviewReason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched."
         },
         {
           "path": "FoodDiary.ReadModel.Composition/AGENTS.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:13.9836494Z"
+      "reason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:36.0663743Z"
     },
     {
       "pageId": "system.architecture",
@@ -167,8 +167,8 @@
       "sources": [
         {
           "path": "docs/ARCHITECTURE.md",
-          "sha256": "1c9b6851cb93b9776d5b8beb1e34de2149a6938fe79d23ae884ac86a0518ed42",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
+          "sha256": "beb1bc0fc7f1afe57239cf45a68d938e46421d92382cf403fef5f7607698a817",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -182,8 +182,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "502b42ff7486d56c2746357a711e20083b79675092bedb3f1608e07fc8426f7b",
-          "reviewReason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request."
+          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -196,10 +196,10 @@
           "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
         }
       ],
-      "reason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow.",
-      "baseRef": "HEAD",
-      "gitHead": "decec45c573e076717b89aa836c0ae7392b9cf08",
-      "reviewedAtUtc": "2026-12-26T16:02:31.4591727Z"
+      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:37.2758088Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -229,19 +229,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "72d53ed840af54be6d7bbcb2ade09f6210d6ed1b9830646fc56ebacc9398bd2b",
-          "reviewReason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints."
-        },
-        {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "c00ce94e3cd0d3f34819cbd9f2b1050c1cef146c074e4a73236bc56b9c6c8a71",
-          "reviewReason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints."
+          "sha256": "8c16f4d1b0a98d67f093608b9ee32b6aa9b32be1771c837a747ba6050b0bc446",
+          "reviewReason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched."
         }
       ],
-      "reason": "Owner use cases moved within the same modules. Web models and routes remain unchanged. Existing stored-response types were retained. HTTP tests cover creation replay and admin and import endpoints.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:16.0991191Z"
+      "reason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:40.4083104Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -890,14 +885,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "c15611826711567b2d6669e1ed7e408082d4bbee39c468f05ef3ee6addd84d46",
-          "reviewReason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes."
+          "sha256": "64579ac3282e8c1c55540b96eecd405f04c5b2e69e36869fb199d5fd035dd2a0",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         }
       ],
-      "reason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:13.9716354Z"
+      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:42.3375053Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1311,14 +1306,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "001af160b4ef808937041fa302e132776f0cfffc1a7bd67f71364e49c15e3b0c",
-          "reviewReason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged."
+          "sha256": "b4b989dbaf5256d5574c4abec6e4f313774c44f76442e209624c5ecbe98520b2",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         }
       ],
-      "reason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:27.4343378Z"
+      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:44.1265899Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1353,8 +1348,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "dcb07cb4d6471538d9213a05879559681ff4ab80d856a6818fe918fdac4b378e",
-          "reviewReason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes."
+          "sha256": "9d558c1d30ac2e50f6cc51dfd776fc5c572b69c69c6b18465c72a67d5ffdbedf",
+          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1377,10 +1372,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:16.6507591Z"
+      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
+      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
+      "reviewedAtUtc": "2026-12-26T16:49:45.8561562Z"
     },
     {
       "pageId": "workflow-model-routing",

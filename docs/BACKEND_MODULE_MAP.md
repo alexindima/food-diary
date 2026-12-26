@@ -114,7 +114,7 @@ Use this file when deciding where backend code belongs.
 | Export PDF adapter | `Modules/Export/Infrastructure` | PDF rendering, localized report text, chart/image composition and bounded SSRF-protected image HTTP client; hosts explicitly compose infrastructure and resources | Shared DbContext/migrations, HTTP controllers, retained files, background jobs |
 | Statistics use cases | `Modules/Statistics/Application` | Nutrition statistics queries, summary composition, response models, date normalization, and legacy application assembly identity | Domain entities, persistence, provider adapters, HTTP transport, contracts, or empty wrapper layers |
 | Lessons contracts | `Modules/Lessons/Contracts` | Stable lesson administration capabilities and projection models consumed by Admin | Repository ports, aggregates, EF, HTTP transport |
-| Lessons domain | `Modules/Lessons/Domain` | `NutritionLesson`, `UserLessonProgress`, internal progress ID and invariants with preserved CLR identity | Application orchestration, EF mapping, transport |
+| Lessons domain | `Modules/Lessons/Domain` | `NutritionLesson`, `UserLessonProgress`, `LessonCategoryDefinition`, internal progress ID and invariants with preserved CLR identity | Application orchestration, EF mapping, transport |
 | Lessons scalar contracts | `Modules/Lessons/Domain.Contracts` | NutritionLessonId, LessonCategory and LessonDifficulty | Aggregates, repositories and application implementations |
 | Lessons application ports | `Modules/Lessons/Application.Abstractions` | Lesson repository ports and internal persistence projections | Stable cross-module contracts and EF implementations |
 | Lessons use cases | `Modules/Lessons/Application` | Lesson commands, queries, handlers, validators, services, mappings, and application registration | Persistence implementations and HTTP transport |
@@ -448,10 +448,11 @@ RecipeCommunity (two entities) and MealPlanning (six entities) also own runtime
 write contexts. MealPlanning delegates composed recipe/product reads through its port to
 ReadModel.Composition; user purge and migrations remain central. See ADR 0040.
 
-Lessons owns its two-entity runtime `LessonsDbContext`. Its repository receives only
-NutritionLesson and UserLessonProgress sets from that context; publication, locale
-filters and completion-count SQL stay together. Shared unit-of-work saving, central
-migrations and User cascade relationships remain unchanged (ADR 0040).
+Lessons owns `NutritionLesson`, `UserLessonProgress` and `LessonCategoryDefinition`
+in its runtime `LessonsDbContext`. Each `(Locale, Category)` pair has its own label,
+icon and color. The repository keeps publication filters, locale selection and
+completion counts together. Shared unit-of-work saving, central migrations and
+User cascade relationships remain unchanged (ADR 0040).
 
 DailyAdvices owns a single-entity runtime context for its no-tracking advice
 projections. Initializer seeding and historical migrations remain central;

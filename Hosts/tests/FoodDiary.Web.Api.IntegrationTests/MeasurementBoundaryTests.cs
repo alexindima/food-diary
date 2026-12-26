@@ -283,6 +283,7 @@ public sealed class MeasurementBoundaryTests(TestAuthApiWebApplicationFactory fa
         User user = CreateUser();
         user.SetTimeZone(zoneId);
         user.UpdatePersonalInfo(birthDate: new DateTime(1990, 1, 1, 0, 0, 0, DateTimeKind.Utc), gender: "M", height: 180);
+        user.UpdateActivity(ActivityLevel.Moderate);
         db.Users.Add(user);
         for (int i = 0; i <= 21; i++) {
             DateTime instant = TimeZoneInfo.ConvertTimeToUtc(today.AddDays(1 - i).AddMinutes(-1), zone);
