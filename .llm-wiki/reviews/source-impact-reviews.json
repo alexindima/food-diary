@@ -1090,14 +1090,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "e0e03a6c9950d863fbcc0e4a3a21853b8c8fe0d01047d2409f749ac47178a510",
-          "reviewReason": "Reviewed the Dependabot updates to FoodDiary.Web.Client/package.json. Only dependency versions changed. All 117 npm scripts and the @playwright/test range ^1.65.2 are unchanged, so the documented Chrome and Playwright invocation, responsive checks and evidence requirements remain accurate."
+          "sha256": "0096fd94e0d896e56a4716388f496e684edf7cdc8d84ea9beb7f3f43449c2f00",
+          "reviewReason": "Web package.json drops only the uuid, handlebars and concurrently shell-quote overrides. Playwright versions, browser commands, upload handling and screenshot requirements are unchanged."
         }
       ],
-      "reason": "The new rule adds side-by-side geometry checks to the client smoke suite at 390px and 1440px. These checks complement the existing browser, interaction, screenshot and responsive evidence requirements. The capture workflow is unchanged.",
+      "reason": "Web package.json drops only the uuid, handlebars and concurrently shell-quote overrides. Playwright versions, browser commands, upload handling and screenshot requirements are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
-      "reviewedAtUtc": "2026-12-26T01:12:22.6540606Z"
+      "gitHead": "c0b3aca9270b4dfb9c08e22bdfb924cdfdbd7bd2",
+      "reviewedAtUtc": "2026-12-26T20:29:10.7289573Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",

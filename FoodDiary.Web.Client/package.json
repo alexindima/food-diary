@@ -6,12 +6,7 @@
         "@angular/build": {
             "vite": "$vite"
         },
-        "handlebars": "4.7.10",
-        "minimatch": "11.0.10",
-        "concurrently": {
-            "shell-quote": "1.11.0"
-        },
-        "uuid": "^11.1.1"
+        "minimatch": "11.0.10"
     },
     "scripts": {
         "quality:validate": "node ../Tooling/WebQuality/cli.mjs validate",

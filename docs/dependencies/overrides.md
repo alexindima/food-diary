@@ -112,6 +112,18 @@ Angular development serving and tests, client/admin and Storybook builds, and
 the TechRadar build. Keep the web workspace's direct safe Vite minimum while
 other direct Vite consumers still require it.
 
+## Removed web and mobile npm overrides
+
+Reviewed and removed on 2026-12-27. The current parents cover the earlier
+security fixes without these overrides.
+
+| Workspace | Removed override | Resolution without the override |
+| --- | --- | --- |
+| Web | [`uuid ^11.1.1`](https://github.com/alexindima/food-diary/commit/801b9ceb41) | No installed consumer requests `uuid`, including in a fresh resolution. |
+| Web | [`handlebars 4.7.10`](https://github.com/alexindima/food-diary/commit/11128896f1) | `@boundaries/elements 3.3.4` and `@boundaries/policies 1.1.0` both require exactly `4.7.10`. |
+| Web | [`concurrently > shell-quote 1.11.0`](https://github.com/alexindima/food-diary/commit/106e810e70) | `concurrently 10.1.0` requires exactly `1.12.0`. The old override forced a downgrade. |
+| Mobile | [`brace-expansion 5.0.12`](https://github.com/alexindima/food-diary/commit/0b772788a2) | `minimatch 11.0.10` requires `^5.0.12`. The existing lockfile still resolves `5.0.12`. |
+
 ## Removed qs override
 
 Removed on 2026-10-25. The web workspace's global `qs 6.16.0` override
