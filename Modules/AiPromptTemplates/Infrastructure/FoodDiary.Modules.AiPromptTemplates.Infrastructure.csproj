@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj" />
+    <ProjectReference Include="../Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj" />
+    <ProjectReference Include="../Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj" />
+    <ProjectReference Include="../Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj" />
+    <ProjectReference Include="../PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj" />
+    <ProjectReference Include="../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

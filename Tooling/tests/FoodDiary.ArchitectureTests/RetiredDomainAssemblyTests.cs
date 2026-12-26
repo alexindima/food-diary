@@ -1,7 +1,7 @@
 using FoodDiary.Domain.Primitives;
-using FoodDiary.Modules.Ai.Contracts.Commands.UpsertAiPrompt;
-using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptRevisions;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetCompletedFoodRecognition;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Commands.UpsertAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptRevisions;
 using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntries;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Modules.Cycles.Contracts.Common;
@@ -57,8 +57,8 @@ public sealed class RetiredDomainAssemblyTests {
     [InlineData(typeof(IUsdaProductLinkService), "FoodDiary.Modules.Usda.Contracts")]
     [InlineData(typeof(IUsdaMealNutritionReadService), "FoodDiary.Modules.Usda.Contracts")]
     [InlineData(typeof(UsdaMealProductNutritionReadModel), "FoodDiary.Modules.Usda.Contracts")]
-    [InlineData(typeof(GetAiPromptRevisionsQuery), "FoodDiary.Modules.Ai.Contracts")]
-    [InlineData(typeof(UpsertAiPromptCommand), "FoodDiary.Modules.Ai.Contracts")]
+    [InlineData(typeof(GetAiPromptRevisionsQuery), "FoodDiary.Modules.AiPromptTemplates.Contracts")]
+    [InlineData(typeof(UpsertAiPromptCommand), "FoodDiary.Modules.AiPromptTemplates.Contracts")]
     [InlineData(typeof(GetCompletedFoodRecognitionQuery), "FoodDiary.Modules.Ai.Contracts")]
     [InlineData(typeof(IAchievementEvaluationOutbox), "FoodDiary.Modules.Gamification.Contracts")]
     [InlineData(typeof(UserCalorieSchedule), "FoodDiary.Modules.Users.Domain.Contracts")]

@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Ai.Contracts.Commands.UpsertAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Commands.UpsertAiPrompt;
 using FoodDiary.Modules.Products.Application.Queries.GetProducts;
 using FoodDiary.Application.Runtime.Common.Services;
 
@@ -13,6 +13,6 @@ public sealed class ModuleTelemetryOwnershipTests {
 
     [Fact]
     public void ResolveModule_RecognizesAnOwnerContractsRequestAssembly() =>
-        Assert.Equal("Ai", ModuleOperationTelemetry.ResolveModule(
+        Assert.Equal("AiPromptTemplates", ModuleOperationTelemetry.ResolveModule(
             typeof(UpsertAiPromptCommand).Assembly.GetName().Name));
 }

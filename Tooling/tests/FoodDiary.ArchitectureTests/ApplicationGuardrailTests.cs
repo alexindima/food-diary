@@ -186,6 +186,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             "DailyAdvices",
             "Dashboard",
             "Dietologist",
+            "AiPromptTemplates",
             "EmailTemplates",
             "Export",
             "FavoriteMeals",
@@ -1320,7 +1321,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
     public void ContentPromptAndCycleReadContracts_DoNotFallbackToAggregateDefaultReadModels() {
         string root = GetRepositoryRoot();
         string[] contractFiles = [
-            Path.Combine(root, "Modules", "Ai", "Application.Abstractions", "Common", "IAiPromptTemplateReadModelRepository.cs"),
+            Path.Combine(root, "Modules", "AiPromptTemplates", "Application.Abstractions", "Common", "IAiPromptTemplateReadModelRepository.cs"),
             Path.Combine(root, "Modules", "DailyAdvices", "Application.Abstractions", "Common", "IDailyAdviceReadModelRepository.cs"),
             Path.Combine(root, "Modules", "Cycles", "Application.Abstractions", "Common", "ICycleReadModelRepository.cs"),
         ];
@@ -1505,6 +1506,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
 
     [Theory]
     [InlineData("Admin")]
+    [InlineData("AiPromptTemplates")]
     [InlineData("EmailTemplates")]
     [InlineData("FeatureRollouts")]
     public void Queries_UseOwnerReadModelsInsteadOfUserAggregates(string module) {
@@ -1607,6 +1609,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
 
         string[] violations = [
             .. FindReferencesInFiles(root, serviceFiles, "FoodDiary.Modules.Ai.Domain.Entities"),
+            .. FindReferencesInFiles(root, serviceFiles, "FoodDiary.Modules.AiPromptTemplates.Domain.Entities"),
             .. FindReferencesInFiles(root, serviceFiles, "AiPromptTemplate>"),
             .. FindReferencesInFiles(root, serviceFiles, "aiPromptTemplateRepository.GetAllAsync"),
         ];
@@ -2279,7 +2282,8 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("Admin"), "Queries", "GetAdminEmailTemplates")),
             .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("Admin"), "Queries", "GetAdminTemplateRevisions")),
             .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("EmailTemplates"), "Queries")),
-            .. SourceScanner.SourceFiles(Path.Combine(applicationRoot, "Admin", "Queries", "GetAdminAiPrompts")),
+            .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("Admin"), "Queries", "GetAdminAiPrompts")),
+            .. ModuleSourceCatalog.RequiredFiles(Path.Combine(ModuleSourceCatalog.ApplicationRoot("AiPromptTemplates"), "Queries")),
             .. SourceScanner.SourceFiles(Path.Combine(applicationRoot, "Admin", "Queries", "GetAdminContentReports")),
         ];
 
@@ -2291,6 +2295,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             .. FindReferencesInFiles(root, contentQueryFiles, "IDailyAdviceReadRepository"),
             .. FindReferencesInFiles(root, contentQueryFiles, "FoodDiary.Modules.EmailTemplates.Domain.Entities"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IEmailTemplateReadRepository"),
+            .. FindReferencesInFiles(root, contentQueryFiles, "FoodDiary.Modules.AiPromptTemplates.Domain.Entities"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IAiPromptTemplateReadRepository"),
             .. FindReferencesInFiles(root, contentQueryFiles, "IContentReportReadRepository"),
         ];

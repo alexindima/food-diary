@@ -1,12 +1,12 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
 using System.Globalization;
 using FoodDiary.Testing;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptRevisions;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptRevisions;
 using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplateRevisions;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.EmailTemplates.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
-using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Audit.Contracts.Audit.Models;
 using FoodDiary.Email.Contracts.Email.Common;

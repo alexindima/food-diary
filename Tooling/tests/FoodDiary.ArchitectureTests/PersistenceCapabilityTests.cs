@@ -35,6 +35,7 @@ public sealed class PersistenceCapabilityTests {
     [InlineData("Modules/Billing/Infrastructure/Persistence/BillingPaymentRepository.cs", "DbSet<BillingPayment>")]
     [InlineData("Modules/Billing/Infrastructure/Persistence/BillingSubscriptionRepository.cs", "DbSet<BillingSubscription>")]
     [InlineData("Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs", "DbSet<BillingWebhookEvent>")]
+    [InlineData("Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplateRepository.cs", "DbSet<AiPromptTemplate>")]
     [InlineData("Modules/EmailTemplates/Infrastructure/Persistence/EmailTemplateRepository.cs", "DbSet<EmailTemplate>")]
     [InlineData("Modules/Notifications/Infrastructure/Persistence/NotificationRepository.cs", "DbSet<Notification>")]
     [InlineData("Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs", "DbSet<Notification>")]
@@ -131,7 +132,7 @@ public sealed class PersistenceCapabilityTests {
 
     [Fact]
     public void Scanner_RecognizesModuleEntitiesWithoutRootDbSets() {
-        const string source = "using FoodDiary.Modules.Ai.Domain.Entities; using Microsoft.EntityFrameworkCore; class Probe(DbSet<AiPromptRevision> revisions) { public object Read() => revisions.AsNoTracking(); }";
+        const string source = "using FoodDiary.Modules.AiPromptTemplates.Domain.Entities; using Microsoft.EntityFrameworkCore; class Probe(DbSet<AiPromptRevision> revisions) { public object Read() => revisions.AsNoTracking(); }";
         IReadOnlyDictionary<string, string[]> actual = PersistenceCapabilityScanner.Scan([("probe.cs", source)]);
         Assert.Equal(["entity:AiPromptRevision"], actual["probe.cs"], StringComparer.Ordinal);
     }

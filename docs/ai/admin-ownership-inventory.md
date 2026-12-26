@@ -21,6 +21,7 @@ references its own Domain explicitly; Presentation has no direct Domain referenc
 | Concern | Owner and boundary |
 | --- | --- |
 | Administrative commands and queries | Admin/Application. Foreign user, email, lesson and other operations use their owning module's contracts. |
+| AI prompt administration | Admin owns HTTP, authorization, audit and the outer edit transaction. AiPromptTemplates.Contracts provides template pages, revisions and edits. Ai.Contracts provides scenarios, previews and provider tests. |
 | ExchangeAdminImpersonationCommand | Admin/Contracts; consumed by Identity Presentation. Handlers remain in Admin/Application. |
 | Administrative read ports and projection models | Admin/Application.Abstractions. A port's location does not transfer ownership of foreign aggregates. |
 | AdminImpersonationSession | Admin/Domain. Actor and target are scalar UserId values from Users/Domain.Contracts; there are no foreign aggregate navigations. |

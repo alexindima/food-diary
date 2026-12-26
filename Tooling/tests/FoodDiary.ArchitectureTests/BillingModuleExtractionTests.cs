@@ -61,6 +61,20 @@ public sealed class BillingModuleExtractionTests {
         Assert.Contains("AddBillingModule()", source, StringComparison.Ordinal);
     }
     [Fact]
+    public void CancellationConfirmations_BelongToBillingWithoutAnIdentityRequest() {
+        string[] references = ProjectReferenceReader.ReadProjectReferences(
+            "Modules/Billing/Application/FoodDiary.Modules.Billing.Application.csproj");
+        Assert.Contains("FoodDiary.Modules.EmailTemplates.Contracts", references, StringComparer.Ordinal);
+        Assert.Contains("FoodDiary.Email.Contracts", references, StringComparer.Ordinal);
+        Assert.DoesNotContain("FoodDiary.Modules.Identity.Contracts", references, StringComparer.Ordinal);
+        foreach (string layer in new[] { "Application", "Contracts" }) {
+            string root = ArchitectureTestPaths.FromRoot("Modules", "Identity", layer);
+            Assert.Empty(SourceScanner.FindLinePatternViolations(root,
+                ["QueueSubscriptionCancellationEmail", "SubscriptionCancellationEmailContent"], requireSourceRoot: true));
+        }
+    }
+
+    [Fact]
     public void BillingTransactions_UseScopedCoordinatorAndKeepOwnerErrorTranslation() {
         string runner = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules/Billing/Infrastructure/Persistence/EfBillingTransactionRunner.cs"));
         string registration = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules/Billing/Infrastructure/ModuleRegistration.cs"));

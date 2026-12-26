@@ -25,6 +25,7 @@ sources:
   - Shared/FoodDiary.Integrations.Http/AGENTS.md
   - Shared/FoodDiary.Email.MailRelay/AGENTS.md
   - Modules/Admin/Infrastructure/AGENTS.md
+  - Modules/AiPromptTemplates/AGENTS.md
   - Modules/Billing/Infrastructure/AGENTS.md
   - FoodDiary.Presentation.Api/AGENTS.md
   - FoodDiary.Web.Api/AGENTS.md
@@ -46,11 +47,12 @@ monolith. Read the scoped `AGENTS.md` for every project touched by a change.
 | Application-facing ports and models | Owning module contracts plus narrow shared contract projects under `Shared/` |
 | Cross-cutting application execution pipeline | `FoodDiary.Application.Runtime` |
 | Business use cases | Owning module Application project under `Modules/<Module>/Application`; legacy assembly names may remain |
-| Billing use cases | `Modules/Billing/Application` |
+| Billing use cases | `Modules/Billing/Application` handles subscriptions and cancellation confirmations through EmailTemplates and the transactional outbox |
 | Marketing use cases | `Modules/Marketing/Application` |
 | Body measurements | `Modules/BodyMetrics` application, Domain, ports, repositories and mappings; Users-owned identity seam |
-| AI use cases, usage and prompt ownership | `Modules/Ai` application, ports, Domain, persistence model and provider adapters; Users profile contracts and shared context seams |
-| Admin orchestration and impersonation | `Modules/Admin`: application, ports, independent impersonation domain, adapters and explicit persistence model; template commands go to EmailTemplates, role changes go to Users and shared SSO stays central |
+| AI use cases and usage | `Modules/Ai` owns provider calls, preview rendering, consent checks, quotas and recognition jobs |
+| AI prompt catalog | `Modules/AiPromptTemplates` owns text, revisions, validation and cached localized resolution |
+| Admin orchestration and impersonation | `Modules/Admin`: application, ports, independent impersonation domain, adapters and explicit persistence model; catalog commands go to EmailTemplates and AiPromptTemplates, role changes go to Users and shared SSO stays central |
 
 | Product catalog and mutation ownership | `Modules/Products` Domain, application, ports/contracts, persistence model, adapters and focused tests; the narrow Products FoodQuality assembly owns the reusable formula. Products/Recipes mutation uses Serializable transactions with whole-attempt retries under ADR 0035. |
 | Meal diary aggregate ownership | `Modules/Meals/Domain` owns Meal, items, AI sessions/items and meal-only value types; scalar IDs/enums use Domain.Contracts, external EF relationships use central composition, and shared context/migrations remain central |
@@ -135,8 +137,8 @@ see docs/ai/application-domain-boundaries.md for scope and transitive limitation
 
 ADR 0039 separates owner Presentation.Contracts (wire DTOs) from Presentation.Mappings (pure response transformations). Module Presentation assemblies no longer reference foreign controller assemblies. Mappers consume narrow application/scalar contracts and DTOs; Dashboard public snapshot/query declarations now live in Dashboard.Contracts. The exact project matrix and PresentationContractBoundaryTests enforce these boundaries.
 
-Template requests are in EmailTemplates.Contracts. Email delivery and login-event
-APIs are in Identity.Contracts. Weight and
+Template requests are in EmailTemplates.Contracts and AiPromptTemplates.Contracts.
+Billing queues subscription messages. Identity.Contracts owns login-event requests. Weight and
 waist reads are in BodyMetrics.Contracts. Admin uses an impersonation-only token
 issuer. Image cleanup/ownership and product/recipe/cycle errors use existing narrow
 owner contracts. See [the extraction](../../docs/ai/remaining-consumer-boundaries.md).

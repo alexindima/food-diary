@@ -2,7 +2,9 @@ using System.Data;
 using System.Data.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Infrastructure;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
 using FoodDiary.Modules.Users.Infrastructure;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -92,8 +94,8 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
         IUserAiProfileReadService profiles = Substitute.For<IUserAiProfileReadService>();
         profiles.GetAiProfileAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(
             new UserAiProfileModel(user.Id, "en", 5000, 4200, HasAcceptedAiConsent: true, HasAssignedPremium: true)));
-        IAiPromptProvider prompts = Substitute.For<IAiPromptProvider>();
-        prompts.GetPromptAsync("text-parse", "en", Arg.Any<CancellationToken>()).Returns("prompt");
+        ISender prompts = Substitute.For<ISender>();
+        prompts.Send(new ResolveAiPromptQuery("text-parse", "en"), Arg.Any<CancellationToken>()).Returns("prompt");
         using var transport = new MeteredResponses();
         using var http = new HttpClient(transport);
         var client = new OpenAiFoodClient(http, Options.Create(new OpenAiOptions { ApiKey = "offline", MaxOutputTokens = 4096 }),
@@ -130,8 +132,8 @@ public sealed class AiQuotaAccountingIntegrationTests(PostgresDatabaseFixture da
         IUserAiProfileReadService profiles = Substitute.For<IUserAiProfileReadService>();
         profiles.GetAiProfileAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(
             new UserAiProfileModel(user.Id, "en", 5000, 9000, HasAcceptedAiConsent: true, HasAssignedPremium: true)));
-        IAiPromptProvider prompts = Substitute.For<IAiPromptProvider>();
-        prompts.GetPromptAsync("text-parse", "en", Arg.Any<CancellationToken>()).Returns("prompt");
+        ISender prompts = Substitute.For<ISender>();
+        prompts.Send(new ResolveAiPromptQuery("text-parse", "en"), Arg.Any<CancellationToken>()).Returns("prompt");
         using var transport = new MeteredResponses(compareEstimates: true);
         using var http = new HttpClient(transport);
         var client = new OpenAiFoodClient(http, Options.Create(new OpenAiOptions { ApiKey = "offline", MaxOutputTokens = 4096 }),

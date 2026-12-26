@@ -7,7 +7,9 @@ using FoodDiary.Modules.Ai.Domain.Entities;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Infrastructure.Persistence;
-using FoodDiary.Modules.Ai.Infrastructure.Persistence;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
+using FoodDiary.Modules.AiPromptTemplates.Domain.Entities;
+using FoodDiary.Modules.AiPromptTemplates.Infrastructure.Persistence;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
@@ -139,7 +141,7 @@ public sealed class AiUsageRepositoryIntegrationTests(PostgresDatabaseFixture da
         await repository.AddAsync(AiPromptTemplate.Create("Vision", "ru", "Analyze image", isActive: false));
         await context.SaveChangesAsync();
 
-        IReadOnlyList<AiPromptTemplateReadModel> allReadModels = await repository.GetAllReadModelsAsync();
+        IReadOnlyList<AiPromptTemplateReadModel> scenarioTemplates = await repository.GetScenarioTemplatesAsync();
         AiPromptTemplate? byKey = await repository.GetByKeyAsync("nutrition", "en");
         AiPromptTemplate? tracked = await repository.GetByKeyAsync("nutrition", "en");
         Assert.NotNull(tracked);
@@ -148,7 +150,7 @@ public sealed class AiUsageRepositoryIntegrationTests(PostgresDatabaseFixture da
         await context.SaveChangesAsync();
         AiPromptTemplate? updated = await repository.GetByKeyAsync("nutrition", "en");
 
-        Assert.Equal(["nutrition", "vision"], [.. allReadModels.Select(template => template.Key)]);
+        Assert.Equal(["nutrition", "vision"], [.. scenarioTemplates.Select(template => template.Key)]);
         Assert.Equal(nutrition.Id, byKey?.Id);
         Assert.Equal(2, updated?.Version);
         Assert.False(updated?.IsActive);
@@ -171,10 +173,10 @@ public sealed class AiUsageRepositoryIntegrationTests(PostgresDatabaseFixture da
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
         database.AiPromptTemplates.Add(AiPromptTemplate.Create("concurrent", "en", "Original"));
         await database.SaveChangesAsync();
-        DbContextOptions<AiDbContext> options = new DbContextOptionsBuilder<AiDbContext>()
+        DbContextOptions<AiPromptTemplatesDbContext> options = new DbContextOptionsBuilder<AiPromptTemplatesDbContext>()
             .UseNpgsql(database.Database.GetConnectionString()).Options;
-        await using var first = new AiDbContext(options);
-        await using var second = new AiDbContext(options);
+        await using var first = new AiPromptTemplatesDbContext(options);
+        await using var second = new AiPromptTemplatesDbContext(options);
         var firstRepository = new AiPromptTemplateRepository(first.AiPromptTemplates);
         var secondRepository = new AiPromptTemplateRepository(second.AiPromptTemplates);
         AiPromptTemplate winner = Assert.IsType<AiPromptTemplate>(await firstRepository.GetByKeyAsync("concurrent", "en"));
@@ -201,10 +203,10 @@ public sealed class AiUsageRepositoryIntegrationTests(PostgresDatabaseFixture da
     [InlineData("ru", false)]
     public async Task PromptConcurrentCreate_ConflictsOnlyForSameKeyAndLocale(string secondLocale, bool conflicts) {
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
-        DbContextOptions<AiDbContext> options = new DbContextOptionsBuilder<AiDbContext>()
+        DbContextOptions<AiPromptTemplatesDbContext> options = new DbContextOptionsBuilder<AiPromptTemplatesDbContext>()
             .UseNpgsql(database.Database.GetConnectionString()).Options;
-        await using var first = new AiDbContext(options);
-        await using var second = new AiDbContext(options);
+        await using var first = new AiPromptTemplatesDbContext(options);
+        await using var second = new AiPromptTemplatesDbContext(options);
         var firstRepository = new AiPromptTemplateRepository(first.AiPromptTemplates);
         var secondRepository = new AiPromptTemplateRepository(second.AiPromptTemplates);
         Assert.Null(await firstRepository.GetByKeyAsync("create-race", "en"));

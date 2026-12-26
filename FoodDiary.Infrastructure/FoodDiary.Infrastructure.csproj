@@ -22,6 +22,8 @@
     <ProjectReference Include="../Modules/Admin/PersistenceModel/FoodDiary.Modules.Admin.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj" />
     <ProjectReference Include="../Modules/Ai/PersistenceModel/FoodDiary.Modules.Ai.PersistenceModel.csproj" />
+    <ProjectReference Include="../Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj" />
+    <ProjectReference Include="../Modules/AiPromptTemplates/PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj" />
     <ProjectReference Include="../Modules/Billing/PersistenceModel/FoodDiary.Modules.Billing.PersistenceModel.csproj" />
     <ProjectReference Include="../Modules/BodyMetrics/Domain/FoodDiary.Modules.BodyMetrics.Domain.csproj" />

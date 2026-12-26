@@ -1,3 +1,4 @@
+using FoodDiary.Modules.AiPromptTemplates.PersistenceModel;
 using FoodDiary.Modules.EmailTemplates.PersistenceModel;
 using FoodDiary.Modules.Favorites.PersistenceModel;
 using FoodDiary.Modules.FeatureRollouts.PersistenceModel;
@@ -50,6 +51,7 @@ public sealed class ScalarPersistenceBoundaryTests {
     [InlineData(typeof(GamificationPersistenceModelRegistration), "Gamification")]
     [InlineData(typeof(NotificationsPersistenceModelRegistration), "Notifications")]
     [InlineData(typeof(AiPersistenceModelRegistration), "Ai")]
+    [InlineData(typeof(AiPromptTemplatesPersistenceModelRegistration), "AiPromptTemplates")]
     [InlineData(typeof(ImagesPersistenceModelBuilderExtensions), "Images")]
     [InlineData(typeof(CyclesPersistenceModelRegistration), "Cycles")]
     [InlineData(typeof(BodyMetricsPersistenceModelRegistration), "BodyMetrics")]

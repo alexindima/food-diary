@@ -1,3 +1,6 @@
+using FoodDiary.Modules.AiPromptTemplates.Domain.Entities;
+using FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.Common;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Domain.Entities;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
@@ -8,7 +11,7 @@ using FoodDiary.Modules.EmailTemplates.Application.Commands.UpsertEmailTemplate;
 using FoodDiary.Modules.Users.Application.Commands.CreateUserByAdministrator;
 using FoodDiary.Modules.Users.Application.Commands.SetUserPasswordByAdministrator;
 using FoodDiary.Modules.Users.Application.Commands.UpdateUserByAdministrator;
-using FoodDiary.Modules.Ai.Application.Commands.UpsertAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Application.Commands.UpsertAiPrompt;
 using FoodDiary.Modules.Users.Contracts.Queries.GetFilteredUsersForAdministration;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserForAdministration;
@@ -395,7 +398,7 @@ public partial class AdminFeatureTests {
         var repository = new InMemoryAiPromptTemplateRepository(template);
         var handler = new UpsertAdminAiPromptCommandHandler(RequestTestSender.Create(new UpsertAiPromptCommandHandler(repository)));
 
-        AiPromptTemplateReadModel original = Assert.Single(await repository.GetAllReadModelsAsync());
+        AiPromptTemplateReadModel original = Assert.Single(await repository.GetPageReadModelsAsync(1, 1));
         Result<AdminAiPromptModel> result = await handler.Handle(
             new UpsertAdminAiPromptCommand("MEAL_SUMMARY", "EN", "New prompt", IsActive: false, ExpectedRevision: original.Revision),
             CancellationToken.None);
@@ -823,7 +826,7 @@ public partial class AdminFeatureTests {
         public IReadOnlyList<AiPromptTemplate> Templates => _templates;
         public int UpdateCallCount { get; private set; }
 
-        public Task<IReadOnlyList<AiPromptTemplateReadModel>> GetAllReadModelsAsync(CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<AiPromptTemplateReadModel>> GetScenarioTemplatesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<AiPromptTemplateReadModel>>([.. _templates.Select(ToReadModel)]);
 
         public Task<IReadOnlyList<AiPromptTemplateReadModel>> GetPageReadModelsAsync(

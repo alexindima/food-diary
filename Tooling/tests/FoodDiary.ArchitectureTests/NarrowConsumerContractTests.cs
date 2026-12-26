@@ -3,6 +3,7 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class NarrowConsumerContractTests {
     [Theory]
+    [InlineData("FoodDiary.Modules.AiPromptTemplates.Contracts")]
     [InlineData("FoodDiary.Modules.EmailTemplates.Contracts")]
     [InlineData("FoodDiary.Modules.Favorites.Contracts")]
     [InlineData("FoodDiary.Modules.FeatureRollouts.Contracts")]
@@ -42,6 +43,7 @@ public sealed class NarrowConsumerContractTests {
     }
 
     [Theory]
+    [InlineData("AiPromptTemplates")]
     [InlineData("EmailTemplates")]
     [InlineData("Favorites")]
     [InlineData("FeatureRollouts")]

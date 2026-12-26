@@ -41,18 +41,21 @@ public sealed class ModuleAggregateIsolationTests {
         Assert.False(context.Database.HasPendingModelChanges());
     }
 
-    [Fact]
-    public void EmailTemplateRelocation_PreservesExistingTablesAndRevisionOwnership() {
+    [Theory]
+    [InlineData("EmailTemplates", "EmailTemplate", "EmailTemplateRevision", "EmailTemplates", "EmailTemplateRevisions")]
+    [InlineData("AiPromptTemplates", "AiPromptTemplate", "AiPromptRevision", "AiPromptTemplates", "AiPromptRevisions")]
+    public void TemplateRelocation_PreservesExistingTablesAndRevisionOwnership(
+        string module, string templateName, string revisionName, string templateTable, string revisionTable) {
         using FoodDiaryDbContext context = CreateContext();
-        IEntityType template = Assert.Single(context.Model.GetEntityTypes(), entity => entity.ClrType.Name is "EmailTemplate");
-        IEntityType revision = Assert.Single(context.Model.GetEntityTypes(), entity => entity.ClrType.Name is "EmailTemplateRevision");
+        IEntityType template = Assert.Single(context.Model.GetEntityTypes(), entity => string.Equals(entity.ClrType.Name, templateName, StringComparison.Ordinal));
+        IEntityType revision = Assert.Single(context.Model.GetEntityTypes(), entity => string.Equals(entity.ClrType.Name, revisionName, StringComparison.Ordinal));
         IForeignKey? ownership = revision.FindOwnership();
         Assert.NotNull(ownership);
         Assert.Multiple(
-            () => Assert.Equal("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplate", template.ClrType.FullName),
-            () => Assert.Equal("FoodDiary.Modules.EmailTemplates.Domain.Entities.EmailTemplateRevision", revision.ClrType.FullName),
-            () => Assert.Equal("EmailTemplates", template.GetTableName()),
-            () => Assert.Equal("EmailTemplateRevisions", revision.GetTableName()),
+            () => Assert.Equal($"FoodDiary.Modules.{module}.Domain.Entities.{templateName}", template.ClrType.FullName),
+            () => Assert.Equal($"FoodDiary.Modules.{module}.Domain.Entities.{revisionName}", revision.ClrType.FullName),
+            () => Assert.Equal(templateTable, template.GetTableName()),
+            () => Assert.Equal(revisionTable, revision.GetTableName()),
             () => Assert.Same(template, ownership.PrincipalEntityType),
             () => Assert.Equal("TemplateId", Assert.Single(ownership.Properties).Name),
             () => Assert.Equal(DeleteBehavior.Cascade, ownership.DeleteBehavior));

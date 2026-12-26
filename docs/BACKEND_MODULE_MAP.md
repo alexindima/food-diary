@@ -40,7 +40,7 @@ this does not establish independent databases. See [ADR 0038](adr/0038-read-mode
 
 Users Contracts owns semantic capabilities/models/errors; Users Application/Abstractions
 owns aggregate/repository ports. Identity owns authentication ports.
-EmailTemplates.Contracts exposes the template catalog. Admin owns role-audit reader ports; Billing owns its
+EmailTemplates.Contracts and AiPromptTemplates.Contracts expose their respective catalogs. Admin owns role-audit reader ports; Billing owns its
 Marketing-implemented conversion recorder; Dietologist owns its two parsing helpers.
 The former central Application.Abstractions aggregator is retired; generic technical
 contracts live in narrow Shared projects. CurrentUserAccessResolver and the shared single-use
@@ -151,7 +151,8 @@ Use this file when deciding where backend code belongs.
 | Marketing infrastructure | `Modules/Marketing/Infrastructure` | Attribution repository adapter and complete module registration | HTTP transport, central migrations, cleanup scheduling |
 | Notifications | `Modules/Notifications` | Feed/preferences orchestration, notification/subscription aggregates and IDs, application ports/payloads, explicit EF model, repositories/outbox adapter and web-push provider; legacy Application assembly and CLR namespaces preserved | Users-owned preference storage, central DbContext/migrations/snapshot and multi-stream outbox engine/replay, HTTP/SignalR and JobManager composition roots |
 | Users | `Modules/Users` | Complete User Domain, UserId contracts, application, role/goal mappings, tracked UserRepository and separate read adapters, focused tests | Shared application contracts, DbContext/migrations/snapshot and Identity authentication flows/providers |
-| Identity | `Modules/Identity` | Authentication, account recovery, sessions, login events, credentials workflows and message composition | User aggregate, template catalog, shared authentication and email transport, migrations |
+| Identity | `Modules/Identity` | Authentication, account recovery, sessions, login events, credential workflows and account messages | User aggregate, template catalog, shared authentication and email transport, migrations |
+| AiPromptTemplates | [Modules/AiPromptTemplates](../Modules/AiPromptTemplates) | Localized prompts, activation, revisions, variable rules, cached resolution and EF mapping | Provider request execution, preview rendering, quotas, administrative permissions, central migrations |
 | EmailTemplates | [Modules/EmailTemplates](../Modules/EmailTemplates) | Localized template content, active lookup, fallback cache, version history, staged edits and EF mapping | Admin HTTP and audit, caller-specific message rendering, outbox and transport, central migrations |
 | Persistence/technical implementations | `FoodDiary.Infrastructure` | Full DbContext/migrations/snapshot and cross-module EF mappings; runtime engines live in Shared/FoodDiary.Persistence.Runtime, authentication binding/storage in Shared/FoodDiary.Authentication.Infrastructure | HTTP controllers, host startup, external provider orchestration |
 | External adapters | owning module Infrastructure plus `Shared/FoodDiary.Email.MailRelay` and `Shared/FoodDiary.Integrations.Http` | Provider clients/options, MailRelay transport, MailInbox Admin bridge, shared bounded HTTP primitives | EF migrations, core domain workflows, generic provider umbrella composition |
@@ -256,7 +257,7 @@ Exercises ownership: `Modules/Exercises/Application` owns slices and read-servic
 
 ## Ai physical ownership
 
-Ai owns Application, Application/Abstractions, Domain, Infrastructure/Model and Infrastructure under `Modules/Ai`. Application keeps its legacy assembly/CLR identity. AiUsage/AiPromptTemplate and quota ledger ownership, provider/cache/consent semantics, Users-owned User and DbContext seams and consumers are source-audited in `docs/ai/ai-ownership-inventory.md`. Admin invokes semantic administration capabilities; Meals AI entities remain Meals-owned. Provider HTTP/options live in Ai Infrastructure. Focused tests live under Modules/Ai/tests; central PostgreSQL/HTTP/mixed suites remain with their owners.
+Ai owns provider execution, workbench scenarios and previews, recognition jobs, consent checks and the usage ledger. It resolves active text through `ResolveAiPromptQuery`. The administrative editor combines one uncached projection of supported keys and locales with the provider response format. Catalog edits, conflict detection and persistence belong to AiPromptTemplates. The three hosts compose both modules. See [AI ownership](ai/ai-ownership-inventory.md).
 
 ## Dashboard logical extraction
 
@@ -383,8 +384,10 @@ ADR 0039 separates reused wire DTOs into owner `Presentation.Contracts` and pure
 
 ## Narrow consumer capabilities
 
-EmailTemplates.Contracts owns catalog requests and content projections.
-Identity.Contracts owns email delivery and login-event APIs and the
+EmailTemplates.Contracts owns email catalog requests and content projections.
+Billing resolves and renders the cancellation message inside its existing serialized
+workflow. Enqueue and the handled marker share one transaction. Identity retains
+account messages. Identity.Contracts owns login-event APIs and the
 impersonation-only token issuer. BodyMetrics.Contracts owns weight/waist read
 services and immutable results. Products/Recipes/Cycles error factories live in
 existing Contracts; image cleanup and ownership capabilities live in existing

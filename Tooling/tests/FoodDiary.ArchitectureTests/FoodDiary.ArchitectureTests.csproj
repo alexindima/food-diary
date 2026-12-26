@@ -37,6 +37,10 @@
     <ProjectReference Include="../../../Modules/Ai/Application.Abstractions/FoodDiary.Modules.Ai.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj" />
     <ProjectReference Include="../../../Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj" />
+    <ProjectReference Include="../../../Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj" />
+    <ProjectReference Include="../../../Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj" />
+    <ProjectReference Include="../../../Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj" />
+    <ProjectReference Include="../../../Modules/AiPromptTemplates/PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj" />
     <ProjectReference Include="../../../Modules/Billing/Application.Abstractions/FoodDiary.Modules.Billing.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../Modules/Billing/Application/FoodDiary.Modules.Billing.Application.csproj" />
     <ProjectReference Include="../../../Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj" />

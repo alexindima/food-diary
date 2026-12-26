@@ -1,6 +1,10 @@
 # Identity ownership inventory
 
-This inventory records the original extraction. Identity retains authentication emails and `QueueSubscriptionCancellationEmailCommand`. [EmailTemplates](../../Modules/EmailTemplates/AGENTS.md) now owns template requests and revisions.
+## Current email ownership
+
+Identity composes account emails in `Application/Authentication`. [EmailTemplates](../../Modules/EmailTemplates/AGENTS.md) owns template selection and revisions. [Billing](../../Modules/Billing/Application/AGENTS.md) renders and queues subscription cancellation confirmations in `SendCancellationConfirmationsCommandHandler`. Its application references EmailTemplates.Contracts and the shared email contracts directly.
+
+The sections below record the original Identity extraction.
 
 ## Moved to Modules/Identity
 

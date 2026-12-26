@@ -13,15 +13,15 @@
     "docs/**/*.md"
   ],
   "summary": {
-    "dotnetProjects": 481,
-    "testProjects": 167,
+    "dotnetProjects": 490,
+    "testProjects": 170,
     "frontendProjects": 5,
     "applicationModules": 0,
-    "extractedApplicationModules": 36,
-    "backendBusinessModules": 36,
+    "extractedApplicationModules": 37,
+    "backendBusinessModules": 37,
     "controllers": 123,
     "endpoints": 416,
-    "agentGuides": 302,
+    "agentGuides": 303,
     "documentationPages": 262
   },
   "dotnet": {
@@ -84,6 +84,8 @@
           "Modules/Admin/PersistenceModel/FoodDiary.Modules.Admin.PersistenceModel.csproj",
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
           "Modules/Ai/PersistenceModel/FoodDiary.Modules.Ai.PersistenceModel.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Modules/AiPromptTemplates/PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj",
           "Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj",
           "Modules/Billing/PersistenceModel/FoodDiary.Modules.Billing.PersistenceModel.csproj",
           "Modules/BodyMetrics/Domain/FoodDiary.Modules.BodyMetrics.Domain.csproj",
@@ -212,6 +214,7 @@
           "Modules/Admin/Infrastructure/FoodDiary.Modules.Admin.Infrastructure.csproj",
           "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj",
           "Modules/Ai/Infrastructure/FoodDiary.Modules.Ai.Infrastructure.csproj",
+          "Modules/AiPromptTemplates/Infrastructure/FoodDiary.Modules.AiPromptTemplates.Infrastructure.csproj",
           "Modules/Billing/Infrastructure/FoodDiary.Modules.Billing.Infrastructure.csproj",
           "Modules/BodyMetrics/Application/FoodDiary.Modules.BodyMetrics.Application.csproj",
           "Modules/BodyMetrics/Infrastructure/FoodDiary.Modules.BodyMetrics.Infrastructure.csproj",
@@ -302,6 +305,7 @@
           "Modules/Admin/Infrastructure/FoodDiary.Modules.Admin.Infrastructure.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Infrastructure/FoodDiary.Modules.Ai.Infrastructure.csproj",
+          "Modules/AiPromptTemplates/Infrastructure/FoodDiary.Modules.AiPromptTemplates.Infrastructure.csproj",
           "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
           "Modules/Billing/Infrastructure/FoodDiary.Modules.Billing.Infrastructure.csproj",
           "Modules/BodyMetrics/Application/FoodDiary.Modules.BodyMetrics.Application.csproj",
@@ -569,6 +573,7 @@
           "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj",
           "Modules/Ai/Infrastructure/FoodDiary.Modules.Ai.Infrastructure.csproj",
           "Modules/Ai/Presentation/FoodDiary.Modules.Ai.Presentation.csproj",
+          "Modules/AiPromptTemplates/Infrastructure/FoodDiary.Modules.AiPromptTemplates.Infrastructure.csproj",
           "Modules/Billing/Infrastructure/FoodDiary.Modules.Billing.Infrastructure.csproj",
           "Modules/Billing/Presentation/FoodDiary.Modules.Billing.Presentation.csproj",
           "Modules/BodyMetrics/Application/FoodDiary.Modules.BodyMetrics.Application.csproj",
@@ -1185,6 +1190,7 @@
           "Modules/Admin/Contracts/FoodDiary.Modules.Admin.Contracts.csproj",
           "Modules/Admin/Domain/FoodDiary.Modules.Admin.Domain.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
           "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
           "Modules/Billing/Domain.Contracts/FoodDiary.Modules.Billing.Domain.Contracts.csproj",
           "Modules/BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj",
@@ -1374,6 +1380,10 @@
           "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
           "Modules/BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj",
           "Modules/ContentReports/Application.Abstractions/FoodDiary.Modules.ContentReports.Application.Abstractions.csproj",
           "Modules/ContentReports/Application/FoodDiary.Modules.ContentReports.Application.csproj",
@@ -1614,6 +1624,7 @@
         "projectReferences": [
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
         ],
@@ -1633,6 +1644,7 @@
           "Modules/Ai/Application.Abstractions/FoodDiary.Modules.Ai.Application.Abstractions.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
           "Modules/Images/Contracts/FoodDiary.Modules.Images.Contracts.csproj",
           "Modules/Images/Service.Contracts/FoodDiary.Modules.Images.Service.Contracts.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
@@ -1662,6 +1674,7 @@
         ],
         "isTestProject": false,
         "projectReferences": [
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
@@ -1804,6 +1817,7 @@
           "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
           "Modules/Images/Application.Abstractions/FoodDiary.Modules.Images.Application.Abstractions.csproj",
           "Modules/Images/Application/FoodDiary.Modules.Images.Application.csproj",
           "Modules/Images/Service.Contracts/FoodDiary.Modules.Images.Service.Contracts.csproj",
@@ -1887,6 +1901,7 @@
           "Modules/Ai/Application.Abstractions/FoodDiary.Modules.Ai.Application.Abstractions.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
           "Modules/Ai/Infrastructure/FoodDiary.Modules.Ai.Infrastructure.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Results/FoodDiary.Results.csproj",
           "Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj"
@@ -1958,6 +1973,256 @@
         ]
       },
       {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Application.Abstractions",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Application.Abstractions",
+        "path": "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Application",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Application",
+        "path": "Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Contracts",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Contracts",
+        "path": "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Domain",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Domain",
+        "path": "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Shared/FoodDiary.Domain.Primitives/FoodDiary.Domain.Primitives.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Infrastructure",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Infrastructure",
+        "path": "Modules/AiPromptTemplates/Infrastructure/FoodDiary.Modules.AiPromptTemplates.Infrastructure.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Modules/AiPromptTemplates/PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj",
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.Relational",
+            "version": null
+          },
+          {
+            "name": "Npgsql",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.PersistenceModel",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.PersistenceModel",
+        "path": "Modules/AiPromptTemplates/PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.Relational",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Application.Tests",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Application.Tests",
+        "path": "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
+          "Shared/FoodDiary.Application.Runtime/FoodDiary.Application.Runtime.csproj",
+          "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
+          "Shared/FoodDiary.Results/FoodDiary.Results.csproj",
+          "Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.Extensions.DependencyInjection",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "NSubstitute",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Domain.Tests",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Domain.Tests",
+        "path": "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Domain.Tests/FoodDiary.Modules.AiPromptTemplates.Domain.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.AiPromptTemplates.Infrastructure.Tests",
+        "assemblyName": "FoodDiary.Modules.AiPromptTemplates.Infrastructure.Tests",
+        "path": "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Infrastructure.Tests/FoodDiary.Modules.AiPromptTemplates.Infrastructure.Tests.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": true,
+        "projectReferences": [
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Modules/AiPromptTemplates/Infrastructure/FoodDiary.Modules.AiPromptTemplates.Infrastructure.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "coverlet.collector",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.InMemory",
+            "version": null
+          },
+          {
+            "name": "Microsoft.NET.Test.Sdk",
+            "version": null
+          },
+          {
+            "name": "NSubstitute",
+            "version": null
+          },
+          {
+            "name": "xunit",
+            "version": null
+          },
+          {
+            "name": "xunit.runner.visualstudio",
+            "version": null
+          }
+        ]
+      },
+      {
         "name": "FoodDiary.Modules.Billing.Application.Abstractions",
         "assemblyName": "FoodDiary.Modules.Billing.Application.Abstractions",
         "path": "Modules/Billing/Application.Abstractions/FoodDiary.Modules.Billing.Application.Abstractions.csproj",
@@ -1991,12 +2256,13 @@
           "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
           "Modules/Billing/Domain.Contracts/FoodDiary.Modules.Billing.Domain.Contracts.csproj",
           "Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj",
-          "Modules/Identity/Contracts/FoodDiary.Modules.Identity.Contracts.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Marketing/Contracts/FoodDiary.Modules.Marketing.Contracts.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Authentication.Contracts/FoodDiary.Authentication.Contracts.csproj",
+          "Shared/FoodDiary.Email.Contracts/FoodDiary.Email.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj"
         ],
         "packageReferences": [
@@ -2176,6 +2442,7 @@
           "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
           "Modules/Billing/Domain.Contracts/FoodDiary.Modules.Billing.Domain.Contracts.csproj",
           "Modules/Billing/Domain/FoodDiary.Modules.Billing.Domain.csproj",
+          "Modules/EmailTemplates/Contracts/FoodDiary.Modules.EmailTemplates.Contracts.csproj",
           "Modules/Marketing/Application.Abstractions/FoodDiary.Modules.Marketing.Application.Abstractions.csproj",
           "Modules/Marketing/Contracts/FoodDiary.Modules.Marketing.Contracts.csproj",
           "Modules/Marketing/Domain/FoodDiary.Modules.Marketing.Domain.csproj",
@@ -2186,6 +2453,7 @@
           "Modules/Users/Domain/FoodDiary.Modules.Users.Domain.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Authentication.Contracts/FoodDiary.Authentication.Contracts.csproj",
+          "Shared/FoodDiary.Email.Contracts/FoodDiary.Email.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj",
           "Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj"
         ],
@@ -13084,6 +13352,10 @@
           "Modules/Ai/Domain/FoodDiary.Modules.Ai.Domain.csproj",
           "Modules/Ai/Infrastructure/FoodDiary.Modules.Ai.Infrastructure.csproj",
           "Modules/Ai/PersistenceModel/FoodDiary.Modules.Ai.PersistenceModel.csproj",
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj",
+          "Modules/AiPromptTemplates/Infrastructure/FoodDiary.Modules.AiPromptTemplates.Infrastructure.csproj",
           "Modules/Billing/Application.Abstractions/FoodDiary.Modules.Billing.Application.Abstractions.csproj",
           "Modules/Billing/Application/FoodDiary.Modules.Billing.Application.csproj",
           "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
@@ -15449,6 +15721,10 @@
           "Modules/Ai/Application.Abstractions/FoodDiary.Modules.Ai.Application.Abstractions.csproj",
           "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj",
           "Modules/Ai/Contracts/FoodDiary.Modules.Ai.Contracts.csproj",
+          "Modules/AiPromptTemplates/Application.Abstractions/FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.csproj",
+          "Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj",
+          "Modules/AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj",
+          "Modules/AiPromptTemplates/PersistenceModel/FoodDiary.Modules.AiPromptTemplates.PersistenceModel.csproj",
           "Modules/Billing/Application.Abstractions/FoodDiary.Modules.Billing.Application.Abstractions.csproj",
           "Modules/Billing/Application/FoodDiary.Modules.Billing.Application.csproj",
           "Modules/Billing/Contracts/FoodDiary.Modules.Billing.Contracts.csproj",
@@ -15636,6 +15912,9 @@
       "Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/FoodDiary.Modules.Ai.Domain.Tests.csproj",
       "Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/FoodDiary.Modules.Ai.Infrastructure.Tests.csproj",
       "Modules/Ai/tests/FoodDiary.Modules.Ai.Presentation.Tests/FoodDiary.Modules.Ai.Presentation.Tests.csproj",
+      "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests.csproj",
+      "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Domain.Tests/FoodDiary.Modules.AiPromptTemplates.Domain.Tests.csproj",
+      "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Infrastructure.Tests/FoodDiary.Modules.AiPromptTemplates.Infrastructure.Tests.csproj",
       "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/FoodDiary.Modules.Billing.Application.Tests.csproj",
       "Modules/Billing/tests/FoodDiary.Modules.Billing.Domain.Tests/FoodDiary.Modules.Billing.Domain.Tests.csproj",
       "Modules/Billing/tests/FoodDiary.Modules.Billing.Infrastructure.Tests/FoodDiary.Modules.Billing.Infrastructure.Tests.csproj",
@@ -15861,6 +16140,10 @@
     {
       "name": "Ai",
       "project": "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj"
+    },
+    {
+      "name": "AiPromptTemplates",
+      "project": "Modules/AiPromptTemplates/Application/FoodDiary.Modules.AiPromptTemplates.Application.csproj"
     },
     {
       "name": "Billing",
@@ -18985,6 +19268,7 @@
       "Modules/Ai/Infrastructure/AGENTS.md",
       "Modules/Ai/PersistenceModel/AGENTS.md",
       "Modules/Ai/tests/AGENTS.md",
+      "Modules/AiPromptTemplates/AGENTS.md",
       "Modules/Billing/AGENTS.md",
       "Modules/Billing/Application.Abstractions/AGENTS.md",
       "Modules/Billing/Application/AGENTS.md",

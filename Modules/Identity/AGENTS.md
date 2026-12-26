@@ -14,15 +14,15 @@ remain protected by RequireTelegramBotSecret despite AllowAnonymous.
 
 Identity owns authentication, account recovery, external login, token issuance,
 login auditing, initial-admin bootstrap and message composition for account flows.
-Authentication and Email remain logical areas inside one application assembly.
+Billing owns subscription cancellation confirmations.
 
-Consumer email delivery and login-event APIs live in Identity.Contracts.
+Account email and login-event APIs live in Identity.Contracts.
 Application.Abstractions retains internal repository and provider ports. Admin
 uses IImpersonationTokenIssuer, not the generic JWT generator. JWT implementation
 and claims remain owned by Identity Infrastructure.
 
 Application, Domain, Contracts and Presentation now use their canonical project-and-folder namespaces.
-Internal authentication/provider and repository ports belong to Identity Application.Abstractions; consumer email delivery and login-event capabilities belong to Identity.Contracts. Shared email transport/outbox and IAdminSsoCodeStore remain central. The User/Role CLR graph and credential state belong to Users Domain. Users Infrastructure owns the tracked UserRepository; Identity application uses Users capabilities, not aggregate repository ports. Keep shared DbContext and migrations/snapshot central. External provider implementations and shared SSO/Redis storage,
+Internal authentication/provider and repository ports belong to Identity Application.Abstractions; account email and login-event capabilities belong to Identity.Contracts. Shared email transport/outbox and IAdminSsoCodeStore remain central. The User/Role CLR graph and credential state belong to Users Domain. Users Infrastructure owns the tracked UserRepository; Identity application uses Users capabilities, not aggregate repository ports. Keep shared DbContext and migrations/snapshot central. External provider implementations and shared SSO/Redis storage,
 MailInbox/MailRelay integration and hosts remain with their current owners. Identity-specific SignalR, refresh-cookie and Telegram-secret presentation adapters belong to `Modules/Identity/Presentation`; Google/Telegram validators and options are owned by Identity
 Infrastructure/Providers with explicit AddIdentityProvider composition.
 The ordinary `AdminSsoService` protocol now belongs to Identity Infrastructure;

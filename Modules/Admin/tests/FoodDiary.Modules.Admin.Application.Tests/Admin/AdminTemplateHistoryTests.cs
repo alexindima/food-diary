@@ -1,4 +1,6 @@
-using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptRevisions;
+using FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.Common;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptRevisions;
 using FoodDiary.Modules.EmailTemplates.Contracts.Queries.GetEmailTemplateRevisions;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common;
@@ -6,7 +8,7 @@ using FoodDiary.Testing;
 using FoodDiary.Modules.EmailTemplates.Application.Queries.GetEmailTemplateRevisions;
 using FoodDiary.Modules.EmailTemplates.Application.Queries.GetEmailTemplates;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptRevisions;
+using FoodDiary.Modules.AiPromptTemplates.Application.Queries.GetAiPromptRevisions;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminTemplateRevisions;

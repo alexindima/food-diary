@@ -200,7 +200,7 @@ DbContext, migrations and snapshot retain their existing owners. CLR namespaces,
 security behavior and EF/HTTP contracts are unchanged. See
 `docs/ai/users-domain-extraction.md` for residual seams and verification evidence.
 
-Identity uses sibling Application, Application.Abstractions, Contracts, Domain, Infrastructure, PersistenceModel and Presentation projects under `Modules/Identity`. Assembly names and folder namespaces follow `FoodDiary.Modules.Identity.<Layer>`. Authentication and Email remain feature areas in Application. Public bootstrap and login-event cleanup requests are dispatched through the mediator; handlers retain explicit save and batch boundaries. The namespace migration preserves the relational schema and historical migration metadata.
+Identity uses sibling Application, Application.Abstractions, Contracts, Domain, Infrastructure, PersistenceModel and Presentation projects under `Modules/Identity`. Assembly names and folder namespaces follow `FoodDiary.Modules.Identity.<Layer>`. Authentication includes account message composition. Billing owns subscription cancellation confirmations. Public bootstrap and login-event cleanup requests are dispatched through the mediator; handlers retain explicit save and batch boundaries. The namespace migration preserves the relational schema and historical migration metadata.
 
 ## Admin physical ownership
 
@@ -241,8 +241,15 @@ See [the central Infrastructure ownership audit](architecture/infrastructure-bou
 for remaining module adapters, intentionally shared database mechanisms and mixed
 components that require separate design. Identity owns the login-event repository.
 [EmailTemplates](../Modules/EmailTemplates/AGENTS.md) owns template revisions,
-exact lookups and cached localized content. Admin, Identity and Dietologist
-use its requests through ISender. All three hosts compose AddEmailTemplatesModule.
+exact lookups and cached localized content. Admin, Identity, Billing and Dietologist
+use its requests through ISender. Billing renders cancellation confirmations and
+enqueues them with the handled marker in one serialized transaction.
+
+[AiPromptTemplates](../Modules/AiPromptTemplates/AGENTS.md) owns localized prompt
+text, revision checks, variable validation and the five-minute resolution cache.
+Ai composes scenarios with the provider response format and handles previews,
+test calls, consent and quotas. Admin retains authorization and audit. The API,
+JobManager and Initializer register both template modules explicitly.
 
 Identity also owns JWT generation and password algorithms, wired as singletons by
 `AddIdentityAuthenticationInfrastructure` in API, Initializer and JobManager. Users

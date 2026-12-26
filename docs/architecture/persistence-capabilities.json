@@ -76,13 +76,13 @@
       "reason": "Shares owner and asset key builders with deletion and transfer. Pins the existing connection under session advisory locks. Only the final row-locked database change is retriable. Clean entry excludes caller transactions and shared pending writes.",
       "technicalSourceSha256": "088932337e8f50f9a01983978f077041a3a87b19c7ea353631a7a7e5cce78a36"
     },
-    "Modules/Ai/Infrastructure/Persistence/AiDbContext.cs": {
-      "module": "Ai",
+    "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplatesDbContext.cs": {
+      "module": "AiPromptTemplates",
       "capabilities": [
         "context:SaveChangesAsync"
       ],
       "reason": "Owner context delegates saving to EF and translates only the public AiPromptTemplates key/locale unique constraint into a concurrency conflict. No retry or additional writes; shared unit of work retains rollback ownership.",
-      "technicalSourceSha256": "66205382ec189f2ed6174852fb0c06acfc0da386f2154cf7f87fa78b45aafcc0"
+      "technicalSourceSha256": "ccfddb2a396f77a77ecedd3f9fc7ed72003672d3ee335d95da238b4efc01ce12"
     },
     "Modules/Gamification/Infrastructure/ModuleRegistration.cs": {
       "module": "Gamification",
@@ -405,22 +405,22 @@
       "reason": "Admin purge uses only owner tables and binds the live shared transaction on every invocation. Users retains save, rollback and commit ownership; preserve bulk predicates, child-first ordering and cancellation, verified with PostgreSQL scope-reuse and failed-user continuation tests.",
       "technicalSourceSha256": "fe84a4caaba412963c39f9b534744532eda4ce441c54b368405ded99e5871511"
     },
-    "Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs": {
-      "module": "Ai",
+    "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptProvider.cs": {
+      "module": "AiPromptTemplates",
       "capabilities": [
         "entity:AiPromptTemplate"
       ],
-      "reason": "Ai-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+      "reason": "Resolve the active localized text or its English fallback with one untracked scalar query in a short scope. The existing cache lifetime and built-in fallback are preserved."
     },
-    "Modules/Ai/Infrastructure/Persistence/AiPromptTemplateRepository.cs": {
-      "module": "Ai",
+    "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplateRepository.cs": {
+      "module": "AiPromptTemplates",
       "capabilities": [
         "entity:AiPromptRevision",
         "entity:AiPromptTemplate",
         "tracked:AiPromptTemplate",
         "write:AiPromptTemplate"
       ],
-      "reason": "Ai-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed. Reads at most 50 owned revision projections without tracking; snapshots are captured by the owning aggregate on update."
+      "reason": "Read bounded prompt projections and revision history without tracking. Load one tracked owner aggregate by key and locale to stage edits and revision capture under the caller transaction."
     },
     "Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs": {
       "module": "Ai",
@@ -1966,8 +1966,8 @@
       ],
       "reason": "Read-only scoped owner query of one user and quota period, with orphaned reservation totals in the same SQL statement. Only aggregate counters leave the adapter."
     },
-    "Modules/Ai/Infrastructure/ModuleRegistration.cs": {
-      "module": "Ai",
+    "Modules/AiPromptTemplates/Infrastructure/AiPromptTemplatesModuleRegistration.cs": {
+      "module": "AiPromptTemplates",
       "capabilities": [
         "context:CreateModuleContext",
         "context:CurrentTransaction",
@@ -1975,8 +1975,16 @@
         "entity:AiPromptTemplate",
         "tracked:AiPromptTemplate"
       ],
+      "reason": "Register the scoped template context with the shared unit of work. Bind its template set to the owner repository and join the live transaction on each relational operation. The caller retains commit and rollback.",
+      "technicalSourceSha256": "eeef4133f6869b8a178945eff5dc41553bf9dd676923a80be2141c05688a155f"
+    },
+    "Modules/Ai/Infrastructure/ModuleRegistration.cs": {
+      "module": "Ai",
+      "capabilities": [
+        "context:CreateModuleContext"
+      ],
       "reason": "Registers the scoped owner context for coordinated writes and quota balance snapshots, with separate typed options for independent quota/job transactions. The singleton prompt preview renderer uses only the request factory and adds no persistence access.",
-      "technicalSourceSha256": "75e50feb57a1b87dfb4ec7701acc5980167607772f5fb00e4cf8740525f5ef03"
+      "technicalSourceSha256": "dde9af3b91fd430a03a3bddac94d7588242b860d62c9baa956a2c0fb579d5ece"
     },
     "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs": {
       "module": "Users",

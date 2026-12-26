@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7858,
+    "productionFiles": 7866,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1123,
-    "criticalSymbolsWithTestReferences": 1062,
+    "criticalSymbols": 1124,
+    "criticalSymbolsWithTestReferences": 1063,
     "criticalSymbolsWithoutTestReferences": 61,
     "debtMarkers": 12
   },
@@ -3626,11 +3626,19 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Ai.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.AiPromptTemplates.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Billing.cs",
@@ -3722,11 +3730,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "nonBlankLines": 113,
+      "nonBlankLines": 115,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.26
+      "structuralRiskScore": 2.3
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContextFactory.cs",
@@ -3794,11 +3802,11 @@
     },
     {
       "path": "FoodDiary.Initializer/Program.cs",
-      "nonBlankLines": 410,
+      "nonBlankLines": 412,
       "decisionPoints": 52,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 86.2
+      "structuralRiskScore": 86.24
     },
     {
       "path": "FoodDiary.Initializer/Properties/AssemblyInfo.cs",
@@ -3834,11 +3842,11 @@
     },
     {
       "path": "FoodDiary.JobManager/Program.cs",
-      "nonBlankLines": 113,
+      "nonBlankLines": 115,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.76
+      "structuralRiskScore": 3.8
     },
     {
       "path": "FoodDiary.JobManager/Services/AchievementEvaluationOutboxJob.cs",
@@ -6002,11 +6010,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "nonBlankLines": 238,
+      "nonBlankLines": 240,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.76
+      "structuralRiskScore": 7.8
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiTaskConfigurationExtensions.cs",
@@ -28401,30 +28409,6 @@
       "structuralRiskScore": 0.12
     },
     {
-      "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptProvider.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
-    },
-    {
-      "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptTemplateReadModelRepository.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
-      "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptTemplateWriteRepository.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
       "path": "Modules/Ai/Application.Abstractions/Common/IAiQuotaBalanceQuery.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -28537,20 +28521,12 @@
       "structuralRiskScore": 0.28
     },
     {
-      "path": "Modules/Ai/Application.Abstractions/Prompts/AiPromptCatalog.cs",
-      "nonBlankLines": 33,
-      "decisionPoints": 10,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.66
-    },
-    {
       "path": "Modules/Ai/Application.Abstractions/Prompts/AiPromptDraftValidation.cs",
-      "nonBlankLines": 13,
+      "nonBlankLines": 14,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.76
+      "structuralRiskScore": 25.78
     },
     {
       "path": "Modules/Ai/Application/AssemblyInfo.cs",
@@ -28737,14 +28713,6 @@
       "structuralRiskScore": 11.88
     },
     {
-      "path": "Modules/Ai/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs",
-      "nonBlankLines": 43,
-      "decisionPoints": 7,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.36
-    },
-    {
       "path": "Modules/Ai/Application/Common/Validation/RecognitionImagesValidation.cs",
       "nonBlankLines": 8,
       "decisionPoints": 7,
@@ -28761,28 +28729,12 @@
       "structuralRiskScore": 0.3
     },
     {
-      "path": "Modules/Ai/Application/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQueryHandler.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.24
-    },
-    {
       "path": "Modules/Ai/Application/Queries/GetAiPromptScenarios/GetAiPromptScenariosQueryHandler.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 25,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.46
-    },
-    {
-      "path": "Modules/Ai/Application/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQueryHandler.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.28
+      "structuralRiskScore": 8.5
     },
     {
       "path": "Modules/Ai/Application/Queries/GetAiUsageForUser/GetAiUsageForUserQueryHandler.cs",
@@ -28914,11 +28866,11 @@
     },
     {
       "path": "Modules/Ai/Application/Services/OpenAiFoodService.cs",
-      "nonBlankLines": 235,
+      "nonBlankLines": 240,
       "decisionPoints": 34,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 55.7
+      "structuralRiskScore": 55.8
     },
     {
       "path": "Modules/Ai/Contracts/Commands/ProcessNextFoodRecognition/ProcessNextFoodRecognitionCommand.cs",
@@ -28937,14 +28889,6 @@
       "structuralRiskScore": 0.12
     },
     {
-      "path": "Modules/Ai/Contracts/Commands/UpsertAiPrompt/UpsertAiPromptCommand.cs",
-      "nonBlankLines": 11,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
-    },
-    {
       "path": "Modules/Ai/Contracts/Models/AiPromptDraft.cs",
       "nonBlankLines": 3,
       "decisionPoints": 0,
@@ -28953,28 +28897,12 @@
       "structuralRiskScore": 0.06
     },
     {
-      "path": "Modules/Ai/Contracts/Models/AiPromptRevisionReadModel.cs",
-      "nonBlankLines": 3,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
-    },
-    {
       "path": "Modules/Ai/Contracts/Models/AiPromptScenarioModel.cs",
-      "nonBlankLines": 5,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
-    },
-    {
-      "path": "Modules/Ai/Contracts/Models/AiPromptTemplateReadModel.cs",
-      "nonBlankLines": 25,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Ai/Contracts/Models/AiUsageBreakdown.cs",
@@ -29089,23 +29017,7 @@
       "structuralRiskScore": 0.08
     },
     {
-      "path": "Modules/Ai/Contracts/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQuery.cs",
-      "nonBlankLines": 6,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
-    },
-    {
       "path": "Modules/Ai/Contracts/Queries/GetAiPromptScenarios/GetAiPromptScenariosQuery.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
-    },
-    {
-      "path": "Modules/Ai/Contracts/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQuery.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -29143,22 +29055,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
-    },
-    {
-      "path": "Modules/Ai/Domain/Entities/AiPromptRevision.cs",
-      "nonBlankLines": 18,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.86
-    },
-    {
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "nonBlankLines": 60,
-      "decisionPoints": 4,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.2
     },
     {
       "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
@@ -29199,14 +29095,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 8.18
-    },
-    {
-      "path": "Modules/Ai/Domain/ValueObjects/Ids/AiPromptTemplateId.cs",
-      "nonBlankLines": 9,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/Ai/Domain/ValueObjects/Ids/AiUsageId.cs",
@@ -29258,35 +29146,19 @@
     },
     {
       "path": "Modules/Ai/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 47,
-      "decisionPoints": 1,
+      "nonBlankLines": 31,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.44
+      "structuralRiskScore": 0.62
     },
     {
       "path": "Modules/Ai/Infrastructure/Persistence/AiDbContext.cs",
-      "nonBlankLines": 26,
-      "decisionPoints": 1,
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.02
-    },
-    {
-      "path": "Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs",
-      "nonBlankLines": 33,
-      "decisionPoints": 7,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.16
-    },
-    {
-      "path": "Modules/Ai/Infrastructure/Persistence/AiPromptTemplateRepository.cs",
-      "nonBlankLines": 76,
-      "decisionPoints": 8,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.52
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Ai/Infrastructure/Persistence/AiQuotaBalanceQuery.cs",
@@ -29466,11 +29338,11 @@
     },
     {
       "path": "Modules/Ai/PersistenceModel/AiPersistenceModelRegistration.cs",
-      "nonBlankLines": 14,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Ai/PersistenceModel/AiQuotaPeriod.cs",
@@ -29503,14 +29375,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.12
-    },
-    {
-      "path": "Modules/Ai/PersistenceModel/Configurations/AiPromptTemplateConfiguration.cs",
-      "nonBlankLines": 27,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.54
     },
     {
       "path": "Modules/Ai/PersistenceModel/Configurations/AiQuotaPeriodConfiguration.cs",
@@ -29807,6 +29671,222 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 6.7
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptProvider.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptTemplateReadModelRepository.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptTemplateWriteRepository.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs",
+      "nonBlankLines": 43,
+      "decisionPoints": 7,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 13.36
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application/DependencyInjection.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQueryHandler.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.18
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptScenarioTemplates/GetAiPromptScenarioTemplatesQueryHandler.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.2
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQueryHandler.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.28
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Application/Queries/ResolveAiPrompt/ResolveAiPromptQueryHandler.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.18
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Commands/UpsertAiPrompt/UpsertAiPromptCommand.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Models/AiPromptRevisionReadModel.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Models/AiPromptTemplateReadModel.cs",
+      "nonBlankLines": 25,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.cs",
+      "nonBlankLines": 34,
+      "decisionPoints": 10,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 15.68
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQuery.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/GetAiPromptScenarioTemplates/GetAiPromptScenarioTemplatesQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQuery.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/ResolveAiPrompt/ResolveAiPromptQuery.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptRevision.cs",
+      "nonBlankLines": 18,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.86
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
+      "nonBlankLines": 60,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 7.2
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Domain/ValueObjects/Ids/AiPromptTemplateId.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Infrastructure/AiPromptTemplatesModuleRegistration.cs",
+      "nonBlankLines": 31,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.12
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Infrastructure/AssemblyInfo.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptProvider.cs",
+      "nonBlankLines": 32,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.14
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplateRepository.cs",
+      "nonBlankLines": 81,
+      "decisionPoints": 9,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 15.12
+    },
+    {
+      "path": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplatesDbContext.cs",
+      "nonBlankLines": 22,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.94
+    },
+    {
+      "path": "Modules/AiPromptTemplates/PersistenceModel/AiPromptTemplatesPersistenceModelRegistration.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/AiPromptTemplates/PersistenceModel/Configurations/AiPromptTemplateConfiguration.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.54
     },
     {
       "path": "Modules/Billing/Application.Abstractions/Common/BillingErrors.cs",
@@ -30354,11 +30434,19 @@
     },
     {
       "path": "Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs",
-      "nonBlankLines": 72,
-      "decisionPoints": 11,
+      "nonBlankLines": 83,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.94
+      "structuralRiskScore": 18.66
+    },
+    {
+      "path": "Modules/Billing/Application/Commands/SendCancellationConfirmations/SubscriptionCancellationEmailContent.cs",
+      "nonBlankLines": 84,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.18
     },
     {
       "path": "Modules/Billing/Application/Commands/SendTelegramCancellationConfirmations/SendTelegramCancellationConfirmationsCommandHandler.cs",
@@ -43033,22 +43121,6 @@
       "structuralRiskScore": 0.46
     },
     {
-      "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommandHandler.cs",
-      "nonBlankLines": 23,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.46
-    },
-    {
-      "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/SubscriptionCancellationEmailContent.cs",
-      "nonBlankLines": 85,
-      "decisionPoints": 7,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.2
-    },
-    {
       "path": "Modules/Identity/Contracts/Authentication/Commands/BootstrapInitialAdmin/BootstrapInitialAdminCommand.cs",
       "nonBlankLines": 8,
       "decisionPoints": 0,
@@ -43247,14 +43319,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
-    },
-    {
-      "path": "Modules/Identity/Contracts/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommand.cs",
-      "nonBlankLines": 11,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Identity/Contracts/Errors/IdentityErrors.cs",
@@ -65658,20 +65722,6 @@
       "coveredThrough": []
     },
     {
-      "name": "QueueSubscriptionCancellationEmailCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommandHandler.cs",
-      "line": 10,
-      "testReferenceCount": 3,
-      "testReferences": [
-        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/SubscriptionCancellationEmailTests.Boundaries.cs",
-        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/SubscriptionCancellationEmailTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
-      ],
-      "coverageKind": "direct-symbol-reference",
-      "coveredThrough": []
-    },
-    {
       "name": "ReconcileAchievementsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
@@ -66224,12 +66274,13 @@
       "name": "SendCancellationConfirmationsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs",
-      "line": 16,
-      "testReferenceCount": 3,
+      "line": 17,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationEmailBoundaries.cs",
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationEmailTests.cs",
-        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.CancellationEmail.cs"
+        "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedBillingContextIntegrationTests.CancellationEmail.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -67147,14 +67198,14 @@
     {
       "name": "UpsertAiPromptCommandHandler",
       "role": "CommandHandler",
-      "path": "Modules/Ai/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs",
+      "path": "Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs",
       "line": 13,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.cs",
-        "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptAdministrationServiceTests.cs",
-        "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptWorkbenchTests.cs",
-        "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Behaviors/OwnerRequestTransactionTests.cs",
+        "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests/AiPromptAdministrationServiceTests.cs",
+        "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests/AiPromptCatalogTests.cs",
+        "Modules/AiPromptTemplates/tests/FoodDiary.Modules.AiPromptTemplates.Application.Tests/OwnerRequestTransactionTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -69808,7 +69859,7 @@
     {
       "name": "GetAiPromptRevisionsQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Ai/Application/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQueryHandler.cs",
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQueryHandler.cs",
       "line": 8,
       "testReferenceCount": 2,
       "testReferences": [
@@ -69819,10 +69870,22 @@
       "coveredThrough": []
     },
     {
+      "name": "GetAiPromptScenarioTemplatesQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptScenarioTemplates/GetAiPromptScenarioTemplatesQueryHandler.cs",
+      "line": 8,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "GetAiPromptScenariosQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/GetAiPromptScenarios/GetAiPromptScenariosQueryHandler.cs",
-      "line": 9,
+      "line": 11,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptWorkbenchTests.cs"
@@ -69833,7 +69896,7 @@
     {
       "name": "GetAiPromptTemplatesQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Ai/Application/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQueryHandler.cs",
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQueryHandler.cs",
       "line": 9,
       "testReferenceCount": 2,
       "testReferences": [
@@ -72240,6 +72303,18 @@
         "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
         "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "ResolveAiPromptQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/AiPromptTemplates/Application/Queries/ResolveAiPrompt/ResolveAiPromptQueryHandler.cs",
+      "line": 7,
+      "testReferenceCount": 1,
+      "testReferences": [
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",

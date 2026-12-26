@@ -16,6 +16,7 @@ using FoodDiary.Modules.Images.PersistenceModel;
 using FoodDiary.Modules.Gamification.PersistenceModel;
 using FoodDiary.Modules.Lessons.PersistenceModel;
 using FoodDiary.Modules.Hydration.PersistenceModel;
+using FoodDiary.Modules.AiPromptTemplates.PersistenceModel;
 using FoodDiary.Modules.EmailTemplates.PersistenceModel;
 using FoodDiary.Modules.Identity.PersistenceModel;
 using FoodDiary.Modules.Exercises.PersistenceModel;
@@ -58,6 +59,7 @@ public sealed partial class FoodDiaryDbContext(DbContextOptions<FoodDiaryDbConte
         modelBuilder.ApplyAdminPersistenceModel();
         modelBuilder.ApplyAiPersistenceModel();
         modelBuilder.ApplyUsersPersistenceModel();
+        modelBuilder.ApplyAiPromptTemplatesPersistenceModel();
         modelBuilder.ApplyEmailTemplatesPersistenceModel();
         modelBuilder.ApplyIdentityPersistenceModel();
         modelBuilder.ApplyAuditPersistenceModel();

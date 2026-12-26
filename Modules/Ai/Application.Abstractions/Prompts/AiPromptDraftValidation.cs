@@ -1,10 +1,11 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Prompts;
 using FoodDiary.Modules.Ai.Contracts.Models;
 
 namespace FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 
 public static class AiPromptDraftValidation {
     public static bool IsValid(AiPromptDraft draft, bool requireImage) =>
-        draft.Locale is "en" or "ru" && AiPromptCatalog.IsValid(draft.Key, draft.PromptText)
+        AiPromptCatalog.Locales.Contains(draft.Locale, StringComparer.Ordinal) && AiPromptCatalog.IsValid(draft.Key, draft.PromptText)
         && draft.Text?.Length is not > 2048
         && (!string.Equals(draft.Key, "text-parse", StringComparison.Ordinal) || !string.IsNullOrWhiteSpace(draft.Text))
         && (draft.Key is not ("vision" or "product-label") || !requireImage || (draft.ImageAssetId is { } id && id != Guid.Empty))

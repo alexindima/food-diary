@@ -24,6 +24,7 @@ public sealed class JobManagerGuardrailTests {
         string[] expectedRegistrations = [
             "AddApplicationRuntime",
             "AddAiModule",
+            "AddAiPromptTemplatesModule",
             "AddBillingModule",
             "AddDietologistModule",
             "AddEmailTemplatesModule",

@@ -1,6 +1,6 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptTemplates;
-using FoodDiary.Modules.Ai.Contracts.Models;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptTemplates;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Admin.Application.Mappings;
 using FoodDiary.Modules.Admin.Application.Models;

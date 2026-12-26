@@ -8,6 +8,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
     private static readonly string[] CoordinatedModules = [
         "Admin",
         "Ai",
+        "AiPromptTemplates",
         "Billing",
         "BodyMetrics",
         "ContentReports",
@@ -66,7 +67,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
     }
 
     [Theory]
-    [InlineData("Ai", "ModuleRegistration.cs")]
+    [InlineData("AiPromptTemplates", "AiPromptTemplatesModuleRegistration.cs")]
     [InlineData("EmailTemplates", "EmailTemplatesModuleRegistration.cs")]
     [InlineData("Identity", "IdentityModuleRegistration.cs")]
     [InlineData("Users", "UsersModuleRegistration.cs")]
@@ -78,7 +79,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
     }
 
     [Theory]
-    [InlineData("Ai", "ModuleRegistration.cs")]
+    [InlineData("AiPromptTemplates", "AiPromptTemplatesModuleRegistration.cs")]
     [InlineData("Gamification", "ModuleRegistration.cs")]
     [InlineData("EmailTemplates", "EmailTemplatesModuleRegistration.cs")]
     [InlineData("Identity", "IdentityModuleRegistration.cs")]
@@ -138,6 +139,10 @@ public sealed class ModuleContextFactoryBoundaryTests {
         Assert.Contains("GetRequiredService<IIndependentModuleContextOptionsFactory>()", source, StringComparison.Ordinal);
         Assert.Contains(".CreateOptions<AiDbContext>()", source, StringComparison.Ordinal);
         Assert.Contains(".CreateModuleContext<AiDbContext>", source, StringComparison.Ordinal);
+        // Only AiPromptTemplates still needs to enlist prompt reads in the caller transaction.
+        Assert.DoesNotContain("IModuleTransactionCoordinator", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("CurrentTransaction", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("FoodDiaryDbContext", source, StringComparison.Ordinal);
     }
     [Theory]
     [InlineData("Users", "Users/UserCleanupService.cs")]

@@ -1,3 +1,4 @@
+using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Billing.Application.Abstractions.Common;
 using FoodDiary.Modules.Billing.Application.Abstractions.Models;
@@ -6,22 +7,23 @@ using FoodDiary.Modules.Billing.Contracts.Commands.SendCancellationConfirmations
 using FoodDiary.Modules.Billing.Contracts.Models;
 using FoodDiary.Modules.Billing.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Billing.Domain.Entities;
-using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Results;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FoodDiary.Modules.Billing.Application.Tests.Billing;
 
 public partial class BillingFeatureTests {
     [Fact]
-    public async Task CancellationEmail_QueueResultFailureLeavesTheIntentRetryable() {
+    public async Task CancellationEmail_TemplateFailureLeavesTheIntentRetryable() {
         var fixture = new CancellationEmailFixture();
-        fixture.Sender.Send(Arg.Any<QueueSubscriptionCancellationEmailCommand>(), Arg.Any<CancellationToken>())
-            .Returns(Result.Failure(new Error("Email.Unavailable", "Unavailable.")));
+        fixture.Sender.Send(Arg.Any<ResolveEmailTemplateQuery>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<EmailTemplateContent?>(new InvalidOperationException("Synthetic template failure")));
 
         Assert.Equal(new BillingCancellationEmailRunResult(0, 0, 1), await fixture.RunAsync());
         Assert.Null(fixture.Rows[0].ConfirmationEmailHandledAtUtc);
+        Assert.Empty(fixture.Outbox.ReceivedCalls());
     }
 
     [Fact]
@@ -35,7 +37,8 @@ public partial class BillingFeatureTests {
             throw new OperationCanceledException(cancellation.Token);
         });
         var handler = new SendCancellationConfirmationsCommandHandler(repository, new NoOpBillingTransactionRunner(),
-            Substitute.For<ISender>(), TimeProvider.System, NullLogger<SendCancellationConfirmationsCommandHandler>.Instance);
+            Substitute.For<ISender>(), new EmailOptions(), Substitute.For<IEmailOutbox>(), TimeProvider.System,
+            NullLogger<SendCancellationConfirmationsCommandHandler>.Instance);
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => handler.Handle(new SendCancellationConfirmationsCommand(100), cancellation.Token));
         await repository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
@@ -47,7 +50,8 @@ public partial class BillingFeatureTests {
     public async Task CancellationEmail_InvalidBatchDoesNotReadPendingIntents(int batch) {
         IBillingCancellationRepository repository = Substitute.For<IBillingCancellationRepository>();
         var handler = new SendCancellationConfirmationsCommandHandler(repository, new NoOpBillingTransactionRunner(),
-            Substitute.For<ISender>(), TimeProvider.System, NullLogger<SendCancellationConfirmationsCommandHandler>.Instance);
+            Substitute.For<ISender>(), new EmailOptions(), Substitute.For<IEmailOutbox>(), TimeProvider.System,
+            NullLogger<SendCancellationConfirmationsCommandHandler>.Instance);
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => handler.Handle(new SendCancellationConfirmationsCommand(batch), CancellationToken.None));
         Assert.Empty(repository.ReceivedCalls());

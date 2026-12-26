@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj" />
+    <ProjectReference Include="../Domain/FoodDiary.Modules.AiPromptTemplates.Domain.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -45,4 +45,6 @@ Checkout owns its final transaction and uses bare IRequest: retain the checkout 
 
 After the checkout cooldown, an idempotent provider may return an already saved session if HTTP response caching failed after commit. Under the user transaction lock, reuse only a pending checkout belonging to the same user and current subscription with matching provider, customer, price and plan. Do not insert it again or refresh the checkout timestamp; reject mismatched or finalized records.
 
+SendCancellationConfirmations resolves the subscription_cancellation template through EmailTemplates.Contracts. Stage the rendered message in IEmailOutbox and mark the cancellation handled under the same per-user transaction, preserving the correlation ID on retries. Keep transport outside that transaction.
+
 Inbox batches dispatch individual queued-event requests. Exceptions roll back business writes before a separate transaction records a generic failure and backoff. Continue the batch after recorded failures; propagate cancellation and failure-bookkeeping errors.

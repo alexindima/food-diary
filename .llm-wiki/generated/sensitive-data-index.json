@@ -6,9 +6,9 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2016,
+    "candidateFields": 2015,
     "credential": 198,
-    "identity": 241,
+    "identity": 240,
     "health": 947,
     "financial": 209,
     "privateContent": 421,
@@ -10491,13 +10491,6 @@
     },
     {
       "category": "identity",
-      "name": "ToEmail",
-      "type": "string",
-      "path": "Modules/Identity/Contracts/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommand.cs",
-      "line": 9
-    },
-    {
-      "category": "identity",
       "name": "IpAddress",
       "type": "string?",
       "path": "Modules/Identity/Domain/Entities/Users/UserLoginEvent.cs",
@@ -11578,13 +11571,6 @@
       "category": "privateContent",
       "name": "PromptText",
       "type": "string",
-      "path": "Modules/Ai/Contracts/Commands/UpsertAiPrompt/UpsertAiPromptCommand.cs",
-      "line": 11
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptText",
-      "type": "string",
       "path": "Modules/Ai/Contracts/Models/AiPromptDraft.cs",
       "line": 3
     },
@@ -11599,29 +11585,15 @@
       "category": "privateContent",
       "name": "PromptText",
       "type": "string",
-      "path": "Modules/Ai/Contracts/Models/AiPromptRevisionReadModel.cs",
-      "line": 3
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptText",
-      "type": "string",
       "path": "Modules/Ai/Contracts/Models/AiPromptScenarioModel.cs",
-      "line": 4
+      "line": 6
     },
     {
       "category": "privateContent",
       "name": "InheritedPromptText",
       "type": "string",
       "path": "Modules/Ai/Contracts/Models/AiPromptScenarioModel.cs",
-      "line": 5
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptText",
-      "type": "string",
-      "path": "Modules/Ai/Contracts/Models/AiPromptTemplateReadModel.cs",
-      "line": 13
+      "line": 7
     },
     {
       "category": "privateContent",
@@ -11671,20 +11643,6 @@
       "type": "string?",
       "path": "Modules/Ai/Contracts/Models/ProductLabelModel.cs",
       "line": 6
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptText",
-      "type": "string",
-      "path": "Modules/Ai/Domain/Entities/AiPromptRevision.cs",
-      "line": 5
-    },
-    {
-      "category": "privateContent",
-      "name": "PromptText",
-      "type": "string",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "line": 16
     },
     {
       "category": "privateContent",
@@ -11783,6 +11741,41 @@
       "type": "string?",
       "path": "Modules/Ai/Presentation/Responses/ProductLabelHttpResponse.cs",
       "line": 6
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptText",
+      "type": "string",
+      "path": "Modules/AiPromptTemplates/Contracts/Commands/UpsertAiPrompt/UpsertAiPromptCommand.cs",
+      "line": 11
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptText",
+      "type": "string",
+      "path": "Modules/AiPromptTemplates/Contracts/Models/AiPromptRevisionReadModel.cs",
+      "line": 3
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptText",
+      "type": "string",
+      "path": "Modules/AiPromptTemplates/Contracts/Models/AiPromptTemplateReadModel.cs",
+      "line": 13
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptText",
+      "type": "string",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptRevision.cs",
+      "line": 5
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptText",
+      "type": "string",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
+      "line": 16
     },
     {
       "category": "privateContent",

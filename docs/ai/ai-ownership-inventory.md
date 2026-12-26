@@ -1,15 +1,17 @@
 # AI ownership inventory
 
-AI owns food analysis, prompt administration, usage reporting contracts, quotas and asynchronous recognition. All seven production projects are sibling directories under `Modules/Ai`: Application, Application.Abstractions, Contracts, Domain, Infrastructure, PersistenceModel and Presentation. Namespaces follow the project filename and relative folders. The Application assembly name remains `FoodDiary.Application.Ai` for existing assembly discovery.
+Ai owns food analysis, prompt previews and tests, usage reporting, quotas and asynchronous recognition. [AiPromptTemplates](../../Modules/AiPromptTemplates/AGENTS.md) owns prompt definitions, supported variables, localized text, activation, history and runtime selection.
+
+The seven sibling projects under `Modules/Ai` are Application, Application.Abstractions, Contracts, Domain, Infrastructure, PersistenceModel and Presentation. Namespaces follow the project filename and relative folders. The Application assembly name remains `FoodDiary.Application.Ai` for existing assembly discovery.
 
 ## Boundaries
 
-- Contracts exposes administration reads, prompt administration and completed recognition reads with their DTOs. Admin and Meals consume these public capabilities; they do not acquire quota, provider or job-store ports.
+- Contracts exposes usage reports, prompt scenarios, preview and test requests, and completed recognition reads. Admin and Meals use these requests without access to quota, provider or job-store ports.
 - Application.Abstractions owns provider, quota, job-store and repository ports. IAiUsageQuery is implemented by FoodDiary.ReadModel.Composition. AiQuotaRepository writes usage during quota reconciliation; there is no standalone usage writer.
 - Application owns command/query handlers, provider/quota orchestration, completed-result validation and background recognition processing. GetUserAiUsageSummary computes its result in the handler. Profile consumers use the existing Users.Contracts IUserAiProfileReadService and UserAiProfileModel directly; no duplicate AI profile adapter or model is needed.
-- Domain owns AI usage and prompt entities and IDs. UserId comes from Users.Domain.Contracts; no foreign aggregate navigation is permitted.
+- Domain owns `AiUsage`, token usage values and the food recognition lifecycle and identifiers. `UserId` comes from Users.Domain.Contracts. Keep foreign aggregate navigations out of this model.
 - PersistenceModel owns EF mappings and internal quota/job records. Foreign User/ImageAsset relationships, including additional recognition images, are composed centrally by AiCrossModuleRelationships. Preserve indexes, conversions and delete behavior.
-- Infrastructure owns AiDbContext, staged usage and prompt writes, independent quota/job stores, prompt caching, and OpenAI transport under Providers. Shared HTTP bounds and telemetry helpers belong to Shared/FoodDiary.Integrations.Http.
+- Infrastructure owns AiDbContext, usage persistence, independent quota/job stores, and OpenAI transport under Providers. Shared HTTP bounds and telemetry helpers belong to Shared/FoodDiary.Integrations.Http.
 - Presentation owns Controllers, Requests, Responses, Models, Mappings, Hubs, Services and Extensions. FoodRecognitionNotifier publishes invalidation hints; owner-scoped HTTP remains authoritative. Presentation has no direct Domain reference.
 
 ## Service decisions
@@ -17,14 +19,14 @@ AI owns food analysis, prompt administration, usage reporting contracts, quotas 
 - OpenAiFoodService owns deadlines, consent, prompt/provider calls and quota reconciliation across three operations; retain this workflow.
 - ProcessNextFoodRecognitionCommandHandler owns the background claim/vision/nutrition/completion lifecycle. The worker sends its Contracts request through ISender; preserve independent commits and protection against redispatch after uncertain provider outcomes.
 - FoodRecognitionResultReader validates ownership, completion and usable results for Meals; retain the public boundary.
-- UpsertAiPromptCommandHandler owns prompt mutation through AI Contracts; Admin retains the transaction boundary.
-- Administration reads are owner Contracts queries dispatched through ISender; their Application handlers use internal projection ports. Prompt mutation and completed-recognition checks likewise remain in dedicated AI handlers.
+- Admin sends `UpsertAiPromptCommand` through AiPromptTemplates.Contracts. AiPromptTemplates validates the expected revision and stages the change. The outer Admin command owns the transaction. Authorization and audit stay at the Admin boundary.
+- `OpenAiFoodService` sends `ResolveAiPromptQuery` within the operation deadline unless the caller supplies a test draft. Ai keeps provider request construction, response schemas, image access checks and usage accounting.
 - ApplicationAiTelemetry owns shared application instrumentation, not a handler-forwarding service.
 - UserAiUsageSummaryReadService and AiUserContextService are retired. Do not reintroduce services solely to forward one handler or copy an identical owner DTO.
 
 ## Runtime invariants and verification ownership
 
-Scoped template writes join the central connection and synchronize its live transaction before owner operations. Quotas and recognition jobs use independent short transactions with copied provider options. Preserve lock order, retry strategy and commit boundaries.
+AiPromptTemplates joins the caller transaction for template edits. Ai quotas and recognition jobs use independent short transactions with copied provider options. Preserve lock order, retry strategy and commit boundaries.
 
 Provider I/O follows reservation. Success reconciles with an independent five-second persistence token. Failure/cancellation can leave pending state because the provider may have processed the request; do not blindly release it. Preserve orphan charging, idempotency, consent, image access and cancellation semantics.
 
@@ -32,9 +34,9 @@ A vision fallback sends a second paid POST. Only a structured model rejection pe
 
 The public recognition ID identifies one job until deletion. A new job with that ID gets a fresh server-generated `ClaimId` when it enters `Running`. The worker must use that exact claim for both checkpoints and completion. Both quota keys include the claim and operation, so a previously completed or interrupted job cannot consume a later attempt's result or collide with its reservations. The claim stays internal to the worker and store.
 
-AiPromptProvider retains five-minute caching, active-version selection and existing fallbacks. Shared migrations remain central. Historical migration metadata is immutable; current model snapshot CLR names follow current owners without a schema change.
+The Web API, Initializer and JobManager register `AddAiPromptTemplatesModule` alongside `AddAiModule`. The [persistence guide](ai-persistence-boundary.md) describes the separate runtime contexts and shared migration model.
 
-Focused application/domain/infrastructure/presentation tests live under Modules/Ai/tests. Central PostgreSQL suites cover quota concurrency, usage projections, prompt persistence and shared transaction composition; central HTTP suites cover routes and snapshots. No live provider calls are required. Test discovery is not execution evidence.
+`Modules/Ai/tests` covers recognition, provider requests, usage and the workbench. `Modules/AiPromptTemplates/tests` covers template validation, revisions, cache selection and transaction ownership. Central PostgreSQL suites cover quota concurrency, usage projections, prompt persistence and shared transactions. Web API tests cover routes, snapshots and the workbench. Keep provider calls offline during verification.
 
 Architecture checks protect project layout, namespace alignment, module extraction, dependency references and controller convention discovery. See docs/adr/0038-read-model-composition.md and docs/ai/ai-persistence-boundary.md.
 
@@ -42,11 +44,12 @@ Architecture checks protect project layout, namespace alignment, module extracti
 
 The admin catalog exposes four runtime scenarios (`vision`, `text-parse`,
 `nutrition`, `product-label`) for English and Russian, including built-in instructions when no
-custom template exists. `AiPromptCatalog` is the single source of unchanged
-built-in texts and supported variables. Requested-locale overrides, English
-fallbacks and built-ins retain the production selection order. The catalog
-reports configured values; cached provider requests may retain prior values for
-up to five minutes.
+custom template exists. Ai uses `AiPromptCatalog` from AiPromptTemplates.Contracts
+for built-in text and supported variables. `GetAiPromptScenarioTemplatesQuery`
+loads all configured scenarios in one uncached projection including inactive
+rows. The separate runtime lookup selects active text for the requested locale,
+then active English, then built-in text, then the key. The runtime cache is keyed
+by scenario and locale and may retain prior values for up to five minutes.
 
 Each catalog entry also exposes `responseFormatJson`, serialized from the same
 `OpenAiRequestFactory` format used by provider requests. The admin displays this

@@ -1,3 +1,5 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
+using FoodDiary.Mediator;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
@@ -487,7 +489,7 @@ public class AiValidatorsTests {
             .Returns(Result.Success(new UserAiProfileModel(user.Id, "ru", 1000, 2000, consent)));
         IOpenAiFoodClient client = CreateOpenAiFoodService(out OpenAiFoodServiceCalls calls);
         IAiQuotaRepository quota = Substitute.For<IAiQuotaRepository>();
-        IAiPromptProvider prompts = Substitute.For<IAiPromptProvider>();
+        ISender prompts = Substitute.For<ISender>();
         OpenAiFoodService service = CreateOrchestration(client, profiles, quota, prompts);
         IImageAssetContentService images = Substitute.For<IImageAssetContentService>();
         images.GetDataUrlAsync(Arg.Any<ImageAssetId>(), user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(TestImageDataUrl));
@@ -501,7 +503,7 @@ public class AiValidatorsTests {
                 new CalculateFoodNutritionCommand(user.Id.Value, [new FoodVisionItemModel("apple", "apple", 100, "g", 1m)], RequestId), cancellation.Token),
         };
         await profiles.Received(1).GetAiProfileAsync(user.Id, Arg.Is<CancellationToken>(token => token.CanBeCanceled));
-        await prompts.Received(consent ? 1 : 0).GetPromptAsync(operation, "ru", Arg.Is<CancellationToken>(token => token.CanBeCanceled));
+        await prompts.Received(consent ? 1 : 0).Send(new ResolveAiPromptQuery(operation, "ru"), Arg.Is<CancellationToken>(token => token.CanBeCanceled));
         await quota.Received(consent ? 1 : 0).ReserveAsync(
             Arg.Is<AiQuotaReservationRequest>(request => request.UserId == user.Id && request.InputTokenLimit == 1000 && request.OutputTokenLimit == 2000),
             Arg.Any<CancellationToken>());
@@ -582,11 +584,11 @@ public class AiValidatorsTests {
 
     private static IOpenAiFoodClient CreateOpenAiFoodService() => CreateOpenAiFoodService(out _);
 
-    private static OpenAiFoodService CreateOrchestration(IOpenAiFoodClient client, IUserAiProfileReadService users, IAiQuotaRepository? quota = null, IAiPromptProvider? prompts = null) {
+    private static OpenAiFoodService CreateOrchestration(IOpenAiFoodClient client, IUserAiProfileReadService users, IAiQuotaRepository? quota = null, ISender? prompts = null) {
         quota ??= Substitute.For<IAiQuotaRepository>();
         quota.ReserveAsync(Arg.Any<AiQuotaReservationRequest>(), Arg.Any<CancellationToken>()).Returns(AiQuotaReservationStatus.Acquired);
-        prompts ??= Substitute.For<IAiPromptProvider>();
-        prompts.GetPromptAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("prompt");
+        prompts ??= Substitute.For<ISender>();
+        prompts.Send(Arg.Any<ResolveAiPromptQuery>(), Arg.Any<CancellationToken>()).Returns("prompt");
         return new OpenAiFoodService(client, quota, users, TimeProvider.System, prompts);
     }
 

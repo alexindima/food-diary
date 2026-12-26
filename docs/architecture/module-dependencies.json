@@ -4,6 +4,7 @@
   "modules": {
     "Admin": [
       "Ai",
+      "AiPromptTemplates",
       "Billing",
       "BodyMetrics",
       "ContentReports",
@@ -15,16 +16,18 @@
       "Users"
     ],
     "Ai": [
+      "AiPromptTemplates",
       "Images",
       "Users"
     ],
+    "AiPromptTemplates": [],
     "Identity": [
       "EmailTemplates",
       "Notifications",
       "Users"
     ],
     "Billing": [
-      "Identity",
+      "EmailTemplates",
       "Marketing",
       "Users"
     ],
@@ -168,6 +171,7 @@
   "contractDependencies": {
     "Admin": [
       "Ai",
+      "AiPromptTemplates",
       "Billing",
       "BodyMetrics",
       "ContentReports",
@@ -179,16 +183,18 @@
       "Users"
     ],
     "Ai": [
+      "AiPromptTemplates",
       "Images",
       "Users"
     ],
+    "AiPromptTemplates": [],
     "Identity": [
       "EmailTemplates",
       "Notifications",
       "Users"
     ],
     "Billing": [
-      "Identity",
+      "EmailTemplates",
       "Marketing",
       "Users"
     ],

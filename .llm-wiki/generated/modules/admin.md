@@ -16,8 +16,8 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj`
-- Business-module dependencies: Ai, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
-- Abstraction-contract dependencies: Ai, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
+- Business-module dependencies: Ai, AiPromptTemplates, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
+- Abstraction-contract dependencies: Ai, AiPromptTemplates, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
 - Business-module consumers: none observed
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -27,6 +27,7 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Admin | `Ai.Contracts` | `Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommandHandler.cs:3` |
+| Admin | `AiPromptTemplates.Contracts` | `Modules/Admin/Application/Commands/UpsertAdminAiPrompt/UpsertAdminAiPromptCommandHandler.cs:1` |
 | Admin | `Billing.Contracts` | `Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs:5` |
 | Admin | `Billing.Domain.Contracts` | `Modules/Admin/Application/Models/AdminUserPremiumAccessModel.cs:2` |
 | Admin | `BodyMetrics.Contracts` | `Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs:12` |

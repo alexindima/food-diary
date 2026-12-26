@@ -6,6 +6,7 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class WorkerWorkflowBoundaryTests {
     [Theory]
+    [InlineData("Billing", "SendCancellationConfirmations", "BillingCancellationEmailRunResult")]
     [InlineData("Billing", "RenewDueSubscriptions", "BillingRenewalRunResult")]
     [InlineData("Billing", "ProcessBillingWebhookInbox", "BillingWebhookInboxRunResult")]
     [InlineData("Billing", "ReplayFailedPaddleNotifications", "PaddleNotificationRecoveryResult")]
@@ -36,6 +37,7 @@ public sealed class WorkerWorkflowBoundaryTests {
     }
 
     [Theory]
+    [InlineData("BillingCancellationEmailJob", "SendCancellationConfirmationsCommand")]
     [InlineData("BillingWebhookInboxJob", "ProcessBillingWebhookInboxCommand")]
     [InlineData("PaddleNotificationRecoveryJob", "ReplayFailedPaddleNotificationsCommand")]
     [InlineData("BillingRenewalJob", "RenewDueSubscriptionsCommand")]

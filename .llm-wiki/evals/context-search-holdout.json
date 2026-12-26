@@ -231,7 +231,7 @@
       "id": "ai-prompt-provider",
       "query": "load the configured AI prompt template used for food recognition",
       "changeType": "Database",
-      "expectedPaths": ["Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs"]
+      "expectedPaths": ["Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptProvider.cs"]
     },
     {
       "id": "russian-prerender-html-tool",

@@ -1101,6 +1101,7 @@ public sealed class BusinessModuleBoundaryTests {
     }
 
     [Theory]
+    [InlineData("AiPromptTemplates", "IAiPromptTemplateRepository", "IAiPromptTemplateWriteRepository")]
     [InlineData("ContentReports", "IContentReportWriteRepository")]
     [InlineData("EmailTemplates", "IEmailTemplateRepository", "IEmailTemplateWriteRepository")]
     public void OtherApplicationModules_DoNotAcquireAdministrativeContentWriteRepositories(
@@ -1125,7 +1126,8 @@ public sealed class BusinessModuleBoundaryTests {
     }
 
     [Theory]
-    [InlineData("Ai", "IAiUsageQuery", "IAiPromptTemplateReadModelRepository")]
+    [InlineData("Ai", "IAiUsageQuery")]
+    [InlineData("AiPromptTemplates", "IAiPromptTemplateReadRepository", "IAiPromptTemplateReadModelRepository", "IAiPromptProvider")]
     [InlineData("Lessons", "INutritionLessonReadModelRepository")]
     [InlineData("EmailTemplates", "IEmailTemplateReadRepository", "IEmailTemplateReadModelRepository", "IEmailTemplateProvider")]
     [InlineData("ContentReports", "IContentReportReadModelRepository")]

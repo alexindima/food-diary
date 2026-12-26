@@ -274,6 +274,9 @@
       "fooddiary.domain.primitives": {
         "type": "Project"
       },
+      "fooddiary.email.contracts": {
+        "type": "Project"
+      },
       "fooddiary.integrations.http": {
         "type": "Project"
       },
@@ -287,12 +290,13 @@
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "FoodDiary.Application.Contracts": "[1.0.0, )",
           "FoodDiary.Authentication.Contracts": "[1.0.0, )",
+          "FoodDiary.Email.Contracts": "[1.0.0, )",
           "FoodDiary.Mediator": "[1.0.0, )",
           "FoodDiary.Modules.Billing.Application.Abstractions": "[1.0.0, )",
           "FoodDiary.Modules.Billing.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Billing.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Billing.Domain.Contracts": "[1.0.0, )",
-          "FoodDiary.Modules.Identity.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.EmailTemplates.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Marketing.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Users.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )"
@@ -338,12 +342,11 @@
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )"
         }
       },
-      "fooddiary.modules.identity.contracts": {
+      "fooddiary.modules.emailtemplates.contracts": {
         "type": "Project",
         "dependencies": {
           "FoodDiary.Application.Contracts": "[1.0.0, )",
           "FoodDiary.Mediator": "[1.0.0, )",
-          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
           "FoodDiary.Results": "[1.0.0, )"
         }
       },

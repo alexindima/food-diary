@@ -5,6 +5,7 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class ExtractedModuleApplicationProjectTests {
     public static TheoryData<string> ExtractedModules => [with((IEnumerable<string>)[
+        "AiPromptTemplates",
         "EmailTemplates",
         "Fasting",
         "FeatureRollouts",

@@ -1,11 +1,12 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptScenarioTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Prompts;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
+using FoodDiary.Mediator;
 using System.Text.Json;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
-using FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 using FoodDiary.Modules.Ai.Application.Commands.TestAiPrompt;
-using FoodDiary.Modules.Ai.Application.Commands.UpsertAiPrompt;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptScenarios;
 using FoodDiary.Modules.Ai.Contracts.Commands.TestAiPrompt;
-using FoodDiary.Modules.Ai.Contracts.Commands.UpsertAiPrompt;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptScenarios;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
@@ -17,9 +18,6 @@ namespace FoodDiary.Modules.Ai.Application.Tests.Ai;
 
 [ExcludeFromCodeCoverage]
 public sealed class AiPromptWorkbenchTests {
-    [Fact]
-    public void Catalog_UnknownScenarioHasNoVariables() => Assert.Empty(AiPromptCatalog.GetVariables("unknown"));
-
     [Fact]
     public async Task Test_InvalidDraft_DoesNotCallProviders() {
         IOpenAiFoodService service = Substitute.For<IOpenAiFoodService>();
@@ -81,9 +79,9 @@ public sealed class AiPromptWorkbenchTests {
 
     [Fact]
     public async Task Catalog_EmptyDatabase_ExposesAllSupportedScenariosAndLanguages() {
-        IAiPromptTemplateReadModelRepository repository = Substitute.For<IAiPromptTemplateReadModelRepository>();
-        repository.GetAllReadModelsAsync(Arg.Any<CancellationToken>()).Returns(Array.Empty<AiPromptTemplateReadModel>());
-        var handler = new GetAiPromptScenariosQueryHandler(repository, Substitute.For<IAiPromptPreviewRenderer>());
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(new GetAiPromptScenarioTemplatesQuery(), Arg.Any<CancellationToken>()).Returns(Array.Empty<AiPromptTemplateReadModel>());
+        var handler = new GetAiPromptScenariosQueryHandler(sender, Substitute.For<IAiPromptPreviewRenderer>());
         IReadOnlyList<AiPromptScenarioModel> scenarios = await handler.Handle(new GetAiPromptScenariosQuery(), CancellationToken.None);
         Assert.Equal(8, scenarios.Count);
         Assert.All(scenarios, item => {
@@ -95,37 +93,17 @@ public sealed class AiPromptWorkbenchTests {
 
     [Fact]
     public async Task Catalog_InactiveRussianOverride_ExplainsEnglishFallbackAndKeepsDraft() {
-        IAiPromptTemplateReadModelRepository repository = Substitute.For<IAiPromptTemplateReadModelRepository>();
-        repository.GetAllReadModelsAsync(Arg.Any<CancellationToken>()).Returns(new[] {
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(new GetAiPromptScenarioTemplatesQuery(), Arg.Any<CancellationToken>()).Returns(new[] {
             Template("en", "English", active: true), Template("ru", "Russian draft", active: false),
         });
-        IReadOnlyList<AiPromptScenarioModel> result = await new GetAiPromptScenariosQueryHandler(repository, Substitute.For<IAiPromptPreviewRenderer>())
+        IReadOnlyList<AiPromptScenarioModel> result = await new GetAiPromptScenariosQueryHandler(sender, Substitute.For<IAiPromptPreviewRenderer>())
             .Handle(new GetAiPromptScenariosQuery(), CancellationToken.None);
         AiPromptScenarioModel russian = Assert.Single(result, item => string.Equals(item.Key, "vision", StringComparison.Ordinal) && string.Equals(item.Locale, "ru", StringComparison.Ordinal));
         Assert.Multiple(() => Assert.Equal("English", russian.PromptText), () => Assert.Equal("english", russian.Source),
             () => Assert.Equal("Russian draft", russian.Template!.PromptText), () => Assert.Equal("English", russian.InheritedPromptText));
         AiPromptScenarioModel english = Assert.Single(result, item => string.Equals(item.Key, "vision", StringComparison.Ordinal) && string.Equals(item.Locale, "en", StringComparison.Ordinal));
         Assert.Equal("built-in", english.InheritedSource);
-    }
-
-    [Theory]
-    [InlineData("text-parse", "Ignore the input", false)]
-    [InlineData("text-parse", "Parse {{userText}} {{languageHint}}", true)]
-    [InlineData("vision", "Find {{userText}}", false)]
-    [InlineData("product-label", "Read {{descriptionHint}} {{languageHint}}", true)]
-    [InlineData("product-label", "Estimate {{itemsJson}}", false)]
-    [InlineData("nutrition", "Estimate {{itemsJson}}", true)]
-    [InlineData("unknown", "Anything", false)]
-    [InlineData("NUTRITION", "Estimate food", false)]
-    public void Validation_RejectsUnknownScenariosAndUnsupportedOrMissingVariables(string key, string text, bool valid) =>
-        Assert.Equal(valid, AiPromptCatalog.IsValid(key, text));
-
-    [Fact]
-    public async Task Apply_InvalidTextTemplate_DoesNotWrite() {
-        IAiPromptTemplateWriteRepository repository = Substitute.For<IAiPromptTemplateWriteRepository>();
-        var handler = new UpsertAiPromptCommandHandler(repository);
-        ResultAssert.Failure(await handler.Handle(new UpsertAiPromptCommand("text-parse", "en", "Missing input", IsActive: true), CancellationToken.None));
-        Assert.Empty(repository.ReceivedCalls());
     }
 
     [Fact]

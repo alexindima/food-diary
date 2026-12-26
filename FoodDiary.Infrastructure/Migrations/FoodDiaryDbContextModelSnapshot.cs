@@ -323,7 +323,7 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("DiaryFeedbackReceipts");
                 });
 
-            modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiPromptTemplate", b =>
+            modelBuilder.Entity("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptTemplate", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -6181,9 +6181,9 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiPromptTemplate", b =>
+            modelBuilder.Entity("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptTemplate", b =>
                 {
-                    b.OwnsMany("FoodDiary.Modules.Ai.Domain.Entities.AiPromptRevision", "Revisions", b1 =>
+                    b.OwnsMany("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptRevision", "Revisions", b1 =>
                         {
                             b1.Property<Guid>("Id")
                                 .HasColumnType("uuid");

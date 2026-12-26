@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj`
 - Business-module dependencies: EmailTemplates, Notifications, Users
 - Abstraction-contract dependencies: EmailTemplates, Notifications, Users
-- Business-module consumers: Admin, Billing, Dashboard
+- Business-module consumers: Admin, Dashboard
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -31,7 +31,6 @@ sources:
 | Identity | `Users.Contracts` | `Modules/Identity/Application/Authentication/Commands/AcquireTelegramOperation/AcquireTelegramOperationCommandHandler.cs:3` |
 | Identity | `Users.Domain.Contracts` | `Modules/Identity/Application/Authentication/Commands/AdminSsoExchange/AdminSsoExchangeCommandHandler.cs:12` |
 | Admin | `Identity.Contracts` | `Modules/Admin/Application/Commands/ConfirmAdminMcpQaAccount/ConfirmAdminMcpQaAccountCommandHandler.cs:10` |
-| Billing | `Identity.Contracts` | `Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs:8` |
 | Dashboard | `Identity.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:2` |
 
 ## Source Areas
@@ -184,7 +183,7 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: UserRefreshTokenSession, UserLoginEvent
 - Public contract files: 64
-- Observed external consumer groups: 6
+- Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
@@ -234,7 +233,7 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 119 matching test files across 6 layers.
+Showing 30 of 117 matching test files across 6 layers.
 - [application] `Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/ActiveSessionManagementTests.cs`
 - [domain] `Modules/Identity/tests/FoodDiary.Modules.Identity.Domain.Tests/BrowserSessionStateGuardTests.cs`
 - [integration] `Modules/Identity/tests/FoodDiary.Modules.Identity.Infrastructure.IntegrationTests/Integration/ActiveSessionProjectionIntegrationTests.cs`

@@ -8,11 +8,11 @@ using FoodDiary.Modules.Billing.Contracts.Commands.SendCancellationConfirmations
 using FoodDiary.Modules.Billing.Contracts.Models;
 using FoodDiary.Modules.Billing.Domain.Contracts;
 using FoodDiary.Modules.Billing.Domain.Entities;
-using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
+using FoodDiary.Modules.EmailTemplates.Contracts.Models;
+using FoodDiary.Modules.EmailTemplates.Contracts.Queries.ResolveEmailTemplate;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Modules.Users.Domain.Entities;
-using FoodDiary.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -45,21 +45,22 @@ public sealed partial class SharedBillingContextIntegrationTests {
         sender.Send(Arg.Any<GetUserBillingProfileIncludingDeletedQuery>(), Arg.Any<CancellationToken>())
             .Returns(new UserBillingProfileModel(user.Id, user.Email, IsActive: true, IsDeleted: false, HasPaidPremium: true,
                 PremiumTrialStartedAtUtc: null, PremiumTrialEndsAtUtc: null, IsEmailConfirmed: true));
+        sender.Send(new ResolveEmailTemplateQuery("subscription_cancellation", "en"), Arg.Any<CancellationToken>())
+            .Returns(new EmailTemplateContent("{{brand}} confirmation", "<p>{{accessMessage}}</p>", "{{accessMessage}}"));
+        var options = new EmailOptions { FromAddress = "noreply@example.test", FrontendBaseUrl = "https://fooddiary.example.test" };
+        IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
         bool failAfterSave = true;
-        sender.Send(Arg.Any<QueueSubscriptionCancellationEmailCommand>(), Arg.Any<CancellationToken>()).Returns(async call => {
-            QueueSubscriptionCancellationEmailCommand command = call.Arg<QueueSubscriptionCancellationEmailCommand>();
-            await provider.GetRequiredService<IEmailOutbox>().EnqueueAsync(new EmailMessage("noreply@example.test", "FoodDiary",
-                [command.ToEmail], "Synthetic confirmation", "<p>Synthetic confirmation</p>", "Synthetic confirmation",
-                Purpose: "subscription_cancellation", CorrelationId: command.CorrelationId), call.Arg<CancellationToken>());
-            // Reproduce a crash after the shared outbox has actually written, before the handled marker commits.
-            await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(call.Arg<CancellationToken>());
+        outbox.EnqueueAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(async call => {
+            CancellationToken token = call.Arg<CancellationToken>();
+            await provider.GetRequiredService<IEmailOutbox>().EnqueueAsync(call.Arg<EmailMessage>(), token);
             if (failAfterSave) {
+                // Reproduce a crash after the shared outbox has actually written, before the handled marker commits.
+                await provider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(token);
                 throw new InvalidOperationException("Injected failure after outbox save.");
             }
-            return Result.Success();
         });
         var handler = new SendCancellationConfirmationsCommandHandler(provider.GetRequiredService<IBillingCancellationRepository>(),
-            provider.GetRequiredService<IBillingTransactionRunner>(), sender, clock,
+            provider.GetRequiredService<IBillingTransactionRunner>(), sender, options, outbox, clock,
             NullLogger<SendCancellationConfirmationsCommandHandler>.Instance);
         Assert.Equal(new BillingCancellationEmailRunResult(0, 0, 1),
             await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None));
@@ -73,7 +74,14 @@ public sealed partial class SharedBillingContextIntegrationTests {
         clock.GetUtcNow().Returns(new DateTimeOffset(now.AddMinutes(2)));
         Assert.Equal(1, (await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None)).Queued);
         Assert.Equal(0, (await handler.Handle(new SendCancellationConfirmationsCommand(100), CancellationToken.None)).Queued);
-        Assert.Single(await context.EmailOutbox.AsNoTracking().Where(item => item.CorrelationId == correlation).ToListAsync());
+        var queued = await context.EmailOutbox.AsNoTracking().Where(item => item.CorrelationId == correlation)
+            .Select(item => new { item.Subject, item.Purpose, item.ReplyTo, item.AutoSubmitted })
+            .SingleAsync();
+        Assert.Multiple(
+            () => Assert.Equal("FoodDiary confirmation", queued.Subject),
+            () => Assert.Equal("subscription_cancellation", queued.Purpose),
+            () => Assert.Equal("feedback@fooddiary.club", queued.ReplyTo),
+            () => Assert.True(queued.AutoSubmitted));
         Assert.NotNull((await context.BillingCancellations.AsNoTracking().SingleAsync(item => item.Id == cancellation.Id)).ConfirmationEmailHandledAtUtc);
     }
 }

@@ -1,3 +1,5 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -98,7 +100,7 @@ public sealed class OpenAiFoodServiceTests {
                 HasAcceptedAiConsent: true, HasAssignedPremium: paid, PremiumTrialStartedAtUtc: start, PremiumTrialEndsAtUtc: start.AddDays(7))));
         var client = new RecordingOpenAiFoodClient();
         var quota = new RecordingAiQuotaRepository { ReserveStatus = AiQuotaReservationStatus.QuotaExceeded };
-        var service = new OpenAiFoodService(client, quota, profiles, new TrialClock(now), CreateAiPromptProvider());
+        var service = new OpenAiFoodService(client, quota, profiles, new TrialClock(now), CreatePromptSender());
 
         Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(CreateItems(), userId, RequestId, CancellationToken.None);
 
@@ -124,7 +126,7 @@ public sealed class OpenAiFoodServiceTests {
                 PremiumTrialStartedAtUtc: start, PremiumTrialEndsAtUtc: end)));
         var client = new RecordingOpenAiFoodClient();
         var quota = new RecordingAiQuotaRepository();
-        var service = new OpenAiFoodService(client, quota, profiles, new TrialClock(end), CreateAiPromptProvider());
+        var service = new OpenAiFoodService(client, quota, profiles, new TrialClock(end), CreatePromptSender());
 
         Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(CreateItems(), userId, RequestId, CancellationToken.None);
 
@@ -150,7 +152,7 @@ public sealed class OpenAiFoodServiceTests {
             },
         };
         var quota = new RecordingAiQuotaRepository();
-        var service = new OpenAiFoodService(client, quota, profiles, clock, CreateAiPromptProvider());
+        var service = new OpenAiFoodService(client, quota, profiles, clock, CreatePromptSender());
 
         Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(CreateItems(), userId, RequestId, CancellationToken.None);
 
@@ -503,7 +505,7 @@ public sealed class OpenAiFoodServiceTests {
             quotaRepository,
             CreateUserAiProfileReadService(user, returnNull),
             new StubDateTimeProvider(),
-            CreateAiPromptProvider(),
+            CreatePromptSender(),
             overallOperationTimeout);
 
     private static IReadOnlyList<FoodVisionItemModel> CreateItems() =>
@@ -713,7 +715,7 @@ public sealed class OpenAiFoodServiceTests {
             .Returns(Result.Success(new OpenAiFoodClientResponse<FoodVisionModel>(new FoodVisionModel([]), "text-parse", "test-model",
                 AiTokenUsage.FromCounts(inputTokens: 10, outputTokens: 5, totalTokens: 15))));
         var quota = new RecordingAiQuotaRepository();
-        IAiPromptProvider prompts = Substitute.For<IAiPromptProvider>();
+        ISender prompts = Substitute.For<ISender>();
         var service = new OpenAiFoodService(client, quota, CreateUserAiProfileReadService(), new StubDateTimeProvider(), prompts);
         ResultAssert.Success(await service.ParseFoodTextAsync("apple", UserId.New(), RequestId, CancellationToken.None,
             new AiPromptOverride("Draft {{userText}}", "ru")));
@@ -731,22 +733,22 @@ public sealed class OpenAiFoodServiceTests {
         client.AnalyzeFoodImageAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<string?>(), "Saved label prompt", Arg.Any<CancellationToken>(), product)
             .Returns(Result.Success(new OpenAiFoodClientResponse<FoodVisionModel>(new FoodVisionModel([]), "vision", "test-model",
                 AiTokenUsage.FromCounts(inputTokens: 10, outputTokens: 5, totalTokens: 15))));
-        IAiPromptProvider prompts = Substitute.For<IAiPromptProvider>();
-        prompts.GetPromptAsync("product-label", Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("Saved label prompt");
+        ISender prompts = Substitute.For<ISender>();
+        prompts.Send(Arg.Is<ResolveAiPromptQuery>(query => string.Equals(query.Key, "product-label", StringComparison.Ordinal)), Arg.Any<CancellationToken>()).Returns("Saved label prompt");
         var quota = new RecordingAiQuotaRepository();
         var service = new OpenAiFoodService(client, quota, CreateUserAiProfileReadService(), new StubDateTimeProvider(), prompts);
         ResultAssert.Success(await service.AnalyzeFoodImageAsync("data:image/png;base64,AA==", UserId.New(), "label", RequestId, CancellationToken.None, product: product));
-        await prompts.Received(1).GetPromptAsync("product-label", Arg.Any<string?>(), Arg.Any<CancellationToken>());
-        await prompts.DidNotReceive().GetPromptAsync("vision", Arg.Any<string?>(), Arg.Any<CancellationToken>());
+        await prompts.Received(1).Send(Arg.Is<ResolveAiPromptQuery>(query => string.Equals(query.Key, "product-label", StringComparison.Ordinal)), Arg.Any<CancellationToken>());
+        await prompts.DidNotReceive().Send(Arg.Is<ResolveAiPromptQuery>(query => string.Equals(query.Key, "vision", StringComparison.Ordinal)), Arg.Any<CancellationToken>());
         Assert.Single(quota.Reservations);
         Assert.Single(quota.Reconciliations);
     }
 
-    private static IAiPromptProvider CreateAiPromptProvider() {
-        IAiPromptProvider provider = Substitute.For<IAiPromptProvider>();
+    private static ISender CreatePromptSender() {
+        ISender provider = Substitute.For<ISender>();
         provider
-            .GetPromptAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
-            .Returns(call => Task.FromResult(call.ArgAt<string>(0)));
+            .Send(Arg.Any<ResolveAiPromptQuery>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromResult(call.ArgAt<ResolveAiPromptQuery>(0).Key));
 
         return provider;
     }

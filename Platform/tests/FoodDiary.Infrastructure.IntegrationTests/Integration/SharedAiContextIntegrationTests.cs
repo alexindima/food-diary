@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Modules.Ai.PersistenceModel;
 using FoodDiary.Results;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -10,7 +11,18 @@ using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Modules.Ai.Infrastructure;
 using FoodDiary.Modules.Ai.Infrastructure.Persistence;
 using FoodDiary.Modules.Ai.Application;
-using FoodDiary.Modules.Ai.Contracts.Commands.UpsertAiPrompt;
+using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptScenarios;
+using FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.Common;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Commands.UpsertAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptScenarioTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Domain.Entities;
+using FoodDiary.Modules.AiPromptTemplates.Infrastructure;
+using FoodDiary.Modules.AiPromptTemplates.Infrastructure.Persistence;
+using FoodDiary.Testing.Assertions;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
@@ -41,7 +53,8 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
         await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
         await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!);
         FoodDiaryDbContext shared = provider.GetRequiredService<FoodDiaryDbContext>();
-        AiDbContext owned = provider.GetRequiredService<AiDbContext>();
+        AiDbContext ai = provider.GetRequiredService<AiDbContext>();
+        AiPromptTemplatesDbContext owned = provider.GetRequiredService<AiPromptTemplatesDbContext>();
         IUnitOfWork unitOfWork = provider.GetRequiredService<IUnitOfWork>();
         Assert.Null(provider.GetService<IAiUsageQuery>());
         IAiPromptTemplateWriteRepository templates = provider.GetRequiredService<IAiPromptTemplateWriteRepository>();
@@ -50,9 +63,15 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
         var user = User.Create("ai-context@example.com", "hash");
         shared.Users.Add(user);
         AiPromptTemplate prompt = await templates.AddAsync(AiPromptTemplate.Create("vision", "en", "Original"));
-        Assert.Equal(7, owned.Model.GetEntityTypes().Count());
-        Assert.NotNull(owned.Model.FindEntityType(typeof(FoodRecognitionJobImage)));
-        Assert.Same(shared.Database.GetDbConnection(), owned.Database.GetDbConnection());
+        Assert.Multiple(
+            () => Assert.Equal(5, ai.Model.GetEntityTypes().Count()),
+            () => Assert.NotNull(ai.Model.FindEntityType(typeof(FoodRecognitionJobImage))),
+            () => Assert.Null(ai.Model.FindEntityType(typeof(AiPromptTemplate))),
+            () => Assert.Equal(2, owned.Model.GetEntityTypes().Count()),
+            () => Assert.NotNull(owned.Model.FindEntityType(typeof(AiPromptTemplate))),
+            () => Assert.Contains(owned.Model.GetEntityTypes(), entity => entity.ClrType == typeof(AiPromptRevision) && entity.IsOwned()),
+            () => Assert.Same(shared.Database.GetDbConnection(), ai.Database.GetDbConnection()),
+            () => Assert.Same(shared.Database.GetDbConnection(), owned.Database.GetDbConnection()));
         Assert.Empty(shared.ChangeTracker.Entries<AiUsage>());
         Assert.Empty(shared.ChangeTracker.Entries<AiPromptTemplate>());
         await Assert.ThrowsAsync<InvalidOperationException>(() => shared.SaveChangesAsync());
@@ -63,11 +82,11 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
             AiPromptTemplate? tracked = await provider.GetRequiredService<IAiPromptTemplateWriteRepository>().GetByKeyAsync("vision", "en");
             Assert.NotNull(tracked);
             Assert.Same(transaction.GetDbTransaction(), owned.Database.CurrentTransaction!.GetDbTransaction());
-            AiPromptTemplateReadModel original = Assert.Single(await templateReads.GetAllReadModelsAsync(CancellationToken.None),
+            AiPromptTemplateReadModel original = Assert.Single(await templateReads.GetScenarioTemplatesAsync(CancellationToken.None),
                 template => string.Equals(template.Key, "vision", StringComparison.Ordinal));
             Result<AiPromptTemplateReadModel> changed = await provider.GetRequiredService<ISender>()
                 .Send(new UpsertAiPromptCommand("vision", "en", "Changed", IsActive: true, ExpectedRevision: original.Revision));
-            Assert.True(changed.IsSuccess);
+            ResultAssert.Success(changed);
             Assert.Equal(EntityState.Modified, owned.Entry(tracked).State);
             await unitOfWork.SaveChangesAsync();
             Assert.Single(await templateReads.GetRevisionsAsync("vision", "en", CancellationToken.None));
@@ -77,6 +96,40 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
         Assert.Equal("Original", (await database.AiPromptTemplates.SingleAsync(item => item.Id == prompt.Id)).PromptText);
         Assert.Empty(await database.AiPromptTemplates.AsNoTracking().Where(item => item.Id == prompt.Id).SelectMany(item => item.Revisions).ToListAsync());
         Assert.False(database.Database.HasPendingModelChanges());
+    }
+
+    [RequiresDockerFact]
+    public async Task PromptScenarios_IncludeLateTemplatesAndExcludeUnrelatedKeysAndLocalesAsync() {
+        await using FoodDiaryDbContext database = await databaseFixture.CreateDbContextAsync();
+        for (int i = 0; i < PaginationPolicy.MaxPageSize; i++) {
+            database.AiPromptTemplates.Add(AiPromptTemplate.Create(string.Create(CultureInfo.InvariantCulture, $"archive-{i}"), "en", "Unrelated"));
+        }
+        database.AiPromptTemplates.AddRange(
+            AiPromptTemplate.Create("vision", "en", "English"),
+            AiPromptTemplate.Create("vision", "ru", "Disabled", isActive: false),
+            AiPromptTemplate.Create("vision", "fr", "Unsupported locale"));
+        await database.SaveChangesAsync();
+        await using ServiceProvider provider = CreateProvider(database.Database.GetConnectionString()!);
+        ISender sender = provider.GetRequiredService<ISender>();
+
+        IReadOnlyList<AiPromptTemplateReadModel> firstPage = await sender.Send(new GetAiPromptTemplatesQuery(1, PaginationPolicy.MaxPageSize));
+        Assert.Equal(PaginationPolicy.MaxPageSize, firstPage.Count);
+        Assert.All(firstPage, row => Assert.StartsWith("archive-", row.Key, StringComparison.Ordinal));
+
+        IReadOnlyList<AiPromptTemplateReadModel> rows = await sender.Send(new GetAiPromptScenarioTemplatesQuery());
+        Assert.Equal(["en", "ru"], [.. rows.Select(row => row.Locale)]);
+        Assert.All(rows, row => Assert.Equal("vision", row.Key));
+        Assert.Empty(provider.GetRequiredService<AiPromptTemplatesDbContext>().ChangeTracker.Entries());
+
+        IReadOnlyList<AiPromptScenarioModel> scenarios = await sender.Send(new GetAiPromptScenariosQuery());
+        AiPromptScenarioModel russian = Assert.Single(scenarios, scenario => string.Equals(scenario.Key, "vision", StringComparison.Ordinal) &&
+            string.Equals(scenario.Locale, "ru", StringComparison.Ordinal));
+        string resolved = await sender.Send(new ResolveAiPromptQuery("vision", "ru-RU"));
+        Assert.Multiple(
+            () => Assert.Equal("Disabled", russian.Template?.PromptText),
+            () => Assert.Equal("english", russian.Source),
+            () => Assert.Equal("English", russian.PromptText),
+            () => Assert.Equal(russian.PromptText, resolved));
     }
 
     [RequiresDockerFact]
@@ -209,6 +262,7 @@ public sealed class SharedAiContextIntegrationTests(PostgresDatabaseFixture data
             ["ConnectionStrings:DefaultConnection"] = connectionString,
             ["Database:EnableRetries"] = "false",
         }).Build()).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
+        services.AddAiPromptTemplatesModule();
         services.AddAiPersistence();
         services.AddMealsModule();
         services.AddAiApplication();

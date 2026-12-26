@@ -12,14 +12,15 @@ sources:
 
 # Application Modules
 
-This index unifies 0 folder modules and 36 extracted application modules.
+This index unifies 0 folder modules and 37 extracted application modules.
 Business-module edges, abstraction contracts, adapter consumers, and runtime composition
 are reported separately; `none observed` never means proven isolation.
 
 | Module | Role | Business deps | Contract deps | App consumers | Host consumers | Enforcement |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [Admin](admin.md) | orchestrator | 10 | 10 | 0 | 3 | assembly-isolated |
-| [Ai](ai.md) | aggregate-owner | 2 | 2 | 2 | 3 | assembly-isolated |
+| [Admin](admin.md) | orchestrator | 11 | 11 | 0 | 3 | assembly-isolated |
+| [Ai](ai.md) | aggregate-owner | 3 | 3 | 2 | 3 | assembly-isolated |
+| [AiPromptTemplates](ai-prompt-templates.md) | aggregate-owner | 0 | 1 | 2 | 3 | project-reference-matrix |
 | [Billing](billing.md) | aggregate-owner | 3 | 3 | 1 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [BodyMetrics](body-metrics.md) | aggregate-owner | 1 | 1 | 5 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [ContentReports](content-reports.md) | aggregate-owner | 1 | 1 | 1 | 2 | project-reference-matrix |
@@ -27,7 +28,7 @@ are reported separately; `none observed` never means proven isolation.
 | [DailyAdvices](daily-advices.md) | aggregate-owner | 1 | 1 | 2 | 3 | project-reference-matrix |
 | [Dashboard](dashboard.md) | read-composer | 11 | 11 | 0 | 3 | project-reference-matrix |
 | [Dietologist](dietologist.md) | aggregate-owner | 3 | 3 | 1 | 3 | project-reference-matrix |
-| [EmailTemplates](email-templates.md) | aggregate-owner | 0 | 1 | 3 | 3 | project-reference-matrix |
+| [EmailTemplates](email-templates.md) | aggregate-owner | 0 | 1 | 4 | 3 | project-reference-matrix |
 | [Exercises](exercises.md) | aggregate-owner | 1 | 1 | 2 | 3 | project-reference-matrix |
 | [Export](export.md) | read-composer | 3 | 3 | 0 | 4 | project-reference-matrix |
 | [Fasting](fasting.md) | aggregate-owner | 2 | 2 | 1 | 3 | project-reference-matrix |
@@ -35,7 +36,7 @@ are reported separately; `none observed` never means proven isolation.
 | [FeatureRollouts](feature-rollouts.md) | aggregate-owner | 1 | 1 | 0 | 3 | project-reference-matrix |
 | [Gamification](gamification.md) | aggregate-owner | 2 | 2 | 3 | 3 | project-reference-matrix |
 | [Hydration](hydration.md) | aggregate-owner | 2 | 2 | 3 | 2 | project-reference-matrix |
-| [Identity](identity.md) | aggregate-owner | 3 | 3 | 3 | 3 | project-reference-matrix-and-module-boundary-tests |
+| [Identity](identity.md) | aggregate-owner | 3 | 3 | 2 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Images](images.md) | aggregate-owner | 1 | 1 | 4 | 3 | project-reference-matrix |
 | [Lessons](lessons.md) | aggregate-owner | 2 | 2 | 1 | 2 | project-reference-matrix-and-module-boundary-tests |
 | [Marketing](marketing.md) | aggregate-owner | 1 | 1 | 1 | 3 | project-reference-matrix-and-module-boundary-tests |

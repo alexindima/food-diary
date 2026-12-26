@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5389,
-    "symbols": 5371,
+    "sourceFiles": 5397,
+    "symbols": 5378,
     "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 92,
     "kinds": {
-      "class": 2757,
+      "class": 2763,
       "enum": 85,
       "interface": 506,
-      "record": 1859,
+      "record": 1860,
       "record class": 5,
       "record struct": 149,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 283,
-      "CommandHandler": 273,
+      "Command": 282,
+      "CommandHandler": 272,
       "Configuration": 116,
       "Controller": 126,
       "Entity": 118,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2352,
-      "Query": 341,
-      "QueryHandler": 251,
+      "Other": 2357,
+      "Query": 343,
+      "QueryHandler": 253,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 113,
@@ -915,6 +915,13 @@
       "name": "FoodDiaryDbContext",
       "kind": "class",
       "role": "Other",
+      "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.AiPromptTemplates.cs",
+      "line": 6
+    },
+    {
+      "name": "FoodDiaryDbContext",
+      "kind": "class",
+      "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Billing.cs",
       "line": 6
     },
@@ -937,7 +944,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "line": 48
+      "line": 49
     },
     {
       "name": "FoodDiaryDbContext",
@@ -1049,7 +1056,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 360
+      "line": 361
     },
     {
       "name": "UsdaCatalogImport",
@@ -1077,7 +1084,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 55
+      "line": 56
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -2995,7 +3002,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 107
+      "line": 108
     },
     {
       "name": "ApiTaskConfigurationExtensions",
@@ -6953,27 +6960,6 @@
       "line": 5
     },
     {
-      "name": "IAiPromptProvider",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptProvider.cs",
-      "line": 3
-    },
-    {
-      "name": "IAiPromptTemplateReadModelRepository",
-      "kind": "interface",
-      "role": "ReadModelRepository",
-      "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptTemplateReadModelRepository.cs",
-      "line": 5
-    },
-    {
-      "name": "IAiPromptTemplateWriteRepository",
-      "kind": "interface",
-      "role": "WriteRepository",
-      "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptTemplateWriteRepository.cs",
-      "line": 5
-    },
-    {
       "name": "IAiQuotaBalanceQuery",
       "kind": "interface",
       "role": "Query",
@@ -7072,18 +7058,11 @@
       "line": 3
     },
     {
-      "name": "AiPromptCatalog",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Ai/Application.Abstractions/Prompts/AiPromptCatalog.cs",
-      "line": 5
-    },
-    {
       "name": "AiPromptDraftValidation",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application.Abstractions/Prompts/AiPromptDraftValidation.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "AnalyzeFoodImageCommand",
@@ -7240,13 +7219,6 @@
       "line": 15
     },
     {
-      "name": "UpsertAiPromptCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Ai/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs",
-      "line": 13
-    },
-    {
       "name": "RecognitionImagesValidation",
       "kind": "class",
       "role": "Other",
@@ -7261,25 +7233,11 @@
       "line": 9
     },
     {
-      "name": "GetAiPromptRevisionsQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Ai/Application/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQueryHandler.cs",
-      "line": 8
-    },
-    {
       "name": "GetAiPromptScenariosQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/GetAiPromptScenarios/GetAiPromptScenariosQueryHandler.cs",
-      "line": 9
-    },
-    {
-      "name": "GetAiPromptTemplatesQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Ai/Application/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQueryHandler.cs",
-      "line": 9
+      "line": 11
     },
     {
       "name": "GetAiUsageForUserQueryHandler",
@@ -7384,7 +7342,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Ai/Application/Services/OpenAiFoodService.cs",
-      "line": 13
+      "line": 15
     },
     {
       "name": "OpenAiFoodService",
@@ -7415,13 +7373,6 @@
       "line": 8
     },
     {
-      "name": "UpsertAiPromptCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Ai/Contracts/Commands/UpsertAiPrompt/UpsertAiPromptCommand.cs",
-      "line": 8
-    },
-    {
       "name": "AiPromptDraft",
       "kind": "record",
       "role": "Other",
@@ -7429,25 +7380,11 @@
       "line": 3
     },
     {
-      "name": "AiPromptRevisionReadModel",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Ai/Contracts/Models/AiPromptRevisionReadModel.cs",
-      "line": 3
-    },
-    {
       "name": "AiPromptScenarioModel",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Contracts/Models/AiPromptScenarioModel.cs",
-      "line": 3
-    },
-    {
-      "name": "AiPromptTemplateReadModel",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Ai/Contracts/Models/AiPromptTemplateReadModel.cs",
-      "line": 9
+      "line": 5
     },
     {
       "name": "AiUsageBreakdown",
@@ -7548,24 +7485,10 @@
       "line": 3
     },
     {
-      "name": "GetAiPromptRevisionsQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Ai/Contracts/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQuery.cs",
-      "line": 6
-    },
-    {
       "name": "GetAiPromptScenariosQuery",
       "kind": "record",
       "role": "Query",
       "path": "Modules/Ai/Contracts/Queries/GetAiPromptScenarios/GetAiPromptScenariosQuery.cs",
-      "line": 6
-    },
-    {
-      "name": "GetAiPromptTemplatesQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Ai/Contracts/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQuery.cs",
       "line": 6
     },
     {
@@ -7594,20 +7517,6 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Ai/Contracts/Queries/PreviewAiPrompt/PreviewAiPromptQuery.cs",
-      "line": 7
-    },
-    {
-      "name": "AiPromptRevision",
-      "kind": "class",
-      "role": "Entity",
-      "path": "Modules/Ai/Domain/Entities/AiPromptRevision.cs",
-      "line": 3
-    },
-    {
-      "name": "AiPromptTemplate",
-      "kind": "class",
-      "role": "Entity",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
       "line": 7
     },
     {
@@ -7644,13 +7553,6 @@
       "role": "ValueObject",
       "path": "Modules/Ai/Domain/ValueObjects/AiTokenUsage.cs",
       "line": 3
-    },
-    {
-      "name": "AiPromptTemplateId",
-      "kind": "record struct",
-      "role": "ValueObject",
-      "path": "Modules/Ai/Domain/ValueObjects/Ids/AiPromptTemplateId.cs",
-      "line": 5
     },
     {
       "name": "AiUsageId",
@@ -7692,28 +7594,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/ModuleRegistration.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "AiDbContext",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Persistence/AiDbContext.cs",
-      "line": 8
-    },
-    {
-      "name": "AiPromptProvider",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs",
-      "line": 11
-    },
-    {
-      "name": "AiPromptTemplateRepository",
-      "kind": "class",
-      "role": "Repository",
-      "path": "Modules/Ai/Infrastructure/Persistence/AiPromptTemplateRepository.cs",
-      "line": 8
+      "line": 7
     },
     {
       "name": "AiQuotaBalanceQuery",
@@ -7924,13 +7812,6 @@
       "role": "Other",
       "path": "Modules/Ai/PersistenceModel/AiQuotaReservationState.cs",
       "line": 3
-    },
-    {
-      "name": "AiPromptTemplateConfiguration",
-      "kind": "class",
-      "role": "Configuration",
-      "path": "Modules/Ai/PersistenceModel/Configurations/AiPromptTemplateConfiguration.cs",
-      "line": 8
     },
     {
       "name": "AiQuotaPeriodConfiguration",
@@ -8190,6 +8071,188 @@
       "role": "Other",
       "path": "Modules/Ai/Presentation/Services/FoodRecognitionNotifier.cs",
       "line": 10
+    },
+    {
+      "name": "IAiPromptProvider",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptProvider.cs",
+      "line": 3
+    },
+    {
+      "name": "IAiPromptTemplateReadModelRepository",
+      "kind": "interface",
+      "role": "ReadModelRepository",
+      "path": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptTemplateReadModelRepository.cs",
+      "line": 5
+    },
+    {
+      "name": "IAiPromptTemplateWriteRepository",
+      "kind": "interface",
+      "role": "WriteRepository",
+      "path": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptTemplateWriteRepository.cs",
+      "line": 6
+    },
+    {
+      "name": "UpsertAiPromptCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs",
+      "line": 13
+    },
+    {
+      "name": "DependencyInjection",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Application/DependencyInjection.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAiPromptRevisionsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "GetAiPromptScenarioTemplatesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptScenarioTemplates/GetAiPromptScenarioTemplatesQueryHandler.cs",
+      "line": 8
+    },
+    {
+      "name": "GetAiPromptTemplatesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/AiPromptTemplates/Application/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQueryHandler.cs",
+      "line": 9
+    },
+    {
+      "name": "ResolveAiPromptQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/AiPromptTemplates/Application/Queries/ResolveAiPrompt/ResolveAiPromptQueryHandler.cs",
+      "line": 7
+    },
+    {
+      "name": "UpsertAiPromptCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/AiPromptTemplates/Contracts/Commands/UpsertAiPrompt/UpsertAiPromptCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "AiPromptRevisionReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Contracts/Models/AiPromptRevisionReadModel.cs",
+      "line": 3
+    },
+    {
+      "name": "AiPromptTemplateReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Contracts/Models/AiPromptTemplateReadModel.cs",
+      "line": 9
+    },
+    {
+      "name": "AiPromptCatalog",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.cs",
+      "line": 5
+    },
+    {
+      "name": "GetAiPromptRevisionsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/GetAiPromptRevisions/GetAiPromptRevisionsQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAiPromptScenarioTemplatesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/GetAiPromptScenarioTemplates/GetAiPromptScenarioTemplatesQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetAiPromptTemplatesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/GetAiPromptTemplates/GetAiPromptTemplatesQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "ResolveAiPromptQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/AiPromptTemplates/Contracts/Queries/ResolveAiPrompt/ResolveAiPromptQuery.cs",
+      "line": 5
+    },
+    {
+      "name": "AiPromptRevision",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptRevision.cs",
+      "line": 3
+    },
+    {
+      "name": "AiPromptTemplate",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
+      "line": 7
+    },
+    {
+      "name": "AiPromptTemplateId",
+      "kind": "record struct",
+      "role": "ValueObject",
+      "path": "Modules/AiPromptTemplates/Domain/ValueObjects/Ids/AiPromptTemplateId.cs",
+      "line": 5
+    },
+    {
+      "name": "AiPromptTemplatesModuleRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Infrastructure/AiPromptTemplatesModuleRegistration.cs",
+      "line": 10
+    },
+    {
+      "name": "AiPromptProvider",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptProvider.cs",
+      "line": 10
+    },
+    {
+      "name": "AiPromptTemplateRepository",
+      "kind": "class",
+      "role": "Repository",
+      "path": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplateRepository.cs",
+      "line": 9
+    },
+    {
+      "name": "AiPromptTemplatesDbContext",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptTemplatesDbContext.cs",
+      "line": 8
+    },
+    {
+      "name": "AiPromptTemplatesPersistenceModelRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/PersistenceModel/AiPromptTemplatesPersistenceModelRegistration.cs",
+      "line": 6
+    },
+    {
+      "name": "AiPromptTemplateConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/AiPromptTemplates/PersistenceModel/Configurations/AiPromptTemplateConfiguration.cs",
+      "line": 8
     },
     {
       "name": "BillingErrors",
@@ -8686,7 +8749,14 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs",
-      "line": 16
+      "line": 17
+    },
+    {
+      "name": "SubscriptionCancellationEmailContent",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Billing/Application/Commands/SendCancellationConfirmations/SubscriptionCancellationEmailContent.cs",
+      "line": 9
     },
     {
       "name": "SendTelegramCancellationConfirmationsCommandHandler",
@@ -19700,20 +19770,6 @@
       "line": 10
     },
     {
-      "name": "QueueSubscriptionCancellationEmailCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommandHandler.cs",
-      "line": 10
-    },
-    {
-      "name": "SubscriptionCancellationEmailContent",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Identity/Application/Email/Commands/QueueSubscriptionCancellationEmail/SubscriptionCancellationEmailContent.cs",
-      "line": 10
-    },
-    {
       "name": "BootstrapInitialAdminCommand",
       "kind": "record",
       "role": "Command",
@@ -19887,13 +19943,6 @@
       "role": "Other",
       "path": "Modules/Identity/Contracts/Authentication/Services/IImpersonationTokenIssuer.cs",
       "line": 5
-    },
-    {
-      "name": "QueueSubscriptionCancellationEmailCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Identity/Contracts/Email/Commands/QueueSubscriptionCancellationEmail/QueueSubscriptionCancellationEmailCommand.cs",
-      "line": 8
     },
     {
       "name": "IdentityErrors",
@@ -37812,9 +37861,9 @@
     },
     {
       "interface": "IAiPromptProvider",
-      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IAiPromptProvider.cs",
+      "interfacePath": "Modules/AiPromptTemplates/Application.Abstractions/Common/IAiPromptProvider.cs",
       "implementation": "AiPromptProvider",
-      "implementationPath": "Modules/Ai/Infrastructure/Persistence/AiPromptProvider.cs",
+      "implementationPath": "Modules/AiPromptTemplates/Infrastructure/Persistence/AiPromptProvider.cs",
       "confidence": "naming-convention"
     },
     {
@@ -39483,21 +39532,21 @@
       "implementation": "NoOpEmailVerificationNotifier",
       "lifetime": "Scoped",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 441
+      "line": 443
     },
     {
       "service": "INotificationPusher",
       "implementation": "NoOpNotificationPusher",
       "lifetime": "Scoped",
       "path": "FoodDiary.Initializer/Program.cs",
-      "line": 442
+      "line": 444
     },
     {
       "service": "IRecurringJobRegistrationVerifier",
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 116
+      "line": 118
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -39553,7 +39602,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 244
+      "line": 246
     },
     {
       "service": "IPluginImageImporter",

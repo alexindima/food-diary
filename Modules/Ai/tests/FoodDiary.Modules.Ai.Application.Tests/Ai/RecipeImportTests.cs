@@ -1,3 +1,4 @@
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Application.Services;
@@ -144,7 +145,7 @@ public sealed class RecipeImportTests {
         _client.ImportRecipeAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(
             Result.Success(new OpenAiFoodClientResponse<RecipeImportDraftModel>(Draft(), "recipe-import", "text", AiTokenUsage.FromCounts(20, 10, 30))));
         _quota.ReserveAsync(Arg.Any<AiQuotaReservationRequest>(), Arg.Any<CancellationToken>()).Returns(AiQuotaReservationStatus.Acquired);
-        return new OpenAiFoodService(_client, _quota, _profiles, TimeProvider.System, Substitute.For<IAiPromptProvider>(), recipeSourceReader: _source);
+        return new OpenAiFoodService(_client, _quota, _profiles, TimeProvider.System, Substitute.For<ISender>(), recipeSourceReader: _source);
     }
 
     private static RecipeImportDraftModel Draft() => new("Salad", Description: null, [new("salt", "pinch")], ["Mix"], Servings: null, PrepMinutes: null, CookMinutes: null, "100 kcal (basis unspecified)", SourceUrl: null);

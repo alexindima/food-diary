@@ -210,14 +210,14 @@
       "area": "FoodDiary",
       "name": "AiPromptRevision",
       "role": "entity",
-      "path": "Modules/Ai/Domain/Entities/AiPromptRevision.cs",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptRevision.cs",
       "line": 3
     },
     {
       "area": "FoodDiary",
       "name": "AiPromptTemplate",
       "role": "entity",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
       "line": 7
     },
     {
@@ -1113,7 +1113,7 @@
       "area": "FoodDiary",
       "name": "AiPromptTemplateId",
       "role": "value-object",
-      "path": "Modules/Ai/Domain/ValueObjects/Ids/AiPromptTemplateId.cs",
+      "path": "Modules/AiPromptTemplates/Domain/ValueObjects/Ids/AiPromptTemplateId.cs",
       "line": 5
     },
     {
@@ -2324,27 +2324,6 @@
     },
     {
       "area": "FoodDiary",
-      "type": "InvalidOperationException",
-      "message": "throw new InvalidOperationException(\"Prompt template version limit has been reached.\")",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "line": 55
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentException",
-      "message": "throw new ArgumentException($\"{paramName} is required.\", paramName)",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "line": 61
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentOutOfRangeException",
-      "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Must be at most {maxLength} characters.\"))",
-      "path": "Modules/Ai/Domain/Entities/AiPromptTemplate.cs",
-      "line": 66
-    },
-    {
-      "area": "FoodDiary",
       "type": "ArgumentNullException.ThrowIfNull",
       "message": "ArgumentNullException.ThrowIfNull(tokens)",
       "path": "Modules/Ai/Domain/Entities/AiUsage.cs",
@@ -2405,6 +2384,27 @@
       "message": "throw new ArgumentOutOfRangeException(paramName, \"Value cannot be negative.\")",
       "path": "Modules/Ai/Domain/ValueObjects/AiTokenUsage.cs",
       "line": 38
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Prompt template version limit has been reached.\")",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
+      "line": 55
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException($\"{paramName} is required.\", paramName)",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
+      "line": 61
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Must be at most {maxLength} characters.\"))",
+      "path": "Modules/AiPromptTemplates/Domain/Entities/AiPromptTemplate.cs",
+      "line": 66
     },
     {
       "area": "FoodDiary",
@@ -8362,7 +8362,7 @@
         "e => new { e.Key, e.Locale }).IsUnique()"
       ],
       "relationships": [],
-      "path": "Modules/Ai/PersistenceModel/Configurations/AiPromptTemplateConfiguration.cs"
+      "path": "Modules/AiPromptTemplates/PersistenceModel/Configurations/AiPromptTemplateConfiguration.cs"
     },
     {
       "area": "FoodDiary",

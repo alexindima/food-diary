@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Prompts;
 using MsOptions = Microsoft.Extensions.Options.Options;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using System.Diagnostics.Metrics;

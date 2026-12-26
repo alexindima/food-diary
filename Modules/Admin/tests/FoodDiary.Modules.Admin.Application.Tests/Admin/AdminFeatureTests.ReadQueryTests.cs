@@ -1,3 +1,4 @@
+using FoodDiary.Modules.AiPromptTemplates.Domain.Entities;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
 using FoodDiary.Modules.ContentReports.Contracts.Queries.CountContentReports;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
@@ -15,7 +16,7 @@ using FoodDiary.Modules.Users.Application.Queries.GetFilteredUsersForAdministrat
 using FoodDiary.Modules.Users.Application.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Application.Queries.GetUserForAdministration;
 using FoodDiary.Modules.Users.Application.Queries.GetUsersForAdministration;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Application.Queries.GetAiPromptTemplates;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUsers;
 using FoodDiary.Modules.Admin.Application.Services;
@@ -40,7 +41,6 @@ using FoodDiary.Modules.Admin.Application.Queries.GetAdminUserRoleAudit;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.EmailTemplates.Domain.Entities;
-using FoodDiary.Modules.Ai.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Enums;

@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/EmailTemplates/Application/FoodDiary.Modules.EmailTemplates.Application.csproj`
 - Business-module dependencies: none observed
 - Abstraction-contract dependencies: Users
-- Business-module consumers: Admin, Dietologist, Identity
+- Business-module consumers: Admin, Billing, Dietologist, Identity
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -28,6 +28,7 @@ sources:
 | --- | --- | --- |
 | EmailTemplates | `Users.Domain.Contracts` | `Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs:7` |
 | Admin | `EmailTemplates.Contracts` | `Modules/Admin/Application/Commands/SendBugAcknowledgements/SendBugAcknowledgementsCommandHandler.cs:1` |
+| Billing | `EmailTemplates.Contracts` | `Modules/Billing/Application/Commands/SendCancellationConfirmations/SendCancellationConfirmationsCommandHandler.cs:9` |
 | Dietologist | `EmailTemplates.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:2` |
 | Identity | `EmailTemplates.Contracts` | `Modules/Identity/Application/Authentication/Services/EmailLoginCodeTemplate.cs:2` |
 
@@ -50,7 +51,7 @@ No literal attribute-routed controller was associated with this module.
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: EmailTemplate
 - Public contract files: 14
-- Observed external consumer groups: 6
+- Observed external consumer groups: 7
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

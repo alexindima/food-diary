@@ -3,8 +3,8 @@
   "description": "Canonical backend business-module inventory and cross-layer ownership mappings. Dependency evidence is generated separately and labelled by edge type.",
   "inventory": {
     "folderModules": 0,
-    "extractedModules": 36,
-    "totalModules": 36
+    "extractedModules": 37,
+    "totalModules": 37
   },
   "analysis": {
     "compileTime": "Roslyn/syntax and project-reference evidence; unresolved or runtime-only DI edges are reported separately.",
@@ -62,7 +62,6 @@
       "enforcement": "assembly-isolated",
       "ownedEntities": [
         "AiUsage",
-        "AiPromptTemplate",
         "AiQuotaPeriod",
         "AiQuotaReservation"
       ],
@@ -86,6 +85,38 @@
         "adapterAreas": [
           "Modules/Ai/Presentation/Features/Ai",
           "Modules/Ai/Infrastructure/Providers"
+        ]
+      }
+    },
+    "AiPromptTemplates": {
+      "role": "aggregate-owner",
+      "physicalIsolation": "project",
+      "enforcement": "project-reference-matrix",
+      "ownedEntities": [
+        "AiPromptTemplate"
+      ],
+      "sourceMappings": {
+        "logicalRoot": "Modules/AiPromptTemplates",
+        "applicationProjects": [
+          "Modules/AiPromptTemplates/Application"
+        ],
+        "applicationAbstractionProjects": [
+          "Modules/AiPromptTemplates/Application.Abstractions"
+        ],
+        "contractProjects": [
+          "Modules/AiPromptTemplates/Contracts"
+        ],
+        "domainProjects": [
+          "Modules/AiPromptTemplates/Domain"
+        ],
+        "infrastructureProjects": [
+          "Modules/AiPromptTemplates/Infrastructure"
+        ],
+        "persistenceModelProjects": [
+          "Modules/AiPromptTemplates/PersistenceModel"
+        ],
+        "abstractionAreas": [
+          "AiPromptTemplates"
         ]
       }
     },

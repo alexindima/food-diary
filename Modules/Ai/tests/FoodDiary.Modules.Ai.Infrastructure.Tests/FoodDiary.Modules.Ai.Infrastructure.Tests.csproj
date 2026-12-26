@@ -13,6 +13,7 @@
     <ProjectReference Include="../../Application.Abstractions/FoodDiary.Modules.Ai.Application.Abstractions.csproj" />
     <ProjectReference Include="../../Contracts/FoodDiary.Modules.Ai.Contracts.csproj" />
     <ProjectReference Include="../../Infrastructure/FoodDiary.Modules.Ai.Infrastructure.csproj" />
+    <ProjectReference Include="../../../AiPromptTemplates/Contracts/FoodDiary.Modules.AiPromptTemplates.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../../Shared/FoodDiary.Results/FoodDiary.Results.csproj" />
     <ProjectReference Include="../../../../Tooling/FoodDiary.Testing/FoodDiary.Testing.csproj" />

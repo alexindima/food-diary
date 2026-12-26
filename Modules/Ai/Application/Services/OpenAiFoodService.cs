@@ -1,3 +1,5 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
 using FoodDiary.Modules.Ai.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -15,7 +17,7 @@ public sealed partial class OpenAiFoodService(
     IAiQuotaRepository aiQuotaRepository,
     IUserAiProfileReadService userProfileReadService,
     TimeProvider dateTimeProvider,
-    IAiPromptProvider aiPromptProvider,
+    ISender sender,
     TimeSpan? overallOperationTimeout = null,
     IRecipeSourceReader? recipeSourceReader = null,
     IRecipeVideoProcessor? recipeVideoProcessor = null,
@@ -43,7 +45,8 @@ public sealed partial class OpenAiFoodService(
                 return Result.Failure<FoodVisionModel>(contextResult.Error);
             }
 
-            string promptTemplate = promptOverride?.PromptText ?? await aiPromptProvider.GetPromptAsync(product is null ? operation : "product-label", contextResult.Value.Language, deadline.Token);
+            string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
+                new ResolveAiPromptQuery(product is null ? operation : "product-label", contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetAnalyzeFoodImageTokenBudgetAsync(
                 imageUrl,
                 promptOverride?.Locale ?? contextResult.Value.Language,
@@ -85,7 +88,8 @@ public sealed partial class OpenAiFoodService(
                 return Result.Failure<FoodVisionModel>(contextResult.Error);
             }
 
-            string promptTemplate = promptOverride?.PromptText ?? await aiPromptProvider.GetPromptAsync(operation, contextResult.Value.Language, deadline.Token);
+            string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
+                new ResolveAiPromptQuery(operation, contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetParseFoodTextTokenBudgetAsync(
                 text,
                 promptOverride?.Locale ?? contextResult.Value.Language,
@@ -125,7 +129,8 @@ public sealed partial class OpenAiFoodService(
                 return Result.Failure<FoodNutritionModel>(contextResult.Error);
             }
 
-            string promptTemplate = promptOverride?.PromptText ?? await aiPromptProvider.GetPromptAsync(operation, contextResult.Value.Language, deadline.Token);
+            string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
+                new ResolveAiPromptQuery(operation, contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetCalculateNutritionTokenBudgetAsync(
                 items,
                 promptTemplate,

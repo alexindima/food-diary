@@ -1,15 +1,21 @@
-using FoodDiary.Modules.Ai.Application.Commands.UpsertAiPrompt;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptRevisions;
-using FoodDiary.Modules.Ai.Application.Queries.GetAiPromptTemplates;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Ai.Application.Queries.GetCompletedFoodRecognition;
-using FoodDiary.Modules.Ai.Contracts.Commands.UpsertAiPrompt;
-using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptRevisions;
-using FoodDiary.Modules.Ai.Contracts.Queries.GetAiPromptTemplates;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Ai.Contracts.Queries.GetCompletedFoodRecognition;
+using FoodDiary.Modules.AiPromptTemplates.Application.Commands.UpsertAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Application.Queries.GetAiPromptRevisions;
+using FoodDiary.Modules.AiPromptTemplates.Application.Queries.GetAiPromptScenarioTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Application.Queries.GetAiPromptTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Application.Queries.ResolveAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Commands.UpsertAiPrompt;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptRevisions;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptScenarioTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.GetAiPromptTemplates;
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
+using FoodDiary.Modules.Billing.Application.Commands.SendCancellationConfirmations;
+using FoodDiary.Modules.Billing.Contracts.Commands.SendCancellationConfirmations;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadLatestWaistEntry;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistSummaries;
@@ -94,12 +100,10 @@ using FoodDiary.Modules.Identity.Application.Authentication.Commands.BootstrapIn
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.CleanupLoginEvents;
 using FoodDiary.Modules.Identity.Application.Authentication.Queries.GetLoginDeviceSummary;
 using FoodDiary.Modules.Identity.Application.Authentication.Queries.GetLoginEvents;
-using FoodDiary.Modules.Identity.Application.Email.Commands.QueueSubscriptionCancellationEmail;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Commands.BootstrapInitialAdmin;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Commands.CleanupLoginEvents;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Queries.GetLoginDeviceSummary;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Queries.GetLoginEvents;
-using FoodDiary.Modules.Identity.Contracts.Email.Commands.QueueSubscriptionCancellationEmail;
 using FoodDiary.Modules.Images.Application.Commands.CleanupOrphanImages;
 using FoodDiary.Modules.Images.Service.Contracts.Commands.CleanupOrphanImages;
 using FoodDiary.Modules.Lessons.Application.Commands.CreateLesson;
@@ -185,6 +189,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [Theory]
     [InlineData("Admin")]
     [InlineData("Ai")]
+    [InlineData("AiPromptTemplates")]
     [InlineData("Billing")]
     [InlineData("BodyMetrics")]
     [InlineData("Cycles")]
@@ -242,7 +247,9 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(GetAiPromptRevisionsQuery), typeof(GetAiPromptRevisionsQueryHandler))]
     [InlineData(typeof(GetAiUsageForUserQuery), typeof(GetAiUsageForUserQueryHandler))]
     [InlineData(typeof(GetAiUsageSummaryQuery), typeof(GetAiUsageSummaryQueryHandler))]
+    [InlineData(typeof(GetAiPromptScenarioTemplatesQuery), typeof(GetAiPromptScenarioTemplatesQueryHandler))]
     [InlineData(typeof(GetAiPromptTemplatesQuery), typeof(GetAiPromptTemplatesQueryHandler))]
+    [InlineData(typeof(ResolveAiPromptQuery), typeof(ResolveAiPromptQueryHandler))]
     [InlineData(typeof(UpsertAiPromptCommand), typeof(UpsertAiPromptCommandHandler))]
     [InlineData(typeof(GetCompletedFoodRecognitionQuery), typeof(GetCompletedFoodRecognitionQueryHandler))]
     [InlineData(typeof(CreateLessonCommand), typeof(CreateLessonCommandHandler))]
@@ -263,7 +270,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(GetEmailTemplatePageQuery), typeof(GetEmailTemplatePageQueryHandler))]
     [InlineData(typeof(GetActiveEmailTemplateQuery), typeof(GetActiveEmailTemplateQueryHandler))]
     [InlineData(typeof(ResolveEmailTemplateQuery), typeof(ResolveEmailTemplateQueryHandler))]
-    [InlineData(typeof(QueueSubscriptionCancellationEmailCommand), typeof(QueueSubscriptionCancellationEmailCommandHandler))]
+    [InlineData(typeof(SendCancellationConfirmationsCommand), typeof(SendCancellationConfirmationsCommandHandler))]
     [InlineData(typeof(CleanupDeletedUsersCommand), typeof(CleanupDeletedUsersCommandHandler))]
     [InlineData(typeof(CreateUserByAdministratorCommand), typeof(CreateUserByAdministratorCommandHandler))]
     [InlineData(typeof(UpdateUserByAdministratorCommand), typeof(UpdateUserByAdministratorCommandHandler))]

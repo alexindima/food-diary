@@ -33,6 +33,7 @@ This catalog carries navigation only; architectural and operational rules remain
 - AI infrastructure: `Modules/Ai/Infrastructure/AGENTS.md`
 - AI persistence model: `Modules/Ai/PersistenceModel/AGENTS.md`
 - AI tests: `Modules/Ai/tests/AGENTS.md`
+- AI prompt templates: `Modules/AiPromptTemplates/AGENTS.md`
 - BodyMetrics logical module: `Modules/BodyMetrics/AGENTS.md`
 - BodyMetrics application: `Modules/BodyMetrics/Application/AGENTS.md`
 - BodyMetrics application abstractions: `Modules/BodyMetrics/Application.Abstractions/AGENTS.md`

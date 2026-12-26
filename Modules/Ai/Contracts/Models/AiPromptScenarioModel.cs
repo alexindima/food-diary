@@ -1,3 +1,5 @@
+using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
+
 namespace FoodDiary.Modules.Ai.Contracts.Models;
 
 public sealed record AiPromptScenarioModel(

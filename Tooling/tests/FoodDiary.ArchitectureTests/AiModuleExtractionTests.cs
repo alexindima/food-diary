@@ -11,14 +11,15 @@ public sealed class AiModuleExtractionTests {
     }
 
     [Fact]
-    public void PromptPorts_ExposeOnlyUsedReadModelsAndOwnerWrites() {
+    public void Ai_DoesNotOwnObsoleteUsageOrPromptRepositoryPorts() {
         string root = ArchitectureTestPaths.FromRoot("Modules", "Ai", "Application.Abstractions", "Common");
         Assert.False(File.Exists(Path.Combine(root, "IAiUsageWriteRepository.cs")));
         Assert.False(File.Exists(ArchitectureTestPaths.FromRoot("Modules", "Ai", "Infrastructure", "Persistence", "AiUsageRepository.cs")));
         Assert.False(File.Exists(Path.Combine(root, "IAiPromptTemplateRepository.cs")));
         Assert.False(File.Exists(Path.Combine(root, "IAiPromptTemplateReadRepository.cs")));
-        Assert.True(File.Exists(Path.Combine(root, "IAiPromptTemplateReadModelRepository.cs")));
-        Assert.True(File.Exists(Path.Combine(root, "IAiPromptTemplateWriteRepository.cs")));
+        Assert.False(File.Exists(Path.Combine(root, "IAiPromptProvider.cs")));
+        Assert.False(File.Exists(Path.Combine(root, "IAiPromptTemplateReadModelRepository.cs")));
+        Assert.False(File.Exists(Path.Combine(root, "IAiPromptTemplateWriteRepository.cs")));
     }
 
     [Fact]
@@ -34,7 +35,8 @@ public sealed class AiModuleExtractionTests {
         Assert.NotEmpty(SourceScanner.SourceFiles(adminRoot));
         Assert.Empty(SourceScanner.FindLinePatternViolations(adminRoot, [
             "IAiQuotaRepository", "IAiPromptTemplateRepository", "IAiPromptTemplateWriteRepository",
-            "IAiPromptTemplateReadRepository", "IAiUsageQuery", "IAiUsageWriteRepository",
+            "IAiPromptTemplateReadRepository", "IAiPromptTemplateReadModelRepository", "IAiPromptProvider",
+            "IAiUsageQuery", "IAiUsageWriteRepository",
         ]));
     }
 
@@ -81,7 +83,7 @@ public sealed class AiModuleExtractionTests {
     public void ExtractedAiAssembly_HasOnlyApprovedProjectReferences() {
         string[] references = ProjectReferenceReader.ReadProjectReferences(
             "Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj");
-        Assert.Equal(["FoodDiary.Application.Contracts", "FoodDiary.Mediator", "FoodDiary.Modules.Ai.Application.Abstractions", "FoodDiary.Modules.Ai.Contracts", "FoodDiary.Modules.Ai.Domain", "FoodDiary.Modules.Images.Contracts", "FoodDiary.Modules.Images.Service.Contracts", "FoodDiary.Modules.Users.Contracts", "FoodDiary.Modules.Users.Domain.Contracts"], references);
+        Assert.Equal(["FoodDiary.Application.Contracts", "FoodDiary.Mediator", "FoodDiary.Modules.Ai.Application.Abstractions", "FoodDiary.Modules.Ai.Contracts", "FoodDiary.Modules.Ai.Domain", "FoodDiary.Modules.AiPromptTemplates.Contracts", "FoodDiary.Modules.Images.Contracts", "FoodDiary.Modules.Images.Service.Contracts", "FoodDiary.Modules.Users.Contracts", "FoodDiary.Modules.Users.Domain.Contracts"], references);
     }
 
     [Theory]
