@@ -140,8 +140,8 @@ def docker_get(path):
         connection.close()
 
 
-def run(args, timeout=8):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+def run(args, timeout=8, *, input_text=None):
+    result = subprocess.run(args, input=input_text, capture_output=True, text=True, timeout=timeout, check=False)
     if result.returncode:
         raise RuntimeError("Probe command failed")
     if len(result.stdout) > 1024 * 1024:
@@ -392,15 +392,40 @@ def collect_redis(metrics):
 
 
 def collect_rabbitmq(metrics):
-    # The short-lived Erlang CLI has its own startup cost before the five-second
-    # broker RPC deadline. Keep its VM small and allow startup on the shared VPS.
-    queues = json.loads(run(["docker", "exec", "-e", "RABBITMQ_CTL_ERL_ARGS=+S 1:1 +A 1",
-                             "fooddiary-rabbitmq-1", "rabbitmqctl", "-q", "--timeout", "5",
-                             "list_queues", "--formatter", "json", "messages_ready", "messages_unacknowledged", "consumers"], timeout=20))
+    # Match MailRelayBrokerOptions and the service environment projected by Compose.
+    # Keep vhost and queue names out of Docker exec events, logs and Prometheus.
+    env = docker_get("/containers/fooddiary-mail-relay-1/json")["Config"]["Env"]
+    settings = {}
+    for entry in env:
+        key, _, value = entry.partition("=")
+        if key.casefold() in ("mailrelaybroker__virtualhost", "mailrelaybroker__queuename"):
+            settings[key.casefold()] = value
+    vhost = settings.get("mailrelaybroker__virtualhost", "/")
+    outbound = settings.get("mailrelaybroker__queuename", "fooddiary.mailrelay.outbound")
+    if not vhost.strip() or vhost.startswith("-") or "\n" in vhost or "\r" in vhost or not outbound.strip():
+        raise ValueError("Invalid MailRelay broker settings")
+
+    # One bounded CLI invocation. Read one literal line without evaluating its contents.
+    command = ('IFS= read -r vhost || exit 1; '
+               'exec rabbitmqctl -q --timeout 5 list_queues -p "$vhost" --formatter json '
+               'name messages_ready messages_unacknowledged consumers')
+    queues = json.loads(run(["docker", "exec", "-i", "-e", "RABBITMQ_CTL_ERL_ARGS=+S 1:1 +A 1",
+                             "fooddiary-rabbitmq-1", "sh", "-c", command], timeout=20, input_text=vhost + "\n"))
+    fields = ("messages_ready", "messages_unacknowledged", "consumers")
+    if not isinstance(queues, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get("name"), str)
+        or any(type(row.get(key)) is not int or row[key] < 0 for key in fields)
+        for row in queues
+    ):
+        raise ValueError("Invalid RabbitMQ queue observation")
+    work = [row for row in queues if row["name"] == outbound]
+    if len(work) != 1:
+        raise ValueError("Missing or ambiguous MailRelay work queue")
     metrics.add("rabbitmq_queues", len(queues))
-    for key in ["messages_ready", "messages_unacknowledged", "consumers"]:
-        metrics.add("rabbitmq_" + key, sum(int(q[key]) for q in queues))
-    metrics.add("rabbitmq_queues_without_consumers", sum(int(q["messages_ready"]) > 0 and int(q["consumers"]) == 0 for q in queues))
+    for key in fields:
+        metrics.add("rabbitmq_" + key, sum(q[key] for q in queues))
+    # Retry and dead-letter queues intentionally have no consumer.
+    metrics.add("rabbitmq_queues_without_consumers", int(work[0]["messages_ready"] > 0 and work[0]["consumers"] == 0))
 
 
 def backup_observation(root, label):

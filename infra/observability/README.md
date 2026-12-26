@@ -142,7 +142,7 @@ a 55-second deadline and a fixed inventory of service/database labels.
 
 The collector observes Docker state, resources and primary-process file
 descriptors, four PostgreSQL servers, Redis
-INFO counters, RabbitMQ queue totals in the application's default vhost, public
+INFO counters, RabbitMQ queue totals in the MailRelay vhost, public
 HTTP/TLS availability and the three existing scheduled PostgreSQL backups.
 PostgreSQL probes use fixed aggregate SQL, read-only transactions and a three
 second statement timeout through each container's existing local maintenance
@@ -150,6 +150,18 @@ identity. They never return SQL text, parameters, users, messages or row data.
 RabbitMQ probes never read message contents. Redis probes never enumerate keys.
 No database schema, authentication or application-container configuration changes
 are required. The collector needs root/Docker access and is an operator service.
+
+The RabbitMQ probe uses the MailRelay container's `MailRelayBroker__VirtualHost`
+and `MailRelayBroker__QueueName`. Their defaults are `/` and
+`fooddiary.mailrelay.outbound`, matching MailRelay appsettings. The probe passes
+the vhost on stdin to one bounded CLI call. Queue names stay in memory.
+The queue, consumer, ready and unacknowledged totals cover the selected vhost.
+Only ready messages on the outbound queue count toward
+`fooddiary_rabbitmq_queues_without_consumers`. Retry and dead-letter queues
+have no dedicated consumer. Missing outbound topology or malformed data fails
+the component and omits the measurements. Verify component success and compare
+the totals with a read-only queue count after installation. Older observations
+from another vhost cannot establish delivery or backlog.
 
 Each probe exports `fooddiary_collector_component_success`; a failed probe omits
 its measurements. Container state (`component="containers"`) is collected
