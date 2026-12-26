@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 121,
+    "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 193,
+    "componentsWithoutDirectSpecs": 195,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1883,14 +1883,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-goal-history-dialog/weight-goal-history-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-goal-history-dialog/weight-goal-history-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-goal-history-dialog/weight-goal-history-dialog.spec.ts"
-    },
-    {
-      "class": "WeightHistoryBmiCardComponent",
-      "selector": "fd-weight-history-bmi-card",
-      "feature": "weight-history",
-      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-bmi-card/weight-history-bmi-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-bmi-card/weight-history-bmi-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-bmi-card/weight-history-bmi-card.spec.ts"
     },
     {
       "class": "WeightHistoryEntriesDialogComponent",
@@ -8220,6 +8212,69 @@
         {
           "name": "editGoal",
           "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "WeightHistoryPeriodComponent",
+      "selector": "fd-weight-history-period",
+      "feature": "weight-history",
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-period.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-period.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-period.scss"
+      ],
+      "inputs": [
+        {
+          "name": "selectedRange",
+          "type": "WeightHistoryRange",
+          "required": true
+        },
+        {
+          "name": "rangeField",
+          "type": "FieldTree<WeightHistoryCustomRange | null>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rangeChange",
+          "type": "string"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "WeightHistoryPlotComponent",
+      "selector": "fd-weight-history-plot",
+      "feature": "weight-history",
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-plot.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-plot.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-plot.scss"
+      ],
+      "inputs": [
+        {
+          "name": "trend",
+          "type": "WeightHistoryTrend",
+          "required": true
+        },
+        {
+          "name": "goalLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "highlightedDate",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "highlightDate",
+          "type": "string | null"
         }
       ],
       "specPath": null

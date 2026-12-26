@@ -1,0 +1,51 @@
+# Explicit, temporary incident overlay. Never included by the deployment workflow.
+# Use the exact deployed image digest for MAIL_RELAY_IMAGE_REF.
+services:
+  mail-relay:
+    entrypoint: ["/bin/sh", "/opt/fooddiary/mail-relay-diagnostics.sh", "run", "mail-relay"]
+    cap_add:
+      - SYS_PTRACE
+    ulimits:
+      core: 0
+    environment:
+      DOTNET_DbgEnableMiniDump: "1"
+      DOTNET_DbgMiniDumpType: "3"
+      DOTNET_DbgMiniDumpName: /var/lib/fooddiary/mail-relay-crashdumps/mail-relay.%t.%p.dmp
+      DOTNET_EnableCrashReport: "1"
+    volumes:
+      - mail-relay-diagnostics:/var/lib/fooddiary/mail-relay-crashdumps
+      - ${MAIL_RELAY_DIAGNOSTICS_SCRIPT:-./scripts/deploy/job-manager-diagnostics.sh}:/opt/fooddiary/mail-relay-diagnostics.sh:ro
+    depends_on:
+      mail-relay-diagnostics-retention:
+        condition: service_healthy
+
+  mail-relay-diagnostics-retention:
+    image: ${MAIL_RELAY_IMAGE_REF:?Use the exact deployed MailRelay image digest}
+    entrypoint: ["/bin/sh", "/opt/fooddiary/mail-relay-diagnostics.sh", "retain", "mail-relay"]
+    restart: unless-stopped
+    read_only: true
+    network_mode: none
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    cpus: 0.1
+    volumes:
+      - mail-relay-diagnostics:/var/lib/fooddiary/mail-relay-crashdumps
+      - ${MAIL_RELAY_DIAGNOSTICS_SCRIPT:-./scripts/deploy/job-manager-diagnostics.sh}:/opt/fooddiary/mail-relay-diagnostics.sh:ro
+    healthcheck:
+      test: ["CMD", "/bin/sh", "/opt/fooddiary/mail-relay-diagnostics.sh", "verify", "mail-relay"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    profiles: ["full", "backend"]
+
+volumes:
+  mail-relay-diagnostics:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=256m,mode=0700,uid=0,gid=0,noexec,nosuid,nodev
+    labels:
+      club.fooddiary.data-classification: sensitive-diagnostics
+      club.fooddiary.retention-policy: four-files-seven-days-256m-volatile

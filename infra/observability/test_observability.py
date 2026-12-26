@@ -30,6 +30,46 @@ class FrontendPipelineTests(unittest.TestCase):
 
 
 class HostCollectorTests(unittest.TestCase):
+    def test_rabbit_uses_active_vhost_and_only_pages_for_work_queue(self):
+        config = {"Config": {"Env": ["MailRelayBroker__VirtualHost=private vhost",
+                                     "MailRelayBroker__QueueName=private.work"]}}
+
+        def broker(args, **options):
+            # The default vhost is empty. The working vhost contains passive queues too.
+            primary = {"name": "private.work", "messages_ready": 3, "messages_unacknowledged": 2, "consumers": 1}
+            passive = {"name": "private.dead", "messages_ready": 1, "messages_unacknowledged": 0, "consumers": 0}
+            selected = options.get("input") == "private vhost\n" and '-p "$vhost"' in args[-1]
+            return collector.subprocess.CompletedProcess(args, 0, json.dumps([primary, passive] if selected else []))
+
+        metrics = collector.Metrics()
+        with patch.object(collector, "docker_get", return_value=config), patch.object(
+                collector.subprocess, "run", side_effect=broker) as command:
+            collector.collect_rabbitmq(metrics)
+        self.assertIn("fooddiary_rabbitmq_queues 2", metrics.render(), "Missing working vhost observations")
+        self.assertIn("fooddiary_rabbitmq_messages_ready 4", metrics.render())
+        self.assertIn("fooddiary_rabbitmq_queues_without_consumers 0", metrics.render())
+        self.assertNotIn("private", metrics.render())
+        self.assertNotIn("private", str(command.call_args.args))
+
+    def test_rabbit_default_vhost_detects_unconsumed_work(self):
+        rows = [{"name": "fooddiary.mailrelay.outbound", "messages_ready": 2,
+                 "messages_unacknowledged": 0, "consumers": 0}]
+        metrics = collector.Metrics()
+        with patch.object(collector, "docker_get", return_value={"Config": {"Env": []}}), patch.object(
+                collector, "run", return_value=json.dumps(rows)) as command:
+            collector.collect_rabbitmq(metrics)
+        self.assertEqual("/\n", command.call_args.kwargs["input_text"])
+        self.assertIn("fooddiary_rabbitmq_queues_without_consumers 1", metrics.render())
+
+    def test_rabbit_missing_work_queue_or_bad_observation_is_not_healthy_zero(self):
+        for response in ("[]", "null", "[null]", '[{"name":"other"}]',
+                         '[{"name":"fooddiary.mailrelay.outbound","messages_ready":null}]'):
+            metrics = collector.Metrics()
+            with self.subTest(response=response), patch.object(collector, "docker_get", return_value={"Config": {"Env": []}}), patch.object(
+                    collector, "run", return_value=response), self.assertRaises(ValueError):
+                collector.collect_rabbitmq(metrics)
+            self.assertEqual("", metrics.render().strip())
+
     def test_rabbit_probe_allows_healthy_cli_startup_before_rpc(self):
         def delayed_cli(args, **options):
             # The broker is responsive, but starting its separate Erlang CLI VM
@@ -37,10 +77,10 @@ class HostCollectorTests(unittest.TestCase):
             if options["timeout"] < 12:
                 raise collector.subprocess.TimeoutExpired(args, options["timeout"])
             return collector.subprocess.CompletedProcess(args, 0,
-                '[{"messages_ready":3,"messages_unacknowledged":2,"consumers":1}]')
+                '[{"name":"fooddiary.mailrelay.outbound","messages_ready":3,"messages_unacknowledged":2,"consumers":1}]')
 
         metrics = collector.Metrics()
-        with patch.object(collector.subprocess, "run", side_effect=delayed_cli):
+        with patch.object(collector, "docker_get", return_value={"Config": {"Env": []}}), patch.object(collector.subprocess, "run", side_effect=delayed_cli):
             collector.collect_rabbitmq(metrics)
         self.assertIn('fooddiary_rabbitmq_messages_ready 3', metrics.render())
         self.assertIn('fooddiary_rabbitmq_consumers 1', metrics.render())

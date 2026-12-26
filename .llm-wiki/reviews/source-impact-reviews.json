@@ -37,6 +37,11 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         },
         {
+          "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
+          "sha256": "02615d0b87e33b055e2c34a67f689de845f4426cf960430cbe3d17497203f9dc",
+          "reviewReason": "The runtime guide describes temporary MailRelay diagnostics with its own isolated storage. The production guidance remains correctly linked from the index and the existing ownership boundaries still apply."
+        },
+        {
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
           "sha256": "bf273d355f8d45e66545e906fb7260b8b5dff9bc9981675bedbb02e35138fef2",
           "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
@@ -47,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery.",
+      "reason": "The runtime guide describes temporary MailRelay diagnostics with its own isolated storage. The production guidance remains correctly linked from the index and the existing ownership boundaries still apply.",
       "baseRef": "HEAD",
-      "gitHead": "3d42bc4989a3a40aff3af36cb6ac127eba86639e",
-      "reviewedAtUtc": "2026-12-26T00:31:05.9441252Z"
+      "gitHead": "d3104f2c712037950ec43f4283cd8836a2225afa",
+      "reviewedAtUtc": "2026-12-26T13:31:18.2343876Z"
     },
     {
       "pageId": "module.frontend",
@@ -193,8 +198,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "11a3a127df660c1da1f693a857cffa71cc341040e6b50e0e701b6ec4bb3cbe8c",
-          "reviewReason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes."
+          "sha256": "c6bb17ea3cbbc8164d72862cc90b82ffbcf0a3849d905387fe4d223772edd4ce",
+          "reviewReason": "Verified that the previous BMI card reference is gone and the period and plot components appear as direct spec gaps. The project dependency matrix and interpretation of those candidates remain unchanged."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -207,10 +212,10 @@
           "reviewReason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes."
         }
       ],
-      "reason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:05.8718354Z"
+      "reason": "Verified that the previous BMI card reference is gone and the period and plot components appear as direct spec gaps. The project dependency matrix and interpretation of those candidates remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "b2c798d9f5cec3dcd49af4e9033cd99bab98ef1d",
+      "reviewedAtUtc": "2026-12-26T13:39:15.7387140Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -298,8 +303,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "323733ab09a29d0e52af8b51a380d2646a198eb18bf6db026ce3696b466ec75d",
-          "reviewReason": "Reviewed the changed inputs and templates for the achievement shelf and its dialog. The regenerated Angular records use the documented selector and spec references with no change to the extraction contract."
+          "sha256": "f205afbc4aa3df43b0b229023e564d3839182fa5eec8a9692f182653b4f9e83e",
+          "reviewReason": "The regenerated index reflects the weight history calendar and overview on the page and the period and plot bindings in the chart. The selector lookup, spec links and downstream consumer query still match the guide."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -307,10 +312,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed the changed inputs and templates for the achievement shelf and its dialog. The regenerated Angular records use the documented selector and spec references with no change to the extraction contract.",
-      "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:24.8892547Z"
+      "reason": "The regenerated index reflects the weight history calendar and overview on the page and the period and plot bindings in the chart. The selector lookup, spec links and downstream consumer query still match the guide.",
+      "baseRef": "d3104f2c712037950ec43f4283cd8836a2225afa",
+      "gitHead": "b2c798d9f5cec3dcd49af4e9033cd99bab98ef1d",
+      "reviewedAtUtc": "2026-12-26T13:38:30.1250674Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -386,14 +391,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "f1ad5fb518407e422d96a8b868c849342009f9674c5c56e951f493ac8b866703",
-          "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
+          "sha256": "656c79481e88006a2230e75ac6dda78b1405edfbd27cb81ea64bb6758a9749f7",
+          "reviewReason": "The weight history component split and day utility increase the production file count by two. The scoring and source reference definitions on the quality index page still apply."
         }
       ],
-      "reason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:09.7005110Z"
+      "reason": "The weight history component split and day utility increase the production file count by two. The scoring and source reference definitions on the quality index page still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "b2c798d9f5cec3dcd49af4e9033cd99bab98ef1d",
+      "reviewedAtUtc": "2026-12-26T13:39:17.8057194Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -613,8 +618,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "11a3a127df660c1da1f693a857cffa71cc341040e6b50e0e701b6ec4bb3cbe8c",
-          "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
+          "sha256": "c6bb17ea3cbbc8164d72862cc90b82ffbcf0a3849d905387fe4d223772edd4ce",
+          "reviewReason": "The weight history templates consume the period and plot selectors. The new direct spec gaps remain review candidates. The existing workflow for classifying candidates and enforcing dependencies still applies."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -627,10 +632,10 @@
           "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
         }
       ],
-      "reason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:12.1567895Z"
+      "reason": "The weight history templates consume the period and plot selectors. The new direct spec gaps remain review candidates. The existing workflow for classifying candidates and enforcing dependencies still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "b2c798d9f5cec3dcd49af4e9033cd99bab98ef1d",
+      "reviewedAtUtc": "2026-12-26T13:40:10.6804645Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1301,14 +1306,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "e4f3303b8b805d9ca0df6803c45da6cf676c23b0ecbdf7c10387ec8196b0621b",
-          "reviewReason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes."
+          "sha256": "42a0446565af6724f9549073f98dec9cfb71d5c5e0a00a02fc11501e0646e731",
+          "reviewReason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged."
         }
       ],
-      "reason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:15.7051073Z"
+      "reason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "d3104f2c712037950ec43f4283cd8836a2225afa",
+      "reviewedAtUtc": "2026-12-26T13:31:30.6964635Z"
     },
     {
       "pageId": "workflow-integration-scan",

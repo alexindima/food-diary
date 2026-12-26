@@ -59,6 +59,7 @@ FROM {RUNTIME}
 RUN apk add --no-cache logrotate gdb
 COPY --from=build /fixture /fixture
 WORKDIR /fixture
+RUN cp FoodDiary.JobManager.dll FoodDiary.MailRelay.WebApi.dll && cp FoodDiary.JobManager.runtimeconfig.json FoodDiary.MailRelay.WebApi.runtimeconfig.json
 ENTRYPOINT []
 """, encoding="utf-8")
         (cls.fixture / "Fixture.csproj").write_text('''<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>
@@ -260,36 +261,42 @@ for path do grep -Fq "$marker" "$path" || exit 1; done
         self.nginx_case(True, idle_vhosts=("fooddiary.storybook", "fooddiary.disabled-idn"))
 
     def test_native_capture_survives_restart_and_storage_is_bounded(self):
+        self.check_native_capture("job-manager", "JOB_MANAGER_IMAGE_REF", "jobs")
+
+    def test_mail_relay_native_capture_survives_restart_and_storage_is_bounded(self):
+        self.check_native_capture("mail-relay", "MAIL_RELAY_IMAGE_REF", "backend")
+
+    def check_native_capture(self, service, image_key, profile):
         project = self.unique("compose")
         base = self.fixture / "compose.yml"
-        base.write_text('''services:
-  job-manager:
-    image: ${JOB_MANAGER_IMAGE_REF}
+        base.write_text(f'''services:
+  {service}:
+    image: ${{{image_key}}}
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     tmpfs: [/tmp:size=32m]
 ''', encoding="utf-8")
         compose = ["compose", "--project-directory", str(ROOT), "--project-name", project,
-                   "-f", str(base), "-f", str(ROOT / "docker-compose.job-manager-diagnostics.yml"), "--profile", "jobs"]
-        previous_image = os.environ.get("JOB_MANAGER_IMAGE_REF")
-        os.environ["JOB_MANAGER_IMAGE_REF"] = self.tag
+                   "-f", str(base), "-f", str(ROOT / f"docker-compose.{service}-diagnostics.yml"), "--profile", profile]
+        previous_image = os.environ.get(image_key)
+        os.environ[image_key] = self.tag
         def cleanup():
             try:
                 docker(*compose, "down", "--volumes", check=False)
             finally:
                 if previous_image is None:
-                    os.environ.pop("JOB_MANAGER_IMAGE_REF", None)
+                    os.environ.pop(image_key, None)
                 else:
-                    os.environ["JOB_MANAGER_IMAGE_REF"] = previous_image
+                    os.environ[image_key] = previous_image
         self.addCleanup(cleanup)
         docker(*compose, "up", "--detach", "--wait", timeout=90)
-        keeper = docker(*compose, "ps", "--quiet", "job-manager-diagnostics-retention").stdout.strip()
-        app = docker(*compose, "ps", "--quiet", "job-manager").stdout.strip()
+        keeper = docker(*compose, "ps", "--quiet", service + "-diagnostics-retention").stdout.strip()
+        app = docker(*compose, "ps", "--quiet", service).stdout.strip()
         self.assertTrue(keeper)
         self.assertTrue(app)
-        directory = "/var/lib/fooddiary/job-manager-crashdumps"
-        control = "/opt/fooddiary/job-manager-diagnostics.sh"
+        directory = f"/var/lib/fooddiary/{service}-crashdumps"
+        control = f"/opt/fooddiary/{service}-diagnostics.sh"
         wait_for(lambda: "fixture-ready" in docker("logs", app).stdout, "Managed fixture did not start")
         docker("exec", app, "test", "-f", "/fixture/native-crash.so")
         docker("exec", app, "touch", "/tmp/crash")
@@ -324,10 +331,10 @@ for path do grep -Fq "$marker" "$path" || exit 1; done
         self.assertNotEqual(0, fill.returncode)
         self.assertEqual(0, docker("exec", app, "sh", "-c", "echo healthy >/tmp/application-probe", check=False).returncode)
         docker("exec", keeper, "rm", directory + "/capacity-probe")
-        docker("exec", keeper, "sh", "-c", "for n in 1 2 3 4 5 6; do touch '" + directory + "/job-manager.100.'\"$n\"; done; touch -t 202001010000 '" + directory + "/job-manager.expired'")
-        docker("exec", keeper, "sh", control, "prune")
-        remaining = docker("exec", keeper, "sh", "-c", "find '" + directory + "' -name 'job-manager.*' -type f").stdout.splitlines()
-        self.assertLessEqual(len(remaining), 4)
+        docker("exec", keeper, "sh", "-c", "for n in 1 2 3 4 5 6; do touch '" + directory + "/" + service + ".100.'\"$n\"; done; touch -t 202001010000 '" + directory + "/" + service + ".expired'")
+        docker("exec", keeper, "sh", control, "prune", service)
+        remaining = docker("exec", keeper, "sh", "-c", "find '" + directory + "' -name '" + service + ".*' -type f").stdout.splitlines()
+        self.assertEqual(len(remaining), 4)
         self.assertFalse(any("expired" in path for path in remaining))
 
 

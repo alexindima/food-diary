@@ -1,8 +1,14 @@
 #!/bin/sh
-# Used only by docker-compose.job-manager-diagnostics.yml.
+# Shared by the opt-in Job Manager and MailRelay incident overlays.
 set -eu
 umask 077
-directory=/var/lib/fooddiary/job-manager-crashdumps
+service=${2:-job-manager}
+case "$service" in
+    job-manager) assembly=FoodDiary.JobManager.dll ;;
+    mail-relay) assembly=FoodDiary.MailRelay.WebApi.dll ;;
+    *) echo 'Unsupported diagnostics service.' >&2; exit 2 ;;
+esac
+directory=/var/lib/fooddiary/$service-crashdumps
 
 verify() {
     test -d "$directory"
@@ -13,9 +19,9 @@ verify() {
 prune() {
     verify
     # This private volume contains only this diagnostic session. Never follow links.
-    find "$directory" -maxdepth 1 -type f -name 'job-manager.*' -mmin +10080 -exec rm -f {} \;
+    find "$directory" -maxdepth 1 -type f -name "$service.*" -mmin +10080 -exec rm -f {} \;
     count=0
-    find "$directory" -maxdepth 1 -type f -name 'job-manager.*' -print | sort -r |
+    find "$directory" -maxdepth 1 -type f -name "$service.*" -print | sort -r |
         while IFS= read -r artifact; do
             count=$((count + 1))
             if [ "$count" -gt 4 ]; then rm -f "$artifact"; fi
@@ -26,7 +32,7 @@ case "${1:-}" in
     run)
         prune
         # No RLIMIT_FSIZE: application writes must not inherit a diagnostic limit.
-        exec dotnet FoodDiary.JobManager.dll
+        exec dotnet "$assembly"
         ;;
     retain)
         prune
