@@ -1,0 +1,227 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+.cycle-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--fd-space-lg);
+    border: var(--fd-border-default);
+    border-radius: var(--fd-radius-card);
+    background: linear-gradient(
+        105deg,
+        var(--fd-bg-surface-raised) 30%,
+        color-mix(in srgb, var(--fd-color-primary-500) 13%, var(--fd-bg-surface-raised))
+    );
+    box-shadow: var(--fd-shadow-sm);
+
+    &__scene {
+        position: absolute;
+        inset: auto 0 0 auto;
+        z-index: -1;
+        height: calc(100% - var(--fd-size-control-touch) - var(--fd-space-md));
+        max-width: 43%;
+        pointer-events: none;
+    }
+
+    &__settings {
+        position: absolute;
+        inset-block-start: var(--fd-space-md);
+        inset-inline-end: var(--fd-space-md);
+        --fd-button-outline-background-default: var(--fd-bg-surface-raised);
+        --fd-button-outline-border-default: var(--fd-color-border);
+        --fd-button-font-size: var(--fd-text-body-xs-size);
+        --fd-button-font-weight: var(--fd-font-weight-medium);
+    }
+
+    &__settings-short,
+    &__forecast-short,
+    &__period-short {
+        display: none;
+    }
+
+    &__facts {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-lg);
+        max-width: 70%;
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-body-xs-size);
+        line-height: var(--fd-text-body-sm-line-height);
+        overflow-wrap: anywhere;
+    }
+
+    &__today,
+    &__forecast {
+        display: grid;
+        justify-items: start;
+        align-content: center;
+        gap: var(--fd-space-xs);
+        min-width: 0;
+    }
+
+    &__today h2 {
+        margin: 0;
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-display-sm-size);
+        line-height: var(--fd-text-display-sm-line-height);
+        font-weight: var(--fd-text-title-md-weight);
+        text-wrap: balance;
+    }
+
+    &__forecast {
+        padding-inline-start: var(--fd-space-lg);
+        border-inline-start: var(--fd-border-default);
+
+        strong {
+            color: var(--fd-color-text);
+            font-size: var(--fd-text-title-sm-size);
+            line-height: var(--fd-text-title-sm-line-height);
+            font-weight: var(--fd-text-title-sm-weight);
+            text-wrap: balance;
+        }
+    }
+
+    &__details {
+        --fd-button-font-size: var(--fd-text-body-xs-size);
+        --fd-button-font-weight: var(--fd-font-weight-medium);
+        --fd-button-gap: var(--fd-space-xxs);
+        margin-block: calc(-1 * var(--fd-space-xxs));
+        margin-inline-start: calc(-1 * var(--fd-space-micro));
+
+        @media (any-pointer: coarse) {
+            margin-block: calc(-1 * var(--fd-space-xs));
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--fd-space-xs);
+        margin-block-start: var(--fd-space-md);
+        --fd-button-font-size: var(--fd-text-body-compact-size);
+        --fd-button-label-display: contents;
+    }
+
+    &__note {
+        --fd-button-ghost-background-default: var(--fd-bg-accent-soft);
+        --fd-button-ghost-background-hover: var(--fd-bg-accent-medium);
+        --fd-button-text-padding-x: var(--fd-space-sm);
+    }
+}
+
+@container (max-width: 48rem) {
+    .cycle-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: var(--fd-space-md);
+
+        &__settings {
+            position: static;
+            grid-area: 1 / 2;
+            align-self: start;
+            margin-block-start: calc(-1 * var(--fd-space-xs));
+            margin-inline-end: calc(-1 * var(--fd-space-xs));
+            --fd-button-outline-background-default: transparent;
+            --fd-button-outline-border-default: transparent;
+            --fd-button-font-size: var(--fd-text-caption-size);
+        }
+
+        &__settings-short,
+        &__forecast-short {
+            display: inline;
+        }
+
+        &__settings-long,
+        &__forecast-long,
+        &__landscape {
+            display: none;
+        }
+
+        &__scene {
+            grid-area: 1 / 2 / 2 / -1;
+            inset-block: var(--fd-size-control-sm) auto;
+            inset-inline-end: calc(-1 * var(--fd-space-md));
+            max-width: 160%;
+            height: calc(100% - var(--fd-size-control-sm));
+        }
+
+        &__facts {
+            display: contents;
+        }
+
+        &__today {
+            grid-area: 1 / 1;
+            min-block-size: 5.25rem;
+
+            h2 {
+                font-size: var(--fd-text-page-title-mobile-size);
+            }
+        }
+
+        &__forecast {
+            grid-column: 1 / -1;
+            display: flex;
+            align-content: center;
+            align-items: baseline;
+            min-block-size: 3.5rem;
+            flex-wrap: wrap;
+            gap: var(--fd-space-xxs) var(--fd-space-xs);
+            border-inline-start: none;
+            padding-inline-start: 0;
+            margin-block-start: var(--fd-space-sm);
+        }
+
+        &__actions {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+@container (max-width: 30rem) {
+    .cycle-hero__today {
+        min-block-size: 6.75rem;
+    }
+
+    .cycle-hero__actions {
+        --fd-button-font-size: var(--fd-text-caption-size);
+
+        fd-ui-icon {
+            display: none;
+        }
+
+        fd-ui-button {
+            min-width: 0;
+            flex: 1 1 0;
+            text-wrap: balance;
+        }
+    }
+}
+
+@container (max-width: 21rem) {
+    .cycle-hero__period-long {
+        display: none;
+    }
+
+    .cycle-hero__period-short {
+        display: inline;
+    }
+
+    .cycle-hero__forecast {
+        font-size: var(--fd-text-caption-size);
+
+        strong {
+            font-size: var(--fd-text-body-size);
+        }
+    }
+
+    .cycle-hero__today {
+        min-block-size: 7.5rem;
+
+        h2 {
+            font-size: var(--fd-text-title-md-size);
+        }
+    }
+}

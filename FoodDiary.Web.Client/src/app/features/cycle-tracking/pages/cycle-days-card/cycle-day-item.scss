@@ -1,0 +1,67 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.cycle-tracking__day {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--fd-space-xs);
+    align-items: center;
+    padding-block: var(--fd-space-sm);
+    overflow-wrap: anywhere;
+}
+
+.day__copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-xxs);
+    font-size: var(--fd-text-body-xs-size);
+    line-height: var(--fd-text-body-xs-line-height);
+    color: var(--fd-color-text-muted);
+}
+
+.day__date {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-compact-size);
+    font-weight: var(--fd-font-weight-bold);
+}
+
+.day__badge {
+    color: var(--fd-color-text-muted);
+}
+
+.day__notes {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.day__actions {
+    --fd-button-width: var(--fd-size-control-compact);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(3 * var(--fd-size-control-touch));
+}
+
+fd-cycle-day-care-prompts {
+    grid-column: 1 / -1;
+}
+
+@container (max-width: 19rem) {
+    .day__actions {
+        max-width: calc(2 * var(--fd-size-control-touch));
+    }
+}
+
+@media (any-pointer: coarse) {
+    .day__actions {
+        --fd-button-width: var(--fd-size-control-touch);
+        --fd-button-height-explicit: var(--fd-size-control-touch);
+    }
+}

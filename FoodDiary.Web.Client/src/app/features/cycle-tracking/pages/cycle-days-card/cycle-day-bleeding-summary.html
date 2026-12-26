@@ -1,8 +1,8 @@
 @if (item().confirmedPeriodLabel; as period) {
-    <p class="fd-ui-caption">{{ 'CYCLE_TRACKING.CONFIRMED_PERIOD' | translate: { period } }}</p>
+    <span>{{ 'CYCLE_TRACKING.CONFIRMED_PERIOD' | translate: { period } }}</span>
 }
 @if (item().bleedingSummaryItems.length > 0) {
-    <div class="cycle-tracking__history-row fd-ui-body-sm fd-grid fd-gap-card-header">
+    <div class="fd-stack fd-gap-2xs">
         @for (bleeding of item().bleedingSummaryItems; track bleeding.id) {
             <span>
                 <strong>{{ bleeding.typeLabelKey | translate }}</strong>

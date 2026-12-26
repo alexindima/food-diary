@@ -1,0 +1,30 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.days {
+    --fd-card-content-justify: flex-start;
+    --fd-space-card-content-gap: var(--fd-space-xs);
+
+    &__heading {
+        flex-wrap: wrap;
+
+        h2 {
+            margin: 0;
+        }
+    }
+
+    &__list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+
+        fd-cycle-day-item + fd-cycle-day-item {
+            border-block-start: var(--fd-border-default);
+        }
+    }
+
+    &__empty {
+        margin: var(--fd-space-sm) 0;
+    }
+}

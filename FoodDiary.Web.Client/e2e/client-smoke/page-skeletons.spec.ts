@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { FIXTURE_USER_ID } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { createClientApiResponse } from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
@@ -41,6 +42,39 @@ const scenarios: Scenario[] = [
             { selector: 'fd-waist-history-overview-card', tolerance: 32 },
             { selector: 'fd-measurement-history-chart', tolerance: 48 },
             { selector: 'fd-measurement-history-calendar', tolerance: 48 },
+        ],
+    },
+    {
+        path: '/cycle-tracking',
+        apiPath: '/cycles/current',
+        response: {
+            id: fixtureUuid('skeleton-cycle'),
+            userId: FIXTURE_USER_ID,
+            mode: 0,
+            confidence: 0,
+            trackingStartDate: '2026-01-01T00:00:00Z',
+            averageCycleLength: 28,
+            averagePeriodLength: 5,
+            lutealLength: 14,
+            isRegular: true,
+            isOnboardingComplete: true,
+            showFertilityEstimates: false,
+            discreetNotifications: true,
+            goal: 0,
+            reproductiveState: 0,
+            hideFromDashboard: false,
+            bleedingEntries: [],
+            symptoms: [],
+            factors: [],
+            fertilitySignals: [],
+            menstrualEpisodes: [],
+            dayNotes: [],
+        },
+        sections: [
+            { selector: 'fd-cycle-journal-hero', placeholderSelector: '[data-skeleton="cycle-hero"]', tolerance: 48 },
+            { selector: 'fd-cycle-calendar-card', placeholderSelector: '[data-skeleton="cycle-calendar"]', tolerance: 64 },
+            { selector: 'fd-cycle-observations-card', placeholderSelector: '[data-skeleton="cycle-observations"]', tolerance: 64 },
+            { selector: 'fd-cycle-history-card', placeholderSelector: '[data-skeleton="cycle-history"]', tolerance: 64 },
         ],
     },
     {
@@ -189,6 +223,9 @@ for (const scenario of scenarios) {
             session.authenticated = true;
             if (scenario.path === '/dashboard') {
                 session.user.dashboardLayout = { setupHintDismissed: true };
+            }
+            if (scenario.path === '/cycle-tracking') {
+                await page.route('**/api/v1/cycles/current/nutrition-summary?*', async route => route.fulfill({ status: 204 }));
             }
             let release!: () => void;
             const pending = new Promise<void>(resolve => {

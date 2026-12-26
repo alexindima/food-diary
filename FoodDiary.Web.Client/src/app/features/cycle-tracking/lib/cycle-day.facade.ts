@@ -154,7 +154,7 @@ export class CycleDayFacade {
             date: calendarDate(toCycleDateKey(date)),
             bleeding: this.buildDayBleedingPayload(formValue, clearNotes),
             clearBleeding,
-            symptoms: buildSymptomPayload(formValue),
+            symptoms: buildSymptomPayload(formValue, date, this.state.symptoms()),
             clearSymptomCategories: buildSymptomClearCategories(formValue, this.state.editingDayDate(), this.state.symptoms()),
             fertilitySignal: fertilitySignal === null ? null : { ...fertilitySignal, clearNotes },
             clearFertilitySignal,

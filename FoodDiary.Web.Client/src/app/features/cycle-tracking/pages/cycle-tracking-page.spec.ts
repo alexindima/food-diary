@@ -1,12 +1,13 @@
 import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, getDebugNode } from '@angular/core';
+import { ChangeDetectionStrategy, Component, getDebugNode } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { type FdUiToastInstance, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { WebmcpScreenRegistry } from 'fd-webmcp';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
@@ -54,8 +55,14 @@ import { entityId, type MenstrualEpisodeId } from '../../../shared/models/semant
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { CyclesService } from '../api/cycles.service';
-import { MAX_BASAL_BODY_TEMPERATURE, MAX_CERVICAL_FLUID_LENGTH, MAX_CYCLE_NOTES_LENGTH } from '../lib/cycle-tracking.config';
+import {
+    CYCLE_SYMPTOM_FIELDS,
+    MAX_BASAL_BODY_TEMPERATURE,
+    MAX_CERVICAL_FLUID_LENGTH,
+    MAX_CYCLE_NOTES_LENGTH,
+} from '../lib/cycle-tracking.config';
 import { CycleTrackingFacade } from '../lib/cycle-tracking.facade';
+import { CycleCalendarCardComponent } from './cycle-calendar-card/cycle-calendar-card';
 import { CycleTrackingPageComponent } from './cycle-tracking-page';
 import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-tour';
 
@@ -65,7 +72,19 @@ const CYCLE_ID = entityId<'cycle-profile'>('cycle-1');
 const FACTOR_ID = entityId<'cycle-factor'>('factor-1');
 const EPISODE_ID = entityId<'menstrual-episode'>('episode-1');
 const API_ERROR = new Error('Service unavailable');
-const RECENT_DAY_LIMIT = 5;
+const DAY_EDITOR = 'fd-cycle-day-editor-dialog';
+const SETTINGS_DIALOG = 'fd-cycle-settings-dialog';
+const JOURNAL = '.cycle-journal';
+const JOURNAL_LOAD_TOAST = 'fd-cycle-journal-dialog fd-ui-toast-item:not(.is-leaving)';
+const RETRY_LOAD = 'CYCLE_TRACKING.RETRY_LOAD';
+const JOURNAL_PANELS = {
+    DAYS: 'fd-cycle-days-card',
+    PERIODS: 'fd-cycle-episode-history',
+    FACTORS: '[data-tour-id="cycle-tracking-factors"]',
+    FORECAST: 'fd-cycle-prediction-card',
+    NUTRITION: 'fd-cycle-nutrition-summary-card',
+    EXPORT: '.cycle-tracking__exports',
+} as const;
 const CYCLE_ROUTE = '/cycle-tracking';
 const OTHER_ROUTE = '/other';
 const CONFIRM_DIALOG = 'fd-ui-confirm-dialog';
@@ -99,7 +118,7 @@ beforeEach(() => {
     vi.setSystemTime(today);
     vi.stubGlobal(
         'matchMedia',
-        vi.fn(() => ({ matches: false })),
+        vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })),
     );
     // Keep asynchronous dialog-history cleanup out of the route harness's shared jsdom window.
     const history = window.history;
@@ -162,17 +181,18 @@ describe('Cycle tracking setup', () => {
         page = fixture.nativeElement as HTMLElement;
         fixture.detectChanges();
 
-        expect(page.querySelector<HTMLElement>('.cycle-tracking__loader')?.hidden).toBe(false);
+        expect(page.querySelector('fd-page-skeleton')).not.toBeNull();
         expect(page.querySelector<HTMLElement>('.cycle-tracking__setup-card')?.hidden).toBe(true);
 
         pending.error(API_ERROR);
         await stabilizeAsync();
         expect(page.querySelector<HTMLElement>('.cycle-tracking__setup-card')?.hidden).toBe(true);
-        clickCycleRetry(page);
+        retryPageLoad('CYCLE_TRACKING.LOAD_FAILED');
         await stabilizeAsync();
 
+        expectNoLoadToast();
         expect(getCurrent).toHaveBeenCalledTimes(2);
-        expect(page.querySelector<HTMLElement>('.cycle-tracking__loader')?.hidden).toBe(true);
+        expect(page.querySelector('fd-page-skeleton')).toBeNull();
         expect(page.querySelector<HTMLElement>('.cycle-tracking__setup-card')?.hidden).toBe(false);
     });
 
@@ -206,7 +226,45 @@ describe('Cycle tracking setup', () => {
         await stabilizeAsync();
         expect(create).toHaveBeenCalledTimes(2);
         expect(page.querySelector('.cycle-tracking__setup-card')).toBeNull();
-        expect(page.querySelector('fd-cycle-overview-card')).not.toBeNull();
+        expect(page.querySelector('fd-cycle-journal-hero')).not.toBeNull();
+    });
+});
+
+describe('Cycle load errors', () => {
+    it('keeps a retry available after dismissing the initial error without offering to create another cycle', async () => {
+        getCurrent.mockReturnValueOnce(throwError(() => API_ERROR)).mockReturnValueOnce(of(cycleProfile()));
+        await renderAsync();
+        const toast = expectPageLoadToast('CYCLE_TRACKING.LOAD_FAILED');
+        TestBed.inject(FdUiToastService).dismiss(toast.id);
+        await stabilizeAsync();
+
+        expectNoLoadToast();
+        expect(requiredElement(page, '.cycle-tracking__setup-card').hidden).toBe(true);
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(button(RETRY_LOAD, page).closest('[hidden]')).toBeNull();
+        });
+        click(RETRY_LOAD, page);
+        await stabilizeAsync();
+
+        expect(getCurrent).toHaveBeenCalledTimes(2);
+        expect(page.querySelector('fd-cycle-journal-hero')).toBeInstanceOf(HTMLElement);
+        expectNoLoadToast();
+    });
+
+    it('dismisses only the cycle load error when leaving the page', async () => {
+        getCurrent.mockReturnValueOnce(throwError(() => API_ERROR));
+        const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
+        const service = TestBed.inject(FdUiToastService);
+        const error = expectPageLoadToast('CYCLE_TRACKING.LOAD_FAILED');
+        service.info('Another notification');
+
+        await harness.navigateByUrl(OTHER_ROUTE, CycleOtherRouteComponent);
+
+        expectNoLoadToast();
+        expect(service.toasts().some(toast => !toast.leaving && toast.message === 'Another notification')).toBe(true);
+        service.triggerAction(error.id);
+        expect(getCurrent).toHaveBeenCalledOnce();
     });
 });
 
@@ -253,7 +311,7 @@ describe('Cycle onboarding preferences', () => {
         pending.complete();
         await stabilizeAsync();
         expect(setup.isConnected).toBe(false);
-        expect(page.querySelector('fd-cycle-overview-card')).not.toBeNull();
+        expect(page.querySelector('fd-cycle-journal-hero')).not.toBeNull();
     });
 });
 
@@ -276,11 +334,11 @@ describe('Cycle diary', () => {
             .mockReturnValueOnce(of(cycleProfile({ dayNotes: [{ date: calendarDate(TODAY), notes: note }] })));
         await renderAsync();
 
-        click('CYCLE_TRACKING.LOG_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
-        input(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement), note);
+        input(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement), note);
         await stabilizeAsync();
-        const cancel = button('COMMON.CANCEL', requiredElement(document.body, '.cycle-drawer'));
+        const cancel = button('COMMON.CANCEL', dayEditor());
         click('CYCLE_TRACKING.SAVE_DAY');
         expect(pending.observed).toBe(true);
         expect(cancel.disabled).toBe(false);
@@ -295,19 +353,19 @@ describe('Cycle diary', () => {
         pending.error(API_ERROR);
         await stabilizeAsync();
         expect(document.body.textContent).toContain('CYCLE_TRACKING.SAVE_DAY_FAILED');
-        expect(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement).value).toBe(note);
+        expect(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement).value).toBe(note);
         await waitAndClickAsync('CYCLE_TRACKING.SAVE_DAY');
         await stabilizeAsync();
         expect(upsertDay).toHaveBeenCalledTimes(2);
-        await waitForDrawerCloseAsync('#cycle-day-editor-title');
-        expect(page.textContent).toContain(note);
+        await waitForDialogCloseAsync(DAY_EDITOR);
+        expectSelectedNote(page, note);
 
-        click('CYCLE_TRACKING.EDIT_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
-        expect(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement).value).toBe(note);
+        expect(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement).value).toBe(note);
         click('COMMON.CANCEL');
         await stabilizeAsync();
-        expect(document.querySelector('#cycle-day-editor-title')).toBeNull();
+        expect(document.querySelector(DAY_EDITOR)).toBeNull();
     });
 });
 
@@ -318,56 +376,170 @@ describe('Cycle diary links from the dashboard', () => {
         const key = '2026-08-15';
         const harness = await RouterTestingHarness.create(`${CYCLE_ROUTE}?date=${key}`);
         const host = cycleRouteHost(harness);
-        expect(host.querySelector('fd-cycle-overview-card')).toBeNull();
+        expect(host.querySelector('fd-cycle-journal-hero')).toBeNull();
         pending.next(cycleProfile({ dayNotes: [{ date: calendarDate(key), notes: 'Earlier entry' }] }));
         pending.complete();
         harness.detectChanges();
-        const overview = requiredElement(host, 'fd-cycle-overview-card');
-        expect(overview.textContent).toContain('CYCLE_TRACKING.SELECTED_DAY');
-        expect(requiredElement(overview, '.cycle-overview__day--today .cycle-overview__number').textContent).toBe('15');
-        expect(requiredElement(overview, '[aria-current="date"] .cycle-overview__number').textContent).toBe('17');
-        expect(document.body.querySelector('.cycle-drawer')).toBeNull();
-        click('CYCLE_TRACKING.EDIT_DAY', overview);
+        expectSelectedNote(host, 'Earlier entry');
+        expect(document.querySelector(DAY_EDITOR)).toBeNull();
+        openCalendarDayEditor(harness, key);
         harness.detectChanges();
-        expect(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement).value).toBe('Earlier entry');
+        expect(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement).value).toBe('Earlier entry');
         expect(upsertDay).not.toHaveBeenCalled();
-        click('COMMON.CANCEL', requiredElement(document.body, '.cycle-drawer'));
+        click('COMMON.CANCEL', dayEditor());
         harness.detectChanges();
+        click('CYCLE_HERO.WELLBEING', host);
+        harness.detectChanges();
+        expect(selectedCalendarDate(host)).toBe(TODAY);
+        expect(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement).value).toBe('');
+        expect(upsertDay).not.toHaveBeenCalled();
     });
 
     it('updates a reused route and falls back to today for invalid or future query dates', async () => {
         const harness = await RouterTestingHarness.create(`${CYCLE_ROUTE}?date=2026-07-30`);
-        const overview = requiredElement(cycleRouteHost(harness), 'fd-cycle-overview-card');
-        expect(overview.textContent).toContain('CYCLE_TRACKING.LOG_SELECTED_DAY');
+        const host = cycleRouteHost(harness);
+        expect(selectedCalendarDate(host)).toBe('2026-07-30');
         for (const date of ['2026-02-30', '2026-08-18', '2026-08-15T00:00:00Z', 'invalid']) {
             await harness.navigateByUrl(`${CYCLE_ROUTE}?date=${date}`, CycleTrackingPageComponent);
-            expect(overview.textContent).toContain('CYCLE_TRACKING.LOG_TODAY');
-            expect(requiredElement(overview, '.cycle-overview__day--today .cycle-overview__number').textContent).toBe('17');
+            expect(selectedCalendarDate(host)).toBe(TODAY);
+            expect(document.querySelector(DAY_EDITOR)).toBeNull();
         }
         expect(upsertDay).not.toHaveBeenCalled();
     });
 });
 
+describe('Cycle journal shortcuts', () => {
+    const episode = {
+        id: EPISODE_ID,
+        cycleProfileId: CYCLE_ID,
+        startDate: calendarDate('2026-08-15'),
+        endDate: null,
+        status: MENSTRUAL_EPISODE_STATUS_CONFIRMED,
+        excludedFromPredictions: true,
+    } as const;
+
+    async function saveDateAsync(): Promise<void> {
+        click('CYCLE_JOURNAL.CONFIRM', requiredElement(document.body, 'fd-cycle-period-entry'));
+        await vi.waitFor(async () => {
+            await stabilizeAsync();
+            expect(document.querySelector('fd-cycle-period-entry')).toBeNull();
+        });
+    }
+
+    it('records a past period start without submitting a day or assuming a flow', async () => {
+        getCurrent.mockReturnValue(of(cycleProfile()));
+        confirmPeriodStart.mockReturnValue(of(cycleProfile({ menstrualEpisodes: [episode] })));
+        await renderAsync();
+        requiredElementOfType(page, 'fd-cycle-calendar-card [data-date="2026-08-15"]', HTMLButtonElement).click();
+        await stabilizeAsync();
+        click('CYCLE_JOURNAL.START', dayEditor());
+        await stabilizeAsync();
+        expect(requiredElementOfType(document.body, 'fd-cycle-period-entry fd-ui-date-input input', HTMLInputElement).value).toMatch(/\d/u);
+        expect(confirmPeriodStart).not.toHaveBeenCalled();
+        await saveDateAsync();
+        expect(confirmPeriodStart).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, episode.startDate);
+        expect(upsertDay).not.toHaveBeenCalled();
+        expect(selectedCalendarDate(page)).toBe('2026-08-15');
+        expect(dayEditor().textContent).toContain('CYCLE_TRACKING.CONFIRMED_DAY_HINT');
+    });
+
+    it('keeps the date form on failure and preserves the original exclusion when setting the last day', async () => {
+        getCurrent.mockReturnValue(of(cycleProfile({ menstrualEpisodes: [episode] })));
+        updateMenstrualEpisode
+            .mockReturnValueOnce(throwError(() => API_ERROR))
+            .mockReturnValueOnce(of(cycleProfile({ menstrualEpisodes: [{ ...episode, endDate: calendarDate(TODAY) }] })));
+        await renderAsync();
+        click('CYCLE_HERO.END', page);
+        await stabilizeAsync();
+        const dialog = requiredElement(document.body, 'fd-cycle-period-entry');
+        expect(requiredElementOfType(dialog, 'fd-ui-date-input input', HTMLInputElement).value).toBe('CYCLE_JOURNAL.TODAY');
+        click('CYCLE_JOURNAL.CONFIRM', dialog);
+        await vi.waitFor(async () => {
+            await stabilizeAsync();
+            expect(dialog.textContent).toContain('CYCLE_TRACKING.EPISODE_SAVE_FAILED');
+        });
+        await saveDateAsync();
+        expect(updateMenstrualEpisode).toHaveBeenLastCalledWith(CYCLE_ID, EPISODE_ID, {
+            startDate: episode.startDate,
+            endDate: TODAY,
+            excludedFromPredictions: true,
+        });
+        expect(upsertDay).not.toHaveBeenCalled();
+    });
+
+    it('asks about intensity only after a symptom is selected and does not write on cancel', async () => {
+        await renderAsync();
+        click('CYCLE_HERO.WELLBEING', requiredElement(page, 'fd-cycle-journal-hero'));
+        await stabilizeAsync();
+        const editor = dayEditor();
+        expect(editor.closest('[role="dialog"]')).toBeInstanceOf(HTMLElement);
+        const header = requiredElement(editor, 'form fd-ui-dialog-shell .fd-ui-dialog__header');
+        expect(requiredElement(header, 'h2.fd-ui-dialog__title').textContent).toContain('CYCLE_TRACKING.LOG_DAY_TITLE');
+        expect(editor.querySelector('.cycle-day-editor__intensities')).toBeNull();
+        const picker = requiredElement(editor, '.cycle-day-editor__symptom-picker');
+        expect(picker.querySelectorAll('button')).toHaveLength(CYCLE_SYMPTOM_FIELDS.length);
+        click('CYCLE_TRACKING.SYMPTOM_CRAVING', picker);
+        await stabilizeAsync();
+        const severity = requiredElement(editor, '[data-symptom="craving"]');
+        click('CYCLE_TRACKING.SYMPTOM_IMPACT_6', severity);
+        await stabilizeAsync();
+        expect(button('CYCLE_TRACKING.SYMPTOM_IMPACT_6', severity).getAttribute('aria-pressed')).toBe('true');
+        click('COMMON.CLOSE', header);
+        await stabilizeAsync();
+        expect(editor.isConnected).toBe(false);
+        expect(upsertDay).not.toHaveBeenCalled();
+    });
+});
+
 describe('Cycle diary history', () => {
-    it('shows five recent days until expanded and removes only the confirmed day', async () => {
+    it('displays only the selected journal panel and returns to days when the journal reopens', async () => {
+        await renderAsync();
+        for (const selector of Object.values(JOURNAL_PANELS)) {
+            expect(document.querySelector(selector)).toBeNull();
+        }
+
+        const journal = openJournal(page);
+        for (const tab of ['DAYS', 'PERIODS', 'FORECAST', 'FACTORS', 'NUTRITION', 'EXPORT'] as const) {
+            const selected = showJournalPanel(page, tab);
+            const visible = Object.values(JOURNAL_PANELS)
+                .map(selector => requiredElement(journal, selector))
+                .filter(panel => panel.closest('[hidden]') === null);
+            expect(visible).toHaveLength(1);
+            expect(visible[0]).toBe(selected);
+            expect(journal.querySelectorAll('button[aria-pressed="true"]')).toHaveLength(1);
+        }
+        closeJournal();
+        const reopened = openJournal(page);
+        expect(button('CYCLE_JOURNAL.TAB_DAYS', reopened).getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('opens nutrition preferences from the journal without granting consent', async () => {
+        await renderAsync();
+        showJournalPanel(page, 'NUTRITION');
+        click('CYCLE_TRACKING.SETTINGS_TITLE', requiredElement(document.body, JOURNAL));
+        await stabilizeAsync();
+        expect(permissionCheckbox(settingsDialog(), 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(false);
+        expect(updateConsent).not.toHaveBeenCalled();
+    });
+
+    it('opens the full day list in the journal and removes only the confirmed day', async () => {
         const dates = ['2026-08-11', '2026-08-12', '2026-08-13', '2026-08-14', '2026-08-15', '2026-08-16'];
         const dayNotes = dates.map((date, index) => ({ date: calendarDate(date), notes: `Diary entry ${index + 1}` }));
         getCurrent.mockReturnValue(of(cycleProfile({ dayNotes })));
         clearDay.mockReturnValue(of(void 0));
         await renderAsync();
 
-        expect(page.querySelectorAll('fd-cycle-day-item')).toHaveLength(RECENT_DAY_LIMIT);
-        expect(page.textContent).not.toContain('Diary entry 1');
-        click('CYCLE_TRACKING.SHOW_ALL_HISTORY', page);
-        await stabilizeAsync();
-        const oldest = Array.from(page.querySelectorAll('fd-cycle-day-item')).find(item => item.textContent.includes('Diary entry 1'));
-        if (!(oldest instanceof HTMLElement)) {
-            throw new Error('Expected the oldest history row to be visible.');
-        }
+        expect(document.querySelector(JOURNAL)).toBeNull();
+        expect(page.querySelector('fd-cycle-day-item')).toBeNull();
+        const journal = openJournal(page);
+        const days = requiredElement(journal, JOURNAL_PANELS.DAYS);
+        expect(days.closest('[hidden]')).toBeNull();
+        expect(days.querySelectorAll('fd-cycle-day-item')).toHaveLength(dates.length);
+        const oldest = showJournalEntry(page, 'Diary entry 1');
 
         click('CYCLE_TRACKING.CLEAR_DAY', oldest);
         await stabilizeAsync();
-        click('COMMON.CANCEL', requiredElement(document.body, '[role="dialog"]'));
+        click('COMMON.CANCEL', requiredElement(document.body, CONFIRM_DIALOG));
         await stabilizeAsync();
         expect(clearDay).not.toHaveBeenCalled();
         expect(oldest.isConnected).toBe(true);
@@ -375,11 +547,14 @@ describe('Cycle diary history', () => {
         click('CYCLE_TRACKING.CLEAR_DAY', oldest);
         await stabilizeAsync();
         getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: dayNotes.slice(1) })));
-        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, '[role="dialog"]'));
+        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, CONFIRM_DIALOG));
         await stabilizeAsync();
         expect(clearDay).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, dates[0]);
         expect(oldest.isConnected).toBe(false);
-        expect(page.querySelectorAll('fd-cycle-day-item')).toHaveLength(RECENT_DAY_LIMIT);
+        expect(days.querySelectorAll('fd-cycle-day-item')).toHaveLength(dates.length - 1);
+        closeJournal();
+        expect(document.querySelector(JOURNAL)).toBeNull();
+        expect(showJournalPanel(page, 'DAYS').querySelectorAll('fd-cycle-day-item')).toHaveLength(dates.length - 1);
     });
 });
 
@@ -393,11 +568,14 @@ describe('Cycle preferences', () => {
 
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-        const length = requiredElementOfType(document.body, '.cycle-drawer input[type="number"]', HTMLInputElement);
+        const dialog = settingsDialog();
+        expect(dialog.closest('[role="dialog"]')).toBeInstanceOf(HTMLElement);
+        expect(requiredElement(dialog, '.fd-ui-dialog__title').textContent).toContain('CYCLE_TRACKING.SETTINGS_TITLE');
+        const length = settingsLength(requiredElement(dialog, '.cycle-settings__body'));
         expect(length.value).toBe('28');
         input(length, String(updatedLength));
         await stabilizeAsync();
-        click('CYCLE_TRACKING.SAVE_SETTINGS');
+        click('CYCLE_TRACKING.SAVE_SETTINGS', requiredElement(dialog, '.cycle-settings__footer'));
         await stabilizeAsync();
         expect(document.body.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
         expect(length.value).toBe(String(updatedLength));
@@ -406,13 +584,11 @@ describe('Cycle preferences', () => {
         await stabilizeAsync();
         expect(updateSettings).toHaveBeenCalledTimes(2);
         expect(updateSettings).toHaveBeenLastCalledWith(CYCLE_ID, expect.objectContaining({ averageCycleLength: updatedLength }));
-        await waitForDrawerCloseAsync('#cycle-settings-title');
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
 
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-        expect(requiredElementOfType(document.body, '.cycle-drawer input[type="number"]', HTMLInputElement).value).toBe(
-            String(updatedLength),
-        );
+        expect(settingsLength(settingsDialog()).value).toBe(String(updatedLength));
     });
 
     it('keeps the cycle after cancellation and locks its settings while confirmed deletion is pending', async () => {
@@ -422,14 +598,14 @@ describe('Cycle preferences', () => {
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
 
-        click('CYCLE_TRACKING.DELETE_CYCLE');
+        const dialog = settingsDialog();
+        const backdrop = requiredElement(document.body, '.fd-ui-dialog-backdrop');
+        click('CYCLE_TRACKING.DELETE_CYCLE', dialog);
         await stabilizeAsync();
         click('COMMON.CANCEL', requiredElement(document.body, 'fd-ui-confirm-dialog'));
         await stabilizeAsync();
         expect(deleteCycle).not.toHaveBeenCalled();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const deleteButton = button('CYCLE_TRACKING.DELETE_CYCLE', drawer);
-        const backdrop = requiredElementOfType(drawer, '.cycle-drawer__backdrop', HTMLButtonElement);
+        const deleteButton = button('CYCLE_TRACKING.DELETE_CYCLE', dialog);
 
         deleteButton.click();
         await stabilizeAsync();
@@ -442,13 +618,13 @@ describe('Cycle preferences', () => {
 
         expect(deleteCycle).toHaveBeenCalledExactlyOnceWith(CYCLE_ID);
         expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
-        expect(drawer.isConnected).toBe(true);
+        expect(dialog.isConnected).toBe(true);
         expect(deleteButton.disabled).toBe(true);
 
         pending.next(undefined);
         pending.complete();
-        await waitForDrawerCloseAsync('#cycle-settings-title');
-        expect(document.querySelector('#cycle-settings-title')).toBeNull();
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
+        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
         expect(page.querySelector<HTMLElement>('.cycle-tracking__setup-card')?.hidden).toBe(false);
     });
 });
@@ -459,7 +635,7 @@ describe('Cycle profile deletion while a refresh replaces its owner', () => {
         const oldConfirmation = requiredElement(document.body, CONFIRM_DIALOG);
         const oldDelete = button('CYCLE_TRACKING.DELETE_CYCLE', oldConfirmation);
         loadReplacementCycle(reload, replacement, harness);
-        expect(cycleHistoryDayWithNote(host, REPLACEMENT_DELETION_NOTE).textContent).toContain(REPLACEMENT_DELETION_NOTE);
+        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
         expect(oldDelete.isConnected).toBe(true);
         expect(oldDelete.disabled).toBe(false);
 
@@ -481,7 +657,7 @@ describe('Cycle profile deletion while a refresh replaces its owner', () => {
         click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
         const pending = http.expectOne(cycleDeletionRequest(original.id));
         loadReplacementCycle(reload, replacement, harness);
-        expect(cycleHistoryDayWithNote(host, REPLACEMENT_DELETION_NOTE).textContent).toContain(REPLACEMENT_DELETION_NOTE);
+        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
 
         if (outcome === 'success') {
             pending.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
@@ -491,7 +667,7 @@ describe('Cycle profile deletion while a refresh replaces its owner', () => {
         await harness.fixture.whenStable();
         harness.detectChanges();
 
-        expect(cycleHistoryDayWithNote(host, REPLACEMENT_DELETION_NOTE).textContent).toContain(REPLACEMENT_DELETION_NOTE);
+        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
         const facade = harness.routeDebugElement?.injector.get(CycleTrackingFacade);
         expect(facade?.settingsError()).toBeNull();
         http.expectNone(cycleDeletionRequest(replacement.id));
@@ -505,9 +681,9 @@ describe('Cycle profile deletion while a refresh replaces its owner', () => {
         loadReplacementCycle(reload, replacement, harness);
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        expect(document.querySelector('.cycle-drawer')).not.toBeNull();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const deleteButton = button('CYCLE_TRACKING.DELETE_CYCLE', drawer);
+        expect(document.querySelector(SETTINGS_DIALOG)).toBeInstanceOf(HTMLElement);
+        const dialog = settingsDialog();
+        const deleteButton = button('CYCLE_TRACKING.DELETE_CYCLE', dialog);
         deleteButton.click();
         harness.detectChanges();
         click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
@@ -518,8 +694,8 @@ describe('Cycle profile deletion while a refresh replaces its owner', () => {
         previous.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(cycleHistoryDayWithNote(host, REPLACEMENT_DELETION_NOTE).textContent).toContain(REPLACEMENT_DELETION_NOTE);
-        expect(drawer.isConnected).toBe(true);
+        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
+        expect(dialog.isConnected).toBe(true);
         expect(deleteButton.disabled).toBe(true);
 
         current.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
@@ -562,7 +738,7 @@ async function openCycleDeletionWithPendingRetryAsync(): Promise<{
     harness.detectChanges();
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
-    click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, '.cycle-drawer'));
+    click('CYCLE_TRACKING.DELETE_CYCLE', settingsDialog());
     harness.detectChanges();
     return { harness, host, http, reload, original, replacement };
 }
@@ -602,7 +778,8 @@ it('keeps an episode deletion confirmation on the profile that opened it', async
     harness.detectChanges();
     const oldDelete = button('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(document.body, CONFIRM_DIALOG));
     loadReplacementCycle(reload, replacement.profile, harness);
-    expect(cycleHistoryDayWithNote(host, replacementNote).textContent).toContain(replacementNote);
+    expect(history.isConnected).toBe(false);
+    expectSelectedNote(host, replacementNote);
     expect(oldDelete.isConnected).toBe(true);
     expect(oldDelete.disabled).toBe(false);
 
@@ -616,9 +793,10 @@ it('keeps an episode deletion confirmation on the profile that opened it', async
     }
     await harness.fixture.whenStable();
     harness.detectChanges();
-    const visibleError = history.querySelector('fd-ui-form-error:not([hidden])')?.textContent.trim() ?? null;
+    const currentHistory = openRoutedEpisodeHistory(harness);
+    const visibleError = currentHistory.querySelector('fd-ui-form-error:not([hidden])')?.textContent.trim() ?? null;
 
-    click('CYCLE_TRACKING.DELETE_EPISODE', history);
+    click('CYCLE_TRACKING.DELETE_EPISODE', currentHistory);
     harness.detectChanges();
     click('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(document.body, CONFIRM_DIALOG));
     http.expectOne(episodeDeletionRequest(replacement.profile.id, replacement.episodeId)).flush({
@@ -627,7 +805,7 @@ it('keeps an episode deletion confirmation on the profile that opened it', async
     });
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(history.textContent).toContain('CYCLE_TRACKING.EPISODE_HISTORY_EMPTY');
+    expect(currentHistory.textContent).toContain('CYCLE_TRACKING.EPISODE_HISTORY_EMPTY');
     expect(visibleError).toBeNull();
     expect(wrongRequests).toHaveLength(0);
     http.verify();
@@ -643,8 +821,9 @@ it('lets the replacement profile edit its episode while the previous save was pe
         TODAY,
     );
     loadReplacementCycle(retry, replacement.profile, harness);
-    expect(cycleHistoryDayWithNote(host, replacementNote).textContent).toContain(replacementNote);
-    const replacementHistory = requiredElement(host, '[data-tour-id="cycle-tracking-episode-history"]');
+    expect(document.querySelector(JOURNAL)).toBeNull();
+    expectSelectedNote(host, replacementNote);
+    const replacementHistory = openRoutedEpisodeHistory(harness);
     const replacementEdit = button('CYCLE_TRACKING.EDIT_EPISODE', replacementHistory);
     expect(replacementEdit.disabled).toBe(false);
 
@@ -671,7 +850,7 @@ it('lets the replacement profile edit its episode while the previous save was pe
 it('keeps an episode save pending when Journal Retry still returns the same profile', async () => {
     const { harness, host, http, previous, retry, previousSave } = await preparePendingEpisodeSaveWithRetryAsync();
     loadReplacementCycle(retry, previous.profile, harness);
-    const history = requiredElement(host, '[data-tour-id="cycle-tracking-episode-history"]');
+    const history = showJournalPanel(host, 'PERIODS');
 
     expect(previousSave.cancelled).toBe(false);
     expect(button('CYCLE_TRACKING.SAVE_EPISODE', history).disabled).toBe(true);
@@ -824,9 +1003,11 @@ describe('Cycle exports', () => {
         const range = { dateFrom: TRACKING_START, dateTo: TODAY, timeZoneOffsetMinutes: -new Date().getTimezoneOffset() };
         await renderAsync();
 
-        click('CYCLE_TRACKING.EXPORT_CYCLE', page);
+        const panel = showJournalPanel(page, 'EXPORT');
+        const journal = requiredElement(document.body, JOURNAL);
+        click('CYCLE_TRACKING.EXPORT_CYCLE', panel);
         await stabilizeAsync();
-        const sensitiveExport = button('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', page);
+        const sensitiveExport = button('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', panel);
         click('CYCLE_TRACKING.EXPORT_CYCLE', requiredElement(document.body, 'fd-cycle-export-dialog'));
         expect(pending.observed).toBe(true);
         expect(sensitiveExport.disabled).toBe(false);
@@ -840,10 +1021,10 @@ describe('Cycle exports', () => {
 
         pending.error(API_ERROR);
         await stabilizeAsync();
-        expect(page.textContent).toContain('CYCLE_TRACKING.EXPORT_FAILED');
+        expect(journal.textContent).toContain('CYCLE_TRACKING.EXPORT_FAILED');
         expect(sensitiveExport.disabled).toBe(false);
 
-        click('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', page);
+        click('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', panel);
         await stabilizeAsync();
         const dialog = requiredElement(document.body, 'fd-cycle-export-dialog');
         click('CYCLE_TRACKING.SENSITIVE_EXPORT_CONFIRM', dialog);
@@ -856,12 +1037,12 @@ describe('Cycle exports', () => {
         await stabilizeAsync();
         expect(exportSensitiveCycle).toHaveBeenCalledExactlyOnceWith({ ...range, currentPassword: 'test-password' });
         expect(exportCycle).toHaveBeenCalledOnce();
-        expect(page.textContent).not.toContain('CYCLE_TRACKING.EXPORT_FAILED');
+        expect(journal.textContent).not.toContain('CYCLE_TRACKING.EXPORT_FAILED');
     });
 });
 
 describe('Cycle episode history', () => {
-    it('opens and focuses episode history for ambiguous predictions, then lets the user review, exclude and delete the episode', async () => {
+    it('switches from an ambiguous forecast to episode history and lets the user review, exclude and delete the episode', async () => {
         const episode = {
             id: EPISODE_ID,
             cycleProfileId: CYCLE_ID,
@@ -889,17 +1070,14 @@ describe('Cycle episode history', () => {
         deleteMenstrualEpisode.mockReturnValue(of({ ...profile, menstrualEpisodes: [] }));
         await renderAsync();
 
-        const history = requiredElementOfType(page, 'details.cycle-tracking__details', HTMLDetailsElement);
-        const scrollHistory = vi.fn();
-        Object.defineProperty(history, 'scrollIntoView', { value: scrollHistory });
-        expect(history.open).toBe(false);
-        click('CYCLE_TRACKING.CHECK_EPISODE_HISTORY', page);
+        const forecast = showJournalPanel(page, 'FORECAST');
+        const journal = requiredElement(document.body, JOURNAL);
+        const card = requiredElement(journal, JOURNAL_PANELS.PERIODS);
+        expect(card.closest('[hidden]')).not.toBeNull();
+        click('CYCLE_TRACKING.CHECK_EPISODE_HISTORY', forecast);
         await stabilizeAsync();
-        expect(history.open).toBe(true);
-        expect(scrollHistory).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ block: 'start' }));
-        expect(document.activeElement).toBe(history.querySelector('summary'));
-
-        const card = requiredElement(page, '[data-tour-id="cycle-tracking-episode-history"]');
+        expect(card.closest('[hidden]')).toBeNull();
+        expect(forecast.closest('[hidden]')).not.toBeNull();
         click('CYCLE_TRACKING.EDIT_EPISODE', card);
         await stabilizeAsync();
         expect(card.querySelector('form')).not.toBeNull();
@@ -935,15 +1113,14 @@ it('ignores a queued episode edit when a journal refresh reports that the episod
     clearDay.mockReturnValueOnce(of(void 0));
     await renderAsync();
 
-    requiredElement(page, 'details.cycle-tracking__details summary').click();
-    click('CYCLE_TRACKING.CLEAR_DAY', cycleHistoryDayWithNote(page, note));
+    click('CYCLE_TRACKING.CLEAR_DAY', showJournalEntry(page, note));
     await stabilizeAsync();
     click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, CONFIRM_DIALOG));
     await stabilizeAsync();
     expect(clearDay).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, TODAY);
     expect(refresh.observed).toBe(true);
 
-    const history = requiredElement(page, '[data-tour-id="cycle-tracking-episode-history"]');
+    const history = showJournalPanel(page, 'PERIODS');
     const oldEdit = button('CYCLE_TRACKING.EDIT_EPISODE', history);
     refresh.next({ ...profile, dayNotes: [], menstrualEpisodes: [] });
     refresh.complete();
@@ -962,9 +1139,21 @@ describe('Cycle route dialog ownership', () => {
         TestBed.inject(FdUiDialogService).closeAll();
     });
 
+    it('discards a period date dialog when leaving the route before confirmation', async () => {
+        const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
+        const host = cycleRouteHost(harness);
+        click('CYCLE_INSIGHTS.ADD_DATES', requiredElement(host, 'fd-cycle-history-card'));
+        harness.detectChanges();
+        expect(host.querySelector('fd-cycle-period-entry')).toBeNull();
+        expect(document.querySelector('[role="dialog"] fd-cycle-period-entry')).not.toBeNull();
+        await verifyRouteChangeClosesDialogAsync(harness, 'fd-cycle-period-entry');
+        expect(confirmPeriodStart).not.toHaveBeenCalled();
+        expect(updateMenstrualEpisode).not.toHaveBeenCalled();
+    });
+
     it('discards the open sensitive export form when the route changes', async () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        click('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', cycleRouteHost(harness));
+        click('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', showJournalPanel(cycleRouteHost(harness), 'EXPORT'));
         harness.detectChanges();
         const dialog = requiredElement(document.body, 'fd-cycle-export-dialog');
         const password = requiredElementOfType(dialog, 'input[type="password"]', HTMLInputElement);
@@ -980,7 +1169,7 @@ describe('Cycle route dialog ownership', () => {
     it('dismisses day clearance during navigation before any diary write', async () => {
         getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date: calendarDate(TODAY), notes: 'Saved entry' }] })));
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        const item = requiredElement(cycleRouteHost(harness), 'fd-cycle-day-item');
+        const item = showJournalEntry(cycleRouteHost(harness), 'Saved entry');
         click('CYCLE_TRACKING.CLEAR_DAY', item);
         harness.detectChanges();
 
@@ -992,12 +1181,12 @@ describe('Cycle route dialog ownership', () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         click('CYCLE_TRACKING.SETTINGS_TITLE', cycleRouteHost(harness));
         harness.detectChanges();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        click('CYCLE_TRACKING.DELETE_CYCLE', drawer);
+        const dialog = settingsDialog();
+        click('CYCLE_TRACKING.DELETE_CYCLE', dialog);
         harness.detectChanges();
 
         await verifyRouteChangeClosesDialogAsync(harness, CONFIRM_DIALOG);
-        expect(document.querySelector('#cycle-settings-title')).toBeNull();
+        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
         expect(deleteCycle).not.toHaveBeenCalled();
     });
 
@@ -1012,10 +1201,7 @@ describe('Cycle route dialog ownership', () => {
         };
         getCurrent.mockReturnValue(of(cycleProfile({ menstrualEpisodes: [episode] })));
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        const host = cycleRouteHost(harness);
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        harness.detectChanges();
-        click('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(host, '[data-tour-id="cycle-tracking-episode-history"]'));
+        click('CYCLE_TRACKING.DELETE_EPISODE', openRoutedEpisodeHistory(harness));
         harness.detectChanges();
 
         await verifyRouteChangeClosesDialogAsync(harness, CONFIRM_DIALOG);
@@ -1035,6 +1221,7 @@ async function verifyRouteChangeClosesDialogAsync(harness: RouterTestingHarness,
     await harness.navigateByUrl(OTHER_ROUTE, CycleOtherRouteComponent);
     expect(cycleRouteHost(harness).textContent).toContain('Another page');
     expect(document.querySelector(selector)).toBeNull();
+    expect(document.querySelector(JOURNAL)).toBeNull();
 }
 
 describe('Cycle factors', () => {
@@ -1054,8 +1241,7 @@ describe('Cycle factors', () => {
             .mockReturnValueOnce(of({ ...profile, factors: [{ ...factor, endDate: calendarDate(TODAY) }] }));
         await renderAsync();
 
-        requiredElement(page, 'details.cycle-tracking__details summary').click();
-        const card = requiredElement(page, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(page, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         await stabilizeAsync();
         const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
@@ -1114,8 +1300,7 @@ describe('Rendered Cycle Factor controls during profile replacement', () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         const host = await retryAfterJournalRemovalAsync(harness, removedNote);
         expect(reload.observed).toBe(true);
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        const oldCard = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const oldCard = showJournalPanel(host, 'FACTORS');
         const oldEdit = button('CYCLE_TRACKING.EDIT_FACTOR', oldCard);
         oldEdit.click();
         harness.detectChanges();
@@ -1133,7 +1318,8 @@ describe('Rendered Cycle Factor controls during profile replacement', () => {
         http.expectNone(request, 'the previous profile’s Update button must not create a factor in its replacement');
         harness.detectChanges();
 
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        expect(oldCard.isConnected).toBe(false);
+        const card = showJournalPanel(host, 'FACTORS');
         const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
         expect(notes.value).toBe('');
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
@@ -1189,8 +1375,7 @@ describe('Cycle factor draft during profile replacement', () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         const host = await retryAfterJournalRemovalAsync(harness, removedNote);
         expect(retry.observed).toBe(true);
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        const oldCard = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const oldCard = showJournalPanel(host, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', oldCard);
         harness.detectChanges();
         const oldDraft = 'A unsaved factor notes';
@@ -1201,8 +1386,9 @@ describe('Cycle factor draft during profile replacement', () => {
         loadReplacementCycle(retry, replacement, harness);
         await harness.fixture.whenStable();
         harness.detectChanges();
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
-        expect(cycleHistoryDayWithNote(host, replacementNote).textContent).toContain(replacementNote);
+        expect(oldCard.isConnected).toBe(false);
+        expect(showJournalEntry(host, replacementNote).textContent).toContain(replacementNote);
+        const card = showJournalPanel(host, 'FACTORS');
         const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
         const save = requiredElementOfType(card, 'button[type="submit"]', HTMLButtonElement);
         const draftAfterRetry = { notes: notes.value, action: save.textContent.trim() };
@@ -1239,7 +1425,7 @@ describe('Active Cycle factor saves during Retry', () => {
         await harness.fixture.whenStable();
         harness.detectChanges();
 
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(host, 'FACTORS');
         expect(save.observed).toBe(true);
         expect(requiredElementOfType(card, 'textarea', HTMLTextAreaElement).value).toBe('Edited note');
         expect(button('CYCLE_TRACKING.UPDATE_FACTOR', card).disabled).toBe(true);
@@ -1264,9 +1450,7 @@ describe('Active Cycle factor saves during Retry', () => {
         });
 
         await replaceDeletedCycleAsync(harness, cycleProfile({ id: entityId<'cycle-profile'>('created-after-factor-retry') }));
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        harness.detectChanges();
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(host, 'FACTORS');
         expect(requiredElementOfType(card, 'textarea', HTMLTextAreaElement).value).toBe('');
         expect(button('CYCLE_TRACKING.SAVE_FACTOR', card).disabled).toBe(false);
         expect(upsertFactor).toHaveBeenCalledOnce();
@@ -1343,18 +1527,14 @@ describe('Cycle factor response ownership after profile deletion', () => {
         if (recreate) {
             click('CYCLE_TRACKING.SETTINGS_TITLE', host);
             harness.detectChanges();
-            const lengthInput = requiredElementOfType(
-                document.body,
-                '.cycle-drawer input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]',
-                HTMLInputElement,
-            );
+            const lengthInput = settingsLength(settingsDialog());
             expect(lengthInput.value).toBe(String(replacement.averageCycleLength));
         } else {
-            expect(host.querySelector('fd-cycle-overview-card')).toBeNull();
+            expect(host.querySelector('fd-cycle-journal-hero')).toBeNull();
             expect(requiredElement(host, '.cycle-tracking__setup-card').hidden).toBe(false);
             await replaceDeletedCycleAsync(harness, replacement);
-            requiredElement(host, 'details.cycle-tracking__details summary').click();
-            expect(requiredElementOfType(host, '[data-tour-id="cycle-tracking-factors"] textarea', HTMLTextAreaElement).value).toBe('');
+            const card = showJournalPanel(host, 'FACTORS');
+            expect(requiredElementOfType(card, 'textarea', HTMLTextAreaElement).value).toBe('');
         }
     });
 });
@@ -1391,10 +1571,7 @@ describe('Cycle factor failures queued during profile deletion', () => {
         await waitForCycleDeletedAsync(harness);
         await replaceDeletedCycleAsync(harness, cycleProfile({ id: entityId<'cycle-profile'>('replacement-cycle') }));
 
-        const host = cycleRouteHost(harness);
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        harness.detectChanges();
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(cycleRouteHost(harness), 'FACTORS');
         expect(card.textContent).not.toContain(errorKey);
         expect(button('CYCLE_TRACKING.SAVE_FACTOR', card).disabled).toBe(false);
     });
@@ -1445,14 +1622,10 @@ describe('Cycle episode results after profile deletion', () => {
         if (replace) {
             click('CYCLE_TRACKING.SETTINGS_TITLE', host);
             harness.detectChanges();
-            const length = requiredElementOfType(
-                document.body,
-                '.cycle-drawer input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]',
-                HTMLInputElement,
-            );
+            const length = settingsLength(settingsDialog());
             expect(length.value).toBe(String(replacementLength));
         } else {
-            expect(host.querySelector('fd-cycle-overview-card')).toBeNull();
+            expect(host.querySelector('fd-cycle-journal-hero')).toBeNull();
         }
         expect(requestCancelled).toBe(true);
     });
@@ -1494,11 +1667,62 @@ function profileWithEpisode(): CycleResponse {
     });
 }
 
+function selectedCalendarDate(host: HTMLElement): string | null {
+    return requiredElement(host, 'fd-cycle-calendar-card [data-date][aria-selected="true"]').getAttribute('data-date');
+}
+
+function expectSelectedNote(host: HTMLElement, note: string): void {
+    const calendar = requiredElement(host, 'fd-cycle-calendar-card');
+    const cycle = getDebugNode(calendar)?.injector.get(CycleCalendarCardComponent).cycle();
+    const date = selectedCalendarDate(host);
+    expect(cycle?.dayNotes?.find(entry => entry.date === date)?.notes).toBe(note);
+    expect(host.textContent).not.toContain(note);
+}
+
+function dayEditor(): HTMLElement {
+    return requiredElement(document.body, DAY_EDITOR);
+}
+
+function settingsDialog(): HTMLElement {
+    return requiredElement(document.body, SETTINGS_DIALOG);
+}
+
+function openJournal(host: HTMLElement): HTMLElement {
+    const trigger = button('CYCLE_JOURNAL.JOURNAL', requiredElement(host, 'fd-cycle-observations-card'));
+    expect(trigger.disabled).toBe(false);
+    trigger.click();
+    TestBed.tick();
+    const journal = requiredElement(document.body, JOURNAL);
+    expect(requiredElement(journal, JOURNAL_PANELS.DAYS).closest('[hidden]')).toBeNull();
+    return journal;
+}
+
+function closeJournal(): void {
+    const journal = requiredElement(document.body, JOURNAL);
+    const dialog = journal.closest<HTMLElement>('[role="dialog"]');
+    if (dialog === null) {
+        throw new Error('Expected journal inside a modal dialog.');
+    }
+    requiredElementOfType(dialog, '.fd-ui-dialog__close-button', HTMLButtonElement).click();
+    TestBed.tick();
+    expect(journal.isConnected).toBe(false);
+}
+
+function showJournalPanel(host: HTMLElement, tab: keyof typeof JOURNAL_PANELS): HTMLElement {
+    const journal = document.querySelector<HTMLElement>(JOURNAL) ?? openJournal(host);
+    const panel = requiredElement(journal, JOURNAL_PANELS[tab]);
+    const control = button(`CYCLE_JOURNAL.TAB_${tab}`, journal);
+    if (panel.closest('[hidden]') !== null) {
+        control.click();
+        TestBed.tick();
+    }
+    expect(control.getAttribute('aria-pressed')).toBe('true');
+    expect(panel.closest('[hidden]')).toBeNull();
+    return panel;
+}
+
 function openRoutedEpisodeHistory(harness: RouterTestingHarness): HTMLElement {
-    const host = cycleRouteHost(harness);
-    requiredElement(host, 'details.cycle-tracking__details summary').click();
-    harness.detectChanges();
-    return requiredElement(host, '[data-tour-id="cycle-tracking-episode-history"]');
+    return showJournalPanel(cycleRouteHost(harness), 'PERIODS');
 }
 
 async function startPendingEpisodeActionAsync(
@@ -1533,9 +1757,7 @@ async function submitPendingFactorActionAsync(
     action: 'update' | 'end',
     pending: Subject<CycleResponse>,
 ): Promise<void> {
-    const host = cycleRouteHost(harness);
-    requiredElement(host, 'details.cycle-tracking__details summary').click();
-    const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+    const card = showJournalPanel(cycleRouteHost(harness), 'FACTORS');
     if (action === 'update') {
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         harness.detectChanges();
@@ -1558,6 +1780,9 @@ async function deleteCycleDuringFactorRequestAsync(harness: RouterTestingHarness
 }
 
 function confirmCycleDeletion(harness: RouterTestingHarness): void {
+    if (document.querySelector(JOURNAL) !== null) {
+        closeJournal();
+    }
     const host = cycleRouteHost(harness);
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
@@ -1584,7 +1809,7 @@ async function replaceDeletedCycleAsync(harness: RouterTestingHarness, replaceme
     click('CYCLE_TRACKING.SAVE_CYCLE', setup);
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(host.querySelector('fd-cycle-overview-card')).not.toBeNull();
+        expect(host.querySelector('fd-cycle-journal-hero')).not.toBeNull();
     });
     expect(create).toHaveBeenCalledOnce();
 }
@@ -1606,23 +1831,23 @@ describe('Cycle journal input validation', () => {
             ),
         );
         await renderAsync();
-        click('CYCLE_TRACKING.LOG_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
         click('CYCLE_TRACKING.SHOW_ADVANCED');
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const notes = requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement);
-        const temperature = requiredElementOfType(drawer, '.cycle-drawer__advanced-fields input[type="number"]', HTMLInputElement);
-        const fluid = requiredElementOfType(drawer, '.cycle-drawer__advanced-fields input[type="text"]', HTMLInputElement);
+        const editor = dayEditor();
+        const notes = requiredElementOfType(editor, 'textarea', HTMLTextAreaElement);
+        const temperature = requiredElementOfType(editor, '.cycle-day-editor__advanced-fields input[type="number"]', HTMLInputElement);
+        const fluid = requiredElementOfType(editor, '.cycle-day-editor__advanced-fields input[type="text"]', HTMLInputElement);
 
         editField(notes, 'x'.repeat(MAX_CYCLE_NOTES_LENGTH + 1));
         editField(temperature, String(MAX_BASAL_BODY_TEMPERATURE + 1));
         editField(fluid, 'x'.repeat(MAX_CERVICAL_FLUID_LENGTH + 1));
         await stabilizeAsync();
-        expect(drawer.textContent).toContain('CYCLE_TRACKING.DAY_NOTES_TOO_LONG');
-        expect(drawer.textContent).toContain('CYCLE_TRACKING.TEMPERATURE_RANGE');
-        expect(drawer.textContent).toContain('CYCLE_TRACKING.CERVICAL_FLUID_TOO_LONG');
-        click('CYCLE_TRACKING.SAVE_DAY', drawer);
+        expect(editor.textContent).toContain('CYCLE_TRACKING.DAY_NOTES_TOO_LONG');
+        expect(editor.textContent).toContain('CYCLE_TRACKING.TEMPERATURE_RANGE');
+        expect(editor.textContent).toContain('CYCLE_TRACKING.CERVICAL_FLUID_TOO_LONG');
+        click('CYCLE_TRACKING.SAVE_DAY', editor);
         await stabilizeAsync();
         expect(upsertDay).not.toHaveBeenCalled();
 
@@ -1632,9 +1857,9 @@ describe('Cycle journal input validation', () => {
         editField(temperature, String(savedTemperature));
         editField(fluid, '');
         await stabilizeAsync();
-        expect(drawer.textContent).not.toContain('CYCLE_TRACKING.DAY_NOTES_TOO_LONG');
-        expect(drawer.textContent).not.toContain('CYCLE_TRACKING.TEMPERATURE_RANGE');
-        expect(drawer.textContent).not.toContain('CYCLE_TRACKING.CERVICAL_FLUID_TOO_LONG');
+        expect(editor.textContent).not.toContain('CYCLE_TRACKING.DAY_NOTES_TOO_LONG');
+        expect(editor.textContent).not.toContain('CYCLE_TRACKING.TEMPERATURE_RANGE');
+        expect(editor.textContent).not.toContain('CYCLE_TRACKING.CERVICAL_FLUID_TOO_LONG');
 
         upsertDay.mockReturnValueOnce(
             of({
@@ -1651,8 +1876,8 @@ describe('Cycle journal input validation', () => {
                 notes: savedNote,
             }),
         );
-        click('CYCLE_TRACKING.SAVE_DAY', drawer);
-        await waitForDrawerCloseAsync('#cycle-day-editor-title');
+        click('CYCLE_TRACKING.SAVE_DAY', editor);
+        await waitForDialogCloseAsync(DAY_EDITOR);
 
         expect(upsertDay).toHaveBeenCalledOnce();
         const [cycleId, payload] = requiredItem(upsertDay.mock.calls, 0);
@@ -1662,8 +1887,8 @@ describe('Cycle journal input validation', () => {
             notes: savedNote,
             fertilitySignal: { basalBodyTemperatureCelsius: savedTemperature },
         });
-        expect(page.textContent).toContain(savedNote);
-        expect(page.textContent).toContain('CYCLE_TRACKING.BBT_SUMMARY');
+        const savedRow = showJournalEntry(page, savedNote);
+        expect(savedRow.textContent).toContain('CYCLE_TRACKING.BBT_SUMMARY');
     });
 });
 
@@ -1679,8 +1904,7 @@ describe('Cycle factor input validation', () => {
         };
         getCurrent.mockReturnValue(of(cycleProfile({ factors: [factor] })));
         await renderAsync();
-        requiredElement(page, 'details.cycle-tracking__details summary').click();
-        const card = requiredElement(page, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(page, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         await stabilizeAsync();
         const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
@@ -1716,8 +1940,7 @@ describe('Cycle factor date recovery', () => {
             .mockReturnValueOnce(of(cycleProfile({ factors: [corrected] })))
             .mockReturnValueOnce(of(cycleProfile({ factors: [{ ...corrected, endDate: null }] })));
         await renderAsync();
-        requiredElement(page, 'details.cycle-tracking__details summary').click();
-        const card = requiredElement(page, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(page, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         await stabilizeAsync();
         const start = requiredElement(card, 'form fd-ui-date-input:first-of-type');
@@ -1772,8 +1995,7 @@ describe('Cycle episode date validation', () => {
             of({ ...profile, menstrualEpisodes: [{ ...episode, endDate: calendarDate('2026-08-13') }] }),
         );
         await renderAsync();
-        requiredElement(page, 'details.cycle-tracking__details summary').click();
-        const card = requiredElement(page, '[data-tour-id="cycle-tracking-episode-history"]');
+        const card = showJournalPanel(page, 'PERIODS');
         click('CYCLE_TRACKING.EDIT_EPISODE', card);
         await stabilizeAsync();
         const endDate = requiredElement(card, 'form fd-ui-date-input:last-of-type');
@@ -1800,23 +2022,20 @@ describe('Cycle journal help', () => {
     it('starts the help tour before a cycle profile has been configured', async () => {
         getCurrent.mockReturnValueOnce(of(null));
         await renderAsync();
-        expect(page.querySelector('.cycle-tracking__details')).toBeNull();
+        expect(document.querySelector(JOURNAL)).toBeNull();
 
         click('CYCLE_TRACKING.TOUR.START_TOUR', page);
 
         expect(startTour).toHaveBeenCalledExactlyOnceWith(CYCLE_TRACKING_TOUR, { force: true });
     });
 
-    it('starts the tour when requested from the page header', async () => {
+    it('starts the header tour without opening the journal or revealing private entries', async () => {
         await renderAsync();
-        const details = page.querySelector<HTMLDetailsElement>('.cycle-tracking__details');
-        expect(details?.open).toBe(false);
-
-        let detailsWereOpen = false;
-        startTour.mockImplementationOnce(() => (detailsWereOpen = details?.open === true));
+        expect(page.querySelector('.cycle-tracking__details')).toBeNull();
+        expect(page.textContent).not.toContain('CYCLE_TRACKING.PRIVATE_DATA_NOTE');
         click('CYCLE_TRACKING.TOUR.START_TOUR', page);
-
-        expect(detailsWereOpen).toBe(true);
+        await stabilizeAsync();
+        expect(document.querySelector(JOURNAL)).toBeNull();
         expect(startTour).toHaveBeenCalledExactlyOnceWith(CYCLE_TRACKING_TOUR, { force: true });
     });
 });
@@ -1835,22 +2054,22 @@ describe('New cycle day bleeding defaults', () => {
             }),
         );
         await renderAsync();
-        click('CYCLE_TRACKING.LOG_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
+        const editor = dayEditor();
 
-        expect(button('CYCLE_TRACKING.BLEEDING_NONE', drawer).getAttribute('aria-pressed')).toBe('true');
-        click('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', drawer);
+        expect(button('CYCLE_TRACKING.BLEEDING_NONE', editor).getAttribute('aria-pressed')).toBe('true');
+        click('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', editor);
         await stabilizeAsync();
-        expect(button('CYCLE_TRACKING.FLOW_MEDIUM', drawer).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.FLOW_MEDIUM', editor).getAttribute('aria-pressed')).toBe('true');
 
-        click('CYCLE_TRACKING.BLEEDING_NONE', drawer);
+        click('CYCLE_TRACKING.BLEEDING_NONE', editor);
         await stabilizeAsync();
-        expect(drawer.textContent).not.toContain('CYCLE_TRACKING.FLOW_MEDIUM');
-        click('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', drawer);
+        expect(editor.textContent).not.toContain('CYCLE_TRACKING.FLOW_MEDIUM');
+        click('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', editor);
         await stabilizeAsync();
-        expect(button('CYCLE_TRACKING.FLOW_MEDIUM', drawer).getAttribute('aria-pressed')).toBe('true');
-        click('CYCLE_TRACKING.SAVE_DAY', drawer);
+        expect(button('CYCLE_TRACKING.FLOW_MEDIUM', editor).getAttribute('aria-pressed')).toBe('true');
+        click('CYCLE_TRACKING.SAVE_DAY', editor);
         await stabilizeAsync();
 
         expect(upsertDay).toHaveBeenCalledExactlyOnceWith(
@@ -1886,34 +2105,33 @@ describe('Cycle day bleeding and pain correction', () => {
         upsertDay.mockReturnValueOnce(of(saved));
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         const host = cycleRouteHost(harness);
-        const drawer = (): HTMLElement => requiredElement(document.body, '.cycle-drawer');
         const setCorrection = (): void => {
-            click('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', drawer());
+            click('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', dayEditor());
             harness.detectChanges();
-            click('CYCLE_TRACKING.FLOW_HEAVY', drawer());
-            click('CYCLE_TRACKING.PAIN_LEVEL_9', drawer());
+            click('CYCLE_TRACKING.FLOW_HEAVY', dayEditor());
+            click('CYCLE_TRACKING.SYMPTOM_IMPACT_9', dayEditor());
             harness.detectChanges();
         };
 
-        click('CYCLE_TRACKING.EDIT_TODAY', host);
+        click('CYCLE_HERO.WELLBEING', host);
         harness.detectChanges();
         setCorrection();
-        expect(button('CYCLE_TRACKING.FLOW_HEAVY', drawer()).getAttribute('aria-pressed')).toBe('true');
-        expect(button('CYCLE_TRACKING.PAIN_LEVEL_9', drawer()).getAttribute('aria-pressed')).toBe('true');
-        click('COMMON.CANCEL', drawer());
+        expect(button('CYCLE_TRACKING.FLOW_HEAVY', dayEditor()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.SYMPTOM_IMPACT_9', dayEditor()).getAttribute('aria-pressed')).toBe('true');
+        click('COMMON.CANCEL', dayEditor());
         harness.detectChanges();
         expect(upsertDay).not.toHaveBeenCalled();
 
-        click('CYCLE_TRACKING.EDIT_TODAY', host);
+        click('CYCLE_HERO.WELLBEING', host);
         harness.detectChanges();
-        expect(button('CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING', drawer()).getAttribute('aria-pressed')).toBe('true');
-        expect(button('CYCLE_TRACKING.FLOW_MEDIUM', drawer()).getAttribute('aria-pressed')).toBe('true');
-        expect(button('CYCLE_TRACKING.PAIN_LEVEL_3', drawer()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING', dayEditor()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.FLOW_MEDIUM', dayEditor()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.SYMPTOM_IMPACT_3', dayEditor()).getAttribute('aria-pressed')).toBe('true');
         setCorrection();
-        click('CYCLE_TRACKING.UPDATE_DAY', drawer());
+        click('CYCLE_TRACKING.UPDATE_DAY', dayEditor());
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(document.querySelector('#cycle-day-editor-title')).toBeNull();
+            expect(document.querySelector(DAY_EDITOR)).toBeNull();
         });
 
         expect(upsertDay).toHaveBeenCalledExactlyOnceWith(
@@ -1925,12 +2143,12 @@ describe('Cycle day bleeding and pain correction', () => {
             }),
         );
         expect(getCurrent).toHaveBeenCalledTimes(2);
-        click('CYCLE_TRACKING.EDIT_TODAY', host);
+        click('CYCLE_HERO.WELLBEING', host);
         harness.detectChanges();
-        expect(button('CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING', drawer()).getAttribute('aria-pressed')).toBe('false');
-        expect(button('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', drawer()).getAttribute('aria-pressed')).toBe('true');
-        expect(button('CYCLE_TRACKING.FLOW_HEAVY', drawer()).getAttribute('aria-pressed')).toBe('true');
-        expect(button('CYCLE_TRACKING.PAIN_LEVEL_9', drawer()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING', dayEditor()).getAttribute('aria-pressed')).toBe('false');
+        expect(button('CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING', dayEditor()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.FLOW_HEAVY', dayEditor()).getAttribute('aria-pressed')).toBe('true');
+        expect(button('CYCLE_TRACKING.SYMPTOM_IMPACT_9', dayEditor()).getAttribute('aria-pressed')).toBe('true');
     });
 });
 
@@ -1966,7 +2184,7 @@ describe('Cycle advanced day editing', () => {
         expect(firstTemperature.value).toBe(String(todaySignal.basalBodyTemperatureCelsius));
 
         const intensity = requiredElement(editor, 'fieldset[aria-label="CYCLE_TRACKING.SYMPTOM_INTENSITY_LABEL"]');
-        const currentSeverity = button('CYCLE_TRACKING.PAIN_LEVEL_6', intensity);
+        const currentSeverity = button('CYCLE_TRACKING.SYMPTOM_IMPACT_6', intensity);
         expect(currentSeverity.getAttribute('aria-pressed')).toBe('true');
         currentSeverity.click();
         editField(firstTemperature, temperature === null ? '' : String(temperature));
@@ -1993,22 +2211,20 @@ describe('Cycle advanced day editing', () => {
         result.complete();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(document.querySelector('#cycle-day-editor-title')).toBeNull();
+            expect(document.querySelector(DAY_EDITOR)).toBeNull();
         });
-        const today = cycleHistoryDayWithNote(host, todayNote);
+        const today = showJournalEntry(host, todayNote);
         expect(today.textContent.includes('CYCLE_TRACKING.BBT_SUMMARY')).toBe(temperature !== null);
         expect(today.textContent.includes('CYCLE_TRACKING.OVULATION_TEST_NEGATIVE_SUMMARY')).toBe(
             ovulationTestResult === OVULATION_TEST_RESULT_NEGATIVE,
         );
-        const earlierDay = cycleHistoryDayWithNote(host, earlierNote);
+        const earlierDay = showJournalEntry(host, earlierNote);
         expect(earlierDay.textContent).toContain('CYCLE_TRACKING.BBT_SUMMARY');
         click('CYCLE_TRACKING.EDIT_DAY', earlierDay);
         harness.detectChanges();
         click('CYCLE_TRACKING.SHOW_ADVANCED');
         harness.detectChanges();
-        expect(cycleTemperatureInput(requiredElement(document.body, '.cycle-drawer')).value).toBe(
-            String(earlierSignal.basalBodyTemperatureCelsius),
-        );
+        expect(cycleTemperatureInput(dayEditor()).value).toBe(String(earlierSignal.basalBodyTemperatureCelsius));
     });
 });
 
@@ -2062,19 +2278,20 @@ function cycleAdvancedDayFixture(ovulationTestResult: OvulationTestResult): {
 }
 
 function openTodayAdvancedEditor(harness: RouterTestingHarness, host: HTMLElement): HTMLElement {
-    click('CYCLE_TRACKING.EDIT_TODAY', host);
+    click('CYCLE_HERO.WELLBEING', host);
     harness.detectChanges();
     click('CYCLE_TRACKING.SHOW_ADVANCED');
     harness.detectChanges();
-    return requiredElement(document.body, '.cycle-drawer');
+    return dayEditor();
 }
 
 function cycleTemperatureInput(editor: HTMLElement): HTMLInputElement {
-    return requiredElementOfType(editor, '.cycle-drawer__advanced-fields input[type="number"]', HTMLInputElement);
+    return requiredElementOfType(editor, '.cycle-day-editor__advanced-fields input[type="number"]', HTMLInputElement);
 }
 
-function cycleHistoryDayWithNote(host: HTMLElement, note: string): HTMLElement {
-    const row = Array.from(host.querySelectorAll<HTMLElement>('fd-cycle-day-item')).find(element => element.textContent.includes(note));
+function showJournalEntry(host: HTMLElement, note: string): HTMLElement {
+    const days = showJournalPanel(host, 'DAYS');
+    const row = Array.from(days.querySelectorAll<HTMLElement>('fd-cycle-day-item')).find(element => element.textContent.includes(note));
     if (row === undefined) {
         throw new Error(`Expected to find the cycle day with note ${note}`);
     }
@@ -2106,12 +2323,12 @@ describe('Cycle day editor ownership during a profile refresh', () => {
         const host = await retryAfterJournalRemovalAsync(harness, removedNote);
         expect(reload.observed).toBe(true);
         harness.detectChanges();
-        const oldDrawer = openCalendarDayDrawer(harness, editedDate);
-        const oldNotes = requiredElementOfType(oldDrawer, 'textarea', HTMLTextAreaElement);
+        const oldEditor = openCalendarDayEditor(harness, editedDate);
+        const oldNotes = requiredElementOfType(oldEditor, 'textarea', HTMLTextAreaElement);
         expect(oldNotes.value).toBe(oldNote);
         input(oldNotes, 'Unsaved note for the previous profile');
         harness.detectChanges();
-        const oldSave = button('CYCLE_TRACKING.UPDATE_DAY', oldDrawer);
+        const oldSave = button('CYCLE_TRACKING.UPDATE_DAY', oldEditor);
         const request = { method: 'PUT', url: `${environment.apiUrls.cycles}/${replacementId}/days` };
 
         reload.next(replacement);
@@ -2122,15 +2339,15 @@ describe('Cycle day editor ownership during a profile refresh', () => {
         http.expectNone(request, 'the old calendar form must not save personal notes in the replacement profile');
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(oldDrawer.isConnected).toBe(false);
+        expect(oldEditor.isConnected).toBe(false);
 
-        const newDrawer = openCalendarDayDrawer(harness, editedDate);
-        const newNotes = requiredElementOfType(newDrawer, 'textarea', HTMLTextAreaElement);
+        const newEditor = openCalendarDayEditor(harness, editedDate);
+        const newNotes = requiredElementOfType(newEditor, 'textarea', HTMLTextAreaElement);
         expect(newNotes.value).toBe(replacementNote);
         const savedNote = 'Updated replacement journal note';
         input(newNotes, savedNote);
         harness.detectChanges();
-        click('CYCLE_TRACKING.UPDATE_DAY', newDrawer);
+        click('CYCLE_TRACKING.UPDATE_DAY', newEditor);
         const saved = http.expectOne(request);
         expect(saved.request.body).toMatchObject({ date: editedDate, notes: savedNote });
         getCurrent.mockReturnValue(of({ ...replacement, dayNotes: [{ date: editedDate, notes: savedNote }] }));
@@ -2144,19 +2361,18 @@ describe('Cycle day editor ownership during a profile refresh', () => {
         });
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(cycleHistoryDayWithNote(host, savedNote).textContent).toContain(savedNote);
+        expect(showJournalEntry(host, savedNote).textContent).toContain(savedNote);
         http.verify();
     });
 });
 
-function openCalendarDayDrawer(harness: RouterTestingHarness, date: string): HTMLElement {
-    const calendar = requiredElementOfType(cycleRouteHost(harness), 'details:has(fd-cycle-calendar-card)', HTMLDetailsElement);
-    if (!calendar.open) {
-        requiredElement(calendar, 'summary').click();
-    }
+function openCalendarDayEditor(harness: RouterTestingHarness, date: string): HTMLElement {
+    const host = cycleRouteHost(harness);
+    const calendar = requiredElement(host, 'fd-cycle-calendar-card');
     requiredElementOfType(calendar, `[data-date="${date}"]`, HTMLButtonElement).click();
     harness.detectChanges();
-    return requiredElement(document.body, '.cycle-drawer');
+    expect(selectedCalendarDate(host)).toBe(date);
+    return dayEditor();
 }
 
 describe('Cycle journal date picker', () => {
@@ -2166,17 +2382,20 @@ describe('Cycle journal date picker', () => {
         getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date, notes }] })));
         upsertDay.mockReturnValueOnce(of({ date, cycleProfileId: CYCLE_ID, bleedingEntries: [], symptoms: [], fertilitySignal: null }));
         await renderAsync();
-        click('CYCLE_TRACKING.LOG_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        await pickDateAsync(requiredElement(drawer, 'fd-ui-date-input'), date);
-        expect(requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement).value).toBe(notes);
+        const editor = dayEditor();
+        await pickDateAsync(requiredElement(editor, 'fd-ui-date-input'), date);
+        expect(requiredElementOfType(editor, 'textarea', HTMLTextAreaElement).value).toBe(notes);
         expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
-        click('CYCLE_TRACKING.PAIN_LEVEL_9', drawer);
-        click('CYCLE_TRACKING.UPDATE_DAY', drawer);
+        click('CYCLE_TRACKING.SYMPTOM_PAIN', editor);
+        await stabilizeAsync();
+        click('CYCLE_TRACKING.SYMPTOM_IMPACT_9', requiredElement(editor, '[data-symptom="pain"]'));
+        click('CYCLE_TRACKING.UPDATE_DAY', editor);
         await stabilizeAsync();
         expect(upsertDay).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining({ date, clearNotes: false, notes: undefined }));
-        expect(cycleHistoryDayWithNote(page, notes).textContent).toContain(notes);
+        await waitForDialogCloseAsync(DAY_EDITOR);
+        expect(showJournalEntry(page, notes).textContent).toContain(notes);
     });
 
     it('retains the original date and draft when cancelling, and opens the other day only after confirmation', async () => {
@@ -2184,13 +2403,13 @@ describe('Cycle journal date picker', () => {
         const notes = 'Existing note for yesterday';
         getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date, notes }] })));
         await renderAsync();
-        click('CYCLE_TRACKING.LOG_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const picker = requiredElement(drawer, 'fd-ui-date-input');
+        const editor = dayEditor();
+        const picker = requiredElement(editor, 'fd-ui-date-input');
         const field = requiredElementOfType(picker, 'input', HTMLInputElement);
         const originalDate = field.value;
-        const text = requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement);
+        const text = requiredElementOfType(editor, 'textarea', HTMLTextAreaElement);
         input(text, 'Unfinished note');
         await pickDateAsync(picker, date);
         click('COMMON.CANCEL', requiredElement(document.body, CONFIRM_DIALOG));
@@ -2224,14 +2443,14 @@ describe('Cycle journal date picker', () => {
             ),
         );
         await renderAsync();
-        const item = requiredElement(page, '.cycle-tracking__day');
+        const item = requiredElement(showJournalPanel(page, 'DAYS'), '.cycle-tracking__day');
         expect(item.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
         expect(item.querySelector('[aria-label="CYCLE_TRACKING.CLEAR_DAY"]')).toBeNull();
         click('CYCLE_TRACKING.LOG_SELECTED_DAY', item);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        expect(drawer.textContent).toContain('CYCLE_TRACKING.CONFIRMED_DAY_HINT');
-        expect(drawer.textContent).toContain('CYCLE_TRACKING.SAVE_DAY');
+        const editor = dayEditor();
+        expect(editor.textContent).toContain('CYCLE_TRACKING.CONFIRMED_DAY_HINT');
+        expect(editor.textContent).toContain('CYCLE_TRACKING.SAVE_DAY');
     });
 });
 
@@ -2267,25 +2486,23 @@ describe('Cycle journal calendar-day ownership', () => {
             }),
         );
         await renderAsync();
-        const calendarSection = requiredElement(page, 'details:has(fd-cycle-calendar-card)');
-        requiredElement(calendarSection, 'summary').click();
-        expect(calendarSection.hasAttribute('open')).toBe(true);
-        const calendar = requiredElement(calendarSection, 'fd-cycle-calendar-card');
+        const calendar = requiredElement(page, 'fd-cycle-calendar-card');
         requiredElementOfType(calendar, `[data-date="${editedDate}"]`, HTMLButtonElement).click();
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const notes = requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement);
+        expect(selectedCalendarDate(page)).toBe(editedDate);
+        const editor = dayEditor();
+        const notes = requiredElementOfType(editor, 'textarea', HTMLTextAreaElement);
         expect(notes.value).toBe(editedNote);
 
-        const trigger = requiredElementOfType(drawer, 'fd-ui-date-input button[aria-haspopup="dialog"]', HTMLButtonElement);
+        const trigger = requiredElementOfType(editor, 'fd-ui-date-input button[aria-haspopup="dialog"]', HTMLButtonElement);
         trigger.click();
         await stabilizeAsync();
         const picker = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
         picker?.querySelector<HTMLButtonElement>(`[data-date="${otherDate}"]`)?.click();
         await stabilizeAsync();
-        click('CYCLE_TRACKING.BLEEDING_NONE', drawer);
+        click('CYCLE_TRACKING.BLEEDING_NONE', editor);
         input(notes, updatedNote);
-        click('CYCLE_TRACKING.UPDATE_DAY', drawer);
+        click('CYCLE_TRACKING.UPDATE_DAY', editor);
         await stabilizeAsync();
 
         expect(upsertDay).toHaveBeenCalledExactlyOnceWith(
@@ -2294,26 +2511,32 @@ describe('Cycle journal calendar-day ownership', () => {
         );
         expect(picker).toBeNull();
         expect(trigger.disabled).toBe(true);
-        expect(cycleHistoryDayWithNote(page, otherNote).textContent).toContain(otherNote);
+        await waitForDialogCloseAsync(DAY_EDITOR);
+        expect(showJournalEntry(page, otherNote).textContent).toContain(otherNote);
     });
+});
 
+describe('New cycle journal entries', () => {
     it('lets a new journal entry choose a different calendar date before saving', async () => {
         const chosenDate = calendarDate('2026-08-16');
         const note = 'Note logged for yesterday';
+        const refreshed = cycleProfile({ dayNotes: [{ date: chosenDate, notes: note }] });
+        getCurrent.mockReturnValueOnce(of(cycleProfile())).mockReturnValueOnce(of(refreshed));
         upsertDay.mockReturnValueOnce(
             of({ date: chosenDate, cycleProfileId: CYCLE_ID, bleedingEntries: [], symptoms: [], fertilitySignal: null, notes: note }),
         );
         await renderAsync();
-        click('CYCLE_TRACKING.LOG_TODAY', page);
+        click('CYCLE_HERO.WELLBEING', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        await pickDateAsync(requiredElement(drawer, 'fd-ui-date-input'), chosenDate);
-        input(requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement), note);
-        click('CYCLE_TRACKING.SAVE_DAY', drawer);
+        const editor = dayEditor();
+        await pickDateAsync(requiredElement(editor, 'fd-ui-date-input'), chosenDate);
+        input(requiredElementOfType(editor, 'textarea', HTMLTextAreaElement), note);
+        click('CYCLE_TRACKING.SAVE_DAY', editor);
         await stabilizeAsync();
 
         expect(upsertDay).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining({ date: chosenDate, notes: note }));
-        expect(cycleHistoryDayWithNote(page, note).textContent).toContain(note);
+        await waitForDialogCloseAsync(DAY_EDITOR);
+        expect(showJournalEntry(page, note).textContent).toContain(note);
     });
 });
 
@@ -2338,9 +2561,9 @@ describe('Cycle history refresh after saving a journal day', () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         const host = cycleRouteHost(harness);
 
-        click('CYCLE_TRACKING.LOG_TODAY', host);
+        click('CYCLE_HERO.WELLBEING', host);
         harness.detectChanges();
-        input(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement), note);
+        input(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement), note);
         harness.detectChanges();
         click('CYCLE_TRACKING.SAVE_DAY');
         await vi.waitFor(() => {
@@ -2358,22 +2581,23 @@ describe('Cycle history refresh after saving a journal day', () => {
         }
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(requiredElement(host, 'fd-cycle-day-item').textContent).toContain(note);
-            expect(host.textContent).toContain('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
-            expect(document.querySelector('#cycle-day-editor-title')).toBeNull();
+            expectSelectedNote(host, note);
+            expectPageLoadToast('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
+            expect(document.querySelector(DAY_EDITOR)).toBeNull();
         });
 
-        clickCycleRetry(host);
+        retryPageLoad('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
         harness.detectChanges();
         const readsAfterRetry = 3;
         expect(getCurrent).toHaveBeenCalledTimes(readsAfterRetry);
         expect(upsertDay).toHaveBeenCalledOnce();
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
-        expect(requiredElement(host, 'fd-cycle-day-item').textContent).toContain(note);
+        expectNoLoadToast();
+        const row = showJournalEntry(host, note);
+        expect(row.textContent).toContain(note);
 
-        click('CYCLE_TRACKING.EDIT_TODAY', host);
+        click('CYCLE_TRACKING.EDIT_DAY', row);
         harness.detectChanges();
-        expect(requiredElementOfType(document.body, '.cycle-drawer textarea', HTMLTextAreaElement).value).toBe(note);
+        expect(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement).value).toBe(note);
     });
 });
 
@@ -2426,10 +2650,10 @@ it.each(['write', 'refresh', 'error'] as const)('keeps a replacement journal sav
     reload.next(replacement);
     reload.complete();
     harness.detectChanges();
-    expect(host.textContent).toContain(replacedNote);
-    expect(document.querySelector('#cycle-day-editor-title')).toBeNull();
+    expectSelectedNote(host, replacedNote);
+    expect(document.querySelector(DAY_EDITOR)).toBeNull();
     const newNote = 'Edit sent to the replacement profile';
-    const newDrawer = await submitTodayJournalNoteAsync(harness, host, replacedNote, newNote);
+    const newEditor = await submitTodayJournalNoteAsync(harness, host, replacedNote, newNote);
     await vi.waitFor(() => {
         expect(upsertDay).toHaveBeenLastCalledWith(replacement.id, expect.objectContaining({ date, notes: newNote }));
         expect(replacementWrite.observed).toBe(true);
@@ -2441,10 +2665,10 @@ it.each(['write', 'refresh', 'error'] as const)('keeps a replacement journal sav
     await waitForAsyncTasksAsync();
     harness.detectChanges();
     expect(replacementWrite.observed).toBe(true);
-    expect(button('CYCLE_TRACKING.UPDATE_DAY', newDrawer).disabled).toBe(true);
-    expect(host.textContent).toContain(replacedNote);
+    expect(button('CYCLE_TRACKING.UPDATE_DAY', newEditor).disabled).toBe(true);
+    expectSelectedNote(host, replacedNote);
     expect(host.textContent).not.toContain(submittedNote);
-    expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
+    expectNoLoadToast();
     expect(getCurrent).toHaveBeenCalledTimes(readsAfterReload);
 
     getCurrent.mockReturnValueOnce(of(replacement));
@@ -2452,8 +2676,8 @@ it.each(['write', 'refresh', 'error'] as const)('keeps a replacement journal sav
     replacementWrite.complete();
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(cycleHistoryDayWithNote(host, newNote).textContent).toContain(newNote);
-        expect(newDrawer.isConnected).toBe(false);
+        expect(newEditor.isConnected).toBe(false);
+        expectSelectedNote(host, newNote);
     });
 });
 
@@ -2530,15 +2754,13 @@ it.each(['write', 'prediction refresh'] as const)(
         await Promise.all([oldBody.finishAsync(), replacementBody.finishAsync()]);
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(cycleHistoryDayWithNote(host, replacementNote).textContent).toContain(replacementNote);
-            expect(document.querySelector('#cycle-day-editor-title')).toBeNull();
+            expectSelectedNote(host, replacementNote);
+            expect(document.querySelector(DAY_EDITOR)).toBeNull();
         });
         expect(fetch).toHaveBeenCalledTimes(expectedNetworkCount);
         expect(host.textContent).not.toContain(submittedNote);
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
-        expect(requiredElement(host, '[data-tour-id="cycle-tracking-episode-history"]').textContent).toContain(
-            'CYCLE_TRACKING.EPISODE_HISTORY_EMPTY',
-        );
+        expectNoLoadToast();
+        expect(openRoutedEpisodeHistory(harness).textContent).toContain('CYCLE_TRACKING.EPISODE_HISTORY_EMPTY');
     },
 );
 
@@ -2589,18 +2811,18 @@ async function submitTodayJournalNoteAsync(
     loadedNote: string,
     note: string,
 ): Promise<HTMLElement> {
-    click('CYCLE_TRACKING.EDIT_TODAY', host);
+    click('CYCLE_HERO.WELLBEING', host);
     harness.detectChanges();
-    expect(document.querySelector('#cycle-day-editor-title'), 'The current profile journal editor opens on Edit Today').not.toBeNull();
-    const drawer = requiredElement(document.body, '.cycle-drawer');
-    const notes = requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement);
+    expect(document.querySelector(DAY_EDITOR), 'The current profile journal editor opens on Edit Today').toBeInstanceOf(HTMLElement);
+    const editor = dayEditor();
+    const notes = requiredElementOfType(editor, 'textarea', HTMLTextAreaElement);
     expect(notes.value).toBe(loadedNote);
     input(notes, note);
     // The fresh submit is a separate native event after any prior form submission unwinds.
     await new Promise<void>(resolve => setTimeout(resolve, 0));
     harness.detectChanges();
-    click('CYCLE_TRACKING.UPDATE_DAY', drawer);
-    return drawer;
+    click('CYCLE_TRACKING.UPDATE_DAY', editor);
+    return editor;
 }
 
 function settlePreviousJournalSave(
@@ -2622,16 +2844,17 @@ function settlePreviousJournalSave(
 
 async function retryAfterJournalRemovalAsync(harness: RouterTestingHarness, note: string): Promise<HTMLElement> {
     const host = await renderJournalRemovalFailureAsync(harness, note);
-    clickCycleRetry(host);
+    clickJournalRetry();
+    closeJournal();
     return host;
 }
 
 async function renderJournalRemovalFailureAsync(harness: RouterTestingHarness, note: string): Promise<HTMLElement> {
     const host = cycleRouteHost(harness);
-    confirmJournalRemoval(harness, cycleHistoryDayWithNote(host, note));
+    confirmJournalRemoval(harness, showJournalEntry(host, note));
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(host.textContent).toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
+        expectJournalLoadToast();
     });
     return host;
 }
@@ -2662,23 +2885,24 @@ it('keeps a journal removal confirmation on the profile that opened it', async (
     const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
     const host = await renderJournalRemovalFailureAsync(harness, removedNote);
 
-    click('CYCLE_TRACKING.CLEAR_DAY', cycleHistoryDayWithNote(host, originalNote));
+    clickJournalRetry();
+    expect(retry.observed).toBe(true);
+    click('CYCLE_TRACKING.CLEAR_DAY', showJournalEntry(host, originalNote));
     harness.detectChanges();
     const originalConfirmation = requiredElement(document.body, CONFIRM_DIALOG);
-    clickCycleRetry(host);
-    expect(retry.observed).toBe(true);
     loadReplacementCycle(retry, replacement, harness);
-    expect(cycleHistoryDayWithNote(host, replacementNote).textContent).toContain(replacementNote);
+    expect(document.querySelector(JOURNAL)).toBeNull();
+    expectSelectedNote(host, replacementNote);
 
     click('CYCLE_TRACKING.CLEAR_DAY', originalConfirmation);
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(clearDay.mock.calls).toEqual([[CYCLE_ID, removedDate]]);
 
-    confirmJournalRemoval(harness, cycleHistoryDayWithNote(host, replacementNote));
+    confirmJournalRemoval(harness, showJournalEntry(host, replacementNote));
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(host.textContent).not.toContain(replacementNote);
+        expect(requiredElement(document.body, JOURNAL).textContent).not.toContain(replacementNote);
     });
     expect(clearDay.mock.calls).toEqual([
         [CYCLE_ID, removedDate],
@@ -2696,22 +2920,23 @@ describe('Cycle history refresh after removal', () => {
             .mockReturnValueOnce(of(cycleProfile()));
         clearDay.mockReturnValueOnce(of(void 0));
         await renderAsync();
-        const row = requiredElement(page, 'fd-cycle-day-item');
+        const journal = openJournal(page);
+        const row = requiredElement(journal, 'fd-cycle-day-item');
         expect(row.textContent).toContain(note);
 
         click('CYCLE_TRACKING.CLEAR_DAY', row);
         await stabilizeAsync();
-        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, '[role="dialog"]'));
+        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, CONFIRM_DIALOG));
         await stabilizeAsync();
-        expect(page.textContent).not.toContain(note);
-        expect(page.textContent).toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
+        expect(journal.textContent).not.toContain(note);
+        expectJournalLoadToast();
 
-        clickCycleRetry(page);
+        clickJournalRetry();
         await stabilizeAsync();
 
         expect(clearDay).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, date);
-        expect(page.textContent).not.toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
-        expect(page.textContent).not.toContain(note);
+        expectNoLoadToast();
+        expect(journal.textContent).not.toContain(note);
     });
 });
 
@@ -2744,14 +2969,9 @@ describe('Cycle journal removal after loading a replacement profile', () => {
         }
         getCurrent.mockReturnValue(of(replacement));
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        const host = cycleRouteHost(harness);
-
-        confirmJournalRemoval(harness, requiredElement(host, 'fd-cycle-day-item:first-of-type'));
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(host.textContent).toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
-        });
-        const row = requiredElement(host, 'fd-cycle-day-item');
+        const host = await renderJournalRemovalFailureAsync(harness, 'First journal entry');
+        const journal = requiredElement(document.body, JOURNAL);
+        const row = requiredElement(journal, 'fd-cycle-day-item');
         expect(row.textContent).toContain('Old journal entry');
         confirmJournalRemoval(harness, row);
         await vi.waitFor(() => {
@@ -2759,13 +2979,13 @@ describe('Cycle journal removal after loading a replacement profile', () => {
         });
         expect(clearDay).toHaveBeenLastCalledWith(CYCLE_ID, date);
 
-        clickCycleRetry(host);
+        clickJournalRetry();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(requiredElement(host, 'fd-cycle-day-item').textContent).toContain(nextNote);
+            expect(journal.isConnected).toBe(false);
         });
 
-        const replacementRow = cycleHistoryDayWithNote(host, nextNote);
+        const replacementRow = showJournalEntry(host, nextNote);
         expect(button('CYCLE_TRACKING.CLEAR_DAY', replacementRow).disabled).toBe(false);
         confirmJournalRemoval(harness, replacementRow);
         await vi.waitFor(() => {
@@ -2783,10 +3003,10 @@ describe('Cycle journal removal after loading a replacement profile', () => {
         completePreviousJournalClear(stage, removing, refreshing);
         harness.detectChanges();
 
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
+        expectNoLoadToast();
+        expect(requiredElement(document.body, JOURNAL).textContent).not.toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
         expect(replacementRemoval.observed).toBe(true);
-        expect(button('CYCLE_TRACKING.CLEAR_DAY', cycleHistoryDayWithNote(host, nextNote)).disabled).toBe(true);
+        expect(button('CYCLE_TRACKING.CLEAR_DAY', showJournalEntry(host, nextNote)).disabled).toBe(true);
         expect(getCurrent).toHaveBeenCalledTimes(readsAfterRetry);
 
         getCurrent.mockReturnValueOnce(of({ ...replacement, dayNotes: [] }));
@@ -2794,11 +3014,11 @@ describe('Cycle journal removal after loading a replacement profile', () => {
         replacementRemoval.complete();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(host.textContent).not.toContain(nextNote);
+            expect(requiredElement(document.body, JOURNAL).textContent).not.toContain(nextNote);
         });
         expect(getCurrent).toHaveBeenCalledTimes(readsAfterRetry + 1);
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
+        expectNoLoadToast();
+        expect(requiredElement(document.body, JOURNAL).textContent).not.toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
     });
 });
 
@@ -2825,7 +3045,7 @@ function confirmJournalRemoval(harness: RouterTestingHarness, row: HTMLElement):
 }
 
 describe('Cycle journal deletion recovery', () => {
-    it('blocks day editing during deletion and restores calendar actions and the same rows on failure', async () => {
+    it('blocks day editing during deletion and restores editing on the same rows on failure', async () => {
         const targetDate = calendarDate('2026-08-16');
         const retainedNote = { date: calendarDate('2026-08-15'), notes: 'Retained journal entry' };
         const targetNote = { date: targetDate, notes: 'Journal entry to remove' };
@@ -2835,15 +3055,16 @@ describe('Cycle journal deletion recovery', () => {
         const pending = new Subject<void>();
         clearDay.mockReturnValueOnce(pending).mockReturnValueOnce(of(void 0));
         await renderAsync();
-        const target = requiredElement(page, 'fd-cycle-day-item:first-of-type');
-        const retained = requiredElement(page, 'fd-cycle-day-item:nth-of-type(2)');
+        const journal = openJournal(page);
+        const target = requiredElement(journal, 'fd-cycle-day-item:first-of-type');
+        const retained = requiredElement(journal, 'fd-cycle-day-item:nth-of-type(2)');
         expect(target.textContent).toContain(targetNote.notes);
         expect(retained.textContent).toContain(retainedNote.notes);
 
         click('CYCLE_TRACKING.CLEAR_DAY', target);
         await stabilizeAsync();
         const competingRemoval = button('CYCLE_TRACKING.CLEAR_DAY', retained);
-        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, '[role="dialog"]'));
+        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, CONFIRM_DIALOG));
         expect(pending.observed).toBe(true);
         expect(competingRemoval.disabled).toBe(false);
         competingRemoval.click();
@@ -2854,11 +3075,12 @@ describe('Cycle journal deletion recovery', () => {
         expect(button('CYCLE_TRACKING.CLEAR_DAY', retained).disabled).toBe(true);
         expect(button('CYCLE_TRACKING.EDIT_DAY', retained).disabled).toBe(true);
 
-        const overview = requiredElement(page, 'fd-cycle-overview-card');
-        click('CYCLE_TRACKING.LOG_TODAY', overview);
-        requiredElementOfType(overview, 'button[aria-current="date"]', HTMLButtonElement).click();
+        const hero = requiredElement(page, 'fd-cycle-journal-hero');
+        expect(button('CYCLE_HERO.WELLBEING', hero).disabled).toBe(true);
+        click('CYCLE_TRACKING.EDIT_DAY', retained);
         await stabilizeAsync();
-        expect(page.querySelector('fd-cycle-day-editor-drawer')).toBeNull();
+        expect(selectedCalendarDate(page)).toBe(TODAY);
+        expect(document.querySelector(DAY_EDITOR)).toBeNull();
         expect(upsertDay).not.toHaveBeenCalled();
 
         pending.error(API_ERROR);
@@ -2866,20 +3088,22 @@ describe('Cycle journal deletion recovery', () => {
         expect(getCurrent).toHaveBeenCalledOnce();
         expect(target.isConnected).toBe(true);
         expect(retained.isConnected).toBe(true);
-        expect(page.textContent).toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
+        expect(journal.textContent).toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
         expect(button('CYCLE_TRACKING.CLEAR_DAY', target).disabled).toBe(false);
         expect(button('CYCLE_TRACKING.EDIT_DAY', retained).disabled).toBe(false);
 
-        click('CYCLE_TRACKING.LOG_TODAY', overview);
+        click('CYCLE_TRACKING.EDIT_DAY', retained);
         await stabilizeAsync();
-        expect(page.querySelector('fd-cycle-day-editor-drawer')).not.toBeNull();
-        click('COMMON.CANCEL', requiredElement(document.body, '.cycle-drawer'));
+        expect(document.querySelector(DAY_EDITOR)).toBeInstanceOf(HTMLElement);
+        expect(requiredElementOfType(dayEditor(), 'textarea', HTMLTextAreaElement).value).toBe(retainedNote.notes);
+        expect(journal.isConnected).toBe(true);
+        click('COMMON.CANCEL', dayEditor());
         await stabilizeAsync();
-        expect(page.querySelector('fd-cycle-day-editor-drawer')).toBeNull();
+        expect(document.querySelector(DAY_EDITOR)).toBeNull();
 
         click('CYCLE_TRACKING.CLEAR_DAY', target);
         await stabilizeAsync();
-        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, '[role="dialog"]'));
+        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, CONFIRM_DIALOG));
         await stabilizeAsync();
         expect(clearDay.mock.calls).toEqual([
             [CYCLE_ID, targetDate],
@@ -2888,7 +3112,36 @@ describe('Cycle journal deletion recovery', () => {
         expect(getCurrent).toHaveBeenCalledTimes(2);
         expect(target.isConnected).toBe(false);
         expect(retained.isConnected).toBe(true);
-        expect(page.textContent).not.toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
+        expect(journal.textContent).not.toContain('CYCLE_TRACKING.CLEAR_DAY_FAILED');
+    });
+});
+
+describe('Cycle calendar while deleting a journal entry', () => {
+    it('keeps the selected date and calendar editor locked after leaving the journal while a deletion is pending', async () => {
+        const note = 'Removing an entry from the journal';
+        getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date: calendarDate('2026-08-16'), notes: note }] })));
+        const pending = new Subject<void>();
+        clearDay.mockReturnValue(pending);
+        await renderAsync();
+        click('CYCLE_TRACKING.CLEAR_DAY', showJournalEntry(page, note));
+        await stabilizeAsync();
+        click('CYCLE_TRACKING.CLEAR_DAY', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
+        closeJournal();
+
+        const hero = requiredElement(page, 'fd-cycle-journal-hero');
+        click('CYCLE_HERO.WELLBEING', hero);
+        requiredElementOfType(page, 'fd-cycle-calendar-card [data-date="2026-08-16"]', HTMLButtonElement).click();
+        await stabilizeAsync();
+        expect(selectedCalendarDate(page)).toBe(TODAY);
+        expect(document.querySelector(DAY_EDITOR)).toBeNull();
+        expect(upsertDay).not.toHaveBeenCalled();
+
+        pending.error(API_ERROR);
+        await stabilizeAsync();
+        click('CYCLE_HERO.WELLBEING', hero);
+        await stabilizeAsync();
+        expect(document.querySelector(DAY_EDITOR)).toBeInstanceOf(HTMLElement);
     });
 });
 
@@ -2927,8 +3180,13 @@ describe('Cycle episode calendar dates', () => {
         translate.setTranslation('ru', dateRange);
         await firstValueFrom(translate.use('en'));
         await renderAsync();
-        requiredElement(page, 'details.cycle-tracking__details summary').click();
-        const displayedRanges = Array.from(page.querySelectorAll('.cycle-tracking__episode strong'));
+        click('CYCLE_INSIGHTS.ALL_DATES', requiredElement(page, 'fd-cycle-history-card'));
+        await stabilizeAsync();
+        const dialog = requiredElement(document.body, JOURNAL);
+        const history = requiredElement(dialog, JOURNAL_PANELS.PERIODS);
+        expect(history.closest('[hidden]')).toBeNull();
+        expect(requiredElement(dialog, JOURNAL_PANELS.DAYS).closest('[hidden]')).not.toBeNull();
+        const displayedRanges = Array.from(history.querySelectorAll('.cycle-tracking__episode strong'));
         expect(displayedRanges.map(range => range.textContent.trim())).toEqual([
             cycleEpisodeRange('en-US', laterStart, laterEnd),
             cycleEpisodeRange('en-US', start, end),
@@ -2973,7 +3231,8 @@ describe('Cycle history period confirmation', () => {
         getCurrent.mockReturnValue(of(inferred));
         confirmPeriodStart.mockReturnValueOnce(pending).mockReturnValueOnce(of(confirmed));
         await renderAsync();
-        const row = requiredElement(page, 'fd-cycle-day-item');
+        const journal = openJournal(page);
+        const row = requiredElement(journal, 'fd-cycle-day-item');
         expect(row.textContent).toContain('CYCLE_TRACKING.PERIOD_START_INFERRED');
 
         click('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
@@ -2984,7 +3243,7 @@ describe('Cycle history period confirmation', () => {
 
         pending.error(API_ERROR);
         await stabilizeAsync();
-        expect(page.textContent).toContain('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');
+        expect(journal.textContent).toContain('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');
         expect(row.textContent).toContain('CYCLE_TRACKING.PERIOD_START_INFERRED');
         await waitAndClickAsync('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
         await stabilizeAsync();
@@ -2992,7 +3251,7 @@ describe('Cycle history period confirmation', () => {
         expect(confirmPeriodStart).toHaveBeenLastCalledWith(CYCLE_ID, date);
         expect(confirmPeriodStart).toHaveBeenCalledTimes(2);
         expect(row.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-        expect(page.textContent).not.toContain('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');
+        expect(journal.textContent).not.toContain('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');
     });
 });
 
@@ -3009,22 +3268,23 @@ describe('Cycle period confirmation after loading a replacement profile', () => 
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         const host = cycleRouteHost(harness);
 
-        confirmJournalRemoval(harness, requiredElement(host, 'fd-cycle-day-item:first-of-type'));
+        const journal = openJournal(host);
+        confirmJournalRemoval(harness, requiredElement(journal, 'fd-cycle-day-item:first-of-type'));
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(host.textContent).toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
+            expectJournalLoadToast();
         });
-        click('CYCLE_TRACKING.CONFIRM_PERIOD_START', requiredElement(host, 'fd-cycle-day-item'));
+        click('CYCLE_TRACKING.CONFIRM_PERIOD_START', requiredElement(journal, 'fd-cycle-day-item'));
         harness.detectChanges();
         expect(confirmPeriodStart).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, date);
 
-        clickCycleRetry(host);
+        clickJournalRetry();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(requiredElement(host, 'fd-cycle-day-item').textContent).toContain(replacementNote);
+            expect(journal.isConnected).toBe(false);
         });
 
-        const row = cycleHistoryDayWithNote(host, replacementNote);
+        const row = showJournalEntry(host, replacementNote);
         const replacementButton = button('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
         expect(replacementButton.disabled).toBe(false);
         replacementButton.click();
@@ -3046,14 +3306,14 @@ describe('Cycle period confirmation after loading a replacement profile', () => 
         expect(replacementConfirmation.observed).toBe(true);
         expect(replacementButton.disabled).toBe(true);
         expect(row.textContent).not.toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');
+        expect(requiredElement(document.body, JOURNAL).textContent).not.toContain('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');
         replacementConfirmation.next({
             ...replacement,
             menstrualEpisodes: [{ ...replacementEpisode, status: MENSTRUAL_EPISODE_STATUS_CONFIRMED }],
         });
         replacementConfirmation.complete();
         harness.detectChanges();
-        const updated = cycleHistoryDayWithNote(host, replacementNote);
+        const updated = showJournalEntry(host, replacementNote);
         expect(updated.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
         expect(button('CYCLE_TRACKING.EDIT_DAY', updated).disabled).toBe(false);
     });
@@ -3111,9 +3371,7 @@ describe('Cycle period confirmation and factor persistence', () => {
     it('retains an edited factor until period confirmation finishes and then saves both changes', async () => {
         const { initial, factor, episode, factorRequest, periodRequest } = cyclePeriodAndFactorFixture();
         const { harness, host, http } = await mountCycleMutationsOverHttpAsync(initial);
-        const row = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(host, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         harness.detectChanges();
         const draft = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
@@ -3124,15 +3382,18 @@ describe('Cycle period confirmation and factor persistence', () => {
         const submitted = vi.fn();
         form.addEventListener('submit', submitted);
         const save = button('CYCLE_TRACKING.UPDATE_FACTOR', card);
+        const row = showJournalEntry(host, sameProfilePeriodNote);
         click('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
         const confirmation = http.expectOne(periodRequest);
         expect(confirmation.request.body).toEqual({ date: episode.startDate });
+        // Exercise an already queued submit in the same turn, before the pending state is rendered.
         expect(save.disabled).toBe(false);
-        save.click();
+        form.requestSubmit();
         expect(submitted).toHaveBeenCalledOnce();
 
         await harness.fixture.whenStable();
         harness.detectChanges();
+        showJournalPanel(host, 'FACTORS');
         const end = button('CYCLE_TRACKING.END_FACTOR', card);
         expect(save.disabled).toBe(true);
         expect(end.disabled).toBe(true);
@@ -3157,21 +3418,20 @@ describe('Cycle period confirmation and factor persistence', () => {
         });
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         harness.detectChanges();
-        expect(cycleHistoryDayWithNote(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
         expect(requiredElementOfType(card, 'textarea', HTMLTextAreaElement).value).toBe(updatedNote);
     });
 
     it('waits for the factor end before confirming the same period start', async () => {
         const { initial, factor, episode, factorRequest, periodRequest } = cyclePeriodAndFactorFixture();
         const { harness, host, http } = await mountCycleMutationsOverHttpAsync(initial);
-        const row = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
-        requiredElement(host, 'details.cycle-tracking__details summary').click();
-        const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const card = showJournalPanel(host, 'FACTORS');
 
         click('CYCLE_TRACKING.END_FACTOR', card);
         const end = http.expectOne(factorRequest);
         expect(end.request.body).toMatchObject({ factorId: factor.id, endDate: TODAY });
         harness.detectChanges();
+        const row = showJournalEntry(host, sameProfilePeriodNote);
         const confirm = button('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
         expect(confirm.disabled).toBe(true);
         confirm.click();
@@ -3190,8 +3450,8 @@ describe('Cycle period confirmation and factor persistence', () => {
         confirmation.flush({ ...ended, menstrualEpisodes: [episode] });
         harness.detectChanges();
 
-        expect(card.textContent).toContain('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
-        expect(cycleHistoryDayWithNote(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(showJournalPanel(host, 'FACTORS').textContent).toContain('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
+        expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
     });
 });
 
@@ -3221,10 +3481,9 @@ it('keeps a fertility revocation draft while a factor saves and persists it afte
     const { harness, host, http } = await mountCycleMutationsOverHttpAsync(profile);
     const transport = TestBed.runInInjectionContext(() => new CyclesService());
     updateConsent.mockImplementation((profileId, purpose, payload) => transport.updateConsent(profileId, purpose, payload));
-    const journal = (): HTMLElement => cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+    const journal = (): HTMLElement => showJournalEntry(host, sameProfilePeriodNote);
     expect(journal().textContent).toContain('CYCLE_TRACKING.BBT_SUMMARY');
-    requiredElement(host, 'details.cycle-tracking__details summary').click();
-    const card = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+    const card = showJournalPanel(host, 'FACTORS');
 
     click('CYCLE_TRACKING.END_FACTOR', card);
     const factorEnd = http.expectOne(factorRequest);
@@ -3232,21 +3491,22 @@ it('keeps a fertility revocation draft while a factor saves and persists it afte
     harness.detectChanges();
     expect(button('CYCLE_TRACKING.EDIT_FACTOR', card).disabled).toBe(true);
 
+    closeJournal();
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
-    const drawer = requiredElement(document.body, '.cycle-drawer');
-    const permission = permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY');
+    const dialog = settingsDialog();
+    const permission = permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY');
     expect(permission.checked).toBe(true);
     permission.click();
     harness.detectChanges();
-    confirmRemovalIfRequested(drawer, harness);
-    const save = button('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+    confirmRemovalIfRequested(dialog, harness);
+    const save = button('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     const consentRequest = {
         method: 'PUT',
         url: `${environment.apiUrls.cycles}/${initial.id}/consents/${CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS}`,
     };
     expect(save.disabled).toBe(true);
-    expect(button('COMMON.CANCEL', drawer).disabled).toBe(false);
+    expect(button('COMMON.CANCEL', dialog).disabled).toBe(false);
     save.click();
     http.expectNone(consentRequest);
     expect(factorEnd.cancelled).toBe(false);
@@ -3263,15 +3523,17 @@ it('keeps a fertility revocation draft while a factor saves and persists it afte
     revoke.flush(consentRevoked);
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(document.querySelector('#cycle-settings-title')).toBeNull();
+        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
     });
-    expect(card.textContent).toContain('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
+    expect(showJournalPanel(host, 'FACTORS').textContent).toContain('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
+    const fertilityReadingVisible = journal().textContent.includes('CYCLE_TRACKING.BBT_SUMMARY');
+    closeJournal();
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
-    const reopened = requiredElement(document.body, '.cycle-drawer');
+    const reopened = settingsDialog();
     expect({
         consent: permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked,
-        fertilityReadingVisible: journal().textContent.includes('CYCLE_TRACKING.BBT_SUMMARY'),
+        fertilityReadingVisible,
     }).toEqual({ consent: false, fertilityReadingVisible: false });
 });
 
@@ -3389,7 +3651,7 @@ describe('Cycle factor and episode write admission', () => {
             transport.updateMenstrualEpisode(profileId, episodeId, update),
         );
         const history = openRoutedEpisodeHistory(harness);
-        const factors = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+        const factors = showJournalPanel(host, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', factors);
         harness.detectChanges();
         const draft = requiredElementOfType(factors, 'textarea', HTMLTextAreaElement);
@@ -3410,10 +3672,12 @@ describe('Cycle factor and episode write admission', () => {
         const changedEpisode = { menstrualEpisodes: [{ ...episode, excludedFromPredictions: true }] };
         const firstResult = { ...profile, ...(first === 'factor' ? changedFactor : changedEpisode) };
 
+        showJournalPanel(host, first === 'factor' ? 'FACTORS' : 'PERIODS');
         firstSave.control.click();
         const firstRequest = await vi.waitFor(() => http.expectOne(firstSave.request));
         expect(firstRequest.request.body).toMatchObject(firstSave.body);
         harness.detectChanges();
+        showJournalPanel(host, first === 'factor' ? 'PERIODS' : 'FACTORS');
         expect(secondSave.control.disabled).toBe(true);
         secondSave.control.click();
         http.expectNone(secondSave.request);
@@ -3434,6 +3698,7 @@ describe('Cycle factor and episode write admission', () => {
             expect(history.textContent).toContain('CYCLE_TRACKING.EPISODE_EXCLUDED');
             expect(button('CYCLE_TRACKING.EDIT_FACTOR', factors).disabled).toBe(false);
         });
+        showJournalPanel(host, 'FACTORS');
         click('CYCLE_TRACKING.EDIT_FACTOR', factors);
         harness.detectChanges();
         expect(requiredElementOfType(factors, 'textarea', HTMLTextAreaElement).value).toBe(edited);
@@ -3449,13 +3714,12 @@ it('retains an ended factor when an earlier journal retry returns its old active
     const { harness, host, http } = await openCycleWithFailedJournalRefreshAsync({ ...cycle, initial });
     const transport = TestBed.runInInjectionContext(() => new CyclesService());
     upsertFactor.mockImplementation((profileId, payload) => transport.upsertFactor(profileId, payload));
-    requiredElement(host, 'details.cycle-tracking__details summary').click();
-    const factors = requiredElement(host, '[data-tour-id="cycle-tracking-factors"]');
+    const factors = showJournalPanel(host, 'FACTORS');
     click('CYCLE_TRACKING.END_FACTOR', factors);
     const pendingSave = http.expectOne(factorRequest);
     expect(pendingSave.request.body).toMatchObject({ factorId: factor.id, endDate: TODAY });
 
-    clickCycleRetry(host);
+    clickJournalRetry();
     const staleRead = http.expectOne(currentCycleRead);
     pendingSave.flush(ended);
     await vi.waitFor(() => {
@@ -3467,7 +3731,7 @@ it('retains an ended factor when an earlier journal retry returns its old active
     http.expectOne(currentCycleRead).flush(ended);
     harness.detectChanges();
     expect(factors.textContent).toContain('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
-    expect(host.textContent).not.toContain(cycle.firstNote.notes);
+    expect(showJournalPanel(host, 'DAYS').textContent).not.toContain(cycle.firstNote.notes);
 });
 
 function cyclePeriodAndFactorFixture(): {
@@ -3522,35 +3786,32 @@ describe('Same-profile cycle reads after journal changes', () => {
         const route = await openCycleWithFailedJournalRefreshAsync(cycle);
         const { harness, host, http } = route;
         const olderRefresh = await clearJournalNoteOverHttpAsync(route, cycle.initial.id, cycle.secondNote);
-        const previous = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+        const previous = showJournalEntry(host, sameProfilePeriodNote);
         expect(previous.textContent).toContain('CYCLE_TRACKING.PERIOD_START_INFERRED');
 
-        const retry = button('CYCLE_TRACKING.RETRY_LOAD', host);
-        expect(retry.disabled).toBe(false);
-        retry.click();
-        TestBed.tick();
+        clickJournalRetry();
         const latest = http.expectOne(currentCycleRead);
         latest.flush({
             ...cycle.afterSecondClear,
             menstrualEpisodes: [cycle.confirmedEpisode],
         });
         harness.detectChanges();
-        expect(cycleHistoryDayWithNote(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
 
         if (!olderRefresh.cancelled) {
             olderRefresh.flush(cycle.afterSecondClear);
         }
         harness.detectChanges();
 
-        const current = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+        const current = showJournalEntry(host, sameProfilePeriodNote);
         expect(current.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-        expect(host.textContent).not.toContain(cycle.secondNote.notes);
+        expect(showJournalPanel(host, 'DAYS').textContent).not.toContain(cycle.secondNote.notes);
     });
 
     it('keeps a confirmed episode after Retry returns a snapshot taken before its confirmation', async () => {
         const cycle = sameProfileOrderingFixture();
         const { harness, host, http } = await openCycleWithFailedJournalRefreshAsync(cycle);
-        const row = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+        const row = showJournalEntry(host, sameProfilePeriodNote);
         expect(row.textContent).toContain('CYCLE_TRACKING.PERIOD_START_INFERRED');
         const confirm = button('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
         expect(confirm.disabled).toBe(false);
@@ -3559,13 +3820,12 @@ describe('Same-profile cycle reads after journal changes', () => {
         expect(change.request.body).toEqual({ date: cycle.confirmedEpisode.startDate });
         harness.detectChanges();
 
-        const retry = button('CYCLE_TRACKING.RETRY_LOAD', host);
-        expect(retry.disabled).toBe(false);
-        retry.click();
-        TestBed.tick();
+        clickJournalRetry();
         const olderRefresh = http.expectOne(currentCycleRead);
         harness.detectChanges();
-        expect(host.querySelector('fd-cycle-day-item')).toBeNull();
+        expect(showJournalEntry(host, sameProfilePeriodNote)).toBe(row);
+        expect(button('CYCLE_TRACKING.CONFIRM_PERIOD_START', row).disabled).toBe(true);
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
 
         const acknowledged = { ...cycle.afterFirstClear, menstrualEpisodes: [cycle.confirmedEpisode] };
         change.flush(acknowledged);
@@ -3580,9 +3840,9 @@ describe('Same-profile cycle reads after journal changes', () => {
         }
         harness.detectChanges();
 
-        const current = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+        const current = showJournalEntry(host, sameProfilePeriodNote);
         expect(current.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-        expect(host.textContent).not.toContain(cycle.firstNote.notes);
+        expect(showJournalPanel(host, 'DAYS').textContent).not.toContain(cycle.firstNote.notes);
     });
 });
 
@@ -3595,17 +3855,16 @@ describe('Superseded cycle journal refreshes', () => {
         const attempt = retryVisibleCycleRead(route);
         attempt.flush({ ...cycle.afterSecondClear, menstrualEpisodes: [cycle.confirmedEpisode] });
         harness.detectChanges();
-        const row = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+        const row = showJournalEntry(host, sameProfilePeriodNote);
         expect(button('CYCLE_TRACKING.EDIT_DAY', row).disabled).toBe(true);
 
         lateRefresh.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
         harness.detectChanges();
 
         expect(row.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-        expect(host.textContent).not.toContain(cycle.secondNote.notes);
+        expect(showJournalPanel(host, 'DAYS').textContent).not.toContain(cycle.secondNote.notes);
         expect(button('CYCLE_TRACKING.EDIT_DAY', row).disabled).toBe(false);
-        expect(button('CYCLE_TRACKING.RETRY_LOAD', host).closest<HTMLElement>('fd-ui-inline-alert')?.hidden).toBe(true);
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
+        expectNoLoadToast();
         http.expectNone(currentCycleRead);
     });
 
@@ -3616,6 +3875,7 @@ describe('Superseded cycle journal refreshes', () => {
             const route = await openCycleWithFailedJournalRefreshAsync(cycle);
             const { harness, host, http } = route;
             const preSaveRead = retryVisibleCycleRead(route);
+            closeJournal();
             harness.detectChanges();
             const note = { date: calendarDate(TODAY), notes: 'A journal note saved while the retry was pending' };
             const lateRefresh = await saveJournalNoteOverHttpAsync(route, cycle.initial.id, note);
@@ -3625,31 +3885,27 @@ describe('Superseded cycle journal refreshes', () => {
             const authoritativeRead = http.expectOne(currentCycleRead);
             authoritativeRead.flush({ ...savedSnapshot, menstrualEpisodes: [cycle.confirmedEpisode] });
             harness.detectChanges();
-            expect(cycleHistoryDayWithNote(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+            const facade = harness.routeDebugElement?.injector.get(CycleTrackingFacade);
+            expect(facade?.cycle()?.menstrualEpisodes).toContainEqual(cycle.confirmedEpisode);
 
             if (outcome === 'older snapshot') {
                 lateRefresh.flush(savedSnapshot);
             } else {
                 lateRefresh.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
             }
-            await waitForDrawerCloseAsync('#cycle-day-editor-title');
+            await waitForDialogCloseAsync(DAY_EDITOR);
 
-            const current = cycleHistoryDayWithNote(host, sameProfilePeriodNote);
+            const current = showJournalEntry(host, sameProfilePeriodNote);
             expect(current.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-            expect(cycleHistoryDayWithNote(host, note.notes).textContent).toContain(note.notes);
-            expect(button('CYCLE_TRACKING.RETRY_LOAD', host).closest<HTMLElement>('fd-ui-inline-alert')?.hidden).toBe(true);
-            expect(host.textContent).not.toContain('CYCLE_TRACKING.DAY_SAVED_REFRESH_FAILED');
+            expect(showJournalEntry(host, note.notes).textContent).toContain(note.notes);
+            expectNoLoadToast();
             http.expectNone(currentCycleRead);
         },
     );
 });
 
-function retryVisibleCycleRead({ host, http }: CycleOrderingRoute): TestRequest {
-    const retry = button('CYCLE_TRACKING.RETRY_LOAD', host);
-    expect(retry.closest<HTMLElement>('fd-ui-inline-alert')?.hidden).toBe(false);
-    expect(retry.disabled).toBe(false);
-    retry.click();
-    TestBed.tick();
+function retryVisibleCycleRead({ http }: CycleOrderingRoute): TestRequest {
+    clickJournalRetry();
     return http.expectOne(currentCycleRead);
 }
 
@@ -3658,14 +3914,14 @@ async function saveJournalNoteOverHttpAsync(
     profileId: CycleResponse['id'],
     note: { date: CalendarDate; notes: string },
 ): Promise<TestRequest> {
-    const log = button('CYCLE_TRACKING.LOG_TODAY', host);
+    const log = button('CYCLE_HERO.WELLBEING', host);
     expect(log.disabled).toBe(false);
     log.click();
     harness.detectChanges();
-    const drawer = requiredElement(document.body, '.cycle-drawer');
-    input(requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement), note.notes);
+    const editor = dayEditor();
+    input(requiredElementOfType(editor, 'textarea', HTMLTextAreaElement), note.notes);
     harness.detectChanges();
-    click('CYCLE_TRACKING.SAVE_DAY', drawer);
+    click('CYCLE_TRACKING.SAVE_DAY', editor);
 
     const saved = await vi.waitFor(() => http.expectOne({ method: 'PUT', url: `${environment.apiUrls.cycles}/${profileId}/days` }));
     expect(saved.request.body).toMatchObject(note);
@@ -3740,8 +3996,8 @@ async function openCycleWithFailedJournalRefreshAsync(cycle: ReturnType<typeof s
     const refresh = await clearJournalNoteOverHttpAsync(route, cycle.initial.id, cycle.firstNote);
     refresh.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
     harness.detectChanges();
-    expect(host.textContent).toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
-    expect(host.textContent).not.toContain(cycle.firstNote.notes);
+    expectJournalLoadToast();
+    expect(showJournalPanel(host, 'DAYS').textContent).not.toContain(cycle.firstNote.notes);
     return route;
 }
 
@@ -3750,7 +4006,7 @@ async function clearJournalNoteOverHttpAsync(
     profileId: CycleResponse['id'],
     note: { date: CalendarDate; notes: string },
 ): Promise<TestRequest> {
-    confirmJournalRemoval(harness, cycleHistoryDayWithNote(host, note.notes));
+    confirmJournalRemoval(harness, showJournalEntry(host, note.notes));
     const cleared = await vi.waitFor(() =>
         http.expectOne(request => request.method === 'DELETE' && request.url === `${environment.apiUrls.cycles}/${profileId}/days`),
     );
@@ -3762,7 +4018,7 @@ async function clearJournalNoteOverHttpAsync(
 describe('Cycle actions from a journal row rendered for the previous profile', () => {
     it('requires a fresh period-confirmation click after a journal retry replaces the profile', async () => {
         const action = 'CYCLE_TRACKING.CONFIRM_PERIOD_START';
-        const { harness, host, http, retry, replacement, replacementEpisode, note, staleAction, journalView } =
+        const { harness, host, http, retry, replacement, replacementEpisode, note, staleAction } =
             await openJournalReplacementAsync(action);
         const request = { method: 'PUT', url: `${environment.apiUrls.cycles}/${replacement.id}/period-start` };
 
@@ -3771,9 +4027,9 @@ describe('Cycle actions from a journal row rendered for the previous profile', (
         staleAction.click();
         http.expectNone(request);
 
-        journalView.reattach();
         harness.detectChanges();
-        const row = cycleHistoryDayWithNote(host, note.notes);
+        expect(document.querySelector(JOURNAL)).toBeNull();
+        const row = showJournalEntry(host, note.notes);
         expect(row.textContent).toContain('CYCLE_TRACKING.PERIOD_START_INFERRED');
         click(action, row);
         const confirmation = http.expectOne(request);
@@ -3784,26 +4040,26 @@ describe('Cycle actions from a journal row rendered for the previous profile', (
         });
 
         harness.detectChanges();
-        expect(cycleHistoryDayWithNote(host, note.notes).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(showJournalEntry(host, note.notes).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
     });
 
     it('does not open a clear confirmation from the previous profile after a journal retry', async () => {
-        const { harness, host, http, retry, replacement, note, staleAction, journalView } =
+        const { harness, host, http, retry, replacement, note, staleAction } =
             await openJournalReplacementAsync('CYCLE_TRACKING.CLEAR_DAY');
 
         retry.flush(replacement);
         expect(staleAction).toMatchObject({ isConnected: true, disabled: false });
         staleAction.click();
-        journalView.reattach();
         harness.detectChanges();
+        expect(document.querySelector(JOURNAL)).toBeNull();
         expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
         http.expectNone({ method: 'DELETE', url: `${environment.apiUrls.cycles}/${replacement.id}/days` });
-        expect(cycleHistoryDayWithNote(host, note.notes).isConnected).toBe(true);
+        expect(showJournalEntry(host, note.notes).isConnected).toBe(true);
 
         const refresh = await clearJournalNoteOverHttpAsync({ harness, host, http }, replacement.id, note);
         refresh.flush({ ...replacement, dayNotes: [], menstrualEpisodes: [], bleedingEntries: [] });
         harness.detectChanges();
-        expect(host.textContent).not.toContain(note.notes);
+        expect(showJournalPanel(host, 'DAYS').textContent).not.toContain(note.notes);
     });
 });
 
@@ -3814,7 +4070,6 @@ async function openJournalReplacementAsync(action: string): Promise<
         replacementEpisode: MenstrualEpisode;
         note: { date: CalendarDate; notes: string };
         staleAction: HTMLButtonElement;
-        journalView: ChangeDetectorRef;
     }
 > {
     const cycle = sameProfileOrderingFixture();
@@ -3838,16 +4093,10 @@ async function openJournalReplacementAsync(action: string): Promise<
             cycleProfileId: id,
         })),
     };
-    const staleAction = button(action, cycleHistoryDayWithNote(route.host, sameProfilePeriodNote));
+    const staleAction = button(action, showJournalEntry(route.host, sameProfilePeriodNote));
     expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
-    const journal = getDebugNode(requiredElement(route.host, 'fd-cycle-days-card'));
-    const journalView = journal?.injector.get(ChangeDetectorRef);
-    if (journalView === undefined) {
-        throw new Error('Expected a rendered cycle journal.');
-    }
-    journalView.detach();
-    clickCycleRetry(route.host);
-    return { ...route, retry: route.http.expectOne(currentCycleRead), replacement, replacementEpisode, note, staleAction, journalView };
+    clickJournalRetry();
+    return { ...route, retry: route.http.expectOne(currentCycleRead), replacement, replacementEpisode, note, staleAction };
 }
 
 describe('Cycle settings duration validation', () => {
@@ -3858,16 +4107,16 @@ describe('Cycle settings duration validation', () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         click('CYCLE_TRACKING.SETTINGS_TITLE', cycleRouteHost(harness));
         harness.detectChanges();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const length = settingsLength(drawer);
+        const dialog = settingsDialog();
+        const length = settingsLength(dialog);
 
         input(length, '');
         harness.detectChanges();
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
         await harness.fixture.whenStable();
         harness.detectChanges();
 
-        const error = requiredElement(drawer, 'fd-ui-input [role="alert"]');
+        const error = requiredElement(dialog, 'fd-ui-input [role="alert"]');
         expect(error.textContent).toContain('CYCLE_TRACKING.AVG_LENGTH_ERROR');
         expect(length.getAttribute('aria-invalid')).toBe('true');
         expect(length.getAttribute('aria-describedby')).toContain(error.id);
@@ -3877,10 +4126,10 @@ describe('Cycle settings duration validation', () => {
         input(length, String(averageCycleLength));
         harness.detectChanges();
         expect(length.getAttribute('aria-invalid')).toBeNull();
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(document.querySelector('#cycle-settings-title')).toBeNull();
+            expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
         });
         expect(updateSettings).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining({ averageCycleLength }));
         expect(updateConsent).not.toHaveBeenCalled();
@@ -3903,31 +4152,31 @@ describe('Cycle settings draft during same-profile Retry', () => {
         expect(reload.observed).toBe(true);
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        input(settingsLength(drawer), String(draftLength));
+        const dialog = settingsDialog();
+        input(settingsLength(dialog), String(draftLength));
         harness.detectChanges();
-        expect(settingsLength(drawer).value).toBe(String(draftLength));
+        expect(settingsLength(dialog).value).toBe(String(draftLength));
 
         reload.next(refreshed);
         reload.complete();
         await harness.fixture.whenStable();
         harness.detectChanges();
 
-        expect(drawer.isConnected).toBe(true);
-        expect(settingsLength(drawer).value).toBe(String(draftLength));
+        expect(dialog.isConnected).toBe(true);
+        expect(settingsLength(dialog).value).toBe(String(draftLength));
         expect(updateSettings).not.toHaveBeenCalled();
-        click('COMMON.CANCEL', drawer);
+        click('COMMON.CANCEL', dialog);
         harness.detectChanges();
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        expect(settingsLength(requiredElement(document.body, '.cycle-drawer')).value).toBe(String(savedLength));
+        expect(settingsLength(settingsDialog()).value).toBe(String(savedLength));
     });
 });
 
 describe('Cycle settings after Retry changes profiles', () => {
     it.each(['settings', 'consent', 'failure'] as const)('does not apply a late %s result to the replacement profile', async outcome => {
         const state = await submitSettingsWhileRetryPendingAsync();
-        const { harness, host, drawer, reload, settings, attempted, replacement, replacementNote, nutrition } = state;
+        const { harness, host, dialog, reload, settings, attempted, replacement, replacementNote, nutrition } = state;
         if (outcome === 'consent') {
             updateConsent.mockReturnValueOnce(nutrition);
             settings.next(attempted);
@@ -3940,8 +4189,8 @@ describe('Cycle settings after Retry changes profiles', () => {
             });
         }
         loadReplacementCycle(reload, replacement, harness);
-        expect(host.textContent).toContain(replacementNote);
-        const oldDrawerClosed = !drawer.isConnected;
+        expectSelectedNote(host, replacementNote);
+        const oldDialogClosed = !dialog.isConnected;
         const permissionsAfterReload = updateConsent.mock.calls.length;
         const readsAfterReload = getNutritionSummary.mock.calls.length;
 
@@ -3963,22 +4212,22 @@ describe('Cycle settings after Retry changes profiles', () => {
             expect(saving?.()).toBe(false);
         });
 
-        expect(host.textContent).toContain(replacementNote);
+        expectSelectedNote(host, replacementNote);
         expect(document.body.textContent).not.toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
         expect(updateConsent).toHaveBeenCalledTimes(permissionsAfterReload);
         expect(getNutritionSummary).toHaveBeenCalledTimes(readsAfterReload);
-        expect(oldDrawerClosed).toBe(true);
+        expect(oldDialogClosed).toBe(true);
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const currentDrawer = requiredElement(document.body, '.cycle-drawer');
-        expect(settingsLength(currentDrawer).value).toBe(String(replacement.averageCycleLength));
-        expect(permissionCheckbox(currentDrawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(false);
-        expect(permissionCheckbox(currentDrawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked).toBe(false);
+        const currentDialog = settingsDialog();
+        expect(settingsLength(currentDialog).value).toBe(String(replacement.averageCycleLength));
+        expect(permissionCheckbox(currentDialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(false);
+        expect(permissionCheckbox(currentDialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked).toBe(false);
     });
 });
 
 it('keeps the replacement nutrition range when Retry commits just after the settings acknowledgements', async () => {
-    const { harness, host, drawer, reload, settings, attempted, replacement, replacementNote } =
+    const { harness, host, dialog, reload, settings, attempted, replacement, replacementNote } =
         await submitSettingsWhileRetryPendingAsync();
     const fertility = cycleConsent('fertility', CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS);
     const nutrition = cycleConsent('nutrition', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
@@ -4002,16 +4251,16 @@ it('keeps the replacement nutrition range when Retry commits just after the sett
 
     expect(getNutritionSummary).toHaveBeenCalledTimes(readsBeforeReplacement + 1);
     expect(getNutritionSummary).toHaveBeenLastCalledWith(replacementStart, TODAY);
-    expect(host.textContent).toContain(replacementNote);
-    expect(drawer.isConnected).toBe(false);
+    expectSelectedNote(host, replacementNote);
+    expect(dialog.isConnected).toBe(false);
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
-    expect(settingsLength(requiredElement(document.body, '.cycle-drawer')).value).toBe(String(replacement.averageCycleLength));
+    expect(settingsLength(settingsDialog()).value).toBe(String(replacement.averageCycleLength));
 });
 
 describe('Cycle settings after Retry changes profiles during a pending request', () => {
     it('opens and saves replacement settings before the previous request responds', async () => {
-        const { harness, host, drawer, reload, settings, attempted, replacement, replacementNote } =
+        const { harness, host, dialog, reload, settings, attempted, replacement, replacementNote } =
             await submitSettingsWhileRetryPendingAsync();
         const nextSave = new Subject<CycleResponse>();
         updateSettings.mockReturnValueOnce(nextSave);
@@ -4020,21 +4269,21 @@ describe('Cycle settings after Retry changes profiles during a pending request',
         loadReplacementCycle(reload, replacement, harness);
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(drawer.isConnected).toBe(false);
+            expect(dialog.isConnected).toBe(false);
             expect(settings.observed).toBe(false);
         });
         await harness.fixture.whenStable();
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const currentDrawer = requiredElement(document.body, '.cycle-drawer');
-        const length = settingsLength(currentDrawer);
+        const currentDialog = settingsDialog();
+        const length = settingsLength(currentDialog);
         expect(length.value).toBe(String(replacement.averageCycleLength));
         expect(length.disabled).toBe(false);
         input(length, String(replacementLength));
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', currentDrawer).disabled).toBe(false);
-        click('CYCLE_TRACKING.SAVE_SETTINGS', currentDrawer);
+        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', currentDialog).disabled).toBe(false);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', currentDialog);
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(updateSettings).toHaveBeenLastCalledWith(
@@ -4048,26 +4297,26 @@ describe('Cycle settings after Retry changes profiles during a pending request',
         settings.next(attempted);
         settings.complete();
         harness.detectChanges();
-        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', currentDrawer).disabled).toBe(true);
-        expect(host.textContent).toContain(replacementNote);
+        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', currentDialog).disabled).toBe(true);
+        expectSelectedNote(host, replacementNote);
         expect(updateConsent).not.toHaveBeenCalled();
 
         nextSave.next({ ...replacement, averageCycleLength: replacementLength });
         nextSave.complete();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(currentDrawer.isConnected).toBe(false);
+            expect(currentDialog.isConnected).toBe(false);
         });
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        expect(settingsLength(requiredElement(document.body, '.cycle-drawer')).value).toBe(String(replacementLength));
+        expect(settingsLength(settingsDialog()).value).toBe(String(replacementLength));
     });
 });
 
 async function submitSettingsWhileRetryPendingAsync(): Promise<{
     harness: RouterTestingHarness;
     host: HTMLElement;
-    drawer: HTMLElement;
+    dialog: HTMLElement;
     reload: Subject<CycleResponse>;
     settings: Subject<CycleResponse>;
     attempted: CycleResponse;
@@ -4101,13 +4350,13 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
     expect(reload.observed).toBe(true);
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
-    const drawer = requiredElement(document.body, '.cycle-drawer');
-    input(settingsLength(drawer), String(attempted.averageCycleLength));
-    permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-    permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+    const dialog = settingsDialog();
+    input(settingsLength(dialog), String(attempted.averageCycleLength));
+    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
+    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
     harness.detectChanges();
-    confirmRemovalIfRequested(drawer, harness);
-    click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+    confirmRemovalIfRequested(dialog, harness);
+    click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     await vi.waitFor(() => {
         expect(settings.observed).toBe(true);
         expect(updateSettings).toHaveBeenCalledExactlyOnceWith(
@@ -4115,7 +4364,7 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
             expect.objectContaining({ averageCycleLength: attempted.averageCycleLength }),
         );
     });
-    return { harness, host, drawer, reload, settings, attempted, replacement, replacementNote, nutrition };
+    return { harness, host, dialog, reload, settings, attempted, replacement, replacementNote, nutrition };
 }
 
 function loadReplacementCycle(reload: Subject<CycleResponse>, replacement: CycleResponse, harness: RouterTestingHarness): void {
@@ -4124,8 +4373,8 @@ function loadReplacementCycle(reload: Subject<CycleResponse>, replacement: Cycle
     harness.detectChanges();
 }
 
-function settingsLength(drawer: HTMLElement): HTMLInputElement {
-    return requiredElementOfType(drawer, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement);
+function settingsLength(dialog: HTMLElement): HTMLInputElement {
+    return requiredElementOfType(dialog, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement);
 }
 
 describe('Rendered Cycle Settings controls after the profile disappears', () => {
@@ -4144,10 +4393,10 @@ describe('Rendered Cycle Settings controls after the profile disappears', () => 
 
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        input(settingsLength(drawer), String(original.averageCycleLength + 1));
+        const dialog = settingsDialog();
+        input(settingsLength(dialog), String(original.averageCycleLength + 1));
         harness.detectChanges();
-        const control = button(label, drawer);
+        const control = button(label, dialog);
 
         reload.next(null);
         reload.complete();
@@ -4159,8 +4408,8 @@ describe('Rendered Cycle Settings controls after the profile disappears', () => 
 
         expect(updateSettings).not.toHaveBeenCalled();
         expect(updateConsent).not.toHaveBeenCalled();
-        expect(drawer.isConnected).toBe(false);
-        expect(host.querySelector('fd-cycle-overview-card')).toBeNull();
+        expect(dialog.isConnected).toBe(false);
+        expect(host.querySelector('fd-cycle-journal-hero')).toBeNull();
         expect(requiredElement(host, '.cycle-tracking__setup-card').hidden).toBe(false);
     });
 });
@@ -4174,7 +4423,7 @@ it('ignores a stale Log Today click when Journal Retry returns no profile', asyn
     const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
     const host = await retryAfterJournalRemovalAsync(harness, removedNote);
     expect(retry.observed).toBe(true);
-    const staleLog = button('CYCLE_TRACKING.LOG_TODAY', host);
+    const staleLog = button('CYCLE_HERO.WELLBEING', host);
 
     retry.next(null);
     retry.complete();
@@ -4190,22 +4439,22 @@ it('ignores a stale Log Today click when Journal Retry returns no profile', asyn
     expect(upsertDay).not.toHaveBeenCalled();
 
     await replaceDeletedCycleAsync(harness, cycleProfile({ id: entityId<'cycle-profile'>('cycle-created-after-stale-log-click') }));
-    click('CYCLE_TRACKING.LOG_TODAY', host);
+    click('CYCLE_HERO.WELLBEING', host);
     harness.detectChanges();
     expect(host.querySelector('[data-tour-id="cycle-tracking-day-log"]')).not.toBeNull();
-    expect(button('CYCLE_TRACKING.SAVE_DAY', requiredElement(document.body, '.cycle-drawer')).isConnected).toBe(true);
+    expect(button('CYCLE_TRACKING.SAVE_DAY', dayEditor()).isConnected).toBe(true);
 });
 
 describe('Cycle settings after a stale same-profile read', () => {
     it('rereads the confirmed duration and retries only the permission that failed', async () => {
-        const { harness, drawer, duration, freshRequested } = await prepareCycleSettingsRereadAsync(false);
+        const { harness, dialog, duration, freshRequested } = await prepareCycleSettingsRereadAsync(false);
         const persistedDuration = harness.routeDebugElement?.injector.get(CycleTrackingFacade).cycle()?.averageCycleLength;
-        expect(settingsLength(drawer).value).toBe(String(duration));
-        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', drawer).disabled).toBe(false);
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+        expect(settingsLength(dialog).value).toBe(String(duration));
+        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', dialog).disabled).toBe(false);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(document.querySelector('#cycle-settings-title')).toBeNull();
+            expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
         });
 
         expect({
@@ -4224,12 +4473,12 @@ describe('Cycle settings after a stale same-profile read', () => {
     });
 
     it('shows the remote revocation from the fresh read when reopening settings', async () => {
-        const { harness, host, drawer, duration, freshRequested } = await prepareCycleSettingsRereadAsync(true);
-        click('COMMON.CANCEL', drawer);
+        const { harness, host, dialog, duration, freshRequested } = await prepareCycleSettingsRereadAsync(true);
+        click('COMMON.CANCEL', dialog);
         harness.detectChanges();
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const reopened = requiredElement(document.body, '.cycle-drawer');
+        const reopened = settingsDialog();
 
         expect({
             duration: settingsLength(reopened).value,
@@ -4242,23 +4491,23 @@ describe('Cycle settings after a stale same-profile read', () => {
     });
 
     it('keeps the confirmed duration when the fresh read fails and allows a new Retry', async () => {
-        const { harness, host, drawer, duration, freshRequested } = await prepareCycleSettingsRereadAsync(false, API_ERROR);
+        const { harness, host, dialog, duration, freshRequested } = await prepareCycleSettingsRereadAsync(false, API_ERROR);
         expect(freshRequested).toBe(true);
-        expect(host.textContent).toContain('CYCLE_TRACKING.LOAD_FAILED');
-        click('COMMON.CANCEL', drawer);
+        expectPageLoadToast('CYCLE_TRACKING.LOAD_FAILED');
+        click('COMMON.CANCEL', dialog);
         harness.detectChanges();
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const reopened = requiredElement(document.body, '.cycle-drawer');
+        const reopened = settingsDialog();
         expect(settingsLength(reopened).value).toBe(String(duration));
 
         click('COMMON.CANCEL', reopened);
         harness.detectChanges();
         const readsBeforeRetry = getCurrent.mock.calls.length;
-        clickCycleRetry(host);
+        retryPageLoad('CYCLE_TRACKING.LOAD_FAILED');
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(host.textContent).not.toContain('CYCLE_TRACKING.LOAD_FAILED');
+        expectNoLoadToast();
         expect(getCurrent).toHaveBeenCalledTimes(readsBeforeRetry + 1);
         expect(updateSettings).toHaveBeenCalledOnce();
     });
@@ -4267,7 +4516,7 @@ describe('Cycle settings after a stale same-profile read', () => {
 type CycleSettingsRereadFixture = {
     harness: RouterTestingHarness;
     host: HTMLElement;
-    drawer: HTMLElement;
+    dialog: HTMLElement;
     duration: number;
     freshRequested: boolean;
 };
@@ -4325,15 +4574,15 @@ async function prepareCycleSettingsRereadAsync(
     expect(olderRead.observed).toBe(true);
     click('CYCLE_TRACKING.SETTINGS_TITLE', host);
     harness.detectChanges();
-    const drawer = requiredElement(document.body, '.cycle-drawer');
-    input(settingsLength(drawer), String(duration));
+    const dialog = settingsDialog();
+    input(settingsLength(dialog), String(duration));
     if (!nutritionRevokedElsewhere) {
-        permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
+        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
     }
-    permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
     harness.detectChanges();
-    confirmRemovalIfRequested(drawer, harness);
-    click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+    confirmRemovalIfRequested(dialog, harness);
+    click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(settings.observed).toBe(true);
@@ -4353,8 +4602,8 @@ async function prepareCycleSettingsRereadAsync(
     permission.error(new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable }));
     await waitForAsyncTasksAsync();
     harness.detectChanges();
-    expect(requiredElement(document.body, '#cycle-settings-title').closest('.cycle-drawer')).toBe(drawer);
-    expect(drawer.querySelector('fd-ui-form-error [role="alert"]')?.textContent.trim()).toBe('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
+    expect(settingsDialog()).toBe(dialog);
+    expect(dialog.querySelector('fd-ui-form-error [role="alert"]')?.textContent.trim()).toBe('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
     const freshRequested = freshRead.observed;
     if (freshRequested) {
         const result = freshReadError === undefined ? of(freshSnapshot) : throwError(() => freshReadError);
@@ -4362,7 +4611,7 @@ async function prepareCycleSettingsRereadAsync(
         await harness.fixture.whenStable();
         harness.detectChanges();
     }
-    return { harness, host, drawer, duration, freshRequested };
+    return { harness, host, dialog, duration, freshRequested };
 }
 
 describe('Cycle nutrition summary recovery', () => {
@@ -4374,10 +4623,10 @@ describe('Cycle nutrition summary recovery', () => {
         failed.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
         harness.detectChanges();
 
-        const card = requiredElement(host, 'fd-cycle-nutrition-summary-card');
+        const card = showJournalPanel(host, 'NUTRITION');
         expect(card.querySelector('[role="alert"]')?.textContent ?? '').toContain('CYCLE_TRACKING.NUTRITION_SUMMARY_LOAD_ERROR');
         expect(card.textContent).not.toContain('CYCLE_TRACKING.NUTRITION_SUMMARY_EMPTY');
-        expect(host.querySelector('fd-cycle-overview-card')).not.toBeNull();
+        expect(host.querySelector('fd-cycle-journal-hero')).not.toBeNull();
 
         click('CYCLE_TRACKING.RETRY_LOAD', card);
         harness.detectChanges();
@@ -4416,7 +4665,7 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
                 averagePainImpactOnDaysWithMeals: 6,
                 hasEnoughNutritionData: true,
             };
-            const card = requiredElement(host, 'fd-cycle-nutrition-summary-card');
+            const card = showJournalPanel(host, 'NUTRITION');
             const loggedDays = (): string | undefined => card.querySelector('.cycle-tracking__nutrition-metric strong')?.textContent.trim();
             if (phase === 'already rendered') {
                 summary.flush(privateSummary);
@@ -4426,7 +4675,7 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
                 expect(card.textContent).toContain('CYCLE_TRACKING.LOADING');
             }
 
-            click('CYCLE_TRACKING.CONFIRM_PERIOD_START', cycleHistoryDayWithNote(host, sameProfilePeriodNote));
+            click('CYCLE_TRACKING.CONFIRM_PERIOD_START', showJournalEntry(host, sameProfilePeriodNote));
             const confirm = http.expectOne({ method: 'PUT', url: `${environment.apiUrls.cycles}/${initial.id}/period-start` });
             expect(confirm.request.body).toEqual({ date: confirmedEpisode.startDate });
             confirm.flush({
@@ -4440,7 +4689,8 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
             }
             harness.detectChanges();
 
-            expect(cycleHistoryDayWithNote(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+            expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+            showJournalPanel(host, 'NUTRITION');
             expect(card.textContent).not.toContain('CYCLE_TRACKING.LOADING');
             expect({ obsoleteReadWasCancelled, loggedDays: loggedDays() }).toEqual({
                 obsoleteReadWasCancelled: true,
@@ -4479,7 +4729,7 @@ describe('Cycle nutrition during settings revocation', () => {
             updateConsent.mockReturnValueOnce(of(nutritionRevoked)).mockReturnValueOnce(pendingFertility);
             const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
             const host = cycleRouteHost(harness);
-            const card = requiredElement(host, 'fd-cycle-nutrition-summary-card');
+            const card = showJournalPanel(host, 'NUTRITION');
             const loggedDays = (): string | undefined => card.querySelector('.cycle-tracking__nutrition-metric strong')?.textContent.trim();
             if (phase === 'already rendered') {
                 expect(loggedDays()).toBe(String(previous.loggedCycleDays));
@@ -4488,14 +4738,16 @@ describe('Cycle nutrition during settings revocation', () => {
                 expect(card.textContent).toContain('CYCLE_TRACKING.LOADING');
             }
 
+            const facade = harness.routeDebugElement?.injector.get(CycleTrackingFacade);
+            closeJournal();
             click('CYCLE_TRACKING.SETTINGS_TITLE', host);
             harness.detectChanges();
-            const drawer = requiredElement(document.body, '.cycle-drawer');
-            permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-            permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+            const dialog = settingsDialog();
+            permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
+            permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
             harness.detectChanges();
-            confirmRemovalIfRequested(drawer, harness);
-            click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+            confirmRemovalIfRequested(dialog, harness);
+            click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
             await vi.waitFor(() => {
                 harness.detectChanges();
                 expect(pendingFertility.observed).toBe(true);
@@ -4509,15 +4761,19 @@ describe('Cycle nutrition during settings revocation', () => {
             oldSummary.next(previous);
             oldSummary.complete();
             harness.detectChanges();
-            expect(loggedDays()).not.toBe(String(previous.loggedCycleDays));
+            expect(facade?.nutritionSummary()).toBeNull();
             expect(obsoleteReadWasStillObserved).toBe(false);
 
             pendingFertility.error(API_ERROR);
             await vi.waitFor(() => {
                 harness.detectChanges();
-                expect(drawer.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
+                expect(dialog.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
             });
-            expect(loggedDays()).not.toBe(String(previous.loggedCycleDays));
+            expect(facade?.nutritionSummary()).toBeNull();
+            click('COMMON.CANCEL', dialog);
+            await harness.fixture.whenStable();
+            harness.detectChanges();
+            expect(showJournalPanel(host, 'NUTRITION').querySelector('.cycle-tracking__nutrition-metric')).toBeNull();
         },
     );
 });
@@ -4562,10 +4818,10 @@ async function verifySettingsConsentRetryAsync(
 
     click('CYCLE_TRACKING.SETTINGS_TITLE', page);
     await stabilizeAsync();
-    const drawer = requiredElement(document.body, '.cycle-drawer');
-    await setCycleSettingsForConsentRetryAsync(drawer, settingsSaved, initial);
-    const nutritionChoice = permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION');
-    const fertilityChoice = permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY');
+    const dialog = settingsDialog();
+    await setCycleSettingsForConsentRetryAsync(dialog, settingsSaved, initial);
+    const nutritionChoice = permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION');
+    const fertilityChoice = permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY');
     expect(nutritionChoice.checked).toBe(false);
     expect(fertilityChoice.checked).toBe(true);
     nutritionChoice.click();
@@ -4574,11 +4830,11 @@ async function verifySettingsConsentRetryAsync(
     await stabilizeAsync();
     expect(nutritionChoice.checked).toBe(true);
     expect(fertilityChoice.checked).toBe(false);
-    expect(button('CYCLE_TRACKING.SAVE_SETTINGS', drawer).disabled).toBe(true);
+    expect(button('CYCLE_TRACKING.SAVE_SETTINGS', dialog).disabled).toBe(true);
     expect(updateConsent).not.toHaveBeenCalled();
-    permissionCheckbox(drawer, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
+    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
     await stabilizeAsync();
-    click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+    click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     const firstConsentWrites = [
         [CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: true }],
         [CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false }],
@@ -4586,7 +4842,7 @@ async function verifySettingsConsentRetryAsync(
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(updateConsent.mock.calls).toEqual(firstConsentWrites);
-        expect(drawer.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
+        expect(dialog.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
     });
     expect(nutritionChoice.checked).toBe(true);
     expect(fertilityChoice.checked).toBe(false);
@@ -4594,13 +4850,13 @@ async function verifySettingsConsentRetryAsync(
     const plannedSettingsWrites = changesSettings ? 1 : 0;
     expect(updateSettings).toHaveBeenCalledTimes(plannedSettingsWrites);
 
-    await waitAndClickAsync('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+    await waitAndClickAsync('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     await stabilizeAsync();
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(updateConsent).toHaveBeenCalledTimes(firstConsentWrites.length + 1);
     });
-    await waitForDrawerCloseAsync('#cycle-settings-title');
+    await waitForDialogCloseAsync(SETTINGS_DIALOG);
     expect(updateConsent).toHaveBeenLastCalledWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false });
     expect(updateSettings).toHaveBeenCalledTimes(plannedSettingsWrites);
     await verifySavedSettingsAfterConsentRetryAsync(settingsSaved, changesState);
@@ -4609,7 +4865,7 @@ async function verifySettingsConsentRetryAsync(
 async function verifySavedSettingsAfterConsentRetryAsync(settingsSaved: CycleResponse, changesState: boolean): Promise<void> {
     click('CYCLE_TRACKING.SETTINGS_TITLE', page);
     await stabilizeAsync();
-    const reopened = requiredElement(document.body, '.cycle-drawer');
+    const reopened = settingsDialog();
     expect(permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(true);
     expect(permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked).toBe(false);
     expect(requiredElementOfType(reopened, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement).value).toBe(
@@ -4620,18 +4876,18 @@ async function verifySavedSettingsAfterConsentRetryAsync(settingsSaved: CycleRes
             'CYCLE_TRACKING.STATE_POSTPARTUM',
         );
     }
-    click('COMMON.CLOSE', requiredElement(reopened, '.cycle-drawer__header'));
-    await waitForDrawerCloseAsync('#cycle-settings-title');
+    click('COMMON.CLOSE', requiredElement(reopened, '.fd-ui-dialog__header'));
+    await waitForDialogCloseAsync(SETTINGS_DIALOG);
 }
 
-async function setCycleSettingsForConsentRetryAsync(drawer: HTMLElement, draft: CycleResponse, initial: CycleResponse): Promise<void> {
+async function setCycleSettingsForConsentRetryAsync(dialog: HTMLElement, draft: CycleResponse, initial: CycleResponse): Promise<void> {
     if (draft.averageCycleLength !== initial.averageCycleLength) {
-        const length = requiredElementOfType(drawer, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement);
+        const length = requiredElementOfType(dialog, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement);
         editField(length, String(draft.averageCycleLength));
         await stabilizeAsync();
     }
     if (draft.reproductiveState !== initial.reproductiveState) {
-        await selectCyclePreferenceAsync(drawer, 'CYCLE_TRACKING.REPRODUCTIVE_STATE', 'CYCLE_TRACKING.STATE_POSTPARTUM');
+        await selectCyclePreferenceAsync(dialog, 'CYCLE_TRACKING.REPRODUCTIVE_STATE', 'CYCLE_TRACKING.STATE_POSTPARTUM');
     }
 }
 
@@ -4644,14 +4900,14 @@ describe('Cycle settings validation and selections', () => {
         await renderAsync();
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        const control = requiredElementOfType(drawer, `input[aria-label="CYCLE_TRACKING.${field}"]`, HTMLInputElement);
+        const dialog = settingsDialog();
+        const control = requiredElementOfType(dialog, `input[aria-label="CYCLE_TRACKING.${field}"]`, HTMLInputElement);
         editField(control, invalid);
         await stabilizeAsync();
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
         await stabilizeAsync();
 
-        const alert = requiredElement(drawer, '.fd-ui-input__error[role="alert"]');
+        const alert = requiredElement(dialog, '.fd-ui-input__error[role="alert"]');
         expect(alert.textContent).toContain(`CYCLE_TRACKING.${field}_ERROR`);
         expect(control.getAttribute('aria-invalid')).toBe('true');
         expect(control.getAttribute('aria-describedby')).toContain(alert.id);
@@ -4661,8 +4917,8 @@ describe('Cycle settings validation and selections', () => {
         await stabilizeAsync();
         expect(alert.isConnected).toBe(false);
         expect(control.hasAttribute('aria-invalid')).toBe(false);
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
-        await waitForDrawerCloseAsync('#cycle-settings-title');
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
         expect(updateSettings).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining(expected));
     });
 
@@ -4673,13 +4929,13 @@ describe('Cycle settings validation and selections', () => {
         await renderAsync();
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
+        const dialog = settingsDialog();
         const goalOption = 'CYCLE_TRACKING.GOAL_TRYING_TO_CONCEIVE';
         const reproductiveStateOption = 'CYCLE_TRACKING.STATE_POSTPARTUM';
-        await selectCyclePreferenceAsync(drawer, 'CYCLE_TRACKING.GOAL', goalOption);
-        await selectCyclePreferenceAsync(drawer, 'CYCLE_TRACKING.REPRODUCTIVE_STATE', reproductiveStateOption);
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
-        await waitForDrawerCloseAsync('#cycle-settings-title');
+        await selectCyclePreferenceAsync(dialog, 'CYCLE_TRACKING.GOAL', goalOption);
+        await selectCyclePreferenceAsync(dialog, 'CYCLE_TRACKING.REPRODUCTIVE_STATE', reproductiveStateOption);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
         expect(updateSettings).toHaveBeenCalledExactlyOnceWith(
             CYCLE_ID,
             expect.objectContaining({ mode: CYCLE_TRACKING_MODE_PERIOD_TRACKING, goal, reproductiveState }),
@@ -4688,14 +4944,14 @@ describe('Cycle settings validation and selections', () => {
 
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-        const reopened = requiredElement(document.body, '.cycle-drawer');
+        const reopened = settingsDialog();
         expect(cyclePreferenceControl(reopened, 'CYCLE_TRACKING.GOAL').textContent).toContain(goalOption);
         expect(cyclePreferenceControl(reopened, 'CYCLE_TRACKING.REPRODUCTIVE_STATE').textContent).toContain(reproductiveStateOption);
     });
 });
 
 describe('Cycle settings request ownership', () => {
-    it('locks the drawer during the first consent update and drops the second update when leaving the page', async () => {
+    it('locks the dialog during the first consent update and drops the second update when leaving the page', async () => {
         const pendingConsent = new Subject<CycleResponse>();
         const grant = cycleConsent('consented-later', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
         updateSettings.mockReturnValue(of(cycleProfile()));
@@ -4703,27 +4959,27 @@ describe('Cycle settings request ownership', () => {
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         click('CYCLE_TRACKING.SETTINGS_TITLE', cycleRouteHost(harness));
         harness.detectChanges();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-        permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+        const dialog = settingsDialog();
+        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
+        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
         harness.detectChanges();
-        confirmRemovalIfRequested(drawer, harness);
-        click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
+        confirmRemovalIfRequested(dialog, harness);
+        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(pendingConsent.observed).toBe(true);
-            expect(drawer.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
+            expect(dialog.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
         });
         expect(updateConsent).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: true });
-        expect(button('COMMON.CANCEL', drawer).disabled).toBe(true);
+        expect(button('COMMON.CANCEL', dialog).disabled).toBe(true);
         // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
-        drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+        dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         harness.detectChanges();
-        expect(drawer.isConnected).toBe(true);
+        expect(dialog.isConnected).toBe(true);
 
         await harness.navigateByUrl(OTHER_ROUTE, CycleOtherRouteComponent);
         expect(cycleRouteHost(harness).textContent).toContain('Another page');
-        expect(drawer.isConnected).toBe(false);
+        expect(dialog.isConnected).toBe(false);
         expect(pendingConsent.observed).toBe(false);
         pendingConsent.next(cycleProfile({ consents: [grant] }));
         pendingConsent.complete();
@@ -4733,7 +4989,7 @@ describe('Cycle settings request ownership', () => {
 });
 
 describe('Cycle settings draft registration', () => {
-    it('blocks WebMCP navigation with edited settings and closes a clean drawer before navigation', async () => {
+    it('blocks WebMCP navigation with edited settings and closes a clean dialog before navigation', async () => {
         const screens = new WebmcpScreenRegistry<DevelopmentScreen>();
         TestBed.configureTestingModule({ providers: [{ provide: DEVELOPMENT_SCREENS, useValue: screens }] });
         await renderAsync();
@@ -4741,21 +4997,21 @@ describe('Cycle settings draft registration', () => {
 
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-        const drawer = requiredElement(document.body, '.cycle-drawer');
+        const dialog = settingsDialog();
         expect(screens.current()?.kind).toBe('cycle-settings');
-        input(requiredElementOfType(drawer, 'input[type="number"]', HTMLInputElement), '32');
+        input(requiredElementOfType(dialog, 'input[type="number"]', HTMLInputElement), '32');
         await stabilizeAsync();
         expect(() => {
             screens.prepareNavigation(true);
         }).toThrow('Unsaved draft exists.');
-        expect(drawer.isConnected).toBe(true);
+        expect(dialog.isConnected).toBe(true);
 
-        click('COMMON.CANCEL', drawer);
-        await waitForDrawerCloseAsync('#cycle-settings-title');
+        click('COMMON.CANCEL', dialog);
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
         screens.prepareNavigation(true);
-        await waitForDrawerCloseAsync('#cycle-settings-title');
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
         expect(screens.current()?.kind).toBe('cycle-tracking');
         expect(updateSettings).not.toHaveBeenCalled();
         expect(updateConsent).not.toHaveBeenCalled();
@@ -4771,7 +5027,7 @@ describe('Cycle settings draft registration', () => {
         expect(() => {
             screen.openDraft();
         }).toThrow('An idle existing cycle is required to open its settings.');
-        expect(document.querySelector('#cycle-settings-title')).toBeNull();
+        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
         fixture.destroy();
         expect(detach).toHaveBeenCalledOnce();
     });
@@ -4786,13 +5042,13 @@ describe('Cycle settings draft registration', () => {
         screen.openDraft();
         await stabilizeAsync();
         expect(screen.read()).toMatchObject({ settingsOpen: true });
-        const drawer = requiredElement(document.body, '.cycle-drawer');
-        input(requiredElementOfType(drawer, 'input[type="number"]', HTMLInputElement), '32');
+        const dialog = settingsDialog();
+        input(requiredElementOfType(dialog, 'input[type="number"]', HTMLInputElement), '32');
         await stabilizeAsync();
         expect(screen.isDirty()).toBe(true);
 
-        click('COMMON.CANCEL', drawer);
-        await waitForDrawerCloseAsync('#cycle-settings-title');
+        click('COMMON.CANCEL', dialog);
+        await waitForDialogCloseAsync(SETTINGS_DIALOG);
         expect(screen.isDirty()).toBe(false);
         expect(screen.read()).toMatchObject({ settingsOpen: false });
     });
@@ -4807,8 +5063,8 @@ function cycleConsent(id: string, purpose: CycleConsentPurpose): CycleConsent {
     return { id: entityId<'cycle-consent'>(id), purpose, isActive: true, grantedAtUtc: utcInstant('2026-08-01T10:00:00Z') };
 }
 
-function cyclePreferenceControl(drawer: HTMLElement, label: string): HTMLButtonElement {
-    const control = Array.from(drawer.querySelectorAll<HTMLElement>('fd-ui-select')).find(
+function cyclePreferenceControl(dialog: HTMLElement, label: string): HTMLButtonElement {
+    const control = Array.from(dialog.querySelectorAll<HTMLElement>('fd-ui-select')).find(
         item => item.querySelector('.fd-ui-select__label-text')?.textContent.trim() === label,
     );
     if (control === undefined) {
@@ -4817,14 +5073,14 @@ function cyclePreferenceControl(drawer: HTMLElement, label: string): HTMLButtonE
     return requiredElementOfType(control, 'button[aria-haspopup="listbox"]', HTMLButtonElement);
 }
 
-async function selectCyclePreferenceAsync(drawer: HTMLElement, label: string, option: string): Promise<void> {
+async function selectCyclePreferenceAsync(dialog: HTMLElement, label: string, option: string): Promise<void> {
     if (Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView') === undefined) {
         Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
         onTestFinished(() => {
             Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
         });
     }
-    const control = cyclePreferenceControl(drawer, label);
+    const control = cyclePreferenceControl(dialog, label);
     control.click();
     await stabilizeAsync();
     const listbox = requiredElement(document.body, '[role="listbox"]');
@@ -4833,15 +5089,15 @@ async function selectCyclePreferenceAsync(drawer: HTMLElement, label: string, op
     expect(control.textContent).toContain(option);
 }
 
-function confirmRemovalIfRequested(drawer: HTMLElement, harness: RouterTestingHarness): void {
-    if (drawer.textContent.includes('CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL')) {
-        permissionCheckbox(drawer, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
+function confirmRemovalIfRequested(dialog: HTMLElement, harness: RouterTestingHarness): void {
+    if (dialog.textContent.includes('CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL')) {
+        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
         harness.detectChanges();
     }
 }
 
-function permissionCheckbox(drawer: HTMLElement, label: string): HTMLInputElement {
-    const control = Array.from(drawer.querySelectorAll<HTMLElement>('fd-ui-checkbox')).find(
+function permissionCheckbox(dialog: HTMLElement, label: string): HTMLInputElement {
+    const control = Array.from(dialog.querySelectorAll<HTMLElement>('fd-ui-checkbox')).find(
         item => item.querySelector('.fd-ui-checkbox__label-text')?.textContent.trim() === label,
     );
     if (control === undefined) {
@@ -4946,7 +5202,7 @@ async function waitAndClickAsync(label: string, root: HTMLElement = document.bod
     click(label, root);
 }
 
-async function waitForDrawerCloseAsync(selector: string): Promise<void> {
+async function waitForDialogCloseAsync(selector: string): Promise<void> {
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(document.querySelector(selector)).toBeNull();
@@ -4985,7 +5241,42 @@ function cycleProfile(overrides: Partial<CycleResponse> = {}): CycleResponse {
     };
 }
 
-function clickCycleRetry(root: HTMLElement): void {
-    click('CYCLE_TRACKING.RETRY_LOAD', root);
+function activePageLoadToasts(): FdUiToastInstance[] {
+    return TestBed.inject(FdUiToastService)
+        .toasts()
+        .filter(toast => !toast.leaving && toast.action === RETRY_LOAD);
+}
+
+function expectPageLoadToast(message: string): FdUiToastInstance {
+    const toasts = activePageLoadToasts();
+    expect(toasts).toHaveLength(1);
+    const toast = requiredItem(toasts, 0);
+    expect(toast).toMatchObject({ message, appearance: 'negative' });
+    return toast;
+}
+
+function retryPageLoad(message: string): void {
+    const toast = expectPageLoadToast(message);
+    TestBed.inject(FdUiToastService).triggerAction(toast.id);
     TestBed.tick();
+}
+
+function expectJournalLoadToast(): HTMLElement {
+    const toast = requiredElement(document.body, JOURNAL_LOAD_TOAST);
+    expect(toast.getAttribute('role')).toBe('alert');
+    expect(toast.textContent).toContain('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
+    expect(activePageLoadToasts()).toHaveLength(0);
+    return toast;
+}
+
+function clickJournalRetry(): void {
+    const retry = button(RETRY_LOAD, expectJournalLoadToast());
+    expect(retry.disabled).toBe(false);
+    retry.click();
+    TestBed.tick();
+}
+
+function expectNoLoadToast(): void {
+    expect(activePageLoadToasts()).toHaveLength(0);
+    expect(document.querySelector(JOURNAL_LOAD_TOAST)).toBeNull();
 }

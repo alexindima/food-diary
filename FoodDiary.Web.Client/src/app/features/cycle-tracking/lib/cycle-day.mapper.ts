@@ -12,13 +12,17 @@ import { CYCLE_SYMPTOM_FIELDS, CYCLE_SYMPTOM_FIELDS_BY_KEY, type CycleSymptomFie
 import type { CycleDayFormModel } from './cycle-tracking.form-models';
 import { clampCycleSymptom, toCycleDateKey, toNullableCycleNumber, toOptionalCycleText } from './cycle-tracking.mapper';
 
-export function buildSymptomPayload(formValue: CycleDayFormModel): SymptomLogPayload[] {
+export function buildSymptomPayload(formValue: CycleDayFormModel, date: string, symptoms: CycleSymptomEntry[]): SymptomLogPayload[] {
+    const dateKey = toCycleDateKey(date);
+    const existingTags = new Map(
+        symptoms.filter(symptom => toCycleDateKey(symptom.date) === dateKey).map(symptom => [symptom.category, symptom.tags]),
+    );
     return CYCLE_SYMPTOM_FIELDS.map(field => ({ field, intensity: clampCycleSymptom(formValue[field.key]) }))
         .filter(item => item.intensity > MIN_SYMPTOM_VALUE)
         .map(item => ({
             category: item.field.category,
             intensity: item.intensity,
-            tags: [],
+            tags: existingTags.get(item.field.category) ?? [],
             note: null,
             clearNote: false,
         }));

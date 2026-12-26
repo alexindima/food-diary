@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 196,
+    "componentsWithoutDirectSpecs": 199,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -2859,9 +2859,7 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
         {
           "name": "item",
@@ -2892,13 +2890,40 @@
       "specPath": null
     },
     {
+      "class": "CycleDayChoicesComponent",
+      "selector": "fd-cycle-day-choices",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-choices.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-choices.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "options",
+          "type": "ReadonlyArray<{ value: Value; labelKey: string }>",
+          "required": true
+        },
+        {
+          "name": "selected",
+          "type": "Value",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "chosen",
+          "type": "Value"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "CycleDayFertilityFieldsComponent",
       "selector": "fd-cycle-day-fertility-fields",
       "feature": "cycle-tracking",
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-editor-drawer/cycle-day-fertility-fields.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-editor-drawer/cycle-day-fertility-fields.html",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-fertility-fields.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-fertility-fields.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-editor-drawer/cycle-day-fertility-fields.scss"
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-fertility-fields.scss"
       ],
       "inputs": [
         {
@@ -2937,7 +2962,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.scss"
       ],
       "inputs": [
         {
@@ -2988,9 +3013,7 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
         {
           "name": "item",
@@ -3092,6 +3115,43 @@
       "specPath": null
     },
     {
+      "class": "CycleJournalDialogComponent",
+      "selector": "fd-cycle-journal-dialog",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "tab",
+          "type": "JournalTab",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tabChange",
+          "type": "JournalTab"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "CycleJournalSkeletonComponent",
+      "selector": "fd-cycle-journal-skeleton",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CycleNutritionSummaryCardComponent",
       "selector": "fd-cycle-nutrition-summary-card",
       "feature": "cycle-tracking",
@@ -3126,22 +3186,39 @@
       "specPath": null
     },
     {
-      "class": "CycleObservationsCardComponent",
-      "selector": "fd-cycle-observations-card",
+      "class": "CyclePeriodEntryComponent",
+      "selector": "fd-cycle-period-entry",
       "feature": "cycle-tracking",
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
-      ],
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.html",
+      "stylePaths": [],
       "inputs": [
         {
-          "name": "observationsView",
-          "type": "CycleObservationsViewModel",
+          "name": "action",
+          "type": "CyclePeriodAction",
+          "required": true
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "cycle",
+          "type": "CycleResponse",
           "required": true
         }
       ],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "saved",
+          "type": "string"
+        },
+        {
+          "name": "cancelled",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -5380,6 +5457,11 @@
           "name": "cells",
           "type": "readonly FdUiCalendarCell[]",
           "required": true
+        },
+        {
+          "name": "monthGrid",
+          "type": "",
+          "required": false
         },
         {
           "name": "selectedWeekLabel",

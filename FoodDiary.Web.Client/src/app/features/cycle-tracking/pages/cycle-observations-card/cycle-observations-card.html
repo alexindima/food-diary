@@ -1,43 +1,98 @@
-<fd-ui-card [title]="'CYCLE_TRACKING.OBSERVATIONS_TITLE' | translate">
-    @if (!observationsView().hasEnoughData) {
-        <div class="cycle-tracking__empty-state fd-stack fd-gap-sm">
-            <fd-ui-icon class="cycle-tracking__empty-icon" name="monitoring" aria-hidden="true" />
-            <strong class="fd-ui-title-sm">{{ 'CYCLE_TRACKING.OBSERVATIONS_EMPTY_TITLE' | translate }}</strong>
-            <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.OBSERVATIONS_EMPTY_BODY' | translate }}</p>
-        </div>
-    } @else {
-        <div class="cycle-tracking__observation-stats fd-grid fd-gap-sm">
-            <div>
-                <strong class="fd-ui-stat-value">{{ observationsView().trackedDayCount }}</strong>
-                <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.TRACKED_DAYS_COUNT' | translate }}</span>
-            </div>
-            <div>
-                <strong class="fd-ui-stat-value">{{ observationsView().bleedingDayCount }}</strong>
-                <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.BLEEDING_DAYS_COUNT' | translate }}</span>
-            </div>
-        </div>
-        @if (observationsView().topSymptom; as topSymptom) {
-            <div class="cycle-tracking__observation-highlight fd-stack fd-gap-2xs">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.MOST_LOGGED_SYMPTOM' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ topSymptom.labelKey | translate }}</strong>
-                <span class="fd-ui-body-sm">
-                    {{
-                        'CYCLE_TRACKING.SYMPTOM_OBSERVATION_SUMMARY'
-                            | translate
-                                : {
-                                      count: topSymptom.loggedDayCount,
-                                      severity: topSymptom.severityKey | translate,
-                                  }
-                    }}
+<fd-ui-card density="compact">
+    <header class="fd-stack">
+        <div class="heading fd-row fd-align-center fd-gap-xs">
+            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+                <fd-ui-icon name="eco" size="sm" aria-hidden="true" />
+                {{ 'CYCLE_INSIGHTS.OBSERVATIONS' | translate }}
+            </h2>
+            <fd-ui-button
+                data-tour-id="cycle-tracking-history"
+                size="sm"
+                fill="text"
+                ariaHasPopup="dialog"
+                [disabled]="pending()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                (click)="journalRequested.emit()"
+            >
+                <span class="fd-inline-center fd-gap-xxs">
+                    <fd-ui-icon name="menu_book" size="sm" aria-hidden="true" />
+                    {{ 'CYCLE_JOURNAL.JOURNAL' | translate }}
                 </span>
-            </div>
-        } @else {
-            <p class="cycle-tracking__observation-empty fd-ui-body-sm">
-                {{ 'CYCLE_TRACKING.NO_ACTIVE_SYMPTOMS_OBSERVED' | translate }}
-            </p>
+            </fd-ui-button>
+        </div>
+        <span class="fd-ui-caption fd-ui-text-muted"> {{ week().period }} · {{ periodKey() | translate: { count: week().tracked } }} </span>
+    </header>
+    <div class="observations fd-stack fd-gap-xs">
+        @for (day of days(); track day.date) {
+            <fd-ui-button
+                class="observation-day"
+                fill="text"
+                ariaHasPopup="dialog"
+                [fullWidth]="true"
+                [stretchContent]="true"
+                [disabled]="pending()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                (click)="dateSelected.emit(day.date)"
+            >
+                <span class="day-summary fd-align-center fd-gap-xs">
+                    <time class="fd-ui-caption-strong fd-ui-text-muted" [attr.datetime]="day.date">{{ day.dateLabel }}</time>
+                    <span class="fd-ui-body-sm">{{ day.summary }}</span>
+                    <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
+                </span>
+            </fd-ui-button>
         }
-        <p class="cycle-tracking__disclaimer fd-ui-body-sm">
-            {{ 'CYCLE_TRACKING.OBSERVATIONS_READY_BODY' | translate }}
-        </p>
+        @for (row of week().rows; track row.labelKey) {
+            <div class="symptom fd-align-center fd-gap-xs fd-ui-body-sm">
+                <span>{{ row.labelKey | translate }}</span>
+                <div class="frequency-track" aria-hidden="true">
+                    <span [style.width.%]="row.percent"></span>
+                </div>
+                <strong class="fd-ui-caption-strong">{{
+                    'CYCLE_INSIGHTS.FREQUENCY' | translate: { count: row.count, total: week().tracked }
+                }}</strong>
+            </div>
+        }
+        @if (emptyKey(); as key) {
+            <div class="week-empty fd-row fd-align-center fd-gap-sm">
+                <svg viewBox="0 0 84 80" fill="none" aria-hidden="true" focusable="false">
+                    <ellipse cx="41" cy="71" rx="33" ry="4" fill="var(--fd-bg-accent-soft)" />
+                    <circle cx="41" cy="39" r="32" fill="var(--fd-bg-accent-soft)" />
+                    <g transform="rotate(-9 39 40)" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+                        <rect x="16" y="12" width="45" height="52" rx="7" fill="var(--fd-bg-surface-raised)" />
+                        <path d="M29 8v9m19-9v9M17 24h43" />
+                        <path
+                            d="M24 43h7l3-7 5 13 4-10 3 4h7"
+                            stroke="var(--observation-color)"
+                            stroke-width="2.6"
+                            stroke-linejoin="round"
+                        />
+                    </g>
+                    <path d="M65 7l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="var(--fd-color-amber-500)" />
+                    <path d="M63 64q0-17 17-18-2 16-17 18" fill="var(--observation-color)" />
+                    <path d="M62 64Q48 63 47 50q14 0 15 14" fill="var(--fd-color-teal-500)" />
+                </svg>
+                <fd-ui-empty-state
+                    [icon]="null"
+                    [title]="week().tracked === 0 ? ('CYCLE_INSIGHTS.WEEK_EMPTY' | translate) : null"
+                    [message]="key | translate"
+                />
+            </div>
+        }
+    </div>
+    @if (nutrition(); as preview) {
+        <div class="nutrition fd-align-center">
+            <strong class="fd-ui-caption-strong">{{ 'CYCLE_INSIGHTS.NUTRITION' | translate }}</strong>
+            <span class="fd-ui-caption fd-ui-text-muted">{{ preview.key | translate: { count: preview.count } }}</span>
+            <fd-ui-button
+                size="xs"
+                fill="text"
+                ariaHasPopup="dialog"
+                [disabled]="pending()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                (click)="nutritionRequested.emit()"
+            >
+                {{ 'CYCLE_INSIGHTS.DETAILS' | translate }}
+            </fd-ui-button>
+        </div>
     }
 </fd-ui-card>

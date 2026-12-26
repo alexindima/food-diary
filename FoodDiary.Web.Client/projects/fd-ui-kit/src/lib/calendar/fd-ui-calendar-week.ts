@@ -7,10 +7,11 @@ import type { FdUiCalendarCell } from './fd-ui-calendar.types';
     templateUrl: './fd-ui-calendar-week.html',
     styleUrl: './fd-ui-calendar-week.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { role: 'row' },
+    host: { role: 'row', '[class.fd-ui-calendar__week--month-grid]': 'monthGrid()' },
 })
 export class FdUiCalendarWeekComponent {
     public readonly cells = input.required<readonly FdUiCalendarCell[]>();
+    public readonly monthGrid = input(false);
     public readonly selectedWeekLabel = input<string | null>(null);
 
     public readonly dateSelected = output<Date>();

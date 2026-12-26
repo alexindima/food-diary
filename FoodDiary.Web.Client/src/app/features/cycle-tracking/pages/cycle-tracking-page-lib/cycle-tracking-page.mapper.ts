@@ -132,7 +132,11 @@ export function buildCycleOverviewView(
     return {
         dateKey: selectedDateKey,
         isToday: selectedDateKey === todayDateKey,
-        dateLabel: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(selected),
+        dateLabel: new Intl.DateTimeFormat(locale, {
+            weekday: selectedDateKey === todayDateKey ? undefined : 'long',
+            day: 'numeric',
+            month: 'long',
+        }).format(selected),
         monthLabel: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(selected),
         cycleDayNumber: gap ? null : calculateCycleDayNumber(lastStart, selectedDateKey),
         ...(gap && lastStart !== null ? { lastStartLabel: formatCycleDate(lastStart, locale, FULL_DATE_OPTIONS) } : {}),

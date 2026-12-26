@@ -1221,8 +1221,8 @@ describe('CycleTrackingFacade fertility editing', () => {
     });
 });
 
-describe('CycleTrackingFacade symptom values', () => {
-    it('requests scoped symptom removal when an existing symptom is reset to zero', () => {
+describe('CycleTrackingFacade symptom tags', () => {
+    it('keeps tags only for the same day and category while removing a different symptom', () => {
         const date = '2026-04-02T00:00:00.000Z';
         cyclesService.getCurrent.mockReturnValue(
             of({
@@ -1242,7 +1242,15 @@ describe('CycleTrackingFacade symptom values', () => {
                         date: calendarDate(date),
                         category: 2,
                         intensity: 4,
-                        tags: [],
+                        tags: ['morning'],
+                    },
+                    {
+                        id: entityId<'cycle-symptom-entry'>('other-day'),
+                        cycleProfileId: entityId<'cycle-profile'>('cycle-1'),
+                        date: calendarDate('2026-04-01'),
+                        category: 2,
+                        intensity: 3,
+                        tags: ['evening'],
                     },
                 ],
             }),
@@ -1255,9 +1263,11 @@ describe('CycleTrackingFacade symptom values', () => {
 
         const payload = requiredItem(cyclesService.upsertDay.mock.calls, 0)[1];
         expect(payload.clearSymptomCategories).toEqual([1]);
-        expect(payload.symptoms).toContainEqual(expect.objectContaining({ category: 2, intensity: 4 }));
+        expect(payload.symptoms).toContainEqual(expect.objectContaining({ category: 2, intensity: 4, tags: ['morning'] }));
     });
+});
 
+describe('CycleTrackingFacade symptom values', () => {
     it('clamps symptom values before saving a day', () => {
         initializeFacade();
         facade.dayModel.set({

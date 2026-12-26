@@ -1,0 +1,33 @@
+<div class="fd-stack fd-gap-card-content">
+    <fd-ui-date-input
+        [label]="'CYCLE_TRACKING.DAY_DATE' | translate"
+        [todayLabel]="'CYCLE_JOURNAL.TODAY' | translate"
+        [value]="date()"
+        [earliestDate]="first()"
+        [latestDate]="today()"
+        [disabled]="saving()"
+        (valueChange)="date.set($event)"
+    />
+    <div class="fd-ui-caption">{{ (action().episode ? 'CYCLE_JOURNAL.END_HINT' : 'CYCLE_JOURNAL.START_HINT') | translate }}</div>
+    <fd-ui-form-error [error]="error()" />
+    <div class="fd-ui-actions">
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            variant="secondary"
+            [disabled]="saving()"
+            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+            (click)="cancelled.emit()"
+            >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+        >
+        <fd-ui-button
+            size="sm"
+            appearance="brand-action"
+            [loading]="saving()"
+            [disabled]="blocked()"
+            [disabledReason]="error() ?? (pending() ? 'CYCLE_TRACKING.REQUEST_PENDING' : 'CYCLE_JOURNAL.PICK_DATE') | translate"
+            (click)="saveAsync()"
+            >{{ 'CYCLE_JOURNAL.CONFIRM' | translate }}</fd-ui-button
+        >
+    </div>
+</div>

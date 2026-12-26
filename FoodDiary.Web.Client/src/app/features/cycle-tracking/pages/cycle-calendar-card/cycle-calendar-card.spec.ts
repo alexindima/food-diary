@@ -2,7 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { type CycleResponse, MENSTRUAL_EPISODE_STATUS_CONFIRMED } from '../../../../shared/models/cycle.data';
+import { BLEEDING_TYPE_SPOTTING, type CycleResponse, MENSTRUAL_EPISODE_STATUS_CONFIRMED } from '../../../../shared/models/cycle.data';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { CycleCalendarCardComponent } from './cycle-calendar-card';
@@ -73,12 +73,12 @@ beforeEach(async () => {
 
 afterEach(() => vi.useRealTimers());
 
-it('gives a notes-only day a generic marker and keeps a single confirmed marker when both are present', () => {
+it('adds a private entry dot to a confirmed day without exposing the note in its label', () => {
     const dayNotes = ['2025-03-14', '2025-04-02'].map(date => ({ date: calendarDate(date), notes: 'Private note' }));
     fixture.componentRef.setInput('cycle', { ...CYCLE, dayNotes, bleedingEntries: [] });
     fixture.detectChanges();
     const markers = component['markers']();
-    expect(markers.filter(marker => marker.tone === 'brand').map(marker => marker.date)).toEqual(['2025-04-02']);
+    expect(markers.filter(marker => marker.tone === 'brand').map(marker => marker.date)).toEqual(['2025-03-14', '2025-04-02']);
     expect(markers.filter(marker => marker.tone === 'danger').map(marker => marker.date)).toEqual([
         '2025-03-14',
         '2025-03-15',
@@ -87,6 +87,42 @@ it('gives a notes-only day a generic marker and keeps a single confirmed marker 
     const day = calendarDay(fixture, '2025-04-02');
     expect(day.getAttribute('aria-label')).toContain('CYCLE_TRACKING.BADGE_TRACKED');
     expect(day.getAttribute('aria-label')).not.toContain('Private note');
+});
+
+it('selects the profile day by default and follows external day changes across months', () => {
+    const selected = vi.fn<(date: string) => void>();
+    component.dateSelected.subscribe(selected);
+    fixture.componentRef.setInput('profileDay', new Date('2025-04-11T12:00:00'));
+    fixture.detectChanges();
+    expect(calendarDay(fixture, '2025-04-11').getAttribute('aria-current')).toBe('date');
+    expect(calendarDay(fixture, '2025-04-11').getAttribute('aria-selected')).toBe('true');
+    expect(calendarDay(fixture, '2025-04-12').disabled).toBe(true);
+    fixture.componentRef.setInput('selectedDate', new Date('2025-03-14T12:00:00'));
+    fixture.detectChanges();
+    expect(calendarDay(fixture, '2025-03-14').getAttribute('aria-selected')).toBe('true');
+    expect(selected).not.toHaveBeenCalled();
+});
+
+it('keeps spotting separate from periods and gives a recorded period priority over a prediction', () => {
+    const entry = CYCLE.bleedingEntries[0];
+    if (entry === undefined) {
+        throw new Error('Missing test bleeding entry');
+    }
+    fixture.componentRef.setInput('cycle', {
+        ...CYCLE,
+        bleedingEntries: [
+            { ...entry, date: calendarDate('2025-04-09'), type: BLEEDING_TYPE_SPOTTING },
+            { ...entry, date: calendarDate('2025-04-11') },
+        ],
+    });
+    fixture.detectChanges();
+    const spotting = calendarDay(fixture, '2025-04-09');
+    expect(spotting.getAttribute('aria-label')).toContain('CYCLE_TRACKING.BADGE_TRACKED');
+    expect(spotting.querySelector('.fd-ui-calendar__marker--danger')).toBeNull();
+    const period = calendarDay(fixture, '2025-04-11');
+    expect(period.querySelector('.fd-ui-calendar__marker--danger')).not.toBeNull();
+    expect(period.querySelector('.fd-ui-calendar__marker--warning')).toBeNull();
+    expect(calendarDay(fixture, '2025-04-13').querySelector('.fd-ui-calendar__marker--warning')).not.toBeNull();
 });
 
 describe('CycleCalendarCardComponent', () => {

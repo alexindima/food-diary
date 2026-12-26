@@ -1,4 +1,8 @@
-<div class="fd-ui-calendar" [class.fd-ui-calendar--embedded]="appearance() === 'embedded'">
+<div
+    class="fd-ui-calendar"
+    [class.fd-ui-calendar--embedded]="appearance() !== 'standalone'"
+    [class.fd-ui-calendar--month-grid]="monthGrid()"
+>
     <div class="fd-ui-calendar__header">
         <fd-ui-button
             appearance="plain-icon"
@@ -24,7 +28,7 @@
                 />
             </div>
         } @else {
-            <div class="fd-ui-calendar__title">{{ monthLabel() }}</div>
+            <div class="fd-ui-calendar__title" [attr.aria-live]="monthGrid() ? 'polite' : null">{{ monthLabel() }}</div>
         }
 
         <fd-ui-button
@@ -45,11 +49,12 @@
         }
     </div>
 
-    <div class="fd-ui-calendar__grid" role="grid">
-        @for (week of weeks(); track $index) {
+    <div class="fd-ui-calendar__grid" role="grid" [attr.aria-label]="monthGrid() ? monthLabel() : null">
+        @for (week of displayWeeks(); track $index) {
             <fd-ui-calendar-week
                 class="fd-ui-calendar__week"
                 [cells]="week"
+                [monthGrid]="monthGrid()"
                 [selectedWeekLabel]="selectedWeekLabel()"
                 (dateSelected)="selectDate($event)"
                 (cellKeydown)="onCellKeydown($event.event, $event.date)"

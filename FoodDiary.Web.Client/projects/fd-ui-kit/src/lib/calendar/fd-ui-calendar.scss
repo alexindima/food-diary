@@ -1,5 +1,8 @@
 :host {
     display: block;
+    --fd-calendar-grid-dot-color: var(--fd-color-primary-500);
+    --fd-calendar-grid-fill-color: var(--fd-color-danger);
+    --fd-calendar-grid-hatch-color: var(--fd-color-warning);
 }
 
 .fd-ui-calendar {
@@ -73,4 +76,29 @@
 .fd-ui-calendar__grid {
     display: grid;
     gap: var(--fd-space-calendar-grid-gap);
+}
+
+.fd-ui-calendar--month-grid {
+    height: 100%;
+    grid-template-rows: auto auto 1fr;
+    gap: var(--fd-space-xxs);
+
+    fd-ui-button {
+        --fd-color-text: var(--fd-color-primary-700);
+    }
+
+    .fd-ui-calendar__grid {
+        grid-auto-rows: 1fr;
+    }
+
+    .fd-ui-calendar__weekday {
+        min-height: var(--fd-size-control-xxs);
+        text-transform: capitalize;
+        letter-spacing: normal;
+        font-size: var(--fd-text-helper-size);
+    }
+
+    .fd-ui-calendar__title {
+        font-size: var(--fd-text-card-title-size);
+    }
 }

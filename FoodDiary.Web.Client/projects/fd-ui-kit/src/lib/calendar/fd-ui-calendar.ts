@@ -33,7 +33,7 @@ import { FdUiCalendarWeekComponent } from './fd-ui-calendar-week';
 export type { FdUiCalendarMarker, FdUiCalendarMarkerTone } from './fd-ui-calendar.types';
 
 export type FdUiCalendarSelectionMode = 'date' | 'week';
-export type FdUiCalendarAppearance = 'standalone' | 'embedded';
+export type FdUiCalendarAppearance = 'standalone' | 'embedded' | 'month-grid';
 
 const WEEK_DAYS_COUNT = 7;
 const CALENDAR_WEEKS_COUNT = 6;
@@ -87,12 +87,17 @@ export class FdUiCalendarComponent {
     public readonly markers = input<readonly FdUiCalendarMarker[]>([]);
     public readonly allowYearSelection = input(false);
 
+    protected readonly monthGrid = computed(() => this.appearance() === 'month-grid');
+
     protected readonly visibleMonth = computed(() => {
         const month = this.displayMonth() ?? this.value() ?? this.activeDate();
         return this.startOfMonth(month);
     });
 
     protected readonly monthLabel = computed(() => {
+        if (this.monthGrid()) {
+            return `${this.monthOnlyLabel()} ${this.visibleYear()}`;
+        }
         return new Intl.DateTimeFormat(this.effectiveLocale(), {
             month: 'long',
             year: 'numeric',
@@ -189,6 +194,10 @@ export class FdUiCalendarComponent {
         );
     });
 
+    protected readonly displayWeeks = computed(() =>
+        this.monthGrid() ? this.weeks().filter(week => week.some(cell => cell.isCurrentMonth)) : this.weeks(),
+    );
+
     protected selectDate(date: Date): void {
         if (this.isSelectionOutOfRange(date)) {
             return;
@@ -227,6 +236,9 @@ export class FdUiCalendarComponent {
 
         event.preventDefault();
         const normalized = this.clampDate(this.stripTime(nextDate), this.min(), this.max());
+        if (this.monthGrid() && this.isSelectionOutOfRange(normalized)) {
+            return;
+        }
         this.activeDate.set(normalized);
 
         if (normalized.getMonth() !== this.visibleMonth().getMonth() || normalized.getFullYear() !== this.visibleMonth().getFullYear()) {

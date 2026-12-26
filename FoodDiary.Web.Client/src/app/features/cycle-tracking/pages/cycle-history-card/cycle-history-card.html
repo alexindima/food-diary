@@ -1,0 +1,85 @@
+<fd-ui-card density="compact">
+    <header class="fd-row fd-align-center fd-gap-xs">
+        <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="history" size="sm" aria-hidden="true" />
+            {{ 'CYCLE_INSIGHTS.HISTORY' | translate }}
+        </h2>
+        @if (preview().hasHistory) {
+            <fd-ui-button
+                size="sm"
+                fill="text"
+                ariaHasPopup="dialog"
+                [ariaLabel]="'CYCLE_INSIGHTS.ALL_DATES' | translate"
+                (click)="historyRequested.emit()"
+            >
+                <span class="fd-inline-center fd-gap-xxs">
+                    {{ 'CYCLE_INSIGHTS.ALL_DATES' | translate }}
+                    <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
+                </span>
+            </fd-ui-button>
+        }
+    </header>
+    <div class="history-list fd-stack fd-gap-xs">
+        @for (row of preview().rows; track row.start) {
+            <div class="history-row fd-align-center fd-ui-body-sm">
+                <span class="dates">{{ row.range }}</span>
+                <strong class="duration">{{ 'CYCLE_INSIGHTS.DAYS' | translate: { count: row.length } }}</strong>
+                <div class="timeline fd-stack fd-gap-xxs">
+                    <div
+                        class="strip"
+                        role="img"
+                        [hidden]="!row.days.length"
+                        [style.width.%]="row.width"
+                        [attr.aria-label]="'CYCLE_INSIGHTS.PERIOD_COUNT' | translate: { count: row.markedCount }"
+                    >
+                        @for (marked of row.days; track $index) {
+                            <span [class.marked]="marked"></span>
+                        }
+                    </div>
+                    @if (row.noteKey) {
+                        <span class="history-note fd-ui-caption fd-ui-text-muted">{{ row.noteKey | translate }}</span>
+                    }
+                </div>
+            </div>
+        } @empty {
+            <div class="empty fd-row fd-align-center fd-gap-sm">
+                <svg viewBox="0 0 84 80" fill="none" aria-hidden="true" focusable="false">
+                    <ellipse cx="41" cy="71" rx="33" ry="4" fill="var(--period-soft)" />
+                    <circle cx="41" cy="39" r="32" fill="var(--period-soft)" />
+                    <g transform="rotate(8 40 40)" stroke="var(--period-accent)" stroke-linecap="round" stroke-width="2">
+                        <rect x="18" y="12" width="48" height="52" rx="7" fill="var(--fd-bg-surface-raised)" />
+                        <path d="M30 8v9m23-9v9M19 24h46" />
+                        <path d="M42 31C39 36 33 42 33 47a9 9 0 0 0 18 0c0-5-6-11-9-16Z" fill="var(--period-accent)" />
+                        <path d="M37 47q0 4 4 5" stroke="var(--fd-bg-surface-raised)" />
+                    </g>
+                    <path d="M14 9l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="var(--fd-color-amber-500)" />
+                </svg>
+                <fd-ui-empty-state
+                    [icon]="null"
+                    [title]="'CYCLE_INSIGHTS.NO_CYCLES' | translate"
+                    [message]="'CYCLE_INSIGHTS.NEED_STARTS' | translate"
+                />
+            </div>
+        }
+        <span class="next-cycle fd-ui-caption fd-ui-text-muted" [hidden]="preview().rows.length !== 1">
+            {{ 'CYCLE_INSIGHTS.NEXT_CYCLE_HINT' | translate }}
+        </span>
+    </div>
+    <footer class="fd-row fd-align-center fd-wrap fd-gap-xxs">
+        <span class="legend fd-ui-caption fd-ui-text-muted" [hidden]="!preview().hasMarks">{{
+            'CYCLE_INSIGHTS.PERIOD_LEGEND' | translate
+        }}</span>
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            icon="add"
+            iconSize="sm"
+            ariaHasPopup="dialog"
+            [ariaLabel]="'CYCLE_INSIGHTS.ADD_DATES' | translate"
+            (click)="addDates.emit()"
+        >
+            <span class="add-long">{{ 'CYCLE_INSIGHTS.ADD_DATES' | translate }}</span>
+            <span class="add-short">{{ 'CYCLE_INSIGHTS.ADD_DATES_SHORT' | translate }}</span>
+        </fd-ui-button>
+    </footer>
+</fd-ui-card>

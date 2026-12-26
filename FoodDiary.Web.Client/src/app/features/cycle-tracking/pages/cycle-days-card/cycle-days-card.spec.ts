@@ -161,19 +161,42 @@ describe('CycleDaysCardComponent', () => {
 
         expect(editDay).toHaveBeenCalledWith('2026-04-02T00:00:00.000Z');
     });
+});
 
-    it('offers access to the full history when more days are available', () => {
-        const historyToggled = vi.fn();
-        fixture.componentInstance.historyToggled.subscribe(historyToggled);
+describe('Journal row actions', () => {
+    it('keeps the inferred start confirmation accessible and blocks overlapping writes', () => {
+        const confirm = vi.fn();
+        fixture.componentInstance.confirmPeriodStart.subscribe(confirm);
         fixture.componentRef.setInput('isLoading', false);
-        fixture.componentRef.setInput('items', ITEMS);
-        fixture.componentRef.setInput('hasMore', true);
+        fixture.componentRef.setInput(
+            'items',
+            ITEMS.map(item => ({ ...item, isPeriodStart: true, isPeriodStartConfirmed: false })),
+        );
         fixture.detectChanges();
+        const button = (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="CYCLE_TRACKING.CONFIRM_PERIOD_START"]');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected a confirm action on the inferred start');
+        }
+        button.click();
+        expect(confirm).toHaveBeenCalledExactlyOnceWith('2026-04-02T00:00:00.000Z');
+        fixture.componentRef.setInput('confirmingDate', '2026-04-02T00:00:00.000Z');
+        fixture.detectChanges();
+        expect(button.disabled).toBe(true);
+        expect(getDeleteButton().disabled).toBe(true);
+        expect(getEditButton().disabled).toBe(true);
+    });
 
-        expect(getText()).toContain('CYCLE_TRACKING.SHOW_ALL_HISTORY');
-        getButtonByText('CYCLE_TRACKING.SHOW_ALL_HISTORY').click();
-
-        expect(historyToggled).toHaveBeenCalledOnce();
+    it('shows a confirmed period with no daily log as an add-only entry', () => {
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput(
+            'items',
+            ITEMS.map(item => ({ ...item, episodeOnly: true, isPeriodStart: true, isPeriodStartConfirmed: true })),
+        );
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(host.querySelector('button[aria-label="CYCLE_TRACKING.LOG_SELECTED_DAY"]')).toBeInstanceOf(HTMLButtonElement);
+        expect(host.querySelector('button[aria-label="CYCLE_TRACKING.CLEAR_DAY"]')).toBeNull();
     });
 });
 
@@ -194,17 +217,6 @@ function getEditButton(): HTMLButtonElement {
     const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="CYCLE_TRACKING.EDIT_DAY"]');
     if (button === null) {
         throw new Error('Expected edit day button to be rendered.');
-    }
-
-    return button;
-}
-
-function getButtonByText(text: string): HTMLButtonElement {
-    const button = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')].find(item =>
-        item.textContent.includes(text),
-    );
-    if (button === undefined) {
-        throw new Error(`Expected button containing "${text}" to be rendered.`);
     }
 
     return button;

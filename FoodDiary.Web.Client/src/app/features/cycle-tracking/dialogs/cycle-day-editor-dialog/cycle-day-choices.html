@@ -1,0 +1,16 @@
+@for (option of options(); track option.value) {
+    @let active = selected() === option.value;
+    <fd-ui-button
+        type="button"
+        appearance="chip"
+        size="sm"
+        fill="outline"
+        iconSize="sm"
+        [variant]="active ? 'primary' : 'secondary'"
+        [icon]="active ? 'check' : undefined"
+        [ariaPressed]="active"
+        (click)="chosen.emit(option.value)"
+    >
+        {{ option.labelKey | translate }}
+    </fd-ui-button>
+}

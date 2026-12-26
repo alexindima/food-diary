@@ -13,11 +13,11 @@ import { CycleFactorFacade } from '../../lib/cycle-factor.facade';
 import { CycleSettingsFacade } from '../../lib/cycle-settings.facade';
 import { CycleTrackingFacade } from '../../lib/cycle-tracking.facade';
 import { CycleTrackingStateFacade } from '../../lib/cycle-tracking-state.facade';
-import { CycleSettingsDrawerComponent } from './cycle-settings-drawer';
+import { CycleSettingsDialogComponent } from './cycle-settings-dialog';
 
 const DURATION_FIELD_COUNT = 3;
 
-let fixture: ComponentFixture<CycleSettingsDrawerComponent>;
+let fixture: ComponentFixture<CycleSettingsDialogComponent>;
 let facade: CycleTrackingFacade;
 let publishedScreen: DevelopmentScreen;
 
@@ -27,7 +27,7 @@ beforeEach(() => {
         vi.fn(() => ({ matches: false })),
     );
     TestBed.configureTestingModule({
-        imports: [CycleSettingsDrawerComponent],
+        imports: [CycleSettingsDialogComponent],
         providers: [
             { provide: UserService, useValue: { user: (): null => null } },
             provideTranslateTesting(),
@@ -52,7 +52,7 @@ beforeEach(() => {
         ],
     });
     facade = TestBed.inject(CycleTrackingFacade);
-    fixture = TestBed.createComponent(CycleSettingsDrawerComponent);
+    fixture = TestBed.createComponent(CycleSettingsDialogComponent);
     fixture.componentRef.setInput('settingsForm', facade.settingsForm);
     fixture.componentRef.setInput('goalOptions', []);
     fixture.componentRef.setInput('reproductiveStateOptions', []);
@@ -61,14 +61,7 @@ beforeEach(() => {
     fixture.detectChanges();
 });
 
-function pressEscape(element: HTMLElement): void {
-    const drawer = element.querySelector('.cycle-drawer');
-    assert.instanceOf(drawer, HTMLElement);
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
-    drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
-}
-
-describe('CycleSettingsDrawerComponent errors', () => {
+describe('CycleSettingsDialogComponent errors', () => {
     it('announces an invalid duration and associates it with the input', () => {
         facade.settingsModel.update(model => ({ ...model, averageCycleLength: 28.5 }));
         facade.settingsForm.averageCycleLength().markAsTouched();
@@ -94,33 +87,29 @@ describe('CycleSettingsDrawerComponent errors', () => {
     });
 });
 
-describe('CycleSettingsDrawerComponent pending actions', () => {
+describe('CycleSettingsDialogComponent pending actions', () => {
     it.each(['isSaving', 'isDeleting'] as const)('blocks dismissal while %s', operation => {
         const closed = vi.fn();
         fixture.componentInstance.closed.subscribe(closed);
         const element = document.body;
-        const backdrop = element.querySelector<HTMLButtonElement>('.cycle-drawer__backdrop');
-        if (backdrop === null) {
-            throw new Error('Expected the open settings drawer backdrop');
-        }
-        expect(backdrop.disabled).toBe(false);
+        const cancel = Array.from(element.querySelectorAll('button')).find(button => button.textContent.includes('COMMON.CANCEL'));
+        const dismiss = element.querySelector('.fd-ui-dialog__close-button');
+        assert.instanceOf(cancel, HTMLButtonElement);
+        assert.instanceOf(dismiss, HTMLButtonElement);
+        expect(dismiss.disabled).toBe(false);
 
         fixture.componentRef.setInput(operation, true);
-        expect(backdrop.isConnected).toBe(true);
-        expect(backdrop.disabled).toBe(false);
-        backdrop.click();
+        cancel.click();
         expect(closed).not.toHaveBeenCalled();
 
         fixture.detectChanges();
-        pressEscape(element);
-        expect(closed).not.toHaveBeenCalled();
-        const buttons = Array.from(element.querySelectorAll('button'));
-        expect(buttons.find(button => button.textContent.includes('COMMON.CANCEL'))?.disabled).toBe(true);
-        expect(element.querySelector<HTMLButtonElement>('.cycle-drawer__backdrop')?.disabled).toBe(true);
+        expect(cancel.disabled).toBe(true);
+        expect(dismiss.disabled).toBe(true);
         expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
         fixture.componentRef.setInput(operation, false);
         fixture.detectChanges();
-        pressEscape(element);
+        expect(dismiss.disabled).toBe(false);
+        cancel.click();
         expect(closed).toHaveBeenCalledOnce();
     });
 });

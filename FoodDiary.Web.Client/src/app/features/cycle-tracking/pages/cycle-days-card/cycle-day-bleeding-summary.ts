@@ -7,7 +7,6 @@ import type { CycleDayViewModel } from '../cycle-tracking-page-lib/cycle-trackin
     selector: 'fd-cycle-day-bleeding-summary',
     imports: [TranslatePipe],
     templateUrl: './cycle-day-bleeding-summary.html',
-    styleUrl: '../cycle-tracking-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { style: 'display: contents' },
 })

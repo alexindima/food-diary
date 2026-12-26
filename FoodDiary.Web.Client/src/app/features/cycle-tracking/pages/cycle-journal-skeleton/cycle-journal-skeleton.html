@@ -1,0 +1,42 @@
+<fd-page-skeleton>
+    <div class="cycle-tracking__journal fd-stack">
+        <fd-ui-card class="cycle-tracking__hero-loading" data-skeleton="cycle-hero">
+            <div class="cycle-tracking__hero-placeholder fd-stack fd-gap-card-content">
+                <div class="fd-row fd-align-center fd-justify-between">
+                    <fd-skeleton [style.width.%]="30" />
+                    <fd-skeleton height="var(--fd-size-control-sm)" variant="rect" [style.width.%]="24" />
+                </div>
+                <fd-skeleton width="52%" height="2rem" variant="rect" />
+                <div class="fd-row fd-gap-xs">
+                    <fd-skeleton height="var(--fd-size-control-md)" variant="rect" [style.width.%]="26" />
+                    <fd-skeleton height="var(--fd-size-control-md)" variant="rect" [style.width.%]="30" />
+                </div>
+            </div>
+        </fd-ui-card>
+        <div class="cycle-tracking__primary-grid">
+            <fd-ui-card class="cycle-tracking__month-loading" data-skeleton="cycle-calendar">
+                <div class="fd-stack fd-gap-card-content">
+                    <fd-skeleton width="36%" />
+                    <div class="cycle-tracking__month-tiles">
+                        @for (tile of calendarTiles; track tile) {
+                            <fd-skeleton width="100%" variant="rect" height="var(--fd-size-control-touch)" />
+                        }
+                    </div>
+                    <fd-skeleton width="62%" />
+                </div>
+            </fd-ui-card>
+            <div class="cycle-tracking__side-column">
+                @for (panel of ['cycle-observations', 'cycle-history']; track panel) {
+                    <fd-ui-card [attr.data-skeleton]="panel">
+                        <div class="fd-stack fd-gap-card-content">
+                            <fd-skeleton width="45%" />
+                            <fd-skeleton width="72%" />
+                            <fd-skeleton width="88%" height="var(--fd-size-control-md)" variant="rect" />
+                            <fd-skeleton width="62%" />
+                        </div>
+                    </fd-ui-card>
+                }
+            </div>
+        </div>
+    </div>
+</fd-page-skeleton>

@@ -11,7 +11,6 @@ import { toCycleDateKey } from '../../lib/cycle-tracking.mapper';
 import { buildCycleCalendarEntries } from '../cycle-tracking-page-lib/cycle-tracking-page.mapper';
 
 const DAY_MILLISECONDS = 86_400_000;
-const DATE_PART_LENGTH = 2;
 type MarkerRange = {
     start: string;
     end: string;
@@ -35,6 +34,8 @@ export class CycleCalendarCardComponent {
     public readonly cycle = input.required<CycleResponse>();
     public readonly locale = input.required<string>();
     public readonly selectedDate = input<Date | null>(null);
+    public readonly pending = input(false);
+    protected readonly currentDate = computed(() => this.selectedDate() ?? this.today());
     public readonly dateSelected = output<string>();
     protected readonly markers = computed<readonly FdUiCalendarMarker[]>(() => {
         this.locale();
@@ -42,15 +43,10 @@ export class CycleCalendarCardComponent {
     });
 
     protected selectDate(date: Date): void {
-        if (this.toLocalDateKey(date) <= formatDateInputValue(this.today())) {
-            this.dateSelected.emit(this.toLocalDateKey(date));
+        const key = formatDateInputValue(date);
+        if (key <= formatDateInputValue(this.today())) {
+            this.dateSelected.emit(key);
         }
-    }
-
-    private toLocalDateKey(date: Date): string {
-        const month = String(date.getMonth() + 1).padStart(DATE_PART_LENGTH, '0');
-        const day = String(date.getDate()).padStart(DATE_PART_LENGTH, '0');
-        return `${date.getFullYear()}-${month}-${day}`;
     }
 
     private buildMarkers(): readonly FdUiCalendarMarker[] {
@@ -69,13 +65,16 @@ export class CycleCalendarCardComponent {
                 labelKey: 'CYCLE_TRACKING.CALENDAR_CONFIRMED_PERIOD',
             });
         }
-        const markedDates = new Set(markers.map(marker => marker.date));
+        const detailedDays = new Set(
+            [...cycle.symptoms, ...cycle.fertilitySignals, ...(cycle.dayNotes ?? [])].map(entry => toCycleDateKey(entry.date)),
+        );
         for (const date of records) {
-            if (!markedDates.has(date)) {
+            if (!bleeding.has(date) || detailedDays.has(date)) {
                 markers.push({ date, tone: 'brand', label: this.translateService.instant('CYCLE_TRACKING.BADGE_TRACKED') });
             }
         }
 
+        const recordedPeriods = new Set(markers.filter(marker => marker.tone === 'danger').map(marker => marker.date));
         const prediction = resolveCyclePredictionRange(cycle.predictions);
         if (prediction !== null && prediction.end >= formatDateInputValue(this.today())) {
             this.addRangeMarkers(markers, {
@@ -85,7 +84,7 @@ export class CycleCalendarCardComponent {
             });
         }
 
-        return markers;
+        return markers.filter(marker => marker.tone !== 'warning' || !recordedPeriods.has(marker.date));
     }
 
     private addRangeMarkers(markers: FdUiCalendarMarker[], range: MarkerRange): void {

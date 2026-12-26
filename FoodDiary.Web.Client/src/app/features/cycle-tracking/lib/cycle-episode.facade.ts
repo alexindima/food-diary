@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, required, validate } from '@angular/forms/signals';
 import { firstValueFrom, type Observable, Subject, takeUntil } from 'rxjs';
 
-import type { CycleResponse } from '../../../shared/models/cycle.data';
+import type { CycleResponse, MenstrualEpisode } from '../../../shared/models/cycle.data';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import type { CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
 import { CyclesService } from '../api/cycles.service';
@@ -126,6 +126,49 @@ export class CycleEpisodeFacade {
         } finally {
             this.finishEpisodeAction(action);
         }
+    }
+
+    public async recordPeriodBoundaryAsync(profileId: CycleProfileId, date: string, episode: MenstrualEpisode | null): Promise<boolean> {
+        if (this.state.cycle()?.id !== profileId || this.state.isProfileMutationPending()) {
+            return false;
+        }
+        if (episode !== null && !this.canFinishEpisode(episode, date)) {
+            return false;
+        }
+        const action = this.beginEpisodeAction();
+        this.state.isSavingEpisode.set(true);
+        try {
+            const request =
+                episode === null
+                    ? this.cyclesService.confirmPeriodStart(profileId, calendarDate(date))
+                    : this.cyclesService.updateMenstrualEpisode(profileId, episode.id, {
+                          startDate: calendarDate(toCycleDateKey(episode.startDate)),
+                          endDate: calendarDate(date),
+                          excludedFromPredictions: episode.excludedFromPredictions,
+                      });
+            const cycle = await firstValueFrom(this.trackEpisodeResponse(request), { defaultValue: null });
+            if (!this.applyEpisodeResponse(cycle, action)) {
+                return false;
+            }
+            this.state.refreshNutritionSummary();
+            return true;
+        } catch {
+            return false;
+        } finally {
+            this.finishEpisodeAction(action);
+        }
+    }
+
+    private canFinishEpisode(episode: MenstrualEpisode, date: string): boolean {
+        const current = this.state.menstrualEpisodes().find(item => item.id === episode.id);
+        return (
+            current?.status === 1 &&
+            (current.endDate === null || current.endDate === undefined) &&
+            current.startDate === episode.startDate &&
+            current.excludedFromPredictions === episode.excludedFromPredictions &&
+            toCycleDateKey(current.startDate) <= date &&
+            this.state.editingEpisodeId() !== current.id
+        );
     }
 
     public async toggleMenstrualEpisodePredictionAsync(episodeId: MenstrualEpisodeId): Promise<void> {

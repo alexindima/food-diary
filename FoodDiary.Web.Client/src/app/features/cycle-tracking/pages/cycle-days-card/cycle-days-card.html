@@ -1,38 +1,35 @@
-<fd-ui-card class="cycle-tracking__card" [title]="titleKey() | translate">
+<fd-ui-card class="days">
+    <header class="days__heading fd-row fd-justify-between fd-align-center fd-gap-xs">
+        <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="menu_book" size="sm" aria-hidden="true" />
+            {{ titleKey() | translate }}
+        </h2>
+    </header>
     <fd-ui-form-error [hidden]="clearError() === null" [error]="clearError()" />
     <fd-ui-form-error [hidden]="confirmationError() === null" [error]="confirmationError()" />
     @if (isLoading()) {
-        <div class="cycle-tracking__loader fd-ui-body-sm">{{ 'CYCLE_TRACKING.LOADING' | translate }}</div>
+        <div class="fd-stack fd-gap-md" role="status">
+            <span class="fd-visually-hidden-focusable">{{ 'CYCLE_TRACKING.LOADING' | translate }}</span>
+            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+        </div>
     } @else if (items().length === 0) {
-        <p class="cycle-tracking__empty fd-ui-body-sm">{{ 'CYCLE_TRACKING.NO_DAYS' | translate }}</p>
+        <p class="days__empty fd-ui-body-sm fd-ui-text-muted">{{ 'CYCLE_TRACKING.NO_DAYS' | translate }}</p>
     } @else {
-        <div class="cycle-tracking__days fd-stack fd-gap-card-header">
+        <div class="days__list">
             @for (item of items(); track item.date) {
                 <fd-cycle-day-item
                     [item]="item"
                     [isClearing]="clearingDate() === item.date"
                     [isConfirming]="confirmingDate() === item.date"
                     [isMutationPending]="isMutationPending()"
-                    [isRequestPending]="clearingDate() !== null || confirmingDate() !== null"
+                    [isRequestPending]="requestPending()"
                     (editDay)="editDay.emit($event)"
                     (clearDay)="clearDay.emit($event)"
                     (confirmPeriodStart)="confirmPeriodStart.emit($event)"
                 />
             }
         </div>
-        @if (hasMore()) {
-            <div class="cycle-tracking__history-toggle">
-                <fd-ui-button
-                    type="button"
-                    variant="secondary"
-                    fill="outline"
-                    [fullWidth]="true"
-                    [icon]="isExpanded() ? 'expand_less' : 'expand_more'"
-                    (click)="historyToggled.emit()"
-                >
-                    {{ (isExpanded() ? 'CYCLE_TRACKING.SHOW_LESS_HISTORY' : 'CYCLE_TRACKING.SHOW_ALL_HISTORY') | translate }}
-                </fd-ui-button>
-            </div>
-        }
     }
 </fd-ui-card>

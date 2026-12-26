@@ -1,23 +1,26 @@
-<fd-ui-card [title]="'CYCLE_TRACKING.CALENDAR_TITLE' | translate">
-    <p class="cycle-calendar__description fd-ui-body-sm">{{ 'CYCLE_TRACKING.CALENDAR_DESCRIPTION' | translate }}</p>
+<fd-ui-card
+    class="cycle-calendar"
+    role="region"
+    [attr.aria-label]="'CYCLE_TRACKING.CALENDAR_TITLE' | translate"
+    [attr.aria-description]="'CYCLE_TRACKING.CALENDAR_DESCRIPTION' | translate"
+>
     <fd-ui-calendar
-        appearance="embedded"
+        appearance="month-grid"
         [locale]="locale()"
-        [value]="selectedDate()"
+        [value]="currentDate()"
+        [min]="pending() ? currentDate() : null"
+        [max]="pending() ? currentDate() : null"
+        [displayMonth]="selectedDate()"
         [referenceToday]="today()"
         [latestSelectableDate]="today()"
         [markers]="markers()"
         (dateSelected)="selectDate($event)"
     />
-    <div class="cycle-calendar__legend fd-ui-body-sm" [attr.aria-label]="'CYCLE_TRACKING.CALENDAR_LEGEND' | translate">
+    <div class="cycle-calendar__legend fd-ui-caption" role="group" [attr.aria-label]="'CYCLE_TRACKING.CALENDAR_LEGEND' | translate">
+        <span><i class="cycle-calendar__period" aria-hidden="true"></i>{{ 'CYCLE_TRACKING.CALENDAR_PERIOD' | translate }}</span>
         <span
-            ><i class="cycle-calendar__dot cycle-calendar__dot--danger"></i
-            >{{ 'CYCLE_TRACKING.CALENDAR_LOGGED_BLEEDING' | translate }}</span
+            ><i class="cycle-calendar__prediction" aria-hidden="true"></i>{{ 'CYCLE_TRACKING.CALENDAR_PREDICTED_PERIOD' | translate }}</span
         >
-        <span><i class="cycle-calendar__dot"></i>{{ 'CYCLE_TRACKING.BADGE_TRACKED' | translate }}</span>
-        <span
-            ><i class="cycle-calendar__dot cycle-calendar__dot--warning"></i
-            >{{ 'CYCLE_TRACKING.CALENDAR_PREDICTED_PERIOD' | translate }}</span
-        >
+        <span><i class="cycle-calendar__record" aria-hidden="true"></i>{{ 'CYCLE_TRACKING.CALENDAR_RECORD' | translate }}</span>
     </div>
 </fd-ui-card>

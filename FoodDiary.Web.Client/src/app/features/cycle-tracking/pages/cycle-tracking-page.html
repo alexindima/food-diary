@@ -1,6 +1,17 @@
 <div class="cycle-tracking" fdPageContainer>
-    <fd-page-header [title]="'CYCLE_TRACKING.TITLE' | translate" [subtitle]="'CYCLE_TRACKING.SUBTITLE_V2' | translate">
+    <fd-page-header [title]="'CYCLE_TRACKING.TITLE' | translate">
         <div class="cycle-tracking__header-actions fd-ui-actions">
+            @if (cycle() && loadToastDismissed()) {
+                <fd-ui-button
+                    appearance="toolbar"
+                    variant="secondary"
+                    fill="outline"
+                    icon="refresh"
+                    [fdUiHint]="'CYCLE_TRACKING.RETRY_LOAD' | translate"
+                    [ariaLabel]="'CYCLE_TRACKING.RETRY_LOAD' | translate"
+                    (click)="retryLoad()"
+                />
+            }
             <fd-ui-button
                 data-tour-id="cycle-tracking-tour-help"
                 appearance="toolbar"
@@ -10,38 +21,6 @@
                 [fdUiHint]="'CYCLE_TRACKING.TOUR.START_TOUR' | translate"
                 [ariaLabel]="'CYCLE_TRACKING.TOUR.START_TOUR' | translate"
                 (click)="startCycleTrackingTour()"
-            />
-            <fd-ui-button
-                appearance="toolbar"
-                variant="secondary"
-                fill="outline"
-                icon="settings"
-                [disabled]="!cycle()"
-                [fdUiHint]="'CYCLE_TRACKING.SETTINGS_TITLE' | translate"
-                [ariaLabel]="'CYCLE_TRACKING.SETTINGS_TITLE' | translate"
-                (click)="openSettings()"
-            />
-            <fd-ui-button
-                appearance="toolbar"
-                variant="secondary"
-                fill="outline"
-                icon="download"
-                [disabled]="!cycle()"
-                [loading]="isExportingCycle()"
-                [fdUiHint]="'CYCLE_TRACKING.EXPORT_CYCLE' | translate"
-                [ariaLabel]="'CYCLE_TRACKING.EXPORT_CYCLE' | translate"
-                (click)="exportCycle()"
-            />
-            <fd-ui-button
-                appearance="toolbar"
-                variant="secondary"
-                fill="outline"
-                icon="lock"
-                [disabled]="!cycle()"
-                [loading]="isExportingCycle()"
-                [fdUiHint]="'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' | translate"
-                [ariaLabel]="'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' | translate"
-                (click)="exportSensitiveCycle()"
             />
         </div>
     </fd-page-header>
@@ -54,19 +33,18 @@
             [hidden]="!exportError()"
             [message]="exportError() | translate"
         />
-        <fd-ui-inline-alert
-            class="cycle-tracking__export-error"
-            role="alert"
-            severity="danger"
-            [hidden]="!loadError()"
-            [message]="loadError() | translate"
-            [primaryActionLabel]="'CYCLE_TRACKING.RETRY_LOAD' | translate"
-            (primaryAction)="retryLoad()"
-        />
-        <div class="cycle-tracking__loader fd-ui-body-sm" role="status" [hidden]="!isLoading()">
-            {{ 'CYCLE_TRACKING.LOADING' | translate }}
-        </div>
+        @if (initialLoading()) {
+            <fd-cycle-journal-skeleton />
+        }
         @if (!cycle()) {
+            @if (loadError()) {
+                <div class="cycle-tracking__unavailable fd-stack fd-align-center">
+                    <fd-ui-empty-state icon="calendar_today" [message]="'CYCLE_TRACKING.JOURNAL_UNAVAILABLE' | translate" />
+                    <fd-ui-button variant="secondary" fill="outline" icon="refresh" [hidden]="!loadToastDismissed()" (click)="retryLoad()">
+                        {{ 'CYCLE_TRACKING.RETRY_LOAD' | translate }}
+                    </fd-ui-button>
+                </div>
+            }
             <fd-ui-card
                 class="cycle-tracking__setup-card"
                 data-tour-id="cycle-tracking-setup"
@@ -120,71 +98,114 @@
                     </div>
                 </form>
             </fd-ui-card>
-        } @else if (cycle(); as renderedCycle) {
-            @if (overviewView(); as overview) {
-                <fd-cycle-overview-card
+        } @else if (journal(); as current) {
+            @let renderedCycle = current.cycle;
+            @let overview = current.today;
+            <div class="cycle-tracking__journal fd-stack" [attr.aria-busy]="isLoading()">
+                <fd-cycle-journal-hero
+                    data-tour-id="cycle-tracking-current"
+                    [cycle]="renderedCycle"
                     [overview]="overview"
-                    (dateSelected)="editDay($event, renderedCycle.id)"
-                    (logDay)="openDayEditor(renderedCycle.id)"
+                    [today]="today()"
+                    [locale]="appLocale()"
+                    [prediction]="predictionView()"
+                    [pending]="isProfileMutationPending()"
+                    [settingsPending]="settingsPending()"
+                    (settingsRequested)="openSettings()"
+                    (logDay)="logToday(renderedCycle.id)"
+                    (startPeriod)="showPeriodEntry(renderedCycle.id, overview.dateKey)"
+                    (endPeriod)="showPeriodEntry(renderedCycle.id, overview.dateKey, $event)"
+                    (historyRequested)="openJournal('periods')"
                 />
-            }
-
-            <div class="cycle-tracking__primary-grid">
-                <div class="cycle-tracking__main-column fd-stack">
-                    <fd-cycle-prediction-card
-                        [predictionView]="predictionView()"
-                        [revisionCount]="renderedCycle.predictionRevisions?.length ?? 0"
-                        (historyRequested)="openEpisodeHistory(episodeHistory, episodeHistorySummary)"
-                    />
-
-                    <fd-cycle-days-card
-                        data-tour-id="cycle-tracking-history"
-                        titleKey="CYCLE_TRACKING.RECENT_HISTORY"
-                        [isLoading]="isLoading()"
-                        [items]="recentDayItems()"
-                        [clearingDate]="clearingDayDate()"
-                        [clearError]="dayClearError()"
-                        [confirmingDate]="confirmingPeriodStartDate()"
-                        [isMutationPending]="isProfileMutationPending()"
-                        [confirmationError]="periodStartError()"
-                        [hasMore]="hasMoreHistory()"
-                        [isExpanded]="isHistoryExpanded()"
-                        (editDay)="editDay($event, renderedCycle.id)"
-                        (clearDay)="clearDay($event, renderedCycle.id)"
-                        (confirmPeriodStart)="confirmPeriodStart($event, renderedCycle.id)"
-                        (historyToggled)="toggleHistory()"
-                    />
-                </div>
-
-                <aside class="cycle-tracking__side-column fd-stack">
-                    <fd-cycle-observations-card [observationsView]="observationsView()" />
-
-                    <fd-ui-card [title]="'CYCLE_TRACKING.TRACKABLE_TITLE' | translate">
-                        <ul class="cycle-tracking__trackable-list fd-stack fd-gap-sm fd-ui-body-sm">
-                            <li>{{ 'CYCLE_TRACKING.TRACKABLE_BLEEDING' | translate }}</li>
-                            <li>{{ 'CYCLE_TRACKING.TRACKABLE_WELLBEING' | translate }}</li>
-                            <li>{{ 'CYCLE_TRACKING.TRACKABLE_MOOD' | translate }}</li>
-                            <li>{{ 'CYCLE_TRACKING.TRACKABLE_LIFESTYLE' | translate }}</li>
-                        </ul>
-                    </fd-ui-card>
-                </aside>
-            </div>
-
-            <details #episodeHistory class="cycle-tracking__details">
-                <summary #episodeHistorySummary class="cycle-tracking__details-summary fd-ui-action-text">
-                    <span>{{ 'CYCLE_TRACKING.ALL_DATA_AND_TOOLS' | translate }}</span>
-                    <span class="cycle-tracking__details-hint fd-ui-body-sm">{{ 'CYCLE_TRACKING.ALL_DATA_HINT' | translate }}</span>
-                </summary>
-                <div class="cycle-tracking__details-content fd-stack fd-gap-card-content">
+                <div class="cycle-tracking__primary-grid">
                     <fd-cycle-calendar-card
+                        data-tour-id="cycle-tracking-calendar"
                         [profileDay]="today()"
                         [cycle]="renderedCycle"
                         [locale]="appLocale()"
                         [selectedDate]="selectedDate()"
-                        (dateSelected)="editDay($event, renderedCycle.id)"
+                        [pending]="isProfileMutationPending()"
+                        (dateSelected)="openCalendarDay($event, renderedCycle.id)"
                     />
+                    <div class="cycle-tracking__side-column">
+                        <fd-cycle-observations-card
+                            [cycle]="renderedCycle"
+                            [pending]="isProfileMutationPending()"
+                            [today]="today()"
+                            [locale]="appLocale()"
+                            [observationsView]="observationsView()"
+                            [nutritionSummary]="nutritionSummary()"
+                            (dateSelected)="openCalendarDay($event, renderedCycle.id)"
+                            (journalRequested)="openJournal('days')"
+                            (nutritionRequested)="openJournal('nutrition')"
+                        />
+                        <fd-cycle-history-card
+                            [cycle]="renderedCycle"
+                            [today]="today()"
+                            [locale]="appLocale()"
+                            (addDates)="showPeriodEntry(renderedCycle.id, null)"
+                            (historyRequested)="openJournal('periods')"
+                        />
+                    </div>
+                </div>
+            </div>
 
-                    <div class="cycle-tracking__details-grid">
+            <ng-template #periodDialog>
+                @if (periodAction(); as action) {
+                    <fd-ui-dialog
+                        size="sm"
+                        [title]="(action.episode ? 'CYCLE_JOURNAL.END' : 'CYCLE_JOURNAL.START') | translate"
+                        [disableClose]="isProfileMutationPending()"
+                    >
+                        <fd-cycle-period-entry
+                            [action]="action"
+                            [today]="today()"
+                            [cycle]="renderedCycle"
+                            (saved)="finishPeriodEntry($event)"
+                            (cancelled)="closePanel()"
+                        />
+                    </fd-ui-dialog>
+                }
+            </ng-template>
+
+            <ng-template #journalDialog>
+                <fd-cycle-journal-dialog [(tab)]="journalTab">
+                    <fd-ui-inline-alert
+                        class="cycle-tracking__export-error"
+                        role="alert"
+                        severity="danger"
+                        [hidden]="!exportError()"
+                        [message]="exportError() | translate"
+                    />
+                    <div [hidden]="journalTab() !== 'days'">
+                        <fd-cycle-days-card
+                            titleKey="CYCLE_TRACKING.RECENT_HISTORY"
+                            [isLoading]="initialLoading()"
+                            [items]="dayItems()"
+                            [clearingDate]="clearingDayDate()"
+                            [clearError]="dayClearError()"
+                            [confirmingDate]="confirmingPeriodStartDate()"
+                            [isMutationPending]="isProfileMutationPending()"
+                            [confirmationError]="periodStartError()"
+                            (editDay)="editDay($event, renderedCycle.id)"
+                            (clearDay)="clearDay($event, renderedCycle.id)"
+                            (confirmPeriodStart)="confirmPeriodStart($event, renderedCycle.id)"
+                        />
+                    </div>
+                    <div [hidden]="journalTab() !== 'periods'">
+                        <fd-cycle-episode-history
+                            [appLocale]="appLocale()"
+                            (deleteRequested)="deleteMenstrualEpisode($event, renderedCycle.id)"
+                        />
+                    </div>
+                    <div [hidden]="journalTab() !== 'forecast'">
+                        <fd-cycle-prediction-card
+                            [predictionView]="predictionView()"
+                            [revisionCount]="renderedCycle.predictionRevisions?.length ?? 0"
+                            (historyRequested)="journalTab.set('periods')"
+                        />
+                    </div>
+                    <div [hidden]="journalTab() !== 'factors'">
                         <fd-ui-card
                             class="cycle-tracking__card"
                             data-tour-id="cycle-tracking-factors"
@@ -255,45 +276,80 @@
                                 (endFactor)="endFactorToday($event)"
                             />
                         </fd-ui-card>
-
-                        <fd-cycle-episode-history
-                            [appLocale]="appLocale()"
-                            (deleteRequested)="deleteMenstrualEpisode($event, renderedCycle.id)"
-                        />
                     </div>
-
-                    <fd-cycle-nutrition-summary-card
-                        [isLoading]="isLoadingNutritionSummary()"
-                        [summary]="nutritionSummaryView()"
-                        [loadError]="nutritionError()"
-                        (retry)="retryNutritionSummary()"
-                    />
-                </div>
-            </details>
-
-            <p class="cycle-tracking__private-note fd-ui-caption">{{ 'CYCLE_TRACKING.PRIVATE_DATA_NOTE' | translate }}</p>
+                    <div [hidden]="journalTab() !== 'nutrition'">
+                        <fd-cycle-nutrition-summary-card
+                            [isLoading]="isLoadingNutritionSummary()"
+                            [summary]="nutritionSummaryView()"
+                            [loadError]="nutritionError()"
+                            (retry)="retryNutritionSummary()"
+                        />
+                        <fd-ui-button
+                            type="button"
+                            icon="settings"
+                            fill="text"
+                            ariaHasPopup="dialog"
+                            [disabled]="isProfileMutationPending()"
+                            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                            (click)="openSettings()"
+                        >
+                            {{ 'CYCLE_TRACKING.SETTINGS_TITLE' | translate }}
+                        </fd-ui-button>
+                    </div>
+                    <div [hidden]="journalTab() !== 'export'">
+                        <div class="cycle-tracking__exports fd-ui-body-sm">
+                            <div class="cycle-tracking__export-option">
+                                <span>{{ 'CYCLE_JOURNAL.STANDARD_CSV' | translate }}</span>
+                                <fd-ui-button
+                                    size="sm"
+                                    variant="secondary"
+                                    fill="outline"
+                                    icon="download"
+                                    [loading]="isExportingCycle()"
+                                    [ariaLabel]="'CYCLE_TRACKING.EXPORT_CYCLE' | translate"
+                                    (click)="exportCycle()"
+                                    >{{ 'CYCLE_TRACKING.EXPORT_CYCLE' | translate }}</fd-ui-button
+                                >
+                            </div>
+                            <div class="cycle-tracking__export-option">
+                                <span>{{ 'CYCLE_JOURNAL.EXTENDED_CSV' | translate }}</span>
+                                <fd-ui-button
+                                    size="sm"
+                                    variant="secondary"
+                                    fill="outline"
+                                    icon="lock"
+                                    [loading]="isExportingCycle()"
+                                    [ariaLabel]="'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' | translate"
+                                    (click)="exportSensitiveCycle()"
+                                    >{{ 'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' | translate }}</fd-ui-button
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </fd-cycle-journal-dialog>
+            </ng-template>
         }
     </fd-page-body>
 </div>
 
-@if (isDayEditorOpen()) {
-    <fd-cycle-day-editor-drawer
-        data-tour-id="cycle-tracking-day-log"
-        [profileDay]="today()"
+<ng-template #dayEditor>
+    <fd-cycle-day-editor-dialog
         [dayForm]="dayForm"
         [isSaving]="isSavingDay()"
         [isMutationPending]="isProfileMutationPending()"
         [saveError]="dayError()"
         [editingDate]="editingDayDate()"
         [confirmedPeriod]="dayPeriod()"
+        [allowPeriodStart]="canStartPeriodFromDay()"
         [ovulationTestOptions]="ovulationTestOptions()"
         [fertilityEnabled]="fertilityConsentGranted()"
+        (periodRequested)="startPeriodFromDay()"
         (closed)="closeDayEditor()"
     />
-}
+</ng-template>
 
-@if (isSettingsOpen()) {
-    <fd-cycle-settings-drawer
+<ng-template #settingsDialog>
+    <fd-cycle-settings-dialog
         [settingsForm]="settingsForm"
         [goalOptions]="goalOptions()"
         [reproductiveStateOptions]="reproductiveStateOptions()"
@@ -304,4 +360,4 @@
         (closed)="closeSettings()"
         (deleteRequested)="deleteCycle()"
     />
-}
+</ng-template>

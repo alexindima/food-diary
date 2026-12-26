@@ -104,3 +104,65 @@
     background: var(--fd-bg-brand-tint-medium);
     border-color: var(--fd-color-border-calendar-active);
 }
+
+:host(.fd-ui-calendar__week--month-grid) {
+    .fd-ui-calendar__day {
+        min-height: var(--fd-size-control-md-plus);
+        border-radius: var(--fd-radius-button);
+        font-size: var(--fd-text-caption-size);
+        font-weight: var(--fd-font-weight-medium);
+        font-variant-numeric: tabular-nums;
+
+        &:where(:disabled) {
+            opacity: 1;
+            color: var(--fd-color-text-muted);
+            cursor: default;
+        }
+
+        &:where(:not(:disabled, .fd-ui-calendar__day--selected)) {
+            background: var(--fd-bg-page);
+        }
+
+        &:where(:not(.fd-ui-calendar__day--selected):has(.fd-ui-calendar__marker--warning)) {
+            color: var(--fd-calendar-grid-hatch-color);
+            border: var(--fd-border-width) dashed currentColor;
+            background: repeating-linear-gradient(
+                -45deg,
+                color-mix(in srgb, currentColor 13%, transparent) 0 var(--fd-space-micro),
+                transparent var(--fd-space-micro) var(--fd-space-xs)
+            );
+        }
+
+        &:where(:not(.fd-ui-calendar__day--selected):has(.fd-ui-calendar__marker--danger)) {
+            color: var(--fd-calendar-grid-fill-color);
+            background: color-mix(in srgb, currentColor 11%, transparent);
+            font-weight: var(--fd-font-weight-semibold);
+        }
+
+        &:where(:hover:not(:disabled), :focus-visible) {
+            border-color: var(--fd-color-primary-500);
+        }
+
+        &:where(.fd-ui-calendar__day--selected) {
+            font-weight: var(--fd-font-weight-semibold);
+            --fd-calendar-grid-dot-color: var(--fd-color-on-brand);
+        }
+    }
+
+    .fd-ui-calendar__markers {
+        inset-inline: 0;
+        bottom: var(--fd-space-xxs);
+        justify-content: center;
+    }
+
+    .fd-ui-calendar__marker {
+        width: var(--fd-space-xxs);
+        height: var(--fd-space-xxs);
+        background: var(--fd-calendar-grid-dot-color);
+    }
+
+    .fd-ui-calendar__marker--danger,
+    .fd-ui-calendar__marker--warning {
+        display: none;
+    }
+}

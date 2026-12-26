@@ -1,0 +1,128 @@
+<form method="post" class="cycle-day-editor" [formRoot]="dayForm()" [attr.aria-busy]="isSaving()">
+    <fd-ui-dialog-shell size="lg" [title]="'CYCLE_TRACKING.LOG_DAY_TITLE' | translate" [disableClose]="isSaving()">
+        <fieldset class="cycle-day-editor__body fd-stack fd-gap-card-content" [disabled]="isSaving()">
+            <div class="cycle-day-editor__date fd-row fd-align-center fd-gap-xs">
+                <fd-ui-date-input
+                    [label]="'CYCLE_TRACKING.DAY_DATE' | translate"
+                    [todayLabel]="'CYCLE_JOURNAL.TODAY' | translate"
+                    [formField]="dayForm().date"
+                    [latestDate]="today()"
+                />
+                <fd-ui-button
+                    size="sm"
+                    fill="text"
+                    icon="water_drop"
+                    iconSize="sm"
+                    ariaHasPopup="dialog"
+                    [hidden]="!allowPeriodStart()"
+                    [disabled]="isMutationPending()"
+                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                    (click)="periodRequested.emit()"
+                >
+                    {{ 'CYCLE_JOURNAL.START' | translate }}
+                </fd-ui-button>
+            </div>
+            <p class="fd-ui-caption" [hidden]="confirmedPeriod() === null">
+                {{ 'CYCLE_TRACKING.CONFIRMED_DAY_HINT' | translate: { period: confirmedPeriod() } }}
+            </p>
+
+            <fieldset class="cycle-day-editor__fieldset">
+                <legend class="cycle-day-editor__legend fd-ui-action-text">{{ 'CYCLE_TRACKING.SYMPTOMS_TITLE' | translate }}</legend>
+                <div
+                    class="cycle-day-editor__symptom-picker fd-row fd-gap-xs"
+                    role="group"
+                    [attr.aria-label]="'CYCLE_TRACKING.SYMPTOMS_TITLE' | translate"
+                >
+                    @for (field of symptomFields(); track field.key) {
+                        <fd-ui-button
+                            type="button"
+                            appearance="chip"
+                            size="sm"
+                            fill="outline"
+                            iconSize="sm"
+                            [variant]="field.selected ? 'primary' : 'secondary'"
+                            [icon]="field.selected ? 'check' : undefined"
+                            [ariaPressed]="field.selected"
+                            (click)="toggleSymptom(field.key)"
+                        >
+                            {{ field.labelKey | translate }}
+                        </fd-ui-button>
+                    }
+                </div>
+            </fieldset>
+
+            @let selected = selectedSymptomFields();
+            @if (selected.length > 0) {
+                <div class="cycle-day-editor__intensities fd-stack fd-gap-xs">
+                    <h3 class="fd-ui-action-text">{{ 'CYCLE_TRACKING.SYMPTOMS_HINT' | translate }}</h3>
+                    @for (field of selected; track field.key) {
+                        @let symptomLabel = field.labelKey | translate;
+                        <fieldset
+                            class="cycle-day-editor__fieldset cycle-day-editor__severity"
+                            [attr.data-symptom]="field.key"
+                            [attr.aria-label]="'CYCLE_TRACKING.SYMPTOM_INTENSITY_LABEL' | translate: { symptom: symptomLabel }"
+                        >
+                            <span class="fd-ui-body-sm">{{ symptomLabel }}</span>
+                            <fd-cycle-day-choices
+                                [options]="symptomSeverityOptions"
+                                [selected]="field.severity"
+                                (chosen)="setSymptomSeverity(field.key, $event)"
+                            />
+                        </fieldset>
+                    }
+                </div>
+            }
+
+            <fieldset class="cycle-day-editor__fieldset cycle-day-editor__bleeding">
+                <legend class="cycle-day-editor__legend fd-ui-action-text">{{ 'CYCLE_TRACKING.BLEEDING_TYPE' | translate }}</legend>
+                <fd-cycle-day-choices [options]="bleedingOptions" [selected]="selectedBleeding()" (chosen)="setBleeding($event)" />
+            </fieldset>
+
+            @if (dayForm().isBleeding().value()) {
+                <fieldset class="cycle-day-editor__fieldset cycle-day-editor__flow">
+                    <legend class="cycle-day-editor__legend fd-ui-action-text">{{ 'CYCLE_TRACKING.FLOW' | translate }}</legend>
+                    <fd-cycle-day-choices [options]="flowOptions" [selected]="dayForm().flow().value()" (chosen)="setFlow($event)" />
+                </fieldset>
+            }
+
+            <fd-ui-textarea
+                [rows]="2"
+                [label]="'CYCLE_TRACKING.NOTES' | translate"
+                [placeholder]="'CYCLE_TRACKING.NOTES_PLACEHOLDER' | translate"
+                [formField]="dayForm().notes"
+                [error]="notesError() | translate"
+            />
+
+            <fd-cycle-day-fertility-fields
+                [dayForm]="dayForm()"
+                [ovulationTestOptions]="ovulationTestOptions()"
+                [fertilityEnabled]="fertilityEnabled()"
+                [(advancedOpen)]="advancedOpen"
+            />
+            <p class="cycle-day-editor__privacy fd-ui-caption">{{ 'CYCLE_TRACKING.PRIVATE_DATA_NOTE' | translate }}</p>
+        </fieldset>
+
+        <div fdUiDialogFooter class="cycle-day-editor__footer fd-ui-actions fd-ui-actions--end">
+            <fd-ui-form-error class="cycle-day-editor__error" [hidden]="saveError() === null" [error]="saveError()" />
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                [disabled]="isSaving()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                (click)="close()"
+            >
+                {{ 'COMMON.CANCEL' | translate }}
+            </fd-ui-button>
+            <fd-ui-button
+                type="submit"
+                appearance="brand-action"
+                [loading]="isSaving()"
+                [disabled]="isSaving() || isMutationPending()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+            >
+                {{ (editingDate() ? 'CYCLE_TRACKING.UPDATE_DAY' : 'CYCLE_TRACKING.SAVE_DAY') | translate }}
+            </fd-ui-button>
+        </div>
+    </fd-ui-dialog-shell>
+</form>

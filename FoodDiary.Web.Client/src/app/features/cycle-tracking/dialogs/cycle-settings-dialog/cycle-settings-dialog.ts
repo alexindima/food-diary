@@ -3,7 +3,8 @@ import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
-import { FdUiModalDirective } from 'fd-ui-kit/dialog/fd-ui-modal.directive';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
+import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-shell';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
@@ -15,9 +16,10 @@ import { cycleSettingsDevelopmentScreen } from '../../lib/cycle-development';
 import type { CycleSettingsFormModel } from '../../lib/cycle-tracking.facade';
 
 @Component({
-    selector: 'fd-cycle-settings-drawer',
+    selector: 'fd-cycle-settings-dialog',
     imports: [
-        FdUiModalDirective,
+        FdUiDialogFooterDirective,
+        FdUiDialogShellComponent,
         TranslatePipe,
         FormField,
         FdUiFormDirective,
@@ -27,11 +29,11 @@ import type { CycleSettingsFormModel } from '../../lib/cycle-tracking.facade';
         FdUiFormErrorComponent,
         FdUiSelectComponent,
     ],
-    templateUrl: './cycle-settings-drawer.html',
-    styleUrl: '../cycle-day-editor-drawer/cycle-day-editor-drawer.scss',
+    templateUrl: './cycle-settings-dialog.html',
+    styleUrl: './cycle-settings-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CycleSettingsDrawerComponent {
+export class CycleSettingsDialogComponent {
     private readonly developmentScreens = inject(DEVELOPMENT_SCREENS, { optional: true });
     private readonly translate = inject(TranslateService);
     public readonly settingsForm = input.required<FieldTree<CycleSettingsFormModel>>();

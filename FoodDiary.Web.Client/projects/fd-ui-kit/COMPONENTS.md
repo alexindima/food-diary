@@ -437,6 +437,7 @@ Pass `referenceToday` to highlight today in the profile time zone. Set `latestSe
 - `min?: Date | null`
 - `max?: Date | null`
 - `weekStartsOn?: 0 | 1`
+- `appearance?: 'standalone' | 'embedded' | 'month-grid'` defaults to standalone. The embedded month grid fills its container, shows only dates in the visible month and uses filled days for danger, hatched days for warning and dots for brand markers.
 - `markers?: readonly { date: string; tone: 'brand' | 'danger' | 'warning'; label: string }[]` (visual dots with labels included in each date's accessible name; identical markers on one date are coalesced)
 
 **Outputs**

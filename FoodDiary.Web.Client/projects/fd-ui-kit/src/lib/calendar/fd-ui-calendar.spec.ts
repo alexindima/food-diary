@@ -98,6 +98,7 @@ describe('FdUiCalendarComponent', () => {
         expect(component.value()).toBeNull();
     });
 
+    registerMonthGridTests();
     registerRenderTests();
     registerSelectionTests();
     registerNavigationTests();
@@ -105,6 +106,36 @@ describe('FdUiCalendarComponent', () => {
     registerCalendarFallbackTests();
     registerKeyboardContractTests();
 });
+
+function registerMonthGridTests(): void {
+    it('shows only visible month dates and the necessary rows in the month grid', () => {
+        const aprilDays = 30;
+        const aprilWeeks = 5;
+        fixture.componentRef.setInput('appearance', 'month-grid');
+        component.displayMonth.set(new Date(TEST_YEAR, APRIL_INDEX, TEST_DAY));
+        fixture.detectChanges();
+        expect(requireElement('.fd-ui-calendar').classList).toContain('fd-ui-calendar--month-grid');
+        expect(host().querySelectorAll('.fd-ui-calendar__week')).toHaveLength(aprilWeeks);
+        expect(host().querySelectorAll('[data-date]')).toHaveLength(aprilDays);
+        expect(host().querySelector('[data-date="2025-03-31"]')).toBeNull();
+        expect(host().querySelector('[data-date="2025-05-01"]')).toBeNull();
+        fixture.componentRef.setInput('appearance', 'embedded');
+        fixture.detectChanges();
+        expect(host().querySelectorAll('[data-date]')).toHaveLength(CALENDAR_DAYS_COUNT);
+    });
+
+    it('keeps keyboard focus on a selectable day when the next day is read-only', () => {
+        fixture.componentRef.setInput('appearance', 'month-grid');
+        fixture.componentRef.setInput('latestSelectableDate', MARCH_DATE);
+        component.value.set(MARCH_DATE);
+        fixture.detectChanges();
+        const day = requireElement('[data-date="2025-03-15"]');
+        day.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+        fixture.detectChanges();
+        expect(day.getAttribute('tabindex')).toBe('0');
+        expect(host().querySelectorAll('button[data-date][tabindex="0"]:not([disabled])')).toHaveLength(1);
+    });
+}
 
 function registerCalendarFallbackTests(): void {
     describe('fallback month, language and year range', () => {
