@@ -70,6 +70,10 @@ if tool == 'docker':
         emit('service', service=service)
         if service == 'tech-radar':
             gate('tech-radar')
+        if service == 'mail-relay-diagnostics-retention' and os.environ.get('FAIL_KEEPER'):
+            sys.exit(19)
+        if service == 'mail-relay' and os.environ.get('FAIL_CAPTURE') and '-f' in arguments:
+            sys.exit(20)
         if service == 'mail-relay' and os.environ.get('FAIL_AUXILIARY'):
             sys.exit(17)
         if service == 'mail-inbox':
@@ -241,6 +245,12 @@ class DeploymentFixture(unittest.TestCase):
             (scripts / name).write_text("# isolated host policy fixture\n")
         # The state machine has its own portable/real-Nginx tests; this fixture
         # owns the shell/initializer/publication boundary only.
+        (application / "docker-compose.override.yml").write_text("services: {}\n")
+        (scripts / "mail-relay-diagnostics.sh.source").write_text("# fixture\n")
+        (scripts / "install_rabbitmq_probe.py").write_text(
+            "from trace_fixture import emit\nimport os, sys\n"
+            "check = '--check' in sys.argv\nemit('probe_preflight' if check else 'probe_published')\n"
+            "sys.exit(42 if os.environ.get('FAIL_PROBE_CHECK' if check else 'FAIL_PROBE') else 0)\n")
         (scripts / "blue_green.py").write_text(HANDOVER)
         (scripts / "publish_frontend.py").write_text(
             "from trace_fixture import emit\nimport os, sys\nemit('activation' if sys.argv[1] == 'activate' else 'preparation')\n"
@@ -259,6 +269,55 @@ class DeploymentFixture(unittest.TestCase):
 
 
 class DeployWorkflowTests(DeploymentFixture):
+    def test_diagnostics_use_override_and_publish_only_after_ready(self):
+        code, output = self.result(self.workflow())
+        self.assertEqual(0, code, output)
+        names = [event["name"] for event in self.events]
+        self.assertLess(names.index("probe_preflight"), names.index("maintenance_enabled"))
+        calls = [e["arguments"] for e in self.events if e.get("tool") == "docker"
+                 and "up" in e["arguments"] and e["arguments"][-1].startswith("mail-relay")]
+        self.assertEqual([cmd[-1] for cmd in calls], ["mail-relay-diagnostics-retention", "mail-relay"])
+        for cmd in calls:
+            self.assertEqual([cmd[i + 1] for i, value in enumerate(cmd) if value == "-f"],
+                             ["docker-compose.yml", "docker-compose.override.yml", "docker-compose.mail-relay-diagnostics.yml"])
+            self.assertIn("--wait", cmd)
+            self.assertIn("--no-deps", cmd)
+            self.assertIn("--no-build", cmd)
+            self.assertEqual("never", cmd[cmd.index("--pull") + 1])
+        relay = next(i for i, row in enumerate(self.events) if row.get("service") == "mail-relay")
+        self.assertLess(relay, names.index("probe_published"))
+        self.assertLess(names.index("probe_published"), names.index("activation"))
+
+    def test_failed_capture_recovers_plain_relay_without_hiding_failure(self):
+        self.environment["FAIL_CAPTURE"] = "1"
+        code, output = self.result(self.workflow())
+        self.assertNotEqual(0, code, output)
+        calls = [e["arguments"] for e in self.events if e.get("tool") == "docker"
+                 and "up" in e["arguments"] and e["arguments"][-1] == "mail-relay"]
+        self.assertEqual(2, len(calls))
+        self.assertNotIn("docker-compose.mail-relay-diagnostics.yml", calls[-1])
+        self.assertIn("--wait", calls[-1])
+        self.assertFalse(any(e["name"] in {"activation", "probe_published"} for e in self.events))
+
+    def test_probe_preflight_failure_precedes_any_migration(self):
+        self.environment["FAIL_PROBE_CHECK"] = "1"
+        code, output = self.result(self.workflow())
+        self.assertNotEqual(0, code, output)
+        self.assertFalse(any(e["name"] in {"maintenance_enabled", "initializer_start"} for e in self.events))
+
+    def test_keeper_failure_leaves_existing_relay_running(self):
+        self.environment["FAIL_KEEPER"] = "1"
+        code, output = self.result(self.workflow())
+        self.assertNotEqual(0, code, output)
+        self.assertFalse(any(e.get("service") == "mail-relay" for e in self.events))
+
+    def test_probe_failure_after_primary_remains_a_failure(self):
+        self.environment.update(AUXILIARY_PHASE="after-primary", FAIL_PROBE="1")
+        code, output = self.result(self.workflow())
+        self.assertNotEqual(0, code, output)
+        names = [e["name"] for e in self.events]
+        self.assertLess(names.index("activation"), names.index("probe_published"))
+
     def test_publication_waits_for_mail_inbox_health(self):
         self.make_gate("mail-inbox-health")
         process = self.workflow()

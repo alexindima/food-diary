@@ -151,48 +151,47 @@ two minutes from its bounded event buffer. Replayed records can repeat. Use
 retention follows the host's policy. To stop collecting, use
 `systemctl disable --now fooddiary-mailrelay-docker-events.service`.
 
-## MailRelay incident capture
+## Automatic production MailRelay diagnostics
 
-Use `docker-compose.mail-relay-diagnostics.yml` only during an authorized
-incident session. It uses the triage settings, retention policy and volatile
-storage limits described below, with its own volume and helper. Only the
-diagnostic application receives `SYS_PTRACE`. The retention helper has no
-network or mail credentials. Normal deployments leave capture disabled.
+As described in [ADR 0068](../adr/0068-production-mailrelay-diagnostics.md),
+each authorized production `Deploy` uses the selected revision to supply
+`docker-compose.mail-relay-diagnostics.yml`, the collector source and the
+installer. Local Compose stays unchanged. The workflow stages a separate
+root-owned copy of the launcher at
+`/opt/fooddiary/scripts/deploy/mail-relay-diagnostics.sh`. It leaves the
+Job Manager launcher's bind mount alone. Before migration the release checks
+the merged Compose model and the installed host collector with its active timer.
 
-Preserve the current Compose project, overrides, signing key mounts and
-environment. Verify the running MailRelay digest against `MAIL_RELAY_IMAGE_REF`.
-Install the reviewed overlay and a separate root-owned copy of
-`scripts/deploy/job-manager-diagnostics.sh` for MailRelay. Select that copy
-with `MAIL_RELAY_DIAGNOSTICS_SCRIPT` to leave any live Job Manager bind mount
-untouched. The shared script defaults to Job Manager for existing callers.
-The overlay explicitly selects `mail-relay`. Compare the merged service
-settings privately before recreation. Never print the Compose model.
+The existing MailRelay task uses the backend profile with the base file,
+the host's `docker-compose.override.yml` when present, then the diagnostics
+overlay. After database initialization it starts the isolated retention
+helper first and waits up to 60 seconds. It then recreates MailRelay once
+and waits up to 240 seconds for readiness. Both containers use the same
+pinned MailRelay release image. Only the relay gains `SYS_PTRACE`. The helper
+has no network or mail credentials. The private triage dumps and JSON reports
+share a 256 MiB volatile volume with a four-file, seven-day retention policy.
+Treat them as sensitive. Never upload them to CI or print them in logs.
 
-Schedule a brief interruption. This example assumes the two original files
-shown. Preserve all actual base and override files in their original order.
+If the helper cannot start, the existing relay stays in place. On relay
+readiness failure the task attempts a plain recreation with the same release
+image and waits for health again. Either failure fails the deployment.
+This recovery does not roll back schema changes or a completed traffic switch.
+A healthy relay stays up if collector verification fails. See the
+[RabbitMQ update procedure](../../infra/observability/README.md#production-rabbitmq-updates).
+
+For authorized manual recovery, preserve the active Compose project, release
+environment, overrides and signing key mounts. From `/opt/fooddiary` use the
+following command to remove diagnostics from the running relay.
 
 ```sh
-cd /opt/fooddiary || exit 1
-export MAIL_RELAY_DIAGNOSTICS_SCRIPT=/opt/fooddiary/scripts/deploy/mail-relay-diagnostics.sh
-test -f "$MAIL_RELAY_DIAGNOSTICS_SCRIPT" || exit 1
-relay_compose() {
-    docker compose -f docker-compose.yml -f docker-compose.override.yml \
-        -f docker-compose.mail-relay-diagnostics.yml --profile full "$@"
-}
-relay_compose config --quiet || exit 1
-relay_compose up -d --no-build --pull never --wait --no-deps mail-relay-diagnostics-retention || exit 1
-relay_compose up -d --no-build --pull never --wait --no-deps --force-recreate mail-relay
+docker compose --profile backend up -d --no-build --pull never --no-deps --wait --wait-timeout 240 --force-recreate mail-relay
 ```
 
-Check readiness, the pinned image and the outbound consumer. If readiness
-fails or the incident session ends, recreate only `mail-relay` with the same
-base files, original overrides and image, omitting the diagnostics overlay.
-Verify recovery before stopping the helper. The private artifact directory is
-`/var/lib/fooddiary/mail-relay-crashdumps`. Only record sizes, permissions
-and timestamps during an audit. Retrieve authorized evidence before releasing
-the last mount, then remove only the incident helper and its dedicated volume.
-A normal release can end capture. Never induce a production crash or send
-test mail to validate this setup.
+Verify readiness and the outbound consumer. The helper keeps the private
+`/var/lib/fooddiary/mail-relay-crashdumps` volume mounted. Retrieve authorized
+evidence before releasing the last mount. Do not delete the volume during
+recovery. The next production deployment enables capture again. Never induce
+a production crash or send test mail to validate capture.
 
 ## Job Manager: explicit incident overlay
 

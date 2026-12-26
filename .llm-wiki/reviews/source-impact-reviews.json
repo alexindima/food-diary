@@ -38,8 +38,8 @@
         },
         {
           "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
-          "sha256": "02615d0b87e33b055e2c34a67f689de845f4426cf960430cbe3d17497203f9dc",
-          "reviewReason": "The runtime guide describes temporary MailRelay diagnostics with its own isolated storage. The production guidance remains correctly linked from the index and the existing ownership boundaries still apply."
+          "sha256": "e3d590b876d351f245156ca986afe2a9585a8d18e12a937e50b3fe987ce255ce",
+          "reviewReason": "The production runbook now covers deployment and rollback of MailRelay capture and links the RabbitMQ installer. The index keeps its canonical runtime guide link and component boundaries."
         },
         {
           "path": "docs/frontend/FRONTEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:24.3622186Z"
+      "reason": "The production runbook now covers deployment and rollback of MailRelay capture and links the RabbitMQ installer. The index keeps its canonical runtime guide link and component boundaries.",
+      "baseRef": "HEAD",
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:23.5702455Z"
     },
     {
       "pageId": "module.frontend",
@@ -375,8 +375,8 @@
         },
         {
           "path": "docs/adr/README.md",
-          "sha256": "0964e8405ddcc13e8408b380dabc3c01e77cf0c0e0164f1f802b05efd508006d",
-          "reviewReason": "Root rules point at the durable ownership and lifecycle proposal. The ADR index marks 0067 Proposed. Accepted decision precedence and the role of current source and tests remain the same."
+          "sha256": "ec77cbc10baa2b6e63317d742e8ec0d22e85f6184171445eaf3fa0877b812c7c",
+          "reviewReason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged."
         },
         {
           "path": "docs/README.md",
@@ -384,10 +384,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled.",
+      "reason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "4852cf072a888c67cdaf3c06d72c544cdc8b30c6",
-      "reviewedAtUtc": "2026-12-20T15:51:29.8469921Z"
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:23.9580933Z"
     },
     {
       "pageId": "system.quality-index",
@@ -606,6 +606,11 @@
       "pageSha256": "982df14a1f2c1bd09eaf2a662fd59454d1c6bc30248744f3130aae5f027f0cd5",
       "sources": [
         {
+          "path": ".github/workflows/ci-tests.yml",
+          "sha256": "11df1cdc76660a4f240236a538e02c6d2ed4b2b992640f1b096fcc3dd2fe76d4",
+          "reviewReason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged."
+        },
+        {
           "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
           "sha256": "6523e999c0d57fa4a9e7efea2f6ec4120b9b310ba83f8f57090df113d129b45f",
           "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
@@ -616,10 +621,10 @@
           "reviewReason": "Compared the full snapshot with HEAD. Original Category and public IsPublished boolean remain supported. CategoryKey, UnreadOnly, SeparateNext, optional import counters, localized metadata and nextLesson are additive. Verified the Swagger and concurrent import tests, and the API compatibility check. Contract review instructions remain current."
         }
       ],
-      "reason": "Compared the full snapshot with HEAD. Original Category and public IsPublished boolean remain supported. CategoryKey, UnreadOnly, SeparateNext, optional import counters, localized metadata and nextLesson are additive. Verified the Swagger and concurrent import tests, and the API compatibility check. Contract review instructions remain current.",
+      "reason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
-      "reviewedAtUtc": "2026-12-26T00:03:51.0224671Z"
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:24.8366432Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -963,14 +968,14 @@
       "sources": [
         {
           "path": "docs/adr/README.md",
-          "sha256": "0964e8405ddcc13e8408b380dabc3c01e77cf0c0e0164f1f802b05efd508006d",
-          "reviewReason": "The index now lists proposed ADR 0067 for durable ownership and message lifecycle. The decision workflow still checks decision triggers and requires review of the current status."
+          "sha256": "ec77cbc10baa2b6e63317d742e8ec0d22e85f6184171445eaf3fa0877b812c7c",
+          "reviewReason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged."
         }
       ],
-      "reason": "The index now lists proposed ADR 0067 for durable ownership and message lifecycle. The decision workflow still checks decision triggers and requires review of the current status.",
+      "reason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "7d42c9597dd1dba11c000db6ea5f141a01c96175",
-      "reviewedAtUtc": "2026-12-18T14:23:01.3508716Z"
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:24.3241294Z"
     },
     {
       "pageId": "workflow-dependency-rollout",
@@ -1245,8 +1250,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
-          "reviewReason": "The fourth integration group changes only backend test execution. The Wiki jobs retain their existing generators, smoke groups and verification decisions."
+          "sha256": "11df1cdc76660a4f240236a538e02c6d2ed4b2b992640f1b096fcc3dd2fe76d4",
+          "reviewReason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
@@ -1304,10 +1309,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Reviewed the MCP plan cache change. Only equivalent planning decisions share an entry and matching graph and source fingerprints remain required. Generator selection and order stay unchanged.",
-      "baseRef": "cfa99f763a",
-      "gitHead": "cfa99f763a5f2468a5fd9ea934fa6fae03fe1ddf",
-      "reviewedAtUtc": "2026-12-21T18:45:24.0249573Z"
+      "reason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:25.4894236Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1316,14 +1321,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "42a0446565af6724f9549073f98dec9cfb71d5c5e0a00a02fc11501e0646e731",
+          "sha256": "001af160b4ef808937041fa302e132776f0cfffc1a7bd67f71364e49c15e3b0c",
           "reviewReason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged."
         }
       ],
       "reason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "d3104f2c712037950ec43f4283cd8836a2225afa",
-      "reviewedAtUtc": "2026-12-26T13:31:30.6964635Z"
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:27.4343378Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1690,8 +1695,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "24b206476db02c8369433531cff6fd5a648ed7ddefdbd4f77793cc609b633db6",
-          "reviewReason": "The backend aggregate waits for both parts of the PostgreSQL project through the same matrix dependency. The change report and release workflow continue to consume the same required status."
+          "sha256": "11df1cdc76660a4f240236a538e02c6d2ed4b2b992640f1b096fcc3dd2fe76d4",
+          "reviewReason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
@@ -1699,10 +1704,10 @@
           "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "The backend aggregate waits for both parts of the PostgreSQL project through the same matrix dependency. The change report and release workflow continue to consume the same required status.",
+      "reason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "3e030c3dd2d3636aabc337e785e6d8dcb7b76284",
-      "reviewedAtUtc": "2026-12-21T08:26:34.0725529Z"
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:26.0526165Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -2139,8 +2144,8 @@
         },
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "597767625ece968fc68189a91a12e8bb019804a331420e6c5920ea8faed4e55a",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "0dd76309399407a9d10de9e8653c52cb46734e171a30da4f7002b45c615105d3",
+          "reviewReason": "ADR 0068 adds one documentation path. The module identities, HTTP route inventory, agent guides and context lookup semantics are unchanged."
         },
         {
           "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
@@ -2153,10 +2158,10 @@
           "reviewReason": "The C# counter CallsOver10Seconds retains the JSON key over10s and the strict duration threshold. The local spec flag rename preserves the SQLite ranking conditions and weights."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:35.7609340Z"
+      "reason": "ADR 0068 adds one documentation path. The module identities, HTTP route inventory, agent guides and context lookup semantics are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
+      "reviewedAtUtc": "2026-12-26T14:44:26.7299035Z"
     },
     {
       "pageId": "workflow.review-diff",

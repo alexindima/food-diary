@@ -212,6 +212,26 @@ error ratio even before the first 5xx series exists; no eligible traffic remains
 absent. Optional Prometheus paging files share these definitions. Production
 notifications use the Grafana-managed rules, avoiding a second paging route.
 
+### Production RabbitMQ updates
+
+Production `Deploy` requires the existing root-owned host collector and active
+`fooddiary-metrics.timer`. The release checks these before migrations.
+After MailRelay is healthy, `scripts/deploy/install_rabbitmq_probe.py` updates
+only `collect_rabbitmq` and its `run` helper using the selected release source.
+It accepts the reviewed legacy definitions, identical current definitions,
+or matching managed checksums. A local edit inside a managed definition
+requires review. Other probes, dashboards, rules and systemd units are preserved.
+
+The installer keeps the previous file in
+`/opt/fooddiary-observability/host_collector.py.previous` with mode 0600
+and atomically replaces changed code. Even on a repeat release, the one-shot
+service must publish a fresh successful RabbitMQ sample with positive queue
+and consumer totals. A second attempt covers a timer run already in progress.
+On failure the deploy fails, restores changed code and requests a new sample.
+Check the metrics timer, collector journal, working virtual host and actual
+consumer before retrying. A restored pre-upgrade probe may still observe the
+empty default virtual host.
+
 ### JobManager and Billing queue response
 
 The independent `JOB_INTERVALS` inventory covers every recurring registration.
