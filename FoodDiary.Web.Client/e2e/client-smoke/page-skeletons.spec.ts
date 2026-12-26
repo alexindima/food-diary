@@ -6,12 +6,11 @@ import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fi
 
 const contract = new OpenApiFixtures();
 const horizontalTolerance = 20;
-const viewports = [
-    { width: 1440, height: 950 },
-    { width: 390, height: 844 },
-];
+const mobileViewport = { width: 390, height: 844 };
+const viewports = [{ width: 1440, height: 950 }, mobileViewport];
+const lessonId = fixtureUuid('skeleton-lesson');
 
-type Section = { selector: string; placeholderSelector?: string; tolerance: number; variableHeight?: boolean };
+type Section = { selector: string; placeholderSelector?: string; tolerance: number; variableHeight?: boolean; desktopOnly?: boolean };
 type Scenario = { path: string; response?: object; sections: Section[] };
 type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
@@ -65,6 +64,29 @@ const scenarios: Scenario[] = [
             { selector: '.lessons-list__articles', tolerance: 48, variableHeight: true },
         ],
     },
+    {
+        path: `/lessons/${lessonId}`,
+        response: {
+            id: lessonId,
+            title: 'How to build a balanced plate',
+            summary: 'Combine vegetables, grains and protein in one simple meal.',
+            content:
+                '<h2>Key takeaways</h2><ul><li>Choose a mix of foods.</li></ul>' +
+                '<h2>Start with vegetables</h2><p>Try a mix of roasted carrots and greens.</p>' +
+                '<h2>Add protein</h2><p>Choose beans or eggs.</p>' +
+                '<h2>Choose a grain</h2><p>Try brown rice or bulgur.</p>' +
+                '<h2>Put it together</h2><p>Serve the vegetables and beans over rice.</p>',
+            category: 'NutritionBasics',
+            difficulty: 'Beginner',
+            estimatedReadMinutes: 4,
+            isRead: false,
+        },
+        sections: [
+            { selector: '.lesson-detail__hero', tolerance: 32 },
+            { selector: '.lesson-detail__main', tolerance: 32, variableHeight: true },
+            { selector: '.lesson-detail__rail', tolerance: 32, variableHeight: true, desktopOnly: true },
+        ],
+    },
 ];
 
 function academyResponse(): object {
@@ -108,6 +130,30 @@ async function measureAsync(root: Locator, selector: string): Promise<Bounds> {
     return box;
 }
 
+async function measurePlaceholderAsync(skeleton: Locator, section: Section, viewportWidth: number): Promise<Bounds | null> {
+    const selector = section.placeholderSelector ?? section.selector;
+    if (viewportWidth === mobileViewport.width && section.desktopOnly === true) {
+        await expect(skeleton.locator(selector)).toBeHidden();
+        return null;
+    }
+    return measureAsync(skeleton, selector);
+}
+
+async function checkSectionAsync(body: Locator, section: Section, placeholder: Bounds | null): Promise<void> {
+    if (placeholder === null) {
+        await expect(body.locator(section.selector)).toBeHidden();
+        return;
+    }
+    const box = await measureAsync(body, section.selector);
+    for (const axis of ['x', 'y', 'width', 'height'] as const) {
+        if (axis === 'height' && section.variableHeight === true) {
+            continue;
+        }
+        const tolerance = axis === 'width' || axis === 'x' ? horizontalTolerance : section.tolerance;
+        expect(Math.abs(box[axis] - placeholder[axis]), `${section.selector} ${axis}`).toBeLessThanOrEqual(tolerance);
+    }
+}
+
 async function checkWidthAsync(page: Page): Promise<void> {
     await page.evaluate(async () => {
         await document.fonts.ready;
@@ -148,17 +194,18 @@ for (const scenario of scenarios) {
 
             const skeleton = page.locator('fd-page-skeleton');
             const body = page.locator('fd-page-body');
-            const before: Array<{ section: Section; placeholder: Bounds }> = [];
+            const before: Array<{ section: Section; placeholder: Bounds | null }> = [];
             try {
                 await page.goto(scenario.path, { waitUntil: 'domcontentloaded' });
                 await expect(skeleton).toBeVisible();
                 await expect(skeleton).toHaveAttribute('role', 'status');
+                await expect(skeleton.locator('.page-skeleton')).toHaveAttribute('aria-hidden', 'true');
                 await expect(skeleton.locator('.page-skeleton')).toHaveCSS('animation-name', 'none');
                 await expect(skeleton.locator('.fd-skeleton').first()).toHaveCSS('animation-name', 'none');
                 await expect(skeleton.locator('button, input, select, textarea, a[href], [tabindex="0"]')).toHaveCount(0);
                 await checkWidthAsync(page);
                 for (const section of scenario.sections) {
-                    before.push({ section, placeholder: await measureAsync(skeleton, section.placeholderSelector ?? section.selector) });
+                    before.push({ section, placeholder: await measurePlaceholderAsync(skeleton, section, viewport.width) });
                 }
             } finally {
                 release();
@@ -166,14 +213,7 @@ for (const scenario of scenarios) {
             await expect(skeleton).toHaveCount(0);
             await checkWidthAsync(page);
             for (const { section, placeholder } of before) {
-                const box = await measureAsync(body, section.selector);
-                for (const axis of ['x', 'y', 'width', 'height'] as const) {
-                    if (axis === 'height' && section.variableHeight === true) {
-                        continue;
-                    }
-                    const tolerance = axis === 'width' || axis === 'x' ? horizontalTolerance : section.tolerance;
-                    expect(Math.abs(box[axis] - placeholder[axis]), `${section.selector} ${axis}`).toBeLessThanOrEqual(tolerance);
-                }
+                await checkSectionAsync(body, section, placeholder);
             }
         });
     }

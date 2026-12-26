@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 614,
-    "componentsWithoutDirectSpecs": 190,
-    "inputs": 2221,
-    "outputs": 704,
+    "components": 618,
+    "componentsWithoutDirectSpecs": 193,
+    "inputs": 2234,
+    "outputs": 712,
     "apiCalls": 359,
-    "templatesWithTranslations": 449,
-    "translationKeys": 2652,
-    "consumerEdges": 1638,
-    "consumedComponents": 414,
+    "templatesWithTranslations": 452,
+    "translationKeys": 2665,
+    "consumerEdges": 1650,
+    "consumedComponents": 418,
     "unconsumedComponents": 199
   },
   "components": [
@@ -11822,6 +11822,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
       "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/_lesson-reader-layout.scss",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.scss"
       ],
       "inputs": [
@@ -11849,6 +11850,21 @@
           "name": "followingLesson",
           "type": "LessonSummary | null",
           "required": false
+        },
+        {
+          "name": "fontSize",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "serif",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "toolbar",
+          "type": "HTMLElement",
+          "required": false
         }
       ],
       "outputs": [
@@ -11858,6 +11874,10 @@
         },
         {
           "name": "markRead",
+          "type": ""
+        },
+        {
+          "name": "backToList",
           "type": ""
         }
       ],
@@ -11881,6 +11901,143 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.spec.ts"
+    },
+    {
+      "class": "LessonDetailSkeletonComponent",
+      "selector": "fd-lesson-detail-skeleton",
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/_lesson-reader-layout.scss",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "LessonReaderActionsComponent",
+      "selector": "fd-lesson-reader-actions",
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.scss"
+      ],
+      "inputs": [
+        {
+          "name": "isRead",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "isMarkingRead",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "markReadFailed",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "followingLesson",
+          "type": "LessonSummary | null",
+          "required": false
+        },
+        {
+          "name": "hasTakeaway",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "openNext",
+          "type": "LessonId"
+        },
+        {
+          "name": "markRead",
+          "type": ""
+        },
+        {
+          "name": "backToList",
+          "type": ""
+        },
+        {
+          "name": "showTakeaway",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "LessonReaderContentsComponent",
+      "selector": "fd-lesson-reader-contents",
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.scss"
+      ],
+      "inputs": [
+        {
+          "name": "article",
+          "type": "LessonArticle",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "autoFocus",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "navigate",
+          "type": "number"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "LessonReaderSettingsComponent",
+      "selector": "fd-lesson-reader-settings",
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.scss"
+      ],
+      "inputs": [
+        {
+          "name": "size",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "serif",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sizeChange",
+          "type": ""
+        },
+        {
+          "name": "serifChange",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.spec.ts"
     },
     {
       "class": "LessonsListFiltersComponent",
@@ -29601,20 +29758,56 @@
         "LESSONS.BACK",
         "LESSONS.DETAIL_LOAD_ERROR",
         "LESSONS.DETAIL_TOUR.START_TOUR",
-        "LESSONS.NOT_FOUND",
-        "LESSONS.TITLE"
+        "LESSONS.NOT_FOUND"
       ]
     },
     {
       "feature": "lessons",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
       "keys": [
-        "LESSONS.ALREADY_READ",
-        "LESSONS.CONTINUE_LEARNING",
         "LESSONS.EMPTY",
+        "LESSONS.MIN_READ",
+        "LESSONS.READER.CONTENTS",
+        "LESSONS.READER.PROGRESS",
+        "LESSONS.READER.TAKEAWAY",
+        "LESSONS.STATUS_COMPLETED"
+      ]
+    },
+    {
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.html",
+      "keys": [
+        "LESSONS.ALREADY_READ",
+        "LESSONS.BACK",
         "LESSONS.MARK_READ",
         "LESSONS.MARK_READ_ERROR",
-        "LESSONS.MIN_READ"
+        "LESSONS.MIN_READ",
+        "LESSONS.READER.READ_NEXT",
+        "LESSONS.READER.TO_TAKEAWAY"
+      ]
+    },
+    {
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.html",
+      "keys": [
+        "LESSONS.READER.CONTENTS",
+        "LESSONS.READER.TAKEAWAY"
+      ]
+    },
+    {
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.html",
+      "keys": [
+        "COMMON.CLOSE",
+        "LESSONS.READER.AA",
+        "LESSONS.READER.DECREASE",
+        "LESSONS.READER.FONT_FAMILY",
+        "LESSONS.READER.FONT_SIZE",
+        "LESSONS.READER.INCREASE",
+        "LESSONS.READER.MAX_SIZE",
+        "LESSONS.READER.MIN_SIZE",
+        "LESSONS.READER.PIXELS",
+        "LESSONS.READER.SETTINGS"
       ]
     },
     {
@@ -39779,8 +39972,49 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
+        "ariaExpanded",
+        "ariaHasPopup",
+        "ariaLabel",
+        "fill",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "fill",
+        "fullWidth",
         "icon",
         "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "appearance",
+        "ariaExpanded",
+        "ariaHasPopup",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "size",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -44888,6 +45122,36 @@
       "selector": "fd-ui-dropdown",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
       "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "origin"
+      ],
+      "outputsHandled": [
+        "dismissed"
+      ]
+    },
+    {
+      "component": "FdUiDropdownComponent",
+      "selector": "fd-ui-dropdown",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "origin"
+      ],
+      "outputsHandled": [
+        "dismissed"
+      ]
+    },
+    {
+      "component": "FdUiDropdownComponent",
+      "selector": "fd-ui-dropdown",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dropdown/fd-ui-dropdown.ts",
+      "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -46543,10 +46807,34 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "name",
         "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
       ],
       "outputsHandled": []
     },
@@ -49429,16 +49717,6 @@
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "lessons",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -50547,6 +50825,26 @@
         "options",
         "selectedValue",
         "shrinkItems",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
         "size",
         "stackOnNarrow"
       ],
@@ -53038,15 +53336,76 @@
       "occurrences": 1,
       "inputsUsed": [
         "followingLesson",
+        "fontSize",
         "isLoading",
         "isMarkingRead",
         "lesson",
-        "markReadFailed"
+        "markReadFailed",
+        "serif",
+        "toolbar"
       ],
       "outputsHandled": [
+        "backToList",
         "markRead",
         "openNext"
       ]
+    },
+    {
+      "component": "LessonDetailSkeletonComponent",
+      "selector": "fd-lesson-detail-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "LessonReaderActionsComponent",
+      "selector": "fd-lesson-reader-actions",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "followingLesson",
+        "hasTakeaway",
+        "isMarkingRead",
+        "isRead",
+        "markReadFailed"
+      ],
+      "outputsHandled": [
+        "backToList",
+        "markRead",
+        "openNext",
+        "showTakeaway"
+      ]
+    },
+    {
+      "component": "LessonReaderContentsComponent",
+      "selector": "fd-lesson-reader-contents",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "active",
+        "article",
+        "autoFocus"
+      ],
+      "outputsHandled": [
+        "navigate"
+      ]
+    },
+    {
+      "component": "LessonReaderSettingsComponent",
+      "selector": "fd-lesson-reader-settings",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "LessonsListFiltersComponent",
@@ -54947,6 +55306,16 @@
       "selector": "fd-page-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -56529,6 +56898,20 @@
       "occurrences": 23,
       "inputsUsed": [
         "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.html",
+      "occurrences": 14,
+      "inputsUsed": [
         "height",
         "variant",
         "width"

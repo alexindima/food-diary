@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3275,
-    "symbols": 1014,
+    "typescriptFiles": 3284,
+    "symbols": 1018,
     "routes": 120,
     "features": 47,
-    "specs": 1045,
+    "specs": 1048,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 602,
+      "Component": 606,
       "Directive": 24,
       "Facade": 96,
       "Other": 48,
@@ -992,9 +992,13 @@
       "symbols": [
         "LessonDetailContentComponent",
         "LessonDetailPageComponent",
+        "LessonDetailSkeletonComponent",
         "LessonFacade",
         "LessonListFacade",
         "LessonListRouteStateFacade",
+        "LessonReaderActionsComponent",
+        "LessonReaderContentsComponent",
+        "LessonReaderSettingsComponent",
         "LessonService",
         "LessonsListFiltersComponent",
         "LessonsListGridComponent",
@@ -1010,6 +1014,7 @@
         "FoodDiary.Web.Client/src/app/features/lessons/api/lesson.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/lesson-detail-http.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/lessons-route.integration.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson-article.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson-view.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list-navigation.spec.ts",
@@ -1017,6 +1022,8 @@
         "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list-route-state.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-reader-position.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.spec.ts",
@@ -5728,14 +5735,42 @@
       "role": "Component",
       "selector": "fd-lesson-detail-page",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.ts",
-      "line": 35
+      "line": 40
     },
     {
       "name": "LessonDetailContentComponent",
       "role": "Component",
       "selector": "fd-lesson-detail-content",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "line": 27
+      "line": 53
+    },
+    {
+      "name": "LessonDetailSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-lesson-detail-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.ts",
+      "line": 13
+    },
+    {
+      "name": "LessonReaderActionsComponent",
+      "role": "Component",
+      "selector": "fd-lesson-reader-actions",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-actions/lesson-reader-actions.ts",
+      "line": 15
+    },
+    {
+      "name": "LessonReaderContentsComponent",
+      "role": "Component",
+      "selector": "fd-lesson-reader-contents",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.ts",
+      "line": 26
+    },
+    {
+      "name": "LessonReaderSettingsComponent",
+      "role": "Component",
+      "selector": "fd-lesson-reader-settings",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.ts",
+      "line": 28
     },
     {
       "name": "LessonsListPageComponent",
@@ -9565,8 +9600,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4620,
-      "russianProperties": 4620,
+      "englishProperties": 4638,
+      "russianProperties": 4638,
       "countsMatch": true
     },
     {

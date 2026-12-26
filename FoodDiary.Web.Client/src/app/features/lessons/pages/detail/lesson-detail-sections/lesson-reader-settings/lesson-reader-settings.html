@@ -1,0 +1,73 @@
+@let title = 'LESSONS.READER.SETTINGS' | translate;
+<div #origin class="reader-anchor">
+    <fd-ui-button
+        #trigger
+        appearance="toolbar"
+        fill="outline"
+        ariaHasPopup="dialog"
+        [variant]="expanded() ? 'primary' : 'secondary'"
+        [fdUiHint]="title"
+        [ariaLabel]="title"
+        [ariaExpanded]="expanded()"
+        (click)="expanded.set(!expanded())"
+    >
+        {{ 'LESSONS.READER.AA' | translate }}
+    </fd-ui-button>
+</div>
+@if (expanded()) {
+    <fd-ui-dropdown [origin]="origin" [ariaLabel]="title" (dismissed)="expanded.set(false)">
+        <div class="reader-settings fd-stack fd-gap-sm" tabindex="-1" (keydown.escape)="close($event)">
+            <div class="fd-row fd-justify-between fd-gap-xs">
+                <strong>{{ title }}</strong>
+                <fd-ui-button
+                    variant="secondary"
+                    fill="text"
+                    size="sm"
+                    icon="close"
+                    [ariaLabel]="'COMMON.CLOSE' | translate"
+                    [fdUiFocusWhen]="true"
+                    (click)="close()"
+                />
+            </div>
+            <div class="reader-settings__size fd-row fd-justify-between fd-gap-xs fd-ui-body-sm">
+                @let sizeLabel = 'LESSONS.READER.FONT_SIZE' | translate;
+                <span>{{ sizeLabel }}</span>
+                <div class="fd-row fd-gap-xs">
+                    <fd-ui-button
+                        appearance="toolbar"
+                        variant="secondary"
+                        fill="outline"
+                        icon="remove"
+                        [ariaLabel]="'LESSONS.READER.DECREASE' | translate"
+                        [disabled]="size() <= minSize"
+                        [disabledReason]="'LESSONS.READER.MIN_SIZE' | translate"
+                        (click)="adjustSize(-1, currentSize)"
+                    />
+                    <output #currentSize tabindex="-1" [attr.aria-label]="sizeLabel">
+                        {{ 'LESSONS.READER.PIXELS' | translate: { size: size() } }}
+                    </output>
+                    <fd-ui-button
+                        appearance="toolbar"
+                        variant="secondary"
+                        fill="outline"
+                        icon="add"
+                        [ariaLabel]="'LESSONS.READER.INCREASE' | translate"
+                        [disabled]="size() >= maxSize"
+                        [disabledReason]="'LESSONS.READER.MAX_SIZE' | translate"
+                        (click)="adjustSize(1, currentSize)"
+                    />
+                </div>
+            </div>
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="sm"
+                [fullWidth]="true"
+                [stackOnNarrow]="false"
+                [ariaLabel]="'LESSONS.READER.FONT_FAMILY' | translate"
+                [options]="fonts"
+                [selectedValue]="serif() ? 'serif' : 'sans'"
+                (selectedValueChange)="selectFont($event)"
+            />
+        </div>
+    </fd-ui-dropdown>
+}

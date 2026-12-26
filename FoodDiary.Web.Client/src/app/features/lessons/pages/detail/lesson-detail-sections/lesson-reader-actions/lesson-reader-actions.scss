@@ -1,0 +1,81 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+}
+
+.lesson-detail {
+    &__actions {
+        --lesson-read-color: color-mix(in srgb, var(--fd-color-teal-500) 55%, var(--fd-color-text-strong));
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--fd-space-sm);
+        margin-block-start: var(--fd-space-xl);
+        padding-block-start: var(--fd-space-md);
+        border-top: var(--fd-border-muted);
+    }
+
+    &__read-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--fd-space-xs);
+        min-height: var(--fd-size-control-touch);
+        color: var(--lesson-read-color);
+    }
+
+    &__to-takeaway {
+        --fd-button-ghost-text-default: var(--lesson-read-color);
+        --fd-button-ghost-background-hover: var(--fd-bg-category-teal);
+    }
+
+    &__error {
+        width: 100%;
+        color: var(--fd-color-danger);
+    }
+
+    &__next {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--fd-space-sm);
+        width: 100%;
+        padding: var(--fd-space-sm) var(--fd-space-md);
+        border: 0;
+        border-radius: var(--fd-radius-button);
+        background: var(--fd-bg-brand-tint);
+        color: var(--fd-color-primary-700);
+        text-align: start;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--fd-bg-brand-tint-strong);
+        }
+
+        &:focus-visible {
+            outline: var(--fd-outline-focus-strong);
+            outline-offset: var(--fd-outline-offset);
+        }
+    }
+
+    &__next-meta {
+        display: block;
+        margin-block-end: var(--fd-space-xxs);
+        color: var(--fd-color-text-muted);
+    }
+}
+
+@media #{variables.$media-mobile} {
+    .lesson-detail {
+        &__actions {
+            gap: var(--fd-space-xs);
+        }
+
+        &__mark-read,
+        &__mark-read + &__to-takeaway {
+            width: 100%;
+        }
+    }
+}

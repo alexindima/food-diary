@@ -1,10 +1,16 @@
 <div class="lesson-detail" fdPageContainer>
     <fd-page-header
-        [title]="'LESSONS.TITLE' | translate"
+        #toolbar
+        class="lesson-detail__toolbar"
+        [title]="(mobile() ? 'LESSONS.READER.SHORT_TITLE' : 'LESSONS.TITLE') | translate"
         [backVisible]="true"
         [backAriaLabel]="'LESSONS.BACK' | translate"
         (back)="goBack()"
     >
+        <div fdPageHeaderPinned class="fd-row fd-gap-xs">
+            <ng-container [ngTemplateOutlet]="content()?.mobileMenu()" />
+            <fd-lesson-reader-settings #settings />
+        </div>
         <fd-ui-button
             data-tour-id="lesson-detail-tour-help"
             appearance="toolbar"
@@ -16,7 +22,6 @@
             (click)="startLessonDetailTour()"
         />
     </fd-page-header>
-
     <fd-page-body>
         @if (facade.isLessonMissing()) {
             <p role="alert">{{ 'LESSONS.NOT_FOUND' | translate }}</p>
@@ -29,9 +34,13 @@
                 data-tour-id="lesson-detail-content"
                 [isLoading]="facade.isDetailLoading()"
                 [lesson]="lesson()"
+                [fontSize]="settings.size()"
+                [serif]="settings.serif()"
+                [toolbar]="toolbarElement()?.nativeElement"
                 [isMarkingRead]="facade.isMarkingRead()"
                 [markReadFailed]="facade.markReadFailed()"
                 [followingLesson]="facade.followingLesson()"
+                (backToList)="goBack()"
                 (openNext)="openNext($event)"
                 (markRead)="markRead()"
             />

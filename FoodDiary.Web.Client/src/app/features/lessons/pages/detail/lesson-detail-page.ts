@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, untracked, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
@@ -8,12 +9,14 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { entityId, type LessonId } from '../../../../shared/models/semantics/entity-id';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { LessonFacade } from '../../lib/lesson.facade';
 import { buildLessonDetailView } from '../../lib/lesson-view.mapper';
 import { readLessonListQuery, writeLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LessonDetailContentComponent } from './lesson-detail-sections/lesson-detail-content/lesson-detail-content';
+import { LessonReaderSettingsComponent } from './lesson-detail-sections/lesson-reader-settings/lesson-reader-settings';
 import { LESSON_DETAIL_TOUR } from './lesson-detail-tour';
 
 @Component({
@@ -26,6 +29,8 @@ import { LESSON_DETAIL_TOUR } from './lesson-detail-tour';
         PageHeaderComponent,
         FdPageContainerDirective,
         LessonDetailContentComponent,
+        NgTemplateOutlet,
+        LessonReaderSettingsComponent,
     ],
     templateUrl: './lesson-detail-page.html',
     styleUrl: './lesson-detail-page.scss',
@@ -38,10 +43,13 @@ export class LessonDetailPageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     protected readonly facade = inject(LessonFacade);
+    protected readonly mobile = inject(ViewportService).isMobile;
 
     public readonly id = input<string>();
     protected readonly lesson = computed(() => buildLessonDetailView(this.facade.selectedLesson()));
 
+    protected readonly content = viewChild(LessonDetailContentComponent);
+    protected readonly toolbarElement = viewChild<PageHeaderComponent, ElementRef<HTMLElement>>('toolbar', { read: ElementRef });
     public constructor() {
         effect(() => {
             const id = this.id();

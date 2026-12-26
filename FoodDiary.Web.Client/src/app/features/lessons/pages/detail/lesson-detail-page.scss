@@ -1,3 +1,45 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
+}
+
+.lesson-detail {
+    container: lesson-reader / inline-size;
+    --fd-page-header-gap: var(--fd-space-page-card-gap);
+
+    &__toolbar {
+        position: sticky;
+        top: 0;
+        z-index: var(--fd-z-index-menu);
+
+        // Cover the raised cards' side shadows as they pass behind the header.
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--fd-bg-page);
+            box-shadow: 0 0 0 var(--fd-space-lg) var(--fd-bg-page);
+            clip-path: inset(0 calc(-1 * var(--fd-space-lg)));
+        }
+    }
+}
+
+@media #{variables.$media-tablet} {
+    .lesson-detail {
+        --fd-page-actions-gap: var(--fd-space-xs);
+        --fd-page-header-gap: var(--fd-space-sm);
+        &__toolbar::before {
+            background: var(--fd-color-surface-raised);
+            box-shadow: none;
+        }
+    }
+}
+
+@media #{variables.$media-xs} {
+    .lesson-detail__toolbar {
+        --fd-text-page-title-mobile-size: var(--fd-text-body-size);
+        --fd-space-page-header-mobile-column-gap: var(--fd-space-xxs);
+    }
 }

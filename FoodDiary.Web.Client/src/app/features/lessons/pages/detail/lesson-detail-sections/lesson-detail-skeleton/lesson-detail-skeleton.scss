@@ -1,0 +1,25 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+}
+
+.title-placeholder {
+    font-size: var(--fd-text-display-sm-size);
+}
+
+.lesson-detail__art {
+    aspect-ratio: 280 / 175;
+}
+
+@media #{variables.$media-tablet-up} {
+    .title-placeholder fd-skeleton:last-child {
+        display: none;
+    }
+}
+
+@media #{variables.$media-tablet} {
+    .title-placeholder {
+        font-size: var(--fd-text-page-title-mobile-size);
+    }
+}
