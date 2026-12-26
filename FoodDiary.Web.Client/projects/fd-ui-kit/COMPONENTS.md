@@ -428,6 +428,7 @@ Changing `options` while the select is open keeps the active index within the cu
 #### `fd-ui-calendar`
 
 Inline calendar primitive for custom date pickers and date popovers.
+Pass `referenceToday` to highlight today in the profile time zone. Set `latestSelectableDate` to keep later dates read-only while allowing month navigation up to `max`.
 
 **Inputs**
 

@@ -1,6 +1,7 @@
 import {
     calculateCycleDayNumber,
     cycleDateKey,
+    isCycleHistoryGap,
     resolveCyclePredictionRange,
     resolveCycleStartDateKey,
 } from '../../../../shared/lib/cycle-calendar.utils';
@@ -182,16 +183,16 @@ function describeWeek(input: WeekInput, start: string | null, range: Forecast, s
     if (period) {
         return { ...summary, ...periodDescription(input) };
     }
+    if ((range !== null && selected > range.end) || isCycleHistoryGap(start, selected, range)) {
+        return {
+            ...summary,
+            number: null,
+            lastStart: start === null ? '' : formatDates(start, start, locale, today),
+            title: 'CYCLE_CARD.NO_FORECAST',
+            description: 'CYCLE_CARD.EXPIRED',
+        };
+    }
     if (range !== null) {
-        if (selected > range.end) {
-            return {
-                ...summary,
-                number: null,
-                lastStart: start === null ? '' : formatDates(start, start, locale, today),
-                title: 'CYCLE_CARD.NO_FORECAST',
-                description: 'CYCLE_CARD.EXPIRED',
-            };
-        }
         return { ...summary, description: 'CYCLE_CARD.FORECAST', value: formatDates(range.start, range.end, locale, today) };
     }
     if (hasAmbiguousHistory(predictions)) {

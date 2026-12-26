@@ -1,6 +1,7 @@
 import {
     calculateCycleDayNumber,
     cycleDateKey,
+    isCycleHistoryGap,
     resolveCyclePredictionRange,
     resolveCycleStartDateKey,
 } from '../../../../shared/lib/cycle-calendar.utils';
@@ -26,7 +27,7 @@ import {
     OVULATION_TEST_RESULT_POSITIVE,
 } from '../../../../shared/models/cycle.data';
 import { getCycleFactorStatus } from '../../lib/cycle-factor-status.utils';
-import { CYCLE_SYMPTOM_FIELDS } from '../../lib/cycle-tracking.config';
+import { CYCLE_SYMPTOM_FIELDS, CYCLE_SYMPTOM_FIELDS_BY_KEY } from '../../lib/cycle-tracking.config';
 import { DEFAULT_DAY_ACCENT_COLOR, PERIOD_DAY_ACCENT_COLOR } from './cycle-tracking-page.config';
 import type {
     CycleActiveFactorViewModel,
@@ -84,8 +85,13 @@ export function buildCycleCalendarEntries(cycle: CycleResponse): {
     records: Set<string>;
     confirmed: Array<{ start: string; end: string }>;
 } {
-    const bleeding = new Set(cycle.bleedingEntries.map(entry => toDateKey(entry.date)));
+    const bleeding = new Set(
+        cycle.bleedingEntries
+            .filter(entry => entry.type === BLEEDING_TYPE_BLEEDING && entry.flow !== CYCLE_FLOW_NONE)
+            .map(entry => toDateKey(entry.date)),
+    );
     const records = new Set([
+        ...cycle.bleedingEntries.map(entry => toDateKey(entry.date)),
         ...cycle.symptoms.map(entry => toDateKey(entry.date)),
         ...cycle.fertilitySignals.map(entry => toDateKey(entry.date)),
         ...(cycle.dayNotes ?? []).map(entry => toDateKey(entry.date)),
@@ -119,12 +125,37 @@ export function buildCycleOverviewView(
     const { bleeding, records, confirmed } = buildCycleCalendarEntries(cycle);
     const hasEntry = (key: string): boolean =>
         bleeding.has(key) || records.has(key) || confirmed.some(range => range.start <= key && key <= range.end);
+    const lastStart = resolveCycleStartDateKey(cycle, selectedDateKey);
+    const gap = isCycleHistoryGap(lastStart, selectedDateKey, prediction);
+    const days = overviewWeek(cycle, selected, { locale, todayDateKey, prediction }, { bleeding, records, confirmed });
+
+    return {
+        dateKey: selectedDateKey,
+        isToday: selectedDateKey === todayDateKey,
+        dateLabel: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(selected),
+        monthLabel: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(selected),
+        cycleDayNumber: gap ? null : calculateCycleDayNumber(lastStart, selectedDateKey),
+        ...(gap && lastStart !== null ? { lastStartLabel: formatCycleDate(lastStart, locale, FULL_DATE_OPTIONS) } : {}),
+        hasEntry: hasEntry(selectedDateKey),
+        days,
+    };
+}
+
+function overviewWeek(
+    cycle: CycleResponse,
+    selected: Date,
+    context: { locale: string; todayDateKey: string; prediction: ReturnType<typeof resolveCyclePredictionRange> },
+    entries: ReturnType<typeof buildCycleCalendarEntries>,
+): CycleOverviewDayViewModel[] {
+    const { bleeding, records, confirmed } = entries;
+    const { locale, todayDateKey, prediction } = context;
     const days: CycleOverviewDayViewModel[] = [];
 
     for (let offset = -OVERVIEW_DAY_RADIUS; offset <= OVERVIEW_DAY_RADIUS; offset += 1) {
         const date = new Date(selected);
         date.setDate(date.getDate() + offset);
         const dateKey = toLocalDateKey(date);
+        const inPeriod = bleeding.has(dateKey) || confirmed.some(range => range.start <= dateKey && dateKey <= range.end);
         days.push({
             dateKey,
             weekdayLabel: new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date),
@@ -132,22 +163,17 @@ export function buildCycleOverviewView(
             cycleDayNumber: dateKey > todayDateKey ? null : calculateCycleDayNumber(resolveCycleStartDateKey(cycle, dateKey), dateKey),
             isToday: dateKey === todayDateKey,
             isFuture: dateKey > todayDateKey,
-            isBleeding: bleeding.has(dateKey),
-            isPredictedPeriod:
-                prediction !== null && prediction.end >= todayDateKey && dateKey >= prediction.start && dateKey <= prediction.end,
-            isTracked: hasEntry(dateKey),
+            isBleeding: inPeriod,
+            isPredictedPeriod: !inPeriod && isForecastDate(prediction, todayDateKey, dateKey),
+            isTracked: inPeriod || records.has(dateKey),
         });
     }
 
-    return {
-        dateKey: selectedDateKey,
-        isToday: selectedDateKey === todayDateKey,
-        dateLabel: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(selected),
-        monthLabel: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(selected),
-        cycleDayNumber: calculateCycleDayNumber(resolveCycleStartDateKey(cycle, selectedDateKey), selectedDateKey),
-        hasEntry: hasEntry(selectedDateKey),
-        days,
-    };
+    return days;
+}
+
+function isForecastDate(range: ReturnType<typeof resolveCyclePredictionRange>, today: string, date: string): boolean {
+    return range !== null && range.end >= today && date >= range.start && date <= range.end;
 }
 
 export function buildCyclePredictionView(
@@ -162,10 +188,7 @@ export function buildCyclePredictionView(
     return {
         prediction,
         ...buildPredictionRanges(prediction, locale, toLocalDateKey(today)),
-        confidenceKey:
-            prediction.dataSufficiency === undefined
-                ? getConfidenceKey(prediction.confidence)
-                : getDataSufficiencyKey(prediction.dataSufficiency),
+        consistencyKey: getPatternKey(prediction.patternConsistency),
         dataSufficiencyKey: getDataSufficiencyKey(prediction.dataSufficiency),
         completedCycleCount: prediction.completedCycleCount ?? 0,
         usedEpisodeCount: prediction.usedEpisodeCount ?? 0,
@@ -181,16 +204,12 @@ function buildPredictionRanges(
     prediction: CyclePredictions,
     locale: string,
     todayKey: string,
-): Pick<
-    CyclePredictionViewModel,
-    'nextPeriodRangeLabel' | 'ovulationRangeLabel' | 'pmsRangeLabel' | 'hasPredictionRanges' | 'limitedReasonKey'
-> {
+): Pick<CyclePredictionViewModel, 'nextPeriodRangeLabel' | 'ovulationRangeLabel' | 'hasPredictionRanges' | 'limitedReasonKey'> {
     const period = resolveCyclePredictionRange(prediction);
     if (period === null || period.end < todayKey) {
         return {
             nextPeriodRangeLabel: '',
             ovulationRangeLabel: '',
-            pmsRangeLabel: '',
             hasPredictionRanges: false,
             limitedReasonKey: period === null ? getLimitedReasonKey(prediction) : 'CYCLE_TRACKING.PREDICTIONS_EXPIRED',
         };
@@ -198,7 +217,6 @@ function buildPredictionRanges(
     return {
         nextPeriodRangeLabel: formatRange(period.start, period.end, locale),
         ovulationRangeLabel: formatRange(prediction.ovulationFrom, prediction.ovulationTo, locale),
-        pmsRangeLabel: formatRange(prediction.pmsWindowStart, prediction.pmsWindowEnd, locale),
         hasPredictionRanges: true,
         limitedReasonKey: null,
     };
@@ -215,26 +233,13 @@ function getLimitedReasonKey(prediction: CyclePredictions): string {
     return reasons.includes('insufficient_completed_cycles') ? 'CYCLE_TRACKING.PREDICTIONS_LEARNING' : 'CYCLE_TRACKING.PREDICTIONS_LIMITED';
 }
 
-function getConfidenceKey(value: string): string {
-    switch (value) {
-        case 'Learning': {
-            return 'CYCLE_TRACKING.CONFIDENCE_LEARNING';
-        }
-        case 'Low': {
-            return 'CYCLE_TRACKING.CONFIDENCE_LOW';
-        }
-        case 'Medium':
-        case 'Moderate': {
-            return 'CYCLE_TRACKING.CONFIDENCE_MEDIUM';
-        }
-        case 'High': {
-            return 'CYCLE_TRACKING.CONFIDENCE_HIGH';
-        }
-        default: {
-            return 'CYCLE_TRACKING.SUFFICIENCY_UNAVAILABLE';
-        }
+function getPatternKey(value: string | undefined): string | null {
+    if (value === 'Limited') {
+        return 'CYCLE_TRACKING.LENGTHS_VARY';
     }
+    return value === 'Consistent' ? 'CYCLE_TRACKING.LENGTHS_SIMILAR' : null;
 }
+
 function getDataSufficiencyKey(value: string | undefined): string {
     switch (value) {
         case 'Established': {
@@ -297,6 +302,34 @@ function resolveDayNotes(
     );
 }
 
+export function confirmedPeriodLabel(episodes: MenstrualEpisode[], date: string | null, locale: string): string | null {
+    if (date === null) {
+        return null;
+    }
+    const key = toDateKey(date);
+    const period = episodes.find(
+        episode =>
+            episode.status === MENSTRUAL_EPISODE_STATUS_CONFIRMED &&
+            toDateKey(episode.startDate) <= key &&
+            key <= toDateKey(episode.endDate ?? episode.startDate),
+    );
+    return period === undefined ? null : formatRange(period.startDate, period.endDate, locale);
+}
+
+function indexDailyEntries<T extends { date: string }>(entries: T[]): Map<string, T[]> {
+    const result = new Map<string, T[]>();
+    for (const entry of entries) {
+        const key = toDateKey(entry.date);
+        const items = result.get(key);
+        if (items === undefined) {
+            result.set(key, [entry]);
+        } else {
+            items.push(entry);
+        }
+    }
+    return result;
+}
+
 export function buildCycleDayItems(
     bleedingEntries: BleedingEntry[],
     symptoms: CycleSymptomEntry[],
@@ -307,23 +340,30 @@ export function buildCycleDayItems(
     const menstrualEpisodes = typeof localeOrOptions === 'string' ? [] : localeOrOptions.menstrualEpisodes;
     const dayNotes = typeof localeOrOptions === 'string' ? [] : (localeOrOptions.dayNotes ?? []);
     const activeSymptoms = symptoms.filter(symptom => symptom.intensity > 0);
-    const dates = new Set([
-        ...bleedingEntries.map(entry => entry.date),
-        ...activeSymptoms.map(symptom => symptom.date),
-        ...fertilitySignals.map(signal => signal.date),
-        ...dayNotes.map(note => note.date),
-    ]);
+    const bleedingByDay = indexDailyEntries(bleedingEntries);
+    const symptomsByDay = indexDailyEntries(activeSymptoms);
+    const fertilityByDay = indexDailyEntries(fertilitySignals);
+    const notesByDay = indexDailyEntries(dayNotes);
+    const dailyDates = new Map(
+        [...bleedingEntries, ...activeSymptoms, ...fertilitySignals, ...dayNotes].map(entry => [toDateKey(entry.date), entry.date]),
+    );
+    const confirmedStarts = menstrualEpisodes.filter(episode => episode.status === MENSTRUAL_EPISODE_STATUS_CONFIRMED);
+    const dates = new Map<string, string>(confirmedStarts.map(episode => [toDateKey(episode.startDate), episode.startDate]));
+    for (const [key, date] of dailyDates) {
+        dates.set(key, date);
+    }
+
     const bleedingStreakByDate = buildBleedingStreakByDate(bleedingEntries);
     return [...dates]
-        .sort((a, b) => b.localeCompare(a))
-        .map(date => {
-            const dayBleeding = bleedingEntries.filter(entry => entry.date === date);
-            const dateKey = toDateKey(date);
-            const fertilitySignal = fertilitySignals.find(signal => signal.date === date) ?? null;
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([dateKey, date]) => {
+            const dayBleeding = bleedingByDay.get(dateKey) ?? [];
+            const fertilitySignal = fertilityByDay.get(dateKey)?.[0] ?? null;
             const hasBleeding = dayBleeding.some(entry => entry.type === BLEEDING_TYPE_BLEEDING);
-            const daySymptoms = activeSymptoms.filter(symptom => symptom.date === date);
+            const daySymptoms = symptomsByDay.get(dateKey) ?? [];
             const symptomSummaryItems = buildSymptomSummaryItems(daySymptoms);
             const startEpisode = menstrualEpisodes.find(episode => toDateKey(episode.startDate) === dateKey);
+            const periodLabel = confirmedPeriodLabel(confirmedStarts, dateKey, locale);
             return {
                 date,
                 dateLabel: formatCycleDate(date, locale, FULL_DATE_OPTIONS),
@@ -334,9 +374,11 @@ export function buildCycleDayItems(
                 additionalSymptomCount: Math.max(0, symptomSummaryItems.length - HISTORY_SYMPTOM_LIMIT),
                 fertilitySignal,
                 fertilitySignalItems: buildFertilitySignalItems(fertilitySignal),
-                carePromptItems: buildCarePromptItems(dayBleeding, bleedingStreakByDate.get(dateKey) ?? 0),
-                notes: resolveDayNotes(dayNotes, dateKey, dayBleeding, fertilitySignal),
-                accentColor: hasBleeding ? PERIOD_DAY_ACCENT_COLOR : DEFAULT_DAY_ACCENT_COLOR,
+                carePromptItems: buildCarePromptItems(dayBleeding, daySymptoms, bleedingStreakByDate.get(dateKey) ?? 0),
+                notes: resolveDayNotes(notesByDay.get(dateKey) ?? [], dateKey, dayBleeding, fertilitySignal),
+                episodeOnly: !dailyDates.has(dateKey),
+                confirmedPeriodLabel: periodLabel,
+                accentColor: hasBleeding || periodLabel !== null ? PERIOD_DAY_ACCENT_COLOR : DEFAULT_DAY_ACCENT_COLOR,
                 badgeLabelKey: getDayBadgeLabelKey(dayBleeding),
                 isPeriodStart: startEpisode !== undefined,
                 isPeriodStartConfirmed: startEpisode?.status === MENSTRUAL_EPISODE_STATUS_CONFIRMED,
@@ -345,6 +387,7 @@ export function buildCycleDayItems(
 }
 
 export function buildCycleObservationsView(dayItems: CycleDayViewModel[]): CycleObservationsViewModel {
+    const trackedDayCount = dayItems.filter(day => day.episodeOnly !== true).length;
     const activeSymptoms = dayItems.flatMap(day => day.symptoms).filter(symptom => symptom.intensity > 0);
     const groupedSymptoms = new Map<number, { labelKey: string; loggedDayCount: number; totalIntensity: number }>();
 
@@ -373,8 +416,8 @@ export function buildCycleObservationsView(dayItems: CycleDayViewModel[]): Cycle
         .at(0)?.[1];
 
     return {
-        hasEnoughData: dayItems.length >= OBSERVATION_MINIMUM_TRACKED_DAYS,
-        trackedDayCount: dayItems.length,
+        hasEnoughData: trackedDayCount >= OBSERVATION_MINIMUM_TRACKED_DAYS,
+        trackedDayCount,
         bleedingDayCount: dayItems.filter(day => day.bleedingEntries.length > 0).length,
         activeSymptomRecordCount: activeSymptoms.length,
         topSymptom:
@@ -459,9 +502,16 @@ function getIntensitySeverityKey(value: number): string {
     return 'CYCLE_TRACKING.SEVERITY_STRONG';
 }
 
-function buildCarePromptItems(bleedingEntries: BleedingEntry[], bleedingStreakDays: number): CycleDayCarePromptViewModel[] {
+function buildCarePromptItems(
+    bleedingEntries: BleedingEntry[],
+    symptoms: CycleSymptomEntry[],
+    bleedingStreakDays: number,
+): CycleDayCarePromptViewModel[] {
     const prompts: CycleDayCarePromptViewModel[] = [];
     if (
+        symptoms.some(
+            symptom => symptom.category === CYCLE_SYMPTOM_FIELDS_BY_KEY.pain.category && symptom.intensity >= SEVERE_PAIN_THRESHOLD,
+        ) ||
         bleedingEntries.some(
             entry => entry.painImpact !== null && entry.painImpact !== undefined && entry.painImpact >= SEVERE_PAIN_THRESHOLD,
         )

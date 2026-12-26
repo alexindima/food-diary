@@ -12,7 +12,6 @@ import { parseDecimalInput } from '../../../shared/lib/number.utils';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import { MEASUREMENT_CALENDAR_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
 import { MeasurementHistoryCalendar } from '../../../shared/measurements/measurement-history-calendar';
-import { injectMeasurementHistoryDay } from '../../../shared/measurements/measurement-history-day';
 import { type MeasurementSystem, MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../shared/models/semantics/date-value';
 import type { DesiredWaistResponse, WaistGoalHistoryItem } from '../../../shared/models/user.data';
@@ -22,6 +21,7 @@ import type {
     WaistEntrySummaryFilters,
     WaistEntrySummaryPoint,
 } from '../../../shared/models/waist-entry.data';
+import { injectProfileCalendarDay } from '../../../shared/platform/profile-calendar-day';
 import { createHistorySummary, type HistorySummaryRequest } from '../../../shared/state/history-summary';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { WaistEntriesService } from '../api/waist-entries.service';
@@ -48,7 +48,7 @@ export class WaistHistoryFacade {
     private readonly translate = inject(TranslateService);
     private readonly measurements = inject(MeasurementSystemService);
     private readonly destroyRef = inject(DestroyRef);
-    public readonly todayDate = injectMeasurementHistoryDay(computed(() => this.userService.user()?.timeZoneId));
+    public readonly todayDate = injectProfileCalendarDay(computed(() => this.userService.user()?.timeZoneId));
 
     private readonly editingEntry = signal<WaistEntry | null>(null);
     public readonly userHeightCm = signal<number | null>(null);

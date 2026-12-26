@@ -5,6 +5,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Cycles.Contracts.Models;
 using FoodDiary.Modules.Cycles.Application.Queries.GetCycleNutritionSummary;
 using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Modules.Meals.Contracts.Models;
 
 namespace FoodDiary.Modules.Cycles.Application.Tests;
 
@@ -44,12 +45,12 @@ public partial class CyclesFeatureTests {
         CycleNutritionSummaryModel summary = Assert.IsType<CycleNutritionSummaryModel>(ResultAssert.Success(result));
         Assert.Multiple(
             () => Assert.Equal(expectedCycles, summary.CompletedCyclesAnalyzed),
-            () => Assert.Equal(expectedCycles, summary.ComparableCycles),
-            () => Assert.Equal(expectedCycles >= 3, summary.HasEnoughNutritionData));
+            () => Assert.Equal(0, summary.ComparableCycles),
+            () => Assert.False(summary.HasEnoughNutritionData));
     }
 
     [Fact]
-    public async Task GetCycleNutritionSummaryQueryHandler_WithCycleLogsAndMeals_ReturnsBleedingComparison() {
+    public async Task GetCycleNutritionSummaryQueryHandler_WithSymptomButNoKnownEnd_DoesNotInferNonBleedingDays() {
         var user = User.Create("cycle-nutrition@example.com", "hash");
         DateOnly startDate = new(2026, 4, 1);
         var profile = CycleProfile.Create(user.Id, startDate);
@@ -62,6 +63,7 @@ public partial class CyclesFeatureTests {
             CreateStatisticsReadService([
                 CreateNutritionBucket(startDate, calories: 2100, fiber: 18),
                 CreateNutritionBucket(startDate.AddDays(1), calories: 1800, fiber: 28),
+                CreateNutritionBucket(startDate.AddDays(2), calories: 1900, fiber: 20),
             ]),
             CreateCurrentUserAccessService(user));
 
@@ -72,47 +74,100 @@ public partial class CyclesFeatureTests {
         ResultAssert.Success(result);
         CycleNutritionSummaryModel summary = Assert.IsType<CycleNutritionSummaryModel>(result.Value);
         Assert.Equal(2, summary.LoggedCycleDays);
-        Assert.Equal(2, summary.DaysWithMeals);
+        Assert.Equal(3, summary.DaysWithMeals);
         Assert.Equal(1, summary.BleedingDays);
-        Assert.Equal(2100, summary.AverageCaloriesOnBleedingDays);
-        Assert.Equal(1800, summary.AverageCaloriesOnNonBleedingCycleDays);
-        Assert.Equal(18, summary.AverageFiberOnBleedingDays);
-        Assert.Equal(28, summary.AverageFiberOnNonBleedingCycleDays);
+        Assert.Equal(0, summary.ComparableCycles);
+        Assert.Equal(0, summary.AverageCaloriesOnNonBleedingCycleDays);
         Assert.Equal(8, summary.AveragePainImpactOnDaysWithMeals);
         Assert.False(summary.HasEnoughNutritionData);
     }
 
-    [Fact]
-    public async Task GetCycleNutritionSummaryQueryHandler_WithEnoughGroupData_MarksSummaryReliable() {
+    [Theory]
+    [InlineData(1, 1, 0)]
+    [InlineData(2, 0, 0)]
+    [InlineData(2, 1, 0)]
+    [InlineData(1, 2, 0)]
+    [InlineData(2, 2, 3)]
+    public async Task NutritionComparison_RequiresTwoMealDaysInEachGroupPerCycle(int during, int after, int comparable) {
         var user = User.Create("cycle-nutrition-enough@example.com", "hash");
-        DateOnly startDate = new(2026, 4, 1);
-        var profile = CycleProfile.Create(user.Id, startDate);
+        DateOnly start = new(2026, 4, 1);
+        var profile = CycleProfile.Create(user.Id, start);
         profile.GrantConsent(CycleConsentPurpose.NutritionInsights, DateTime.UtcNow);
         foreach (int offset in (int[])[0, 28, 56, 84]) {
-            profile.UpsertBleedingEntry(startDate.AddDays(offset), BleedingType.Bleeding, CycleFlowLevel.Medium, painImpact: 6, notes: null);
+            DateOnly date = start.AddDays(offset);
+            profile.UpsertBleedingEntry(date, BleedingType.Bleeding, CycleFlowLevel.Medium, painImpact: null, notes: null);
+            MenstrualEpisode episode = profile.ConfirmPeriodStart(date);
+            profile.UpdateMenstrualEpisode(episode.Id, date, date.AddDays(4));
         }
+        var buckets = new List<MealNutritionStatisticsBucket>();
+        foreach (int offset in (int[])[0, 28, 56]) {
+            for (int i = 0; i < during; i++) {
+                buckets.Add(CreateNutritionBucket(start.AddDays(offset + i), 2100, 18));
+            }
+            for (int i = 0; i < after; i++) {
+                buckets.Add(CreateNutritionBucket(start.AddDays(offset + i + 5), 1800, 28));
+            }
+        }
+        GetCycleNutritionSummaryQueryHandler handler = CreateCycleNutritionSummaryHandler(
+            new InMemoryCycleRepository(profile), CreateStatisticsReadService(buckets), CreateCurrentUserAccessService(user));
 
+        CycleNutritionSummaryModel summary = Assert.IsType<CycleNutritionSummaryModel>(ResultAssert.Success(await handler.Handle(
+            new GetCycleNutritionSummaryQuery(user.Id.Value, start, start.AddDays(84)), CancellationToken.None)));
+
+        Assert.Multiple(
+            () => Assert.Equal(3, summary.CompletedCyclesAnalyzed),
+            () => Assert.Equal(comparable, summary.ComparableCycles),
+            () => Assert.Equal(comparable == 3, summary.HasEnoughNutritionData),
+            () => Assert.Equal(15, summary.BleedingDays),
+            () => Assert.Equal(15, summary.LoggedCycleDays),
+            () => Assert.Equal(3 * (during + after), summary.DaysWithMeals),
+            () => Assert.Equal(comparable > 0 ? 2100 : 0, summary.AverageCaloriesOnBleedingDays),
+            () => Assert.Equal(comparable > 0 ? 1800 : 0, summary.AverageCaloriesOnNonBleedingCycleDays));
+    }
+
+    [Fact]
+    public async Task NutritionComparison_ExcludedBoundaryEndsPriorCycleAndUnknownDaysStayUnclassified() {
+        var user = User.Create("cycle-boundaries@example.test", "hash");
+        DateOnly start = new(2026, 1, 1);
+        var profile = CycleProfile.Create(user.Id, start);
+        profile.GrantConsent(CycleConsentPurpose.NutritionInsights, DateTime.UtcNow);
+        foreach (int offset in (int[])[0, 1, 28, 56]) {
+            profile.UpsertBleedingEntry(start.AddDays(offset), BleedingType.Bleeding, CycleFlowLevel.Medium, painImpact: null, notes: null);
+        }
+        foreach (int offset in (int[])[7, 8]) {
+            profile.UpsertBleedingEntry(start.AddDays(offset), BleedingType.Bleeding, CycleFlowLevel.None, painImpact: null, notes: null);
+        }
+        profile.UpsertBleedingEntry(start.AddDays(9), BleedingType.Spotting, CycleFlowLevel.Light, painImpact: null, notes: null);
+        MenstrualEpisode excluded = profile.ConfirmPeriodStart(start.AddDays(28));
+        profile.UpdateMenstrualEpisode(excluded.Id, excluded.StartDate, start.AddDays(33), excludedFromPredictions: true);
+        profile.UpsertBleedingEntry(start.AddDays(33), BleedingType.Bleeding, CycleFlowLevel.Light, painImpact: null, notes: null);
         GetCycleNutritionSummaryQueryHandler handler = CreateCycleNutritionSummaryHandler(
             new InMemoryCycleRepository(profile),
             CreateStatisticsReadService([
-                CreateNutritionBucket(startDate, calories: 2100, fiber: 18),
-                CreateNutritionBucket(startDate.AddDays(1), calories: 1800, fiber: 28),
-                CreateNutritionBucket(startDate.AddDays(28), calories: 2050, fiber: 20),
-                CreateNutritionBucket(startDate.AddDays(29), calories: 1850, fiber: 26),
-                CreateNutritionBucket(startDate.AddDays(56), calories: 2000, fiber: 22),
-                CreateNutritionBucket(startDate.AddDays(57), calories: 1900, fiber: 24),
-            ]),
-            CreateCurrentUserAccessService(user));
+                CreateNutritionBucket(start, 2100, 18),
+                CreateNutritionBucket(start.AddDays(1), 1900, 20),
+                CreateNutritionBucket(start.AddDays(7), 1600, 22),
+                CreateNutritionBucket(start.AddDays(8), 1800, 26),
+                CreateNutritionBucket(start.AddDays(9), 4000, 30),
+                CreateNutritionBucket(start.AddDays(10), 4000, 30),
+                CreateNutritionBucket(start.AddDays(28), 4000, 30),
+                CreateNutritionBucket(start.AddDays(33), 4000, 30),
+            ]), CreateCurrentUserAccessService(user));
 
-        Result<CycleNutritionSummaryModel?> result = await handler.Handle(
-            new GetCycleNutritionSummaryQuery(user.Id.Value, startDate, startDate.AddDays(84)),
-            CancellationToken.None);
+        CycleNutritionSummaryModel summary = Assert.IsType<CycleNutritionSummaryModel>(ResultAssert.Success(await handler.Handle(
+            new GetCycleNutritionSummaryQuery(user.Id.Value, start, start.AddDays(56)), CancellationToken.None)));
 
-        ResultAssert.Success(result);
-        CycleNutritionSummaryModel summary = Assert.IsType<CycleNutritionSummaryModel>(result.Value);
-        Assert.True(summary.HasEnoughNutritionData);
-        Assert.Equal(3, summary.CompletedCyclesAnalyzed);
-        Assert.Equal(3, summary.ComparableCycles);
+        Assert.Multiple(
+            () => Assert.Equal(1, summary.CompletedCyclesAnalyzed),
+            () => Assert.Equal(1, summary.ComparableCycles),
+            () => Assert.False(summary.HasEnoughNutritionData),
+            () => Assert.Equal(5, summary.LoggedCycleDays),
+            () => Assert.Equal(6, summary.DaysWithMeals),
+            () => Assert.Equal(2, summary.BleedingDays),
+            () => Assert.Equal(2000, summary.AverageCaloriesOnBleedingDays),
+            () => Assert.Equal(1700, summary.AverageCaloriesOnNonBleedingCycleDays),
+            () => Assert.Equal(19, summary.AverageFiberOnBleedingDays),
+            () => Assert.Equal(24, summary.AverageFiberOnNonBleedingCycleDays));
     }
 
     [Fact]
@@ -280,7 +335,7 @@ public partial class CyclesFeatureTests {
 
         ResultAssert.Success(result);
         CycleNutritionSummaryModel summary = Assert.IsType<CycleNutritionSummaryModel>(result.Value);
-        Assert.Equal(1, summary.LoggedCycleDays);
+        Assert.Equal(2, summary.LoggedCycleDays);
         Assert.Equal(1, summary.DaysWithMeals);
         Assert.Equal(1, summary.BleedingDays);
         Assert.Equal(0, summary.AverageCaloriesOnNonBleedingCycleDays);

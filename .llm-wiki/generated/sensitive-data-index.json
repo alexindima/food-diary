@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2014,
+    "candidateFields": 2008,
     "credential": 198,
     "identity": 238,
-    "health": 948,
+    "health": 942,
     "financial": 209,
     "privateContent": 421,
     "boundaryFiles": 274,
@@ -4055,48 +4055,6 @@
       "type": "Guid",
       "path": "Modules/Cycles/Application/Commands/UpsertCycleFactor/UpsertCycleFactorCommand.cs",
       "line": 9
-    },
-    {
-      "category": "health",
-      "name": "Calories",
-      "type": "double",
-      "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 196
-    },
-    {
-      "category": "health",
-      "name": "NutritionDays",
-      "type": "IReadOnlyList<CycleNutritionDay>",
-      "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 201
-    },
-    {
-      "category": "health",
-      "name": "BleedingNutritionDays",
-      "type": "IReadOnlyList<CycleNutritionDay>",
-      "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 202
-    },
-    {
-      "category": "health",
-      "name": "NonBleedingNutritionDays",
-      "type": "IReadOnlyList<CycleNutritionDay>",
-      "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 203
-    },
-    {
-      "category": "health",
-      "name": "AverageBleedingCalories",
-      "type": "double",
-      "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 204
-    },
-    {
-      "category": "health",
-      "name": "AverageNonBleedingCalories",
-      "type": "double",
-      "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 205
     },
     {
       "category": "health",

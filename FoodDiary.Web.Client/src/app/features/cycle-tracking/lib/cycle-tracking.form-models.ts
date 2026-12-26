@@ -28,7 +28,7 @@ export type StartCycleFormModel = {
     fertilitySignalsConsentGranted: boolean;
 };
 
-export type CycleSettingsFormModel = Omit<StartCycleFormModel, 'trackingStartDate'>;
+export type CycleSettingsFormModel = Omit<StartCycleFormModel, 'trackingStartDate'> & { confirmFertilityRemoval: boolean };
 
 export type CycleDayFormModel = {
     date: string | null;
@@ -54,9 +54,9 @@ export type CycleDayFormModel = {
     notes: string | null;
 };
 
-export function createDefaultCycleDayFormModel(): CycleDayFormModel {
+export function createDefaultCycleDayFormModel(today = new Date()): CycleDayFormModel {
     return {
-        date: formatDateInputValue(new Date()),
+        date: formatDateInputValue(today),
         isBleeding: false,
         bleedingType: BLEEDING_TYPE_BLEEDING,
         flow: CYCLE_FLOW_MEDIUM,

@@ -18,10 +18,10 @@ namespace FoodDiary.Modules.Cycles.Application.Commands.UpsertCycleFactor;
 public sealed class UpsertCycleFactorCommandHandler(
     ICycleWriteRepository cycleRepository,
     ICurrentUserAccessService currentUserAccessService,
+    IUserLocalDayReader calendar,
     TimeProvider? timeProvider = null)
     : ICommandHandler<UpsertCycleFactorCommand, Result<CycleModel>> {
     public async Task<Result<CycleModel>> Handle(UpsertCycleFactorCommand command, CancellationToken cancellationToken) {
-        var currentDate = DateOnly.FromDateTime((timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime);
         Result<CycleProfileId> profileIdResult = RequiredIdParser.Parse(
             command.CycleProfileId,
             nameof(command.CycleProfileId),
@@ -43,6 +43,8 @@ public sealed class UpsertCycleFactorCommandHandler(
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<CycleModel>(userIdResult);
         }
+
+        DateOnly currentDate = await calendar.GetCurrentDayAsync(userIdResult.Value, cancellationToken);
 
         UserId userId = userIdResult.Value;
         CycleProfile? profile = await cycleRepository.GetByIdAsync(

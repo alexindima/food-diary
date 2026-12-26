@@ -4,7 +4,8 @@
         appearance="embedded"
         [locale]="locale()"
         [value]="selectedDate()"
-        [max]="today()"
+        [referenceToday]="today()"
+        [latestSelectableDate]="today()"
         [markers]="markers()"
         (dateSelected)="selectDate($event)"
     />

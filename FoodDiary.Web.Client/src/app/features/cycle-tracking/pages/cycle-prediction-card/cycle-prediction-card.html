@@ -7,7 +7,10 @@
                 <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.EXPECTED' | translate }}</span>
                 <strong class="cycle-tracking__prediction-date fd-ui-title-lg">{{ prediction.nextPeriodRangeLabel }}</strong>
                 <span class="fd-ui-body-sm">
-                    {{ 'CYCLE_TRACKING.PREDICTION_CONFIDENCE' | translate: { confidence: (prediction.confidenceKey | translate) } }}
+                    {{
+                        'CYCLE_TRACKING.PREDICTION_HISTORY_BODY'
+                            | translate: { count: prediction.completedCycleCount, sufficiency: (prediction.dataSufficiencyKey | translate) }
+                    }}
                 </span>
             </div>
         </div>
@@ -18,10 +21,8 @@
                     {{ prediction.ovulationRangeLabel }}
                 </span>
             }
-            @if (prediction.pmsRangeLabel) {
-                <span class="fd-ui-body-sm">
-                    <strong>{{ 'CYCLE_TRACKING.PRED_PMS' | translate }}:</strong> {{ prediction.pmsRangeLabel }}
-                </span>
+            @if (prediction.consistencyKey; as key) {
+                <span class="fd-ui-body-sm">{{ key | translate }}</span>
             }
         </div>
         <p class="cycle-tracking__disclaimer fd-ui-caption">
@@ -50,7 +51,7 @@
             <fd-ui-icon class="cycle-tracking__empty-icon" name="progress_activity" aria-hidden="true" />
             <strong class="fd-ui-title-sm">{{ prediction.limitedReasonKey ?? '' | translate }}</strong>
             <p class="fd-ui-body-sm">
-                {{ `${prediction.limitedReasonKey}_BODY` | translate: { confidence: (prediction.confidenceKey | translate) } }}
+                {{ `${prediction.limitedReasonKey}_BODY` | translate }}
             </p>
             <div [hidden]="prediction.limitedReasonKey !== 'CYCLE_TRACKING.PREDICTIONS_AMBIGUOUS'">
                 <fd-ui-button variant="secondary" fill="outline" (click)="historyRequested.emit()">

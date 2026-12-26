@@ -7,7 +7,7 @@ import { map } from 'rxjs';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { DashboardService, type DashboardSnapshotQuery } from '../api/dashboard.service';
 import type { NutritionDetailsData } from '../models/nutrition-details.types';
-import { getDashboardDateUtc } from './dashboard-date.utils';
+import { dashboardDayQuery } from './dashboard-date.utils';
 import { loadNutritionDay } from './nutrition-details.loader';
 import { hasMatchingNutritionTotal, nutritionDayProgress } from './nutrition-details.mapper';
 
@@ -42,9 +42,7 @@ export class NutritionDetailsFacade {
 
     private createQuery(): DashboardSnapshotQuery {
         return {
-            date: getDashboardDateUtc(this.data.date),
-            timeZoneOffsetMinutes: -this.data.date.getTimezoneOffset(),
-            timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+            ...dashboardDayQuery(this.data.date, this.data.timeZoneId),
             locale: resolveTranslateLanguage(this.translate),
         };
     }

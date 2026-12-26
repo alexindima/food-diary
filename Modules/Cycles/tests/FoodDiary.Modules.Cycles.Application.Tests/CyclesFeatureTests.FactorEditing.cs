@@ -17,7 +17,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(user.Id, start.AddDays(-1));
         CycleFactor factor = profile.UpsertFactor(CycleFactorType.HormonalContraception, start, endDate: null, notes: "original");
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
         DateTime? profileModified = profile.ModifiedOnUtc;
         DateTime? factorModified = factor.ModifiedOnUtc;
         var command = new UpsertCycleFactorCommand(user.Id.Value, profile.Id.Value,
@@ -49,7 +49,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(owner.Id, new DateOnly(2026, 4, 1));
         CycleFactor factor = profile.UpsertFactor(CycleFactorType.HormonalContraception, new DateOnly(2026, 4, 2), endDate: null, notes: "private");
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(caller));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(caller), CreateCalendar());
         Result<CycleModel> result = await handler.Handle(new UpsertCycleFactorCommand(caller.Id.Value, profile.Id.Value,
             (int)factor.Type, new DateOnly(2026, 4, 3), EndDate: null, Notes: null, ClearNotes: true, FactorId: factor.Id.Value), CancellationToken.None);
         ResultAssert.Failure(result);
@@ -64,7 +64,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         CycleFactor factor = profile.UpsertFactor(CycleFactorType.HormonalContraception, new DateOnly(2026, 4, 2), endDate: null, notes: "note");
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
         Result<CycleModel> result = await handler.Handle(new UpsertCycleFactorCommand(user.Id.Value, profile.Id.Value,
             (int)CycleFactorType.NonHormonalContraception, new DateOnly(2026, 4, 3), EndDate: null, Notes: null, ClearNotes: false, FactorId: factor.Id.Value), CancellationToken.None);
         ResultAssert.Success(result);
@@ -81,7 +81,7 @@ public partial class CyclesFeatureTests {
         CycleFactor factor = profile.UpsertFactor(CycleFactorType.HormonalContraception, new DateOnly(2026, 4, 2), endDate: null, notes: "first");
         profile.UpsertFactor(factor.Type, new DateOnly(2026, 4, 3), endDate: null, notes: "second");
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
         Result<CycleModel> result = await handler.Handle(new UpsertCycleFactorCommand(user.Id.Value, profile.Id.Value,
             (int)factor.Type, new DateOnly(2026, 4, 3), EndDate: null, Notes: "changed", ClearNotes: false, FactorId: factor.Id.Value), CancellationToken.None);
         ResultAssert.Failure(result);
@@ -98,7 +98,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("factor-missing@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
         Result<CycleModel> result = await handler.Handle(new UpsertCycleFactorCommand(user.Id.Value, profile.Id.Value,
             (int)CycleFactorType.HormonalContraception, new DateOnly(2026, 4, 2), EndDate: null, Notes: null, ClearNotes: false, FactorId:
             empty ? Guid.Empty : Guid.NewGuid()), CancellationToken.None);

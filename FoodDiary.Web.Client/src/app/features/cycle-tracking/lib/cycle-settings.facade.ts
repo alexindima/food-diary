@@ -1,6 +1,6 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { disabled, form, max, min, required, submit, validate } from '@angular/forms/signals';
+import { disabled, form, hidden, max, min, required, submit, validate } from '@angular/forms/signals';
 import { concatMap, filter, firstValueFrom, type Observable, of, take, takeUntil, tap } from 'rxjs';
 
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
@@ -40,7 +40,7 @@ export class CycleSettingsFacade {
     private readonly cycleProfileId = computed(() => this.state.cycle()?.id);
     private readonly cycleProfileChanges = toObservable(this.cycleProfileId);
     public readonly startCycleModel = signal<StartCycleFormModel>({
-        trackingStartDate: formatDateInputValue(new Date()),
+        trackingStartDate: formatDateInputValue(this.state.today()),
         mode: CYCLE_TRACKING_MODE_PERIOD_TRACKING,
         averageCycleLength: DEFAULT_AVERAGE_CYCLE_LENGTH,
         averagePeriodLength: DEFAULT_AVERAGE_PERIOD_LENGTH,
@@ -89,6 +89,7 @@ export class CycleSettingsFacade {
     );
 
     public readonly settingsModel = signal<CycleSettingsFormModel>({
+        confirmFertilityRemoval: false,
         mode: CYCLE_TRACKING_MODE_PERIOD_TRACKING,
         averageCycleLength: DEFAULT_AVERAGE_CYCLE_LENGTH,
         averagePeriodLength: DEFAULT_AVERAGE_PERIOD_LENGTH,
@@ -112,6 +113,10 @@ export class CycleSettingsFacade {
         this.settingsModel,
         path => {
             disabled(path, { when: () => this.state.isSettingsBusy() });
+            hidden(path.confirmFertilityRemoval, {
+                when: ({ valueOf }) => !this.state.fertilityConsentGranted() || valueOf(path.fertilitySignalsConsentGranted),
+            });
+            required(path.confirmFertilityRemoval);
             required(path.goal);
             required(path.reproductiveState);
             validate(path.averageCycleLength, ({ value }) =>
@@ -144,6 +149,7 @@ export class CycleSettingsFacade {
             return;
         }
         this.settingsForm().reset({
+            confirmFertilityRemoval: false,
             mode: cycle.mode,
             averageCycleLength: cycle.averageCycleLength,
             averagePeriodLength: cycle.averagePeriodLength,

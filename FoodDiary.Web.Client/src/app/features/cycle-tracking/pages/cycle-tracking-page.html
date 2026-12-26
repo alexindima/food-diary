@@ -81,6 +81,7 @@
                             class="cycle-tracking__form-control"
                             [label]="'CYCLE_TRACKING.TRACKING_START_DATE' | translate"
                             [formField]="startCycleForm.trackingStartDate"
+                            [latestDate]="today()"
                         />
                         <fd-ui-select
                             class="cycle-tracking__form-control"
@@ -108,8 +109,8 @@
                         <fd-ui-checkbox class="cycle-tracking__form-control" [formField]="startCycleForm.fertilitySignalsConsentGranted">
                             {{ 'CYCLE_TRACKING.CONSENT_FERTILITY' | translate }}
                         </fd-ui-checkbox>
-                        <fd-ui-checkbox class="cycle-tracking__form-control" [formField]="startCycleForm.discreetNotifications">
-                            {{ 'CYCLE_TRACKING.DISCREET_NOTIFICATIONS' | translate }}
+                        <fd-ui-checkbox class="cycle-tracking__form-control" [formField]="startCycleForm.hideFromDashboard">
+                            {{ 'CYCLE_TRACKING.HIDE_FROM_DASHBOARD' | translate }}
                         </fd-ui-checkbox>
                     </div>
                     <div class="cycle-tracking__actions fd-ui-actions">
@@ -176,6 +177,7 @@
                 </summary>
                 <div class="cycle-tracking__details-content fd-stack fd-gap-card-content">
                     <fd-cycle-calendar-card
+                        [profileDay]="today()"
                         [cycle]="renderedCycle"
                         [locale]="appLocale()"
                         [selectedDate]="selectedDate()"
@@ -277,11 +279,13 @@
 @if (isDayEditorOpen()) {
     <fd-cycle-day-editor-drawer
         data-tour-id="cycle-tracking-day-log"
+        [profileDay]="today()"
         [dayForm]="dayForm"
         [isSaving]="isSavingDay()"
         [isMutationPending]="isProfileMutationPending()"
         [saveError]="dayError()"
         [editingDate]="editingDayDate()"
+        [confirmedPeriod]="dayPeriod()"
         [ovulationTestOptions]="ovulationTestOptions()"
         [fertilityEnabled]="fertilityConsentGranted()"
         (closed)="closeDayEditor()"

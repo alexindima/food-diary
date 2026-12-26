@@ -18,7 +18,7 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { cycleDateKey } from '../../../../shared/lib/cycle-calendar.utils';
 import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type { CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
-import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { DashboardLocalDayFacade } from '../../lib/dashboard-local-day.facade';
 import { CycleQuickCheckComponent } from './cycle-quick-check';
 import { buildCycleWeek } from './cycle-week';
 
@@ -30,7 +30,7 @@ import { buildCycleWeek } from './cycle-week';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleSummaryCardComponent {
-    private readonly localDay = inject(CurrentLocalDayService);
+    private readonly localDay = inject(DashboardLocalDayFacade);
     private readonly injector = inject(Injector);
 
     public readonly cycle = input.required<CycleResponse | null>();

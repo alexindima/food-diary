@@ -1,4 +1,6 @@
 import { normalizeEndOfUtcDay, normalizeStartOfLocalDay, normalizeStartOfUtcDay } from '../../../shared/lib/local-date.utils';
+import { MINUTES_PER_HOUR, MS_PER_HOUR, MS_PER_MINUTE } from '../../../shared/lib/time.constants';
+import { dateInProfileZone, profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
 
 const DATE_YEAR_LENGTH = 4;
 const HYDRATION_DAY_HOUR = 12;
@@ -25,9 +27,31 @@ export function getDashboardDateUtc(date: Date): Date {
     return normalizeStartOfUtcDay(date);
 }
 
-export function getHydrationDateUtc(date: Date, now: Date = new Date()): Date {
-    if (normalizeDate(date).getTime() === normalizeDate(now).getTime()) {
+function offsetMinutes(timeZone: string, wallTime: number): number {
+    const format = new Intl.DateTimeFormat('en', { timeZone, timeZoneName: 'longOffset' });
+    function offsetAt(instant: number): number {
+        const value = format.formatToParts(instant).find(part => part.type === 'timeZoneName')?.value;
+        const match = /^GMT([+-])(\d{2}):(\d{2})$/.exec(value ?? '');
+        return match === null ? 0 : (match[1] === '-' ? -1 : 1) * (Number(match[2]) * MINUTES_PER_HOUR + Number(match[3]));
+    }
+    // A DST transition may fall between UTC midnight and the selected zone's midnight.
+    return offsetAt(wallTime - offsetAt(wallTime) * MS_PER_MINUTE);
+}
+
+export function dashboardDayQuery(selected: Date, timeZoneId: string): { date: Date; timeZoneId: string; timeZoneOffsetMinutes: number } {
+    const date = getDashboardDateUtc(selected);
+    return { date, timeZoneId, timeZoneOffsetMinutes: offsetMinutes(timeZoneId, date.getTime()) };
+}
+
+export function getHydrationDateUtc(date: Date, now: Date = new Date(), timeZoneId?: string): Date {
+    const format = profileDayFormatter(timeZoneId);
+    const today = format === null ? normalizeDate(now) : dateInProfileZone(format, now.getTime());
+    if (normalizeDate(date).getTime() === today.getTime()) {
         return new Date(now);
+    }
+    if (format !== null) {
+        const noon = getDashboardDateUtc(date).getTime() + HYDRATION_DAY_HOUR * MS_PER_HOUR;
+        return new Date(noon - offsetMinutes(format.resolvedOptions().timeZone, noon) * MS_PER_MINUTE);
     }
     return new Date(date.getFullYear(), date.getMonth(), date.getDate(), HYDRATION_DAY_HOUR, START_OF_DAY_MINUTE, START_OF_DAY_SECOND);
 }

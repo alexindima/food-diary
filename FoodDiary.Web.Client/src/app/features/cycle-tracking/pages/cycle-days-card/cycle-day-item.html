@@ -5,12 +5,14 @@
             <div class="cycle-tracking__day-date fd-ui-stat-value">{{ item().dateLabel }}</div>
         </div>
         <div class="cycle-tracking__day-actions fd-row fd-gap-xs fd-align-center">
-            <div
-                class="cycle-tracking__day-badge fd-ui-pill fd-ui-pill--compact fd-ui-pill--primary fd-ui-meta-text"
-                [class.cycle-tracking__day-badge--period]="item().badgeLabelKey === 'CYCLE_TRACKING.BADGE_PERIOD'"
-            >
-                {{ item().badgeLabelKey | translate }}
-            </div>
+            @if (!item().episodeOnly) {
+                <div
+                    class="cycle-tracking__day-badge fd-ui-pill fd-ui-pill--compact fd-ui-pill--primary fd-ui-meta-text"
+                    [class.cycle-tracking__day-badge--period]="item().badgeLabelKey === 'CYCLE_TRACKING.BADGE_PERIOD'"
+                >
+                    {{ item().badgeLabelKey | translate }}
+                </div>
+            }
             @if (item().isPeriodStart) {
                 <div class="fd-ui-pill fd-ui-pill--compact fd-ui-pill--secondary fd-ui-meta-text">
                     {{
@@ -24,8 +26,8 @@
                 size="sm"
                 fill="text"
                 variant="secondary"
-                icon="edit"
-                [ariaLabel]="'CYCLE_TRACKING.EDIT_DAY' | translate"
+                [icon]="item().episodeOnly ? 'add' : 'edit'"
+                [ariaLabel]="(item().episodeOnly ? 'CYCLE_TRACKING.LOG_SELECTED_DAY' : 'CYCLE_TRACKING.EDIT_DAY') | translate"
                 [disabled]="isRequestPending()"
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
                 (click)="editDay.emit(item().date)"
@@ -44,27 +46,25 @@
                     (click)="confirmPeriodStart.emit(item().date)"
                 />
             }
-            <fd-ui-button
-                type="button"
-                size="sm"
-                fill="text"
-                variant="danger"
-                icon="delete"
-                [loading]="isClearing()"
-                [disabled]="isRequestPending() || isMutationPending()"
-                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                [ariaLabel]="'CYCLE_TRACKING.CLEAR_DAY' | translate"
-                (click)="clearDay.emit(item().date)"
-            />
+            @if (!item().episodeOnly) {
+                <fd-ui-button
+                    type="button"
+                    size="sm"
+                    fill="text"
+                    variant="danger"
+                    icon="delete"
+                    [loading]="isClearing()"
+                    [disabled]="isRequestPending() || isMutationPending()"
+                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                    [ariaLabel]="'CYCLE_TRACKING.CLEAR_DAY' | translate"
+                    (click)="clearDay.emit(item().date)"
+                />
+            }
         </div>
     </div>
-    @if (item().bleedingSummaryItems.length > 0) {
-        <fd-cycle-day-bleeding-summary [item]="item()" />
-    }
+    <fd-cycle-day-bleeding-summary [item]="item()" />
     <fd-cycle-day-observations [item]="item()" />
-    @if (item().carePromptItems.length > 0) {
-        <fd-cycle-day-care-prompts [items]="item().carePromptItems" />
-    }
+    <fd-cycle-day-care-prompts [items]="item().carePromptItems" />
     @if (item().notes) {
         <p class="cycle-tracking__day-notes fd-ui-caption">{{ item().notes }}</p>
     }

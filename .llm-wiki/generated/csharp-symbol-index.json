@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5405,
-    "symbols": 5386,
+    "sourceFiles": 5407,
+    "symbols": 5389,
     "interfaceImplementationLinks": 255,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2768,
+      "class": 2770,
       "enum": 85,
       "interface": 507,
-      "record": 1862,
+      "record": 1863,
       "record class": 5,
       "record struct": 149,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2365,
+      "Other": 2368,
       "Query": 342,
       "QueryHandler": 253,
       "ReadModelRepository": 33,
@@ -10975,7 +10975,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetCycleNutritionSummaryQuery",
@@ -10997,6 +10997,20 @@
       "role": "Validator",
       "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQueryValidator.cs",
       "line": 5
+    },
+    {
+      "name": "CycleHistory",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Cycles/Application/Services/CycleHistory.cs",
+      "line": 7
+    },
+    {
+      "name": "CycleStart",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Cycles/Application/Services/CycleHistory.cs",
+      "line": 8
     },
     {
       "name": "CyclePredictionRevisionService",
@@ -12089,6 +12103,13 @@
       "role": "Other",
       "path": "Modules/Dashboard/Application/Services/DashboardBuildContext.cs",
       "line": 7
+    },
+    {
+      "name": "DashboardCycleProjection",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dashboard/Application/Services/DashboardCycleProjection.cs",
+      "line": 5
     },
     {
       "name": "DashboardMapping",
@@ -14713,7 +14734,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Export/Application/Services/CycleCsvGenerator.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "DiaryCsvGenerator",

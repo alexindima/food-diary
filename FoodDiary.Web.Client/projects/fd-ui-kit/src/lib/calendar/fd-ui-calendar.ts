@@ -68,7 +68,8 @@ export class FdUiCalendarComponent {
     private readonly language = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translateService.getCurrentLang() ?? this.defaultLocale,
     });
-    private readonly today = computed(() => this.stripTime(this.localDay.today()));
+    public readonly referenceToday = input<Date | null>(null);
+    private readonly today = computed(() => this.stripTime(this.referenceToday() ?? this.localDay.today()));
     private pendingFocusDate: Date | null = null;
 
     public readonly value = model<Date | null>(null);
@@ -77,6 +78,7 @@ export class FdUiCalendarComponent {
     private readonly activeDate = linkedSignal(() => this.value() ?? untracked(this.displayMonth) ?? this.today());
     public readonly min = input<Date | null>(null);
     public readonly max = input<Date | null>(null);
+    public readonly latestSelectableDate = input<Date | null>(null);
     public readonly weekStartsOn = input<0 | 1>(1);
     public readonly selectionMode = input<FdUiCalendarSelectionMode>('date');
     public readonly appearance = input<FdUiCalendarAppearance>('standalone');
@@ -300,7 +302,9 @@ export class FdUiCalendarComponent {
     private isSelectionOutOfRange(date: Date): boolean {
         const comparableDate = this.selectionMode() === 'week' ? this.startOfWeek(date) : date;
         const minimum = this.min();
-        const maximum = this.max();
+        const max = this.max();
+        const latest = this.latestSelectableDate();
+        const maximum = latest !== null && (max === null || latest < max) ? latest : max;
         const comparableMinimum = minimum !== null && this.selectionMode() === 'week' ? this.startOfWeek(minimum) : minimum;
         const comparableMaximum = maximum !== null && this.selectionMode() === 'week' ? this.startOfWeek(maximum) : maximum;
         return this.isOutOfRange(comparableDate, comparableMinimum, comparableMaximum);

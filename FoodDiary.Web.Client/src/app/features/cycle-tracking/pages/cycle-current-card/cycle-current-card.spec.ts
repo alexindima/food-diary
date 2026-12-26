@@ -97,8 +97,7 @@ describe('CycleCurrentCardComponent', () => {
             },
             nextPeriodRangeLabel: 'Apr 29 - May 1',
             ovulationRangeLabel: 'Apr 15 - Apr 16',
-            pmsRangeLabel: 'Apr 23 - Apr 28',
-            confidenceKey: 'CYCLE_TRACKING.CONFIDENCE_MEDIUM',
+            consistencyKey: null,
             hasPredictionRanges: true,
             limitedReasonKey: null,
         });
@@ -111,7 +110,7 @@ describe('CycleCurrentCardComponent', () => {
         expect(getText()).toContain('CYCLE_TRACKING.FACTOR_SINCE');
         expect(getText()).toContain('Apr 29 - May 1');
         expect(getText()).toContain('Apr 15 - Apr 16');
-        expect(getText()).toContain('Apr 23 - Apr 28');
+        expect(getText()).not.toContain('CYCLE_TRACKING.PRED_PMS');
     });
 });
 

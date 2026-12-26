@@ -58,3 +58,22 @@ export function calculateCycleDayNumber(startDateKey: string | null, dateKey: st
     // A new cycle starts only with a recorded episode, even if a forecast window has passed.
     return (date.getTime() - start.getTime()) / MS_PER_DAY + 1;
 }
+
+// Display rule only. After two full calendar months without a new start, show
+// the last recorded date instead of claiming that this is still the same cycle.
+export function isCycleHistoryGap(start: string | null, selected: string, range: { end: string } | null): boolean {
+    const recorded = parseCalendarDateUtc(start);
+    if (start === null || recorded === null) {
+        return false;
+    }
+    if (range !== null && range.end >= start) {
+        return selected > range.end;
+    }
+    const monthsWithoutStart = 2;
+    recorded.setUTCMonth(recorded.getUTCMonth() + monthsWithoutStart);
+    return selected >= formatCalendarKey(recorded);
+}
+
+function formatCalendarKey(date: Date): string {
+    return date.toISOString().slice(0, CALENDAR_DATE_LENGTH);
+}

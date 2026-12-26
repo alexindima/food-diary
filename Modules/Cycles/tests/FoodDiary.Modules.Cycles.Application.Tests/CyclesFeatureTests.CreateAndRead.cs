@@ -1,4 +1,7 @@
+using System.Globalization;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FluentValidation.Results;
+using FoodDiary.Modules.Cycles.Application.Commands.ConfirmPeriodStart;
 using FoodDiary.Modules.Cycles.Domain.Entities;
 using FoodDiary.Modules.Cycles.Domain.Contracts.Enums;
 using FoodDiary.Results;
@@ -12,6 +15,37 @@ namespace FoodDiary.Modules.Cycles.Application.Tests;
 
 public partial class CyclesFeatureTests {
 
+    [Theory]
+    [InlineData("Europe/Moscow", "2026-03-25T21:30:00Z")]
+    [InlineData("America/Los_Angeles", "2026-03-27T01:30:00Z")]
+    [InlineData("Asia/Kathmandu", "2026-03-25T18:30:00Z")]
+    public async Task ConfirmAndRead_UseProfileDateUnlessDashboardSpecifiesAnotherDay(string zone, string instant) {
+        var user = User.Create("profile-calendar@example.com", "hash");
+        DateOnly start = new(2026, 1, 1);
+        var profile = CycleProfile.Create(user.Id, start);
+        foreach (int offset in (int[])[0, 28, 56]) {
+            profile.ConfirmPeriodStart(start.AddDays(offset));
+        }
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture));
+        IUserLocalDayReader calendar = CreateCalendar(clock, zone);
+        var repository = new InMemoryCycleRepository(profile);
+        ICurrentUserAccessService access = CreateCurrentUserAccessService(user);
+        var confirm = new ConfirmPeriodStartCommandHandler(repository, access, calendar, clock);
+        var read = new GetCurrentCycleQueryHandler(repository, access, calendar, clock);
+        var today = new DateOnly(2026, 3, 26);
+        CycleModel saved = ResultAssert.Success(await confirm.Handle(
+            new ConfirmPeriodStartCommand(user.Id.Value, profile.Id.Value, today), CancellationToken.None));
+        CycleModel current = Assert.IsType<CycleModel>(ResultAssert.Success(await read.Handle(
+            new GetCurrentCycleQuery(user.Id.Value), CancellationToken.None)));
+        CycleModel yesterday = Assert.IsType<CycleModel>(ResultAssert.Success(await read.Handle(
+            new GetCurrentCycleQuery(user.Id.Value, today.AddDays(-1)), CancellationToken.None)));
+
+        Assert.Equal(new DateOnly(2026, 4, 21), saved.Predictions?.NextPeriodStartFrom);
+        Assert.Equal(saved.Predictions?.NextPeriodStartFrom, current.Predictions?.NextPeriodStartFrom);
+        Assert.Null(yesterday.Predictions?.NextPeriodStartFrom);
+    }
+
     [Fact]
     public async Task GetCurrentCycleQueryHandler_WithInjectedClock_UsesThatDateForPrediction() {
         var user = User.Create("cycle-fixed-clock@example.com", "hash");
@@ -23,7 +57,7 @@ public partial class CyclesFeatureTests {
         TimeProvider clock = Substitute.For<TimeProvider>();
         clock.GetUtcNow().Returns(new DateTimeOffset(2026, 4, 1, 0, 0, 0, TimeSpan.Zero));
         var handler = new GetCurrentCycleQueryHandler(
-            new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), clock);
+            new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), CreateCalendar(clock), clock);
 
         Result<CycleModel?> result = await handler.Handle(new GetCurrentCycleQuery(user.Id.Value), CancellationToken.None);
 
@@ -46,7 +80,7 @@ public partial class CyclesFeatureTests {
         TimeProvider clock = Substitute.For<TimeProvider>();
         profile.UpsertFactor(CycleFactorType.HormonalContraception, new DateOnly(2026, 4, 26), endDate: null, notes: null);
         clock.GetUtcNow().Returns(new DateTimeOffset(2026, 4, 25, 21, 0, 0, TimeSpan.Zero));
-        var handler = new GetCurrentCycleQueryHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), clock);
+        var handler = new GetCurrentCycleQueryHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), CreateCalendar(clock), clock);
         CycleModel local = Assert.IsType<CycleModel>(ResultAssert.Success(await handler.Handle(new GetCurrentCycleQuery(user.Id.Value, new DateOnly(2026, 4, 26)), CancellationToken.None)));
         CycleModel utc = Assert.IsType<CycleModel>(ResultAssert.Success(await handler.Handle(new GetCurrentCycleQuery(user.Id.Value), CancellationToken.None)));
         Assert.Equal(new DateOnly(2026, 4, 25), Assert.IsType<CyclePredictionsModel>(utc.Predictions).NextPeriodStartTo);
@@ -80,7 +114,7 @@ public partial class CyclesFeatureTests {
     public async Task CreateCycleCommandHandler_WithDeletedUser_ReturnsAccountDeleted() {
         var user = User.Create("deleted-cycle@example.com", "hash");
         user.MarkDeleted(DateTime.UtcNow);
-        var handler = new CreateCycleCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new CreateCycleCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar(), TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(CreateCommand(user.Id.Value), CancellationToken.None);
 
@@ -92,7 +126,7 @@ public partial class CyclesFeatureTests {
     public async Task CreateCycleCommandHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new CreateCycleCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(User.Create("cycle-create-empty-user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("cycle-create-empty-user@example.com", "hash")), CreateCalendar(), TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(CreateCommand(Guid.Empty), CancellationToken.None);
 
@@ -103,7 +137,7 @@ public partial class CyclesFeatureTests {
     [Fact]
     public async Task CreateCycleCommandHandler_WithoutExplicitConsent_ReturnsValidationFailure() {
         var user = User.Create("cycle-create-consent@example.com", "hash");
-        var handler = new CreateCycleCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new CreateCycleCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar(), TimeProvider.System);
         CreateCycleCommand command = CreateCommand(user.Id.Value) with { CycleTrackingConsentGranted = false };
 
         Result<CycleModel> result = await handler.Handle(command, CancellationToken.None);
@@ -116,7 +150,7 @@ public partial class CyclesFeatureTests {
     public async Task CreateCycleCommandHandler_ForNewProfile_AppliesOptionalConsents() {
         var user = User.Create("cycle-create-new@example.com", "hash");
         var repository = new NoopCycleRepository();
-        var handler = new CreateCycleCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new CreateCycleCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar(), TimeProvider.System);
         CreateCycleCommand command = CreateCommand(user.Id.Value) with {
             CycleTrackingConsentGranted = true,
             NutritionInsightsConsentGranted = true,
@@ -140,7 +174,7 @@ public partial class CyclesFeatureTests {
             new DateOnly(2026, 4, 1),
             notes: "old");
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new CreateCycleCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new CreateCycleCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar(), TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(
             new CreateCycleCommand(

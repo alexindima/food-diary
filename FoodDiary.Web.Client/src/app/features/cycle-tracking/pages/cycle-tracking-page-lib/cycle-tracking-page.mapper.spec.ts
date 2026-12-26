@@ -31,6 +31,7 @@ import {
     CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION,
     CYCLE_TRACKING_MODE_PREGNANCY,
     CYCLE_TRACKING_MODE_TRYING_TO_CONCEIVE,
+    MENSTRUAL_EPISODE_STATUS_CONFIRMED,
     OVULATION_TEST_RESULT_NEGATIVE,
     OVULATION_TEST_RESULT_POSITIVE,
 } from '../../../../shared/models/cycle.data';
@@ -146,6 +147,43 @@ const FERTILITY_SIGNAL: FertilitySignal = {
 };
 
 describe('cycle tracking page mapper', () => {
+    it('shows confirmed starts in date order without inventing logged days or duplicating matching notes', () => {
+        const startDate = calendarDate('2026-04-02');
+        const options = {
+            locale: 'en-US',
+            menstrualEpisodes: [
+                {
+                    id: entityId<'menstrual-episode'>('episode-1'),
+                    cycleProfileId: CYCLE.id,
+                    startDate,
+                    endDate: calendarDate('2026-04-05'),
+                    status: MENSTRUAL_EPISODE_STATUS_CONFIRMED,
+                    excludedFromPredictions: false,
+                },
+            ],
+        };
+        const items = buildCycleDayItems([], [SYMPTOM_ENTRY], [], options);
+        expect(items.map(item => item.date)).toEqual([SYMPTOM_ENTRY.date, startDate]);
+        expect(items[0]?.confirmedPeriodLabel).toContain('Apr 5');
+        expect(items[1]).toMatchObject({ episodeOnly: true, isPeriodStartConfirmed: true });
+        expect(buildCycleObservationsView(items).trackedDayCount).toBe(1);
+        const withNotes = buildCycleDayItems([], [], [], {
+            ...options,
+            dayNotes: [{ date: BLEEDING_ENTRY.date, notes: 'Recorded' }],
+        });
+        expect(withNotes).toHaveLength(1);
+        expect(withNotes[0]).toMatchObject({ episodeOnly: false, isPeriodStartConfirmed: true, notes: 'Recorded' });
+    });
+
+    it('shows a severe pain prompt once even when there is no bleeding or pain is logged both ways', () => {
+        const symptom = { ...SYMPTOM_ENTRY, intensity: SEVERE_PAIN_VALUE };
+        const bleeding = { ...BLEEDING_ENTRY, date: symptom.date, painImpact: SEVERE_PAIN_VALUE };
+        for (const entries of [[], [bleeding]]) {
+            const items = buildCycleDayItems(entries, [symptom], [], 'en-US');
+            expect(items[0]?.carePromptItems).toEqual([{ id: 'severe-pain', textKey: 'CYCLE_TRACKING.CARE_SEVERE_PAIN' }]);
+        }
+    });
+
     it('builds current cycle view with formatted start date', () => {
         const view = buildCycleCurrentView(CYCLE, 'en-US');
 
@@ -264,7 +302,7 @@ describe('cycle tracking overview mapper', () => {
     });
 });
 
-it('marks a confirmed episode without inventing daily bleeding or notes for the interval', () => {
+it('marks the confirmed period through its last day without extending an open episode', () => {
     const start = '2026-04-13';
     const episode = {
         id: entityId<'menstrual-episode'>('manual-start'),
@@ -284,7 +322,8 @@ it('marks a confirmed episode without inventing daily bleeding or notes for the 
     );
     expect(closed?.hasEntry).toBe(false);
     expect(closed?.days.filter(day => day.isTracked).map(day => day.dateKey)).toEqual([start, '2026-04-14', '2026-04-15']);
-    expect(closed?.days.some(day => day.isBleeding)).toBe(false);
+    expect(open?.days.filter(day => day.isBleeding).map(day => day.dateKey)).toEqual([start]);
+    expect(closed?.days.filter(day => day.isBleeding).map(day => day.dateKey)).toEqual([start, '2026-04-14', '2026-04-15']);
 });
 
 describe('cycle diary calendar boundaries', () => {
@@ -452,8 +491,7 @@ describe('cycle tracking prediction mapper', () => {
             },
             nextPeriodRangeLabel: 'Apr 29 - May 1',
             ovulationRangeLabel: 'Apr 15 - Apr 16',
-            pmsRangeLabel: '',
-            confidenceKey: 'CYCLE_TRACKING.CONFIDENCE_MEDIUM',
+            consistencyKey: null,
             dataSufficiencyKey: 'CYCLE_TRACKING.SUFFICIENCY_UNAVAILABLE',
             completedCycleCount: 0,
             usedEpisodeCount: 0,
@@ -488,7 +526,6 @@ describe('missing cycle forecasts', () => {
         expect(view?.nextPeriodRangeLabel).toBe('');
         expect(view?.hasPredictionRanges).toBe(false);
         expect(view?.ovulationRangeLabel).toBe('');
-        expect(view?.pmsRangeLabel).toBe('');
     });
 
     it('marks prediction as limited when backend returns no date ranges', () => {
@@ -867,18 +904,13 @@ describe('Notes-only day history', () => {
     });
 });
 
-describe('cycle prediction confidence localization', () => {
+describe('cycle prediction history and spread localization', () => {
     it.each([
         ['Established', 'Low', 'SUFFICIENCY_ESTABLISHED'],
         ['Limited', 'High', 'SUFFICIENCY_LIMITED'],
         ['Insufficient', 'High', 'SUFFICIENCY_INSUFFICIENT'],
         ['Unavailable', 'High', 'SUFFICIENCY_UNAVAILABLE'],
         ['FutureValue', 'High', 'SUFFICIENCY_UNAVAILABLE'],
-        [undefined, 'Learning', 'CONFIDENCE_LEARNING'],
-        [undefined, 'Low', 'CONFIDENCE_LOW'],
-        [undefined, 'Medium', 'CONFIDENCE_MEDIUM'],
-        [undefined, 'Moderate', 'CONFIDENCE_MEDIUM'],
-        [undefined, 'High', 'CONFIDENCE_HIGH'],
         [undefined, 'FutureValue', 'SUFFICIENCY_UNAVAILABLE'],
     ])('maps sufficiency %s and legacy confidence %s to localized copy', (dataSufficiency, confidence, key) => {
         const view = buildCyclePredictionView(
@@ -890,12 +922,14 @@ describe('cycle prediction confidence localization', () => {
                 pmsWindowStart: null,
                 pmsWindowEnd: null,
                 dataSufficiency,
+                patternConsistency: 'Limited',
                 confidence,
                 rationale: '',
             },
             'ru-RU',
         );
 
-        expect(view?.confidenceKey).toBe(`CYCLE_TRACKING.${key}`);
+        expect(view?.consistencyKey).toBe('CYCLE_TRACKING.LENGTHS_VARY');
+        expect(view?.dataSufficiencyKey).toBe(`CYCLE_TRACKING.${key}`);
     });
 });

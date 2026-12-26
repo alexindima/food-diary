@@ -20,7 +20,7 @@ function setup(): {
     dialog: { open: ReturnType<typeof vi.fn> };
 } {
     const date = new Date('2026-10-28T00:00:00');
-    const dashboard = { selectedDate: signal(date), openMealDetailsAsync: vi.fn() };
+    const dashboard = { selectedDate: signal(date), timeZoneId: signal('Asia/Tokyo'), openMealDetailsAsync: vi.fn() };
     const layout = { isEditingLayout: signal(false) };
     const navigation = { navigateToMealListAsync: vi.fn(), navigateToGoalsAsync: vi.fn() };
     const dialog = { open: vi.fn() };
@@ -46,7 +46,10 @@ describe('Dashboard nutrition dialog facade', () => {
         await vi.waitFor(() => {
             expect(dialog.open).toHaveBeenCalledOnce();
         });
-        expect(dialog.open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: { date, metric: 'protein' } }));
+        expect(dialog.open).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ data: { date, metric: 'protein', timeZoneId: 'Asia/Tokyo' } }),
+        );
         const meal = nutritionMealFixture({ id: 'outside-preview' });
         closed.next({ kind: 'meal', meal });
         await first;

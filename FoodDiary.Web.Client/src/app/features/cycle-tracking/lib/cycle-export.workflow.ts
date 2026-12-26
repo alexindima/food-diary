@@ -5,7 +5,7 @@ import { finalize } from 'rxjs';
 import type { ExportService } from '../../../shared/api/export.service';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import type { CycleResponse } from '../../../shared/models/cycle.data';
-import type { CycleExportRange } from './cycle-export-range';
+import { type CycleExportRange, defaultCycleExportRange } from './cycle-export-range';
 import { toCycleDateKey } from './cycle-tracking.mapper';
 
 export function runCycleExport(
@@ -20,9 +20,11 @@ export function runCycleExport(
         return;
     }
 
+    const { dateFrom, dateTo } =
+        selectedRange ?? defaultCycleExportRange(toCycleDateKey(cycle.trackingStartDate), formatDateInputValue(new Date()));
     const range = {
-        dateFrom: selectedRange?.dateFrom ?? toCycleDateKey(cycle.trackingStartDate),
-        dateTo: selectedRange?.dateTo ?? formatDateInputValue(new Date()),
+        dateFrom,
+        dateTo,
         timeZoneOffsetMinutes: -new Date().getTimezoneOffset(),
     };
     state.error.set(null);

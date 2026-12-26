@@ -28,7 +28,9 @@ type MarkerRange = {
 })
 export class CycleCalendarCardComponent {
     private readonly translateService = inject(TranslateService);
-    protected readonly today = inject(CurrentLocalDayService).today;
+    private readonly deviceDay = inject(CurrentLocalDayService).today;
+    public readonly profileDay = input<Date>();
+    protected readonly today = computed(() => this.profileDay() ?? this.deviceDay());
 
     public readonly cycle = input.required<CycleResponse>();
     public readonly locale = input.required<string>();
@@ -40,7 +42,9 @@ export class CycleCalendarCardComponent {
     });
 
     protected selectDate(date: Date): void {
-        this.dateSelected.emit(this.toLocalDateKey(date));
+        if (this.toLocalDateKey(date) <= formatDateInputValue(this.today())) {
+            this.dateSelected.emit(this.toLocalDateKey(date));
+        }
     }
 
     private toLocalDateKey(date: Date): string {
@@ -61,7 +65,7 @@ export class CycleCalendarCardComponent {
         for (const range of confirmed) {
             this.addRangeMarkers(markers, {
                 ...range,
-                tone: 'brand',
+                tone: 'danger',
                 labelKey: 'CYCLE_TRACKING.CALENDAR_CONFIRMED_PERIOD',
             });
         }

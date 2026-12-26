@@ -1,4 +1,5 @@
 import { HttpContext, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -8,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { NavigationService } from '../../../services/navigation.service';
+import { UserFacade } from '../../../shared/lib/user.facade';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { HydrationEntry } from '../../../shared/models/hydration.data';
 import type { FavoriteMeal, Meal } from '../../../shared/models/meal.data';
@@ -96,6 +98,71 @@ describe('Dashboard nutrition timeline', () => {
         expect(requiredItem(entries, 0).meal).toEqual(requiredItem(meals, NUTRITION_DAY_PAGE_SIZE));
         expect(entries.filter(entry => entry.meal !== null)).toHaveLength(meals.length);
         expect(entries.filter(entry => entry.meal === null).map(entry => entry.slot)).toEqual(['LUNCH', 'DINNER']);
+    });
+});
+
+describe('Dashboard profile time zone', () => {
+    afterEach(() => {
+        TestBed.resetTestingModule();
+        vi.useRealTimers();
+    });
+
+    it('follows the profile day when the profile arrives, and preserves the actual instant of a water entry', () => {
+        vi.useFakeTimers();
+        const now = new Date('2026-03-15T11:23:00Z');
+        vi.setSystemTime(now);
+        const user = signal({ timeZoneId: 'America/Los_Angeles' });
+        const { facade, dashboardService, hydrationService } = setupFacade(user);
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.selectedDate()).toEqual(new Date('2026-03-15T00:00:00'));
+        user.set({ timeZoneId: 'Pacific/Kiritimati' });
+        TestBed.tick();
+        expect(facade.selectedDate()).toEqual(new Date('2026-03-16T00:00:00'));
+        expect(facade.isTodaySelected()).toBe(true);
+        expect(dashboardService.getSnapshot).toHaveBeenCalledTimes(2);
+        expect(dashboardService.getSnapshot).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                date: new Date('2026-03-16T00:00:00Z'),
+                timeZoneId: 'Pacific/Kiritimati',
+                timeZoneOffsetMinutes: 840,
+            }),
+            expect.any(HttpContext),
+        );
+        facade.addHydration(HYDRATION_AMOUNT_ML);
+        expect(hydrationService.addEntry).toHaveBeenCalledExactlyOnceWith(HYDRATION_AMOUNT_ML, now);
+    });
+
+    it('refreshes the boundaries of a historical day on zone change but never changes its date', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-03-15T03:00:00Z'));
+        const user = signal({ timeZoneId: 'Asia/Tokyo' });
+        const { facade, dashboardService } = setupFacade(user);
+        const historical = new Date('2026-01-11T00:00:00');
+        facade.initialize(historical);
+        TestBed.tick();
+        user.set({ timeZoneId: 'Asia/Kolkata' });
+        TestBed.tick();
+        expect(facade.selectedDate()).toEqual(historical);
+        expect(facade.isTodaySelected()).toBe(false);
+        expect(dashboardService.getSnapshot).toHaveBeenCalledTimes(2);
+        expect(dashboardService.getSnapshot).toHaveBeenLastCalledWith(
+            expect.objectContaining({ date: new Date('2026-01-11T00:00:00Z'), timeZoneId: 'Asia/Kolkata', timeZoneOffsetMinutes: 330 }),
+            expect.any(HttpContext),
+        );
+    });
+
+    it('only deletes entries inside the profile day even when the UTC date is the same', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-01-15T11:30:00Z'));
+        const { facade, hydrationService, snapshot } = setupFacade(() => ({ timeZoneId: 'Pacific/Kiritimati' }));
+        const current = { ...CREATED_WATER_ENTRY, timestampUtc: utcInstant('2026-01-15T10:00:00Z') };
+        const previous = { ...current, id: entityId<'hydration-entry'>('previous'), timestampUtc: utcInstant('2026-01-15T09:59:59Z') };
+        snapshot.hydrationHistory = { entries: [current, previous], hasMore: false };
+        facade.initialize();
+        TestBed.tick();
+        facade.deleteHydrationEntries([previous.id, current.id]);
+        expect(hydrationService.deleteEntry).toHaveBeenCalledExactlyOnceWith(current.id);
     });
 });
 
@@ -558,10 +625,12 @@ describe('DashboardFacade loading (2)', () => {
         expect(facade.isLoading()).toBe(true);
         expect(facade.hasSnapshot()).toBe(true);
         expect(facade.snapshot()).toEqual(snapshot);
+        expect(facade.isCycleLoading()).toBe(true);
 
         reload$.next(createSnapshot(UPDATED_SNAPSHOT_CALORIES));
         reload$.complete();
         expect(facade.isLoading()).toBe(false);
+        expect(facade.isCycleLoading()).toBe(false);
     });
     it('should use normalized fallback locale for snapshot requests', () => {
         const { facade, dashboardService, translateService } = setupFacade();
@@ -639,6 +708,7 @@ describe('DashboardFacade loading (4)', () => {
 
         expect(facade.snapshot()).toEqual(secondSnapshot);
         expect(facade.todayCalories()).toBe(UPDATED_SNAPSHOT_CALORIES);
+        expect(facade.isCycleLoading()).toBe(false);
     });
 });
 
@@ -1622,7 +1692,7 @@ describe('Dashboard water undo', () => {
     });
 });
 
-function setupFacade(): {
+function setupFacade(user: () => { timeZoneId: string } | null = () => null): {
     facade: DashboardFacade;
     dashboardService: {
         getSnapshot: ReturnType<typeof vi.fn>;
@@ -1662,6 +1732,7 @@ function setupFacade(): {
             { provide: FAVORITE_MEAL_ACTIONS, useExisting: FavoriteMealService },
             DashboardFacade,
             DashboardLocalDayFacade,
+            { provide: UserFacade, useValue: { user } },
             { provide: NavigationService, useValue: { navigateToMealEditAsync: vi.fn() } },
             NutritionDataInvalidationService,
             { provide: MealService, useValue: { repeat: vi.fn(), deleteById: vi.fn() } },

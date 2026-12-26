@@ -54,6 +54,8 @@ export class CycleTrackingFacade {
     public readonly editingFactorId = this.state.editingFactorId;
     public readonly editingEpisodeId = this.state.editingEpisodeId;
     public readonly isLoadingNutritionSummary = this.state.isLoadingNutritionSummary;
+    public readonly today = this.state.today;
+    public readonly timeZone = this.state.timeZone;
     public readonly cycle = this.state.cycle;
     public readonly nutritionSummary = this.state.nutritionSummary;
     public readonly nutritionError = this.state.nutritionError;
@@ -85,6 +87,9 @@ export class CycleTrackingFacade {
     }
     public beginDayEntry(profileId: CycleProfileId): void {
         this.day.beginDayEntry(profileId);
+    }
+    public requestDayChange(date: string | null): ((confirmed: boolean) => void) | null {
+        return this.day.requestDayChange(date);
     }
     public editDay(date: string): void {
         this.day.editDay(date);

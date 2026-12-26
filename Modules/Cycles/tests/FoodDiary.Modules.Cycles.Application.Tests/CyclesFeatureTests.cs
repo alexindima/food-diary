@@ -44,7 +44,14 @@ public partial class CyclesFeatureTests {
     private static GetCurrentCycleQueryHandler CreateCurrentCycleHandler(
         ICycleReadModelRepository cycleRepository,
         ICurrentUserAccessService currentUserAccessService) =>
-        new(cycleRepository, currentUserAccessService, TimeProvider.System);
+        new(cycleRepository, currentUserAccessService, CreateCalendar(), TimeProvider.System);
+
+    private static IUserLocalDayReader CreateCalendar(TimeProvider? clock = null, string? timeZoneId = null) {
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetCurrentDayAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(_ => UserCalendar.DateAt((clock ?? TimeProvider.System).GetUtcNow().UtcDateTime, timeZoneId));
+        return calendar;
+    }
 
     private static GetCycleNutritionSummaryQueryHandler CreateCycleNutritionSummaryHandler(
         ICycleReadModelRepository cycleRepository,

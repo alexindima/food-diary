@@ -92,7 +92,9 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
             layout,
             Math.Round(caloriesBurned, 1, MidpointRounding.ToEven),
             tdeeInsightResult?.IsSuccess == true ? tdeeInsightResult.Value : null,
-            currentCycleResult?.IsSuccess == true && currentCycleResult.Value?.HideFromDashboard != true ? currentCycleResult.Value : null,
+            currentCycleResult?.IsSuccess == true
+                ? DashboardCycleProjection.ForWeek(currentCycleResult.Value, DateOnly.FromDateTime(context.Calendar.Date))
+                : null,
             CycleHidden: currentCycleResult?.IsSuccess == true && currentCycleResult.Value?.HideFromDashboard == true,
             HydrationHistory: context.Sections.IncludeHydration ? readModel.Body.HydrationHistory : null));
     }

@@ -30,8 +30,7 @@ describe('CyclePredictionBlockComponent', () => {
             },
             nextPeriodRangeLabel: 'Apr 29 - May 1',
             ovulationRangeLabel: 'Apr 15 - Apr 16',
-            pmsRangeLabel: 'Apr 23 - Apr 28',
-            confidenceKey: 'CYCLE_TRACKING.CONFIDENCE_MEDIUM',
+            consistencyKey: null,
             dataSufficiencyKey: 'CYCLE_TRACKING.SUFFICIENCY_LIMITED',
             completedCycleCount: 3,
             usedEpisodeCount: 4,
@@ -45,7 +44,7 @@ describe('CyclePredictionBlockComponent', () => {
         expect(getText()).toContain('CYCLE_TRACKING.PRED_NEXT');
         expect(getText()).toContain('Apr 29 - May 1');
         expect(getText()).toContain('Apr 15 - Apr 16');
-        expect(getText()).toContain('Apr 23 - Apr 28');
+        expect(getText()).not.toContain('CYCLE_TRACKING.PRED_PMS');
         expect(getText()).toContain('CYCLE_TRACKING.PREDICTION_EPISODES_BODY');
     });
 
@@ -63,8 +62,7 @@ describe('CyclePredictionBlockComponent', () => {
             },
             nextPeriodRangeLabel: '',
             ovulationRangeLabel: '',
-            pmsRangeLabel: '',
-            confidenceKey: 'CYCLE_TRACKING.CONFIDENCE_LOW',
+            consistencyKey: null,
             dataSufficiencyKey: 'CYCLE_TRACKING.SUFFICIENCY_UNAVAILABLE',
             completedCycleCount: 0,
             usedEpisodeCount: 0,

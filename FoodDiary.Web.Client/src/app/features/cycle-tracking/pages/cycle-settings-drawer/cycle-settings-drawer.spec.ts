@@ -3,6 +3,7 @@ import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { ExportService } from '../../../../shared/api/export.service';
+import { UserService } from '../../../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../shared/development/development-tools';
 import { CyclesService } from '../../api/cycles.service';
 import { CycleDayFacade } from '../../lib/cycle-day.facade';
@@ -28,6 +29,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         imports: [CycleSettingsDrawerComponent],
         providers: [
+            { provide: UserService, useValue: { user: (): null => null } },
             provideTranslateTesting(),
             CycleTrackingFacade,
             CycleTrackingStateFacade,

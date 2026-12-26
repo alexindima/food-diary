@@ -35,7 +35,10 @@ async function setupAsync(
         imports: [NutritionDetailsDialogComponent],
         providers: [
             provideTranslateTesting(),
-            { provide: FD_UI_DIALOG_DATA, useValue: { date: new Date('2026-10-28T00:00:00'), metric: 'protein', ...data } },
+            {
+                provide: FD_UI_DIALOG_DATA,
+                useValue: { date: new Date('2026-10-28T00:00:00'), metric: 'protein', timeZoneId: 'Asia/Tokyo', ...data },
+            },
             { provide: DashboardService, useValue: { getSnapshotSilentlyStrict: request } },
             { provide: FdUiDialogRef, useValue: { close } },
         ],
@@ -66,7 +69,9 @@ describe('Nutrition details dialog', () => {
         expect(host.textContent).toContain('DASHBOARD.NUTRITION_DETAILS.ERROR_TITLE');
         expect(host.querySelector('.nutrition-details__summary')).toBeNull();
         await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
-        expect(request).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ locale: 'en' }));
+        expect(request).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ locale: 'en', timeZoneId: 'Asia/Tokyo', timeZoneOffsetMinutes: 540 }),
+        );
         const retry = host.querySelector<HTMLButtonElement>('fd-ui-section-error-state button');
         expect(retry).not.toBeNull();
         retry?.click();

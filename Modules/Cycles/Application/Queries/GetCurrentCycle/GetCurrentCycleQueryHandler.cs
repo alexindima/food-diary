@@ -14,12 +14,12 @@ namespace FoodDiary.Modules.Cycles.Application.Queries.GetCurrentCycle;
 public sealed class GetCurrentCycleQueryHandler(
     ICycleReadModelRepository cycleRepository,
     ICurrentUserAccessService currentUserAccessService,
+    IUserLocalDayReader calendar,
     TimeProvider timeProvider)
     : IQueryHandler<GetCurrentCycleQuery, Result<CycleModel?>> {
     public async Task<Result<CycleModel?>> Handle(
         GetCurrentCycleQuery query,
         CancellationToken cancellationToken) {
-        DateOnly currentDate = query.CurrentDate ?? DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
             query.UserId,
             currentUserAccessService,
@@ -27,6 +27,8 @@ public sealed class GetCurrentCycleQueryHandler(
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<CycleModel?>(userIdResult);
         }
+
+        DateOnly currentDate = query.CurrentDate ?? await calendar.GetCurrentDayAsync(userIdResult.Value, cancellationToken);
 
         UserId userId = userIdResult.Value;
         CycleProfileReadModel? profile = await cycleRepository.GetCurrentReadModelAsync(userId, cancellationToken);

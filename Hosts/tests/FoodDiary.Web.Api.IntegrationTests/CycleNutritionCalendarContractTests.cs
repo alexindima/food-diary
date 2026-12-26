@@ -18,32 +18,39 @@ public sealed class CycleNutritionCalendarContractTests(TestAuthApiWebApplicatio
     [InlineData("America/Los_Angeles", "2026-08-29T07:00:00Z", "2026-08-30T07:00:00Z", "2026-08-31T07:00:00Z")]
     [InlineData("Asia/Kathmandu", "2026-08-28T18:15:00Z", "2026-08-29T18:15:00Z", "2026-08-30T18:15:00Z")]
     public async Task NutritionSummary_GroupsLocalMidnightMealsAndExcludesOutsideRange(
-        string zoneId, string fromInstant, string secondInstant, string untilInstant) {
+        string zoneId, string fromInstant, string secondInstant, string thirdInstant) {
         using HttpClient client = factory.CreateClient();
         await AuthenticateNewUserAsync(client);
         Guid profileId = await CreateCycleAsync(client);
         Guid productId = await CreateProductAsync(client);
-        HttpResponseMessage day = await client.PutAsJsonAsync($"/api/v1/cycles/{profileId}/days", new UpsertCycleDayHttpRequest(
-            new DateTime(2026, 8, 29, 0, 0, 0, DateTimeKind.Utc), new BleedingLogHttpModel(0, 2, 0, Notes: null, ClearNotes: false),
-            [], FertilitySignal: null));
-        day.EnsureSuccessStatusCode();
+        foreach (int day in (int[])[29, 30]) {
+            HttpResponseMessage logged = await client.PutAsJsonAsync($"/api/v1/cycles/{profileId}/days", new UpsertCycleDayHttpRequest(
+                new DateTime(2026, 8, day, 0, 0, 0, DateTimeKind.Utc), new BleedingLogHttpModel(0, 2, 0, Notes: null, ClearNotes: false),
+                [], FertilitySignal: null));
+            logged.EnsureSuccessStatusCode();
+        }
+        HttpResponseMessage first = await client.PutAsJsonAsync($"/api/v1/cycles/{profileId}/period-start",
+            new ConfirmPeriodStartHttpRequest(new DateTime(2026, 8, 29, 0, 0, 0, DateTimeKind.Utc)));
+        first.EnsureSuccessStatusCode();
         HttpResponseMessage confirmed = await client.PutAsJsonAsync($"/api/v1/cycles/{profileId}/period-start",
             new ConfirmPeriodStartHttpRequest(new DateTime(2026, 9, 26, 0, 0, 0, DateTimeKind.Utc)));
         confirmed.EnsureSuccessStatusCode();
         DateTime from = DateTimeOffset.Parse(fromInstant, CultureInfo.InvariantCulture).UtcDateTime;
         DateTime second = DateTimeOffset.Parse(secondInstant, CultureInfo.InvariantCulture).UtcDateTime;
-        DateTime until = DateTimeOffset.Parse(untilInstant, CultureInfo.InvariantCulture).UtcDateTime;
+        DateTime third = DateTimeOffset.Parse(thirdInstant, CultureInfo.InvariantCulture).UtcDateTime;
         await CreateMealAsync(client, productId, from.AddMinutes(15), 100);
-        await CreateMealAsync(client, productId, second.AddHours(12), 200);
+        await CreateMealAsync(client, productId, second.AddHours(12), 100);
+        await CreateMealAsync(client, productId, third, 200);
+        await CreateMealAsync(client, productId, third.AddDays(1), 200);
         await CreateMealAsync(client, productId, from.AddTicks(-1), 500);
-        await CreateMealAsync(client, productId, until, 1000);
-        const string range = "/api/v1/cycles/current/nutrition-summary?dateFrom=2026-08-29&dateTo=2026-08-30";
+        await CreateMealAsync(client, productId, third.AddDays(2), 1000);
+        const string range = "/api/v1/cycles/current/nutrition-summary?dateFrom=2026-08-29&dateTo=2026-09-01";
 
         using var summary = JsonDocument.Parse(await client.GetStringAsync(range + "&timeZoneId=" + Uri.EscapeDataString(zoneId)));
 
         JsonElement actual = summary.RootElement;
         Assert.Multiple(
-            () => Assert.Equal(2, actual.GetProperty("daysWithMeals").GetInt32()),
+            () => Assert.Equal(4, actual.GetProperty("daysWithMeals").GetInt32()),
             () => Assert.Equal(1, actual.GetProperty("comparableCycles").GetInt32()),
             () => Assert.Equal(200, actual.GetProperty("averageCaloriesOnBleedingDays").GetDouble()),
             () => Assert.Equal(400, actual.GetProperty("averageCaloriesOnNonBleedingCycleDays").GetDouble()),

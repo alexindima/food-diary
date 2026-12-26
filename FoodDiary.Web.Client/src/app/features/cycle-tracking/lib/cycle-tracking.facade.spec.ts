@@ -1,5 +1,6 @@
 import { type HttpRequest, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { submit } from '@angular/forms/signals';
 import { finalize, of, Subject, throwError } from 'rxjs';
@@ -8,6 +9,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { environment } from '../../../../environments/environment';
 import { requiredItem } from '../../../../testing/required-item';
 import { ExportService } from '../../../shared/api/export.service';
+import { UserService } from '../../../shared/api/user.service';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import {
     BLEEDING_TYPE_BLEEDING,
@@ -23,6 +25,7 @@ import {
 } from '../../../shared/models/cycle.data';
 import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { CyclesService } from '../api/cycles.service';
 import { CycleDayFacade } from './cycle-day.facade';
 import { CycleEpisodeFacade } from './cycle-episode.facade';
@@ -61,7 +64,9 @@ let exportService: {
     exportSensitiveCycle: ReturnType<typeof vi.fn<ExportService['exportSensitiveCycle']>>;
 };
 
+const localDay = signal(new Date());
 beforeEach(() => {
+    localDay.set(new Date());
     cyclesService = {
         getCurrent: vi.fn<CyclesService['getCurrent']>().mockReturnValue(of(createCycleResponse())),
         getNutritionSummary: vi.fn<CyclesService['getNutritionSummary']>().mockReturnValue(of(createNutritionSummary())),
@@ -123,6 +128,8 @@ beforeEach(() => {
 
     TestBed.configureTestingModule({
         providers: [
+            { provide: CurrentLocalDayService, useValue: { today: localDay } },
+            { provide: UserService, useValue: { user: (): null => null } },
             provideHttpClient(),
             provideHttpClientTesting(),
             CycleTrackingFacade,
@@ -330,6 +337,7 @@ describe('CycleTrackingFacade nutrition range', () => {
         vi.useFakeTimers();
         try {
             vi.setSystemTime(new Date('2026-10-02T12:00:00'));
+            localDay.set(new Date());
             cyclesService.getCurrent.mockReturnValue(of({ ...createCycleResponse(), trackingStartDate: calendarDate('2025-09-30') }));
             initializeFacade();
             expect(cyclesService.getNutritionSummary).toHaveBeenCalledWith('2025-10-02', '2026-10-02');
@@ -354,6 +362,7 @@ describe('CycleTrackingFacade nutrition range', () => {
 
         try {
             vi.setSystemTime(new Date('2026-10-02T23:50:00'));
+            localDay.set(new Date());
             initializeFacade();
             http.expectOne(currentRequest).flush(profile);
 
@@ -363,6 +372,7 @@ describe('CycleTrackingFacade nutrition range', () => {
             expect(facade.isLoadingNutritionSummary()).toBe(false);
 
             vi.setSystemTime(new Date('2026-10-03T00:15:00'));
+            localDay.set(new Date());
             initializeFacade();
             http.expectOne(currentRequest).flush(profile);
             TestBed.tick();
@@ -1436,6 +1446,7 @@ describe('CycleTrackingFacade factor drafts', () => {
     it('discards a cancelled draft and resets field interaction state', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date('2026-04-03T12:00:00'));
+        localDay.set(new Date());
         onTestFinished(() => {
             vi.useRealTimers();
         });
@@ -2058,6 +2069,28 @@ it('cancels initial loading when the facade scope is destroyed and ignores a lat
     expect(cancelled).toHaveBeenCalledOnce();
     expect(facade.isLoading()).toBe(false);
     expect(facade.cycle()).toBeNull();
+});
+
+it('keeps the displayed note when removing the old bleeding record that held it', async () => {
+    const date = calendarDate('2026-04-02');
+    const bleeding = createBleedingEntry('bleeding-1', date);
+    const cycle = { ...createCycleResponse(), bleedingEntries: [bleeding] };
+    cyclesService.getCurrent.mockReturnValue(of(cycle));
+    cyclesService.upsertDay.mockReturnValue(
+        of({ cycleProfileId: cycle.id, date, bleedingEntries: [], symptoms: [], fertilitySignal: null, notes: bleeding.notes }),
+    );
+    initializeFacade();
+    facade.editDay(date);
+    facade.dayModel.update(value => ({ ...value, isBleeding: false }));
+    facade.saveDay();
+    await vi.waitFor(() => {
+        expect(facade.daySaveRevision()).toBe(1);
+    });
+    expect(cyclesService.upsertDay).toHaveBeenCalledWith(
+        cycle.id,
+        expect.objectContaining({ clearBleeding: true, clearNotes: false, notes: bleeding.notes }),
+    );
+    expect(facade.cycle()?.dayNotes).toEqual([{ date, notes: bleeding.notes }]);
 });
 
 describe('Cycle day notes without clinical entries', () => {

@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "82c392c22155ee1c483e2eefb90a0dd520593402ce67a49c5ae45c80c4011b0e",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "11861acb49c9683297714b0f4de4519e9ce682eeb78ab8a04e26d60edd87926c",
+          "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
         }
       ],
-      "reason": "The module map describes internal AdminOperations, RecipeImport and RecommendationTemplates boundaries. The product catalog uses one coherent database snapshot per request.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:14.6625348Z"
+      "reason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow.",
+      "baseRef": "HEAD",
+      "gitHead": "decec45c573e076717b89aa836c0ae7392b9cf08",
+      "reviewedAtUtc": "2026-12-26T16:02:31.4591727Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -207,25 +207,20 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "6a2e3df718a980b524e07d362793312fc24f02b14966c192771cac6b36a1d954",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
-        },
-        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
           "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "82c392c22155ee1c483e2eefb90a0dd520593402ce67a49c5ae45c80c4011b0e",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "11861acb49c9683297714b0f4de4519e9ce682eeb78ab8a04e26d60edd87926c",
+          "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:26.5033666Z"
+      "reason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow.",
+      "baseRef": "HEAD",
+      "gitHead": "decec45c573e076717b89aa836c0ae7392b9cf08",
+      "reviewedAtUtc": "2026-12-26T16:02:31.7305946Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -632,25 +627,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "6a2e3df718a980b524e07d362793312fc24f02b14966c192771cac6b36a1d954",
-          "reviewReason": "Direct project and request ownership checks reflect the new graph. Added focused coverage for UTC boundaries, consent, dispatch, partial preferences and dated goals."
-        },
-        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
           "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "82c392c22155ee1c483e2eefb90a0dd520593402ce67a49c5ae45c80c4011b0e",
-          "reviewReason": "Direct project and request ownership checks reflect the new graph. Added focused coverage for UTC boundaries, consent, dispatch, partial preferences and dated goals."
+          "sha256": "11861acb49c9683297714b0f4de4519e9ce682eeb78ab8a04e26d60edd87926c",
+          "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
         }
       ],
-      "reason": "Direct project and request ownership checks reflect the new graph. Added focused coverage for UTC boundaries, consent, dispatch, partial preferences and dated goals.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:32.7327343Z"
+      "reason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow.",
+      "baseRef": "HEAD",
+      "gitHead": "decec45c573e076717b89aa836c0ae7392b9cf08",
+      "reviewedAtUtc": "2026-12-26T16:02:32.0130669Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

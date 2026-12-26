@@ -37,6 +37,9 @@
                 <fieldset class="cycle-drawer__body fd-stack fd-gap-card-content" [disabled]="isSaving()">
                     <fd-ui-date-input [label]="'CYCLE_TRACKING.DAY_DATE' | translate" [formField]="dayForm().date" [latestDate]="today()" />
 
+                    <p class="fd-ui-caption" [hidden]="confirmedPeriod() === null">
+                        {{ 'CYCLE_TRACKING.CONFIRMED_DAY_HINT' | translate: { period: confirmedPeriod() } }}
+                    </p>
                     <fieldset class="cycle-drawer__fieldset fd-stack fd-gap-xs">
                         <legend class="cycle-drawer__legend fd-ui-action-text">{{ 'CYCLE_TRACKING.BLEEDING_TYPE' | translate }}</legend>
                         <div class="cycle-drawer__segments cycle-drawer__segments--three">

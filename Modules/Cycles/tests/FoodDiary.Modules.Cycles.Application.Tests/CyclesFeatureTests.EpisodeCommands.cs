@@ -16,7 +16,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(user.Id, start);
         MenstrualEpisode episode = profile.ConfirmPeriodStart(start);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateMenstrualEpisodeCommand(
@@ -40,7 +40,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-episode-missing@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateMenstrualEpisodeCommand(
@@ -62,7 +62,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(user.Id, start);
         MenstrualEpisode episode = profile.ConfirmPeriodStart(start);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateMenstrualEpisodeCommand(
@@ -86,7 +86,7 @@ public partial class CyclesFeatureTests {
         profile.UpsertBleedingEntry(start, BleedingType.Bleeding, CycleFlowLevel.Light, 1, "kept");
         MenstrualEpisode episode = profile.ConfirmPeriodStart(start);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new DeleteMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new DeleteMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new DeleteMenstrualEpisodeCommand(user.Id.Value, profile.Id.Value, episode.Id.Value),
@@ -104,7 +104,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-episode-delete-missing@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new DeleteMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new DeleteMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new DeleteMenstrualEpisodeCommand(user.Id.Value, profile.Id.Value, Guid.NewGuid()),
@@ -129,7 +129,7 @@ public partial class CyclesFeatureTests {
             notes: null);
         MenstrualEpisode episode = Assert.Single(profile.MenstrualEpisodes);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateMenstrualEpisodeCommand(user.Id.Value, profile.Id.Value, episode.Id.Value, start, start.AddDays(2)),

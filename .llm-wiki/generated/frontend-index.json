@@ -4617,7 +4617,7 @@
       "role": "Component",
       "selector": "fd-cycle-export-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.ts",
-      "line": 35
+      "line": 37
     },
     {
       "name": "CycleDayFacade",
@@ -4659,7 +4659,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking-state.facade.ts",
-      "line": 27
+      "line": 29
     },
     {
       "name": "CycleTrackingFacade",
@@ -4799,7 +4799,7 @@
       "role": "Component",
       "selector": "fd-cycle-tracking-page",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "line": 142
+      "line": 143
     },
     {
       "name": "DashboardService",
@@ -5030,7 +5030,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-local-day.facade.ts",
-      "line": 10
+      "line": 11
     },
     {
       "name": "DashboardMeasurementFacade",
@@ -5058,7 +5058,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 65
+      "line": 66
     },
     {
       "name": "NutritionDetailsFacade",
@@ -9588,8 +9588,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4660,
-      "russianProperties": 4660,
+      "englishProperties": 4676,
+      "russianProperties": 4676,
       "countsMatch": true
     },
     {

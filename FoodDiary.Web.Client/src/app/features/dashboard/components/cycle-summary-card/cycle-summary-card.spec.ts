@@ -16,8 +16,8 @@ import {
 } from '../../../../shared/models/cycle.data';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { CYCLE_CHECK_IN_ACTIONS } from '../../../cycle-tracking/contracts/cycle-check-in-actions';
+import { DashboardLocalDayFacade } from '../../lib/dashboard-local-day.facade';
 import { CycleSummaryCardComponent } from './cycle-summary-card';
 import { buildCycleWeek } from './cycle-week';
 
@@ -81,7 +81,7 @@ async function renderAsync(cycle: CycleResponse | null = CYCLE): Promise<CardFix
         providers: [
             provideTranslateTesting(),
             provideRouter([]),
-            { provide: CurrentLocalDayService, useValue: { today } },
+            { provide: DashboardLocalDayFacade, useValue: { today } },
             { provide: CYCLE_CHECK_IN_ACTIONS, useValue: { confirmPeriodStart } },
         ],
     }).compileComponents();
@@ -192,6 +192,7 @@ describe('Calendar labels on the dashboard', () => {
         expect(past?.value).toBe('');
         expect(past?.number).toBeNull();
         expect(past?.days.some(day => day.forecast)).toBe(false);
+        expect(week('2026-06-02', { ...CYCLE, menstrualEpisodes: [] })?.description).toBe('CYCLE_CARD.EXPIRED');
     });
 
     it('keeps days across year and leap-month boundaries, including an active day inside a forecast', () => {
@@ -222,6 +223,14 @@ describe('Calendar labels on the dashboard', () => {
         expect(root.textContent).not.toContain('Private text');
         expect(root.textContent).not.toContain('TRYING_TO_CONCEIVE');
         expect(week('2026-05-26', { ...CYCLE, menstrualEpisodes: [episode] })?.canConfirm).toBe(false);
+    });
+
+    it('does not show an unbounded day number after a long break with no forecast', () => {
+        const view = week('2026-12-31', CYCLE, null);
+        expect(view?.description).toBe('CYCLE_CARD.EXPIRED');
+        expect(view?.lastStart).toContain('1 мая');
+        expect(view?.number).toBeNull();
+        expect(week(TODAY, CYCLE, null)?.number).toBe(CYCLE_DAY);
     });
 
     it('uses the configured profile without treating its tracking start as a recorded period', () => {

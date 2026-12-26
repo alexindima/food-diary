@@ -23,6 +23,7 @@ export class DashboardNutritionDialogFacade {
         }
         this.opened = true;
         const date = new Date(this.dashboard.selectedDate());
+        const timeZoneId = this.dashboard.timeZoneId();
         try {
             const { NutritionDetailsDialogComponent } = await import('../dialogs/nutrition-details-dialog/nutrition-details-dialog');
             if (this.destroyRef.destroyed) {
@@ -35,7 +36,7 @@ export class DashboardNutritionDialogFacade {
             >(NutritionDetailsDialogComponent, {
                 preset: 'detail',
                 size: 'md',
-                data: { date, metric },
+                data: { date, metric, timeZoneId },
             });
             const unregisterClose = this.destroyRef.onDestroy(() => {
                 dialog.close();

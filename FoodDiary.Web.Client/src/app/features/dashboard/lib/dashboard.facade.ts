@@ -16,6 +16,7 @@ import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import { resolveMealTypeByTime } from '../../../shared/lib/meal-type.util';
 import { RequestStateController } from '../../../shared/lib/request-state';
 import { runTrackedRequest } from '../../../shared/lib/run-tracked-request';
+import { UserFacade } from '../../../shared/lib/user.facade';
 import type { CycleResponse } from '../../../shared/models/cycle.data';
 import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { FastingSession } from '../../../shared/models/fasting.data';
@@ -31,7 +32,7 @@ import { HYDRATION_ACTIONS } from '../../hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../../meals/contracts/meal-actions';
 import type { MealDetailActionResult } from '../../meals/contracts/meal-detail-actions';
 import { DashboardService } from '../api/dashboard.service';
-import { getDashboardDateUtc, getHydrationDateUtc, normalizeDate } from './dashboard-date.utils';
+import { dashboardDayQuery, getDashboardDateUtc, getHydrationDateUtc, normalizeDate } from './dashboard-date.utils';
 import { DASHBOARD_TREND_DAYS, HYDRATION_UNDO_TOAST_DURATION_MS } from './dashboard-facade.config';
 import { DashboardLayoutService } from './dashboard-layout.service';
 import { DashboardLocalDayFacade } from './dashboard-local-day.facade';
@@ -65,6 +66,7 @@ type HydrationToast = {
 export class DashboardFacade {
     private readonly destroyRef = inject(DestroyRef);
     private readonly localDay = inject(DashboardLocalDayFacade);
+    private readonly profile = inject(UserFacade);
     private readonly mealService = inject(MEAL_ACTIONS);
     private readonly navigationService = inject(NavigationService);
     private readonly invalidation = inject(NutritionDataInvalidationService);
@@ -77,6 +79,7 @@ export class DashboardFacade {
     private readonly dialogService = inject(FdUiDialogService);
     public readonly layout = inject(DashboardLayoutService);
 
+    private readonly profileZone = computed(() => this.profile.user()?.timeZoneId);
     private followsToday = true;
     private observedDashboardVersion = this.invalidation.dashboardVersion();
     public readonly favoriteLoadingIds = signal<ReadonlySet<string>>(new Set());
@@ -193,6 +196,7 @@ export class DashboardFacade {
     });
     private readonly trendDays = DASHBOARD_TREND_DAYS;
     private readonly snapshotRequest = new RequestStateController<DashboardSnapshot, 'DASHBOARD.LOAD_ERROR'>();
+    private readonly loadedCycleDay = signal<number | null>(null);
     private readonly requestedSnapshot = signal<DashboardSnapshotLoad | undefined>(undefined);
     private readonly snapshotResource = rxResource({
         params: this.requestedSnapshot,
@@ -204,7 +208,8 @@ export class DashboardFacade {
         stream: resource => this.readDashboardSnapshot(resource, this.requestedHydrationSnapshot),
     });
 
-    public readonly selectedDate = signal<Date>(normalizeDate(new Date()));
+    public readonly timeZoneId = this.localDay.timeZoneId;
+    public readonly selectedDate = signal(this.localDay.today());
     public readonly isTodaySelected = computed(() => {
         const today = this.localDay.today();
         return this.selectedDate().getTime() === today.getTime();
@@ -216,7 +221,10 @@ export class DashboardFacade {
     public readonly loadError = this.snapshotRequest.error;
     public readonly cycleHidden = computed(() => this.snapshot()?.cycleHidden ?? false);
     public readonly cycle = computed<CycleResponse | null>(() => this.snapshot()?.currentCycle ?? null);
-    public readonly isCycleLoading = this.isLoading;
+    // A retained snapshot only contains quick-edit notes for its own calendar week.
+    public readonly isCycleLoading = computed(
+        () => this.isLoading() || (this.hasSnapshot() && this.loadedCycleDay() !== getDashboardDateUtc(this.selectedDate()).getTime()),
+    );
     public readonly tdeeInsight = computed(() => this.snapshot()?.tdeeInsight ?? null);
 
     public readonly dailyGoal = computed(() => this.snapshot()?.dailyGoal ?? 0);
@@ -276,9 +284,22 @@ export class DashboardFacade {
                 }
             });
         });
-        this.localDay.changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            if (this.followsToday && this.initialized()) {
-                this.setSelectedDate();
+        effect(() => {
+            const zone = this.profileZone();
+            untracked(() => {
+                this.localDay.setTimeZone(zone);
+            });
+        });
+        this.localDay.changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(today => {
+            if (!this.initialized()) {
+                return;
+            }
+            if (this.followsToday || this.requestedSnapshot()?.query.timeZoneId !== this.timeZoneId()) {
+                this.dismissHydrationToast();
+                if (this.followsToday) {
+                    this.selectedDate.set(today);
+                }
+                this.loadDashboardSnapshot();
             }
         });
     }
@@ -289,6 +310,7 @@ export class DashboardFacade {
         }
 
         this.followsToday = date === undefined;
+        this.localDay.setTimeZone(this.profileZone());
         this.observedDashboardVersion = this.invalidation.dashboardVersion();
         this.selectedDate.set(normalizeDate(date ?? this.localDay.refresh()));
         this.initialized.set(true);
@@ -325,7 +347,8 @@ export class DashboardFacade {
         const day = formatDateInputValue(this.selectedDate());
         const portion = `${day}/${amount}`;
         const request =
-            this.unconfirmedHydration.get(portion) ?? this.hydrationService.addEntry(amount, getHydrationDateUtc(this.selectedDate()));
+            this.unconfirmedHydration.get(portion) ??
+            this.hydrationService.addEntry(amount, getHydrationDateUtc(this.selectedDate(), new Date(), this.timeZoneId()));
         runTrackedRequest(this.destroyRef, this.isHydrationUpdating, request, {
             next: entry => {
                 this.unconfirmedHydration.delete(portion);
@@ -358,7 +381,9 @@ export class DashboardFacade {
         const day = formatDateInputValue(this.selectedDate());
         const history = this.snapshot()?.hydrationHistory?.entries ?? [];
         const visibleIds = new Set(
-            history.filter(entry => formatDateInputValue(new Date(entry.timestampUtc)) === day).map(entry => entry.id),
+            history
+                .filter(entry => formatDateInputValue(this.localDay.calendarDay(new Date(entry.timestampUtc))) === day)
+                .map(entry => entry.id),
         );
         const selected = [...new Set(ids)].filter(id => visibleIds.has(id));
         if (selected.length === 0) {
@@ -561,13 +586,9 @@ export class DashboardFacade {
             this.isHydrationRefreshing.set(true);
         }
         const requestId = this.snapshotRequest.begin({ showLoading: showLoader });
-        const selectedDate = this.selectedDate();
-        const targetDate = getDashboardDateUtc(selectedDate);
         const locale = this.getCurrentLocale();
         const query = {
-            date: targetDate,
-            timeZoneOffsetMinutes: -selectedDate.getTimezoneOffset(),
-            timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+            ...dashboardDayQuery(this.selectedDate(), this.timeZoneId()),
             page: 1,
             pageSize: NUTRITION_DAY_PAGE_SIZE,
             locale,
@@ -604,6 +625,7 @@ export class DashboardFacade {
                         return;
                     }
                     if (this.snapshotRequest.succeed(request.requestId, snapshot)) {
+                        this.loadedCycleDay.set(request.query.date.getTime());
                         this.layout.initializeLayout(snapshot.dashboardLayout ?? null);
                     }
                 }),

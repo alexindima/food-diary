@@ -13,7 +13,7 @@ public partial class CyclesFeatureTests {
     public async Task UpsertCycleFactorCommandHandler_WithInvalidType_ReturnsValidationFailure() {
         var user = User.Create("cycle-factor-invalid@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
-        var handler = new UpsertCycleFactorCommandHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpsertCycleFactorCommand(
@@ -34,7 +34,7 @@ public partial class CyclesFeatureTests {
     public async Task UpsertCycleFactorCommandHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new UpsertCycleFactorCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(User.Create("cycle-factor-empty-user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("cycle-factor-empty-user@example.com", "hash")), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpsertCycleFactorCommand(
@@ -54,7 +54,7 @@ public partial class CyclesFeatureTests {
     [Fact]
     public async Task UpsertCycleFactorCommandHandler_WithEmptyProfileId_ReturnsValidationFailure() {
         var user = User.Create("cycle-factor-empty-profile@example.com", "hash");
-        var handler = new UpsertCycleFactorCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpsertCycleFactorCommand(
@@ -77,7 +77,7 @@ public partial class CyclesFeatureTests {
         user.MarkDeleted(DateTime.UtcNow);
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpsertCycleFactorCommand(
@@ -98,7 +98,7 @@ public partial class CyclesFeatureTests {
     [Fact]
     public async Task UpsertCycleFactorCommandHandler_WhenProfileMissing_ReturnsNotFound() {
         var user = User.Create("cycle-factor-missing-profile@example.com", "hash");
-        var handler = new UpsertCycleFactorCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpsertCycleFactorCommand(
@@ -120,7 +120,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-factor-success@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleFactorCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpsertCycleFactorCommand(

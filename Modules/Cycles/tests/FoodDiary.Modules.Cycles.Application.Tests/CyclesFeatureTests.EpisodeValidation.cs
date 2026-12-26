@@ -16,9 +16,9 @@ public partial class CyclesFeatureTests {
     public async Task EpisodeCommandHandlers_WithEmptyEpisodeId_ReturnValidationFailure(bool update) {
         var user = User.Create($"episode-empty-{update}@example.com", "hash");
         Result<CycleModel> result = update
-            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user))
+            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar())
                 .Handle(new UpdateMenstrualEpisodeCommand(UserId: user.Id.Value, CycleProfileId: Guid.NewGuid(), MenstrualEpisodeId: Guid.Empty, StartDate: new DateOnly(2026, 4, 1), EndDate: null), CancellationToken.None)
-            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user))
+            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar())
                 .Handle(new DeleteMenstrualEpisodeCommand(user.Id.Value, Guid.NewGuid(), Guid.Empty), CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -31,9 +31,9 @@ public partial class CyclesFeatureTests {
     public async Task EpisodeCommandHandlers_WhenProfileIsMissing_ReturnNotFound(bool update) {
         var user = User.Create($"episode-profile-{update}@example.com", "hash");
         Result<CycleModel> result = update
-            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user))
+            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar())
                 .Handle(new UpdateMenstrualEpisodeCommand(UserId: user.Id.Value, CycleProfileId: Guid.NewGuid(), MenstrualEpisodeId: Guid.NewGuid(), StartDate: new DateOnly(2026, 4, 1), EndDate: null), CancellationToken.None)
-            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user))
+            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar())
                 .Handle(new DeleteMenstrualEpisodeCommand(user.Id.Value, Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -46,9 +46,9 @@ public partial class CyclesFeatureTests {
     public async Task EpisodeCommandHandlers_WithEmptyProfileId_ReturnValidationFailure(bool update) {
         var user = User.Create($"episode-empty-profile-{update}@example.com", "hash");
         Result<CycleModel> result = update
-            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user))
+            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar())
                 .Handle(new UpdateMenstrualEpisodeCommand(UserId: user.Id.Value, CycleProfileId: Guid.Empty, MenstrualEpisodeId: Guid.NewGuid(), StartDate: new DateOnly(2026, 4, 1), EndDate: null), CancellationToken.None)
-            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user))
+            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar())
                 .Handle(new DeleteMenstrualEpisodeCommand(user.Id.Value, Guid.Empty, Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -60,9 +60,9 @@ public partial class CyclesFeatureTests {
     [InlineData(false)]
     public async Task EpisodeCommandHandlers_WithInvalidUser_ReturnAuthenticationFailure(bool update) {
         Result<CycleModel> result = update
-            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user: null))
+            ? await new UpdateMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user: null), CreateCalendar())
                 .Handle(new UpdateMenstrualEpisodeCommand(UserId: Guid.NewGuid(), CycleProfileId: Guid.NewGuid(), MenstrualEpisodeId: Guid.NewGuid(), StartDate: new DateOnly(2026, 4, 1), EndDate: null), CancellationToken.None)
-            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user: null))
+            : await new DeleteMenstrualEpisodeCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user: null), CreateCalendar())
                 .Handle(new DeleteMenstrualEpisodeCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -92,7 +92,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(user.Id, start);
         MenstrualEpisode episode = profile.ConfirmPeriodStart(start);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateMenstrualEpisodeCommand(
@@ -117,7 +117,7 @@ public partial class CyclesFeatureTests {
         profile.UpdateMenstrualEpisode(first.Id, start, start.AddDays(4));
         MenstrualEpisode second = profile.ConfirmPeriodStart(start.AddDays(20));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateMenstrualEpisodeCommand(
@@ -146,7 +146,7 @@ public partial class CyclesFeatureTests {
             notes: null);
         MenstrualEpisode episode = Assert.Single(profile.MenstrualEpisodes);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new DeleteMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new DeleteMenstrualEpisodeCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new DeleteMenstrualEpisodeCommand(user.Id.Value, profile.Id.Value, episode.Id.Value),

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1893,
+    "contracts": 1895,
     "ambiguousContracts": 35,
-    "consumerEdges": 20111,
-    "productionConsumerEdges": 11317,
-    "testConsumerEdges": 8794,
-    "consumedContracts": 1893,
+    "consumerEdges": 20160,
+    "productionConsumerEdges": 11340,
+    "testConsumerEdges": 8820,
+    "consumedContracts": 1895,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -23993,6 +23993,40 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "enum"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "MicronutrientHttpResponse",
       "roles": [
         "Response"
@@ -47674,6 +47708,19 @@
         "Modules/Cycles/Contracts/Models/BleedingEntryModel.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "BleedingEntryModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/BleedingEntryModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Presentation.Tests/DashboardHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -51945,6 +51992,19 @@
         "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ConfirmPeriodStartCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CycleHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -51986,7 +52046,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/CycleNutritionCalendarContractTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "ConfirmPeriodStartHttpRequest",
@@ -60486,6 +60546,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "CycleDayNoteModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/CycleDayNoteModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "CycleErrors",
       "roles": [
         "Other"
@@ -60781,6 +60854,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CycleHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CycleFactorModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/CycleFactorModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -61170,6 +61256,19 @@
         "Modules/Cycles/Contracts/Models/CycleModel.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/Application/Services/DashboardCycleProjection.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CycleModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/CycleModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs",
       "isTest": false,
       "referenceCount": 1
@@ -61237,7 +61336,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Services/CycleCsvGenerator.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 8
     },
     {
       "contract": "CycleModel",
@@ -61263,7 +61362,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
       "isTest": true,
-      "referenceCount": 15
+      "referenceCount": 20
     },
     {
       "contract": "CycleModel",
@@ -61381,6 +61480,19 @@
       "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCalendarTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "CycleModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/CycleModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 10
     },
     {
       "contract": "CycleModel",
@@ -61693,6 +61805,19 @@
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CyclesControllerCoverageTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "CycleSymptomEntryModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/CycleSymptomEntryModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "DailyAdviceGroupModel",
@@ -70647,7 +70772,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 11
     },
     {
       "contract": "ExportCycleQuery",
@@ -75523,6 +75648,19 @@
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CyclesControllerCoverageTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "FertilitySignalModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/FertilitySignalModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "FoodNutritionHttpRequest",
@@ -81901,7 +82039,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "GetCurrentCycleQuery",
@@ -82226,7 +82364,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.NutritionSummary.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "GetCycleNutritionSummaryQuery",
@@ -112296,7 +112434,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
     },
     {
       "contract": "ICurrentUserAccessService",
@@ -114790,6 +114928,19 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.cs",
       "isTest": true,
       "referenceCount": 5
@@ -116092,7 +116243,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
     },
     {
       "contract": "ICycleWriteRepository",
@@ -190455,6 +190606,136 @@
         "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/DeleteMenstrualEpisode/DeleteMenstrualEpisodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/UpdateCycleConsent/UpdateCycleConsentCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/UpdateCycleSettings/UpdateCycleSettingsCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/UpdateMenstrualEpisode/UpdateMenstrualEpisodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/UpsertCycleDay/UpsertCycleDayCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Commands/UpsertCycleFactor/UpsertCycleFactorCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCurrentCycle/GetCurrentCycleQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -190510,6 +190791,45 @@
       "consumerPath": "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesFeatureTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IUserLocalDayReader",
@@ -209851,6 +210171,19 @@
         "Modules/Meals/Contracts/Models/MealNutritionStatisticsBucket.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.NutritionSummary.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MealNutritionStatisticsBucket",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Meals/Contracts/Models/MealNutritionStatisticsBucket.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCompositionTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -214430,6 +214763,318 @@
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CycleHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Mappings/CycleMappings.cs",
+      "isTest": false,
+      "referenceCount": 5
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Contracts/Models/CycleModel.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Presentation.Mappings/Mappings/CycleHttpResponseMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/Application/Services/DashboardCycleProjection.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleCsvGenerator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.EpisodeCommands.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CycleHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application.Abstractions/Models/MenstrualEpisodeReadModel.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Mappings/CycleMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Services/CycleHistory.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Contracts/Models/MenstrualEpisodeModel.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Domain/Entities/CycleProfile.cs",
+      "isTest": false,
+      "referenceCount": 9
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Domain/Entities/MenstrualEpisode.cs",
+      "isTest": false,
+      "referenceCount": 5
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleCsvGenerator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.EpisodeCommands.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.MappingAndPrediction.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Domain.Tests/CycleAdditionalInvariantTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Domain.Tests/CycleInternalOperationsTests.cs",
+      "isTest": true,
+      "referenceCount": 6
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Domain.Tests/CycleProfileInvariantTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Infrastructure.IntegrationTests/CycleRepositoryIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CycleHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "MenstrualEpisodeStatus",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Domain.Contracts/Enums/MenstrualEpisodeStatus.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationDomainBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "MicronutrientHttpResponse",
@@ -261893,6 +262538,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "UserCalendar",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserCalendar.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "UserCalendarProfileModel",
       "roles": [
         "Other"
@@ -280026,7 +280684,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 15
+      "referenceCount": 16
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.Estimates.cs",
+      "isTest": true,
+      "referenceCount": 5
     },
     {
       "contract": "UserId",
@@ -280780,7 +281451,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 36
+      "referenceCount": 38
     },
     {
       "contract": "UserId",
@@ -294531,6 +295202,14 @@
         "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommandHandler.cs"
       ],
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.ConsentAndConfirmation.cs",
+      "isTest": true
+    },
+    {
+      "contract": "ConfirmPeriodStartCommandHandler",
+      "definitionPaths": [
+        "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommandHandler.cs"
+      ],
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
       "isTest": true
     },
     {

@@ -46,6 +46,22 @@ describe('FdUiCalendarComponent', () => {
         fixture.detectChanges();
     });
 
+    it('marks the profile day and allows looking ahead without selecting a future date', () => {
+        fixture.componentRef.setInput('referenceToday', MARCH_DATE);
+        fixture.componentRef.setInput('latestSelectableDate', MARCH_DATE);
+        fixture.componentRef.setInput('displayMonth', MARCH_DATE);
+        fixture.detectChanges();
+        expect(component['today']()).toEqual(MARCH_DATE);
+        expect(component['nextMonthDisabled']()).toBe(false);
+        const selected = vi.fn();
+        component.dateSelected.subscribe(selected);
+        component['showNextMonth']();
+        fixture.detectChanges();
+        expect(requireElement('[data-date="2025-04-15"]').matches(':disabled')).toBe(true);
+        component['selectDate'](new Date(TEST_YEAR, APRIL_INDEX, TEST_DAY));
+        expect(selected).not.toHaveBeenCalled();
+    });
+
     it('jumps to a birth year without changing the selected date until a day is chosen', () => {
         fixture.componentRef.setInput('allowYearSelection', true);
         fixture.componentRef.setInput('max', new Date(TEST_YEAR, MARCH_INDEX, MAX_DAY));

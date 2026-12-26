@@ -36,13 +36,17 @@ export class CyclesService {
         );
     }
 
-    public getNutritionSummary(dateFrom: CalendarDate, dateTo: CalendarDate): Observable<CycleNutritionSummary | null> {
+    public getNutritionSummary(
+        dateFrom: CalendarDate,
+        dateTo: CalendarDate,
+        timeZoneId = new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ): Observable<CycleNutritionSummary | null> {
         return this.sdk.client
             .getCyclesCurrentNutritionSummary({
                 version: this.sdk.version,
                 dateFrom,
                 dateTo,
-                timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timeZoneId,
             })
             .pipe(
                 map(value => sdkOptional(value, cycleNutritionFromSdk)),

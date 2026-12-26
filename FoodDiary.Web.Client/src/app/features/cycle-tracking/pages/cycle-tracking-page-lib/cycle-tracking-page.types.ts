@@ -16,6 +16,7 @@ export type CycleViewModel = {
 };
 
 export type CycleOverviewViewModel = {
+    lastStartLabel?: string;
     dateKey: string;
     dateLabel: string;
     isToday: boolean;
@@ -63,8 +64,7 @@ export type CyclePredictionViewModel = {
     prediction: CyclePredictions;
     nextPeriodRangeLabel: string;
     ovulationRangeLabel: string;
-    pmsRangeLabel: string;
-    confidenceKey: string;
+    consistencyKey: string | null;
     dataSufficiencyKey: string;
     completedCycleCount: number;
     usedEpisodeCount: number;
@@ -106,6 +106,8 @@ export type CycleDayViewModel = {
     notes: string | null;
     accentColor: string;
     badgeLabelKey: string;
+    episodeOnly?: boolean;
+    confirmedPeriodLabel?: string | null;
     isPeriodStart?: boolean;
     isPeriodStartConfirmed?: boolean;
 };

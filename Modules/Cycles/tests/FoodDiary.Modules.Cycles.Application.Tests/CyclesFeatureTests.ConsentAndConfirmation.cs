@@ -18,7 +18,7 @@ public partial class CyclesFeatureTests {
         MenstrualEpisode episode = profile.ConfirmPeriodStart(start);
         profile.UpdateMenstrualEpisode(episode.Id, start, start.AddDays(5));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new ConfirmPeriodStartCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new ConfirmPeriodStartCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new ConfirmPeriodStartCommand(user.Id.Value, profile.Id.Value, start.AddDays(3)),
@@ -40,7 +40,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("confirm-period@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new ConfirmPeriodStartCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new ConfirmPeriodStartCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new ConfirmPeriodStartCommand(user.Id.Value, profile.Id.Value, new DateOnly(2026, 4, 3)),
@@ -56,7 +56,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("confirm-invalid@example.com", "hash");
         var handler = new ConfirmPeriodStartCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new ConfirmPeriodStartCommand(user.Id.Value, Guid.Empty, new DateOnly(2026, 4, 3)),
@@ -70,7 +70,7 @@ public partial class CyclesFeatureTests {
     public async Task ConfirmPeriodStartCommandHandler_WithInvalidUser_ReturnsAuthenticationFailure() {
         var handler = new ConfirmPeriodStartCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(user: null));
+            CreateCurrentUserAccessService(user: null), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new ConfirmPeriodStartCommand(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 4, 3)),
@@ -85,7 +85,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("confirm-missing@example.com", "hash");
         var handler = new ConfirmPeriodStartCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(user));
+            CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new ConfirmPeriodStartCommand(user.Id.Value, Guid.NewGuid(), new DateOnly(2026, 4, 3)),
@@ -106,6 +106,7 @@ public partial class CyclesFeatureTests {
         var handler = new UpdateCycleConsentCommandHandler(
             repository,
             CreateCurrentUserAccessService(user),
+            CreateCalendar(),
             TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(
@@ -128,6 +129,7 @@ public partial class CyclesFeatureTests {
         var handler = new UpdateCycleConsentCommandHandler(
             new NoopCycleRepository(),
             CreateCurrentUserAccessService(user),
+            CreateCalendar(),
             TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(
@@ -146,6 +148,7 @@ public partial class CyclesFeatureTests {
         var handler = new UpdateCycleConsentCommandHandler(
             new NoopCycleRepository(),
             CreateCurrentUserAccessService(user: null),
+            CreateCalendar(),
             TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(
@@ -166,6 +169,7 @@ public partial class CyclesFeatureTests {
         var handler = new UpdateCycleConsentCommandHandler(
             new NoopCycleRepository(),
             CreateCurrentUserAccessService(user),
+            CreateCalendar(),
             TimeProvider.System);
 
         Result<CycleModel> result = await handler.Handle(

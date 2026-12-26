@@ -8,7 +8,9 @@
                 <h2 class="cycle-overview__date fd-ui-title-lg">{{ overview().dateLabel }}</h2>
             </div>
             <div class="cycle-overview__cycle-day fd-row fd-gap-xs fd-align-center">
-                @if (overview().cycleDayNumber; as cycleDayNumber) {
+                @if (overview().lastStartLabel; as lastStart) {
+                    <strong class="fd-ui-title-md">{{ 'CYCLE_TRACKING.LAST_RECORDED_START' | translate: { date: lastStart } }}</strong>
+                } @else if (overview().cycleDayNumber; as cycleDayNumber) {
                     <strong class="fd-ui-title-md">{{ 'CYCLE_TRACKING.CYCLE_DAY' | translate: { value: cycleDayNumber } }}</strong>
                 } @else {
                     <strong class="fd-ui-title-md">{{ 'CYCLE_TRACKING.CYCLE_DAY_UNKNOWN' | translate }}</strong>
@@ -19,7 +21,9 @@
                     </span>
                 }
             </div>
-            <p class="cycle-overview__copy fd-ui-body-sm">{{ 'CYCLE_TRACKING.CYCLE_DAY_EXPLANATION' | translate }}</p>
+            <p class="cycle-overview__copy fd-ui-body-sm">
+                {{ (overview().lastStartLabel ? 'CYCLE_TRACKING.MISSING_DATES_HINT' : 'CYCLE_TRACKING.CYCLE_DAY_EXPLANATION') | translate }}
+            </p>
         </div>
 
         <div class="cycle-overview__timeline fd-stack fd-gap-sm">

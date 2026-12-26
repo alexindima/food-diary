@@ -17,10 +17,10 @@ namespace FoodDiary.Modules.Cycles.Application.Commands.DeleteMenstrualEpisode;
 public sealed class DeleteMenstrualEpisodeCommandHandler(
     ICycleWriteRepository cycleRepository,
     ICurrentUserAccessService currentUserAccessService,
+    IUserLocalDayReader calendar,
     TimeProvider? timeProvider = null)
     : ICommandHandler<DeleteMenstrualEpisodeCommand, Result<CycleModel>> {
     public async Task<Result<CycleModel>> Handle(DeleteMenstrualEpisodeCommand command, CancellationToken cancellationToken) {
-        var currentDate = DateOnly.FromDateTime((timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime);
         Result<CycleProfileId> profileIdResult = RequiredIdParser.Parse(
             command.CycleProfileId,
             nameof(command.CycleProfileId),
@@ -46,6 +46,8 @@ public sealed class DeleteMenstrualEpisodeCommandHandler(
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<CycleModel>(userIdResult);
         }
+
+        DateOnly currentDate = await calendar.GetCurrentDayAsync(userIdResult.Value, cancellationToken);
 
         CycleProfile? profile = await cycleRepository.GetByIdAsync(
             profileIdResult.Value,

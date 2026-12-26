@@ -4,6 +4,16 @@ const DAY_MILLISECONDS = 86_400_000;
 const MAX_RANGE_DAYS = 366;
 const DATE_KEY_LENGTH = 10;
 
+export function defaultCycleExportRange(trackingStart: string, today: string): CycleExportRange {
+    const end = dateNumber(today);
+    const start = dateNumber(trackingStart);
+    if (end === null || start === null || start > end) {
+        return { dateFrom: today, dateTo: today };
+    }
+    const firstDay = Math.max(start, end - MAX_RANGE_DAYS);
+    return { dateFrom: new Date(firstDay * DAY_MILLISECONDS).toISOString().slice(0, DATE_KEY_LENGTH), dateTo: today };
+}
+
 export function cycleExportRangeError(range: CycleExportRange, today: string): string | null {
     const from = dateNumber(range.dateFrom);
     const to = dateNumber(range.dateTo);

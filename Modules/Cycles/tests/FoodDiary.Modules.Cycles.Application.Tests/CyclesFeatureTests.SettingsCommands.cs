@@ -20,7 +20,7 @@ public partial class CyclesFeatureTests {
         TimeProvider clock = Substitute.For<TimeProvider>();
         clock.GetUtcNow().Returns(new DateTimeOffset(2026, 4, 1, 0, 0, 0, TimeSpan.Zero));
         var handler = new UpdateCycleSettingsCommandHandler(
-            new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), clock);
+            new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), CreateCalendar(clock), clock);
         var command = new UpdateCycleSettingsCommand(user.Id.Value, profile.Id.Value,
             (int)CycleTrackingMode.Pregnancy, AverageCycleLength: 28, AveragePeriodLength: 5,
             LutealLength: 14, IsRegular: true, ShowFertilityEstimates: false, DiscreetNotifications: true);
@@ -65,7 +65,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-settings@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpdateCycleSettingsCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpdateCycleSettingsCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateCycleSettingsCommand(
@@ -98,7 +98,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(owner.Id, DateOnly.FromDateTime(DateTime.UtcNow));
         var handler = new UpdateCycleSettingsCommandHandler(
             new InMemoryCycleRepository(profile),
-            CreateCurrentUserAccessService(requester));
+            CreateCurrentUserAccessService(requester), CreateCalendar());
 
         Result<CycleModel> result = await handler.Handle(
             new UpdateCycleSettingsCommand(
@@ -124,7 +124,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create($"cycle-settings-invalid-{emptyProfileId}@example.com", "hash");
         var handler = new UpdateCycleSettingsCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(emptyProfileId ? user : null));
+            CreateCurrentUserAccessService(emptyProfileId ? user : null), CreateCalendar());
         var command = new UpdateCycleSettingsCommand(
             emptyProfileId ? user.Id.Value : Guid.NewGuid(),
             emptyProfileId ? Guid.Empty : Guid.NewGuid(),

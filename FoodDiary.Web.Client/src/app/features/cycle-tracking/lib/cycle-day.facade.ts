@@ -32,8 +32,10 @@ export class CycleDayFacade {
     private readonly state = inject(CycleTrackingStateFacade);
     private readonly profileChanged = new Subject<void>();
     private profileRevision = 0;
+    private draftOrigin: CycleDayFormModel | null = null;
+    private draftHasDayNote = false;
     private draftProfileId: CycleProfileId | null = null;
-    public readonly dayModel = signal<CycleDayFormModel>(createDefaultCycleDayFormModel());
+    public readonly dayModel = signal<CycleDayFormModel>(createDefaultCycleDayFormModel(this.state.today()));
 
     private readonly submitDayFormAsync = async (): Promise<void> => {
         await this.saveDayAsync();
@@ -91,7 +93,7 @@ export class CycleDayFacade {
                 return;
             }
             savedToServer = true;
-            this.applySavedDay(current, day, payload.clearFertilitySignal === true);
+            this.applySavedDay(current, day, payload);
             await this.refreshPredictionsAsync(profileId, ownerRevision);
         } catch {
             if (!ownsProfile(this.state.cycle())) {
@@ -118,12 +120,11 @@ export class CycleDayFacade {
             return null;
         }
 
-        if (this.draftProfileId !== null && this.draftProfileId !== currentCycle.id) {
-            return null;
-        }
-
         const formValue = this.dayModel();
         const date = formValue.date;
+        if (!this.ownsDraft(currentCycle.id, date)) {
+            return null;
+        }
         const dayForm = this.dayForm();
         if (date === null || date.length === 0 || dayForm.invalid()) {
             dayForm.markAsTouched();
@@ -133,19 +134,32 @@ export class CycleDayFacade {
         return { profileId: currentCycle.id, formValue, date };
     }
 
+    private ownsDraft(profileId: CycleProfileId, date: string | null): boolean {
+        return (
+            (this.draftProfileId === null || this.draftProfileId === profileId) &&
+            (this.draftOrigin === null || this.draftOrigin.date === date)
+        );
+    }
+
     private buildDayPayload(formValue: CycleDayFormModel, date: string): UpsertCycleDayPayload {
+        const originalNotes = toOptionalCycleText(this.draftOrigin?.notes);
         const notes = toOptionalCycleText(formValue.notes);
+        const clearNotes = originalNotes !== undefined && notes === undefined;
         const fertilitySignal = buildFertilitySignalPayload(formValue);
+        const clearBleeding = this.shouldClearBleeding(formValue);
+        const clearFertilitySignal = this.shouldClearFertilitySignal(fertilitySignal);
+        // Earlier records may store the displayed note on the entry being removed.
+        const preserveEntryNote = !this.draftHasDayNote && (clearBleeding || clearFertilitySignal);
         return {
             date: calendarDate(toCycleDateKey(date)),
-            bleeding: this.buildDayBleedingPayload(formValue, notes === undefined),
-            clearBleeding: this.shouldClearBleeding(formValue),
+            bleeding: this.buildDayBleedingPayload(formValue, clearNotes),
+            clearBleeding,
             symptoms: buildSymptomPayload(formValue),
             clearSymptomCategories: buildSymptomClearCategories(formValue, this.state.editingDayDate(), this.state.symptoms()),
-            fertilitySignal: fertilitySignal === null ? null : { ...fertilitySignal, clearNotes: notes === undefined },
-            clearFertilitySignal: this.shouldClearFertilitySignal(fertilitySignal),
-            notes,
-            clearNotes: notes === undefined,
+            fertilitySignal: fertilitySignal === null ? null : { ...fertilitySignal, clearNotes },
+            clearFertilitySignal,
+            notes: notes === originalNotes && !preserveEntryNote ? undefined : notes,
+            clearNotes,
         };
     }
 
@@ -186,16 +200,16 @@ export class CycleDayFacade {
         this.state.setRefreshError(null);
     }
 
-    private applySavedDay(current: CycleResponse, day: CycleLogDay, clearFertilitySignal: boolean): void {
+    private applySavedDay(current: CycleResponse, day: CycleLogDay, payload: UpsertCycleDayPayload): void {
         const dayDateKey = toCycleDateKey(day.date);
         const updatedCycle = {
             ...current,
             dayNotes:
-                day.notes === undefined
+                day.notes === undefined && payload.clearNotes !== true
                     ? (current.dayNotes ?? [])
                     : [
                           ...(current.dayNotes ?? []).filter(note => toCycleDateKey(note.date) !== dayDateKey),
-                          ...(day.notes === null ? [] : [{ date: day.date, notes: day.notes }]),
+                          ...(day.notes === null || day.notes === undefined ? [] : [{ date: day.date, notes: day.notes }]),
                       ],
             bleedingEntries: [
                 ...current.bleedingEntries.filter(entry => toCycleDateKey(entry.date) !== dayDateKey),
@@ -204,7 +218,7 @@ export class CycleDayFacade {
             symptoms: [...current.symptoms.filter(symptom => toCycleDateKey(symptom.date) !== dayDateKey), ...day.symptoms],
             fertilitySignals:
                 day.fertilitySignal === null || day.fertilitySignal === undefined
-                    ? clearFertilitySignal
+                    ? payload.clearFertilitySignal === true
                         ? current.fertilitySignals.filter(fertilitySignal => toCycleDateKey(fertilitySignal.date) !== dayDateKey)
                         : current.fertilitySignals
                     : [
@@ -245,6 +259,32 @@ export class CycleDayFacade {
     public beginDayEntry(profileId: CycleProfileId): void {
         this.resetDayDraft();
         this.draftProfileId = profileId;
+        this.draftOrigin = this.dayModel();
+    }
+
+    public requestDayChange(date: string | null): ((confirmed: boolean) => void) | null {
+        const origin = this.draftOrigin;
+        if (origin === null || date === null || date.length === 0 || date === origin.date || this.state.editingDayDate() !== null) {
+            return null;
+        }
+
+        const initial: Readonly<Record<string, unknown>> = origin;
+        const hasChanges = Object.entries(this.dayModel()).some(([key, value]) => key !== 'date' && initial[key] !== value);
+        if (!hasChanges) {
+            this.editDay(date);
+            return null;
+        }
+
+        return confirmed => {
+            if (this.draftOrigin !== origin || this.draftProfileId !== this.state.cycle()?.id || this.dayModel().date !== date) {
+                return;
+            }
+            if (confirmed) {
+                this.editDay(date);
+            } else {
+                this.dayForm.date().value.set(origin.date);
+            }
+        };
     }
 
     public editDay(date: string): void {
@@ -263,8 +303,11 @@ export class CycleDayFacade {
         const notes = currentCycle.dayNotes?.find(note => toCycleDateKey(note.date) === dateKey)?.notes;
         this.draftProfileId = currentCycle.id;
         this.state.dayError.set(null);
-        this.dayForm().reset({ ...model, notes: notes ?? model.notes });
-        this.state.editingDayDate.set(date);
+        this.draftHasDayNote = notes !== undefined;
+        this.draftOrigin = { ...model, notes: notes ?? model.notes };
+        this.dayForm().reset(this.draftOrigin);
+        const hasEntry = dayBleeding.length + daySymptoms.length > 0 || fertilitySignal !== undefined || notes !== undefined;
+        this.state.editingDayDate.set(hasEntry ? date : null);
     }
 
     public cancelDayEdit(): void {
@@ -284,10 +327,12 @@ export class CycleDayFacade {
     }
 
     private resetDayDraft(): void {
+        this.draftOrigin = null;
+        this.draftHasDayNote = false;
         // A reset can precede redraw. Keep the prior owner until the next draft opens.
         this.state.dayError.set(null);
         this.state.editingDayDate.set(null);
-        this.dayForm().reset(createDefaultCycleDayFormModel());
+        this.dayForm().reset(createDefaultCycleDayFormModel(this.state.today()));
     }
 
     public clearDay(date: string): void {

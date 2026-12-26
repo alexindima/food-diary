@@ -62,7 +62,6 @@ import {
     type OvulationTestResult,
 } from '../../../shared/models/cycle.data';
 import type { CycleFactorId, CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
-import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../shared/ui/scroll/scroll-element-into-view';
@@ -70,6 +69,7 @@ import { CycleExportDialogComponent, type CycleExportSelection } from '../dialog
 import { CycleDayFacade } from '../lib/cycle-day.facade';
 import { CycleEpisodeFacade } from '../lib/cycle-episode.facade';
 import { CycleExportFacade } from '../lib/cycle-export.facade';
+import { defaultCycleExportRange } from '../lib/cycle-export-range';
 import { CycleFactorFacade } from '../lib/cycle-factor.facade';
 import { CycleSettingsFacade } from '../lib/cycle-settings.facade';
 import { CycleTrackingFacade } from '../lib/cycle-tracking.facade';
@@ -92,6 +92,7 @@ import {
     buildCycleObservationsView,
     buildCycleOverviewView,
     buildCyclePredictionView,
+    confirmedPeriodLabel,
 } from './cycle-tracking-page-lib/cycle-tracking-page.mapper';
 import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-tour';
 
@@ -141,7 +142,6 @@ const RECENT_DAY_LIMIT = 5;
 })
 export class CycleTrackingPageComponent {
     private readonly facade = inject(CycleTrackingFacade);
-    private readonly localDay = inject(CurrentLocalDayService);
     private readonly route = inject(ActivatedRoute);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
@@ -149,6 +149,7 @@ export class CycleTrackingPageComponent {
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly dialogService = inject(FdUiDialogService);
 
+    protected readonly today = this.facade.today;
     private readonly episodeHistory = viewChild<ElementRef<HTMLDetailsElement>>('episodeHistory');
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -220,14 +221,12 @@ export class CycleTrackingPageComponent {
     protected readonly selectedDate = computed(() => {
         const key = this.query().get('date');
         const date = parseLocalDateInputValue(key);
-        return date !== null && formatDateInputValue(date) === key && date <= this.localDay.today() ? date : null;
+        return date !== null && formatDateInputValue(date) === key && date <= this.today() ? date : null;
     });
     protected readonly overviewView = computed(() =>
-        buildCycleOverviewView(this.cycle(), this.appLocale(), this.localDay.today(), this.selectedDate() ?? this.localDay.today()),
+        buildCycleOverviewView(this.cycle(), this.appLocale(), this.today(), this.selectedDate() ?? this.today()),
     );
-    protected readonly predictionView = computed(() =>
-        buildCyclePredictionView(this.predictions(), this.appLocale(), this.localDay.today()),
-    );
+    protected readonly predictionView = computed(() => buildCyclePredictionView(this.predictions(), this.appLocale(), this.today()));
     protected readonly nutritionSummaryView = computed(() => buildCycleNutritionSummaryView(this.nutritionSummary(), this.appLocale()));
     protected readonly dayItems = computed(() =>
         buildCycleDayItems(this.bleedingEntries(), this.symptoms(), this.fertilitySignals(), {
@@ -236,8 +235,11 @@ export class CycleTrackingPageComponent {
             dayNotes: this.cycle()?.dayNotes ?? [],
         }),
     );
+    protected readonly dayPeriod = computed(() =>
+        confirmedPeriodLabel(this.cycle()?.menstrualEpisodes ?? [], this.dayForm.date().value(), this.appLocale()),
+    );
     protected readonly factorItems = computed(() =>
-        buildCycleFactorItems(this.factors(), this.appLocale(), formatDateInputValue(this.localDay.today())),
+        buildCycleFactorItems(this.factors(), this.appLocale(), formatDateInputValue(this.today())),
     );
     protected readonly observationsView = computed(() => buildCycleObservationsView(this.dayItems()));
     protected readonly hasMoreHistory = computed(() => this.dayItems().length > RECENT_DAY_LIMIT);
@@ -316,6 +318,14 @@ export class CycleTrackingPageComponent {
             },
         });
         effect(() => {
+            if (this.isDayEditorOpen()) {
+                const date = this.dayForm.date().value();
+                untracked(() => {
+                    this.changeDayDate(date);
+                });
+            }
+        });
+        effect(() => {
             if (this.facade.daySaveRevision() > 0) {
                 untracked(() => {
                     this.cancelDayEdit();
@@ -329,7 +339,13 @@ export class CycleTrackingPageComponent {
                 });
             }
         });
-        this.facade.initialize();
+        effect(() => {
+            this.today();
+            this.facade.timeZone();
+            untracked(() => {
+                this.facade.initialize();
+            });
+        });
     }
 
     protected retryLoad(): void {
@@ -347,6 +363,24 @@ export class CycleTrackingPageComponent {
         this.facade.editDay(date);
         this.isSettingsOpen.set(false);
         this.isDayEditorOpen.set(true);
+    }
+
+    private changeDayDate(date: string | null): void {
+        const confirmChange = this.facade.requestDayChange(date);
+        if (confirmChange === null) {
+            return;
+        }
+        this.openRouteDialog(FdUiConfirmDialogComponent, {
+            size: 'sm',
+            data: {
+                title: this.translateService.instant('CYCLE_TRACKING.SWITCH_DAY_TITLE'),
+                message: this.translateService.instant('CYCLE_TRACKING.SWITCH_DAY_MESSAGE'),
+                confirmLabel: this.translateService.instant('CYCLE_TRACKING.SWITCH_DAY'),
+                danger: true,
+            },
+        }).subscribe(confirmed => {
+            confirmChange(confirmed === true);
+        });
     }
 
     protected cancelDayEdit(): void {
@@ -407,11 +441,19 @@ export class CycleTrackingPageComponent {
         if (this.cycleProfileId() !== renderedProfileId || this.isProfileMutationPending()) {
             return;
         }
+        const item = this.dayItems().find(day => day.date === date);
+        if (item?.episodeOnly === true) {
+            return;
+        }
+        const messageKey =
+            item?.confirmedPeriodLabel !== null && item?.confirmedPeriodLabel !== undefined
+                ? 'CYCLE_TRACKING.CLEAR_DAY_KEEP_PERIOD_MESSAGE'
+                : 'CYCLE_TRACKING.CLEAR_DAY_MESSAGE';
         this.openRouteDialog(FdUiConfirmDialogComponent, {
             size: 'sm',
             data: {
                 title: this.translateService.instant('CYCLE_TRACKING.CLEAR_DAY_TITLE'),
-                message: this.translateService.instant('CYCLE_TRACKING.CLEAR_DAY_MESSAGE'),
+                message: this.translateService.instant(messageKey),
                 confirmLabel: this.translateService.instant('CYCLE_TRACKING.CLEAR_DAY'),
                 danger: true,
             },
@@ -511,10 +553,10 @@ export class CycleTrackingPageComponent {
         if (cycle === null || this.isExportingCycle()) {
             return;
         }
-        const today = formatDateInputValue(new Date());
+        const today = formatDateInputValue(this.today());
         this.openRouteDialog(CycleExportDialogComponent, {
             preset: 'form',
-            data: { sensitive, today, dateFrom: toCycleDateKey(cycle.trackingStartDate), dateTo: today },
+            data: { sensitive, today, ...defaultCycleExportRange(toCycleDateKey(cycle.trackingStartDate), today) },
         })
             .pipe(
                 filter(

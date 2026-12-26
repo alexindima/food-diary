@@ -31,7 +31,7 @@ public partial class CyclesFeatureTests {
     public async Task UpsertCycleDayCommandHandler_WithEmptyCycleId_ReturnsValidationFailure() {
         var handler = new UpsertCycleDayCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(User.Create("cycle-empty@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("cycle-empty@example.com", "hash")), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -51,7 +51,7 @@ public partial class CyclesFeatureTests {
     public async Task UpsertCycleDayCommandHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new UpsertCycleDayCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(User.Create("cycle-day-empty-user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("cycle-day-empty-user@example.com", "hash")), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -73,7 +73,7 @@ public partial class CyclesFeatureTests {
         user.MarkDeleted(DateTime.UtcNow);
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -93,7 +93,7 @@ public partial class CyclesFeatureTests {
     [Fact]
     public async Task UpsertCycleDayCommandHandler_WhenProfileMissing_ReturnsNotFound() {
         var user = User.Create("cycle-day-missing@example.com", "hash");
-        var handler = new UpsertCycleDayCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -114,7 +114,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-day-success@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
         DateOnly date = new(2026, 4, 2);
 
         Result<CycleLogDayModel> result = await handler.Handle(
@@ -141,7 +141,7 @@ public partial class CyclesFeatureTests {
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         profile.GrantConsent(CycleConsentPurpose.FertilitySignals, DateTime.UtcNow);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -175,7 +175,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-day-no-fertility-consent@example.com", "hash");
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -207,7 +207,7 @@ public partial class CyclesFeatureTests {
         profile.UpsertBleedingEntry(date, BleedingType.Bleeding, CycleFlowLevel.Medium, painImpact: 3, notes: null);
         profile.UpsertSymptomEntry(date, CycleSymptomCategory.Pain, 4, tags: [], note: null);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -235,7 +235,7 @@ public partial class CyclesFeatureTests {
         profile.UpsertSymptomEntry(date, CycleSymptomCategory.Pain, 4, tags: [], note: null);
         profile.UpsertSymptomEntry(date, CycleSymptomCategory.Mood, 6, tags: [], note: null);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -265,7 +265,7 @@ public partial class CyclesFeatureTests {
         profile.UpsertSymptomEntry(date, CycleSymptomCategory.Pain, 4, tags: [], note: null);
         profile.UpsertFertilitySignal(date, 36.6, OvulationTestResult.Negative, cervicalFluid: null, hadSex: null, notes: null);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result<CycleLogDayModel> result = await handler.Handle(
             new UpsertCycleDayCommand(
@@ -295,7 +295,7 @@ public partial class CyclesFeatureTests {
         profile.UpsertSymptomEntry(date, CycleSymptomCategory.Craving, 7, ["sweet"], note: null);
         profile.UpsertFertilitySignal(date, 36.62, OvulationTestResult.Positive, "egg white", hadSex: true, notes: null);
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new ClearCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new ClearCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result result = await handler.Handle(
             new ClearCycleDayCommand(user.Id.Value, profile.Id.Value, date),
@@ -312,7 +312,7 @@ public partial class CyclesFeatureTests {
     public async Task ClearCycleDayCommandHandler_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new ClearCycleDayCommandHandler(
             new NoopCycleRepository(),
-            CreateCurrentUserAccessService(User.Create("cycle-clear-empty-user@example.com", "hash")));
+            CreateCurrentUserAccessService(User.Create("cycle-clear-empty-user@example.com", "hash")), CreateCalendar());
 
         Result result = await handler.Handle(
             new ClearCycleDayCommand(Guid.Empty, Guid.NewGuid(), DateOnly.FromDateTime(DateTime.UtcNow)),
@@ -325,7 +325,7 @@ public partial class CyclesFeatureTests {
     [Fact]
     public async Task ClearCycleDayCommandHandler_WithEmptyProfileId_ReturnsValidationFailure() {
         var user = User.Create("cycle-clear-empty-profile@example.com", "hash");
-        var handler = new ClearCycleDayCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new ClearCycleDayCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result result = await handler.Handle(
             new ClearCycleDayCommand(user.Id.Value, Guid.Empty, DateOnly.FromDateTime(DateTime.UtcNow)),
@@ -341,7 +341,7 @@ public partial class CyclesFeatureTests {
         user.MarkDeleted(DateTime.UtcNow);
         var profile = CycleProfile.Create(user.Id, new DateOnly(2026, 4, 1));
         var repository = new InMemoryCycleRepository(profile);
-        var handler = new ClearCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user));
+        var handler = new ClearCycleDayCommandHandler(repository, CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result result = await handler.Handle(
             new ClearCycleDayCommand(user.Id.Value, profile.Id.Value, DateOnly.FromDateTime(DateTime.UtcNow)),
@@ -355,7 +355,7 @@ public partial class CyclesFeatureTests {
     [Fact]
     public async Task ClearCycleDayCommandHandler_WhenProfileMissing_ReturnsNotFound() {
         var user = User.Create("cycle-clear-missing-profile@example.com", "hash");
-        var handler = new ClearCycleDayCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user));
+        var handler = new ClearCycleDayCommandHandler(new NoopCycleRepository(), CreateCurrentUserAccessService(user), CreateCalendar());
 
         Result result = await handler.Handle(
             new ClearCycleDayCommand(user.Id.Value, Guid.NewGuid(), DateOnly.FromDateTime(DateTime.UtcNow)),

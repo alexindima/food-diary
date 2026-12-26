@@ -3,7 +3,7 @@
   "summary": {
     "components": 617,
     "componentsWithoutDirectSpecs": 196,
-    "inputs": 2248,
+    "inputs": 2253,
     "outputs": 715,
     "apiCalls": 359,
     "templatesWithTranslations": 447,
@@ -3048,6 +3048,11 @@
       ],
       "inputs": [
         {
+          "name": "profileDay",
+          "type": "Date",
+          "required": false
+        },
+        {
           "name": "cycle",
           "type": "CycleResponse",
           "required": true
@@ -3149,6 +3154,11 @@
       ],
       "inputs": [
         {
+          "name": "profileDay",
+          "type": "Date",
+          "required": false
+        },
+        {
           "name": "dayForm",
           "type": "FieldTree<CycleDayFormModel>",
           "required": true
@@ -3165,6 +3175,11 @@
         },
         {
           "name": "saveError",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "confirmedPeriod",
           "type": "string | null",
           "required": false
         },
@@ -7645,6 +7660,11 @@
       ],
       "inputs": [
         {
+          "name": "referenceToday",
+          "type": "Date | null",
+          "required": false
+        },
+        {
           "name": "value",
           "type": "Date | null",
           "required": false
@@ -7661,6 +7681,11 @@
         },
         {
           "name": "max",
+          "type": "Date | null",
+          "required": false
+        },
+        {
+          "name": "latestSelectableDate",
           "type": "Date | null",
           "required": false
         },
@@ -23977,7 +24002,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/current/nutrition-summary",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 40,
+      "line": 44,
       "publicMethod": "getNutritionSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -23989,7 +24014,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 54,
+      "line": 58,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24001,7 +24026,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/settings",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 61,
+      "line": 65,
       "publicMethod": "updateSettings",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24013,7 +24038,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/consents/{purpose}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 70,
+      "line": 74,
       "publicMethod": "updateConsent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24025,7 +24050,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 84,
+      "line": 88,
       "publicMethod": "deleteCycle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24037,7 +24062,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/days",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 90,
+      "line": 94,
       "publicMethod": "upsertDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24049,7 +24074,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/days",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 103,
+      "line": 107,
       "publicMethod": "clearDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24061,7 +24086,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/period-start",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 109,
+      "line": 113,
       "publicMethod": "confirmPeriodStart",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24073,7 +24098,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/menstrual-episodes/{menstrualEpisodeId}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 122,
+      "line": 126,
       "publicMethod": "updateMenstrualEpisode",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24085,7 +24110,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/menstrual-episodes/{menstrualEpisodeId}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 136,
+      "line": 140,
       "publicMethod": "deleteMenstrualEpisode",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24097,7 +24122,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/factors",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 149,
+      "line": 153,
       "publicMethod": "upsertFactor",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -28552,7 +28577,6 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-current-card/cycle-current-card.html",
       "keys": [
-        "CYCLE_TRACKING.DISCREET_STATUS",
         "CYCLE_TRACKING.FACTOR_SINCE",
         "CYCLE_TRACKING.LOADING",
         "CYCLE_TRACKING.NO_CYCLE_COPY"
@@ -28568,6 +28592,7 @@
         "CYCLE_TRACKING.BLEEDING_TYPE",
         "CYCLE_TRACKING.BLEEDING_TYPE_BLEEDING",
         "CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING",
+        "CYCLE_TRACKING.CONFIRMED_DAY_HINT",
         "CYCLE_TRACKING.DAILY_LOG",
         "CYCLE_TRACKING.DAY_DATE",
         "CYCLE_TRACKING.FLOW",
@@ -28599,6 +28624,7 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.html",
       "keys": [
+        "CYCLE_TRACKING.CONFIRMED_PERIOD",
         "CYCLE_TRACKING.PAIN_HISTORY"
       ]
     },
@@ -28608,7 +28634,6 @@
       "keys": [
         "CYCLE_TRACKING.CLEAR_DAY",
         "CYCLE_TRACKING.CONFIRM_PERIOD_START",
-        "CYCLE_TRACKING.EDIT_DAY",
         "CYCLE_TRACKING.REQUEST_PENDING"
       ]
     },
@@ -28707,8 +28732,8 @@
         "CYCLE_TRACKING.COMPACT_CALENDAR",
         "CYCLE_TRACKING.COMPACT_DAY_LABEL",
         "CYCLE_TRACKING.CYCLE_DAY",
-        "CYCLE_TRACKING.CYCLE_DAY_EXPLANATION",
         "CYCLE_TRACKING.CYCLE_DAY_UNKNOWN",
+        "CYCLE_TRACKING.LAST_RECORDED_START",
         "CYCLE_TRACKING.TODAY_RECORDED"
       ]
     },
@@ -28719,8 +28744,7 @@
         "CYCLE_TRACKING.PREDICTION_EPISODES_BODY",
         "CYCLE_TRACKING.PREDICTION_HISTORY_BODY",
         "CYCLE_TRACKING.PRED_NEXT",
-        "CYCLE_TRACKING.PRED_OVULATION",
-        "CYCLE_TRACKING.PRED_PMS"
+        "CYCLE_TRACKING.PRED_OVULATION"
       ]
     },
     {
@@ -28733,11 +28757,10 @@
         "CYCLE_TRACKING.PREDICTIONS_LEARNING_BODY",
         "CYCLE_TRACKING.PREDICTION_CALIBRATION",
         "CYCLE_TRACKING.PREDICTION_CARD_TITLE",
-        "CYCLE_TRACKING.PREDICTION_CONFIDENCE",
         "CYCLE_TRACKING.PREDICTION_DISCLAIMER",
+        "CYCLE_TRACKING.PREDICTION_HISTORY_BODY",
         "CYCLE_TRACKING.PREDICTION_REVISION_COUNT",
-        "CYCLE_TRACKING.PRED_OVULATION",
-        "CYCLE_TRACKING.PRED_PMS"
+        "CYCLE_TRACKING.PRED_OVULATION"
       ]
     },
     {
@@ -28747,19 +28770,21 @@
         "COMMON.CANCEL",
         "COMMON.CLOSE",
         "CYCLE_TRACKING.AVG_LENGTH",
+        "CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL",
         "CYCLE_TRACKING.CONSENT_FERTILITY",
         "CYCLE_TRACKING.CONSENT_FERTILITY_REMOVAL_HINT",
         "CYCLE_TRACKING.CONSENT_NUTRITION",
         "CYCLE_TRACKING.DANGER_ZONE",
         "CYCLE_TRACKING.DELETE_CYCLE",
         "CYCLE_TRACKING.DELETE_CYCLE_SHORT",
-        "CYCLE_TRACKING.DISCREET_NOTIFICATIONS",
         "CYCLE_TRACKING.GOAL",
         "CYCLE_TRACKING.HIDE_FROM_DASHBOARD",
         "CYCLE_TRACKING.IS_REGULAR",
         "CYCLE_TRACKING.LUTEAL_LENGTH",
         "CYCLE_TRACKING.PERIOD_LENGTH",
         "CYCLE_TRACKING.PREFERENCES",
+        "CYCLE_TRACKING.REFERENCE_LENGTHS",
+        "CYCLE_TRACKING.REFERENCE_LENGTHS_HELP",
         "CYCLE_TRACKING.REPRODUCTIVE_STATE",
         "CYCLE_TRACKING.REQUEST_PENDING",
         "CYCLE_TRACKING.SAVE_SETTINGS",
@@ -28780,13 +28805,13 @@
         "CYCLE_TRACKING.CONSENT_NUTRITION",
         "CYCLE_TRACKING.CREATE_CYCLE_DESCRIPTION",
         "CYCLE_TRACKING.CREATE_CYCLE_TITLE",
-        "CYCLE_TRACKING.DISCREET_NOTIFICATIONS",
         "CYCLE_TRACKING.EXPORT_CYCLE",
         "CYCLE_TRACKING.FACTORS_TITLE",
         "CYCLE_TRACKING.FACTOR_END_DATE",
         "CYCLE_TRACKING.FACTOR_START_DATE",
         "CYCLE_TRACKING.FACTOR_TYPE",
         "CYCLE_TRACKING.GOAL",
+        "CYCLE_TRACKING.HIDE_FROM_DASHBOARD",
         "CYCLE_TRACKING.LOADING",
         "CYCLE_TRACKING.NOTES",
         "CYCLE_TRACKING.NOTES_PLACEHOLDER",
@@ -34794,6 +34819,7 @@
       "inputsUsed": [
         "cycle",
         "locale",
+        "profileDay",
         "selectedDate"
       ],
       "outputsHandled": [
@@ -34832,12 +34858,14 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "confirmedPeriod",
         "dayForm",
         "editingDate",
         "fertilityEnabled",
         "isMutationPending",
         "isSaving",
         "ovulationTestOptions",
+        "profileDay",
         "saveError"
       ],
       "outputsHandled": [
@@ -42318,9 +42346,10 @@
       "occurrences": 1,
       "inputsUsed": [
         "appearance",
+        "latestSelectableDate",
         "locale",
         "markers",
-        "max",
+        "referenceToday",
         "value"
       ],
       "outputsHandled": [
@@ -43832,7 +43861,8 @@
         "clearAriaLabel",
         "earliestDate",
         "error",
-        "label"
+        "label",
+        "latestDate"
       ],
       "outputsHandled": []
     },

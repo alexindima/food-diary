@@ -138,7 +138,7 @@ public partial class CyclesFeatureTests {
         Assert.Equal("Insufficient", predictions.DataSufficiency);
         Assert.Equal(0, predictions.CompletedCycleCount);
         Assert.Contains("insufficient_completed_cycles", predictions.ReasonCodes, StringComparer.Ordinal);
-        Assert.Equal("period-v2.1", predictions.AlgorithmVersion);
+        Assert.Equal("period-v2.2", predictions.AlgorithmVersion);
     }
 
     [Fact]
@@ -441,7 +441,7 @@ public partial class CyclesFeatureTests {
         Assert.Equal(2, predictions.CalibrationSampleCount);
         Assert.NotNull(predictions.HistoricalCoveragePercent);
         Assert.NotNull(predictions.MeanAbsoluteErrorDays);
-        Assert.Equal("period-v2.1", Assert.Single(profile.PredictionRevisions).AlgorithmVersion);
+        Assert.Equal("period-v2.2", Assert.Single(profile.PredictionRevisions).AlgorithmVersion);
     }
 
     [Fact]

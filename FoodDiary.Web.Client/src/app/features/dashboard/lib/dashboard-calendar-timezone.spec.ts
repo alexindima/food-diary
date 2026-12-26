@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
-import { getDashboardDateUtc, getHydrationDateUtc, getWeightTrendRange, parseDashboardDate } from './dashboard-date.utils';
+import {
+    dashboardDayQuery,
+    getDashboardDateUtc,
+    getHydrationDateUtc,
+    getWeightTrendRange,
+    parseDashboardDate,
+} from './dashboard-date.utils';
 
 const dates = [
     '2024-02-29',
@@ -20,6 +26,16 @@ const trendDays = 30;
 const noon = 12;
 
 describe('dashboard in the actual host time zone', () => {
+    it('uses the profile zone for the beginning of a DST day and historical hydration at noon', () => {
+        const selected = new Date('2026-03-08T00:00:00');
+        const timeZoneId = 'America/New_York';
+        expect(dashboardDayQuery(selected, timeZoneId)).toEqual({
+            date: new Date('2026-03-08T00:00:00Z'),
+            timeZoneId,
+            timeZoneOffsetMinutes: -300,
+        });
+        expect(getHydrationDateUtc(selected, new Date('2026-05-01T01:00:00Z'), timeZoneId)).toEqual(new Date('2026-03-08T16:00:00Z'));
+    });
     it.each(dates)('preserves the selected day %s in requests and hydration writes', day => {
         const selected = parseDashboardDate(day);
         if (selected === null) {

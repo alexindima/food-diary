@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Cycles.Application.Abstractions.Models;
 using FoodDiary.Modules.Cycles.Contracts.Models;
+using FoodDiary.Modules.Cycles.Application.Services;
 using FoodDiary.Modules.Cycles.Domain.Contracts.Enums;
 using FoodDiary.Application.Contracts.Common.Validation;
 
@@ -8,7 +9,8 @@ namespace FoodDiary.Modules.Cycles.Application.Queries.GetCycleNutritionSummary;
 
 internal static class CycleNutritionSummaryCalculator {
     private const int MinimumComparableCycles = 3;
-    private const string AlgorithmVersion = "nutrition-v2.0";
+    private const int MinimumDaysPerGroup = 2;
+    private const string AlgorithmVersion = "nutrition-v2.1";
 
     public static CycleNutritionSummaryModel BuildSummary(
         CycleProfileReadModel profile,
@@ -20,18 +22,16 @@ internal static class CycleNutritionSummaryCalculator {
             .Where(static bucket => bucket.TotalCalories > 0 || bucket.TotalFiber > 0)
             .GroupBy(bucket => timeZone is null ? DateOnly.FromDateTime(bucket.DateFrom) : LocalCalendar.DateAt(bucket.DateFrom, timeZone))
             .ToDictionary(static group => group.Key, static group => group.Last());
-        IReadOnlyList<CycleInterval> intervals = BuildCompletedIntervals(profile, dateFrom, dateTo);
-        IReadOnlyList<CycleNutritionAggregate> aggregates = [
-            .. intervals
-                .Select(interval => BuildAggregate(profile, nutritionByDate, interval))
-                .Where(static aggregate => aggregate.NutritionDays.Count > 0),
+        CycleDay[][] cycles = BuildCompletedCycles(profile, nutritionByDate, dateFrom, dateTo);
+        CycleDay[] days = [.. cycles.SelectMany(static cycle => cycle)];
+        CycleNutritionAggregate[] comparable = [
+            .. cycles.Select(static cycle => new CycleNutritionAggregate(
+                    [.. cycle.Where(static day => day.IsBleeding == true && day.Meal is not null)],
+                    [.. cycle.Where(static day => day.IsBleeding == false && day.Meal is not null)]))
+                .Where(static cycle => cycle.Bleeding.Length >= MinimumDaysPerGroup && cycle.NonBleeding.Length >= MinimumDaysPerGroup),
         ];
-        IReadOnlyList<CycleNutritionAggregate> comparable = [
-            .. aggregates.Where(static aggregate => aggregate.BleedingNutritionDays.Count > 0 && aggregate.NonBleedingNutritionDays.Count > 0),
-        ];
-        CycleNutritionDay[] nutritionDays = [.. aggregates.SelectMany(static aggregate => aggregate.NutritionDays)];
-        int completedCycles = intervals.Count;
-        bool hasEnoughData = comparable.Count >= MinimumComparableCycles;
+        int completedCycles = cycles.Length;
+        bool hasEnoughData = comparable.Length >= MinimumComparableCycles;
         string sufficiency = (hasEnoughData, completedCycles) switch {
             (true, _) => "Established",
             (false, > 0) => "Limited",
@@ -44,119 +44,75 @@ internal static class CycleNutritionSummaryCalculator {
         return new CycleNutritionSummaryModel(
             dateFrom,
             dateTo,
-            nutritionDays.Length,
-            nutritionDays.Length,
-            intervals.SelectMany(interval => profile.BleedingEntries
-                .Where(entry => entry.Type == BleedingType.Bleeding && interval.Contains(entry.Date))
-                .Select(entry => entry.Date)).Distinct().Count(),
-            Average(comparable, static aggregate => aggregate.AverageBleedingCalories),
-            Average(comparable, static aggregate => aggregate.AverageNonBleedingCalories),
-            Average(comparable, static aggregate => aggregate.AverageBleedingFiber),
-            Average(comparable, static aggregate => aggregate.AverageNonBleedingFiber),
-            Average(nutritionDays.Where(static day => day.PainImpact.HasValue), static day => day.PainImpact ?? 0),
+            days.Count(static day => day.HasLog),
+            days.Count(static day => day.Meal is not null),
+            days.Count(static day => day.IsBleeding == true),
+            Average(comparable, static cycle => cycle.Bleeding.Average(static day => day.Meal!.TotalCalories)),
+            Average(comparable, static cycle => cycle.NonBleeding.Average(static day => day.Meal!.TotalCalories)),
+            Average(comparable, static cycle => cycle.Bleeding.Average(static day => day.Meal!.TotalFiber)),
+            Average(comparable, static cycle => cycle.NonBleeding.Average(static day => day.Meal!.TotalFiber)),
+            Average(days.Where(static day => day.Meal is not null && day.PainImpact.HasValue), static day => day.PainImpact ?? 0),
             hasEnoughData,
             ConsentRequired: false,
             completedCycles,
-            comparable.Count,
+            comparable.Length,
             sufficiency,
             reasonCodes,
             AlgorithmVersion);
     }
 
-    private static IReadOnlyList<CycleInterval> BuildCompletedIntervals(
-        CycleProfileReadModel profile,
-        DateOnly dateFrom,
-        DateOnly dateTo) {
-        DateOnly[] excludedStarts = [
-            .. (profile.MenstrualEpisodes ?? [])
-                .Where(static episode => episode.Status == MenstrualEpisodeStatus.Confirmed && episode.ExcludedFromPredictions)
-                .Select(static episode => episode.StartDate),
-        ];
-        DateOnly[] persistedStarts = [
-            .. (profile.MenstrualEpisodes ?? [])
-                .Where(static episode => !episode.ExcludedFromPredictions)
-                .Select(static episode => episode.StartDate),
-        ];
-        DateOnly[] inferredStarts = BuildInferredStarts(
-            profile.BleedingEntries
-                .Where(static entry => entry.Type == BleedingType.Bleeding)
-                .Select(static entry => entry.Date));
-        DateOnly[] starts = [
-            .. persistedStarts
-                .Concat(inferredStarts.Where(inferred =>
-                    !persistedStarts.Any(persisted => Math.Abs(persisted.DayNumber - inferred.DayNumber) <= 2)))
-                .Where(start => !excludedStarts.Any(excluded => Math.Abs(excluded.DayNumber - start.DayNumber) <= 2))
-                .Distinct()
-                .Order(),
-        ];
-
-        var intervals = new List<CycleInterval>();
-        for (int index = 0; index + 1 < starts.Length; index++) {
-            DateOnly start = starts[index];
-            DateOnly end = starts[index + 1].AddDays(-1);
-            DateOnly boundedStart = start < dateFrom ? dateFrom : start;
-            DateOnly boundedEnd = end > dateTo ? dateTo : end;
-            if (boundedStart <= boundedEnd) {
-                intervals.Add(new CycleInterval(boundedStart, boundedEnd));
-            }
-        }
-
-        return intervals;
-    }
-
-    private static DateOnly[] BuildInferredStarts(IEnumerable<DateOnly> bleedingDates) {
-        DateOnly[] dates = [.. bleedingDates.Distinct().Order()];
-        if (dates.Length == 0) {
-            return [];
-        }
-
-        var starts = new List<DateOnly> { dates[0] };
-        for (int index = 1; index < dates.Length; index++) {
-            if (dates[index].DayNumber - dates[index - 1].DayNumber > 2) {
-                starts.Add(dates[index]);
-            }
-        }
-
-        return [.. starts];
-    }
-
-    private static CycleNutritionAggregate BuildAggregate(
+    private static CycleDay[][] BuildCompletedCycles(
         CycleProfileReadModel profile,
         IReadOnlyDictionary<DateOnly, MealNutritionStatisticsBucket> nutritionByDate,
-        CycleInterval interval) {
-        CycleNutritionDay[] nutritionDays = [
-            .. nutritionByDate
-                .Where(item => interval.Contains(item.Key))
-                .OrderBy(static item => item.Key)
-                .Select(item => BuildDay(profile, item.Key, item.Value)),
-        ];
-        CycleNutritionDay[] bleedingDays = [.. nutritionDays.Where(static day => day.IsBleeding)];
-        CycleNutritionDay[] nonBleedingDays = [.. nutritionDays.Where(static day => !day.IsBleeding)];
+        DateOnly dateFrom,
+        DateOnly dateTo) {
+        ILookup<DateOnly, BleedingEntryReadModel> entries = profile.BleedingEntries.ToLookup(static entry => entry.Date);
+        HashSet<DateOnly> otherLogs = [.. profile.SymptomEntries.Select(static entry => entry.Date),
+            .. (profile.DayNotes ?? []).Select(static note => note.Date)];
+        if (profile.HasActiveConsent(CycleConsentPurpose.FertilitySignals)) {
+            otherLogs.UnionWith(profile.FertilitySignals.Select(static signal => signal.Date));
+        }
 
-        return new CycleNutritionAggregate(
-            nutritionDays,
-            bleedingDays,
-            nonBleedingDays,
-            Average(bleedingDays, static day => day.Calories),
-            Average(nonBleedingDays, static day => day.Calories),
-            Average(bleedingDays, static day => day.Fiber),
-            Average(nonBleedingDays, static day => day.Fiber));
+        // The query is bounded to a year. Classify only requested days within completed cycles.
+        var cycles = new List<CycleDay[]>();
+        foreach ((CycleHistory.CycleStart start, DateOnly next) in CycleHistory.Completed(CycleHistory.Resolve(profile))) {
+            int first = Math.Max(start.Date.DayNumber, dateFrom.DayNumber);
+            int last = Math.Min(next.DayNumber - 1, dateTo.DayNumber);
+            if (first > last) {
+                continue;
+            }
+            var days = new CycleDay[last - first + 1];
+            for (int number = first; number <= last; number++) {
+                var date = DateOnly.FromDayNumber(number);
+                IEnumerable<BleedingEntryReadModel> logs = entries[date];
+                bool? bleeding = ClassifyDay(start, date, logs);
+                days[number - first] = new CycleDay(
+                    bleeding == true || logs.Any() || otherLogs.Contains(date),
+                    bleeding,
+                    nutritionByDate.GetValueOrDefault(date),
+                    logs.Select(static entry => entry.PainImpact).FirstOrDefault(static pain => pain.HasValue));
+            }
+            cycles.Add(days);
+        }
+        return [.. cycles];
     }
 
-    private static CycleNutritionDay BuildDay(
-        CycleProfileReadModel profile,
-        DateOnly date,
-        MealNutritionStatisticsBucket nutrition) {
-        IReadOnlyCollection<BleedingEntryReadModel> bleedingEntries = [
-            .. profile.BleedingEntries.Where(entry => entry.Date == date),
-        ];
-
-        return new CycleNutritionDay(
-            date,
-            bleedingEntries.Any(entry => entry.Type == BleedingType.Bleeding),
-            nutrition.TotalCalories,
-            nutrition.TotalFiber,
-            bleedingEntries.Select(entry => entry.PainImpact).FirstOrDefault(value => value.HasValue));
+    private static bool? ClassifyDay(CycleHistory.CycleStart start, DateOnly date, IEnumerable<BleedingEntryReadModel> entries) {
+        if (entries.Any(static entry => entry.Type == BleedingType.Bleeding && entry.Flow != CycleFlowLevel.None)) {
+            return true;
+        }
+        if (entries.Any(static entry => entry.Type == BleedingType.Spotting)) {
+            return null;
+        }
+        if (entries.Any(static entry => entry.Flow == CycleFlowLevel.None)) {
+            return false;
+        }
+        if (date == start.Date) {
+            return true;
+        }
+        // A meal or symptom alone says nothing about bleeding. Only a confirmed end
+        // partitions the remaining days into known period and post-period groups.
+        return start.ConfirmedEnd is { } end ? date <= end : null;
     }
 
     public static CycleNutritionSummaryModel CreateConsentRequiredSummary(DateOnly dateFrom, DateOnly dateTo) =>
@@ -186,23 +142,7 @@ internal static class CycleNutritionSummaryCalculator {
             : Math.Round(values.Average(selector), 2, MidpointRounding.ToEven);
     }
 
-    private sealed record CycleInterval(DateOnly Start, DateOnly End) {
-        public bool Contains(DateOnly date) => date >= Start && date <= End;
-    }
+    private sealed record CycleDay(bool HasLog, bool? IsBleeding, MealNutritionStatisticsBucket? Meal, int? PainImpact);
 
-    private sealed record CycleNutritionDay(
-        DateOnly Date,
-        bool IsBleeding,
-        double Calories,
-        double Fiber,
-        int? PainImpact);
-
-    private sealed record CycleNutritionAggregate(
-        IReadOnlyList<CycleNutritionDay> NutritionDays,
-        IReadOnlyList<CycleNutritionDay> BleedingNutritionDays,
-        IReadOnlyList<CycleNutritionDay> NonBleedingNutritionDays,
-        double AverageBleedingCalories,
-        double AverageNonBleedingCalories,
-        double AverageBleedingFiber,
-        double AverageNonBleedingFiber);
+    private sealed record CycleNutritionAggregate(CycleDay[] Bleeding, CycleDay[] NonBleeding);
 }

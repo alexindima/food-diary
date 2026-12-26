@@ -16,18 +16,12 @@ namespace FoodDiary.Modules.Cycles.Application.Commands.CreateCycle;
 public sealed class CreateCycleCommandHandler(
     ICycleWriteRepository cycleRepository,
     ICurrentUserAccessService currentUserAccessService,
+    IUserLocalDayReader calendar,
     TimeProvider timeProvider)
     : ICommandHandler<CreateCycleCommand, Result<CycleModel>> {
-    public CreateCycleCommandHandler(
-        ICycleWriteRepository cycleRepository,
-        ICurrentUserAccessService currentUserAccessService)
-        : this(cycleRepository, currentUserAccessService, TimeProvider.System) {
-    }
-
     public async Task<Result<CycleModel>> Handle(
         CreateCycleCommand command,
         CancellationToken cancellationToken) {
-        var currentDate = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         if (command.CycleTrackingConsentGranted is not true) {
             return Result.Failure<CycleModel>(Errors.Validation.Invalid(
                 nameof(command.CycleTrackingConsentGranted),
@@ -41,6 +35,8 @@ public sealed class CreateCycleCommandHandler(
         if (userIdResult.IsFailure) {
             return CurrentUserAccessResolver.ToFailure<CycleModel>(userIdResult);
         }
+
+        DateOnly currentDate = await calendar.GetCurrentDayAsync(userIdResult.Value, cancellationToken);
 
         UserId userId = userIdResult.Value;
         CycleProfile? existing = await cycleRepository.GetCurrentAsync(

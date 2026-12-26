@@ -12,7 +12,7 @@ public partial class CyclesFeatureTests {
         var user = User.Create("cycle-notes@example.com", "hash");
         DateOnly date = new(2026, 4, 2);
         var profile = CycleProfile.Create(user.Id, date);
-        var handler = new UpsertCycleDayCommandHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user));
+        var handler = new UpsertCycleDayCommandHandler(new InMemoryCycleRepository(profile), CreateCurrentUserAccessService(user), CreateCalendar());
         var command = new UpsertCycleDayCommand(user.Id.Value, profile.Id.Value, date,
             Bleeding: null, Symptoms: [], FertilitySignal: null, Notes: "  Quiet day  ");
 

@@ -78,16 +78,15 @@ it('gives a notes-only day a generic marker and keeps a single confirmed marker 
     fixture.componentRef.setInput('cycle', { ...CYCLE, dayNotes, bleedingEntries: [] });
     fixture.detectChanges();
     const markers = component['markers']();
-    expect(markers.filter(marker => marker.tone === 'brand').map(marker => marker.date)).toEqual([
+    expect(markers.filter(marker => marker.tone === 'brand').map(marker => marker.date)).toEqual(['2025-04-02']);
+    expect(markers.filter(marker => marker.tone === 'danger').map(marker => marker.date)).toEqual([
         '2025-03-14',
         '2025-03-15',
         '2025-03-16',
-        '2025-04-02',
     ]);
     const day = calendarDay(fixture, '2025-04-02');
     expect(day.getAttribute('aria-label')).toContain('CYCLE_TRACKING.BADGE_TRACKED');
     expect(day.getAttribute('aria-label')).not.toContain('Private note');
-    expect(markers.some(marker => marker.tone === 'danger')).toBe(false);
 });
 
 describe('CycleCalendarCardComponent', () => {
@@ -95,8 +94,8 @@ describe('CycleCalendarCardComponent', () => {
         const markers = component['markers']();
 
         expect(markers).toContainEqual(expect.objectContaining({ date: '2025-03-15', tone: 'danger' }));
-        expect(markers).toContainEqual(expect.objectContaining({ date: '2025-03-14', tone: 'brand' }));
-        expect(markers).toContainEqual(expect.objectContaining({ date: '2025-03-16', tone: 'brand' }));
+        expect(markers).toContainEqual(expect.objectContaining({ date: '2025-03-14', tone: 'danger' }));
+        expect(markers).toContainEqual(expect.objectContaining({ date: '2025-03-16', tone: 'danger' }));
         expect(markers).toContainEqual(expect.objectContaining({ date: '2025-04-11', tone: 'warning' }));
         expect(markers).toContainEqual(expect.objectContaining({ date: '2025-04-13', tone: 'warning' }));
     });
@@ -125,7 +124,7 @@ describe('CycleCalendarCardComponent', () => {
             },
         });
         fixture.detectChanges();
-        expect(component['markers']()).toContainEqual(expect.objectContaining({ date: '2025-03-14', tone: 'brand' }));
+        expect(component['markers']()).toContainEqual(expect.objectContaining({ date: '2025-03-14', tone: 'danger' }));
         expect(component['markers']().some(marker => marker.tone === 'warning')).toBe(false);
     });
 

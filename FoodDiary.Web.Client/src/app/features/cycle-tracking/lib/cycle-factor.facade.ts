@@ -28,7 +28,7 @@ export class CycleFactorFacade {
     private readonly profileChanged = new Subject<void>();
     public readonly factorModel = signal<CycleFactorFormModel>({
         type: CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-        startDate: formatDateInputValue(new Date()),
+        startDate: formatDateInputValue(this.state.today()),
         endDate: null,
         notes: null,
     });
@@ -145,7 +145,7 @@ export class CycleFactorFacade {
         this.state.editingFactorId.set(null);
         this.factorForm().reset({
             type: CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-            startDate: formatDateInputValue(new Date()),
+            startDate: formatDateInputValue(this.state.today()),
             endDate: null,
             notes: null,
         });
@@ -158,7 +158,7 @@ export class CycleFactorFacade {
     public async endFactorTodayAsync(factorId: CycleFactorId): Promise<void> {
         const currentCycle = this.state.cycle();
         const factor = this.state.factors().find(item => item.id === factorId);
-        const today = formatDateInputValue(new Date());
+        const today = formatDateInputValue(this.state.today());
         if (
             currentCycle === null ||
             factor === undefined ||

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatDateInputValue } from '../lib/local-date.utils';
 import { MS_PER_HOUR, MS_PER_SECOND } from '../lib/time.constants';
-import { injectMeasurementHistoryDay, untilNextMeasurementDay } from './measurement-history-day';
+import { injectProfileCalendarDay, untilNextProfileDay } from './profile-calendar-day';
 
 const SPRING_DAY_HOURS = 23;
 const AUTUMN_DAY_HOURS = 25;
@@ -20,7 +20,7 @@ describe('Profile calendar day for measurement history', () => {
     ])('keeps the profile date for %s even when the device uses another zone', (zone, date) => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-12-31T18:30:00Z'));
-        const today = TestBed.runInInjectionContext(() => injectMeasurementHistoryDay(signal(zone)));
+        const today = TestBed.runInInjectionContext(() => injectProfileCalendarDay(signal(zone)));
         expect(formatDateInputValue(today())).toBe(date);
     });
 
@@ -29,7 +29,7 @@ describe('Profile calendar day for measurement history', () => {
         ['2026-11-01T04:00:00Z', AUTUMN_DAY_HOURS],
     ] as const)('schedules midnight across daylight saving changes from %s', (time, hours) => {
         const zone = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
-        const delay = untilNextMeasurementDay(zone, Date.parse(time));
+        const delay = untilNextProfileDay(zone, Date.parse(time));
         expect(delay).toBeGreaterThanOrEqual(hours * MS_PER_HOUR);
         expect(delay).toBeLessThan(hours * MS_PER_HOUR + MS_PER_SECOND);
     });

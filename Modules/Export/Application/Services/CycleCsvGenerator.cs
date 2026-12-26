@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using FoodDiary.Modules.Cycles.Contracts.Models;
+using FoodDiary.Modules.Cycles.Domain.Contracts.Enums;
 using FoodDiary.Modules.Export.Application.Models;
 
 namespace FoodDiary.Modules.Export.Application.Services;
@@ -13,14 +14,18 @@ public static class CycleCsvGenerator {
         CycleExportScope scope = CycleExportScope.Standard) {
         var sb = new StringBuilder();
         sb.AppendLine("RecordType,Date,EndDate,Category,Value,Flow,Intensity,TemperatureCelsius,OvulationTest,CervicalFluid,HadSex,Notes");
-        AppendProfile(sb, cycle, scope);
+        // The tracking mode itself may disclose pregnancy, even without a profile note.
+        if (scope == CycleExportScope.Sensitive) {
+            AppendProfile(sb, cycle);
+        }
+        AppendConfirmedPeriods(sb, cycle, dateFrom, dateTo);
         AppendBleedingEntries(sb, cycle, dateFrom, dateTo, scope);
         AppendSymptoms(sb, cycle, dateFrom, dateTo, scope);
         if (scope == CycleExportScope.Sensitive) {
             AppendFertilitySignals(sb, cycle, dateFrom, dateTo);
             AppendDayNotes(sb, cycle, dateFrom, dateTo);
+            AppendFactors(sb, cycle, dateFrom, dateTo);
         }
-        AppendFactors(sb, cycle, dateFrom, dateTo, scope);
 
         byte[] preamble = Encoding.UTF8.GetPreamble();
         byte[] content = Encoding.UTF8.GetBytes(sb.ToString());
@@ -30,7 +35,7 @@ public static class CycleCsvGenerator {
         return result;
     }
 
-    private static void AppendProfile(StringBuilder sb, CycleModel cycle, CycleExportScope scope) {
+    private static void AppendProfile(StringBuilder sb, CycleModel cycle) {
         AppendRow(
             sb,
             "Profile",
@@ -44,7 +49,19 @@ public static class CycleCsvGenerator {
             ovulationTest: null,
             cervicalFluid: null,
             hadSex: null,
-            notes: scope == CycleExportScope.Sensitive ? cycle.Notes : null);
+            notes: cycle.Notes);
+    }
+
+    private static void AppendConfirmedPeriods(StringBuilder sb, CycleModel cycle, DateOnly dateFrom, DateOnly dateTo) {
+        // A start without a recorded end is one known date, not continuing bleeding.
+        foreach (MenstrualEpisodeModel period in (cycle.MenstrualEpisodes ?? [])
+                     .Where(item => item.Status == MenstrualEpisodeStatus.Confirmed &&
+                                    OverlapsRange(item.StartDate, item.EndDate ?? item.StartDate, dateFrom, dateTo))
+                     .OrderBy(item => item.StartDate)) {
+            AppendRow(sb, "MenstrualEpisode", period.StartDate, period.EndDate, category: "Confirmed",
+                value: null, flow: null, intensity: null, temperatureCelsius: null,
+                ovulationTest: null, cervicalFluid: null, hadSex: null, notes: null);
+        }
     }
 
     private static void AppendBleedingEntries(StringBuilder sb, CycleModel cycle, DateOnly dateFrom, DateOnly dateTo, CycleExportScope scope) {
@@ -74,7 +91,7 @@ public static class CycleCsvGenerator {
                 entry.Date,
                 endDate: null,
                 category: entry.Category.ToString(),
-                value: string.Join('|', entry.Tags),
+                value: scope == CycleExportScope.Sensitive ? string.Join('|', entry.Tags) : null,
                 flow: null,
                 intensity: entry.Intensity,
                 temperatureCelsius: null,
@@ -111,7 +128,7 @@ public static class CycleCsvGenerator {
         }
     }
 
-    private static void AppendFactors(StringBuilder sb, CycleModel cycle, DateOnly dateFrom, DateOnly dateTo, CycleExportScope scope) {
+    private static void AppendFactors(StringBuilder sb, CycleModel cycle, DateOnly dateFrom, DateOnly dateTo) {
         foreach (CycleFactorModel factor in cycle.Factors.Where(factor => OverlapsRange(factor.StartDate, factor.EndDate, dateFrom, dateTo)).OrderBy(factor => factor.StartDate).ThenBy(factor => factor.Type)) {
             AppendRow(
                 sb,
@@ -126,7 +143,7 @@ public static class CycleCsvGenerator {
                 ovulationTest: null,
                 cervicalFluid: null,
                 hadSex: null,
-                notes: scope == CycleExportScope.Sensitive ? factor.Notes : null);
+                notes: factor.Notes);
         }
     }
 

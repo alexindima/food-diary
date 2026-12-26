@@ -49,12 +49,15 @@ const SYMPTOM_SEVERITY_SEVERE_VALUE = String(SYMPTOM_SEVERITY_SEVERE);
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleDayEditorDrawerComponent {
-    protected readonly today = inject(CurrentLocalDayService).today;
+    private readonly deviceDay = inject(CurrentLocalDayService).today;
+    public readonly profileDay = input<Date>();
+    protected readonly today = computed(() => this.profileDay() ?? this.deviceDay());
 
     public readonly dayForm = input.required<FieldTree<CycleDayFormModel>>();
     public readonly isSaving = input.required<boolean>();
     public readonly isMutationPending = input(false);
     public readonly saveError = input<string | null>(null);
+    public readonly confirmedPeriod = input<string | null>(null);
     public readonly editingDate = input<string | null>(null);
     public readonly ovulationTestOptions = input.required<Array<FdUiSelectOption<OvulationTestResult>>>();
     public readonly fertilityEnabled = input(false);

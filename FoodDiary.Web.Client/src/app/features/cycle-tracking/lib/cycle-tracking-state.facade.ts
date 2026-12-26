@@ -2,6 +2,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { rxResource } from '@angular/core/rxjs-interop';
 import { type Observable, of, switchMap, tap } from 'rxjs';
 
+import { UserService } from '../../../shared/api/user.service';
 import { RequestStateController } from '../../../shared/lib/request-state';
 import {
     type BleedingEntry,
@@ -18,6 +19,7 @@ import {
 } from '../../../shared/models/cycle.data';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import type { CycleFactorId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
+import { injectProfileCalendarDay } from '../../../shared/platform/profile-calendar-day';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { CyclesService } from '../api/cycles.service';
 import { cycleNutritionRange } from './cycle-nutrition-range';
@@ -28,6 +30,9 @@ export class CycleTrackingStateFacade {
     private readonly cyclesService = inject(CyclesService);
     private readonly destroyRef = inject(DestroyRef);
 
+    private readonly userService = inject(UserService);
+    public readonly timeZone = computed(() => this.userService.user()?.timeZoneId ?? null);
+    public readonly today = injectProfileCalendarDay(this.timeZone);
     private readonly cycleLoad = new RequestStateController<true>();
     private readonly nutritionLoad = new RequestStateController<CycleNutritionSummary | null>();
     private readonly cycleValue = signal<CycleResponse | null>(null);
@@ -56,11 +61,16 @@ export class CycleTrackingStateFacade {
                 }),
             ),
     });
-    private readonly requestedNutrition = signal<{ id: number; from: CalendarDate; to: CalendarDate } | undefined>(undefined);
+    private readonly requestedNutrition = signal<{ id: number; from: CalendarDate; to: CalendarDate; zone: string | null } | undefined>(
+        undefined,
+    );
     private readonly nutritionResource = rxResource({
         params: this.requestedNutrition,
-        stream: ({ params: { id, from, to } }) =>
-            this.cyclesService.getNutritionSummary(from, to).pipe(
+        stream: ({ params: { id, from, to, zone } }) =>
+            (zone === null
+                ? this.cyclesService.getNutritionSummary(from, to)
+                : this.cyclesService.getNutritionSummary(from, to, zone)
+            ).pipe(
                 tap({
                     next: summary => this.nutritionLoad.succeed(id, summary),
                     error: () => this.nutritionLoad.fail(id, 'CYCLE_TRACKING.NUTRITION_SUMMARY_LOAD_ERROR', { preserveData: false }),
@@ -197,7 +207,7 @@ export class CycleTrackingStateFacade {
             return;
         }
 
-        const range = cycleNutritionRange(toCycleDateKey(cycle.trackingStartDate), new Date());
+        const range = cycleNutritionRange(toCycleDateKey(cycle.trackingStartDate), this.today());
         if (range.dateFrom > range.dateTo) {
             this.resetNutritionSummary();
             return;
@@ -208,6 +218,7 @@ export class CycleTrackingStateFacade {
             id: this.nutritionLoad.begin(),
             from: calendarDate(range.dateFrom),
             to: calendarDate(range.dateTo),
+            zone: this.timeZone(),
         });
     }
 

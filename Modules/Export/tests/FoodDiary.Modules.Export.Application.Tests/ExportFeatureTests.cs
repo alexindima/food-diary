@@ -406,8 +406,11 @@ public class ExportFeatureTests {
         string content = Encoding.UTF8.GetString(result.Value.Content);
         Assert.Contains("RecordType,Date,EndDate,Category", content, StringComparison.Ordinal);
         Assert.Contains("Bleeding,2026-04-01,,Bleeding,,Heavy,8", content, StringComparison.Ordinal);
-        Assert.Contains("Symptom,2026-04-01,,Mood,irritable,,6", content, StringComparison.Ordinal);
-        Assert.Contains("Factor,2026-03-31,,HormonalContraception", content, StringComparison.Ordinal);
+        Assert.Contains("Symptom,2026-04-01,,Mood,,,6", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("irritable", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("Profile,", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("Factor,", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("HormonalContraception", content, StringComparison.Ordinal);
         Assert.DoesNotContain("heavy, painful", content, StringComparison.Ordinal);
         Assert.DoesNotContain("low mood", content, StringComparison.Ordinal);
         Assert.DoesNotContain("private daily note", content, StringComparison.Ordinal);
@@ -416,10 +419,37 @@ public class ExportFeatureTests {
     }
 
     [Fact]
+    public async Task ExportCycle_IncludesConfirmedDatesWithoutExtendingSingleStartsOrPredictingMissingPeriods() {
+        var userId = UserId.New();
+        var profile = CycleProfile.Create(userId, CycleTestDate.AddDays(-60));
+        profile.ConfirmPeriodStart(CycleTestDate.AddDays(-30));
+        MenstrualEpisode first = profile.ConfirmPeriodStart(CycleTestDate.AddDays(-1));
+        profile.UpdateMenstrualEpisode(first.Id, first.StartDate, CycleTestDate.AddDays(2), excludedFromPredictions: true);
+        profile.UpsertBleedingEntry(CycleTestDate.AddDays(10), BleedingType.Bleeding, CycleFlowLevel.Light, painImpact: null, notes: null);
+        profile.ConfirmPeriodStart(CycleTestDate.AddDays(28));
+        profile.ConfirmPeriodStart(CycleTestDate.AddDays(56));
+        ExportCycleQueryHandler handler = CreateExportCycleHandler(profile, CreateCurrentUserAccessService());
+
+        Result<FileExportResult> result = await handler.Handle(
+            new ExportCycleQuery(userId.Value, CycleTestDate, CycleTestDate.AddDays(28)),
+            CancellationToken.None);
+
+        ResultAssert.Success(result);
+        string content = Encoding.UTF8.GetString(result.Value.Content);
+        string[] periods = [.. content.Split('\n').Where(line => line.StartsWith("MenstrualEpisode,", StringComparison.Ordinal))];
+        Assert.Collection(periods,
+            line => Assert.StartsWith("MenstrualEpisode,2026-03-31,2026-04-03,Confirmed,", line, StringComparison.Ordinal),
+            line => Assert.StartsWith("MenstrualEpisode,2026-04-29,,Confirmed,", line, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task ExportCycle_SensitiveScope_RequiresCurrentPasswordAndIncludesPrivateFields() {
         var user = User.Create("cycle-sensitive-export@example.com", "stored-hash");
         var profile = CycleProfile.Create(user.Id, CycleTestDate);
         profile.GrantConsent(CycleConsentPurpose.FertilitySignals, DateTime.UtcNow);
+        profile.UpsertFactor(CycleFactorType.HormonalContraception, CycleTestDate.AddDays(-1), endDate: null, notes: "pill");
+        profile.ConfirmPeriodStart(CycleTestDate);
+        profile.UpsertSymptomEntry(CycleTestDate, CycleSymptomCategory.Mood, 6, ["irritable"], "low mood");
         profile.UpsertBleedingEntry(CycleTestDate, BleedingType.Bleeding, CycleFlowLevel.Heavy, painImpact: 8, notes: "private, \"quoted\" note");
         profile.UpsertFertilitySignal(CycleTestDate, 36.62, OvulationTestResult.Positive, "egg white", hadSex: true, notes: "signal note");
         IUserCredentialVerificationService credentialVerificationService = Substitute.For<IUserCredentialVerificationService>();
@@ -447,6 +477,11 @@ public class ExportFeatureTests {
         Assert.Equal("User.InvalidPassword", invalid.Error.Code);
         ResultAssert.Success(valid);
         string content = Encoding.UTF8.GetString(valid.Value.Content);
+        Assert.Contains("Profile,2026-04-01,", content, StringComparison.Ordinal);
+        Assert.Contains("MenstrualEpisode,2026-04-01,", content, StringComparison.Ordinal);
+        Assert.Contains("Symptom,2026-04-01,,Mood,irritable,,6", content, StringComparison.Ordinal);
+        Assert.Contains("Factor,2026-03-31,,HormonalContraception", content, StringComparison.Ordinal);
+        Assert.Contains("pill", content, StringComparison.Ordinal);
         Assert.Contains("\"private, \"\"quoted\"\" note\"", content, StringComparison.Ordinal);
         Assert.Contains("FertilitySignal", content, StringComparison.Ordinal);
         Assert.Contains("signal note", content, StringComparison.Ordinal);
@@ -800,6 +835,9 @@ public class ExportFeatureTests {
                 signal.CervicalFluid,
                 signal.HadSex,
                 signal.Notes))],
+            MenstrualEpisodes: [.. profile.MenstrualEpisodes.Select(static episode => new MenstrualEpisodeReadModel(
+                episode.Id.Value, episode.CycleProfileId.Value, episode.StartDate, episode.EndDate, episode.Status,
+                episode.ExcludedFromPredictions))],
             Consents: [.. profile.Consents.Select(static consent => new CycleConsentReadModel(
                 consent.Id.Value,
                 consent.CycleProfileId.Value,
@@ -811,11 +849,14 @@ public class ExportFeatureTests {
     private static ExportCycleQueryHandler CreateExportCycleHandler(
         CycleProfile? profile,
         ICurrentUserAccessService currentUserAccessService,
-        IUserCredentialVerificationService? credentialVerificationService = null) =>
-        new(
-            RequestTestSender.Create(new GetCurrentCycleQueryHandler(CreateCycleRepository(profile), currentUserAccessService, TimeProvider.System)),
+        IUserCredentialVerificationService? credentialVerificationService = null) {
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetCurrentDayAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(CycleTestDate.AddDays(60));
+        return new ExportCycleQueryHandler(
+            RequestTestSender.Create(new GetCurrentCycleQueryHandler(CreateCycleRepository(profile), currentUserAccessService, calendar, TimeProvider.System)),
             currentUserAccessService,
             credentialVerificationService);
+    }
 
     private static IDiaryPdfGenerator CreatePdfGenerator(
         out Func<(string? Locale, int? TimeZoneOffsetMinutes, string? ReportOrigin)> getLastCall) {

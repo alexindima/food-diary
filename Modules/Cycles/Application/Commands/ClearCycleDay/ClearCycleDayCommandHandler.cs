@@ -16,10 +16,10 @@ namespace FoodDiary.Modules.Cycles.Application.Commands.ClearCycleDay;
 public sealed class ClearCycleDayCommandHandler(
     ICycleWriteRepository cycleRepository,
     ICurrentUserAccessService currentUserAccessService,
+    IUserLocalDayReader calendar,
     TimeProvider? timeProvider = null)
     : ICommandHandler<ClearCycleDayCommand, Result> {
     public async Task<Result> Handle(ClearCycleDayCommand command, CancellationToken cancellationToken) {
-        var currentDate = DateOnly.FromDateTime((timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime);
         Result<CycleProfileId> profileIdResult = RequiredIdParser.Parse(
             command.CycleProfileId,
             nameof(command.CycleProfileId),
@@ -36,6 +36,8 @@ public sealed class ClearCycleDayCommandHandler(
         if (userIdResult.IsFailure) {
             return UserIdParser.ToFailure(userIdResult);
         }
+
+        DateOnly currentDate = await calendar.GetCurrentDayAsync(userIdResult.Value, cancellationToken);
 
         UserId userId = userIdResult.Value;
         CycleProfileId profileId = profileIdResult.Value;

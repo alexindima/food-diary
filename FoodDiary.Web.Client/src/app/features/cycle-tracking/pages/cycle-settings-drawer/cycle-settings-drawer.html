@@ -37,35 +37,36 @@
                         [options]="reproductiveStateOptions()"
                         [formField]="settingsForm().reproductiveState"
                     />
-                    <div class="fd-stack fd-gap-sm">
-                        <fd-ui-input
-                            type="number"
-                            [label]="'CYCLE_TRACKING.AVG_LENGTH' | translate"
-                            [formField]="settingsForm().averageCycleLength"
-                            [error]="cycleLengthError() ?? '' | translate"
-                        />
-                        <fd-ui-input
-                            type="number"
-                            [label]="'CYCLE_TRACKING.PERIOD_LENGTH' | translate"
-                            [formField]="settingsForm().averagePeriodLength"
-                            [error]="periodLengthError() ?? '' | translate"
-                        />
-                        <fd-ui-input
-                            type="number"
-                            [label]="'CYCLE_TRACKING.LUTEAL_LENGTH' | translate"
-                            [formField]="settingsForm().lutealLength"
-                            [error]="lutealLengthError() ?? '' | translate"
-                        />
-                    </div>
+                    <details>
+                        <summary class="fd-ui-action-text">{{ 'CYCLE_TRACKING.REFERENCE_LENGTHS' | translate }}</summary>
+                        <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.REFERENCE_LENGTHS_HELP' | translate }}</p>
+                        <div class="fd-stack fd-gap-sm">
+                            <fd-ui-input
+                                type="number"
+                                [label]="'CYCLE_TRACKING.AVG_LENGTH' | translate"
+                                [formField]="settingsForm().averageCycleLength"
+                                [error]="cycleLengthError() ?? '' | translate"
+                            />
+                            <fd-ui-input
+                                type="number"
+                                [label]="'CYCLE_TRACKING.PERIOD_LENGTH' | translate"
+                                [formField]="settingsForm().averagePeriodLength"
+                                [error]="periodLengthError() ?? '' | translate"
+                            />
+                            <fd-ui-input
+                                type="number"
+                                [label]="'CYCLE_TRACKING.LUTEAL_LENGTH' | translate"
+                                [formField]="settingsForm().lutealLength"
+                                [error]="lutealLengthError() ?? '' | translate"
+                            />
+                        </div>
+                    </details>
                     <div class="fd-stack fd-gap-sm">
                         <fd-ui-checkbox [formField]="settingsForm().isRegular">
                             {{ 'CYCLE_TRACKING.IS_REGULAR' | translate }}
                         </fd-ui-checkbox>
                         <fd-ui-checkbox [formField]="settingsForm().hideFromDashboard">
                             {{ 'CYCLE_TRACKING.HIDE_FROM_DASHBOARD' | translate }}
-                        </fd-ui-checkbox>
-                        <fd-ui-checkbox [formField]="settingsForm().discreetNotifications">
-                            {{ 'CYCLE_TRACKING.DISCREET_NOTIFICATIONS' | translate }}
                         </fd-ui-checkbox>
                         <fd-ui-checkbox [formField]="settingsForm().nutritionInsightsConsentGranted">
                             {{ 'CYCLE_TRACKING.CONSENT_NUTRITION' | translate }}
@@ -76,6 +77,11 @@
                         >
                             {{ 'CYCLE_TRACKING.CONSENT_FERTILITY' | translate }}
                         </fd-ui-checkbox>
+                        @if (!settingsForm().confirmFertilityRemoval().hidden()) {
+                            <fd-ui-checkbox [formField]="settingsForm().confirmFertilityRemoval">
+                                {{ 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL' | translate }}
+                            </fd-ui-checkbox>
+                        }
                     </div>
                     <fd-ui-form-error [error]="error()" />
                     <div class="cycle-drawer__advanced fd-stack fd-gap-sm">
@@ -109,8 +115,13 @@
                         type="submit"
                         appearance="brand-action"
                         [loading]="isSaving()"
-                        [disabled]="isBusy() || isMutationPending()"
-                        [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                        [disabled]="isBusy() || isMutationPending() || settingsForm().confirmFertilityRemoval().invalid()"
+                        [disabledReason]="
+                            (settingsForm().confirmFertilityRemoval().invalid()
+                                ? 'CYCLE_TRACKING.CONFIRM_REMOVAL_REQUIRED'
+                                : 'CYCLE_TRACKING.REQUEST_PENDING'
+                            ) | translate
+                        "
                     >
                         {{ 'CYCLE_TRACKING.SAVE_SETTINGS' | translate }}
                     </fd-ui-button>

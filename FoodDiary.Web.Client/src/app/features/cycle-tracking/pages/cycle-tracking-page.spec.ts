@@ -16,6 +16,7 @@ import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { ExportService } from '../../../shared/api/export.service';
+import { UserService } from '../../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../shared/development/development-tools';
 import {
     BLEEDING_TYPE_BLEEDING,
@@ -117,6 +118,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         imports: [CycleTrackingPageComponent],
         providers: [
+            { provide: UserService, useValue: { user: (): null => null } },
             provideTranslateTesting(),
             provideRouter([
                 { path: 'cycle-tracking', component: CycleTrackingPageComponent },
@@ -1853,7 +1855,7 @@ describe('New cycle day bleeding defaults', () => {
 
         expect(upsertDay).toHaveBeenCalledExactlyOnceWith(
             CYCLE_ID,
-            expect.objectContaining({ date, bleeding: { ...bleeding, painImpact: 0, clearNotes: true } }),
+            expect.objectContaining({ date, bleeding: { ...bleeding, painImpact: 0, clearNotes: false } }),
         );
     });
 });
@@ -1919,7 +1921,7 @@ describe('Cycle day bleeding and pain correction', () => {
             expect.objectContaining({
                 date,
                 clearBleeding: true,
-                bleeding: { type: BLEEDING_TYPE_BLEEDING, flow: CYCLE_FLOW_HEAVY, painImpact, clearNotes: true },
+                bleeding: { type: BLEEDING_TYPE_BLEEDING, flow: CYCLE_FLOW_HEAVY, painImpact, clearNotes: false },
             }),
         );
         expect(getCurrent).toHaveBeenCalledTimes(2);
@@ -1977,7 +1979,8 @@ describe('Cycle advanced day editing', () => {
         const [profileId, payload] = requiredItem(upsertDay.mock.calls, 0);
         expect(profileId).toBe(CYCLE_ID);
         expect(payload.date).toBe(todaySignal.date);
-        expect(payload.notes).toBe(todayNote);
+        expect(payload.notes).toBeUndefined();
+        expect(payload.clearNotes).toBe(false);
         expect(payload.symptoms).toMatchObject([{ category: symptom.category, intensity: symptom.intensity }]);
         expect(payload.clearFertilitySignal).toBe(clearsSignal);
         if (clearsSignal) {
@@ -2155,6 +2158,82 @@ function openCalendarDayDrawer(harness: RouterTestingHarness, date: string): HTM
     harness.detectChanges();
     return requiredElement(document.body, '.cycle-drawer');
 }
+
+describe('Cycle journal date picker', () => {
+    it('loads an existing day from the new entry picker without overwriting its unchanged note', async () => {
+        const date = calendarDate('2026-08-16');
+        const notes = 'Previously recorded';
+        getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date, notes }] })));
+        upsertDay.mockReturnValueOnce(of({ date, cycleProfileId: CYCLE_ID, bleedingEntries: [], symptoms: [], fertilitySignal: null }));
+        await renderAsync();
+        click('CYCLE_TRACKING.LOG_TODAY', page);
+        await stabilizeAsync();
+        const drawer = requiredElement(document.body, '.cycle-drawer');
+        await pickDateAsync(requiredElement(drawer, 'fd-ui-date-input'), date);
+        expect(requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement).value).toBe(notes);
+        expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
+        click('CYCLE_TRACKING.PAIN_LEVEL_9', drawer);
+        click('CYCLE_TRACKING.UPDATE_DAY', drawer);
+        await stabilizeAsync();
+        expect(upsertDay).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining({ date, clearNotes: false, notes: undefined }));
+        expect(cycleHistoryDayWithNote(page, notes).textContent).toContain(notes);
+    });
+
+    it('retains the original date and draft when cancelling, and opens the other day only after confirmation', async () => {
+        const date = calendarDate('2026-08-16');
+        const notes = 'Existing note for yesterday';
+        getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date, notes }] })));
+        await renderAsync();
+        click('CYCLE_TRACKING.LOG_TODAY', page);
+        await stabilizeAsync();
+        const drawer = requiredElement(document.body, '.cycle-drawer');
+        const picker = requiredElement(drawer, 'fd-ui-date-input');
+        const field = requiredElementOfType(picker, 'input', HTMLInputElement);
+        const originalDate = field.value;
+        const text = requiredElementOfType(drawer, 'textarea', HTMLTextAreaElement);
+        input(text, 'Unfinished note');
+        await pickDateAsync(picker, date);
+        click('COMMON.CANCEL', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
+        expect(field.value).toBe(originalDate);
+        expect(text.value).toBe('Unfinished note');
+
+        await pickDateAsync(picker, date);
+        click('CYCLE_TRACKING.SWITCH_DAY', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
+        expect(text.value).toBe(notes);
+        expect(upsertDay).not.toHaveBeenCalled();
+    });
+
+    it('shows a confirmed period without a log as a record to add details to, not a day to clear', async () => {
+        const date = calendarDate('2026-08-15');
+        getCurrent.mockReturnValue(
+            of(
+                cycleProfile({
+                    menstrualEpisodes: [
+                        {
+                            id: EPISODE_ID,
+                            cycleProfileId: CYCLE_ID,
+                            startDate: date,
+                            endDate: calendarDate('2026-08-16'),
+                            status: MENSTRUAL_EPISODE_STATUS_CONFIRMED,
+                            excludedFromPredictions: false,
+                        },
+                    ],
+                }),
+            ),
+        );
+        await renderAsync();
+        const item = requiredElement(page, '.cycle-tracking__day');
+        expect(item.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(item.querySelector('[aria-label="CYCLE_TRACKING.CLEAR_DAY"]')).toBeNull();
+        click('CYCLE_TRACKING.LOG_SELECTED_DAY', item);
+        await stabilizeAsync();
+        const drawer = requiredElement(document.body, '.cycle-drawer');
+        expect(drawer.textContent).toContain('CYCLE_TRACKING.CONFIRMED_DAY_HINT');
+        expect(drawer.textContent).toContain('CYCLE_TRACKING.SAVE_DAY');
+    });
+});
 
 describe('Cycle journal calendar-day ownership', () => {
     it('updates the chosen saved day without allowing its draft to overwrite a neighboring day', async () => {
@@ -3160,6 +3239,7 @@ it('keeps a fertility revocation draft while a factor saves and persists it afte
     expect(permission.checked).toBe(true);
     permission.click();
     harness.detectChanges();
+    confirmRemovalIfRequested(drawer, harness);
     const save = button('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
     const consentRequest = {
         method: 'PUT',
@@ -4026,6 +4106,7 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
     permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
     permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
     harness.detectChanges();
+    confirmRemovalIfRequested(drawer, harness);
     click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
     await vi.waitFor(() => {
         expect(settings.observed).toBe(true);
@@ -4191,6 +4272,20 @@ type CycleSettingsRereadFixture = {
     freshRequested: boolean;
 };
 
+function mockSettingsReread(
+    original: CycleResponse,
+    older: Subject<CycleResponse>,
+    fresh: Subject<CycleResponse>,
+    fallback: CycleResponse,
+): void {
+    getCurrent
+        .mockReturnValueOnce(of(original))
+        .mockReturnValueOnce(of(null))
+        .mockReturnValueOnce(older)
+        .mockReturnValueOnce(fresh)
+        .mockReturnValue(of(fallback));
+}
+
 async function prepareCycleSettingsRereadAsync(
     nutritionRevokedElsewhere: boolean,
     freshReadError?: Error,
@@ -4218,12 +4313,7 @@ async function prepareCycleSettingsRereadAsync(
     const freshRead = new Subject<CycleResponse>();
     const settings = new Subject<CycleResponse>();
     const permission = new Subject<CycleResponse>();
-    getCurrent
-        .mockReturnValueOnce(of(original))
-        .mockReturnValueOnce(of(null))
-        .mockReturnValueOnce(olderRead)
-        .mockReturnValueOnce(freshRead)
-        .mockReturnValue(of(freshSnapshot));
+    mockSettingsReread(original, olderRead, freshRead, freshSnapshot);
     clearDay.mockReturnValueOnce(of(void 0));
     updateSettings.mockReturnValueOnce(settings).mockReturnValue(of(withNutrition));
     if (!nutritionRevokedElsewhere) {
@@ -4242,6 +4332,7 @@ async function prepareCycleSettingsRereadAsync(
     }
     permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
     harness.detectChanges();
+    confirmRemovalIfRequested(drawer, harness);
     click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
     await vi.waitFor(() => {
         harness.detectChanges();
@@ -4403,6 +4494,7 @@ describe('Cycle nutrition during settings revocation', () => {
             permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
             permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
             harness.detectChanges();
+            confirmRemovalIfRequested(drawer, harness);
             click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
             await vi.waitFor(() => {
                 harness.detectChanges();
@@ -4482,6 +4574,10 @@ async function verifySettingsConsentRetryAsync(
     await stabilizeAsync();
     expect(nutritionChoice.checked).toBe(true);
     expect(fertilityChoice.checked).toBe(false);
+    expect(button('CYCLE_TRACKING.SAVE_SETTINGS', drawer).disabled).toBe(true);
+    expect(updateConsent).not.toHaveBeenCalled();
+    permissionCheckbox(drawer, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
+    await stabilizeAsync();
     click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
     const firstConsentWrites = [
         [CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: true }],
@@ -4611,6 +4707,7 @@ describe('Cycle settings request ownership', () => {
         permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
         permissionCheckbox(drawer, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
         harness.detectChanges();
+        confirmRemovalIfRequested(drawer, harness);
         click('CYCLE_TRACKING.SAVE_SETTINGS', drawer);
         await vi.waitFor(() => {
             harness.detectChanges();
@@ -4734,6 +4831,13 @@ async function selectCyclePreferenceAsync(drawer: HTMLElement, label: string, op
     click(option, listbox);
     await stabilizeAsync();
     expect(control.textContent).toContain(option);
+}
+
+function confirmRemovalIfRequested(drawer: HTMLElement, harness: RouterTestingHarness): void {
+    if (drawer.textContent.includes('CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL')) {
+        permissionCheckbox(drawer, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
+        harness.detectChanges();
+    }
 }
 
 function permissionCheckbox(drawer: HTMLElement, label: string): HTMLInputElement {
