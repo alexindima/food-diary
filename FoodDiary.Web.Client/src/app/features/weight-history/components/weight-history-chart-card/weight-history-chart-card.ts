@@ -12,7 +12,12 @@ import { MeasurementSystemService } from '../../../../shared/measurements/measur
 import { optionalCalendarDate } from '../../../../shared/models/semantics/date-value';
 import { WEIGHT_INPUT_FRACTION_DIGITS } from '../../lib/weight-history.constants';
 import type { WeightHistoryCustomRange, WeightHistoryRange } from '../../lib/weight-history.types';
-import { buildWeightHistoryTrend, type WeightHistoryChartPoint } from '../../lib/weight-history-chart.mapper';
+import {
+    buildWeightHistoryTrend,
+    formatWeightHistoryPeriod,
+    type WeightHistoryChartPeriod,
+    type WeightHistoryChartPoint,
+} from '../../lib/weight-history-chart.mapper';
 import { WeightHistoryPeriodComponent } from './weight-history-period';
 import { WeightHistoryPlotComponent } from './weight-history-plot';
 
@@ -43,6 +48,7 @@ export class WeightHistoryChartCardComponent {
     public readonly isLoading = input.required<boolean>();
     public readonly isRefreshing = input(false);
     public readonly hasError = input(false);
+    public readonly period = input.required<WeightHistoryChartPeriod | null>();
     public readonly chartPoints = input.required<readonly WeightHistoryChartPoint[]>();
     public readonly desiredWeightKg = input.required<number | null>();
     public readonly goalLabel = input.required<string>();
@@ -55,30 +61,24 @@ export class WeightHistoryChartCardComponent {
     public readonly highlightDate = output<string | null>();
     public readonly rangeChange = output<string>();
 
+    protected readonly periodLabel = computed(() => formatWeightHistoryPeriod(this.period(), this.locale()));
     protected readonly trend = computed(() =>
-        buildWeightHistoryTrend(
-            this.chartPoints(),
-            this.locale(),
-            weight => this.measurements.displayWeight(weight, WEIGHT_INPUT_FRACTION_DIGITS),
-            this.desiredWeightKg(),
-        ),
+        buildWeightHistoryTrend(this.chartPoints(), this.period(), {
+            locale: this.locale(),
+            displayWeight: weight => this.measurements.displayWeight(weight, WEIGHT_INPUT_FRACTION_DIGITS),
+            goalKg: this.desiredWeightKg(),
+        }),
     );
     protected readonly countKey = computed(
-        () => `WEIGHT_HISTORY.MEASUREMENT_COUNT.${new Intl.PluralRules(this.locale()).select(this.chartPoints().length)}`,
+        () => `WEIGHT_HISTORY.MEASUREMENT_COUNT.${new Intl.PluralRules(this.locale()).select(this.trend()?.points.length ?? 0)}`,
     );
-    protected readonly canShowLatest = computed(() => this.chartPoints().length === 0 && this.latestValue() !== null);
     protected readonly empty = computed(() => {
-        const point = this.chartPoints()[0];
-        const value = point?.value ?? this.latestValue();
-        const single = this.chartPoints().length === 1;
-        const canShowLatest = this.canShowLatest();
-        const title = canShowLatest ? 'WEIGHT_HISTORY.EMPTY_PERIOD_TITLE' : 'WEIGHT_HISTORY.EMPTY_TITLE';
+        const value = this.latestValue();
         return {
-            title: single ? 'WEIGHT_HISTORY.SINGLE_TITLE' : title,
-            description: single ? 'WEIGHT_HISTORY.SINGLE_DESCRIPTION' : 'WEIGHT_HISTORY.EMPTY_DESCRIPTION',
-            date: point?.date ?? optionalCalendarDate(this.latestDate()),
+            title: value === null ? 'WEIGHT_HISTORY.EMPTY_TITLE' : 'WEIGHT_HISTORY.EMPTY_PERIOD_TITLE',
+            date: optionalCalendarDate(this.latestDate()),
             weight: value === null ? null : this.measurements.displayWeight(value, WEIGHT_INPUT_FRACTION_DIGITS),
-            canShowLatest,
+            canShowLatest: value !== null,
         };
     });
 }

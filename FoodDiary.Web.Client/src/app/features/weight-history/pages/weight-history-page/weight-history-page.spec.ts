@@ -202,11 +202,12 @@ describe('Weight history page retry actions', () => {
         expect(root.querySelector('fd-weight-history-chart-card .trend')?.getAttribute('aria-busy')).toBe('true');
         expect(root.querySelector('fd-weight-history-calendar-card')?.textContent).toContain(String(ENTRY.weightKg));
 
-        const today = calendarDate(formatDateInputValue(new Date()));
+        const today = calendarDate(formatDateInputValue(context.facade.todayDate()));
         pending.next([{ startDate: today, endDate: today, averageWeightKg: FIXTURE_CURRENT_MEASUREMENT }]);
         pending.complete();
         fixture.detectChanges();
-        const chart = root.querySelector('fd-weight-history-chart-card .empty');
+        const chart = root.querySelector('fd-weight-history-chart-card .change');
+        expect(root.querySelectorAll('fd-weight-history-plot .dot')).toHaveLength(1);
         expect(chart?.textContent).toContain(String(FIXTURE_CURRENT_MEASUREMENT));
         expect(root.querySelector('fd-weight-history-chart-card [role="status"]')).toBeNull();
         expect(pageLoad).toHaveBeenCalledTimes(pageLoadCount);

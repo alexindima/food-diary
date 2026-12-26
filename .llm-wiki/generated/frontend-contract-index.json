@@ -3,11 +3,11 @@
   "summary": {
     "components": 619,
     "componentsWithoutDirectSpecs": 195,
-    "inputs": 2245,
+    "inputs": 2246,
     "outputs": 719,
     "apiCalls": 359,
     "templatesWithTranslations": 453,
-    "translationKeys": 2660,
+    "translationKeys": 2662,
     "consumerEdges": 1660,
     "consumedComponents": 420,
     "unconsumedComponents": 198
@@ -22523,6 +22523,11 @@
           "required": false
         },
         {
+          "name": "period",
+          "type": "WeightHistoryChartPeriod | null",
+          "required": true
+        },
+        {
           "name": "chartPoints",
           "type": "readonly WeightHistoryChartPoint[]",
           "required": true
@@ -32895,11 +32900,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.html",
       "keys": [
         "ERRORS.RETRY",
+        "WEIGHT_HISTORY.EMPTY_DESCRIPTION",
         "WEIGHT_HISTORY.ERROR_LOAD_CHART",
         "WEIGHT_HISTORY.LAST_MEASUREMENT",
+        "WEIGHT_HISTORY.QUICK_ADD",
         "WEIGHT_HISTORY.RANGE_AVERAGE",
         "WEIGHT_HISTORY.RANGE_MAX",
-        "WEIGHT_HISTORY.RANGE_MIN"
+        "WEIGHT_HISTORY.RANGE_MIN",
+        "WEIGHT_HISTORY.SINGLE_DESCRIPTION"
       ]
     },
     {
@@ -42252,8 +42260,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "weight-history",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
+        "appearance",
+        "ariaLabel",
         "icon",
         "size"
       ],
@@ -57810,6 +57820,7 @@
         "isRefreshing",
         "latestDate",
         "latestValue",
+        "period",
         "rangeField",
         "selectedRange"
       ],

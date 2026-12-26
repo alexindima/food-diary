@@ -25,12 +25,16 @@
         } @else if (trend(); as chart) {
             <div class="summary fd-row fd-justify-between fd-gap-xs" aria-live="polite">
                 <strong class="change fd-row fd-gap-xxs">
-                    <fd-ui-icon size="sm" [name]="chart.icon" />
-                    {{ chart.delta > 0 ? '+' : '' }}{{ chart.delta | localizedNumber: locale() : 0 : 2 }} {{ unit }}
+                    @if (chart.delta !== null) {
+                        <fd-ui-icon size="sm" [name]="chart.icon" />
+                        {{ chart.delta > 0 ? '+' : '' }}{{ chart.delta | localizedNumber: locale() : 0 : 2 }} {{ unit }}
+                    } @else {
+                        {{ chart.minimum | localizedNumber: locale() : 0 : 2 }} {{ unit }}
+                    }
                 </strong>
-                <span class="fd-ui-caption fd-ui-text-muted"
-                    >{{ chart.dateRange }} · {{ countKey() | translate: { count: chart.points.length } }}</span
-                >
+                <span class="fd-ui-caption fd-ui-text-muted">
+                    {{ periodLabel() }} · <span class="count">{{ countKey() | translate: { count: chart.points.length } }}</span>
+                </span>
             </div>
             <fd-weight-history-plot
                 [attr.inert]="isRefreshing() ? '' : null"
@@ -39,20 +43,35 @@
                 [highlightedDate]="highlightedDate()"
                 (highlightDate)="highlightDate.emit($event)"
             />
-            <div class="stats">
-                <div>
-                    <span>{{ 'WEIGHT_HISTORY.RANGE_MIN' | translate }}</span>
-                    <strong>{{ chart.minimum | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
+            @if (chart.delta === null) {
+                <div class="single fd-row fd-justify-between fd-gap-sm">
+                    <div class="fd-stack fd-gap-xxs">
+                        <strong>{{ chart.points[0]?.label }}</strong>
+                        <span class="fd-ui-caption fd-ui-text-muted">{{ 'WEIGHT_HISTORY.SINGLE_DESCRIPTION' | translate }}</span>
+                    </div>
+                    <fd-ui-button
+                        icon="add"
+                        appearance="toolbar"
+                        [ariaLabel]="'WEIGHT_HISTORY.QUICK_ADD' | translate"
+                        (click)="addEntry.emit()"
+                    />
                 </div>
-                <div>
-                    <span>{{ 'WEIGHT_HISTORY.RANGE_AVERAGE' | translate }}</span>
-                    <strong>{{ chart.average | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
+            } @else {
+                <div class="stats">
+                    <div>
+                        <span>{{ 'WEIGHT_HISTORY.RANGE_MIN' | translate }}</span>
+                        <strong>{{ chart.minimum | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
+                    </div>
+                    <div>
+                        <span>{{ 'WEIGHT_HISTORY.RANGE_AVERAGE' | translate }}</span>
+                        <strong>{{ chart.average | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
+                    </div>
+                    <div>
+                        <span>{{ 'WEIGHT_HISTORY.RANGE_MAX' | translate }}</span>
+                        <strong>{{ chart.maximum | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
+                    </div>
                 </div>
-                <div>
-                    <span>{{ 'WEIGHT_HISTORY.RANGE_MAX' | translate }}</span>
-                    <strong>{{ chart.maximum | localizedNumber: locale() : 0 : 2 }} {{ unit }}</strong>
-                </div>
-            </div>
+            }
         } @else {
             @let state = empty();
             <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-sm" [attr.inert]="isRefreshing() ? '' : null">
@@ -80,7 +99,10 @@
                     <path d="M59 47v14M52 54h14" class="plus" stroke-width="3" stroke-linecap="round" />
                 </svg>
                 <h3 class="fd-ui-card-title">{{ state.title | translate }}</h3>
-                <p class="fd-ui-body-sm fd-ui-text-muted" [hidden]="state.canShowLatest">{{ state.description | translate }}</p>
+                <span class="fd-ui-caption fd-ui-text-muted" aria-live="polite">{{ periodLabel() }}</span>
+                <p class="fd-ui-body-sm fd-ui-text-muted" [hidden]="state.canShowLatest">
+                    {{ 'WEIGHT_HISTORY.EMPTY_DESCRIPTION' | translate }}
+                </p>
                 <p class="fd-ui-body-sm" [hidden]="state.weight === null">
                     <span [hidden]="!state.canShowLatest">{{ 'WEIGHT_HISTORY.LAST_MEASUREMENT' | translate }} · </span>
                     {{ state.date | calendarDate: 'd MMMM y' : locale() }} ·

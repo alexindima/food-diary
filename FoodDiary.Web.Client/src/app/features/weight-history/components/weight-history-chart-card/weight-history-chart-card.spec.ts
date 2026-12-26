@@ -8,7 +8,11 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import type { WeightHistoryCustomRange } from '../../lib/weight-history.types';
-import { buildWeightHistoryChartPoints, type WeightHistoryChartPoint } from '../../lib/weight-history-chart.mapper';
+import {
+    buildWeightHistoryChartPeriod,
+    buildWeightHistoryChartPoints,
+    type WeightHistoryChartPoint,
+} from '../../lib/weight-history-chart.mapper';
 import { WeightHistoryChartCardComponent } from './weight-history-chart-card';
 
 const PLOT_WIDTH = 100;
@@ -81,15 +85,38 @@ describe('WeightHistoryChartCardComponent', () => {
         const { component, root } = await setupComponentAsync(POINTS.slice(1));
         const add = vi.fn();
         component.addEntry.subscribe(add);
-        expect(root.textContent).toContain('WEIGHT_HISTORY.SINGLE_TITLE');
+        expect(root.textContent).toContain('WEIGHT_HISTORY.SINGLE_DESCRIPTION');
         expect(root.textContent).toContain('74.2');
-        expect(root.querySelector('fd-weight-history-plot')).toBeNull();
-        clickEmptyAction(root);
+        expect(root.querySelectorAll('.dot')).toHaveLength(1);
+        expect(root.querySelector('.change fd-ui-icon')).toBeNull();
+        const button = root.querySelector<HTMLButtonElement>('.single button');
+        expect(button).toBeInstanceOf(HTMLButtonElement);
+        button?.click();
         expect(add).toHaveBeenCalledOnce();
     });
 });
 
 describe('Weight history plot', () => {
+    it('updates the label and marker positions when the period grows without more measurements', async () => {
+        const { component, fixture, root } = await setupComponentAsync(POINTS);
+        const highlight = vi.fn();
+        component.highlightDate.subscribe(highlight);
+        expect(root.querySelector<HTMLElement>('.dot')?.style.left).toBe('0%');
+        fixture.componentRef.setInput('period', buildWeightHistoryChartPeriod({ dateFrom: '2026-08-07', dateTo: DAY_TWO }));
+        fixture.detectChanges();
+        expect(root.querySelector('.summary')?.textContent).toContain('August');
+        expect(root.querySelector<HTMLElement>('.dot')?.style.left).not.toBe('0%');
+        const plot = root.querySelector<HTMLElement>('[role=slider]');
+        if (plot === null) {
+            throw new Error('Missing chart');
+        }
+        vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, PLOT_WIDTH, PLOT_WIDTH));
+        fixture.componentRef.setInput('highlightedDate', DAY_ONE);
+        fixture.detectChanges();
+        plot.dispatchEvent(new MouseEvent('pointermove', { clientX: 0 }));
+        expect(highlight).toHaveBeenLastCalledWith(null);
+    });
+
     it('displays a gain with the correct arrow, signed value, and unit conversion', async () => {
         const { fixture, root } = await setupComponentAsync(POINTS);
         expect(root.querySelector('.change')?.textContent).toContain('+1');
@@ -159,6 +186,7 @@ async function setupComponentAsync(
     fixture.componentRef.setInput('selectedRange', 'month');
     fixture.componentRef.setInput('rangeField', rangeField);
     fixture.componentRef.setInput('isLoading', isLoading);
+    fixture.componentRef.setInput('period', buildWeightHistoryChartPeriod({ dateFrom: DAY_ONE, dateTo: DAY_TWO }));
     fixture.componentRef.setInput('chartPoints', chartPoints);
     fixture.componentRef.setInput('desiredWeightKg', DESIRED_WEIGHT);
     fixture.componentRef.setInput('goalLabel', 'Goal: 70 kg');

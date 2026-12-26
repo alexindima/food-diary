@@ -32,6 +32,15 @@ describe('weight history range utils', () => {
         expect(calculateWeightHistoryRangeDates('year', null, localNoon).start).toEqual(new Date('2025-05-16T12:00:00'));
     });
 
+    it('expands both sides of a quarter request to full measurement days', () => {
+        const { summaryParams } = buildWeightHistoryFiltersForRange('quarter', null, new Date('2026-12-26T00:30:00'));
+        expect(summaryParams).toEqual({
+            dateFrom: '2026-09-26T00:00:00.000Z',
+            dateTo: '2026-12-26T23:59:59.999Z',
+            quantizationDays: 1,
+        });
+    });
+
     it('uses custom dates when provided', () => {
         const range = calculateWeightHistoryRangeDates(
             'custom',
@@ -45,8 +54,8 @@ describe('weight history range utils', () => {
 
     it('builds normalized filters and summary quantization', () => {
         const filters = buildWeightHistoryFiltersForRange('custom', {
-            start: new Date('2026-05-01T15:00:00Z'),
-            end: new Date('2026-05-15T10:00:00Z'),
+            start: new Date('2026-05-01T15:00:00'),
+            end: new Date('2026-05-15T10:00:00'),
         });
 
         expect(filters.summaryParams).toEqual({
@@ -63,7 +72,7 @@ describe('weight history range utils', () => {
     });
 
     it('normalizes day boundaries and date input format', () => {
-        const date = new Date('2026-05-15T12:34:56Z');
+        const date = new Date('2026-05-15T12:34:56');
 
         expect(normalizeStartOfDay(date).toISOString()).toBe('2026-05-15T00:00:00.000Z');
         expect(normalizeEndOfDay(date).toISOString()).toBe('2026-05-15T23:59:59.999Z');

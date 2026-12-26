@@ -1194,6 +1194,7 @@ describe('WeightHistoryFacade summary recovery during period changes', () => {
         TestBed.tick();
         const previous = facade.summaryPoints();
         const older = new Subject<typeof previous>();
+        const previousPeriod = facade.chartPeriod();
         const newer = new Subject<typeof previous>();
         weightEntriesService.getSummary.mockReturnValueOnce(older).mockReturnValueOnce(newer);
         facade.changeRange('year');
@@ -1204,8 +1205,14 @@ describe('WeightHistoryFacade summary recovery during period changes', () => {
         expect(facade.summaryPoints()).toEqual(previous);
         expect(facade.summaryLoadError()).toBe(false);
         expect(facade.isSummaryLoading()).toBe(true);
+        expect(facade.chartPeriod()).toEqual(previousPeriod);
         newer.next(previous);
         newer.complete();
+        const period = facade.chartPeriod();
+        expect(period).not.toBeNull();
+        if (period !== null) {
+            expect((period.end - period.start) / MS_PER_DAY).toBe(FIXTURE_RANGE_END_DAY - 1);
+        }
         expect(facade.isSummaryLoading()).toBe(false);
     });
 

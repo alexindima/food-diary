@@ -26,7 +26,7 @@ import { WeightEntriesService } from '../api/weight-entries.service';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_CALENDAR_FETCH_LIMIT, WEIGHT_INPUT_FRACTION_DIGITS } from './weight-history.constants';
 import type { WeightHistoryCustomRange, WeightHistoryDateRange, WeightHistoryRange } from './weight-history.types';
 import { buildBmiViewModel } from './weight-history-bmi.mapper';
-import { buildWeightHistoryChartPoints } from './weight-history-chart.mapper';
+import { buildWeightHistoryChartPeriod, buildWeightHistoryChartPoints } from './weight-history-chart.mapper';
 import { injectWeightHistoryDay } from './weight-history-day';
 import {
     buildDefaultWeightHistoryCustomRange,
@@ -131,6 +131,7 @@ export class WeightHistoryFacade {
     public readonly isDesiredWeightSaving = signal(false);
     public readonly desiredWeightSaveVersion = signal(0);
     public readonly summaryPoints = this.summary.points;
+    public readonly chartPeriod = computed(() => buildWeightHistoryChartPeriod(this.summary.appliedFilters()));
     public readonly isSummaryLoading = this.summary.loading;
     public readonly pageLoadError = signal(false);
     public readonly summaryLoadError = this.summary.failed;

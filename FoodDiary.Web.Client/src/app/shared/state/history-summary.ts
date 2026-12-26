@@ -1,4 +1,4 @@
-import { DestroyRef, inject, type Signal, signal } from '@angular/core';
+import { computed, DestroyRef, inject, type Signal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { finalize, type Observable, tap } from 'rxjs';
 
@@ -12,6 +12,7 @@ export type HistorySummaryRequest<Filters> = {
 
 type HistorySummary<Filters, Point> = {
     points: Signal<Point[]>;
+    appliedFilters: Signal<Filters | null>;
     monthPoints: Signal<Point[]>;
     loading: Signal<boolean>;
     failed: Signal<boolean>;
@@ -28,7 +29,8 @@ export function createHistorySummary<Filters, Point>(
     getSummary: (filters: Filters) => Observable<Point[]>,
     onMonthError: () => void,
 ): HistorySummary<Filters, Point> {
-    const points = signal<Point[]>([]);
+    // Keep the axis and measurements on the same response while the next period loads.
+    const applied = signal<{ filters: Filters; points: Point[] } | null>(null);
     const trend = createRollingMonth(getSummary, onMonthError);
     const loading = signal(false);
     const failed = signal(false);
@@ -43,7 +45,7 @@ export function createHistorySummary<Filters, Point>(
                         accept(resource.params, result);
                     }),
                     error: acceptCurrentResourceResult(resource, requestedSummary, () => {
-                        points.set([]);
+                        applied.set(null);
                         failed.set(true);
                     }),
                 }),
@@ -58,7 +60,7 @@ export function createHistorySummary<Filters, Point>(
 
     function accept(request: HistorySummaryRequest<Filters>, result: Point[]): void {
         if (request.summaryVersion === summaryVersion) {
-            points.set(result);
+            applied.set({ filters: request.filters, points: result });
         }
         trend.apply(request.rollingMonthVersion, result);
     }
@@ -86,7 +88,8 @@ export function createHistorySummary<Filters, Point>(
         requestedSummary.set(begin(filters, updateMonth));
     }
     return {
-        points: points.asReadonly(),
+        points: computed(() => applied()?.points ?? []),
+        appliedFilters: computed(() => applied()?.filters ?? null),
         monthPoints: trend.points,
         loading: loading.asReadonly(),
         failed: failed.asReadonly(),

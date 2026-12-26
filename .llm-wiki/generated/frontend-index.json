@@ -7787,7 +7787,7 @@
       "role": "Component",
       "selector": "fd-weight-history-chart-card",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.ts",
-      "line": 37
+      "line": 42
     },
     {
       "name": "WeightHistoryPeriodComponent",
@@ -7801,7 +7801,7 @@
       "role": "Component",
       "selector": "fd-weight-history-plot",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-plot.ts",
-      "line": 21
+      "line": 22
     },
     {
       "name": "WeightHistoryFormCardComponent",

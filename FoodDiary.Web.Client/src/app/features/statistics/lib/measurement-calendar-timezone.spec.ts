@@ -27,9 +27,7 @@ const noon = 12;
 const lastHour = 23;
 const hours = [0, 1, noon, lastHour];
 const minute = 30;
-const year = 2026;
 const monthPrefixLength = 7;
-const dayPrefixLength = 8;
 function required<T>(value: T | null): T {
     if (value === null) {
         throw new Error('Expected a valid calendar date');
@@ -68,13 +66,12 @@ describe('measurement calendar dates in the host time zone', () => {
         const month = required(measurementMonthRange(value));
         expect(formatDateInputValue(month.start)).toBe(`${value.slice(0, monthPrefixLength)}-01`);
         expect(formatDateInputValue(month.end).slice(0, monthPrefixLength)).toBe(value.slice(0, monthPrefixLength));
-        expect(
-            buildWeightHistoryChartPoints(
-                [{ startDate: calendarDate(value), endDate: calendarDate(value), averageWeightKg: 70 }],
-                'ru',
-                year,
-            )[0]?.label.split('\n')[0],
-        ).toBe(value.slice(dayPrefixLength));
+        const [point] = buildWeightHistoryChartPoints(
+            [{ startDate: calendarDate(value), endDate: calendarDate(value), averageWeightKg: 70 }],
+            'ru',
+        );
+        expect(point?.date).toBe(value);
+        expect(point?.label).toBe(localDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }));
     });
 
     it.each(['', 'not-a-date', '2026-02-29', '2026-04-31', '2026-13-01'])('rejects invalid calendar date %s', value => {

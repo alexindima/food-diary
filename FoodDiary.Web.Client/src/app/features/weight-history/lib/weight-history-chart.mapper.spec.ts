@@ -4,7 +4,13 @@ import { requiredItem } from '../../../../testing/required-item';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
-import { buildWeightEntryViewModels, buildWeightHistoryChartPoints, buildWeightHistoryTrend } from './weight-history-chart.mapper';
+import {
+    buildWeightEntryViewModels,
+    buildWeightHistoryChartPeriod,
+    buildWeightHistoryChartPoints,
+    buildWeightHistoryTrend,
+    formatWeightHistoryPeriod,
+} from './weight-history-chart.mapper';
 
 const START = 76.2;
 const END = 75;
@@ -21,8 +27,16 @@ function point(day: string, averageWeightKg: number): WeightEntrySummaryPoint {
     return { startDate: calendarDate(day), endDate: calendarDate(day), averageWeightKg };
 }
 
-function trend(points: WeightEntrySummaryPoint[]): ReturnType<typeof buildWeightHistoryTrend> {
-    return buildWeightHistoryTrend(buildWeightHistoryChartPoints(points, 'ru'), 'ru', value => value, null);
+function trend(
+    points: WeightEntrySummaryPoint[],
+    dateFrom = DECEMBER_FIRST,
+    dateTo = DECEMBER_LAST,
+): ReturnType<typeof buildWeightHistoryTrend> {
+    return buildWeightHistoryTrend(buildWeightHistoryChartPoints(points, 'ru'), buildWeightHistoryChartPeriod({ dateFrom, dateTo }), {
+        locale: 'ru',
+        displayWeight: value => value,
+        goalKg: null,
+    });
 }
 
 describe('weight history chart mapper', () => {
@@ -41,13 +55,17 @@ describe('weight history chart mapper', () => {
         expect(points.map(p => p.value)).toEqual([START, END]);
     });
 
-    it('does not infer a trend from an empty period or a single weight', () => {
+    it('shows a single measurement on its date without inferring a change', () => {
         expect(trend([])).toBeNull();
-        expect(trend([point(DECEMBER_LAST, END)])).toBeNull();
+        const single = trend([point(DECEMBER_LAST, END)]);
+        expect(single?.points).toHaveLength(1);
+        expect(single?.points[0]?.x).toBe(PERCENT);
+        expect(single?.delta).toBeNull();
+        expect(single?.line).toBe('');
     });
 
     it('keeps both consecutive measurements and their signed change', () => {
-        const result = trend([point('2026-12-21', START), point(DECEMBER_LAST, END)]);
+        const result = trend([point('2026-12-21', START), point(DECEMBER_LAST, END)], '2026-12-21');
         expect(result?.points).toHaveLength(2);
         expect(result?.ticks).toHaveLength(2);
         expect(result?.delta).toBeCloseTo(EXPECTED_DELTA);
@@ -63,7 +81,7 @@ describe('weight history chart mapper', () => {
         expect(result?.delta).toBeCloseTo(EXPECTED_DELTA);
         expect(result?.points[1]?.x).toBeCloseTo((PERCENT * (DAY_COUNT - 1)) / DAY_COUNT);
         expect(result?.line.startsWith('M0,')).toBe(false);
-        expect(result?.dateRange).toContain('декабря');
+        expect(result?.line).toContain(' L100,');
     });
 
     it.each([
@@ -78,9 +96,42 @@ describe('weight history chart mapper', () => {
     });
 
     it('includes both years when the period crosses a year boundary', () => {
-        const result = trend([point('2025-12-31', START), point('2026-01-02', END)]);
-        expect(result?.dateRange).toContain('2025');
-        expect(result?.dateRange).toContain('2026');
+        const period = buildWeightHistoryChartPeriod({ dateFrom: '2025-12-31', dateTo: '2026-01-02' });
+        const label = formatWeightHistoryPeriod(period, 'ru');
+        expect(label).toContain('2025');
+        expect(label).toContain('2026');
+    });
+});
+
+describe('weight chart period', () => {
+    it('extends the axis even when no extra measurements exist in the larger request', () => {
+        const points = [point(DECEMBER_FIRST, START), point(DECEMBER_LAST, END)];
+        const month = trend(points, DECEMBER_FIRST, '2026-12-26');
+        const quarter = trend(points, '2026-09-26T00:00:00.000Z', '2026-12-26T23:59:59.999Z');
+        if (month === null || quarter === null) {
+            throw new Error('Both periods should show the December measurements');
+        }
+        expect(month.points[0]?.x).toBe(0);
+        expect(quarter.points[0]?.x).toBeGreaterThan(PERCENT / 2);
+        expect(quarter.points[1]?.x).toBeLessThan(PERCENT);
+        expect(quarter.ticks[0]?.label).toContain('сент');
+        expect(quarter.ticks.at(-1)?.label).toContain('26 дек');
+        expect(quarter.delta).toBeCloseTo(EXPECTED_DELTA);
+        expect(quarter.average).toBe(month.average);
+    });
+
+    it('does not connect points across a single day without a measurement', () => {
+        const result = trend([point(DECEMBER_FIRST, START), point('2026-12-02', 0), point('2026-12-03', END)]);
+        expect(result?.points).toHaveLength(2);
+        expect(result?.line).toBe('');
+        expect(result?.area).toBe('');
+    });
+
+    it('centres a lone point for a one-day custom range', () => {
+        const result = trend([point(DECEMBER_FIRST, START)], DECEMBER_FIRST, DECEMBER_FIRST);
+        expect(result?.ticks).toHaveLength(1);
+        expect(result?.ticks[0]?.x).toBe(PERCENT / 2);
+        expect(result?.points[0]?.x).toBe(PERCENT / 2);
     });
 });
 

@@ -15,6 +15,16 @@
     text-align: right;
 }
 
+.count {
+    white-space: nowrap;
+}
+
+.single {
+    border-top: var(--fd-border-muted);
+    padding-block: var(--fd-space-sm) var(--fd-space-xs);
+    text-align: left;
+}
+
 .change {
     color: var(--fd-color-primary-700);
     background: var(--fd-bg-brand-tint);

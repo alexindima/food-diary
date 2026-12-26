@@ -2,7 +2,7 @@ import { formatHistoryNumericDate } from '../../../shared/lib/history-date-label
 import { parseCalendarDateUtc } from '../../../shared/lib/local-date.utils';
 import { resolveAppLocale } from '../../../shared/lib/locale.constants';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
-import type { WeightEntry, WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
+import type { WeightEntry, WeightEntrySummaryFilters, WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
 import type { WeightEntryViewModel } from './weight-history.types';
 
 export { formatHistoryNumericDate as formatWeightHistoryNumericDate } from '../../../shared/lib/history-date-labels';
@@ -12,7 +12,6 @@ const DAY_MS = 86_400_000;
 const PERCENT = 100;
 const GRID_INTERVALS = 4;
 const MIN_STEP = 0.05;
-const MAX_GAP_DAYS = 14;
 const DENSE_COUNT = 14;
 const BASE = 10;
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Preferred tick spacings within each decimal decade.
@@ -31,8 +30,7 @@ export type WeightHistoryTrend = {
     points: Array<WeightHistoryChartPoint & Position>;
     line: string;
     area: string;
-    dateRange: string;
-    delta: number;
+    delta: number | null;
     icon: string;
     minimum: number;
     maximum: number;
@@ -59,30 +57,54 @@ export function buildWeightHistoryChartPoints(points: readonly WeightEntrySummar
     return result.sort((a, b) => a.timestamp - b.timestamp);
 }
 
+export type WeightHistoryChartPeriod = { start: number; end: number };
+
+export function buildWeightHistoryChartPeriod(
+    filters: Pick<WeightEntrySummaryFilters, 'dateFrom' | 'dateTo'> | null,
+): WeightHistoryChartPeriod | null {
+    const start = parseCalendarDateUtc(filters?.dateFrom);
+    const end = parseCalendarDateUtc(filters?.dateTo);
+    return start === null || end === null || end < start ? null : { start: start.getTime(), end: end.getTime() };
+}
+
+export function formatWeightHistoryPeriod(period: WeightHistoryChartPeriod | null, locale: string): string {
+    if (period === null) {
+        return '';
+    }
+    const { start, end } = period;
+    const includeYears = new Date(start).getUTCFullYear() !== new Date(end).getUTCFullYear();
+    const format = new Intl.DateTimeFormat(resolveAppLocale(locale), {
+        day: 'numeric',
+        month: includeYears ? 'short' : 'long',
+        year: includeYears ? 'numeric' : undefined,
+        timeZone: 'UTC',
+    });
+    return format.formatRange(start, end);
+}
+
 export function buildWeightHistoryTrend(
-    series: readonly WeightHistoryChartPoint[],
-    locale: string,
-    displayWeight: (value: number) => number,
-    goalKg: number | null,
+    entries: readonly WeightHistoryChartPoint[],
+    period: WeightHistoryChartPeriod | null,
+    options: { locale: string; displayWeight: (value: number) => number; goalKg: number | null },
 ): WeightHistoryTrend | null {
+    const { locale, displayWeight, goalKg } = options;
+    if (period === null) {
+        return null;
+    }
+    const { start, end } = period;
+    const series = entries.filter(point => point.timestamp >= start && point.timestamp <= end);
     const first = series[0];
     const last = series.at(-1);
-    if (first === undefined || last === undefined || last.timestamp <= first.timestamp) {
+    if (first === undefined || last === undefined) {
         return null;
     }
     const values = series.map(point => point.value);
     const minimum = displayWeight(Math.min(...values));
     const maximum = displayWeight(Math.max(...values));
     const average = displayWeight(values.reduce((sum, value) => sum + value, 0) / values.length);
-    const delta = displayWeight(last.value - first.value);
+    const delta = series.length === 1 ? null : displayWeight(last.value - first.value);
     const { grid, y } = verticalScale(minimum, maximum);
-    const x = (time: number): number => ((time - first.timestamp) / (last.timestamp - first.timestamp)) * PERCENT;
-    const dateFormat = new Intl.DateTimeFormat(resolveAppLocale(locale), {
-        day: 'numeric',
-        month: 'long',
-        year: new Date(first.timestamp).getUTCFullYear() === new Date(last.timestamp).getUTCFullYear() ? undefined : 'numeric',
-        timeZone: 'UTC',
-    });
+    const x = (time: number): number => (start === end ? PERCENT / 2 : ((time - start) / (end - start)) * PERCENT);
     const points = series.map(point => {
         const value = displayWeight(point.value);
         return { ...point, value, x: x(point.timestamp), y: y(value) };
@@ -90,14 +112,13 @@ export function buildWeightHistoryTrend(
     return {
         points,
         ...paths(points),
-        dateRange: dateFormat.formatRange(first.timestamp, last.timestamp),
         delta,
-        icon: delta > 0 ? 'trending_up' : delta < 0 ? 'trending_down' : 'trending_flat',
+        icon: delta === null ? '' : delta > 0 ? 'trending_up' : delta < 0 ? 'trending_down' : 'trending_flat',
         minimum,
         maximum,
         average,
         dense: points.length > DENSE_COUNT,
-        ticks: dateTicks(first.timestamp, last.timestamp, locale, x),
+        ticks: dateTicks(start, end, locale, x),
         grid,
         goalY: goalKg === null ? null : y(displayWeight(goalKg)),
     };
@@ -132,7 +153,7 @@ function dateTicks(first: number, last: number, locale: string, x: (time: number
     const intervals = Math.min(days, GRID_INTERVALS);
     const format = new Intl.DateTimeFormat(resolveAppLocale(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' });
     return Array.from({ length: intervals + 1 }, (_, i) => {
-        const time = first + Math.round((i * days) / intervals) * DAY_MS;
+        const time = intervals === 0 ? first : first + Math.round((i * days) / intervals) * DAY_MS;
         return {
             x: x(time),
             label: format.format(time).replace(/\.$/u, ''),
@@ -147,7 +168,7 @@ function paths(points: WeightHistoryTrend['points']): Pick<WeightHistoryTrend, '
     let start = 0;
     for (const [i, point] of points.entries()) {
         const next = points[i + 1];
-        if (next !== undefined && next.timestamp - point.timestamp <= MAX_GAP_DAYS * DAY_MS) {
+        if (next !== undefined && next.timestamp - point.timestamp === DAY_MS) {
             continue;
         }
         if (i > start) {

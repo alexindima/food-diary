@@ -18827,10 +18827,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.ts",
       "nonBlankLines": 80,
-      "decisionPoints": 3,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.1
+      "structuralRiskScore": 3.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-period.ts",
@@ -18842,11 +18842,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-plot.ts",
-      "nonBlankLines": 68,
+      "nonBlankLines": 70,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.86
+      "structuralRiskScore": 11.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-form-card/weight-history-form-card.ts",
@@ -18914,11 +18914,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-chart.mapper.ts",
-      "nonBlankLines": 160,
-      "decisionPoints": 18,
+      "nonBlankLines": 178,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.2
+      "structuralRiskScore": 36.56
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-day.ts",
@@ -18962,11 +18962,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts",
-      "nonBlankLines": 576,
+      "nonBlankLines": 577,
       "decisionPoints": 61,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 103.02
+      "structuralRiskScore": 103.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.types.ts",
@@ -23818,11 +23818,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/state/history-summary.ts",
-      "nonBlankLines": 133,
-      "decisionPoints": 4,
+      "nonBlankLines": 136,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.66
+      "structuralRiskScore": 13.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/state/nutrition-data-invalidation.service.ts",

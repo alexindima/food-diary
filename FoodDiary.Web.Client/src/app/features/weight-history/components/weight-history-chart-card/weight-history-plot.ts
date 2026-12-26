@@ -8,6 +8,7 @@ import { MeasurementUnitPipe } from '../../../../shared/measurements/measurement
 import type { WeightHistoryTrend } from '../../lib/weight-history-chart.mapper';
 
 const PERCENT = 100;
+const HIT_RADIUS_PX = 16;
 
 // The kit line chart cannot control/emit a highlighted point, while its interactive
 // trend chart uses equidistant categories. A dated series needs both capabilities.
@@ -43,8 +44,9 @@ export class WeightHistoryPlotComponent {
         }
         const x = ((event.clientX - bounds.left) / bounds.width) * PERCENT;
         const nearest = this.trend().points.reduce((left, right) => (Math.abs(left.x - x) <= Math.abs(right.x - x) ? left : right));
-        if (nearest.date !== this.highlightedDate()) {
-            this.highlightDate.emit(nearest.date);
+        const date = (Math.abs(nearest.x - x) * bounds.width) / PERCENT <= HIT_RADIUS_PX ? nearest.date : null;
+        if (date !== this.highlightedDate()) {
+            this.highlightDate.emit(date);
         }
     }
 
