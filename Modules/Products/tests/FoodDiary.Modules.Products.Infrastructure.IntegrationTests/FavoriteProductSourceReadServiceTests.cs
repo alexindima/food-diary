@@ -34,10 +34,15 @@ public sealed class FavoriteProductSourceReadServiceTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class GalleryLookup(ProductOverviewReadItem item, CancellationToken expectedToken) : IProductLookupService {
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
-            IEnumerable<ProductId> ids, UserId userId, CancellationToken cancellationToken = default) {
+    private sealed class GalleryLookup(ProductOverviewReadItem item, CancellationToken expectedToken) : IProductOverviewReadService {
+        public Task<(IReadOnlyList<ProductOverviewReadItem> Items, int TotalItems)> GetPagedAsync(
+            UserId userId, bool includePublic, int page, int limit, ProductQueryFilters filters, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
+            IEnumerable<ProductId> ids, UserId userId, bool includePublic = true, CancellationToken cancellationToken = default) {
             Assert.Multiple(
+                () => Assert.True(includePublic),
                 () => Assert.Equal(item.Id, Assert.Single(ids)),
                 () => Assert.Equal(item.UserId, userId),
                 () => Assert.Equal(expectedToken, cancellationToken));

@@ -61,10 +61,10 @@ This map covers the governed business owners and composed read modules in the pr
 | Users | user profile/lifecycle, credentials stored on User, roles and role audit | narrow profile, authentication, administration, notification and billing capabilities; current-user access; role membership | Images, Notifications/Profile composition, Dietologist relationship projection |
 | Identity | login/register/restore workflows, refresh sessions and login events | authentication commands, token/session lifecycle and account emails | Users, EmailTemplates and shared email delivery |
 | EmailTemplates | localized email templates and revision history | exact or fallback lookup, paged listing, history and staged upserts | Users language code, shared persistence runtime |
-| Meal Diary | `Meal`, meal items, AI sessions and meal mutations | meal commands, `IMealReadService`, specialized activity/nutrition/export projections | Products/Recipes lookup APIs, Users, Images, FavoriteMeals, RecentItems, Nutrition |
+| Meal Diary | `Meal`, meal items, AI sessions and meal mutations | meal commands, `IMealReadService`, specialized activity/nutrition/export projections | Products and Recipes nutrition snapshots, completed Ai recognition, Users, Images, FavoriteMeals, RecentItems, Nutrition |
 | RecentItems | recent product/recipe usage ordering | `IRecentItemUsageReadService`, `IRecentItemUsageRecorder` | Products and Recipes consume usage ordering; Meal Diary records usage |
-| Products | products and product overview/search projections | product commands, `IProductLookupService`, `IProductOverviewReadService` | Users, Images, FavoriteProducts, RecentItems, external food sources |
-| Recipes | recipes, ingredients, steps and recipe overview/search projections | recipe commands, `IRecipeLookupService`, `IRecipeAccessService`, `IRecipeOverviewReadService`, `IRecipeNutritionWriter` | Products lookup API, Users, Images, FavoriteRecipes, RecentItems, Nutrition |
+| Products | products and product overview/search projections | product commands, shopping, measurement and nutrition readers, `IProductOverviewReadService` | Users, Images, FavoriteProducts, RecentItems, external food sources |
+| Recipes | recipes, ingredients, steps and recipe overview/search projections | recipe commands, `IRecipeNutritionReadService`, `IRecipeAccessService`, `IRecipeOverviewReadService`, `IRecipeNutritionWriter` | Products lookup API, Users, Images, FavoriteRecipes, RecentItems, Nutrition |
 | Fasting | fasting plans, occurrences, check-ins, legacy fasting sessions, fasting telemetry | Fasting commands/queries, `IFastingReadService`, analytics and notification scheduling | Users access contract, Notifications contracts; Dashboard is an approved read-only consumer |
 | Notifications | notifications, preferences, web-push subscriptions and notification web-push outbox | `INotificationWriter`, notification feed/preferences commands and queries, delivery scheduling contracts | Users access contracts, Resources |
 | Billing | subscriptions and billing transaction state | checkout, portal, webhook and entitlement operations | Users identity, billing provider adapter |
@@ -144,9 +144,9 @@ When changing a module boundary:
 
 ## Users assembly boundary
 
-Users owns the `User`, `Role`, `UserRole` and `UserRoleAuditEvent` aggregates. Cross-module profile reads use `IUserProfileReadService` and projection models from `Modules/Users/Contracts`; consumers must not depend on Users application implementation models.
+Users owns the `User`, `Role`, `UserRole` and `UserRoleAuditEvent` aggregates. The full `IUserProfileReadService` belongs to Users.Application. Recipes asks `IUserLanguageReadService` for the preferred language when creating a recipe without an explicit language. Dietologist verifies the relationship and then requests only the client’s targets through `IUserClientGoalsReadService`.
 
-The aggregate-oriented `IUserContextService` remains internal to the Users application module. Cross-module consumers use `ICurrentUserAccessService`, `IUserProfileReadService` or another narrow owner contract instead of acquiring `IUserContextService` or a Users repository. `CurrentUserAccessResolver`, `UserIdParser` and the profile-composition ports live in `Modules/Users/Contracts`, so ordinary application modules do not need the Users implementation namespace merely to validate an acting user.
+The aggregate-oriented `IUserContextService` remains internal to the Users application module. Cross-module consumers use `ICurrentUserAccessService` or another narrow owner contract instead of acquiring `IUserContextService` or a Users repository. `CurrentUserAccessResolver`, `UserIdParser` and the profile-composition ports live in `Modules/Users/Contracts`, so ordinary application modules do not need the Users implementation namespace merely to validate an acting user.
 
 AI, Dashboard, Dietologist, Gamification, Hydration, TDEE and Weekly Check-In use dedicated projection contracts from `Modules/Users/Contracts`. Their application services receive only the fields required by their calculation or display behavior; they do not receive the `User` aggregate.
 
@@ -223,7 +223,7 @@ Products and Recipes are separate modules, even though both participate in the f
 
 ### Products ownership and API
 
-Products owns `Product` mutations and product overview/search projections. Other modules must not acquire product aggregate repositories. Consumers such as Meals/Meals, FavoriteProducts and ShoppingLists use `IProductLookupService`; presentation-oriented product lists use the overview read service.
+Products owns `Product` mutations and product overview/search projections. Other modules must not acquire product aggregate repositories. MealPlanning uses `IProductShoppingReadService` for shopping list names, categories and units. Recipes checks product units and revisions via `IProductMeasurementReadService`. Meals uses `IProductNutritionReadService` for new items and keeps saved nutrition snapshots for existing items. These three reads apply the same owner or public filter. Catalog and Favorites use `IProductOverviewReadService` for detailed cards and galleries.
 
 Products may collaborate with Users, Images, FavoriteProducts, RecentItems and external catalog sources such as USDA/Open Food Facts through narrow contracts. Its persistence registrations and aggregate configuration are kept in Products-owned infrastructure modules.
 
@@ -231,7 +231,7 @@ Products may collaborate with Users, Images, FavoriteProducts, RecentItems and e
 
 Recipes owns `Recipe`, `RecipeIngredient` and `RecipeStep` mutations and recipe overview/search projections. RecipeComments, RecipeLikes and FavoriteRecipes remain separate interaction modules and do not gain ownership of the Recipe aggregate.
 
-Other modules use `IRecipeLookupService` or `IRecipeAccessService` for existence/access decisions. Recipe nutrition mutation is exposed through the narrow `IRecipeNutritionWriter` capability instead of the full repository. Recipes uses `IProductLookupService` to validate ingredient product references rather than acquiring a Products repository.
+RecipeCommunity uses `IRecipeAccessService` for the visible recipe ID and owner ID. When someone other than the author deletes a comment, the query requires recipe ownership. Recipes uses `IRecipeLookupService` to validate nested recipes and cycles. Meals reads serving values and revisions through `IRecipeNutritionReadService`. The projection uses the same nutrition policy and visible ingredient units as the catalog. Favorites retains the detailed overview. Recipe nutrition mutation uses `IRecipeNutritionWriter`.
 
 ### Infrastructure composition
 
@@ -396,6 +396,8 @@ Exercises owns Application, repository Abstractions, stable read Contracts, Doma
 `Modules/RecipeCommunity` owns Application (RecipeComments/RecipeLikes), Application/Abstractions, Domain, Infrastructure and Infrastructure/Model. Legacy application assembly and CLR namespaces remain stable. RecipeCommunity entities and IDs remain separate from Users and Recipes Domain owners through one-way User/Recipe navigations. Shared context/migrations, HTTP and ContentReports reportability projection remain with their owners; no extra Contracts or provider layer. See `docs/ai/recipecommunity-ownership-inventory.md` for sources and compatibility seams.
 
 ## Ai physical ownership
+
+`GetCompletedFoodRecognitionQuery` exposes a completed result to Meals. Ai checks ownership and completeness and matches local names to nutrition items by English name. Meals validates the meal fields and owns creation and operation replay. The job status API keeps its own model.
 
 Ai owns Application, Application/Abstractions, Domain, Infrastructure/Model and Infrastructure under `Modules/Ai`. Application keeps its legacy assembly/CLR identity. AiUsage/AiPromptTemplate and quota ledger ownership, provider/cache/consent semantics, Users identity/profile and shared DbContext seams and consumers are source-audited in `docs/ai/ai-ownership-inventory.md`. Admin invokes semantic administration capabilities; Meals AI entities remain Meals-owned. Provider HTTP/options live in Ai Infrastructure. Focused tests live under Modules/Ai/tests; central PostgreSQL/HTTP/mixed suites remain with their owners.
 

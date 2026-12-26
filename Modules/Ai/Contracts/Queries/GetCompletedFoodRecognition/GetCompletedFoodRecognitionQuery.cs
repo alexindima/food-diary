@@ -6,4 +6,4 @@ namespace FoodDiary.Modules.Ai.Contracts.Queries.GetCompletedFoodRecognition;
 
 public sealed record GetCompletedFoodRecognitionQuery(
     Guid UserId,
-    Guid JobId) : IRequest<Result<FoodRecognitionJobModel>>;
+    Guid JobId) : IRequest<Result<CompletedFoodRecognitionModel>>;

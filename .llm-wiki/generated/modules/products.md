@@ -39,7 +39,7 @@ sources:
 | MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:1` |
 | Meals | `Products.Contracts` | `Modules/Meals/Application/Services/MealNutritionCalculator.cs:5` |
 | Meals | `Products.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:14` |
-| Recipes | `Products.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:8` |
+| Recipes | `Products.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:7` |
 | Recipes | `Products.Domain.Contracts` | `Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs:3` |
 | Usda | `Products.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:1` |
 
@@ -92,14 +92,14 @@ Source: `Modules/Products/Presentation/Controllers/PublicProductsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Product
-- Public contract files: 16
+- Public contract files: 21
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 16
-- Interfaces: 10
+- Public contract types: 21
+- Interfaces: 12
 - DTO/read-model/projection types: 1
 - Enums: 1
 - Exported repository-shaped contracts: 3
@@ -110,25 +110,30 @@ Source: `Modules/Products/Presentation/Controllers/PublicProductsController.cs`
 - `class ProductErrors`
 - `enum ProductCatalogLanguage`
 - `interface IProductCatalogIdReadService`
-- `interface IProductLookupService`
+- `interface IProductMeasurementReadService`
 - `interface IProductMutationTransactionRunner`
+- `interface IProductNutritionReadService`
 - `interface IProductOverviewReadService`
 - `interface IProductReadRepository`
 - `interface IProductRepository`
+- `interface IProductShoppingReadService`
 - `interface IProductSnapshotReadService`
 - `interface IProductUsageQuery`
 - `interface IProductUserPurgeRetentionReadService`
 - `interface IProductWriteRepository`
 - `record ProductImageReadItem`
+- `record ProductMeasurementSnapshot`
+- `record ProductNutritionSnapshot`
 - `record ProductOverviewReadItem`
 - `record ProductQueryFilters`
+- `record ProductShoppingSnapshot`
 - `record ProductSnapshotReadModel`
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 44 matching test files across 5 layers.
+Showing 30 of 45 matching test files across 5 layers.
 - [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/CopiedProductUpdateTests.cs`
 - [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs`
@@ -140,14 +145,15 @@ Showing 30 of 44 matching test files across 5 layers.
 - [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/CatalogProductHttpMappingsTests.cs`
 - [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductSearchSuggestionTests.cs`
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/IdentifierCopyContractTests.cs`
-- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductRepositoryIntegrationTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductLookupIntegrationTests.cs`
 - [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductHttpMappingsTests.cs`
 - [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.ReadQueryTests.cs`
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductExtractedInvariantTests.cs`
-- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductSnapshotReadServiceIntegrationTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductRepositoryIntegrationTests.cs`
 - [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductSuggestionsControllerTests.cs`
 - [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ExportCatalogProductsQueryTests.cs`
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductFieldChangeTests.cs`
+- [integration] `Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductSnapshotReadServiceIntegrationTests.cs`
 - [presentation] `Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductUsdaReferenceResponseTests.cs`
 - [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/FeatureErrorContractTests.cs`
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductImageTests.cs`
@@ -158,7 +164,6 @@ Showing 30 of 44 matching test files across 5 layers.
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductMeasurementValueTests.cs`
 - [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductSearchSuggestionTests.cs`
 - [domain] `Modules/Products/tests/FoodDiary.Modules.Products.Domain.Tests/ProductUnitQuantityTests.cs`
-- [application] `Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductUsdaLinkServiceTests.cs`
 
 ## Working Rule
 

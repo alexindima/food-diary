@@ -19,7 +19,7 @@ namespace FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.Upda
 
 public sealed class UpdateShoppingListCommandHandler(
     IShoppingListWriteRepository shoppingListRepository,
-    IProductLookupService productLookupService,
+    IProductShoppingReadService productLookupService,
     ICurrentUserAccessService currentUserAccessService)
     : ICommandHandler<UpdateShoppingListCommand, Result<ShoppingListModel>> {
     public async Task<Result<ShoppingListModel>> Handle(

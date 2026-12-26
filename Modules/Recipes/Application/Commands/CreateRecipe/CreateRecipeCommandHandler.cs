@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
@@ -24,10 +23,10 @@ public sealed class CreateRecipeCommandHandler(
     IRecipeNutritionWriter recipeNutritionWriter,
     ICurrentUserAccessService currentUserAccessService,
     IImageAssetAccessService imageAssetAccessService,
-    IProductLookupService productLookupService,
+    IProductMeasurementReadService productLookupService,
     IRecipeLookupService recipeLookupService,
     IRecipeMutationTransactionRunner transactionRunner,
-    IUserProfileReadService userProfileReadService,
+    IUserLanguageReadService languageReadService,
     IRecipeAchievementEvaluationRequest evaluations,
     IRecipePublicationQueue? publicationQueue = null)
     : ICommandHandler<CreateRecipeCommand, Result<RecipeModel>> {
@@ -50,11 +49,11 @@ public sealed class CreateRecipeCommandHandler(
         Result<IReadOnlyList<RecipeImage>?> gallery = await RecipeImageAssetResolver.ResolveGalleryAsync(command.ImageAssetIds, values.UserId, imageAssetAccessService, cancellationToken);
         if (gallery.IsFailure) { return Result.Failure<RecipeModel>(gallery.Error); }
         Recipe recipe = RecipeCreateFactory.Create(command, values);
-        string language = command.Language ?? "en";
-        if (command.Language is null) {
-            Result<UserModel> profile = await userProfileReadService.GetUserAsync(values.UserId, cancellationToken);
-            if (profile.IsFailure) { return Result.Failure<RecipeModel>(profile.Error); }
-            language = LanguageCode.FromPreferred(profile.Value.Language).Value;
+        string? language = command.Language;
+        if (language is null) {
+            Result<LanguageCode> preferred = await languageReadService.GetPreferredLanguageAsync(values.UserId, cancellationToken);
+            if (preferred.IsFailure) { return Result.Failure<RecipeModel>(preferred.Error); }
+            language = preferred.Value.Value;
         }
         recipe.ChangeLanguage(language);
         recipe.SetLanguageConfirmation(command.LanguageConfirmed);
@@ -114,7 +113,7 @@ public sealed class CreateRecipeCommandHandler(
         RecipeId recipeId,
         UserId userId,
         CancellationToken cancellationToken) =>
-        RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             steps,
             recipeId,
             userId,

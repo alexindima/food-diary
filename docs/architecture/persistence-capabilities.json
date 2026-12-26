@@ -43,6 +43,20 @@
       ],
       "reason": "No-tracking scalar product IDs owned by the exact purged user and referenced by foreign recipes, meals, favorites or shopping lists. Runs after recipe retention so dependencies of transferred recipes are retained. Shared caller transaction, unchanged visibility, no writes or entity results. ADR 0054."
     },
+    "Modules/Products/Infrastructure/Services/ProductLookupService.cs": {
+      "module": "Products",
+      "capabilities": [
+        "entity:Product"
+      ],
+      "reason": "Batch no-tracking projections of visible products for shopping, measurement validation and meal nutrition. Each query participates in the caller transaction and filters by owner or public visibility."
+    },
+    "Modules/Recipes/Infrastructure/Services/RecipeAccessService.cs": {
+      "module": "Recipes",
+      "capabilities": [
+        "entity:Recipe"
+      ],
+      "reason": "Single no-tracking projection of the recipe ID and owner ID inside the caller transaction. Comment moderation can require ownership even for a public recipe."
+    },
     "Modules/Products/Infrastructure/Services/ProductCatalogIdReadService.cs": {
       "module": "Products",
       "capabilities": [
@@ -1681,6 +1695,14 @@
       ],
       "reason": "ADR 0038: host-composed no-tracking SQL projection. Dashboard projects meal AI sessions/items and image metadata for the snapshot."
     },
+    "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:Product",
+        "entity:Recipe"
+      ],
+      "reason": "ADR 0038. Meals reads authorized recipe serving values and revisions from ordered ingredients and product units in one SQL projection."
+    },
     "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
@@ -1926,7 +1948,7 @@
         "tracked:Product"
       ],
       "reason": "Compose scoped Products owner repositories and factory context; synchronize reads with the live IModuleTransactionCoordinator transaction, including after intermediate saves. Purge remains a separate reviewed bridge.",
-      "technicalSourceSha256": "84e1b9e8b3e1d811e70900cfd00fd7726f2d2fe78a381d2b8176ddf06887f7d3"
+      "technicalSourceSha256": "fa146b94c5ce9da8c031f8ab515b018a320adabade3e433ae523174c08e60d97"
     },
     "FoodDiary.ReadModel.Composition/Recipes/RecipeUsageQuery.cs": {
       "module": "Recipes",
@@ -1947,7 +1969,7 @@
         "context:Database"
       ],
       "reason": "Compose scoped Recipes dependencies with the existing owner context and shared transaction enlistment. Publication storage enlists in the same transaction as recipe changes.",
-      "technicalSourceSha256": "b7aa3f97cf7b623afafd9906b73566a3e8ccc6475f42ae9fac709afcdce6e51c"
+      "technicalSourceSha256": "b1400b78b9648e2c7c583f5f5cdd5b3b493976f085f8d123fac824adaee6f0f4"
     },
     "FoodDiary.ReadModel.Composition/Identity/UserLoginEventQuery.cs": {
       "module": "Identity",
@@ -2038,7 +2060,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "6f3e69a7b365e527595d7f2023cedc2dcdfa0eb33df1a40d1485756a37c5ddcc"
+      "technicalSourceSha256": "a4d16c0a33ace4b94e37ccecadf0ba391405d3a1915c636c88f22a9369ad6a02"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

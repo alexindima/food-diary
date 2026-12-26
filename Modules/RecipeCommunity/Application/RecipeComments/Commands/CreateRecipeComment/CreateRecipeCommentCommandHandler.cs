@@ -30,7 +30,7 @@ public sealed class CreateRecipeCommentCommandHandler(
         }
 
         var recipeId = (RecipeId)command.RecipeId;
-        RecipeOverviewReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
+        RecipeAccessReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
             recipeId, userIdResult.Value, includePublic: true, cancellationToken: cancellationToken);
 
         if (recipe is null) {
@@ -41,7 +41,7 @@ public sealed class CreateRecipeCommentCommandHandler(
         await commentRepository.AddAsync(comment, cancellationToken);
 
         // Notify recipe owner (unless commenting on own recipe)
-        if (recipe.UserId == userIdResult.Value) {
+        if (recipe.OwnerId == userIdResult.Value) {
             return Result.Success(new RecipeCommentModel(
                 comment.Id.Value,
                 comment.RecipeId.Value,
@@ -54,7 +54,7 @@ public sealed class CreateRecipeCommentCommandHandler(
         }
 
         var notification = new NotificationRequest(
-            recipe.UserId,
+            recipe.OwnerId,
             NotificationIntent.NewComment(recipe.Id.Value.ToString()));
         await notificationWriter.AddAsync(notification, cancellationToken: cancellationToken);
 

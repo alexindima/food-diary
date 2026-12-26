@@ -2,7 +2,7 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
-namespace FoodDiary.Modules.Users.Contracts.Common;
+namespace FoodDiary.Modules.Users.Application.Common;
 
 public interface IUserProfileReadService {
     Task<Result<UserModel>> GetUserAsync(UserId userId, CancellationToken cancellationToken);

@@ -24,7 +24,7 @@ internal static class UpdateRecipeValuePreparer {
         IRecipeReadRepository recipeRepository,
         ICurrentUserAccessService currentUserAccessService,
         IImageAssetAccessService imageAssetAccessService,
-        IProductLookupService productLookupService,
+        IProductMeasurementReadService productLookupService,
         IRecipeLookupService recipeLookupService,
         IRecipePublicationQueue? publicationQueue,
         CancellationToken cancellationToken) {
@@ -74,7 +74,7 @@ internal static class UpdateRecipeValuePreparer {
             }
         }
 
-        Result ingredientAccessResult = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result ingredientAccessResult = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             command.Steps ?? [],
             recipeId,
             userId,

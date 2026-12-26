@@ -772,7 +772,7 @@ public partial class DietologistFeatureTests {
     }
 
     [Fact]
-    public async Task GetClientGoals_WhenGoalsDenied_ReturnsFailure() {
+    public async Task GetClientGoals_WhenGoalsDenied_DoesNotReadClientGoals() {
         var dietologistId = UserId.New();
         var clientId = UserId.New();
         var noGoalsPermissions = new DietologistPermissions(ShareMeals: true, ShareStatistics: true, ShareWeight: true, ShareWaist: true, ShareGoals: false, ShareHydration: true);
@@ -782,33 +782,38 @@ public partial class DietologistFeatureTests {
 
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(dietologistId, "diet@example.com"));
-        GetClientGoalsQueryHandler handler = CreateGetClientGoalsHandler(invRepo, userRepo);
+        IUserClientGoalsReadService goals = Substitute.For<IUserClientGoalsReadService>();
+        var users = new DietologistUserContextService(userRepo, userRepo, goals);
+        var handler = new GetClientGoalsQueryHandler(invRepo, users, userRepo);
 
         Result<ClientGoalsModel> result = await handler.Handle(
             new GetClientGoalsQuery(dietologistId.Value, clientId.Value), CancellationToken.None);
 
-        ResultAssert.Failure(result);
+        ResultAssert.Failure(result, "Dietologist.PermissionDenied");
+        await goals.DidNotReceive().GetClientGoalsAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task GetClientGoals_WithAccess_ReturnsUser() {
+    public async Task GetClientGoals_WithAccess_ReturnsAllSharedTargetsForRequestedClient() {
         var dietologistId = UserId.New();
         var clientId = UserId.New();
         DietologistInvitation invitation = CreateAcceptedInvitation(clientId, dietologistId);
         var invRepo = new InMemoryInvitationRepository();
         invRepo.Seed(invitation);
 
-        User clientUser = CreateUser(clientId, "client@example.com");
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(dietologistId, "diet@example.com"));
-        userRepo.Seed(clientUser);
-
-        GetClientGoalsQueryHandler handler = CreateGetClientGoalsHandler(invRepo, userRepo);
+        IUserClientGoalsReadService goals = Substitute.For<IUserClientGoalsReadService>();
+        goals.GetClientGoalsAsync(clientId, CancellationToken.None)
+            .Returns(Result.Success(new UserClientGoalsModel(2100, 125, 65, 220, 30, 2300, HydrationGoal: null, 71, 82, 9000)));
+        var users = new DietologistUserContextService(userRepo, userRepo, goals);
+        var handler = new GetClientGoalsQueryHandler(invRepo, users, userRepo);
 
         Result<ClientGoalsModel> result = await handler.Handle(
             new GetClientGoalsQuery(dietologistId.Value, clientId.Value), CancellationToken.None);
 
         ResultAssert.Success(result);
+        Assert.Equal(new ClientGoalsModel(clientId.Value, 2100, 125, 65, 220, 30, 2300, HydrationGoal: null, 71, 82, 9000), result.Value);
     }
 
     [Fact]

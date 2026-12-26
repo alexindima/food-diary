@@ -38,7 +38,7 @@ public sealed class DeleteRecipeCommentCommandHandler(
         // Author or recipe owner can delete
         bool isAuthor = comment.UserId == userIdResult.Value;
         if (!isAuthor) {
-            RecipeOverviewReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
+            RecipeAccessReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
                 recipeId, userIdResult.Value, includePublic: false, cancellationToken: cancellationToken);
 
             if (recipe is null) {

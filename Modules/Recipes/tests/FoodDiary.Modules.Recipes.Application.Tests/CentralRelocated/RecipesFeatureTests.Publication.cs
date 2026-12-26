@@ -22,7 +22,7 @@ public partial class RecipesFeatureTests {
         IRecipeAchievementEvaluationRequest evaluations = Substitute.For<IRecipeAchievementEvaluationRequest>();
         var handler = new CreateRecipeCommandHandler(repo, repo, users,
             AllowImageAssetAccessService.Instance, new AllowAllProductLookupService(), new AllowAllRecipeLookupService(),
-            new ImmediateRecipeMutationTransactionRunner(), CreateUserProfileReadService(users), evaluations, queue);
+            new ImmediateRecipeMutationTransactionRunner(), CreateLanguageReadService(users), evaluations, queue);
         var imageId = ImageAssetId.New();
         CreateRecipeCommand command = CreateRecipeCommand(
             user.Id.Value, nameof(Visibility.Public), imageId.Value, steps: [CreateRecipeCreateStep(1, "Cook")]);
@@ -52,7 +52,7 @@ public partial class RecipesFeatureTests {
         IRecipeAchievementEvaluationRequest evaluations = Substitute.For<IRecipeAchievementEvaluationRequest>();
         var handler = new CreateRecipeCommandHandler(repo, repo, users,
             AllowImageAssetAccessService.Instance, new AllowAllProductLookupService(), new AllowAllRecipeLookupService(),
-            new ImmediateRecipeMutationTransactionRunner(), CreateUserProfileReadService(users), evaluations, queue);
+            new ImmediateRecipeMutationTransactionRunner(), CreateLanguageReadService(users), evaluations, queue);
 
         RecipeModel result = ResultAssert.Success(await handler.Handle(
             CreateRecipeCommand(user.Id.Value, requestedVisibility, steps: [CreateRecipeCreateStep(1, "Cook")]),

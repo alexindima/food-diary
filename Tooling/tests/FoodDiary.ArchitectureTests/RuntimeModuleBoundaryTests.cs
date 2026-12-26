@@ -62,7 +62,8 @@ public sealed class RuntimeModuleBoundaryTests {
     public void UserConsumerProfiles_AreRegisteredToProjectionAdapter() {
         string registration = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules", "Users", "Infrastructure", "UsersModuleRegistration.cs"));
         Assert.Contains("AddScoped<UserProfileProjectionService>", registration, StringComparison.Ordinal);
-        string[] readers = [nameof(IUserCalendarProfileReadService), nameof(IUserDiaryGoalsReadService),
+        string[] readers = [nameof(IUserLanguageReadService), nameof(IUserClientGoalsReadService),
+            nameof(IUserCalendarProfileReadService), nameof(IUserDiaryGoalsReadService),
             nameof(IUserEmailRecipientReader), nameof(IUserNotificationProfileReadService)];
         Assert.All(readers, reader => Assert.Contains(
             $"AddScoped<{reader}>(static provider => provider.GetRequiredService<UserProfileProjectionService>())",

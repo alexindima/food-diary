@@ -16,14 +16,20 @@ internal static class TelegramRecognitionProvider {
             .Returns(Result.Success(new AiProviderTokenBudget(10, 20)));
         ai.GetCalculateNutritionTokenBudgetAsync(Arg.Any<IReadOnlyList<FoodVisionItemModel>>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(new AiProviderTokenBudget(10, 20)));
-        var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", "Apple", 100, "g", 0.9m)]);
+        // Deliberately reverse the provider rows and disagree on quantities.
+        var vision = new FoodVisionModel([
+            new FoodVisionItemModel("Pear", "Груша", 40, "g", 0.9m),
+            new FoodVisionItemModel(" apple ", " Яблоко ", 120, "g", 0.9m),
+        ]);
         ai.AnalyzeFoodImageAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(call => {
                 Assert.StartsWith("data:image/png;base64,", call.ArgAt<string>(0), StringComparison.Ordinal);
                 return Result.Success(new OpenAiFoodClientResponse<FoodVisionModel>(vision, "vision", "test-model", AiTokenUsage.FromCounts(10, 5, 15)));
             });
-        var nutrition = new FoodNutritionModel(52, 0, 0, 14, 2, 0,
-            [new FoodNutritionItemModel("Apple", 100, "g", 52, 0, 0, 14, 2, 0)]);
+        var nutrition = new FoodNutritionModel(52, 0, 0, 14, 2, 0, [
+            new FoodNutritionItemModel("Apple", 75, "g", 39, 0, 0, 10, 1, 0),
+            new FoodNutritionItemModel("Pear", 25, "g", 13, 0, 0, 4, 1, 0),
+        ]);
         ai.CalculateNutritionAsync(Arg.Any<IReadOnlyList<FoodVisionItemModel>>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(new OpenAiFoodClientResponse<FoodNutritionModel>(nutrition, "nutrition", "test-model", AiTokenUsage.FromCounts(10, 5, 15))));
         services.Replace(ServiceDescriptor.Singleton(ai));

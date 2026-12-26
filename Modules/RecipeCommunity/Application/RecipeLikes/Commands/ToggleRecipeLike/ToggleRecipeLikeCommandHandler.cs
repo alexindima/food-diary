@@ -28,7 +28,7 @@ public sealed class ToggleRecipeLikeCommandHandler(
         }
 
         var recipeId = (RecipeId)command.RecipeId;
-        RecipeOverviewReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
+        RecipeAccessReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
             recipeId, userIdResult.Value, includePublic: true, cancellationToken: cancellationToken);
 
         if (recipe is null) {

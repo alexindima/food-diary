@@ -67,8 +67,8 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task RecipeIngredientAccessValidator_WithMissingProduct_ReturnsValidationFailure() {
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+    public async Task RecipeIngredientAccessService_WithMissingProduct_ReturnsValidationFailure() {
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [CreateRecipeStepWithProduct(order: 1, "Mix", Guid.NewGuid())],
             recipeId: null,
             UserId.New(),
@@ -82,7 +82,7 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task RecipeIngredientAccessValidator_WithSelfReference_ReturnsValidationFailure() {
+    public async Task RecipeIngredientAccessService_WithSelfReference_ReturnsValidationFailure() {
         var recipeId = RecipeId.New();
         var step = new RecipeStepInput(
             Order: 1,
@@ -92,7 +92,7 @@ public partial class RecipesFeatureTests {
             ImageAssetId: null,
             Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: recipeId.Value, Amount: 1)]);
 
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [step],
             recipeId,
             UserId.New(),
@@ -108,7 +108,7 @@ public partial class RecipesFeatureTests {
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task RecipeIngredientAccessValidator_RejectsMissingOrStaleServingRevision(bool omitRevision) {
+    public async Task RecipeIngredientAccessService_RejectsMissingOrStaleServingRevision(bool omitRevision) {
         var userId = UserId.New();
         var nested = Recipe.Create(userId, "Broth", servings: 2);
         RecipeIngredientInput observed = TestRecipeOverview.Ingredient(nested);
@@ -117,7 +117,7 @@ public partial class RecipesFeatureTests {
         var step = new RecipeStepInput(1, "Mix", Title: null, ImageUrl: null, ImageAssetId: null,
             Ingredients: [omitRevision ? observed with { ExpectedRecipeRevision = null } : observed]);
 
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [step], recipeId: null, userId, new AllowAllProductLookupService(), lookup, CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -125,7 +125,7 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task RecipeIngredientAccessValidator_WithIndirectCycle_ReturnsValidationFailure() {
+    public async Task RecipeIngredientAccessService_WithIndirectCycle_ReturnsValidationFailure() {
         var userId = UserId.New();
         var recipeId = RecipeId.New();
         var nestedRecipe = Recipe.Create(userId, "Nested", servings: 1);
@@ -141,7 +141,7 @@ public partial class RecipesFeatureTests {
             ImageAssetId: null,
             Ingredients: [TestRecipeOverview.Ingredient(nestedRecipe)]);
 
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [step],
             recipeId,
             userId,
@@ -155,7 +155,7 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task RecipeIngredientAccessValidator_WithMissingNestedRecipe_ReturnsValidationFailure() {
+    public async Task RecipeIngredientAccessService_WithMissingNestedRecipe_ReturnsValidationFailure() {
         var step = new RecipeStepInput(
             Order: 1,
             Description: "Mix",
@@ -164,7 +164,7 @@ public partial class RecipesFeatureTests {
             ImageAssetId: null,
             Ingredients: [new RecipeIngredientInput(ProductId: null, NestedRecipeId: Guid.NewGuid(), Amount: 1)]);
 
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [step],
             recipeId: null,
             UserId.New(),
@@ -180,7 +180,7 @@ public partial class RecipesFeatureTests {
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task RecipeIngredientAccessValidator_WithTransitiveDependency_ValidatesWholeGraph(bool dependencyExists) {
+    public async Task RecipeIngredientAccessService_WithTransitiveDependency_ValidatesWholeGraph(bool dependencyExists) {
         var userId = UserId.New();
         var editedRecipeId = RecipeId.New();
         var firstDependency = Recipe.Create(userId, "First", servings: 1);
@@ -198,7 +198,7 @@ public partial class RecipesFeatureTests {
             ImageAssetId: null,
             Ingredients: [TestRecipeOverview.Ingredient(firstDependency)]);
 
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [step],
             editedRecipeId,
             userId,
@@ -213,7 +213,7 @@ public partial class RecipesFeatureTests {
     }
 
     [Fact]
-    public async Task RecipeIngredientAccessValidator_WithSharedNestedDependencyAcrossSiblings_RevisitsWithoutFailing() {
+    public async Task RecipeIngredientAccessService_WithSharedNestedDependencyAcrossSiblings_RevisitsWithoutFailing() {
         var userId = UserId.New();
         var recipeId = RecipeId.New();
         var sharedDependency = Recipe.Create(userId, "Shared", servings: 1);
@@ -234,7 +234,7 @@ public partial class RecipesFeatureTests {
                 TestRecipeOverview.Ingredient(sharedDependency),
             ]);
 
-        Result result = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+        Result result = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
             [step],
             recipeId,
             userId,

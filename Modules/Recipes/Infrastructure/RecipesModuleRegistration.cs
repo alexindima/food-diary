@@ -35,7 +35,8 @@ public static class RecipesModuleRegistration {
         services.AddScoped<IRecipeNutritionWriter>(static provider => provider.GetRequiredService<IRecipeRepository>());
         services.AddScoped<IRecipeMutationTransactionRunner, EfRecipeMutationTransactionRunner>();
         services.AddScoped<IRecipeLookupService, RecipeLookupService>();
-        services.AddScoped<IRecipeAccessService, RecipeAccessService>();
+        services.AddScoped<IRecipeAccessService>(provider => new RecipeAccessService(
+            provider.GetRequiredService<RecipesDbContext>(), CreateTransactionSynchronizer(provider)));
         services.AddScoped<IFavoriteRecipeSourceReadService, FavoriteRecipeSourceReadService>();
         return services;
     }

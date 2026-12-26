@@ -10,8 +10,6 @@ using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Entities;
-using FoodDiary.Modules.Products.Domain.Entities;
-using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Meals.Application.Tests;
@@ -47,21 +45,10 @@ public partial class MealsFeatureTests {
         var userId = UserId.New();
         var meal = Meal.Create(userId, DateTime.UtcNow, MealType.Lunch);
 
-        var product = Product.Create(
-            userId,
-            name: "Apple",
-            baseUnit: MeasurementUnit.G,
-            baseAmount: 100,
-            defaultPortionAmount: 100,
-            caloriesPerBase: 52,
-            proteinsPerBase: 0.3,
-            fatsPerBase: 0.2,
-            carbsPerBase: 14,
-            fiberPerBase: 2.4,
-            alcoholPerBase: 0);
-
-        var recipe = Recipe.Create(userId, "Soup", servings: 2);
-        recipe.SetManualNutrition(200, 10, 4, 20, 2, 0);
+        var product = new ProductNutritionSnapshot(ProductId.New(), "Apple", ImageUrl: null, MeasurementUnit.G,
+            100, 52, 0.3, 0.2, 14, 2.4, 0, ProductNutrient.None, 0);
+        var recipe = new RecipeNutritionSnapshot(RecipeId.New(), "Soup", ImageUrl: null, 2,
+            200, 10, 4, 20, 2, 0, ProductNutrient.None, "revision");
 
         meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(50));
         meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
@@ -76,8 +63,8 @@ public partial class MealsFeatureTests {
 
         MealNutritionSummary result = MealNutritionCalculator.Calculate(
             meal,
-            new Dictionary<ProductId, ProductOverviewReadItem> { [product.Id] = TestProductOverview.From(product, userId) },
-            new Dictionary<RecipeId, RecipeOverviewReadItem> { [recipe.Id] = TestRecipeOverview.From(recipe, userId) });
+            new Dictionary<ProductId, ProductNutritionSnapshot> { [product.Id] = product },
+            new Dictionary<RecipeId, RecipeNutritionSnapshot> { [recipe.Id] = recipe });
 
         Assert.Equal(215, result.Calories, 2);
         Assert.Equal(6.25, result.Proteins, 2);
@@ -96,8 +83,8 @@ public partial class MealsFeatureTests {
 
         MealNutritionSummary result = MealNutritionCalculator.Calculate(
             meal,
-            new Dictionary<ProductId, ProductOverviewReadItem>(),
-            new Dictionary<RecipeId, RecipeOverviewReadItem>());
+            new Dictionary<ProductId, ProductNutritionSnapshot>(),
+            new Dictionary<RecipeId, RecipeNutritionSnapshot>());
 
         Assert.Equal(0, result.Calories);
         Assert.Equal(0, result.Proteins);

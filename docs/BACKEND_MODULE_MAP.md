@@ -29,16 +29,19 @@ remain explicit bridges. See [ADR 0040](adr/0040-hydration-runtime-context-pilot
 
 `FoodDiary.ReadModel.Composition` implements the reviewed Admin reporting,
 Dashboard meals, Favorites meal-list, Meals product-nutrition/item-display and
-Recipes overview read ports. Hosts register it explicitly; modules do not reference
+Recipes overview and serving nutrition read ports. Hosts register it explicitly. Modules do not reference
 it. Module Infrastructure projects have no direct foreign Domain references.
-Products owns batch scalar snapshots used by Meals and Recipes hydration.
+Products owns the batch snapshots used for hydration and separate authorized projections
+for shopping lists, ingredient measurements and meal nutrition. RecipeCommunity requests
+only recipe access and ownership. Meals requests completed recognition items from Ai.
 Writes, transactions and authorization orchestration remain in their existing
 owners. The shared DbContext still exposes reviewed cross-module capabilities;
 this does not establish independent databases. See [ADR 0038](adr/0038-read-model-composition.md).
 
 ## Users and Identity application contracts
 
-Users Contracts owns semantic capabilities/models/errors; Users Application/Abstractions
+Users Contracts exposes preferred language and client goals independently. The full
+profile reader stays in Users.Application. Users Application/Abstractions
 owns aggregate/repository ports. Identity owns authentication ports.
 EmailTemplates.Contracts and AiPromptTemplates.Contracts expose their respective catalogs. Admin owns role-audit reader ports; Billing owns its
 Marketing-implemented conversion recorder; Dietologist owns its two parsing helpers.

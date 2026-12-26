@@ -10,8 +10,8 @@ namespace FoodDiary.Modules.Meals.Application.Services;
 public static class MealNutritionCalculator {
     public static MealNutritionSummary Calculate(
         Meal meal,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
-        IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipes) {
+        IReadOnlyDictionary<ProductId, ProductNutritionSnapshot> products,
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes) {
         double calories = 0;
         double proteins = 0;
         double fats = 0;
@@ -49,8 +49,8 @@ public static class MealNutritionCalculator {
 
     private static MealNutritionSummary CalculateItem(
         MealItem item,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
-        IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipes) {
+        IReadOnlyDictionary<ProductId, ProductNutritionSnapshot> products,
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes) {
         if (item.HasNutritionSnapshot) {
             double baseAmount = item.SnapshotBaseAmount!.Value <= 0 ? 1 : item.SnapshotBaseAmount.Value;
             double snapshotMultiplier = item.Amount / baseAmount;
@@ -63,7 +63,7 @@ public static class MealNutritionCalculator {
                 item.SnapshotAlcoholPerBase!.Value * snapshotMultiplier);
         }
 
-        if (item.ProductId is { } productId && products.TryGetValue(productId, out ProductOverviewReadItem? product)) {
+        if (item.ProductId is { } productId && products.TryGetValue(productId, out ProductNutritionSnapshot? product)) {
             double baseAmount = product.BaseAmount <= 0 ? 1 : product.BaseAmount;
             double productMultiplier = item.Amount / baseAmount;
             return new MealNutritionSummary(
@@ -75,7 +75,7 @@ public static class MealNutritionCalculator {
                 product.AlcoholPerBase * productMultiplier);
         }
 
-        if (item.RecipeId is not { } recipeId || !recipes.TryGetValue(recipeId, out RecipeOverviewReadItem? recipe)) {
+        if (item.RecipeId is not { } recipeId || !recipes.TryGetValue(recipeId, out RecipeNutritionSnapshot? recipe)) {
             return new MealNutritionSummary(0, 0, 0, 0, 0, 0);
         }
 

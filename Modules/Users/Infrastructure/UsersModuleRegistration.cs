@@ -42,6 +42,8 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserEmailRecipientReader>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDailyGoalsReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDietologistProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
+        services.AddScoped<IUserClientGoalsReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
+        services.AddScoped<IUserLanguageReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserGamificationProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserHydrationProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserNotificationProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());

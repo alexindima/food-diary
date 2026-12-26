@@ -127,7 +127,7 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests {
             item.IsChecked, item.CheckedOnUtc, item.SortOrder))];
         var command = new UpdateShoppingListCommand(owner.Id.Value, list.Id, list.Name, items, list.Revision);
         Assert.Empty((await new UpdateShoppingListCommandValidator().ValidateAsync(command, CancellationToken.None)).Errors);
-        var update = new UpdateShoppingListCommandHandler(repository, Substitute.For<IProductLookupService>(), access);
+        var update = new UpdateShoppingListCommandHandler(repository, Substitute.For<IProductShoppingReadService>(), access);
         Result<ShoppingListModel> updated = await update.Handle(command, CancellationToken.None);
 
         ResultAssert.Success(updated);

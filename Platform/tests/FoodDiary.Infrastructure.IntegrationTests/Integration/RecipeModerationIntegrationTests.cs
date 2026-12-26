@@ -298,7 +298,7 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
             .AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
         services.AddSingleton(Substitute.For<IDomainEventPublisher>());
         services.AddSingleton(Substitute.For<ICurrentUserAccessService>());
-        services.AddSingleton(Substitute.For<IUserProfileReadService>());
+        services.AddSingleton(Substitute.For<IUserLanguageReadService>());
         IImageAssetAccessService imageAccess = Substitute.For<IImageAssetAccessService>();
         imageAccess.ResolveOptionalAsync(assetId: null, Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success<ImageAssetReadModel?>(value: null));

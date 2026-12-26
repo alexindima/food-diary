@@ -17,7 +17,7 @@ namespace FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.Crea
 
 public sealed class CreateShoppingListCommandHandler(
     IShoppingListWriteRepository shoppingListRepository,
-    IProductLookupService productLookupService,
+    IProductShoppingReadService productLookupService,
     ICurrentUserAccessService currentUserAccessService)
     : ICommandHandler<CreateShoppingListCommand, Result<ShoppingListModel>> {
     public async Task<Result<ShoppingListModel>> Handle(

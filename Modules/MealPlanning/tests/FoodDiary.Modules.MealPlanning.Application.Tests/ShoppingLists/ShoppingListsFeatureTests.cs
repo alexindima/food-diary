@@ -183,33 +183,33 @@ public partial class ShoppingListsFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class NoopProductLookupService : IProductLookupService {
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
+    private sealed class NoopProductLookupService : IProductShoppingReadService {
+        public Task<IReadOnlyDictionary<ProductId, ProductShoppingSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<ProductId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(new Dictionary<ProductId, ProductOverviewReadItem>());
+            Task.FromResult<IReadOnlyDictionary<ProductId, ProductShoppingSnapshot>>(new Dictionary<ProductId, ProductShoppingSnapshot>());
     }
 
-    private static IProductLookupService CreateThrowingProductLookupService() {
-        IProductLookupService service = Substitute.For<IProductLookupService>();
+    private static IProductShoppingReadService CreateThrowingProductLookupService() {
+        IProductShoppingReadService service = Substitute.For<IProductShoppingReadService>();
         service
             .GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
-            .Returns<Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>>(_ => throw new InvalidOperationException("Product lookup should not be called."));
+            .Returns<Task<IReadOnlyDictionary<ProductId, ProductShoppingSnapshot>>>(_ => throw new InvalidOperationException("Product lookup should not be called."));
 
         return service;
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class ProductLookupService(params Product[] products) : IProductLookupService {
+    private sealed class ProductLookupService(params Product[] products) : IProductShoppingReadService {
         private readonly Dictionary<ProductId, Product> _products = products.ToDictionary(product => product.Id);
 
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
+        public Task<IReadOnlyDictionary<ProductId, ProductShoppingSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<ProductId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(
-                ids.Where(_products.ContainsKey).ToDictionary(id => id, id => TestProductOverview.From(_products[id], userId)));
+            Task.FromResult<IReadOnlyDictionary<ProductId, ProductShoppingSnapshot>>(
+                ids.Where(_products.ContainsKey).ToDictionary(id => id, id => new ProductShoppingSnapshot(id, _products[id].Name, _products[id].BaseUnit, _products[id].Category)));
     }
 
     private static ICurrentUserAccessService CreateCurrentUserAccessService(User user) {

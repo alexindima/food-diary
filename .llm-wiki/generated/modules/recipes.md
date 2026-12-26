@@ -28,12 +28,12 @@ sources:
 | --- | --- | --- |
 | Recipes | `Favorites.Contracts` | `Modules/Recipes/Application/Models/RecipeOverviewModel.cs:1` |
 | Recipes | `Images.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeValues.cs:1` |
-| Recipes | `Images.Service.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:7` |
-| Recipes | `Products.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:8` |
+| Recipes | `Images.Service.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:6` |
+| Recipes | `Products.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:7` |
 | Recipes | `Products.Domain.Contracts` | `Modules/Recipes/Application/Commands/DuplicateRecipe/DuplicateRecipeCommandHandler.cs:3` |
 | Recipes | `RecentItems.Contracts` | `Modules/Recipes/Application/Services/RecentRecipeLoader.cs:2` |
-| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:1` |
-| Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:3` |
+| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:11` |
+| Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:2` |
 | Favorites | `Recipes.Domain.Contracts` | `Modules/Favorites/Application/FavoriteRecipes/Commands/AddFavoriteRecipe/AddFavoriteRecipeCommandHandler.cs:2` |
 | MealPlanning | `Recipes.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:2` |
 | Meals | `Recipes.Contracts` | `Modules/Meals/Application/Mappings/MealMappings.cs:4` |
@@ -92,14 +92,14 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Recipe, RecipeIngredient, RecipeStep
-- Public contract files: 39
+- Public contract files: 42
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 39
-- Interfaces: 17
+- Public contract types: 42
+- Interfaces: 18
 - DTO/read-model/projection types: 1
 - Enums: 1
 - Exported repository-shaped contracts: 3
@@ -119,6 +119,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `interface IRecipeModerationAdministration`
 - `interface IRecipeModerationProvider`
 - `interface IRecipeMutationTransactionRunner`
+- `interface IRecipeNutritionReadService`
 - `interface IRecipeNutritionWriter`
 - `interface IRecipeOverviewReadService`
 - `interface IRecipePublicationApplier`
@@ -128,6 +129,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `interface IRecipeUsageQuery`
 - `interface IRecipeUserPurgeRetentionReadService`
 - `interface IRecipeWriteRepository`
+- `record RecipeAccessReadItem`
 - `record RecipeCoverFileContent`
 - `record RecipeImageReadItem`
 - `record RecipeModerationCheck`
@@ -135,9 +137,7 @@ Source: `Modules/Recipes/Presentation/Controllers/RecipesController.cs`
 - `record RecipeModerationImage`
 - `record RecipeModerationItem`
 - `record RecipeModerationPage`
-- `record RecipeModerationPolicyInput`
-- `record RecipeModerationPolicyVersion`
-- ... 9 more type(s)
+- ... 12 more type(s)
 
 ## Focused Tests
 

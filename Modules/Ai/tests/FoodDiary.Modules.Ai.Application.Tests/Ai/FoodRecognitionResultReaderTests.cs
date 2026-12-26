@@ -11,58 +11,97 @@ namespace FoodDiary.Modules.Ai.Application.Tests.Ai;
 
 [ExcludeFromCodeCoverage]
 public sealed class FoodRecognitionResultReaderTests {
-    [Fact]
-    public async Task GetCompletedAsync_DoesNotExposeAnotherUsersResult() {
-        IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("other-user")]
+    [InlineData("other-job")]
+    public async Task GetCompletedAsync_RejectsMissingOrForeignResult(string scenario) {
         FoodRecognitionJobModel job = CompleteJob();
-        var caller = Guid.NewGuid();
-        jobs.GetAsync(new UserId(caller), new FoodRecognitionJobId(job.Id), Arg.Any<CancellationToken>()).Returns(job);
-        Result<FoodRecognitionJobModel> result = await RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs)).Send(new GetCompletedFoodRecognitionQuery(UserId: caller, JobId: job.Id), CancellationToken.None);
-        Assert.Equal("Ai.RecognitionNotFound", result.Error.Code);
+        FoodRecognitionJobModel? stored = scenario switch {
+            "other-user" => job with { UserId = Guid.NewGuid() },
+            "other-job" => job with { Id = Guid.NewGuid() },
+            _ => null,
+        };
+        IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
+        using var cancellation = new CancellationTokenSource();
+        jobs.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), cancellation.Token).Returns(stored);
+
+        Result<CompletedFoodRecognitionModel> result = await RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs))
+            .Send(new GetCompletedFoodRecognitionQuery(job.UserId, job.Id), cancellation.Token);
+
+        Assert.Equal(ErrorKind.NotFound, ResultAssert.Failure(result, "Ai.RecognitionNotFound").Kind);
+        await jobs.Received(1).GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), cancellation.Token);
     }
 
     [Theory]
-    [InlineData("Queued", null, "Ai.RecognitionNotReady")]
-    [InlineData("Running", null, "Ai.RecognitionNotReady")]
-    [InlineData("Failed", null, "Ai.RecognitionNotUsable")]
-    [InlineData("FutureStatus", null, "Ai.RecognitionNotUsable")]
-    [InlineData("succeeded", null, "Ai.RecognitionNotUsable")]
-    [InlineData("Succeeded", "partial-nutrition", "Ai.RecognitionNotUsable")]
-    public async Task GetCompletedAsync_RejectsIncompleteResults(string status, string? nutritionError, string expectedError) {
-        IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
+    [InlineData("Queued", null, "Ai.RecognitionNotReady", ErrorKind.Conflict)]
+    [InlineData("Running", null, "Ai.RecognitionNotReady", ErrorKind.Conflict)]
+    [InlineData("Failed", null, "Ai.RecognitionNotUsable", ErrorKind.Validation)]
+    [InlineData("FutureStatus", null, "Ai.RecognitionNotUsable", ErrorKind.Validation)]
+    [InlineData("succeeded", null, "Ai.RecognitionNotUsable", ErrorKind.Validation)]
+    [InlineData("Succeeded", "partial-nutrition", "Ai.RecognitionNotUsable", ErrorKind.Validation)]
+    public async Task GetCompletedAsync_RejectsIncompleteResults(string status, string? nutritionError, string expectedError, ErrorKind kind) {
         FoodRecognitionJobModel job = CompleteJob() with { Status = status, NutritionErrorCode = nutritionError };
-        jobs.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), Arg.Any<CancellationToken>()).Returns(job);
-        Result<FoodRecognitionJobModel> result = await RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs)).Send(new GetCompletedFoodRecognitionQuery(UserId: job.UserId, JobId: job.Id), CancellationToken.None);
-        Assert.Equal(expectedError, result.Error.Code);
-    }
 
-    [Fact]
-    public async Task GetCompletedAsync_RejectsEmptyFoodResult() {
-        IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
-        FoodRecognitionJobModel job = CompleteJob() with { Vision = new FoodVisionModel([]) };
-        jobs.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), Arg.Any<CancellationToken>()).Returns(job);
-        Assert.True((await RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs)).Send(new GetCompletedFoodRecognitionQuery(UserId: job.UserId, JobId: job.Id), CancellationToken.None)).IsFailure);
+        Assert.Equal(kind, ResultAssert.Failure(await ReadAsync(job), expectedError).Kind);
     }
 
     [Fact]
     public async Task GetCompletedAsync_ReturnsOwnedCompleteResult() {
-        IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
-        FoodRecognitionJobModel job = CompleteJob();
-        jobs.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), Arg.Any<CancellationToken>()).Returns(job);
-        Result<FoodRecognitionJobModel> result = await RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs)).Send(new GetCompletedFoodRecognitionQuery(UserId: job.UserId, JobId: job.Id), CancellationToken.None);
-        Assert.True(result.IsSuccess);
-        Assert.Equal(job, result.Value);
+        FoodRecognitionJobModel job = CompleteJob() with { Description = "Afternoon snack" };
+
+        CompletedFoodRecognitionModel completed = ResultAssert.Success(await ReadAsync(job));
+        CompletedFoodRecognitionItemModel item = Assert.Single(completed.Items);
+        Assert.Multiple(
+            () => Assert.Equal(job.Id, completed.Id),
+            () => Assert.Equal(job.UserId, completed.UserId),
+            () => Assert.Equal(job.ImageAssetId, completed.ImageAssetId),
+            () => Assert.Equal(job.Description, completed.Description),
+            () => Assert.Equal(job.UpdatedOnUtc, completed.UpdatedOnUtc),
+            () => Assert.Equal(Assert.Single(job.Nutrition!.Items), item.Nutrition),
+            () => Assert.Equal("Яблоко", Assert.Single(item.LocalNameCandidates)));
     }
 
     [Fact]
-    public async Task GetCompletedAsync_RejectsMissingNutritionForRecognizedItem() {
-        IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
+    public async Task GetCompletedAsync_MatchesLabelsByNameAndPreservesNutritionRows() {
+        var apple = new FoodNutritionItemModel("Apple", 75, "g", 39, 0, 0, 10, 1, 0);
+        var pear = new FoodNutritionItemModel("Pear", 25, "g", 13, 0, 0, 4, 1, 0);
         FoodRecognitionJobModel job = CompleteJob() with {
-            Vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 0.9m),
-                new FoodVisionItemModel("Pear", NameLocal: null, 100, "g", 0.9m)]),
+            Vision = new FoodVisionModel([
+                new FoodVisionItemModel("Pear", "Груша", 40, "g", 0.9m),
+                new FoodVisionItemModel(" apple ", " Яблоко ", 120, "g", 0.9m),
+            ]),
+            Nutrition = new FoodNutritionModel(52, 0, 0, 14, 2, 0, [apple, pear]),
         };
-        jobs.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), Arg.Any<CancellationToken>()).Returns(job);
-        Assert.True((await RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs)).Send(new GetCompletedFoodRecognitionQuery(UserId: job.UserId, JobId: job.Id), CancellationToken.None)).IsFailure);
+
+        CompletedFoodRecognitionModel completed = ResultAssert.Success(await ReadAsync(job));
+        Assert.Collection(completed.Items,
+            first => Assert.Multiple(
+                () => Assert.Equal(apple, first.Nutrition),
+                () => Assert.Equal("Яблоко", Assert.Single(first.LocalNameCandidates))),
+            second => Assert.Multiple(
+                () => Assert.Equal(pear, second.Nutrition),
+                () => Assert.Equal("Груша", Assert.Single(second.LocalNameCandidates))));
+    }
+
+    [Fact]
+    public async Task GetCompletedAsync_PreservesOrderedCandidatesForDuplicateNames() {
+        string longLabel = new('я', 257);
+        var apple = new FoodNutritionItemModel("Apple", 50, "g", 26, 0, 0, 7, 1, 0);
+        FoodRecognitionJobModel job = CompleteJob() with {
+            Vision = new FoodVisionModel([
+                new FoodVisionItemModel("Apple", " ", 20, "g", 0.9m),
+                new FoodVisionItemModel("apple", longLabel, 30, "g", 0.9m),
+                new FoodVisionItemModel("APPLE", " Яблоко ", 40, "g", 0.9m),
+            ]),
+            Nutrition = new FoodNutritionModel(78, 0, 0, 21, 3, 0, [apple, apple, apple with { Name = "Pear" }]),
+        };
+
+        CompletedFoodRecognitionModel completed = ResultAssert.Success(await ReadAsync(job));
+        Assert.Collection(completed.Items,
+            first => Assert.Equal([longLabel, "Яблоко"], first.LocalNameCandidates, StringComparer.Ordinal),
+            second => Assert.Equal([longLabel, "Яблоко"], second.LocalNameCandidates, StringComparer.Ordinal),
+            third => Assert.Empty(third.LocalNameCandidates));
     }
 
     [Theory]
@@ -70,7 +109,10 @@ public sealed class FoodRecognitionResultReaderTests {
     [InlineData("nutrition")]
     [InlineData("vision-error")]
     [InlineData("nutrition-error")]
+    [InlineData("empty-vision")]
     [InlineData("empty-nutrition")]
+    [InlineData("missing-item")]
+    [InlineData("null-item")]
     public async Task GetCompletedAsync_InconsistentPersistedSuccessCannotBecomeReady(string missing) {
         FoodRecognitionJobModel complete = CompleteJob();
         FoodRecognitionJobModel job = missing switch {
@@ -78,13 +120,26 @@ public sealed class FoodRecognitionResultReaderTests {
             "nutrition" => complete with { Nutrition = null },
             "vision-error" => complete with { ErrorCode = "provider-error" },
             "nutrition-error" => complete with { NutritionErrorCode = "provider-error" },
+            "empty-vision" => complete with { Vision = new FoodVisionModel([]) },
+            "missing-item" => complete with {
+                Vision = new FoodVisionModel([
+                    new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 0.9m),
+                    new FoodVisionItemModel("Pear", NameLocal: null, 100, "g", 0.9m),
+                ]),
+            },
+            "null-item" => complete with { Nutrition = complete.Nutrition! with { Items = [null!] } },
             _ => complete with { Nutrition = complete.Nutrition! with { Items = [] } },
         };
         Assert.IsType<FoodRecognitionResult.Unusable>(FoodRecognitionResult.Decode(job));
+
+        Assert.Equal(ErrorKind.Validation, ResultAssert.Failure(await ReadAsync(job), "Ai.RecognitionNotUsable").Kind);
+    }
+
+    private static Task<Result<CompletedFoodRecognitionModel>> ReadAsync(FoodRecognitionJobModel job) {
         IFoodRecognitionJobReader jobs = Substitute.For<IFoodRecognitionJobReader>();
         jobs.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), Arg.Any<CancellationToken>()).Returns(job);
-        Result<FoodRecognitionJobModel> result = await new GetCompletedFoodRecognitionQueryHandler(jobs).Handle(new GetCompletedFoodRecognitionQuery(job.UserId, job.Id), CancellationToken.None);
-        Assert.Equal("Ai.RecognitionNotUsable", result.Error.Code);
+        return RequestTestSender.Create(new GetCompletedFoodRecognitionQueryHandler(jobs))
+            .Send(new GetCompletedFoodRecognitionQuery(job.UserId, job.Id), CancellationToken.None);
     }
 
     [Fact]

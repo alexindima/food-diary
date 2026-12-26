@@ -1,5 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Models;
-using System.Text.Json;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.RecentItems.Application.Queries.ReadRecentRecipes;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
@@ -35,7 +34,6 @@ using FoodDiary.Modules.RecentItems.Application.Abstractions.Common;
 using FoodDiary.Modules.RecentItems.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
-using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -49,8 +47,9 @@ public partial class RecipesFeatureTests {
         IRecipeRepository repository,
         ICurrentUserAccessService currentUserAccessService,
         IImageAssetAccessService imageAssetAccessService,
-        IProductLookupService productLookupService,
-        IRecipeLookupService recipeLookupService) =>
+        IProductMeasurementReadService productLookupService,
+        IRecipeLookupService recipeLookupService,
+        IUserLanguageReadService? languageReadService = null) =>
         new(
             repository,
             repository,
@@ -58,15 +57,14 @@ public partial class RecipesFeatureTests {
             imageAssetAccessService,
             productLookupService,
             recipeLookupService,
-            new ImmediateRecipeMutationTransactionRunner(), CreateUserProfileReadService(currentUserAccessService),
+            new ImmediateRecipeMutationTransactionRunner(), languageReadService ?? CreateLanguageReadService(currentUserAccessService),
             Substitute.For<IRecipeAchievementEvaluationRequest>());
 
-    private static IUserProfileReadService CreateUserProfileReadService(ICurrentUserAccessService access) {
-        IUserProfileReadService service = Substitute.For<IUserProfileReadService>();
+    private static IUserLanguageReadService CreateLanguageReadService(ICurrentUserAccessService access) {
+        IUserLanguageReadService service = Substitute.For<IUserLanguageReadService>();
         string? language = (access as StubUserRepository)?.Language;
-        string json = JsonSerializer.Serialize(new { Language = language });
-        UserModel model = JsonSerializer.Deserialize<UserModel>(json)!;
-        service.GetUserAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(Result.Success(model));
+        service.GetPreferredLanguageAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(LanguageCode.FromPreferred(language)));
         return service;
     }
     private static DeleteRecipeCommandHandler DeleteRecipeHandler(
@@ -97,7 +95,7 @@ public partial class RecipesFeatureTests {
         IImageAssetCleanupService imageAssetCleanupService,
         ICurrentUserAccessService currentUserAccessService,
         IImageAssetAccessService imageAssetAccessService,
-        IProductLookupService productLookupService,
+        IProductMeasurementReadService productLookupService,
         IRecipeLookupService recipeLookupService) =>
         new(
             repository,
@@ -519,22 +517,22 @@ public partial class RecipesFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class AllowAllProductLookupService : IProductLookupService {
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
+    private sealed class AllowAllProductLookupService : IProductMeasurementReadService {
+        public Task<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<ProductId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(
-                ids.Distinct().ToDictionary(id => id, id => TestProductOverview.From(CreateProduct(userId, id), userId)));
+            Task.FromResult<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>>(
+                ids.Distinct().ToDictionary(id => id, id => new ProductMeasurementSnapshot(id, MeasurementUnit.G, 0)));
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class EmptyProductLookupService : IProductLookupService {
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
+    private sealed class EmptyProductLookupService : IProductMeasurementReadService {
+        public Task<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<ProductId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(new Dictionary<ProductId, ProductOverviewReadItem>());
+            Task.FromResult<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>>(new Dictionary<ProductId, ProductMeasurementSnapshot>());
     }
 
     [ExcludeFromCodeCoverage]
@@ -554,14 +552,6 @@ public partial class RecipesFeatureTests {
             UserId userId,
             CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>>(new Dictionary<RecipeId, RecipeOverviewReadItem>());
-    }
-
-    private static Product CreateProduct(UserId userId, ProductId productId) {
-        var product = Product.Create(userId, "Ingredient", MeasurementUnit.G, 100, defaultPortionAmount: null, 100, 1, 1, 1, 1, 0);
-        typeof(Product)
-            .GetProperty(nameof(Product.Id))!
-            .SetValue(product, productId);
-        return product;
     }
 
     private static Recipe CreateNestedRecipe(UserId userId, RecipeId recipeId) {

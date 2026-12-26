@@ -8,9 +8,10 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Products.Infrastructure;
 
-internal sealed class FavoriteProductSourceReadService(IProductLookupService source) : IFavoriteProductSourceReadService {
+internal sealed class FavoriteProductSourceReadService(IProductOverviewReadService source) : IFavoriteProductSourceReadService {
     public async Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, CancellationToken cancellationToken = default) {
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await source.GetAccessibleByIdsAsync([id], userId, cancellationToken);
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products =
+            await source.GetByIdsWithUsageAsync([id], userId, includePublic: true, cancellationToken);
         ProductOverviewReadItem? item = products.GetValueOrDefault(id);
         return item is null
             ? Result.Failure<FavoriteProductSourceModel>(ProductErrors.NotFound(id.Value))

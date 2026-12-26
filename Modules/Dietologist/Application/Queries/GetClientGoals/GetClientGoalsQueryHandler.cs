@@ -52,12 +52,12 @@ public sealed class GetClientGoalsQueryHandler(
             return Result.Failure<ClientGoalsModel>(permissionError);
         }
 
-        Result<GoalsModel> goalsResult = await dietologistUserContextService
+        Result<UserClientGoalsModel> goalsResult = await dietologistUserContextService
             .GetGoalsByIdAsync(clientResult.Value, cancellationToken);
         if (goalsResult.IsFailure) {
             return Result.Failure<ClientGoalsModel>(goalsResult.Error);
         }
-        GoalsModel goals = goalsResult.Value;
+        UserClientGoalsModel goals = goalsResult.Value;
         return Result.Success(new ClientGoalsModel(
             clientResult.Value.Value,
             goals.DailyCalorieTarget,

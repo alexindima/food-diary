@@ -10,7 +10,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Services;
 internal sealed class DietologistUserContextService(
     ICurrentUserAccessService currentUserAccessService,
     IUserDietologistProfileReadService profileReadService,
-    IUserProfileReadService userProfileReadService) : IDietologistUserContextService {
+    IUserClientGoalsReadService clientGoalsReadService) : IDietologistUserContextService {
     public async Task<Result<string>> GetAccessibleUserEmailAsync(
         UserId userId,
         CancellationToken cancellationToken) {
@@ -28,11 +28,11 @@ internal sealed class DietologistUserContextService(
         return profile?.Email;
     }
 
-    public async Task<Result<GoalsModel>> GetGoalsByIdAsync(
+    public async Task<Result<UserClientGoalsModel>> GetGoalsByIdAsync(
         UserId userId,
         CancellationToken cancellationToken) {
-        Result<GoalsModel> goalsResult = await userProfileReadService.GetGoalsAsync(userId, cancellationToken);
-        return goalsResult.IsFailure ? Result.Failure<GoalsModel>(DietologistErrors.AccessDenied) : goalsResult;
+        Result<UserClientGoalsModel> goalsResult = await clientGoalsReadService.GetClientGoalsAsync(userId, cancellationToken);
+        return goalsResult.IsFailure ? Result.Failure<UserClientGoalsModel>(DietologistErrors.AccessDenied) : goalsResult;
     }
 
     public Task<Result<UserDietologistProfileModel>> GetAccessibleProfileAsync(UserId userId, CancellationToken cancellationToken) =>

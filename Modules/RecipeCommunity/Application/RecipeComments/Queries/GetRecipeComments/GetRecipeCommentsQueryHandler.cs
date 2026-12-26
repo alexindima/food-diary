@@ -32,7 +32,7 @@ public sealed class GetRecipeCommentsQueryHandler(
         int pageSize = PaginationPolicy.NormalizePageSize(query.Limit, defaultPageSize: 1);
         int pageNumber = PaginationPolicy.NormalizePage(query.Page);
         var recipeId = (RecipeId)query.RecipeId;
-        RecipeOverviewReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
+        RecipeAccessReadItem? recipe = await recipeAccessService.GetAccessibleByIdAsync(
             recipeId,
             userIdResult.Value,
             includePublic: true,

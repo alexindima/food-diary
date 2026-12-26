@@ -33,7 +33,11 @@ public static class ProductsModuleRegistration {
         services.AddScoped<IProductReadRepository>(static provider => provider.GetRequiredService<IProductRepository>());
         services.AddScoped<IProductWriteRepository>(static provider => provider.GetRequiredService<IProductRepository>());
         services.AddScoped<IProductMutationTransactionRunner, EfProductMutationTransactionRunner>();
-        services.AddScoped<IProductLookupService, ProductLookupService>();
+        services.AddScoped(provider => new ProductLookupService(
+            provider.GetRequiredService<ProductsDbContext>(), CreateTransactionSynchronizer(provider)));
+        services.AddScoped<IProductShoppingReadService>(static provider => provider.GetRequiredService<ProductLookupService>());
+        services.AddScoped<IProductMeasurementReadService>(static provider => provider.GetRequiredService<ProductLookupService>());
+        services.AddScoped<IProductNutritionReadService>(static provider => provider.GetRequiredService<ProductLookupService>());
         services.AddScoped<IFavoriteProductSourceReadService, FavoriteProductSourceReadService>();
         return services;
     }

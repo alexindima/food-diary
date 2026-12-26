@@ -5,7 +5,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Contracts.Common;
 
 public interface IRecipeAccessService {
-    Task<RecipeOverviewReadItem?> GetAccessibleByIdAsync(
+    Task<RecipeAccessReadItem?> GetAccessibleByIdAsync(
         RecipeId recipeId,
         UserId userId,
         bool includePublic = true,

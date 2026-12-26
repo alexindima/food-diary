@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Application.Commands.DuplicateRecipe;
 using FoodDiary.Modules.Recipes.Application.Commands.CreateRecipe;
@@ -17,13 +18,13 @@ public partial class RecipesFeatureTests {
     public async Task Create_WhenPreferredLanguageLookupFails_DoesNotSaveRecipe() {
         var user = User.Create("profile-error@example.com", "hash");
         var repository = new SingleRecipeRepositoryForCreate();
-        IUserProfileReadService profiles = Substitute.For<IUserProfileReadService>();
+        IUserLanguageReadService languages = Substitute.For<IUserLanguageReadService>();
         var error = new Error("User.NotFound", "Profile unavailable");
-        profiles.GetUserAsync(user.Id, Arg.Any<CancellationToken>())
-            .Returns(Result.Failure<UserModel>(error));
+        languages.GetPreferredLanguageAsync(user.Id, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<LanguageCode>(error));
         var handler = new CreateRecipeCommandHandler(repository, repository, new StubUserRepository(user),
             AllowImageAssetAccessService.Instance, new AllowAllProductLookupService(), new AllowAllRecipeLookupService(),
-            new ImmediateRecipeMutationTransactionRunner(), profiles, Substitute.For<IRecipeAchievementEvaluationRequest>());
+            new ImmediateRecipeMutationTransactionRunner(), languages, Substitute.For<IRecipeAchievementEvaluationRequest>());
 
         Result<RecipeModel> result = await handler.Handle(CreateRecipeCommand(user.Id.Value), CancellationToken.None);
 
@@ -37,8 +38,9 @@ public partial class RecipesFeatureTests {
         var user = User.Create("create-gallery@example.com", "hash");
         var repository = new SingleRecipeRepositoryForCreate();
         Guid[] assets = [Guid.NewGuid(), Guid.NewGuid()];
+        IUserLanguageReadService languages = Substitute.For<IUserLanguageReadService>();
         CreateRecipeCommandHandler handler = CreateRecipeHandler(repository, new StubUserRepository(user), AllowImageAssetAccessService.Instance,
-            new AllowAllProductLookupService(), new AllowAllRecipeLookupService());
+            new AllowAllProductLookupService(), new AllowAllRecipeLookupService(), languages);
 
         RecipeModel model = ResultAssert.Success(await handler.Handle(CreateRecipeCommand(user.Id.Value) with {
             ImageAssetIds = assets,
@@ -49,6 +51,7 @@ public partial class RecipesFeatureTests {
         Assert.Equal(assets, model.Images.Select(image => image.ImageAssetId));
         Assert.Equal("ru", model.Language);
         Assert.True(repository.LastAddedRecipe!.LanguageConfirmed);
+        await languages.DidNotReceive().GetPreferredLanguageAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
     }
 
     [Theory]

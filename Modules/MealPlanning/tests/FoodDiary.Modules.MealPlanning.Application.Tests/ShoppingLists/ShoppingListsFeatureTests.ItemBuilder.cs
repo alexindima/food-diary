@@ -293,7 +293,7 @@ public partial class ShoppingListsFeatureTests {
 
         var result = (Result<ShoppingListItemData>)method.Invoke(
             obj: null,
-            [input, 0, new Dictionary<ProductId, ProductOverviewReadItem>(), null])!;
+            [input, 0, new Dictionary<ProductId, ProductShoppingSnapshot>(), null])!;
 
         ResultAssert.Failure(result);
         Assert.Equal("Validation.Invalid", result.Error.Code);

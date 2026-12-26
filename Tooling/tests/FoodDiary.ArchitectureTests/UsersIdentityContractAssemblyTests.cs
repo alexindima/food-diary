@@ -6,13 +6,16 @@ using FoodDiary.Authentication.Contracts.Authentication.Abstractions;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Application.Common;
 
 namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class UsersIdentityContractAssemblyTests {
     [Theory]
-    [InlineData(typeof(IUserProfileReadService), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserProfileReadService), "FoodDiary.Modules.Users.Application")]
+    [InlineData(typeof(IUserLanguageReadService), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserClientGoalsReadService), "FoodDiary.Modules.Users.Contracts")]
     [InlineData(typeof(IUserEmailRecipientReader), "FoodDiary.Modules.Users.Contracts")]
     [InlineData(typeof(IUserCalendarProfileReadService), "FoodDiary.Modules.Users.Contracts")]
     [InlineData(typeof(IUserDiaryGoalsReadService), "FoodDiary.Modules.Users.Contracts")]

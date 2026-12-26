@@ -55,7 +55,7 @@ public sealed partial class SharedRecipesContextIntegrationTests {
             ResultAssert.Success(await handler.Handle(new DeleteRecipeCommand(user.Id.Value, recipe.Id.Value), CancellationToken.None));
         } else {
             var handler = new UpdateRecipeCommandHandler(read, write, services.GetRequiredService<IRecipeNutritionWriter>(),
-                cleanup, access, services.GetRequiredService<IImageAssetAccessService>(), Substitute.For<IProductLookupService>(),
+                cleanup, access, services.GetRequiredService<IImageAssetAccessService>(), Substitute.For<IProductMeasurementReadService>(),
                 services.GetRequiredService<IRecipeLookupService>(), runner);
             var edit = new UpdateRecipeCommand(user.Id.Value, recipe.Id.Value, "Updated", Description: null, ClearDescription: false,
                 Comment: null, ClearComment: false, Category: null, ClearCategory: false, ImageUrl: null, ClearImageUrl: true,

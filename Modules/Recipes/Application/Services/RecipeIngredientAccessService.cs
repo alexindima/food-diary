@@ -11,12 +11,12 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Recipes.Application.Services;
 
-public static class RecipeIngredientAccessValidator {
+public static class RecipeIngredientAccessService {
     public static async Task<Result> EnsureIngredientsAccessibleAsync(
         IReadOnlyList<RecipeStepInput> steps,
         RecipeId? recipeId,
         UserId userId,
-        IProductLookupService productLookupService,
+        IProductMeasurementReadService productLookupService,
         IRecipeLookupService recipeLookupService,
         CancellationToken cancellationToken) {
         Result<IReadOnlyList<ProductId>> productIdsResult = ParseProductIds(steps);
@@ -27,7 +27,7 @@ public static class RecipeIngredientAccessValidator {
         IReadOnlyList<ProductId> productIds = productIdsResult.Value;
 
         if (productIds.Count > 0) {
-            IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
+            IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot> products = await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
             if (products.Count != productIds.Count) {
                 return Result.Failure(Errors.Validation.Invalid(
                     nameof(RecipeIngredientInput.ProductId),

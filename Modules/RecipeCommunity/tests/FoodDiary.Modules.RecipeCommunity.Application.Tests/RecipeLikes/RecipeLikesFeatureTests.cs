@@ -4,7 +4,6 @@ using FoodDiary.Modules.RecipeCommunity.Application.Abstractions.RecipeLikes.Com
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.RecipeCommunity.Application.RecipeLikes.Queries.GetRecipeLikeStatus;
 using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.RecipeCommunity.Domain.Entities.Social;
 
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -18,13 +17,13 @@ public class RecipeLikesFeatureTests {
     [Fact]
     public async Task ToggleRecipeLike_WhenNotLiked_AddsLike() {
         var userId = UserId.New();
-        var recipe = Recipe.Create(userId, "Pasta", 1);
+        var recipeId = RecipeId.New();
         var repo = new InMemoryRecipeLikeRepository();
-        IRecipeAccessService recipeAccessService = CreateRecipeAccessService(recipe);
+        IRecipeAccessService recipeAccessService = new StubRecipeAccessService(userId);
 
         var handler = new ToggleRecipeLikeCommandHandler(repo, recipeAccessService, CreateCurrentUserAccessService());
         Result<RecipeLikeStatusModel> result = await handler.Handle(
-            new ToggleRecipeLikeCommand(userId.Value, recipe.Id.Value, IsLiked: true), CancellationToken.None);
+            new ToggleRecipeLikeCommand(userId.Value, recipeId.Value, IsLiked: true), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.True(result.Value.IsLiked);
@@ -34,14 +33,14 @@ public class RecipeLikesFeatureTests {
     [Fact]
     public async Task ToggleRecipeLike_WhenAlreadyLiked_RemovesLike() {
         var userId = UserId.New();
-        var recipe = Recipe.Create(userId, "Pasta", 1);
+        var recipeId = RecipeId.New();
         var repo = new InMemoryRecipeLikeRepository();
-        repo.Seed(RecipeLike.Create(userId, recipe.Id));
-        IRecipeAccessService recipeAccessService = CreateRecipeAccessService(recipe);
+        repo.Seed(RecipeLike.Create(userId, recipeId));
+        IRecipeAccessService recipeAccessService = new StubRecipeAccessService(userId);
 
         var handler = new ToggleRecipeLikeCommandHandler(repo, recipeAccessService, CreateCurrentUserAccessService());
         Result<RecipeLikeStatusModel> result = await handler.Handle(
-            new ToggleRecipeLikeCommand(userId.Value, recipe.Id.Value, IsLiked: false), CancellationToken.None);
+            new ToggleRecipeLikeCommand(userId.Value, recipeId.Value, IsLiked: false), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.False(result.Value.IsLiked);
@@ -51,7 +50,7 @@ public class RecipeLikesFeatureTests {
     [Fact]
     public async Task ToggleRecipeLike_WhenRecipeNotFound_ReturnsFailure() {
         var repo = new InMemoryRecipeLikeRepository();
-        IRecipeAccessService recipeAccessService = CreateRecipeAccessService(recipe: null);
+        IRecipeAccessService recipeAccessService = new StubRecipeAccessService(ownerId: null);
 
         var handler = new ToggleRecipeLikeCommandHandler(repo, recipeAccessService, CreateCurrentUserAccessService());
         Result<RecipeLikeStatusModel> result = await handler.Handle(
@@ -65,7 +64,7 @@ public class RecipeLikesFeatureTests {
     public async Task ToggleRecipeLike_WithNullUserId_ReturnsFailure() {
         var handler = new ToggleRecipeLikeCommandHandler(
             new InMemoryRecipeLikeRepository(),
-            CreateRecipeAccessService(recipe: null),
+            new StubRecipeAccessService(ownerId: null),
             CreateCurrentUserAccessService());
 
         Result<RecipeLikeStatusModel> result = await handler.Handle(
@@ -79,16 +78,16 @@ public class RecipeLikesFeatureTests {
     [InlineData(false)]
     public async Task ToggleRecipeLike_WhenRequestedStateAlreadyApplied_DoesNotChangeTotal(bool isLiked) {
         var userId = UserId.New();
-        var recipe = Recipe.Create(userId, "Pasta", 1);
+        var recipeId = RecipeId.New();
         var repo = new InMemoryRecipeLikeRepository();
         if (isLiked) {
-            repo.Seed(RecipeLike.Create(userId, recipe.Id));
+            repo.Seed(RecipeLike.Create(userId, recipeId));
         }
 
-        var handler = new ToggleRecipeLikeCommandHandler(repo, CreateRecipeAccessService(recipe), CreateCurrentUserAccessService());
+        var handler = new ToggleRecipeLikeCommandHandler(repo, new StubRecipeAccessService(userId), CreateCurrentUserAccessService());
 
         Result<RecipeLikeStatusModel> result = await handler.Handle(
-            new ToggleRecipeLikeCommand(userId.Value, recipe.Id.Value, isLiked), CancellationToken.None);
+            new ToggleRecipeLikeCommand(userId.Value, recipeId.Value, isLiked), CancellationToken.None);
 
         ResultAssert.Success(result);
         Assert.Multiple(
@@ -128,7 +127,7 @@ public class RecipeLikesFeatureTests {
     [Fact]
     public async Task GetRecipeLikeStatus_WhenRecipeInaccessible_DoesNotReadLikes() {
         IRecipeLikeReadRepository repository = Substitute.For<IRecipeLikeReadRepository>();
-        var handler = new GetRecipeLikeStatusQueryHandler(repository, CreateRecipeAccessService(recipe: null), CreateCurrentUserAccessService());
+        var handler = new GetRecipeLikeStatusQueryHandler(repository, new StubRecipeAccessService(ownerId: null), CreateCurrentUserAccessService());
         var recipeId = RecipeId.New();
         Result<RecipeLikeStatusModel> result = await handler.Handle(new GetRecipeLikeStatusQuery(UserId.New().Value, recipeId.Value), CancellationToken.None);
         ResultAssert.Failure(result);
@@ -170,21 +169,9 @@ public class RecipeLikesFeatureTests {
             Task.FromResult(_likes.Count(l => l.RecipeId == recipeId));
     }
 
-    private static IRecipeAccessService CreateRecipeAccessService(Recipe? recipe) {
-        IRecipeAccessService service = Substitute.For<IRecipeAccessService>();
-        service
-            .GetAccessibleByIdAsync(
-                Arg.Any<RecipeId>(),
-                Arg.Any<UserId>(),
-                Arg.Any<bool>(),
-                Arg.Any<CancellationToken>())
-            .Returns(call => Task.FromResult(recipe is null ? null : TestRecipeOverview.From(recipe, call.ArgAt<UserId>(1))));
-        return service;
-    }
-
     private static GetRecipeLikeStatusQueryHandler CreateRecipeLikeStatusHandler(
         IRecipeLikeReadRepository likeRepository) =>
-        new(likeRepository, CreateRecipeAccessService(Recipe.Create(UserId.New(), "Visible", 1)), CreateCurrentUserAccessService());
+        new(likeRepository, new StubRecipeAccessService(UserId.New()), CreateCurrentUserAccessService());
 
     private static ICurrentUserAccessService CreateCurrentUserAccessService(Error? accessError = null) {
         ICurrentUserAccessService service = Substitute.For<ICurrentUserAccessService>();

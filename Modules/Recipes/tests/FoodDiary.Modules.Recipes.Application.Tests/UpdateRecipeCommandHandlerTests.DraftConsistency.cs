@@ -76,14 +76,14 @@ public partial class UpdateRecipeCommandHandlerTests {
         var product = ProductId.New();
         var nested = RecipeId.New();
         string nestedRevision = CreateRecipe(author.Id, nested).GetServingRevision();
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> seed = await new AllowAllProductLookupService()
+        IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot> seed = await new AllowAllProductLookupService()
             .GetAccessibleByIdsAsync([product], author.Id, token);
-        var products = new Dictionary<ProductId, ProductOverviewReadItem> {
+        var products = new Dictionary<ProductId, ProductMeasurementSnapshot> {
             [product] = seed[product] with { MeasurementRevision = 1 },
         };
-        IProductLookupService lookup = Substitute.For<IProductLookupService>();
+        IProductMeasurementReadService lookup = Substitute.For<IProductMeasurementReadService>();
         lookup.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), author.Id, token)
-            .Returns(Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(products));
+            .Returns(Task.FromResult<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>>(products));
         UpdateRecipeCommandHandler handler = UpdateRecipeHandler(repository, new NoopImageAssetCleanupService(),
             CreateUserRepository(author), AllowImageAssetAccessService.Instance, lookup, new AllowAllRecipeLookupService(), queue);
         UpdateRecipeCommand change = UpdateCommand(author.Id.Value, recipe.Id.Value, recipe, steps: [

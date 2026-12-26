@@ -24,7 +24,8 @@ public closed class FoodRecognitionResult {
         internal static FoodRecognitionResult DecodeCompleted(FoodRecognitionJobModel job) {
             if (FoodRecognitionLifecycle.Decode(job.Status) != FoodRecognitionStatus.Succeeded || job.ErrorCode is not null ||
                 job.NutritionErrorCode is not null || job.Vision is not { Items.Count: > 0 } vision ||
-                job.Nutrition is not { Items.Count: > 0 } nutrition || vision.Items.Count != nutrition.Items.Count) {
+                job.Nutrition is not { Items.Count: > 0 } nutrition || vision.Items.Count != nutrition.Items.Count ||
+                nutrition.Items.Any(static item => item is null)) {
                 return new Unusable();
             }
             return new Ready(job, vision, nutrition);

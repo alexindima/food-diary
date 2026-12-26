@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
-          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
+          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Reviewed local usefulness labels. The entrypoint and navigation remain unchanged and the query-context workflow documents the new command.",
-      "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:06:18.9899034Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:10.5306948Z"
     },
     {
       "pageId": "module.frontend",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
-          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
+          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         }
       ],
-      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:32.5369109Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:12.8649815Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -136,13 +136,13 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
-          "reviewReason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched."
+          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
+          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
-          "sha256": "503e78a01d093777a226a13d6863b1b0f1f9ca1e26891076bdac90e039de69b2",
-          "reviewReason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched."
+          "sha256": "68c0b7ed0b928e95db51e39ad4336a40052e29c46a59d4492886ad22f0b6fd4c",
+          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
         },
         {
           "path": "FoodDiary.ReadModel.Composition/AGENTS.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:36.0663743Z"
+      "reason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:14.8329032Z"
     },
     {
       "pageId": "system.architecture",
@@ -182,8 +182,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "57cdfbe849929f9e8020398f3b0b1ed3c8151b50b5d680290bf0329362987566",
-          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
+          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "11861acb49c9683297714b0f4de4519e9ce682eeb78ab8a04e26d60edd87926c",
-          "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
+          "sha256": "ea9c8f4f7c2203c076cca2ff9aa84f31a02430e62fcbb0fc4a39d2eaad652f74",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         }
       ],
-      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:37.2758088Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:18.5129774Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -213,14 +213,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "11861acb49c9683297714b0f4de4519e9ce682eeb78ab8a04e26d60edd87926c",
-          "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
+          "sha256": "ea9c8f4f7c2203c076cca2ff9aa84f31a02430e62fcbb0fc4a39d2eaad652f74",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         }
       ],
-      "reason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow.",
-      "baseRef": "HEAD",
-      "gitHead": "decec45c573e076717b89aa836c0ae7392b9cf08",
-      "reviewedAtUtc": "2026-12-26T16:02:31.7305946Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:16.7452558Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -229,14 +229,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "8c16f4d1b0a98d67f093608b9ee32b6aa9b32be1771c837a747ba6050b0bc446",
-          "reviewReason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched."
+          "sha256": "e820e3b73e4a223341f2acb8d99458428a016a6a720b612dd241f999ae97ab67",
+          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
+        },
+        {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "6d4d41bffe8034376869a13d003eff41e10724896e2157e4d65fa8ae81791ab5",
+          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
         }
       ],
-      "reason": "The test user now selects activity before the numeric comparison. Routes, response fields and null behavior are untouched.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:40.4083104Z"
+      "reason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:21.7923623Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -385,15 +390,20 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "6d4d41bffe8034376869a13d003eff41e10724896e2157e4d65fa8ae81791ab5",
+          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "87b338f14e2ae25fe9b0b7fe9ba788914f028ddc560e914d91621c03602e7028",
-          "reviewReason": "Reviewed structural hotspot count changes in graph and MCP sources. Definitions and scope of the quality signals are unchanged."
+          "sha256": "1c4f8c05c85f7d927d95256dfa7c22bbe2567dbebabe0abcb9c6e9114c0a4d09",
+          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
         }
       ],
-      "reason": "Reviewed structural hotspot count changes in graph and MCP sources. Definitions and scope of the quality signals are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:18.1969602Z"
+      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
+      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
+      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
+      "reviewedAtUtc": "2026-12-26T22:47:50.2721386Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -448,8 +458,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "43d908eefbc26572065d1fab83c6210c6bd30ee0a5bfeaf66711d70ac09f5c53",
-          "reviewReason": "Confirmed only the source fingerprint changed after MCP changes. Runtime services and network and webhook records are unchanged."
+          "sha256": "e83da1692d3b261901f8ddfc0a561e413766984e8e9699ca1b5b0afb899f5811",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         },
         {
           "path": "docker-compose.yml",
@@ -492,10 +502,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Confirmed only the source fingerprint changed after MCP changes. Runtime services and network and webhook records are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:18.4401315Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:24.7387809Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -504,14 +514,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "1a6dcf38b324f251957bf9467c3d1cacd908ce2c2b4b914c4338cd9df82a7c89",
-          "reviewReason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners."
+          "sha256": "84a4d3951a8acd9d4357bece1ea3ec63e3b8bbf8e1bb3373d5c95f8cf692cee8",
+          "reviewReason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay."
         }
       ],
-      "reason": "Product reads use an authorized owner and respect visibility. Import only shares address parsing across two existing entry points. Consent, destination checks, transport limits and admission rules stay in their original owners.",
-      "baseRef": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "gitHead": "1bed207c67012c66acf205a66dd903a7b05f58e3",
-      "reviewedAtUtc": "2026-12-26T15:26:18.3038989Z"
+      "reason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:26.4825609Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -623,14 +633,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "11861acb49c9683297714b0f4de4519e9ce682eeb78ab8a04e26d60edd87926c",
-          "reviewReason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow."
+          "sha256": "ea9c8f4f7c2203c076cca2ff9aa84f31a02430e62fcbb0fc4a39d2eaad652f74",
+          "reviewReason": "Module tests cover private access, missing rows, canceled queries, serving and measurement conflicts, ordered labels, and rollback. The matrix removes obsolete direct test dependencies."
         }
       ],
-      "reason": "DashboardCycleProjectionTests uses the public CycleModel and episode enums to check week bounds and privacy filtering. The exact Dashboard.Application.Tests row now tracks the two direct references to Cycles.Contracts and Cycles.Domain.Contracts. The specific dependency matrix test passes, with unchanged production dependencies, ownership rules, index format and review workflow.",
-      "baseRef": "HEAD",
-      "gitHead": "decec45c573e076717b89aa836c0ae7392b9cf08",
-      "reviewedAtUtc": "2026-12-26T16:02:32.0130669Z"
+      "reason": "Module tests cover private access, missing rows, canceled queries, serving and measurement conflicts, ordered labels, and rollback. The matrix removes obsolete direct test dependencies.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:27.8070075Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -880,14 +890,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "64579ac3282e8c1c55540b96eecd405f04c5b2e69e36869fb199d5fd035dd2a0",
-          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
+          "sha256": "973b4deb823c3f350ff9b00d81d218b8696f96e03dfdba8d1637d2ffcb9eac09",
+          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
         }
       ],
-      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:42.3375053Z"
+      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
+      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
+      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
+      "reviewedAtUtc": "2026-12-26T22:47:51.6158980Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1301,14 +1311,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "b4b989dbaf5256d5574c4abec6e4f313774c44f76442e209624c5ecbe98520b2",
-          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
+          "sha256": "e3293e2bd7b55e8f9ceb59a341d80f13b298a214312e207ccafb2c8fb90f5ad7",
+          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
         }
       ],
-      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:44.1265899Z"
+      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
+      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
+      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
+      "reviewedAtUtc": "2026-12-26T22:47:52.7532914Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1343,8 +1353,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "9d558c1d30ac2e50f6cc51dfd776fc5c572b69c69c6b18465c72a67d5ffdbedf",
-          "reviewReason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel."
+          "sha256": "1c1ca7a1f09d7137e7f225c915f574c50700e5f7dc5ddd1830d210e112420cba",
+          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1367,10 +1377,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "The guides now describe all three Lessons model types and localized fields in the current repository. Admin uses the existing Lessons contracts. The only new test consumer uses ActivityLevel.",
-      "baseRef": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "gitHead": "c93f47a7eb00c2f4877bbba3d38a7b47bcdc0d0e",
-      "reviewedAtUtc": "2026-12-26T16:49:45.8561562Z"
+      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
+      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
+      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
+      "reviewedAtUtc": "2026-12-26T22:47:53.9036898Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1498,6 +1508,11 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
+          "path": ".llm-wiki/generated/sensitive-data-index.json",
+          "sha256": "84a4d3951a8acd9d4357bece1ea3ec63e3b8bbf8e1bb3373d5c95f8cf692cee8",
+          "reviewReason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
           "reviewReason": "Confirmed the background process takes a fixed graph path only and the new usefulness event stores outcome, UTC day, tool and optional thread pseudonym without query text or paths."
@@ -1508,10 +1523,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Confirmed the background process takes a fixed graph path only and the new usefulness event stores outcome, UTC day, tool and optional thread pseudonym without query text or paths.",
-      "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:19.5269462Z"
+      "reason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:30.8303844Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1717,8 +1732,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "43d908eefbc26572065d1fab83c6210c6bd30ee0a5bfeaf66711d70ac09f5c53",
-          "reviewReason": "Verified the topology refresh only updates its input fingerprint. Runtime impact evidence and security guidance remain unchanged."
+          "sha256": "e83da1692d3b261901f8ddfc0a561e413766984e8e9699ca1b5b0afb899f5811",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1731,10 +1746,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Verified the topology refresh only updates its input fingerprint. Runtime impact evidence and security guidance remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:19.8700268Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:34.7748209Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2009,15 +2024,20 @@
       "pageSha256": "bda2ca434b954c55871f3cad625d5a9e8a93b4998598d735a3571e5d4dcea0b9",
       "sources": [
         {
+          "path": ".llm-wiki/generated/sensitive-data-index.json",
+          "sha256": "84a4d3951a8acd9d4357bece1ea3ec63e3b8bbf8e1bb3373d5c95f8cf692cee8",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+        },
+        {
           "path": "AGENTS.md",
           "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
           "reviewReason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate."
         }
       ],
-      "reason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate.",
-      "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:06:20.6500032Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:29.2936580Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2100,38 +2120,18 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "5f97629ff1c75a2569aebb76cf98f4307fc54c5a659f3aca04040b879198d55e",
+      "pageSha256": "fecc8d89a51c48ef1d96d15b21a8eb380990e2b8a5ae8b43274f3a1abd778ab1",
       "sources": [
         {
-          "path": ".llm-wiki/evals/context-search-holdout-100.json",
-          "sha256": "61e59ee736863f73a034721157c54de9a272ab9d692f898df80f4d60228c0ed2",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
-        },
-        {
-          "path": ".llm-wiki/evals/context-search-holdout.json",
-          "sha256": "b3a66354563e3c88544022254c63a453add190685941afa3560848e9d66d10d3",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
-        },
-        {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "0dd76309399407a9d10de9e8653c52cb46734e171a30da4f7002b45c615105d3",
-          "reviewReason": "ADR 0068 adds one documentation path. The module identities, HTTP route inventory, agent guides and context lookup semantics are unchanged."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
-          "sha256": "b498452a0c01e0e475e9bfb62937495c5f9f0a2386c67242c287be463cb76ea2",
-          "reviewReason": "The C# counter CallsOver10Seconds retains the JSON key over10s and the strict duration threshold. The local spec flag rename preserves the SQLite ranking conditions and weights."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "35f2ca0b59303164b1a6b491021341e0337ed52410942f4868f7e262cdd874b6",
-          "reviewReason": "The C# counter CallsOver10Seconds retains the JSON key over10s and the strict duration threshold. The local spec flag rename preserves the SQLite ranking conditions and weights."
+          "sha256": "1f47c6caba7f6d33725085428b8dd8c2ef455b3ded7bfedb50e126ea2862e59e",
+          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
         }
       ],
-      "reason": "ADR 0068 adds one documentation path. The module identities, HTTP route inventory, agent guides and context lookup semantics are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:26.7299035Z"
+      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
+      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
+      "reviewedAtUtc": "2026-12-26T21:32:32.6690722Z"
     },
     {
       "pageId": "workflow.review-diff",

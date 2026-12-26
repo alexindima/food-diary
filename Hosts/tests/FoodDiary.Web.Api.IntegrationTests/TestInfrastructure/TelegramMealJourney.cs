@@ -25,11 +25,21 @@ internal static class TelegramMealJourney {
         using HttpResponseMessage detail = await client.GetAsync($"/api/v1/meals/{mealId}");
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
         using var meal = JsonDocument.Parse(await detail.Content.ReadAsStringAsync());
+        JsonElement session = Assert.Single(meal.RootElement.GetProperty("aiSessions").EnumerateArray());
+        JsonElement items = session.GetProperty("items");
+        JsonElement apple = Assert.Single(items.EnumerateArray(), item => string.Equals(item.GetProperty("nameEn").GetString(), "Apple", StringComparison.Ordinal));
+        JsonElement pear = Assert.Single(items.EnumerateArray(), item => string.Equals(item.GetProperty("nameEn").GetString(), "Pear", StringComparison.Ordinal));
         Assert.Multiple(
             () => Assert.Equal(occurredAt, meal.RootElement.GetProperty("date").GetDateTime()),
             () => Assert.Equal(assetId, meal.RootElement.GetProperty("imageAssetId").GetGuid()),
             () => Assert.Equal(52, meal.RootElement.GetProperty("totalCalories").GetDouble()),
-            () => Assert.Equal(1, meal.RootElement.GetProperty("aiSessions").GetArrayLength()));
+            () => Assert.Equal(2, items.GetArrayLength()),
+            () => Assert.Equal("Яблоко", apple.GetProperty("nameLocal").GetString()),
+            () => Assert.Equal(75, apple.GetProperty("amount").GetDouble()),
+            () => Assert.Equal(39, apple.GetProperty("calories").GetDouble()),
+            () => Assert.Equal("Груша", pear.GetProperty("nameLocal").GetString()),
+            () => Assert.Equal(25, pear.GetProperty("amount").GetDouble()),
+            () => Assert.Equal(13, pear.GetProperty("calories").GetDouble()));
         using HttpResponseMessage conflict = await client.PostAsJsonAsync(route, new { OccurredAtUtc = occurredAt.AddHours(1) });
         Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
         using HttpResponseMessage replay = await client.PostAsJsonAsync(route, new { OccurredAtUtc = occurredAt });

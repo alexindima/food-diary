@@ -55,7 +55,7 @@ public sealed class BusinessModuleBoundaryTests {
     }
 
     [Fact]
-    public void UsersProfileReadContracts_LiveInUsersContracts() {
+    public void BroadProfileReader_StaysInsideUsersApplication() {
         string legacyModelsRoot = ArchitectureTestPaths.FromRoot(
             "FoodDiary.Application",
             "Users",
@@ -74,7 +74,8 @@ public sealed class BusinessModuleBoundaryTests {
 
         Assert.Empty(Directory.Exists(legacyModelsRoot) ? SourceScanner.SourceFiles(legacyModelsRoot) : []);
         Assert.False(File.Exists(legacyContractPath));
-        Assert.True(File.Exists(abstractionContractPath));
+        Assert.False(File.Exists(abstractionContractPath));
+        Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules", "Users", "Application", "Common", "IUserProfileReadService.cs")));
 
         string[] productionRoots = [
             .. ModuleSourceCatalog.ApplicationRoots.Values,

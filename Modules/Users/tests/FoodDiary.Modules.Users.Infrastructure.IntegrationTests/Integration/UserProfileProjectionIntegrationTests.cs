@@ -230,6 +230,8 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Result<UserCalendarProfileModel> calendar = await service.GetCalendarProfileAsync(userId);
         Result<UserDiaryGoalsModel> goals = await service.GetDiaryGoalsAsync(userId, day, day);
         Result<UserEmailRecipientModel> recipient = await service.GetEmailRecipientAsync(userId, CancellationToken.None);
+        Result<LanguageCode> language = await service.GetPreferredLanguageAsync(userId, CancellationToken.None);
+        Result<UserClientGoalsModel> clientGoals = await service.GetClientGoalsAsync(userId, CancellationToken.None);
 
         Assert.Multiple(
             () => Assert.Equal("Authentication.InvalidToken", Failure(ai).Code),
@@ -238,6 +240,8 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
             () => Assert.Equal("Authentication.InvalidToken", Failure(calendar).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(goals).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(recipient).Code),
+            () => Assert.Equal("Authentication.InvalidToken", Failure(language).Code),
+            () => Assert.Equal("Authentication.InvalidToken", Failure(clientGoals).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(tdee).Code));
     }
 
@@ -267,10 +271,14 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         var day = new DateOnly(2026, 3, 8);
         Assert.Equal(2.5, Success(await service.GetDiaryGoalsAsync(active.Id, day, day)).EffectiveWaterGoal);
         Assert.Equal("en", Success(await service.GetEmailRecipientAsync(active.Id, CancellationToken.None)).Language);
+        Assert.Equal("en", Success(await service.GetPreferredLanguageAsync(active.Id, CancellationToken.None)).Value);
+        Assert.Equal(2.5, Success(await service.GetClientGoalsAsync(active.Id, CancellationToken.None)).WaterGoal);
         foreach (User excluded in new[] { inactive, deleted }) {
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetCalendarProfileAsync(excluded.Id)).Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetDiaryGoalsAsync(excluded.Id, day, day)).Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetEmailRecipientAsync(excluded.Id, CancellationToken.None)).Code);
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetPreferredLanguageAsync(excluded.Id, CancellationToken.None)).Code);
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetClientGoalsAsync(excluded.Id, CancellationToken.None)).Code);
             Assert.Equal("Authentication.InvalidToken", (await service.EnsureCanAccessAsync(excluded.Id))?.Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetAsync(excluded.Id)).Code);
             Assert.True((await service.GetDashboardProfileAsync(excluded.Id)).IsFailure);
@@ -285,8 +293,37 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetCalendarProfileAsync(active.Id, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetDiaryGoalsAsync(active.Id, day, day, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetEmailRecipientAsync(active.Id, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetPreferredLanguageAsync(active.Id, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetClientGoalsAsync(active.Id, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetHydrationProfileAsync(active.Id, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(active.Id, cancelled.Token));
+    }
+
+    [RequiresDockerFact]
+    public async Task PreferredLanguageAndClientGoals_PreserveFallbacksForLegacyValues() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("legacy-profile@example.com", "hash");
+        user.UpdateGoals(waterGoal: 2300);
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var service = new UserProfileProjectionService(context.Users);
+
+        foreach ((string? stored, string expected) in new (string?, string)[] { (null, "en"), ("fr", "en"), ("RU-ru", "ru") }) {
+            await context.Set<UserPreferences>().Where(preferences => preferences.Id == user.Id)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(preferences => preferences.Language, stored));
+            Assert.Equal(expected, Success(await service.GetPreferredLanguageAsync(user.Id, CancellationToken.None)).Value);
+        }
+
+        foreach (double? hydration in new double?[] { null, 2400 }) {
+            await context.Set<UserNutritionProfile>().Where(profile => profile.Id == user.Id)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(profile => profile.HydrationGoal, hydration));
+            UserClientGoalsModel goals = Success(await service.GetClientGoalsAsync(user.Id, CancellationToken.None));
+            Assert.Equal(hydration ?? 2300, goals.WaterGoal);
+            Assert.Equal(hydration, goals.HydrationGoal);
+        }
+
+        Assert.Empty(context.ChangeTracker.Entries());
     }
 
     [RequiresDockerFact]
@@ -314,7 +351,11 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         user.UpdatePreferences(new UserPreferenceUpdate(language: "ru"));
         user.SetTimeZone("Asia/Kathmandu");
         using (DomainTime.Override(new ProfileClock(new DateTime(2026, 3, 7, 12, 0, 0, DateTimeKind.Utc)))) {
-            user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2100, WaterGoal: 2300, CalorieCyclingEnabled: true, SundayCalories: 2400));
+            user.UpdateGoals(new UserGoalUpdate(
+                DailyCalorieTarget: 2100, ProteinTarget: 125, FatTarget: 65, CarbTarget: 220, FiberTarget: 30,
+                WaterGoal: 2300, DesiredWeightKg: DesiredWeightKg.FromOptional(71), DesiredWaistCm: DesiredWaistCm.FromOptional(82),
+                CalorieCyclingEnabled: true, SundayCalories: 2400));
+            user.UpdateActivity(stepGoal: 9000);
         }
         seed.Users.Add(user);
         await seed.SaveChangesAsync();
@@ -331,9 +372,29 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         IUserDiaryGoalsReadService goals = scope.ServiceProvider.GetRequiredService<IUserDiaryGoalsReadService>();
         IUserEmailRecipientReader recipients = scope.ServiceProvider.GetRequiredService<IUserEmailRecipientReader>();
         IUserDashboardProfileReadService dashboards = scope.ServiceProvider.GetRequiredService<IUserDashboardProfileReadService>();
+        IUserLanguageReadService languages = scope.ServiceProvider.GetRequiredService<IUserLanguageReadService>();
+        IUserClientGoalsReadService clientGoals = scope.ServiceProvider.GetRequiredService<IUserClientGoalsReadService>();
+        Assert.Same(calendars, languages);
+        Assert.Same(calendars, clientGoals);
         Assert.Same(calendars, dashboards);
         Assert.Same(calendars, goals);
         Assert.Same(calendars, recipients);
+
+        Assert.Equal("ru", Success(await languages.GetPreferredLanguageAsync(user.Id, CancellationToken.None)).Value);
+        string languageSql = Assert.Single(capture.Commands);
+        Assert.Contains("Language", languageSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("DailyCalorieTarget", languageSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("Email", languageSql, StringComparison.Ordinal);
+        capture.Commands.Clear();
+
+        UserClientGoalsModel targets = Success(await clientGoals.GetClientGoalsAsync(user.Id, CancellationToken.None));
+        Assert.Equal(new UserClientGoalsModel(2100, 125, 65, 220, 30, 2300, HydrationGoal: null, 71, 82, 9000), targets);
+        string clientSql = Assert.Single(capture.Commands);
+        Assert.Contains("DailyCalorieTarget", clientSql, StringComparison.Ordinal);
+        foreach (string unrelated in new[] { "Language", "Email", "SundayCalories", "UserGoalRevisions", "WeightGoals", "WaistGoals" }) {
+            Assert.DoesNotContain(unrelated, clientSql, StringComparison.Ordinal);
+        }
+        capture.Commands.Clear();
 
         UserCalendarProfileModel calendar = Success(await calendars.GetCalendarProfileAsync(user.Id, CancellationToken.None));
         Assert.Equal(user.Id.Value, calendar.Id);
@@ -370,7 +431,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Assert.Contains("DashboardLayout", dashboardSql, StringComparison.Ordinal);
         Assert.DoesNotContain("Email", dashboardSql, StringComparison.Ordinal);
         Assert.DoesNotContain("Language", dashboardSql, StringComparison.Ordinal);
-        foreach (string sql in new[] { calendarSql, goalSql, emailSql }) {
+        foreach (string sql in new[] { calendarSql, goalSql, emailSql, languageSql, clientSql }) {
             Assert.DoesNotContain("DashboardLayout", sql, StringComparison.Ordinal);
             Assert.DoesNotContain("Password", sql, StringComparison.Ordinal);
         }

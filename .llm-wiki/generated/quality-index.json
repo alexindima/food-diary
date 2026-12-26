@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7886,
+    "productionFiles": 7900,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1124,
-    "criticalSymbolsWithTestReferences": 1063,
+    "criticalSymbols": 1123,
+    "criticalSymbolsWithTestReferences": 1062,
     "criticalSymbolsWithoutTestReferences": 61,
     "debtMarkers": 12
   },
@@ -5114,11 +5114,19 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "nonBlankLines": 95,
+      "nonBlankLines": 96,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.9
+      "structuralRiskScore": 1.92
+    },
+    {
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
+      "nonBlankLines": 75,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
@@ -28498,11 +28506,11 @@
     },
     {
       "path": "Modules/Ai/Application.Abstractions/Common/FoodRecognitionResult.cs",
-      "nonBlankLines": 33,
-      "decisionPoints": 6,
+      "nonBlankLines": 34,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.66
+      "structuralRiskScore": 11.18
     },
     {
       "path": "Modules/Ai/Application.Abstractions/Common/IAiPromptPreviewRenderer.cs",
@@ -28818,11 +28826,11 @@
     },
     {
       "path": "Modules/Ai/Application/Queries/GetCompletedFoodRecognition/GetCompletedFoodRecognitionQueryHandler.cs",
-      "nonBlankLines": 25,
-      "decisionPoints": 4,
+      "nonBlankLines": 37,
+      "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.5
+      "structuralRiskScore": 11.74
     },
     {
       "path": "Modules/Ai/Application/Queries/GetFoodRecognition/GetFoodRecognitionQuery.cs",
@@ -29042,6 +29050,22 @@
     },
     {
       "path": "Modules/Ai/Contracts/Models/AiUsageUserSummary.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/Ai/Contracts/Models/CompletedFoodRecognitionItemModel.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Ai/Contracts/Models/CompletedFoodRecognitionModel.cs",
       "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -47882,11 +47906,11 @@
     },
     {
       "path": "Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs",
-      "nonBlankLines": 106,
-      "decisionPoints": 18,
+      "nonBlankLines": 108,
+      "decisionPoints": 15,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.12
+      "structuralRiskScore": 26.66
     },
     {
       "path": "Modules/Meals/Application/Commands/DeleteMeal/DeleteMealCommand.cs",
@@ -51257,7 +51281,15 @@
       "structuralRiskScore": 1.98
     },
     {
-      "path": "Modules/Products/Contracts/Common/IProductLookupService.cs",
+      "path": "Modules/Products/Contracts/Common/IProductMeasurementReadService.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Products/Contracts/Common/IProductNutritionReadService.cs",
       "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -51271,6 +51303,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.36
+    },
+    {
+      "path": "Modules/Products/Contracts/Common/IProductShoppingReadService.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Products/Contracts/Common/IProductSnapshotReadService.cs",
@@ -51305,12 +51345,28 @@
       "structuralRiskScore": 0.04
     },
     {
-      "path": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
-      "nonBlankLines": 43,
+      "path": "Modules/Products/Contracts/Models/ProductMeasurementSnapshot.cs",
+      "nonBlankLines": 9,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.86
+      "structuralRiskScore": 3.18
+    },
+    {
+      "path": "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs",
+      "nonBlankLines": 17,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.34
+    },
+    {
+      "path": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
+      "nonBlankLines": 39,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.78
     },
     {
       "path": "Modules/Products/Contracts/Models/ProductQueryFilters.cs",
@@ -51319,6 +51375,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Products/Contracts/Models/ProductShoppingSnapshot.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Products/Contracts/Models/ProductSnapshotReadModel.cs",
@@ -51522,11 +51586,11 @@
     },
     {
       "path": "Modules/Products/Infrastructure/FavoriteProductSourceReadService.cs",
-      "nonBlankLines": 36,
+      "nonBlankLines": 37,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.72
+      "structuralRiskScore": 0.74
     },
     {
       "path": "Modules/Products/Infrastructure/Persistence/Products/CachedProductRepository.cs",
@@ -51586,11 +51650,11 @@
     },
     {
       "path": "Modules/Products/Infrastructure/ProductsModuleRegistration.cs",
-      "nonBlankLines": 46,
+      "nonBlankLines": 50,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.42
+      "structuralRiskScore": 2.5
     },
     {
       "path": "Modules/Products/Infrastructure/Properties/AssemblyInfo.cs",
@@ -51610,11 +51674,11 @@
     },
     {
       "path": "Modules/Products/Infrastructure/Services/ProductLookupService.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 0,
+      "nonBlankLines": 40,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 5.3
     },
     {
       "path": "Modules/Products/PersistenceModel/Configurations/Products/ProductConfiguration.cs",
@@ -52586,11 +52650,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs",
-      "nonBlankLines": 112,
-      "decisionPoints": 12,
+      "nonBlankLines": 111,
+      "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.24
+      "structuralRiskScore": 20.72
     },
     {
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandValidator.cs",
@@ -53137,12 +53201,12 @@
       "structuralRiskScore": 3.22
     },
     {
-      "path": "Modules/Recipes/Application/Services/RecipeIngredientAccessValidator.cs",
+      "path": "Modules/Recipes/Application/Services/RecipeIngredientAccessService.cs",
       "nonBlankLines": 146,
       "decisionPoints": 26,
-      "criticalSymbols": 1,
+      "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.92
+      "structuralRiskScore": 41.92
     },
     {
       "path": "Modules/Recipes/Application/Services/RecipeManualNutritionValidator.cs",
@@ -53241,6 +53305,14 @@
       "structuralRiskScore": 0.2
     },
     {
+      "path": "Modules/Recipes/Contracts/Common/IRecipeNutritionReadService.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
       "path": "Modules/Recipes/Contracts/Common/IRecipeOverviewReadService.cs",
       "nonBlankLines": 27,
       "decisionPoints": 0,
@@ -53257,12 +53329,28 @@
       "structuralRiskScore": 0.46
     },
     {
+      "path": "Modules/Recipes/Contracts/Models/RecipeAccessReadItem.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
       "path": "Modules/Recipes/Contracts/Models/RecipeImageReadItem.cs",
       "nonBlankLines": 4,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/Recipes/Contracts/Models/RecipeNutritionSnapshot.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewIngredientReadItem.cs",
@@ -53610,11 +53698,11 @@
     },
     {
       "path": "Modules/Recipes/Infrastructure/FavoriteRecipeSourceReadService.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 26,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
+      "structuralRiskScore": 0.52
     },
     {
       "path": "Modules/Recipes/Infrastructure/Moderation/IRecipeModerationProcessor.cs",
@@ -53762,19 +53850,19 @@
     },
     {
       "path": "Modules/Recipes/Infrastructure/RecipesModuleRegistration.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 49,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.46
+      "structuralRiskScore": 2.48
     },
     {
       "path": "Modules/Recipes/Infrastructure/Services/RecipeAccessService.cs",
-      "nonBlankLines": 16,
-      "decisionPoints": 0,
+      "nonBlankLines": 23,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 4.96
     },
     {
       "path": "Modules/Recipes/Infrastructure/Services/RecipeCatalogIdReadService.cs",
@@ -55737,6 +55825,14 @@
       "structuralRiskScore": 0.18
     },
     {
+      "path": "Modules/Users/Application/Common/IUserProfileReadService.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.3
+    },
+    {
       "path": "Modules/Users/Application/Common/UserAppearancePreferences.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -55834,11 +55930,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetDesiredWaist/GetDesiredWaistQueryHandler.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 25,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.98
+      "structuralRiskScore": 4
     },
     {
       "path": "Modules/Users/Application/Queries/GetDesiredWaist/GetDesiredWaistQueryValidator.cs",
@@ -55858,11 +55954,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetDesiredWeight/GetDesiredWeightQueryHandler.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 25,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.98
+      "structuralRiskScore": 4
     },
     {
       "path": "Modules/Users/Application/Queries/GetDesiredWeight/GetDesiredWeightQueryValidator.cs",
@@ -55890,11 +55986,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryHandler.cs",
-      "nonBlankLines": 46,
+      "nonBlankLines": 47,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.92
+      "structuralRiskScore": 8.94
     },
     {
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryValidator.cs",
@@ -55946,11 +56042,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryHandler.cs",
-      "nonBlankLines": 21,
+      "nonBlankLines": 22,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.92
+      "structuralRiskScore": 3.94
     },
     {
       "path": "Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryValidator.cs",
@@ -55978,11 +56074,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetUserGoals/GetUserGoalsQueryHandler.cs",
-      "nonBlankLines": 21,
+      "nonBlankLines": 22,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.92
+      "structuralRiskScore": 3.94
     },
     {
       "path": "Modules/Users/Application/Queries/GetUserGoals/GetUserGoalsQueryValidator.cs",
@@ -56042,11 +56138,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistory/GetWaistGoalHistoryQueryHandler.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 25,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.98
+      "structuralRiskScore": 4
     },
     {
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistoryPage/GetWaistGoalHistoryPageQuery.cs",
@@ -56074,11 +56170,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistory/GetWeightGoalHistoryQueryHandler.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 25,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.98
+      "structuralRiskScore": 4
     },
     {
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistoryPage/GetWeightGoalHistoryPageQuery.cs",
@@ -56401,6 +56497,14 @@
       "structuralRiskScore": 0.16
     },
     {
+      "path": "Modules/Users/Contracts/Common/IUserClientGoalsReadService.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
       "path": "Modules/Users/Contracts/Common/IUserCommentAuthorReadService.cs",
       "nonBlankLines": 7,
       "decisionPoints": 0,
@@ -56513,6 +56617,14 @@
       "structuralRiskScore": 0.2
     },
     {
+      "path": "Modules/Users/Contracts/Common/IUserLanguageReadService.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
       "path": "Modules/Users/Contracts/Common/IUserLocalDayReader.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -56559,14 +56671,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.16
-    },
-    {
-      "path": "Modules/Users/Contracts/Common/IUserProfileReadService.cs",
-      "nonBlankLines": 15,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserPurgeGuard.cs",
@@ -56871,6 +56975,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Users/Contracts/Models/UserClientGoalsModel.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Users/Contracts/Models/UserCommentAuthorModel.cs",
@@ -57986,11 +58098,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs",
-      "nonBlankLines": 247,
-      "decisionPoints": 52,
+      "nonBlankLines": 267,
+      "decisionPoints": 55,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 82.94
+      "structuralRiskScore": 87.84
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileWriteGuardInterceptor.cs",
@@ -58058,11 +58170,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
-      "nonBlankLines": 93,
+      "nonBlankLines": 95,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.36
+      "structuralRiskScore": 3.4
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/BodyMetrics/WaistGoalConfiguration.cs",
@@ -64722,7 +64834,7 @@
       "name": "CreateRecipeCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs",
-      "line": 22,
+      "line": 21,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.CreateCommandTests.cs",
@@ -70353,7 +70465,7 @@
       "name": "GetDesiredWaistQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetDesiredWaist/GetDesiredWaistQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -70366,7 +70478,7 @@
       "name": "GetDesiredWeightQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetDesiredWeight/GetDesiredWeightQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -71205,7 +71317,7 @@
       "name": "GetProfileOverviewQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -71566,7 +71678,7 @@
       "name": "GetUserByIdQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -71594,7 +71706,7 @@
       "name": "GetUserGoalsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserGoals/GetUserGoalsQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -71693,7 +71805,7 @@
       "name": "GetWaistGoalHistoryQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistory/GetWaistGoalHistoryQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/HistoryProfileCoverageTests.cs",
@@ -71851,7 +71963,7 @@
       "name": "GetWeightGoalHistoryQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistory/GetWeightGoalHistoryQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/HistoryProfileCoverageTests.cs",
@@ -74693,19 +74805,6 @@
           "path": "Modules/Products/Application/Commands/UpdateProduct/UpdateProductCommandHandler.cs"
         }
       ]
-    },
-    {
-      "name": "RecipeIngredientAccessValidator",
-      "role": "Validator",
-      "path": "Modules/Recipes/Application/Services/RecipeIngredientAccessValidator.cs",
-      "line": 14,
-      "testReferenceCount": 2,
-      "testReferences": [
-        "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePostgresApiFlowTests.cs",
-        "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.NutritionAndIngredientTests.cs"
-      ],
-      "coverageKind": "direct-symbol-reference",
-      "coveredThrough": []
     },
     {
       "name": "RecipeIngredientInputValidator",

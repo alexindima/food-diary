@@ -6,12 +6,12 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2008,
+    "candidateFields": 2018,
     "credential": 198,
     "identity": 238,
-    "health": 942,
+    "health": 948,
     "financial": 209,
-    "privateContent": 421,
+    "privateContent": 425,
     "boundaryFiles": 274,
     "potentialLoggingLeads": 9,
     "externalTransferLeads": 3
@@ -3659,6 +3659,13 @@
     },
     {
       "category": "health",
+      "name": "Nutrition",
+      "type": "FoodNutritionItemModel",
+      "path": "Modules/Ai/Contracts/Models/CompletedFoodRecognitionItemModel.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "decimal",
       "path": "Modules/Ai/Contracts/Models/FoodNutritionItemModel.cs",
@@ -6482,6 +6489,13 @@
       "category": "health",
       "name": "CaloriesPerBase",
       "type": "double",
+      "path": "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs",
+      "line": 12
+    },
+    {
+      "category": "health",
+      "name": "CaloriesPerBase",
+      "type": "double",
       "path": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
       "line": 24
     },
@@ -6750,6 +6764,13 @@
       "type": "double?",
       "path": "Modules/Recipes/Application/Services/RecipeNutritionSummary.cs",
       "line": 5
+    },
+    {
+      "category": "health",
+      "name": "TotalCalories",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeNutritionSnapshot.cs",
+      "line": 11
     },
     {
       "category": "health",
@@ -7723,6 +7744,27 @@
       "type": "int",
       "path": "Modules/Users/Contracts/Models/UserAdminReadModel.cs",
       "line": 45
+    },
+    {
+      "category": "health",
+      "name": "HydrationGoal",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Models/UserClientGoalsModel.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "DesiredWeightKg",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Models/UserClientGoalsModel.cs",
+      "line": 14
+    },
+    {
+      "category": "health",
+      "name": "DesiredWaistCm",
+      "type": "double?",
+      "path": "Modules/Users/Contracts/Models/UserClientGoalsModel.cs",
+      "line": 15
     },
     {
       "category": "health",
@@ -11254,6 +11296,13 @@
     },
     {
       "category": "privateContent",
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
+      "line": 77
+    },
+    {
+      "category": "privateContent",
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
@@ -11545,6 +11594,13 @@
       "type": "string",
       "path": "Modules/Ai/Contracts/Models/AiPromptScenarioModel.cs",
       "line": 7
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageAssetId",
+      "type": "Guid",
+      "path": "Modules/Ai/Contracts/Models/CompletedFoodRecognitionModel.cs",
+      "line": 6
     },
     {
       "category": "privateContent",
@@ -13158,6 +13214,13 @@
     },
     {
       "category": "privateContent",
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs",
+      "line": 9
+    },
+    {
+      "category": "privateContent",
       "name": "Comment",
       "type": "string?",
       "path": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
@@ -13624,6 +13687,13 @@
       "type": "string",
       "path": "Modules/Recipes/Contracts/Models/RecipeImageReadItem.cs",
       "line": 6
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeNutritionSnapshot.cs",
+      "line": 9
     },
     {
       "category": "privateContent",

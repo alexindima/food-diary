@@ -27,7 +27,7 @@ public sealed class UpdateRecipeCommandHandler(
     IImageAssetCleanupService imageAssetCleanupService,
     ICurrentUserAccessService currentUserAccessService,
     IImageAssetAccessService imageAssetAccessService,
-    IProductLookupService productLookupService,
+    IProductMeasurementReadService productLookupService,
     IRecipeLookupService recipeLookupService,
     IRecipeMutationTransactionRunner transactionRunner,
     IRecipePublicationQueue? publicationQueue = null)

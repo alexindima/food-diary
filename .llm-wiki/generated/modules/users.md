@@ -79,8 +79,8 @@ sources:
 | Products | `Users.Domain.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValuePreparer.cs:9` |
 | RecipeCommunity | `Users.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:8` |
 | RecipeCommunity | `Users.Domain.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:11` |
-| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:1` |
-| Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:3` |
+| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:11` |
+| Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:2` |
 | Statistics | `Users.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:7` |
 | Statistics | `Users.Domain.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:11` |
 | Tdee | `Users.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:5` |
@@ -175,15 +175,15 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 148
+- Public contract files: 150
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 148
-- Interfaces: 59
-- DTO/read-model/projection types: 47
+- Public contract types: 150
+- Interfaces: 60
+- DTO/read-model/projection types: 48
 - Enums: 3
 - Exported repository-shaped contracts: 10
 - Contracts referencing domain entities: 7
@@ -224,11 +224,11 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCalendarProfileReadService`
 - `interface IUserCleanupService`
-- ... 118 more type(s)
+- ... 120 more type(s)
 
 ## Extraction Readiness
 
-- Abstraction-owned profile-read consumers: 11 across 3 group(s)
+- Abstraction-owned profile-read consumers: 9 across 1 group(s)
 - Implementation-owned IUserContextService consumers: 16 across 1 group(s)
 - Consumers receiving the User aggregate: 0
 - Consumers with aggregate mutation access: 13

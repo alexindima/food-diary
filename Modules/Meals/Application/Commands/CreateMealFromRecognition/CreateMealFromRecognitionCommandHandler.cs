@@ -45,15 +45,17 @@ public sealed class CreateMealFromRecognitionCommandHandler(
             if (existing is not null) {
                 return await ReplayAsync(existing, owner.Value, command.RecognitionId, occurredAt, token);
             }
-            Result<FoodRecognitionJobModel> recognized = await recognitionResults.Send(new GetCompletedFoodRecognitionQuery(UserId: owner.Value.Value, JobId: command.RecognitionId), token);
+            Result<CompletedFoodRecognitionModel> recognized = await recognitionResults.Send(
+                new GetCompletedFoodRecognitionQuery(UserId: owner.Value.Value, JobId: command.RecognitionId), token);
             if (recognized.IsFailure) {
                 return Result.Failure<RecognizedMealCreationModel>(recognized.Error);
             }
-            FoodRecognitionJobModel job = recognized.Value;
-            if (job.UserId != owner.Value.Value || job.Id != command.RecognitionId || job.ImageAssetId == Guid.Empty || job.Nutrition?.Items is not { Count: > 0 }) {
+            CompletedFoodRecognitionModel recognition = recognized.Value;
+            if (recognition.UserId != owner.Value.Value || recognition.Id != command.RecognitionId ||
+                recognition.ImageAssetId == Guid.Empty || recognition.Items.Count == 0) {
                 return Failure("Meal.InvalidRecognitionResult", "Recognition does not contain an owned complete result.", ErrorKind.Validation);
             }
-            CreateMealCommand create = ToCreateCommand(owner.Value, occurredAt, job);
+            CreateMealCommand create = ToCreateCommand(owner.Value, occurredAt, recognition);
             ValidationResult validation = await new CreateMealCommandValidator().ValidateAsync(create, token);
             if (!validation.IsValid) {
                 return Failure("Meal.InvalidRecognitionResult", "Recognition contains invalid meal values.", ErrorKind.Validation);
@@ -87,21 +89,22 @@ public sealed class CreateMealFromRecognitionCommandHandler(
         return Result.Success(ToModel(receipt));
     }
 
-    private static CreateMealCommand ToCreateCommand(UserId owner, DateTime occurredAt, FoodRecognitionJobModel job) {
-        // Nutrition owns the quantities and nutrients. Preserve those pairs even if vision order differs.
-        ILookup<string, string?> localNames = (job.Vision?.Items ?? [])
-            .Where(item => !string.IsNullOrWhiteSpace(item?.NameEn))
-            .ToLookup(item => item.NameEn.Trim(), item => item.NameLocal?.Trim(), StringComparer.OrdinalIgnoreCase);
-        MealAiItemInput[] items = [.. job.Nutrition!.Items.Select(item => new MealAiItemInput(
-            item.Name, localNames[item.Name?.Trim() ?? string.Empty]
-                .FirstOrDefault(name => name is { Length: > 0 and <= MealAiItemInputValidator.NameMaxLength }),
-            (double)item.Amount, item.Unit, (double)item.Calories, (double)item.Protein,
-            (double)item.Fat, (double)item.Carbs, (double)item.Fiber, (double)item.Alcohol))];
-        return new CreateMealCommand(owner.Value, occurredAt, MealType: null, Comment: job.Description,
-            ImageUrl: null, job.ImageAssetId, Items: [],
-            AiSessions: [new MealAiSessionInput(job.ImageAssetId, "Photo", job.UpdatedOnUtc, Notes: null, items)],
+    private static CreateMealCommand ToCreateCommand(UserId owner, DateTime occurredAt, CompletedFoodRecognitionModel recognition) {
+        MealAiItemInput[] items = [.. recognition.Items.Select(ToMealItem)];
+        return new CreateMealCommand(owner.Value, occurredAt, MealType: null, Comment: recognition.Description,
+            ImageUrl: null, recognition.ImageAssetId, Items: [],
+            AiSessions: [new MealAiSessionInput(recognition.ImageAssetId, "Photo", recognition.UpdatedOnUtc, Notes: null, items)],
             IsNutritionAutoCalculated: true, ManualCalories: null, ManualProteins: null, ManualFats: null,
             ManualCarbs: null, ManualFiber: null, ManualAlcohol: null, PreMealSatietyLevel: 0, PostMealSatietyLevel: 0);
+    }
+
+    private static MealAiItemInput ToMealItem(CompletedFoodRecognitionItemModel item) {
+        FoodNutritionItemModel nutrition = item.Nutrition;
+        string? localName = item.LocalNameCandidates.FirstOrDefault(
+            name => name is { Length: > 0 and <= MealAiItemInputValidator.NameMaxLength });
+        return new MealAiItemInput(nutrition.Name, localName, (double)nutrition.Amount, nutrition.Unit,
+            (double)nutrition.Calories, (double)nutrition.Protein, (double)nutrition.Fat,
+            (double)nutrition.Carbs, (double)nutrition.Fiber, (double)nutrition.Alcohol);
     }
 
     private static RecognizedMealCreationModel ToModel(MealRecognitionReceipt receipt) =>

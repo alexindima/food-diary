@@ -16,7 +16,6 @@ using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Commands.UpdateRecipe;
 using FoodDiary.Modules.Recipes.Application.Common;
-using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -30,7 +29,7 @@ public partial class UpdateRecipeCommandHandlerTests {
         IImageAssetCleanupService imageAssetCleanupService,
         ICurrentUserAccessService currentUserAccessService,
         IImageAssetAccessService imageAssetAccessService,
-        IProductLookupService productLookupService,
+        IProductMeasurementReadService productLookupService,
         IRecipeLookupService recipeLookupService,
         IRecipePublicationQueue? publicationQueue = null) =>
         new(
@@ -235,13 +234,13 @@ public partial class UpdateRecipeCommandHandlerTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class AllowAllProductLookupService : IProductLookupService {
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
+    private sealed class AllowAllProductLookupService : IProductMeasurementReadService {
+        public Task<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<ProductId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(
-                ids.Distinct().ToDictionary(id => id, id => TestProductOverview.From(CreateProduct(userId, id), userId)));
+            Task.FromResult<IReadOnlyDictionary<ProductId, ProductMeasurementSnapshot>>(
+                ids.Distinct().ToDictionary(id => id, id => new ProductMeasurementSnapshot(id, MeasurementUnit.G, 0)));
     }
 
     [ExcludeFromCodeCoverage]
@@ -252,14 +251,6 @@ public partial class UpdateRecipeCommandHandlerTests {
             CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>>(
                 ids.Distinct().ToDictionary(id => id, id => TestRecipeOverview.From(CreateRecipe(userId, id), userId)));
-    }
-
-    private static Product CreateProduct(UserId userId, ProductId productId) {
-        var product = Product.Create(userId, "Ingredient", MeasurementUnit.G, 100, defaultPortionAmount: null, 100, 1, 1, 1, 1, 0);
-        typeof(Product)
-            .GetProperty(nameof(Product.Id))!
-            .SetValue(product, productId);
-        return product;
     }
 
     private static Recipe CreateRecipe(UserId userId, RecipeId recipeId) {

@@ -35,7 +35,7 @@ sources:
 | Products | `Images.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValues.cs:3` |
 | Products | `Images.Service.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:7` |
 | Recipes | `Images.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeValues.cs:1` |
-| Recipes | `Images.Service.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:7` |
+| Recipes | `Images.Service.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:6` |
 | Users | `Images.Contracts` | `Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs:3` |
 
 ## Source Areas

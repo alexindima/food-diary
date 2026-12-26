@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Users.Application.Mappings;
 using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
@@ -121,7 +120,7 @@ public partial class DietologistFeatureTests {
         var service = new DietologistUserContextService(
             Substitute.For<ICurrentUserAccessService>(),
             userLookupService,
-            Substitute.For<IUserProfileReadService>());
+            Substitute.For<IUserClientGoalsReadService>());
 
         UserDietologistProfileModel? result = await service.FindByIdAsync(user.Id, CancellationToken.None);
 
@@ -134,18 +133,18 @@ public partial class DietologistFeatureTests {
         UserDietologistProfileModel profile = ToDietologistProfile(user);
         IUserDietologistProfileReadService userLookupService = Substitute.For<IUserDietologistProfileReadService>();
         userLookupService.FindByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(profile);
-        IUserProfileReadService profileReadService = Substitute.For<IUserProfileReadService>();
-        profileReadService.GetGoalsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(user.ToGoalsModel()));
-        profileReadService.GetGoalsAsync(Arg.Is<UserId>(id => id != user.Id), Arg.Any<CancellationToken>())
-            .Returns(Result.Failure<GoalsModel>(AuthenticationErrors.InvalidToken));
+        IUserClientGoalsReadService clientGoalsReadService = Substitute.For<IUserClientGoalsReadService>();
+        clientGoalsReadService.GetClientGoalsAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(ToClientGoals(user)));
+        clientGoalsReadService.GetClientGoalsAsync(Arg.Is<UserId>(id => id != user.Id), Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<UserClientGoalsModel>(AuthenticationErrors.InvalidToken));
         var service = new DietologistUserContextService(
             Substitute.For<ICurrentUserAccessService>(),
             userLookupService,
-            profileReadService);
+            clientGoalsReadService);
 
         string? email = await service.GetUserEmailByIdAsync(user.Id, CancellationToken.None);
-        Result<GoalsModel> model = await service.GetGoalsByIdAsync(user.Id, CancellationToken.None);
-        Result<GoalsModel> missing = await service.GetGoalsByIdAsync(UserId.New(), CancellationToken.None);
+        Result<UserClientGoalsModel> model = await service.GetGoalsByIdAsync(user.Id, CancellationToken.None);
+        Result<UserClientGoalsModel> missing = await service.GetGoalsByIdAsync(UserId.New(), CancellationToken.None);
 
         Assert.Multiple(
             () => Assert.Equal(user.Email, email),
@@ -524,6 +523,10 @@ public partial class DietologistFeatureTests {
         return userContextService;
     }
 
+    private static UserClientGoalsModel ToClientGoals(User user) =>
+        new(user.DailyCalorieTarget, user.ProteinTarget, user.FatTarget, user.CarbTarget, user.FiberTarget,
+            user.HydrationGoal ?? user.WaterGoal, user.HydrationGoal, user.DesiredWeightKg, user.DesiredWaistCm, user.StepGoal);
+
     private static UserDietologistProfileModel ToDietologistProfile(User user) =>
         new(
             user.Id.Value,
@@ -594,13 +597,13 @@ public partial class DietologistFeatureTests {
             return user?.Email;
         }
 
-        public async Task<Result<GoalsModel>> GetGoalsByIdAsync(
+        public async Task<Result<UserClientGoalsModel>> GetGoalsByIdAsync(
             UserId userId,
             CancellationToken cancellationToken) {
             User? user = await GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
             return user is null
-                ? Result.Failure<GoalsModel>(DietologistErrors.AccessDenied)
-                : Result.Success(user.ToGoalsModel());
+                ? Result.Failure<UserClientGoalsModel>(DietologistErrors.AccessDenied)
+                : Result.Success(ToClientGoals(user));
         }
 
         public async Task<UserDietologistProfileModel?> FindByEmailAsync(string email, CancellationToken cancellationToken) {
@@ -694,13 +697,13 @@ public partial class DietologistFeatureTests {
             return user?.Email;
         }
 
-        public async Task<Result<GoalsModel>> GetGoalsByIdAsync(
+        public async Task<Result<UserClientGoalsModel>> GetGoalsByIdAsync(
             UserId userId,
             CancellationToken cancellationToken) {
             User? user = await GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
             return user is null
-                ? Result.Failure<GoalsModel>(DietologistErrors.AccessDenied)
-                : Result.Success(user.ToGoalsModel());
+                ? Result.Failure<UserClientGoalsModel>(DietologistErrors.AccessDenied)
+                : Result.Success(ToClientGoals(user));
         }
 
         public async Task<UserDietologistProfileModel?> FindByEmailAsync(string email, CancellationToken cancellationToken) {

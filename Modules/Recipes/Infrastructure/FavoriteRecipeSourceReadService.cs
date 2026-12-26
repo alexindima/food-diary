@@ -8,9 +8,11 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Recipes.Infrastructure;
 
-internal sealed class FavoriteRecipeSourceReadService(IRecipeAccessService source) : IFavoriteRecipeSourceReadService {
+internal sealed class FavoriteRecipeSourceReadService(IRecipeOverviewReadService source) : IFavoriteRecipeSourceReadService {
     public async Task<Result<FavoriteRecipeSourceModel>> GetAccessibleAsync(RecipeId id, UserId userId, CancellationToken cancellationToken = default) {
-        RecipeOverviewReadItem? item = await source.GetAccessibleByIdAsync(id, userId, includePublic: true, cancellationToken: cancellationToken);
+        IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipes = await source.GetByIdsWithUsageAsync(
+            [id], userId, includePublic: true, cancellationToken);
+        RecipeOverviewReadItem? item = recipes.GetValueOrDefault(id);
         return item is null
             ? Result.Failure<FavoriteRecipeSourceModel>(RecipeErrors.NotFound(id.Value))
             : Result.Success(new FavoriteRecipeSourceModel(

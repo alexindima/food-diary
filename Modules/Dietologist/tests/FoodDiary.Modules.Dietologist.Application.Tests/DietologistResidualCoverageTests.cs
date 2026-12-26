@@ -190,13 +190,13 @@ public sealed class DietologistResidualCoverageTests {
         IUserDietologistProfileReadService profiles = Substitute.For<IUserDietologistProfileReadService>();
         profiles.GetAccessibleProfileAsync(userId, Arg.Any<CancellationToken>())
             .Returns(Result.Failure<UserDietologistProfileModel>(AuthenticationErrors.InvalidToken));
-        IUserProfileReadService userProfiles = Substitute.For<IUserProfileReadService>();
-        userProfiles.GetGoalsAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(Result.Failure<GoalsModel>(AuthenticationErrors.InvalidToken));
-        var service = new DietologistUserContextService(access, profiles, userProfiles);
+        IUserClientGoalsReadService clientGoals = Substitute.For<IUserClientGoalsReadService>();
+        clientGoals.GetClientGoalsAsync(userId, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<UserClientGoalsModel>(AuthenticationErrors.InvalidToken));
+        var service = new DietologistUserContextService(access, profiles, clientGoals);
 
         Result<string> email = await service.GetAccessibleUserEmailAsync(userId, CancellationToken.None);
-        Result<GoalsModel> model =
+        Result<UserClientGoalsModel> model =
             await service.GetGoalsByIdAsync(userId, CancellationToken.None);
         Result<UserDietologistProfileModel> accessible =
             await service.GetAccessibleProfileAsync(userId, CancellationToken.None);

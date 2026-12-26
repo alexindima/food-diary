@@ -17,7 +17,7 @@ namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed partial class UserProfileProjectionService(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, TimeProvider? timeProvider = null) :
     ICurrentUserAccessService, IUserLocalDayReader, IUserAiProfileReadService, IUserDashboardProfileReadService,
-    IUserCalendarProfileReadService, IUserDiaryGoalsReadService,
+    IUserCalendarProfileReadService, IUserDiaryGoalsReadService, IUserLanguageReadService, IUserClientGoalsReadService,
     IUserDailyGoalsReadService, IUserDietologistProfileReadService, IUserGamificationProfileReadService,
     IUserHydrationProfileReadService, IUserTdeeProfileReadService, IUserWeeklyCheckInProfileReadService,
     IUserNotificationProfileReadService, IUserBillingProfileReadModelRepository {
@@ -93,6 +93,16 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
             user.ManualPremiumEndsAtUtc > now || (user.UserRoles.Any(role => role.Role.Name == RoleNames.Premium) &&
                 (user.PremiumAccessEndsAtUtc == null || user.PremiumAccessEndsAtUtc > now)),
             user.PremiumTrialStartedAtUtc, user.PremiumTrialEndsAtUtc), cancellationToken);
+    }
+
+    public async Task<Result<LanguageCode>> GetPreferredLanguageAsync(UserId userId, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        var profile = await ReadAsync(userId, user => new { user.Preferences.Language }, cancellationToken);
+        return profile.IsFailure
+            ? Result.Failure<LanguageCode>(profile.Error)
+            : Result.Success(LanguageCode.FromPreferred(profile.Value.Language));
     }
 
     public async Task<Result<UserCalendarProfileModel>> GetCalendarProfileAsync(
@@ -193,6 +203,18 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
         }
         UserGoalTimeline history = await ReadGoalHistoryAsync(userId, goalsFrom.Value, goalsTo ?? goalsFrom.Value, cancellationToken);
         return Result.Success(result.Value with { GoalHistory = history });
+    }
+
+    public async Task<Result<UserClientGoalsModel>> GetClientGoalsAsync(UserId userId, CancellationToken cancellationToken) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        return await ReadAsync(userId, user => new UserClientGoalsModel(
+            user.NutritionProfile.DailyCalorieTarget, user.NutritionProfile.ProteinTarget,
+            user.NutritionProfile.FatTarget, user.NutritionProfile.CarbTarget, user.NutritionProfile.FiberTarget,
+            user.NutritionProfile.HydrationGoal ?? user.NutritionProfile.WaterGoal, user.NutritionProfile.HydrationGoal,
+            user.NutritionProfile.DesiredWeightKg, user.NutritionProfile.DesiredWaistCm,
+            user.NutritionProfile.StepGoal), cancellationToken);
     }
 
     public async Task<Result<UserDietologistProfileModel>> GetAccessibleProfileAsync(UserId userId, CancellationToken cancellationToken) {

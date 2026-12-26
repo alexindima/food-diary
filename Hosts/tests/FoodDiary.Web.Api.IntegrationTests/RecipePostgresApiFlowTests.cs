@@ -173,12 +173,12 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
             FoodDiaryDbContext context = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
             var childId = new RecipeId(child.Id);
             Recipe storedChild = await context.Recipes.SingleAsync(value => value.Id == childId);
-            Result cycleResult = await RecipeIngredientAccessValidator.EnsureIngredientsAccessibleAsync(
+            Result cycleResult = await RecipeIngredientAccessService.EnsureIngredientsAccessibleAsync(
                 [new RecipeStepInput(1, "Invalid cycle", Title: null, ImageUrl: null, ImageAssetId: null,
                     [new RecipeIngredientInput(ProductId: null, parent.Id, Amount: 1) { ExpectedRecipeRevision = parentRevision }])],
                 childId,
                 storedChild.UserId,
-                scope.ServiceProvider.GetRequiredService<IProductLookupService>(),
+                scope.ServiceProvider.GetRequiredService<IProductMeasurementReadService>(),
                 scope.ServiceProvider.GetRequiredService<IRecipeLookupService>(),
                 CancellationToken.None);
             Assert.True(cycleResult.IsFailure);

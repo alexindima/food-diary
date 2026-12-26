@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5407,
-    "symbols": 5389,
+    "sourceFiles": 5421,
+    "symbols": 5403,
     "interfaceImplementationLinks": 255,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2770,
+      "class": 2771,
       "enum": 85,
-      "interface": 507,
-      "record": 1863,
+      "interface": 512,
+      "record": 1871,
       "record class": 5,
       "record struct": 149,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2368,
+      "Other": 2376,
       "Query": 342,
       "QueryHandler": 253,
       "ReadModelRepository": 33,
@@ -43,8 +43,8 @@
       "Repository": 113,
       "Request": 206,
       "Response": 303,
-      "Service": 195,
-      "Validator": 243,
+      "Service": 202,
+      "Validator": 242,
       "ValueObject": 186,
       "WriteRepository": 47
     }
@@ -2219,6 +2219,13 @@
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
       "line": 45
+    },
+    {
+      "name": "RecipeNutritionReadService",
+      "kind": "class",
+      "role": "Service",
+      "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
+      "line": 14
     },
     {
       "name": "RecipeOverviewReadService",
@@ -7441,6 +7448,20 @@
       "role": "Other",
       "path": "Modules/Ai/Contracts/Models/AiUsageUserSummary.cs",
       "line": 5
+    },
+    {
+      "name": "CompletedFoodRecognitionItemModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Models/CompletedFoodRecognitionItemModel.cs",
+      "line": 4
+    },
+    {
+      "name": "CompletedFoodRecognitionModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Models/CompletedFoodRecognitionModel.cs",
+      "line": 3
     },
     {
       "name": "FoodNutritionItemModel",
@@ -26840,10 +26861,17 @@
       "line": 11
     },
     {
-      "name": "IProductLookupService",
+      "name": "IProductMeasurementReadService",
       "kind": "interface",
       "role": "Service",
-      "path": "Modules/Products/Contracts/Common/IProductLookupService.cs",
+      "path": "Modules/Products/Contracts/Common/IProductMeasurementReadService.cs",
+      "line": 7
+    },
+    {
+      "name": "IProductNutritionReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Products/Contracts/Common/IProductNutritionReadService.cs",
       "line": 7
     },
     {
@@ -26851,6 +26879,13 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
+      "line": 7
+    },
+    {
+      "name": "IProductShoppingReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Products/Contracts/Common/IProductShoppingReadService.cs",
       "line": 7
     },
     {
@@ -26882,6 +26917,20 @@
       "line": 3
     },
     {
+      "name": "ProductMeasurementSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Products/Contracts/Models/ProductMeasurementSnapshot.cs",
+      "line": 6
+    },
+    {
+      "name": "ProductNutritionSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs",
+      "line": 6
+    },
+    {
       "name": "ProductOverviewReadItem",
       "kind": "record",
       "role": "Other",
@@ -26894,6 +26943,13 @@
       "role": "Other",
       "path": "Modules/Products/Contracts/Models/ProductQueryFilters.cs",
       "line": 5
+    },
+    {
+      "name": "ProductShoppingSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Products/Contracts/Models/ProductShoppingSnapshot.cs",
+      "line": 6
     },
     {
       "name": "ProductSnapshotReadModel",
@@ -27131,7 +27187,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Products/Infrastructure/Services/ProductLookupService.cs",
-      "line": 8
+      "line": 14
     },
     {
       "name": "ProductConfiguration",
@@ -27950,7 +28006,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs",
-      "line": 22
+      "line": 21
     },
     {
       "name": "CreateRecipeCommandValidator",
@@ -28429,10 +28485,10 @@
       "line": 7
     },
     {
-      "name": "RecipeIngredientAccessValidator",
+      "name": "RecipeIngredientAccessService",
       "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Recipes/Application/Services/RecipeIngredientAccessValidator.cs",
+      "role": "Service",
+      "path": "Modules/Recipes/Application/Services/RecipeIngredientAccessService.cs",
       "line": 14
     },
     {
@@ -28520,6 +28576,13 @@
       "line": 7
     },
     {
+      "name": "IRecipeNutritionReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Recipes/Contracts/Common/IRecipeNutritionReadService.cs",
+      "line": 7
+    },
+    {
       "name": "IRecipeOverviewReadService",
       "kind": "interface",
       "role": "Service",
@@ -28534,10 +28597,24 @@
       "line": 5
     },
     {
+      "name": "RecipeAccessReadItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipeAccessReadItem.cs",
+      "line": 6
+    },
+    {
       "name": "RecipeImageReadItem",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Contracts/Models/RecipeImageReadItem.cs",
+      "line": 6
+    },
+    {
+      "name": "RecipeNutritionSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Recipes/Contracts/Models/RecipeNutritionSnapshot.cs",
       "line": 6
     },
     {
@@ -28972,7 +29049,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Recipes/Infrastructure/Services/RecipeAccessService.cs",
-      "line": 8
+      "line": 11
     },
     {
       "name": "RecipeCatalogIdReadService",
@@ -30704,6 +30781,13 @@
       "line": 8
     },
     {
+      "name": "IUserProfileReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Application/Common/IUserProfileReadService.cs",
+      "line": 7
+    },
+    {
       "name": "UserAppearancePreferences",
       "kind": "record",
       "role": "Other",
@@ -30792,7 +30876,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetDesiredWaist/GetDesiredWaistQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetDesiredWaistQueryValidator",
@@ -30813,7 +30897,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetDesiredWeight/GetDesiredWeightQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetDesiredWeightQueryValidator",
@@ -30841,7 +30925,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetProfileOverviewQueryValidator",
@@ -30890,7 +30974,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserById/GetUserByIdQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetUserByIdQueryValidator",
@@ -30918,7 +31002,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserGoals/GetUserGoalsQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetUserGoalsQueryValidator",
@@ -30974,7 +31058,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistory/GetWaistGoalHistoryQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetWaistGoalHistoryPageQuery",
@@ -31002,7 +31086,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistory/GetWeightGoalHistoryQueryHandler.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "GetWeightGoalHistoryPageQuery",
@@ -31285,6 +31369,13 @@
       "line": 7
     },
     {
+      "name": "IUserClientGoalsReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Contracts/Common/IUserClientGoalsReadService.cs",
+      "line": 7
+    },
+    {
       "name": "IUserCommentAuthorReadService",
       "kind": "interface",
       "role": "Service",
@@ -31383,6 +31474,13 @@
       "line": 7
     },
     {
+      "name": "IUserLanguageReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Contracts/Common/IUserLanguageReadService.cs",
+      "line": 7
+    },
+    {
       "name": "IUserLocalDayReader",
       "kind": "interface",
       "role": "Other",
@@ -31422,13 +31520,6 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserProfileImageService.cs",
-      "line": 7
-    },
-    {
-      "name": "IUserProfileReadService",
-      "kind": "interface",
-      "role": "Service",
-      "path": "Modules/Users/Contracts/Common/IUserProfileReadService.cs",
       "line": 7
     },
     {
@@ -31696,6 +31787,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserCalendarProfileModel.cs",
       "line": 3
+    },
+    {
+      "name": "UserClientGoalsModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserClientGoalsModel.cs",
+      "line": 6
     },
     {
       "name": "UserCommentAuthorModel",
@@ -38973,13 +39071,6 @@
       "confidence": "naming-convention"
     },
     {
-      "interface": "IProductLookupService",
-      "interfacePath": "Modules/Products/Contracts/Common/IProductLookupService.cs",
-      "implementation": "ProductLookupService",
-      "implementationPath": "Modules/Products/Infrastructure/Services/ProductLookupService.cs",
-      "confidence": "naming-convention"
-    },
-    {
       "interface": "IProductOverviewReadService",
       "interfacePath": "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
       "implementation": "ProductOverviewReadService",
@@ -39089,6 +39180,13 @@
       "interfacePath": "Modules/Recipes/Infrastructure/Moderation/IRecipeModerationProcessor.cs",
       "implementation": "RecipeModerationProcessor",
       "implementationPath": "Modules/Recipes/Infrastructure/Moderation/RecipeModerationProcessor.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IRecipeNutritionReadService",
+      "interfacePath": "Modules/Recipes/Contracts/Common/IRecipeNutritionReadService.cs",
+      "implementation": "RecipeNutritionReadService",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
       "confidence": "naming-convention"
     },
     {

@@ -11,8 +11,8 @@ using FoodDiary.Modules.Recipes.Contracts.Models;
 namespace FoodDiary.Modules.Meals.Application.Services;
 
 public sealed class MealNutritionService(
-    IProductLookupService productLookupService,
-    IRecipeLookupService recipeLookupService) : IMealNutritionService {
+    IProductNutritionReadService productLookupService,
+    IRecipeNutritionReadService recipeLookupService) : IMealNutritionService {
 
     public async Task<Result<MealNutritionSummary>> CalculateAsync(
         Meal meal,
@@ -30,7 +30,7 @@ public sealed class MealNutritionService(
             .Distinct()
             .ToList();
 
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
+        IReadOnlyDictionary<ProductId, ProductNutritionSnapshot> products = await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
         if (products.Count != productIds.Count) {
             ProductId missingProduct = productIds.First(id => !products.ContainsKey(id));
             return Result.Failure<MealNutritionSummary>(ProductErrors.NotAccessible(missingProduct.Value));
@@ -43,7 +43,7 @@ public sealed class MealNutritionService(
             }
         }
 
-        IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipes = await recipeLookupService.GetAccessibleByIdsAsync(recipeIds, userId, cancellationToken);
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes = await recipeLookupService.GetAccessibleByIdsAsync(recipeIds, userId, cancellationToken);
         if (recipes.Count != recipeIds.Count) {
             RecipeId missingRecipe = recipeIds.First(id => !recipes.ContainsKey(id));
             return Result.Failure<MealNutritionSummary>(RecipeErrors.NotAccessible(missingRecipe.Value));
@@ -63,14 +63,14 @@ public sealed class MealNutritionService(
 
     private static void ApplyItemSnapshots(
         Meal meal,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
-        IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem> recipes) {
+        IReadOnlyDictionary<ProductId, ProductNutritionSnapshot> products,
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes) {
         foreach (MealItem item in meal.Items) {
             if (item.HasNutritionSnapshot) {
                 continue;
             }
 
-            if (item.ProductId is { } productId && products.TryGetValue(productId, out ProductOverviewReadItem? product)) {
+            if (item.ProductId is { } productId && products.TryGetValue(productId, out ProductNutritionSnapshot? product)) {
                 item.ApplyProductSnapshot(
                     product.Name,
                     product.ImageUrl,
@@ -87,7 +87,7 @@ public sealed class MealNutritionService(
                 continue;
             }
 
-            if (item.RecipeId is { } recipeId && recipes.TryGetValue(recipeId, out RecipeOverviewReadItem? recipe)) {
+            if (item.RecipeId is { } recipeId && recipes.TryGetValue(recipeId, out RecipeNutritionSnapshot? recipe)) {
                 item.ApplyRecipeSnapshot(
                     recipe.Name,
                     recipe.ImageUrl,

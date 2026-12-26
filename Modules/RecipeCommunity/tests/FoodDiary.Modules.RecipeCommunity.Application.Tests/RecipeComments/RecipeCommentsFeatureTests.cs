@@ -11,7 +11,6 @@ using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.RecipeCommunity.Application.RecipeComments.Queries.GetRecipeComments;
 using FoodDiary.Modules.RecipeCommunity.Domain.Entities.Recipes;
-using FoodDiary.Modules.Recipes.Domain.Entities;
 
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -26,38 +25,41 @@ public class RecipeCommentsFeatureTests {
     public async Task CreateRecipeComment_WithValidData_Succeeds() {
         var userId = UserId.New();
         var ownerId = UserId.New();
-        var recipe = Recipe.Create(ownerId, "Pasta", 1);
+        var recipeId = RecipeId.New();
         var commentRepo = new InMemoryRecipeCommentRepository();
         INotificationWriter notificationWriter = CreateNotificationWriter(out List<NotificationRequest> addedNotifications);
 
         var handler = new CreateRecipeCommentCommandHandler(
             commentRepo,
-            CreateRecipeAccessService(recipe),
+            new StubRecipeAccessService(ownerId),
             notificationWriter,
             CreateCurrentUserAccessService());
         Result<RecipeCommentModel> result = await handler.Handle(
-            new CreateRecipeCommentCommand(userId.Value, recipe.Id.Value, "Delicious!"),
+            new CreateRecipeCommentCommand(userId.Value, recipeId.Value, "Delicious!"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.Equal("Delicious!", result.Value.Text);
-        Assert.True(result.Value.IsOwnedByCurrentUser);
-        Assert.Single(addedNotifications); // notification for recipe owner
+        NotificationRequest notification = Assert.Single(addedNotifications);
+        Assert.Multiple(
+            () => Assert.Equal("Delicious!", result.Value.Text),
+            () => Assert.True(result.Value.IsOwnedByCurrentUser),
+            () => Assert.Equal(ownerId, notification.UserId),
+            () => Assert.Equal(recipeId.Value.ToString(), notification.ReferenceId));
     }
 
     [Fact]
     public async Task CreateRecipeComment_OnOwnRecipe_DoesNotCreateNotification() {
         var userId = UserId.New();
-        var recipe = Recipe.Create(userId, "Pasta", 1);
+        var recipeId = RecipeId.New();
         INotificationWriter notificationWriter = CreateNotificationWriter(out List<NotificationRequest> addedNotifications);
 
         var handler = new CreateRecipeCommentCommandHandler(
             new InMemoryRecipeCommentRepository(),
-            CreateRecipeAccessService(recipe),
+            new StubRecipeAccessService(userId),
             notificationWriter,
             CreateCurrentUserAccessService());
         Result<RecipeCommentModel> result = await handler.Handle(
-            new CreateRecipeCommentCommand(userId.Value, recipe.Id.Value, "My note"),
+            new CreateRecipeCommentCommand(userId.Value, recipeId.Value, "My note"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -68,7 +70,7 @@ public class RecipeCommentsFeatureTests {
     public async Task CreateRecipeComment_WhenRecipeNotFound_ReturnsFailure() {
         var handler = new CreateRecipeCommentCommandHandler(
             new InMemoryRecipeCommentRepository(),
-            CreateRecipeAccessService(recipe: null),
+            new StubRecipeAccessService(ownerId: null),
             CreateNotificationWriter(),
             CreateCurrentUserAccessService());
 
@@ -83,7 +85,7 @@ public class RecipeCommentsFeatureTests {
     public async Task CreateRecipeComment_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new CreateRecipeCommentCommandHandler(
             new InMemoryRecipeCommentRepository(),
-            CreateRecipeAccessService(Recipe.Create(UserId.New(), "Pasta", 1)),
+            new StubRecipeAccessService(UserId.New()),
             CreateNotificationWriter(),
             CreateCurrentUserAccessService());
 
@@ -177,7 +179,7 @@ public class RecipeCommentsFeatureTests {
         var repo = new InMemoryRecipeCommentRepository();
         repo.Seed(comment);
 
-        var handler = new DeleteRecipeCommentCommandHandler(repo, CreateRecipeAccessService(recipe: null), CreateCurrentUserAccessService());
+        var handler = new DeleteRecipeCommentCommandHandler(repo, new StubRecipeAccessService(ownerId: null), CreateCurrentUserAccessService());
         Result result = await handler.Handle(
             new DeleteRecipeCommentCommand(userId.Value, recipeId.Value, comment.Id.Value),
             CancellationToken.None);
@@ -188,7 +190,7 @@ public class RecipeCommentsFeatureTests {
     [Fact]
     public async Task DeleteRecipeComment_CommentNotFound_ReturnsFailure() {
         var handler = new DeleteRecipeCommentCommandHandler(
-            new InMemoryRecipeCommentRepository(), CreateRecipeAccessService(recipe: null), CreateCurrentUserAccessService());
+            new InMemoryRecipeCommentRepository(), new StubRecipeAccessService(ownerId: null), CreateCurrentUserAccessService());
 
         Result result = await handler.Handle(
             new DeleteRecipeCommentCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()),
@@ -200,15 +202,15 @@ public class RecipeCommentsFeatureTests {
     [Fact]
     public async Task DeleteRecipeComment_ByRecipeOwnerWithCommentFromDifferentRecipe_ReturnsNotFound() {
         var ownerId = UserId.New();
-        var ownedRecipe = Recipe.Create(ownerId, "Owned", 1);
+        var recipeId = RecipeId.New();
         var otherRecipeId = RecipeId.New();
         var comment = RecipeComment.Create(UserId.New(), otherRecipeId, "Text");
         var repo = new InMemoryRecipeCommentRepository();
         repo.Seed(comment);
 
-        var handler = new DeleteRecipeCommentCommandHandler(repo, CreateRecipeAccessService(ownedRecipe), CreateCurrentUserAccessService());
+        var handler = new DeleteRecipeCommentCommandHandler(repo, new StubRecipeAccessService(ownerId), CreateCurrentUserAccessService());
         Result result = await handler.Handle(
-            new DeleteRecipeCommentCommand(ownerId.Value, ownedRecipe.Id.Value, comment.Id.Value),
+            new DeleteRecipeCommentCommand(ownerId.Value, recipeId.Value, comment.Id.Value),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
@@ -220,7 +222,7 @@ public class RecipeCommentsFeatureTests {
     public async Task DeleteRecipeComment_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new DeleteRecipeCommentCommandHandler(
             new InMemoryRecipeCommentRepository(),
-            CreateRecipeAccessService(recipe: null),
+            new StubRecipeAccessService(ownerId: null),
             CreateCurrentUserAccessService());
 
         Result result = await handler.Handle(
@@ -238,7 +240,7 @@ public class RecipeCommentsFeatureTests {
         var repo = new InMemoryRecipeCommentRepository();
         repo.Seed(comment);
 
-        var handler = new DeleteRecipeCommentCommandHandler(repo, CreateRecipeAccessService(recipe: null), CreateCurrentUserAccessService());
+        var handler = new DeleteRecipeCommentCommandHandler(repo, new StubRecipeAccessService(ownerId: null), CreateCurrentUserAccessService());
         Result result = await handler.Handle(
             new DeleteRecipeCommentCommand(Guid.NewGuid(), recipeId.Value, comment.Id.Value),
             CancellationToken.None);
@@ -248,16 +250,34 @@ public class RecipeCommentsFeatureTests {
     }
 
     [Fact]
+    public async Task DeleteRecipeComment_ByPublicRecipeViewer_PreservesAnotherAuthorsComment() {
+        var viewer = UserId.New();
+        var recipeId = RecipeId.New();
+        var comment = RecipeComment.Create(UserId.New(), recipeId, "Text");
+        var repo = new InMemoryRecipeCommentRepository();
+        repo.Seed(comment);
+        var handler = new DeleteRecipeCommentCommandHandler(
+            repo, new StubRecipeAccessService(UserId.New(), Visibility.Public), CreateCurrentUserAccessService());
+
+        Result result = await handler.Handle(
+            new DeleteRecipeCommentCommand(viewer.Value, recipeId.Value, comment.Id.Value),
+            CancellationToken.None);
+
+        ResultAssert.Failure(result, "RecipeComment.NotAuthor");
+        Assert.NotNull(await repo.GetByIdAsync(comment.Id));
+    }
+
+    [Fact]
     public async Task DeleteRecipeComment_ByRecipeOwnerWithExistingRecipe_DeletesComment() {
         var ownerId = UserId.New();
-        var recipe = Recipe.Create(ownerId, "Owned recipe", 1);
-        var comment = RecipeComment.Create(UserId.New(), recipe.Id, "Text");
+        var recipeId = RecipeId.New();
+        var comment = RecipeComment.Create(UserId.New(), recipeId, "Text");
         var repo = new InMemoryRecipeCommentRepository();
         repo.Seed(comment);
 
-        var handler = new DeleteRecipeCommentCommandHandler(repo, CreateRecipeAccessService(recipe), CreateCurrentUserAccessService());
+        var handler = new DeleteRecipeCommentCommandHandler(repo, new StubRecipeAccessService(ownerId), CreateCurrentUserAccessService());
         Result result = await handler.Handle(
-            new DeleteRecipeCommentCommand(ownerId.Value, recipe.Id.Value, comment.Id.Value),
+            new DeleteRecipeCommentCommand(ownerId.Value, recipeId.Value, comment.Id.Value),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -319,15 +339,15 @@ public class RecipeCommentsFeatureTests {
     [Fact]
     public async Task GetRecipeComments_ForPrivateRecipeOwner_ReturnsComments() {
         var ownerId = UserId.New();
-        var recipe = Recipe.Create(ownerId, "Private recipe", 1, visibility: Visibility.Private);
+        var recipeId = RecipeId.New();
         var repo = new InMemoryRecipeCommentRepository();
-        repo.Seed(RecipeComment.Create(ownerId, recipe.Id, "Private comment"));
+        repo.Seed(RecipeComment.Create(ownerId, recipeId, "Private comment"));
         GetRecipeCommentsQueryHandler handler = CreateRecipeCommentsHandler(
             repo,
-            CreateRecipeAccessService(recipe));
+            new StubRecipeAccessService(ownerId, Visibility.Private));
 
         Result<PagedResponse<RecipeCommentModel>> result = await handler.Handle(
-            new GetRecipeCommentsQuery(ownerId.Value, recipe.Id.Value, 1, 10),
+            new GetRecipeCommentsQuery(ownerId.Value, recipeId.Value, 1, 10),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -341,7 +361,7 @@ public class RecipeCommentsFeatureTests {
         var repo = new InMemoryRecipeCommentRepository();
         GetRecipeCommentsQueryHandler handler = CreateRecipeCommentsHandler(
             repo,
-            CreateRecipeAccessService(recipe: null));
+            new StubRecipeAccessService(UserId.New(), Visibility.Private));
 
         Result<PagedResponse<RecipeCommentModel>> result = await handler.Handle(
             new GetRecipeCommentsQuery(currentUserId.Value, recipeId.Value, 1, 10),
@@ -357,15 +377,15 @@ public class RecipeCommentsFeatureTests {
     public async Task GetRecipeComments_ForPublicRecipeNonOwner_ReturnsComments() {
         var ownerId = UserId.New();
         var currentUserId = UserId.New();
-        var recipe = Recipe.Create(ownerId, "Public recipe", 1, visibility: Visibility.Public);
+        var recipeId = RecipeId.New();
         var repo = new InMemoryRecipeCommentRepository();
-        repo.Seed(RecipeComment.Create(ownerId, recipe.Id, "Public comment"));
+        repo.Seed(RecipeComment.Create(ownerId, recipeId, "Public comment"));
         GetRecipeCommentsQueryHandler handler = CreateRecipeCommentsHandler(
             repo,
-            CreateRecipeAccessService(recipe));
+            new StubRecipeAccessService(ownerId, Visibility.Public));
 
         Result<PagedResponse<RecipeCommentModel>> result = await handler.Handle(
-            new GetRecipeCommentsQuery(currentUserId.Value, recipe.Id.Value, 1, 10),
+            new GetRecipeCommentsQuery(currentUserId.Value, recipeId.Value, 1, 10),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -441,24 +461,12 @@ public class RecipeCommentsFeatureTests {
         return writer;
     }
 
-    private static IRecipeAccessService CreateRecipeAccessService(Recipe? recipe) {
-        IRecipeAccessService service = Substitute.For<IRecipeAccessService>();
-        service
-            .GetAccessibleByIdAsync(
-                Arg.Any<RecipeId>(),
-                Arg.Any<UserId>(),
-                Arg.Any<bool>(),
-                Arg.Any<CancellationToken>())
-            .Returns(call => Task.FromResult(recipe is null ? null : TestRecipeOverview.From(recipe, call.ArgAt<UserId>(1))));
-        return service;
-    }
-
     private static GetRecipeCommentsQueryHandler CreateRecipeCommentsHandler(
         IRecipeCommentReadModelRepository commentRepository,
         IRecipeAccessService? recipeAccessService = null) =>
         new(
             commentRepository,
-            recipeAccessService ?? CreateRecipeAccessService(Recipe.Create(UserId.New(), "Accessible recipe", 1)),
+            recipeAccessService ?? new StubRecipeAccessService(UserId.New()),
             CreateCurrentUserAccessService());
 
     private static ICurrentUserAccessService CreateCurrentUserAccessService(Error? accessError = null) {

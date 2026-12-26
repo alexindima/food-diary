@@ -17,14 +17,14 @@ public static class ShoppingListItemBuilder {
     public static Task<Result<IReadOnlyList<ShoppingListItemData>>> BuildItemsAsync(
         IReadOnlyList<ShoppingListItemInput> items,
         UserId userId,
-        IProductLookupService productLookupService,
+        IProductShoppingReadService productLookupService,
         CancellationToken cancellationToken) =>
         BuildItemsAsync(items, userId, productLookupService, existingList: null, cancellationToken);
 
     internal static async Task<Result<IReadOnlyList<ShoppingListItemData>>> BuildItemsAsync(
         IReadOnlyList<ShoppingListItemInput> items,
         UserId userId,
-        IProductLookupService productLookupService,
+        IProductShoppingReadService productLookupService,
         ShoppingList? existingList,
         CancellationToken cancellationToken) {
         if (items.Count > ShoppingListInputLimits.ItemsMaxCount) {
@@ -56,8 +56,8 @@ public static class ShoppingListItemBuilder {
 
         IReadOnlyList<ProductId> productIds = productIdsResult.Value;
 
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = productIds.Count == 0
-            ? ReadOnlyDictionary<ProductId, ProductOverviewReadItem>.Empty
+        IReadOnlyDictionary<ProductId, ProductShoppingSnapshot> products = productIds.Count == 0
+            ? ReadOnlyDictionary<ProductId, ProductShoppingSnapshot>.Empty
             : await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
         if (products.Count == productIds.Count) {
             return BuildNormalizedItems(items, products, savedItems);
@@ -99,7 +99,7 @@ public static class ShoppingListItemBuilder {
 
     private static Result<IReadOnlyList<ShoppingListItemData>> BuildNormalizedItems(
         IReadOnlyList<ShoppingListItemInput> items,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
+        IReadOnlyDictionary<ProductId, ProductShoppingSnapshot> products,
         IReadOnlyDictionary<ShoppingListItemId, ShoppingListItem> savedItems) {
         var normalized = new List<ShoppingListItemData>(items.Count);
         for (int index = 0; index < items.Count; index++) {
@@ -120,7 +120,7 @@ public static class ShoppingListItemBuilder {
     private static Result<ShoppingListItemData> BuildItem(
         ShoppingListItemInput item,
         int index,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
+        IReadOnlyDictionary<ProductId, ProductShoppingSnapshot> products,
         ShoppingListItem? existing) {
         Error? textError = ValidateText(item);
         if (textError is not null) {
@@ -179,7 +179,7 @@ public static class ShoppingListItemBuilder {
     private static Result<ShoppingListItemData> BuildProductItem(
         ShoppingListItemInput item,
         int index,
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products,
+        IReadOnlyDictionary<ProductId, ProductShoppingSnapshot> products,
         ShoppingListItem? existing) {
         Result<ProductId?> productIdResult = OptionalEntityIdValidator.Parse(
             item.ProductId,
@@ -200,7 +200,7 @@ public static class ShoppingListItemBuilder {
             unit = existing.Unit;
             category = item.Category ?? existing.Category;
         } else {
-            ProductOverviewReadItem product = products[productId];
+            ProductShoppingSnapshot product = products[productId];
             name = product.Name;
             unit = product.BaseUnit;
             category = item.Category ?? product.Category;

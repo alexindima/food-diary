@@ -25,12 +25,15 @@ public sealed class CreateMealFromRecognitionTests {
     [InlineData("id")]
     [InlineData("time")]
     [InlineData("foreign-result")]
+    [InlineData("wrong-id")]
+    [InlineData("missing-image")]
+    [InlineData("empty-items")]
     [InlineData("create-failure")]
     public async Task FailedValidationOrCreation_DoesNotPersistReceipt(string scenario) {
         bool Is(string value) => string.Equals(scenario, value, StringComparison.Ordinal);
         var owner = UserId.New();
         DateTime now = DateTime.UtcNow;
-        FoodRecognitionJobModel job = CreateJob(owner, now);
+        CompletedFoodRecognitionModel job = CreateRecognition(owner, now);
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         if (Is("access")) {
             access.EnsureCanAccessAsync(owner, Arg.Any<CancellationToken>()).Returns(new Error("User.Denied", "Denied"));
@@ -38,7 +41,14 @@ public sealed class CreateMealFromRecognitionTests {
             access.EnsureCanAccessAsync(owner, Arg.Any<CancellationToken>()).Returns((Error?)null, new Error("User.Denied", "Denied"));
         }
         ISender reader = Substitute.For<ISender>();
-        reader.Send(new GetCompletedFoodRecognitionQuery(UserId: owner.Value, JobId: job.Id), Arg.Any<CancellationToken>()).Returns(Result.Success(Is("foreign-result") ? job with { UserId = Guid.NewGuid() } : job));
+        CompletedFoodRecognitionModel returned = scenario switch {
+            "foreign-result" => job with { UserId = Guid.NewGuid() },
+            "wrong-id" => job with { Id = Guid.NewGuid() },
+            "missing-image" => job with { ImageAssetId = Guid.Empty },
+            "empty-items" => job with { Items = [] },
+            _ => job,
+        };
+        reader.Send(new GetCompletedFoodRecognitionQuery(owner.Value, job.Id), Arg.Any<CancellationToken>()).Returns(Result.Success(returned));
         IRequestHandler<CreateMealCommand, Result<MealModel>> create = Substitute.For<IRequestHandler<CreateMealCommand, Result<MealModel>>>();
         create.Handle(Arg.Any<CreateMealCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Failure<MealModel>(new Error("Meal.CreateFailed", "Failed")));
         IMealRecognitionReceiptRepository receipts = Substitute.For<IMealRecognitionReceiptRepository>();
@@ -49,7 +59,7 @@ public sealed class CreateMealFromRecognitionTests {
         string expected = scenario switch {
             "access" or "locked-access" => "User.Denied",
             "id" or "time" => "Meal.InvalidRecognitionOperation",
-            "foreign-result" => "Meal.InvalidRecognitionResult",
+            "foreign-result" or "wrong-id" or "missing-image" or "empty-items" => "Meal.InvalidRecognitionResult",
             _ => "Meal.CreateFailed",
         };
         Assert.Equal(expected, result.Error.Code);
@@ -58,15 +68,29 @@ public sealed class CreateMealFromRecognitionTests {
     }
 
     [Theory]
-    [InlineData("matching", "Яблоко")]
-    [InlineData("missing-vision", null)]
-    [InlineData("unmatched", null)]
-    [InlineData("whitespace", null)]
-    [InlineData("overlong", null)]
-    public async Task CompletedRecognition_UsesExistingCreateHandlerAndPersistsReceipt(string scenario, string? expectedLocalName) {
+    [InlineData("matching")]
+    [InlineData("no-candidate")]
+    [InlineData("overlong")]
+    [InlineData("maximum-length")]
+    [InlineData("duplicates")]
+    public async Task CompletedRecognition_UsesExistingCreateHandlerAndPersistsReceipt(string scenario) {
         var owner = new UserId(Guid.NewGuid());
         DateTime now = new(2026, 9, 12, 12, 0, 0, DateTimeKind.Utc);
-        FoodRecognitionJobModel job = CreateJob(owner, now) with { Vision = CreateVision(scenario) };
+        string maximum = new('я', 256);
+        string overlong = new('я', 257);
+        string[] candidates = scenario switch {
+            "no-candidate" => [],
+            "overlong" => [overlong],
+            "maximum-length" => [maximum],
+            "duplicates" => [overlong, "Яблоко", "Другой вариант"],
+            _ => ["Яблоко"],
+        };
+        string? expectedLocalName = scenario switch {
+            "no-candidate" or "overlong" => null,
+            "maximum-length" => maximum,
+            _ => "Яблоко",
+        };
+        CompletedFoodRecognitionModel job = CreateRecognition(owner, now.AddMinutes(-5), candidates);
         var meal = Meal.Create(owner, now);
         IMealRecognitionReceiptRepository receipts = Substitute.For<IMealRecognitionReceiptRepository>();
         ISender reader = Substitute.For<ISender>();
@@ -79,35 +103,25 @@ public sealed class CreateMealFromRecognitionTests {
 
         Result<RecognizedMealCreationModel> result = await handler.Handle(new CreateMealFromRecognitionCommand(owner.Value, job.Id, now), CancellationToken.None);
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(meal.Id.Value, result.Value.MealId);
-        Assert.Equal(job.Id, result.Value.OperationId);
+        RecognizedMealCreationModel saved = ResultAssert.Success(result);
         Assert.NotNull(input);
-        MealAiItemInput item = Assert.Single(Assert.Single(input.AiSessions).Items);
-        Assert.Equal("Apple", item.NameEn);
-        Assert.True(string.Equals(expectedLocalName, item.NameLocal, StringComparison.Ordinal),
-            $"Expected recognized meal save to retain the matched local label. Actual value: '{item.NameLocal}'.");
-        await create.Received(1).Handle(Arg.Is<CreateMealCommand>(command => command.UserId == owner.Value && command.Date == now &&
-            command.ImageAssetId == job.ImageAssetId && command.IsNutritionAutoCalculated && command.AiSessions.Count == 1 &&
-            command.AiSessions[0].Items[0].Calories == 52 && command.AiSessions[0].Items[0].Amount == 100), Arg.Any<CancellationToken>());
+        MealAiSessionInput session = Assert.Single(input.AiSessions);
+        MealAiItemInput item = Assert.Single(session.Items);
+        Assert.Multiple(
+            () => Assert.Equal(meal.Id.Value, saved.MealId),
+            () => Assert.Equal(job.Id, saved.OperationId),
+            () => Assert.Equal(owner.Value, input.UserId),
+            () => Assert.Equal(now, input.Date),
+            () => Assert.Equal(job.Description, input.Comment),
+            () => Assert.Equal(job.ImageAssetId, input.ImageAssetId),
+            () => Assert.True(input.IsNutritionAutoCalculated),
+            () => Assert.Equal(job.ImageAssetId, session.ImageAssetId),
+            () => Assert.Equal(job.UpdatedOnUtc, session.RecognizedAtUtc),
+            () => Assert.Equal("Photo", session.Source),
+            () => Assert.Equal(new MealAiItemInput("Apple", expectedLocalName, 100, "g", 52, 0.3, 0.2, 14, 2.4, 0), item));
+        await create.Received(1).Handle(Arg.Any<CreateMealCommand>(), Arg.Any<CancellationToken>());
         await receipts.Received(1).AddAsync(Arg.Is<MealRecognitionReceipt>(receipt => receipt.MealId == meal.Id &&
             receipt.MealVersion == 7 && receipt.RecognitionId == job.Id), Arg.Any<CancellationToken>());
-    }
-
-    private static FoodVisionModel? CreateVision(string scenario) {
-        if (string.Equals(scenario, "missing-vision", StringComparison.Ordinal)) {
-            return null;
-        }
-        var unrelated = new FoodVisionItemModel("Pear", "Груша", 100, "g", 0.9m);
-        if (string.Equals(scenario, "unmatched", StringComparison.Ordinal)) {
-            return new FoodVisionModel([unrelated]);
-        }
-        string localName = scenario switch {
-            "whitespace" => " ",
-            "overlong" => new string('я', 257),
-            _ => "  Яблоко  ",
-        };
-        return new FoodVisionModel([unrelated, new FoodVisionItemModel(" apple ", localName, 150, "g", 0.9m)]);
     }
 
     [Theory]
@@ -166,25 +180,29 @@ public sealed class CreateMealFromRecognitionTests {
     public async Task InvalidOrUnavailableRecognition_DoesNotCreateMeal(bool unavailable) {
         var owner = new UserId(Guid.NewGuid());
         DateTime now = DateTime.UtcNow;
-        FoodRecognitionJobModel job = CreateJob(owner, now);
+        CompletedFoodRecognitionModel job = CreateRecognition(owner, now);
         ISender reader = Substitute.For<ISender>();
         reader.Send(new GetCompletedFoodRecognitionQuery(UserId: owner.Value, JobId: job.Id), Arg.Any<CancellationToken>()).Returns(unavailable
-            ? Result.Failure<FoodRecognitionJobModel>(new Error("Ai.RecognitionNotReady", "Not ready.", ErrorKind.Conflict))
-            : Result.Success(job with { Nutrition = job.Nutrition! with { Items = [new FoodNutritionItemModel("Apple", -1, "g", 52, 0, 0, 14, 2, 0)] } }));
+            ? Result.Failure<CompletedFoodRecognitionModel>(new Error("Ai.RecognitionNotReady", "Not ready.", ErrorKind.Conflict))
+            : Result.Success(job with { Items = [new CompletedFoodRecognitionItemModel(
+                new FoodNutritionItemModel("Apple", -1, "g", 52, 0, 0, 14, 2, 0), [])], }));
         IRequestHandler<CreateMealCommand, Result<MealModel>> create = Substitute.For<IRequestHandler<CreateMealCommand, Result<MealModel>>>();
         var handler = new CreateMealFromRecognitionCommandHandler(new InlineTransactions(), Substitute.For<IMealRecognitionReceiptRepository>(), reader,
             create, Substitute.For<ICurrentUserAccessService>(), TimeProvider.System);
 
         Result<RecognizedMealCreationModel> result = await handler.Handle(new CreateMealFromRecognitionCommand(owner.Value, job.Id, now), CancellationToken.None);
 
-        Assert.True(result.IsFailure);
+        Error error = ResultAssert.Failure(result, unavailable ? "Ai.RecognitionNotReady" : "Meal.InvalidRecognitionResult");
+        Assert.Equal(unavailable ? ErrorKind.Conflict : ErrorKind.Validation, error.Kind);
         await create.DidNotReceive().Handle(Arg.Any<CreateMealCommand>(), Arg.Any<CancellationToken>());
     }
 
-    private static FoodRecognitionJobModel CreateJob(UserId owner, DateTime now) => new(Guid.NewGuid(), owner.Value, Guid.NewGuid(),
-        "https://images.example.com/apple.jpg", "Apple", "Succeeded", now, now,
-        new FoodVisionModel([new FoodVisionItemModel("Apple", "Яблоко", 100, "g", 0.9m)]),
-        new FoodNutritionModel(52, 0, 0, 14, 2, 0, [new FoodNutritionItemModel("Apple", 100, "g", 52, 0, 0, 14, 2, 0)]));
+    private static CompletedFoodRecognitionModel CreateRecognition(UserId owner, DateTime now, IReadOnlyList<string>? candidates = null) =>
+        new(Guid.NewGuid(), owner.Value, Guid.NewGuid(), "Apple", now, [
+            new CompletedFoodRecognitionItemModel(
+                new FoodNutritionItemModel("Apple", 100, "g", 52, 0.3m, 0.2m, 14, 2.4m, 0),
+                candidates ?? ["Яблоко"]),
+        ]);
 
     [ExcludeFromCodeCoverage]
     private sealed class InlineTransactions : IMealRecognitionTransactionRunner {

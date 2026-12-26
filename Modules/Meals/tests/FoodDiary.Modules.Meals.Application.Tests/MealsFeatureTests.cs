@@ -703,21 +703,21 @@ public partial class MealsFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class NoopProductLookupService : IProductLookupService {
-        public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetAccessibleByIdsAsync(
+    private sealed class NoopProductLookupService : IProductNutritionReadService {
+        public Task<IReadOnlyDictionary<ProductId, ProductNutritionSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<ProductId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>>(new Dictionary<ProductId, ProductOverviewReadItem>());
+            Task.FromResult<IReadOnlyDictionary<ProductId, ProductNutritionSnapshot>>(new Dictionary<ProductId, ProductNutritionSnapshot>());
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class NoopRecipeLookupService : IRecipeLookupService {
-        public Task<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>> GetAccessibleByIdsAsync(
+    private sealed class NoopRecipeLookupService : IRecipeNutritionReadService {
+        public Task<IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot>> GetAccessibleByIdsAsync(
             IEnumerable<RecipeId> ids,
             UserId userId,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<RecipeId, RecipeOverviewReadItem>>(new Dictionary<RecipeId, RecipeOverviewReadItem>());
+            Task.FromResult<IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot>>(new Dictionary<RecipeId, RecipeNutritionSnapshot>());
     }
 
     [ExcludeFromCodeCoverage]

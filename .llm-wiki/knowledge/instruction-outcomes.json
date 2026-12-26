@@ -5155,6 +5155,151 @@
       "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
       "previousEventHash": "b64d93da4f26cc4d18beb460ca28e75ad3cf8d6cc8f3e6d0c528c466b90745f3",
       "eventHash": "0a4896b0b3fff183b9fc7a84aca5ab778c90137db693c64e8ebc405709e3f4f4"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "ea1a6892ae594beea47eb9fa191ec2b5",
+      "workspace": ".artifacts/llm-wiki/tasks/narrow-module-reads",
+      "recordedAtUtc": "2026-12-26T22:42:23.1641348Z",
+      "completionFingerprint": "932b5702e0789ca26d3a146a877973ef25960f4c8fd7726df37b236f04aadd4c",
+      "retrospectiveHash": "9f811e03b2f91d9deb811f09169ac83760249917062124d788dbecbf1550093e",
+      "instructionSetFingerprint": "9d2900ee9e9ee705edb19f51e77da336944a8799c3ef0831b7b8b645fb560156",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86"
+        },
+        {
+          "path": "FoodDiary.ReadModel.Composition/AGENTS.md",
+          "fingerprint": "9ef5a658bccdfe9bd86f824d07ca349b1183733dd5b51ff1f3143ccda0395d3b"
+        },
+        {
+          "path": "Hosts/tests/AGENTS.md",
+          "fingerprint": "3430eb639acde7b34b2a978d180d7ec3236b8322793784d6392a2d6281afda5d"
+        },
+        {
+          "path": "Modules/Ai/Application.Abstractions/AGENTS.md",
+          "fingerprint": "8a9623fa8ebd78a378fe0ef9402dcff8babd2bc634ada11041d62d8d8f6817a6"
+        },
+        {
+          "path": "Modules/Ai/Application/AGENTS.md",
+          "fingerprint": "6cedc66a0ada4924170c846b66a7e7863b21d16d81fdccf371858cc87d6d3e07"
+        },
+        {
+          "path": "Modules/Ai/Contracts/AGENTS.md",
+          "fingerprint": "bade1f306c96edc94169d10a67efb6b227b0eac7015c292dfcd62108b6dd9582"
+        },
+        {
+          "path": "Modules/Ai/tests/AGENTS.md",
+          "fingerprint": "be1def975dace667a9b8efd302859fd00ccbc496e240860ed92e9f72d190a2d2"
+        },
+        {
+          "path": "Modules/Dietologist/AGENTS.md",
+          "fingerprint": "726c5fa09e76079714be862c74ff2fed7dbdd57427b8eb5f3f71a0bdb748ef84"
+        },
+        {
+          "path": "Modules/Dietologist/Application/AGENTS.md",
+          "fingerprint": "3b69448372157f161b62c9ed1686bd95276fdff75d015384b55a28f73096bd3c"
+        },
+        {
+          "path": "Modules/MealPlanning/Application/AGENTS.md",
+          "fingerprint": "aed528c022e8c0d54a7369f5a1f080a1dcd7c9bb509dbc9f364bcccbd88d67e2"
+        },
+        {
+          "path": "Modules/MealPlanning/tests/AGENTS.md",
+          "fingerprint": "aa99df5eefa1475a104c813f64142d12489a68c4f4d870f5ceb6a484417ccd5c"
+        },
+        {
+          "path": "Modules/Meals/Application/AGENTS.md",
+          "fingerprint": "e0011222ccbf60225e4ac1e1fac901d862357f8be47416a6af20b4946c323274"
+        },
+        {
+          "path": "Modules/Meals/tests/AGENTS.md",
+          "fingerprint": "370f31f8faa6519e05003f9351fabda41a83e60e4364a066df4143629e5fd864"
+        },
+        {
+          "path": "Modules/Products/Contracts/AGENTS.md",
+          "fingerprint": "64c0bcf794391aa5056e64aa73d0fe8c8c7daddeaad85da6722704e2c839ccdb"
+        },
+        {
+          "path": "Modules/Products/Infrastructure/AGENTS.md",
+          "fingerprint": "9f196b7daedfc6d3d3e0d7f6edc113b5ecf321ca711baa2c8f2e320bd1296851"
+        },
+        {
+          "path": "Modules/Products/tests/AGENTS.md",
+          "fingerprint": "9ce8d85fc2ba7e708cb3c26bbaba61480137a21769ad9d751548019b153ca50a"
+        },
+        {
+          "path": "Modules/RecipeCommunity/AGENTS.md",
+          "fingerprint": "5a65c109255d8351a2d56c161f77d9145e18f6fd01d37cc682f82a382e706d9a"
+        },
+        {
+          "path": "Modules/RecipeCommunity/Application/AGENTS.md",
+          "fingerprint": "bd61efba28a8eb0c5b46a7ec61a3201ae671e3097507cad3f643e1d493af7d95"
+        },
+        {
+          "path": "Modules/Recipes/Application/AGENTS.md",
+          "fingerprint": "9a3847894dfecc868abb78da07ea22dd3d28f158ff832278ddce0161c2b22caa"
+        },
+        {
+          "path": "Modules/Recipes/Contracts/AGENTS.md",
+          "fingerprint": "f26601d1f410205d500da1cf1b9c3bc66fda7846eb92239e3a426e161d21aa8c"
+        },
+        {
+          "path": "Modules/Recipes/Infrastructure/AGENTS.md",
+          "fingerprint": "a9c3050b1c99f8a2990d77e6e6f7cb8fb177ed4b8d3920a7653c6c52b5315bfd"
+        },
+        {
+          "path": "Modules/Recipes/tests/AGENTS.md",
+          "fingerprint": "98f2706729d1d147a284fc68f791b96460088e3988aa3e324d1979e4ae500f13"
+        },
+        {
+          "path": "Modules/Users/Application/AGENTS.md",
+          "fingerprint": "0da845f64568763e8a7a36e266c271e7a20fc53ba54182155e504fb00cdba427"
+        },
+        {
+          "path": "Modules/Users/Contracts/AGENTS.md",
+          "fingerprint": "5d48b01b5b2266885214323a1c04d3d7114df68bb521531e8ae48e832aae69a8"
+        },
+        {
+          "path": "Modules/Users/Infrastructure/AGENTS.md",
+          "fingerprint": "a3bad077b3b65035dc487e91c47ad2caa1728ef04c5e979e08ac9e6955dc3f2f"
+        },
+        {
+          "path": "Modules/Users/tests/AGENTS.md",
+          "fingerprint": "fae0bdd325f30947aab0897ec69cf507afd35bd1e7affcba8c1a811125253c15"
+        },
+        {
+          "path": "Platform/tests/AGENTS.md",
+          "fingerprint": "c9d02dd67975643efed7054fb7ea1a0dcca9151f09fbf33b3bf41b96bd7ad575"
+        },
+        {
+          "path": "Tooling/tests/FoodDiary.ArchitectureTests/AGENTS.md",
+          "fingerprint": "eaf9fb10ca83e603199647f0da6e10e09436c75c5d36e4fcf76f92102464eb35"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "critical",
+        "complexityScore": 87,
+        "complexityBandUpperBound": 100,
+        "cohortKey": "critical|complexity<=100",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 68.75,
+        "quality": "good",
+        "readinessScore": 100.0,
+        "confidenceScore": 90.0,
+        "critiqueScore": 85.0,
+        "verificationScore": 0.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": false,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "0a4896b0b3fff183b9fc7a84aca5ab778c90137db693c64e8ebc405709e3f4f4",
+      "eventHash": "0f5ca8ed685bdaee800f7c8a8937675f23c4f062dd569ecfc9aec4b5011183fb"
     }
   ]
 }

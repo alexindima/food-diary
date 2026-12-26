@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Users.Contracts.Models;

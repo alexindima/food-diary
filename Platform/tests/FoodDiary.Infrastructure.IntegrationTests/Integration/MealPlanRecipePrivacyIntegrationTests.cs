@@ -279,7 +279,7 @@ public sealed partial class MealPlanRecipePrivacyIntegrationTests(PostgresDataba
         var editHandler = new UpdateRecipeCommandHandler(editingProvider.GetRequiredService<IRecipeReadRepository>(),
             editingProvider.GetRequiredService<IRecipeWriteRepository>(), editingProvider.GetRequiredService<IRecipeNutritionWriter>(),
             Substitute.For<IImageAssetCleanupService>(), new OwnedUserAccess(author.Id), imageAccess,
-            Substitute.For<IProductLookupService>(), Substitute.For<IRecipeLookupService>(), editRunner);
+            Substitute.For<IProductMeasurementReadService>(), Substitute.For<IRecipeLookupService>(), editRunner);
         var save = new SaveCatalogMealPlanCommand(Id: null, "Race", Description: null, "Balanced", 1, TargetCaloriesPerDay: null,
             IsPublished: true, [new CatalogDayInput(1, [new CatalogMealInput("Lunch", recipe.Id.Value, 1)])]);
         var edit = new UpdateRecipeCommand(author.Id.Value, recipe.Id.Value, "After private", Description: null, ClearDescription: false,
