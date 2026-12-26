@@ -144,6 +144,7 @@ Before merging frontend style changes:
 - Repeated radii use `--fd-radius-*` tokens.
 - Repeated shadows/effects use `--fd-shadow-*` or effect tokens.
 - Component SCSS stays local and does not recreate UI kit primitives.
+- For data-driven SPA pages, check [initial loading](#initial-page-loading) against the loaded layout on desktop and mobile.
 - Storybook docs/examples are updated when a shared pattern or token group changes.
 
 ## Useful Audit Commands
@@ -166,6 +167,20 @@ wrappers so they do not consume a flex/grid gap. Custom page headers follow the
 same token. On short pages, unused viewport height is separate from content padding.
 
 Use `--fd-space-page-card-gap` or `fd-gap-page-card` for horizontal and vertical gaps between peer cards on every page, including catalog grids and profile sections. It follows the selected UI density: 16–24px in classic and 12–16px in modern. Dashboard gap tokens and the default page-body gap alias this shared value. Keep `--fd-space-card-content-gap` for content inside cards and `--fd-space-page-section-gap` for deliberately separate page sections.
+
+## Initial Page Loading
+
+Apply this pattern when adding or redesigning a data-driven SPA page.
+
+- Show a skeleton only while the first request is pending and the view has no usable data. Keep the page header and other ready sections in place. Render the empty or error state as soon as the request settles. Never delay rendering to keep a skeleton visible.
+- During refresh, filtering or pagination, preserve the visible layout. Mark the updating region busy and temporarily disable only conflicting actions. Keep the rest of the page usable.
+- The page owns the grid, card order and visibility. Reuse its containers, spacing tokens, breakpoints and known user preferences in both states. Reserve space for predictable content and avoid guessing conditions that require the response.
+- For configurable pages, pass `initialLoading` to the widget frame. Keep the placeholder beside the widget and instantiate the real content lazily with `@if` or `ng-template`. This keeps charts, timers and secondary requests idle during loading. See the [dashboard widget frame](src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html). For a fixed layout, a [feature skeleton](src/app/features/goals/pages/goals-editor/goals-skeleton.html) can share the page's layout styles.
+- Use one [`fd-page-skeleton`](src/app/components/shared/page-skeleton/page-skeleton.html) around the placeholders and [`fd-skeleton`](src/app/components/shared/skeleton/skeleton.ts) for shapes. The wrapper announces one localized loading status, hides decorative content from assistive technology and provides one optional fade. Keep placeholders free of interactive controls and per-shape animations. Respect reduced motion.
+
+When adding a page or changing its layout, add or update its scenario in [page-skeletons.spec.ts](e2e/client-smoke/page-skeletons.spec.ts). Hold the first response, compare the position and size of key sections before and after release at 390px and 1440px, and check overflow, accessibility and reduced motion. Cover refresh, empty and error states in feature tests.
+
+Run the focused checks from `FoodDiary.Web.Client` with `npm run test:e2e:client:smoke -- page-skeletons.spec.ts`.
 
 ## Responsive Control And Header Sizes
 

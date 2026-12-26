@@ -28,11 +28,9 @@
         @if (hasLoadError()) {
             <fd-error-state (retry)="reload()" />
         } @else if (isLoadingGoals()) {
-            <div class="goals__skeleton">
-                <fd-skeleton-card />
-                <fd-skeleton-card />
-                <fd-skeleton-card />
-            </div>
+            <fd-page-skeleton>
+                <fd-goals-skeleton />
+            </fd-page-skeleton>
         } @else {
             <fd-goals-editor
                 [calories]="calorieTarget()"

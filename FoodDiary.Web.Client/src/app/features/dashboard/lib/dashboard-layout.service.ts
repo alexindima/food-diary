@@ -64,6 +64,13 @@ export class DashboardLayoutService {
         this.viewportWidth.set(width);
     }
 
+    // The profile can arrive before the dashboard. Keep the snapshot authoritative for the editor.
+    public loadingBlocks(profileLayout: DashboardLayoutSettings | null): string[] {
+        const layout = this.layoutInitialized() ? this.layoutSettings() : this.normalizeLayout(profileLayout);
+        const blocks = layout[this.layoutKey()];
+        return blocks.includes(HIDDEN_NUTRITION_BLOCK) ? blocks.filter(id => id !== HIDDEN_NUTRITION_BLOCK) : [...blocks, 'nutrition'];
+    }
+
     public initializeLayout(layout: DashboardLayoutSettings | null): void {
         if (this.layoutInitialized()) {
             return;

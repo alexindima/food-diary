@@ -4,19 +4,21 @@
         [state]="state()"
         (blockActivated)="isEditingLayout() && blockClick.emit()"
     >
-        <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
-            @if (isEditingLayout() && !session()) {
-                <div class="dashboard__fasting-preview">
-                    <fd-fasting-panorama [minuteOfDay]="0" />
-                </div>
-            } @else {
-                <fd-dashboard-fasting-card
-                    class="dashboard__card dashboard__card--fasting"
-                    [session]="session()"
-                    (navigate)="blockClick.emit()"
-                    (refresh)="refresh.emit()"
-                />
-            }
-        </fd-dashboard-card-shell>
+        <ng-template>
+            <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
+                @if (isEditingLayout() && !session()) {
+                    <div class="dashboard__fasting-preview">
+                        <fd-fasting-panorama [minuteOfDay]="0" />
+                    </div>
+                } @else {
+                    <fd-dashboard-fasting-card
+                        class="dashboard__card dashboard__card--fasting"
+                        [session]="session()"
+                        (navigate)="blockClick.emit()"
+                        (refresh)="refresh.emit()"
+                    />
+                }
+            </fd-dashboard-card-shell>
+        </ng-template>
     </fd-dashboard-block>
 }

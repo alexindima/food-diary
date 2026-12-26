@@ -18,6 +18,8 @@ import type { Badge, GamificationData, WeeklyGoalProgress } from '../../models/g
 import { GamificationPageComponent } from './gamification-page';
 
 const CURRENT_STREAK = 3;
+const CATEGORY_COUNT = 4;
+const MEDAL_COUNT = 20;
 const LONGEST_STREAK = 12;
 const TOTAL_MEALS_LOGGED = 48;
 const HEALTH_SCORE = 76;
@@ -82,12 +84,23 @@ describe('GamificationPageComponent', () => {
         expect(element.querySelector('button[data-badge="streak_3"]')).toBeInstanceOf(HTMLButtonElement);
     });
 
-    it('renders loading state', () => {
+    it('reserves the reward, stats and medal rows until progress arrives', () => {
         facade.isLoading.set(true);
         const fixture = createComponent();
         const element = getElement(fixture);
 
-        expect(element.textContent).toContain('GAMIFICATION.LOADING');
+        const loading = requireElement(element.querySelector('fd-page-skeleton'));
+        expect(loading.querySelector('.habit-path__hero fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(loading.querySelector('.habit-path__stats fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(loading.querySelectorAll('.shelf__row')).toHaveLength(CATEGORY_COUNT);
+        expect(loading.querySelectorAll('.medal__art fd-skeleton')).toHaveLength(MEDAL_COUNT);
+        expect(loading.querySelector('button')).toBeNull();
+        expect(element.querySelector('.gamification__summary')).toBeNull();
+
+        facade.isLoading.set(false);
+        fixture.detectChanges();
+        expect(element.querySelector('fd-page-skeleton')).toBeNull();
+        expect(element.querySelector('button[data-badge]')).toBeInstanceOf(HTMLButtonElement);
     });
 
     it('hides achievement metrics on failure and offers retry', () => {
@@ -148,7 +161,7 @@ describe('Gamification progress route', () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/gamification', GamificationPageComponent);
         const firstLoad = http.expectOne(request => request.method === 'GET' && request.url === environment.apiUrls.gamification);
-        expect(harness.routeNativeElement?.textContent).toContain('GAMIFICATION.LOADING');
+        expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
 
         await harness.navigateByUrl('/other', ProgressExitFixtureComponent);
         expect(firstLoad.cancelled).toBe(true);
@@ -167,7 +180,7 @@ describe('Gamification progress route', () => {
         harness.detectChanges();
 
         expect(harness.routeNativeElement?.querySelector('button[data-badge="streak_3"]')).toBeInstanceOf(HTMLButtonElement);
-        expect(harness.routeNativeElement?.textContent).not.toContain('GAMIFICATION.LOADING');
+        expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
         http.verify();
     });
 });
@@ -186,11 +199,12 @@ describe('Rendered Progress retry and achievement ownership', () => {
         await redrawProgressAsync(harness);
         expect(host.querySelector('[role="alert"]')?.textContent).toContain('GAMIFICATION.LOAD_ERROR');
         expect(host.querySelector('fd-gamification-habit-path')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
 
         const retry = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === 'ERRORS.RETRY');
         requireElement(retry).click();
         harness.detectChanges();
-        expect(host.textContent).toContain('GAMIFICATION.LOADING');
+        expect(host.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('[role="alert"]')).toBeNull();
         expectProgressRequest(http).flush(PROGRESS);
         await redrawProgressAsync(harness);

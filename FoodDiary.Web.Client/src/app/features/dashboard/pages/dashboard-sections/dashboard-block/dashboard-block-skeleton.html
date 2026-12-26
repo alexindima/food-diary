@@ -1,0 +1,55 @@
+@switch (kind()) {
+    @case ('summary') {
+        <fd-dashboard-summary-skeleton />
+    }
+    @case ('meals') {
+        <div class="meals-title fd-row fd-align-center fd-justify-between">
+            <fd-skeleton width="8rem" />
+            <fd-skeleton width="5rem" />
+        </div>
+        <div class="panel meals">
+            @for (slot of [1, 2, 3]; track slot) {
+                <div class="meal fd-row fd-align-center fd-gap-sm">
+                    <fd-skeleton variant="circle" width="2rem" height="2rem" />
+                    <fd-skeleton width="5rem" />
+                    <fd-skeleton class="meal-action" width="4rem" height=".75rem" />
+                </div>
+            }
+        </div>
+    }
+    @case ('hydration') {
+        <div class="panel water">
+            <div class="fd-row fd-align-center fd-justify-between">
+                <fd-skeleton width="4rem" />
+                <fd-skeleton width="5rem" height=".75rem" />
+            </div>
+            <div class="volume fd-row fd-align-center fd-justify-between">
+                <div class="fd-stack fd-gap-sm">
+                    <fd-skeleton width="7rem" height="2rem" />
+                    <fd-skeleton width="5rem" height=".75rem" />
+                    <fd-skeleton width="8rem" />
+                </div>
+                <fd-skeleton variant="rect" width="4.5rem" height="100%" />
+            </div>
+            <div class="portions fd-grid fd-gap-sm">
+                <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
+                <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
+            </div>
+        </div>
+    }
+    @default {
+        <div class="panel metric fd-stack fd-gap-md">
+            <div class="fd-row fd-align-center fd-justify-between">
+                <fd-skeleton width="7rem" />
+                <fd-skeleton width="4rem" height=".75rem" />
+            </div>
+            <fd-skeleton width="38%" height="2rem" />
+            <fd-skeleton width="62%" height=".75rem" />
+            <fd-skeleton class="detail" variant="rect" height="100%" />
+            <div class="fd-row fd-align-center fd-justify-between">
+                <fd-skeleton width="5rem" height=".75rem" />
+                <fd-skeleton variant="rect" width="5rem" height="var(--fd-size-control-sm)" />
+            </div>
+        </div>
+    }
+}

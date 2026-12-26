@@ -20,6 +20,7 @@ export type DashboardBlockId =
 
 export type DashboardBlockState = {
     blockId: DashboardBlockId;
+    initialLoading?: boolean;
     compact: boolean;
     ariaDescription: string | null;
     hidden: boolean;

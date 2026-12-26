@@ -1,0 +1,86 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.panel {
+    padding: var(--fd-space-md);
+    background: var(--fd-bg-card-surface);
+    border-radius: var(--fd-radius-card);
+    border: var(--fd-border-strong);
+    box-shadow: var(--fd-shadow-sm);
+}
+
+.meals-title {
+    min-height: var(--fd-size-control-sm);
+    margin-bottom: var(--fd-space-xxs);
+}
+
+.meals {
+    padding-block: var(--fd-space-xxs);
+}
+
+.meal {
+    min-height: 3.4rem;
+
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+}
+
+.meal-action {
+    margin-inline-start: auto;
+}
+
+.water {
+    display: grid;
+    grid-template-rows: var(--fd-size-control-sm) minmax(0, 1fr) auto;
+    gap: var(--fd-space-sm);
+    height: 17.125rem;
+}
+
+.volume {
+    padding-inline-end: var(--fd-space-md);
+
+    > fd-skeleton {
+        height: 100%;
+    }
+}
+
+.portions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.metric {
+    height: 17.125rem;
+}
+
+.detail {
+    flex: 1;
+}
+
+:host([data-skeleton='tdee']) .metric,
+:host([data-skeleton='fasting']) .metric {
+    height: 19.75rem;
+}
+
+:host([data-skeleton='advice']) .metric {
+    height: 14rem;
+}
+
+:host([data-skeleton='nutrition']) .metric {
+    height: 27.25rem;
+}
+
+@container (width < 300px) {
+    .volume {
+        padding-inline-end: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .water {
+        height: 15.75rem;
+    }
+}

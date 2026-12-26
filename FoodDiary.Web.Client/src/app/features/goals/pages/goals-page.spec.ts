@@ -17,6 +17,8 @@ import { GoalsEditorComponent } from './goals-editor/goals-editor';
 import { GoalsPageComponent } from './goals-page';
 
 const CALORIE_TARGET = 2100;
+const GOAL_CARD_COUNT = 4;
+const NUTRIENT_COUNT = 4;
 const WATER_TARGET = 2200;
 const BODY_WEIGHT = 72;
 const FIBER_TARGET = 30;
@@ -26,6 +28,25 @@ const NEWER_WATER_TARGET = 3000;
 const EDITED_CALORIE_TARGET = 2500;
 
 let facade: GoalsFacadeMock;
+
+describe('GoalsPageComponent loading', () => {
+    beforeEach(setupGoalsPageAsync);
+
+    it('reserves the editor layout without controls until goals arrive', () => {
+        facade.isLoadingGoals.set(true);
+        const fixture = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelectorAll('fd-page-skeleton fd-ui-card')).toHaveLength(GOAL_CARD_COUNT);
+        expect(host.querySelectorAll('fd-page-skeleton .orbit > [data-key]')).toHaveLength(NUTRIENT_COUNT);
+        expect(host.querySelector('fd-page-skeleton .orbit__ring')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-goals-editor, fd-page-skeleton :is(input, button)')).toBeNull();
+
+        facade.isLoadingGoals.set(false);
+        fixture.detectChanges();
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(getEditor(fixture).calories()).toBe(CALORIE_TARGET);
+    });
+});
 
 describe('GoalsPageComponent', () => {
     beforeEach(setupGoalsPageAsync);

@@ -5,21 +5,23 @@
         [state]="state()"
         (blockActivated)="blockToggle.emit()"
     >
-        <fd-meal-timeline
-            fdDashboardBlockContent
-            [state]="state()"
-            [entries]="entries()"
-            [emptyKey]="previewState().emptyKey"
-            [showDateActions]="previewState().showDateActions"
-            [showEmptyState]="previewState().showEmptyState"
-            [isAiMealSaving]="isAiMealSaving()"
-            [aiMealClearToken]="aiMealClearToken()"
-            [favoriteLoadingIds]="favoriteLoadingIds()"
-            (favoriteToggle)="favoriteToggle.emit($event)"
-            (viewAll)="viewAll.emit()"
-            (add)="add.emit($event)"
-            (aiMealCreateRequested)="aiMealCreateRequested.emit($event)"
-            (open)="open.emit($event)"
-        />
+        <ng-template>
+            <fd-meal-timeline
+                fdDashboardBlockContent
+                [state]="state()"
+                [entries]="entries()"
+                [emptyKey]="previewState().emptyKey"
+                [showDateActions]="previewState().showDateActions"
+                [showEmptyState]="previewState().showEmptyState"
+                [isAiMealSaving]="isAiMealSaving()"
+                [aiMealClearToken]="aiMealClearToken()"
+                [favoriteLoadingIds]="favoriteLoadingIds()"
+                (favoriteToggle)="favoriteToggle.emit($event)"
+                (viewAll)="viewAll.emit()"
+                (add)="add.emit($event)"
+                (aiMealCreateRequested)="aiMealCreateRequested.emit($event)"
+                (open)="open.emit($event)"
+            />
+        </ng-template>
     </fd-dashboard-block>
 }

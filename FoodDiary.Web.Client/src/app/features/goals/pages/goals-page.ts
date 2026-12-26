@@ -8,13 +8,14 @@ import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { ErrorStateComponent } from '../../../components/shared/error-state/error-state';
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
-import { SkeletonCardComponent } from '../../../components/shared/skeleton-card/skeleton-card';
+import { PageSkeletonComponent } from '../../../components/shared/page-skeleton/page-skeleton';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { GoalsFacade, type MacroKey, type MacroPresetKey } from '../lib/goals.facade';
 import { GoalsEditorComponent } from './goals-editor/goals-editor';
 import { calculateMacroPercent } from './goals-editor/goals-editor.models';
+import { GoalsSkeletonComponent } from './goals-editor/goals-skeleton';
 import { GOALS_TOUR } from './goals-page-lib/goals-tour';
 
 @Component({
@@ -27,7 +28,8 @@ import { GOALS_TOUR } from './goals-page-lib/goals-tour';
         PageBodyComponent,
         FdPageContainerDirective,
         ErrorStateComponent,
-        SkeletonCardComponent,
+        PageSkeletonComponent,
+        GoalsSkeletonComponent,
         GoalsEditorComponent,
     ],
     templateUrl: './goals-page.html',

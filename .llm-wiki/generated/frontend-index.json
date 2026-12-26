@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3267,
-    "symbols": 1007,
+    "typescriptFiles": 3275,
+    "symbols": 1014,
     "routes": 120,
     "features": 47,
-    "specs": 1044,
+    "specs": 1045,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 595,
+      "Component": 602,
       "Directive": 24,
       "Facade": 96,
       "Other": 48,
@@ -671,6 +671,7 @@
         "DashboardBlockComponent",
         "DashboardBlockContentDirective",
         "DashboardBlockHostDirective",
+        "DashboardBlockSkeletonComponent",
         "DashboardCardShellComponent",
         "DashboardComponent",
         "DashboardCycleBlockComponent",
@@ -687,10 +688,12 @@
         "DashboardNutritionDialogFacade",
         "DashboardPasskeyPromotionComponent",
         "DashboardQuickAddComponent",
+        "DashboardQuickAddSkeletonComponent",
         "DashboardService",
         "DashboardSetupCardComponent",
         "DashboardSetupFacade",
         "DashboardSummaryBlockComponent",
+        "DashboardSummarySkeletonComponent",
         "DashboardTdeeBlockComponent",
         "DashboardTrendBlockComponent",
         "FastingPanoramaComponent",
@@ -916,7 +919,8 @@
         "GamificationFacade",
         "GamificationHabitPathComponent",
         "GamificationPageComponent",
-        "GamificationService"
+        "GamificationService",
+        "GamificationSkeletonComponent"
       ],
       "routes": [
         ""
@@ -947,7 +951,8 @@
         "GoalsNutritionCardComponent",
         "GoalsPageComponent",
         "GoalsService",
-        "GoalsSideCardsComponent"
+        "GoalsSideCardsComponent",
+        "GoalsSkeletonComponent"
       ],
       "routes": [
         ""
@@ -994,7 +999,8 @@
         "LessonsListFiltersComponent",
         "LessonsListGridComponent",
         "LessonsListPageComponent",
-        "LessonsListProgressComponent"
+        "LessonsListProgressComponent",
+        "LessonsListSkeletonComponent"
       ],
       "routes": [
         "",
@@ -4227,6 +4233,13 @@
       "line": 18
     },
     {
+      "name": "PageSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-page-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "line": 12
+    },
+    {
       "name": "PeriodFilterComponent",
       "role": "Component",
       "selector": "fd-period-filter",
@@ -5053,11 +5066,18 @@
       "line": 16
     },
     {
+      "name": "DashboardBlockSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-block-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
+      "line": 14
+    },
+    {
       "name": "DashboardBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.ts",
-      "line": 32
+      "line": 34
     },
     {
       "name": "DashboardCycleBlockComponent",
@@ -5102,6 +5122,13 @@
       "line": 20
     },
     {
+      "name": "DashboardQuickAddSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-quick-add-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.ts",
+      "line": 13
+    },
+    {
       "name": "DashboardQuickAddComponent",
       "role": "Component",
       "selector": "fd-dashboard-quick-add",
@@ -5114,6 +5141,13 @@
       "selector": "fd-dashboard-summary-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.ts",
       "line": 16
+    },
+    {
+      "name": "DashboardSummarySkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-summary-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.ts",
+      "line": 12
     },
     {
       "name": "DashboardTdeeBlockComponent",
@@ -5134,7 +5168,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 120
+      "line": 124
     },
     {
       "name": "DietologistService",
@@ -5536,11 +5570,18 @@
       "line": 17
     },
     {
+      "name": "GamificationSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-gamification-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.ts",
+      "line": 15
+    },
+    {
       "name": "GamificationPageComponent",
       "role": "Component",
       "selector": "fd-gamification-page",
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.ts",
-      "line": 34
+      "line": 38
     },
     {
       "name": "GoalsService",
@@ -5634,11 +5675,18 @@
       "line": 51
     },
     {
+      "name": "GoalsSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-goals-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.ts",
+      "line": 13
+    },
+    {
       "name": "GoalsPageComponent",
       "role": "Component",
       "selector": "fd-goals-page",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.ts",
-      "line": 38
+      "line": 40
     },
     {
       "name": "HydrationService",
@@ -5694,7 +5742,7 @@
       "role": "Component",
       "selector": "fd-lessons-list-page",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.ts",
-      "line": 63
+      "line": 67
     },
     {
       "name": "LessonsListFiltersComponent",
@@ -5716,6 +5764,13 @@
       "selector": "fd-lessons-list-progress",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.ts",
       "line": 17
+    },
+    {
+      "name": "LessonsListSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-lessons-list-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.ts",
+      "line": 18
     },
     {
       "name": "MealPlanService",

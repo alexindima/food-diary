@@ -1,0 +1,118 @@
+@use 'goals-editor';
+@use 'goals-orbit';
+
+fd-ui-card {
+    --fd-space-card-padding-x: var(--fd-space-md);
+    --fd-space-card-padding-y: var(--fd-space-md);
+    --fd-card-density-default-padding-bottom: var(--fd-space-md);
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.goals-editor__nutrition {
+    --fd-space-card-content-gap: var(--fd-space-md);
+    container-name: nutrition;
+}
+
+.card-title {
+    display: grid;
+    align-items: center;
+    min-height: 1lh;
+}
+
+.nutrition-heading {
+    flex-wrap: wrap;
+
+    &__actions {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        width: 46%;
+        gap: var(--fd-space-xs);
+    }
+}
+
+.orbit {
+    --macro-height: 7.125rem;
+}
+
+.dial {
+    position: absolute;
+    inset: 0;
+    mask: radial-gradient(closest-side, transparent 68%, currentColor 69% 87%, transparent 88%);
+}
+
+.balance {
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-sm);
+}
+
+.summary {
+    width: 50%;
+
+    fd-skeleton {
+        display: grid;
+        align-items: center;
+        min-height: 1lh;
+    }
+}
+
+.water {
+    --glass-height: 6.5rem;
+    display: grid;
+    grid-template-columns: 1fr 20%;
+    align-items: center;
+    padding-inline-end: var(--fd-space-md);
+}
+
+.portions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.body-row {
+    display: grid;
+    grid-template-columns: auto 1fr 32%;
+    gap: var(--fd-space-sm);
+    align-items: center;
+    min-height: var(--fd-size-control-lg);
+}
+
+@container nutrition (max-width: 550px) {
+    .orbit {
+        --macro-height: 6.125rem;
+    }
+
+    @media (any-pointer: coarse) {
+        .orbit {
+            --macro-height: 6.5rem;
+        }
+    }
+}
+
+@container nutrition (max-width: 495px) {
+    .balance {
+        flex-wrap: wrap;
+    }
+
+    .summary {
+        display: grid;
+        grid-template-columns: 55fr 45fr;
+        width: 100%;
+    }
+}
+
+@container nutrition (max-width: 424px) {
+    .nutrition-heading__actions {
+        width: 100%;
+    }
+}
+
+@container goals-editor (max-width: 685px) {
+    .water {
+        --glass-height: 6rem;
+    }
+
+    .body-row {
+        min-height: calc(var(--fd-size-control-lg) + var(--fd-space-xs));
+    }
+}

@@ -20,11 +20,11 @@
                 display: none;
             }
         }
-    }
 
-    &__loader {
-        margin: 0;
-        padding: var(--fd-space-section-state-compact-padding);
-        color: var(--fd-color-text-muted);
+        @media (max-width: 340px) {
+            fd-ui-icon {
+                display: none;
+            }
+        }
     }
 }

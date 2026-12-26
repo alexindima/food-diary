@@ -1,0 +1,43 @@
+<div class="habit-path">
+    <fd-ui-card class="habit-path__hero-card">
+        <div class="habit-path__hero">
+            <div class="habit-path__next">
+                <span class="placeholder-line fd-ui-body-sm"><fd-skeleton width="65%" height="0.8em" /></span>
+                <h2 class="placeholder-line"><fd-skeleton width="85%" height="0.85em" /></h2>
+                <fd-skeleton height="var(--fd-space-sm)" borderRadius="var(--fd-radius-pill)" />
+                <div class="habit-path__remaining fd-ui-body-sm">
+                    <fd-skeleton width="7em" height="0.8em" />
+                    <fd-skeleton width="3em" height="0.8em" />
+                </div>
+            </div>
+            <fd-skeleton class="trophy-placeholder" height="100%" borderRadius="50%" />
+        </div>
+        <div class="habit-path__stats fd-ui-body-sm">
+            <span><fd-skeleton width="11em" height="0.8em" /></span>
+            <span class="habit-path__record"><fd-skeleton width="9em" height="0.8em" /></span>
+            <span class="habit-path__total"><fd-skeleton width="11em" height="0.8em" /></span>
+        </div>
+    </fd-ui-card>
+    <div>
+        <div class="collection-heading fd-ui-section-title placeholder-line"><fd-skeleton width="6em" /></div>
+        <fd-ui-card class="collection">
+            @for (shelf of shelves; track $index) {
+                <div class="shelf">
+                    <div class="shelf__row">
+                        <header>
+                            <div class="fd-ui-card-title placeholder-line"><fd-skeleton width="6em" height="0.8em" /></div>
+                            <div class="fd-ui-body-sm placeholder-line"><fd-skeleton width="3em" height="0.8em" /></div>
+                        </header>
+                        <div class="shelf__medals">
+                            @for (slot of shelf; track slot) {
+                                <div class="medal">
+                                    <span class="medal__art"><fd-skeleton height="100%" borderRadius="50%" /></span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </fd-ui-card>
+    </div>
+</div>

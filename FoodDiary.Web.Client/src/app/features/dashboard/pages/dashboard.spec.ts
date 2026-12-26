@@ -68,16 +68,16 @@ describe('Dashboard page composition', () => {
 });
 
 describe('Dashboard page composition loading', () => {
-    it('renders an initial loader without actionable cards, then keeps existing cards during refresh', async () => {
+    it('marks only the initial load for placeholders, then keeps existing cards during refresh', async () => {
         const { facade, fixture, host } = await setupAsync();
         facade.isLoading.set(true);
         facade.hasSnapshot.set(false);
         fixture.detectChanges();
-        expect(host.querySelector('.dashboard__loader')).not.toBeNull();
-        expect(host.querySelector('fd-dashboard-summary-block')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton fd-dashboard-summary-block')).not.toBeNull();
+        expect(host.querySelector('fd-dashboard-quick-add, .dashboard__refresh-overlay')).toBeNull();
         facade.hasSnapshot.set(true);
         fixture.detectChanges();
-        expect(host.querySelector('.dashboard__loader')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
         expect(host.querySelector('fd-dashboard-summary-block')).not.toBeNull();
         expect(host.querySelector('.dashboard__refresh-overlay[role="status"]')).not.toBeNull();
     });
@@ -629,6 +629,7 @@ class DashboardTestState {
         hasLayoutChanges: signal(false),
         layoutKey: signal<'web' | 'mobile'>('web'),
         visibleBlocks: signal(['summary', 'meals', 'hydration', 'tdee']),
+        loadingBlocks: vi.fn(() => ['summary', 'meals', 'hydration', 'tdee']),
         hasAsideBlocks: signal(true),
         shouldRenderBlock: vi.fn(() => true),
         isBlockVisible: vi.fn(() => true),

@@ -1,0 +1,69 @@
+@use 'variables' as variables;
+
+.catalogue-placeholder {
+    container: catalogue / inline-size;
+    gap: var(--fd-layout-page-section-spacing);
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    min-height: 1lh;
+
+    fd-skeleton {
+        flex: 1;
+    }
+}
+
+.academy-progress__title {
+    width: 100%;
+    display: grid;
+    align-items: center;
+}
+
+.book-placeholder {
+    position: absolute;
+    inset-inline-end: 6%;
+    width: min(18%, 10rem);
+    height: 58%;
+}
+
+.articles-heading {
+    min-height: var(--fd-size-control-xxs);
+    margin-bottom: var(--fd-space-card-content-gap);
+}
+
+.filter-placeholder {
+    width: min(45%, 12rem);
+}
+
+.lesson-card__icon {
+    display: block;
+}
+
+@container catalogue (max-width: 320px) {
+    .academy-progress__title {
+        min-height: 3lh;
+    }
+
+    .category .line:first-child {
+        min-height: 2lh;
+    }
+
+    .articles-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--fd-space-sm);
+    }
+}
+
+@media #{variables.$media-phablet} {
+    .book-placeholder {
+        height: 30%;
+        inset-block-end: var(--fd-space-md);
+    }
+
+    .lesson-card__main .line:first-child {
+        min-height: 2lh;
+    }
+}

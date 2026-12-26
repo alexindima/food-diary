@@ -6,12 +6,14 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { GamificationFacade } from '../../lib/gamification.facade';
 import { buildBadgeCollection } from '../../lib/gamification-badge-view';
 import { GamificationHabitPathComponent } from '../gamification-page-sections/habit-path/gamification-habit-path';
+import { GamificationSkeletonComponent } from '../gamification-page-sections/habit-path/gamification-skeleton';
 import { GAMIFICATION_TOUR } from './gamification-tour';
 
 @Component({
@@ -23,8 +25,10 @@ import { GAMIFICATION_TOUR } from './gamification-tour';
         FdUiIconComponent,
         PageHeaderComponent,
         PageBodyComponent,
+        PageSkeletonComponent,
         FdPageContainerDirective,
         GamificationHabitPathComponent,
+        GamificationSkeletonComponent,
     ],
     templateUrl: './gamification-page.html',
     styleUrl: './gamification-page.scss',

@@ -5,8 +5,10 @@
         [state]="state()"
         (blockActivated)="blockToggle.emit()"
     >
-        <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
-            <fd-day-nutrition-summary [data]="data()" [interactive]="!isEditingLayout()" />
-        </fd-dashboard-card-shell>
+        <ng-template>
+            <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
+                <fd-day-nutrition-summary [data]="data()" [interactive]="!isEditingLayout()" />
+            </fd-dashboard-card-shell>
+        </ng-template>
     </fd-dashboard-block>
 }

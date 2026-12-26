@@ -12,6 +12,17 @@ const MOBILE_WIDTH = 500;
 const DESKTOP_WIDTH = 1200;
 
 describe('Dashboard Dynamics layout', () => {
+    it('previews the profile layout at each width without locking the layout before the dashboard arrives', () => {
+        const { service } = setupService();
+        const profile = { web: ['summary', 'weight'], mobile: ['hydration', 'nutrition-hidden'] };
+        service.updateViewportWidth(DESKTOP_WIDTH);
+        expect(service.loadingBlocks(profile)).toEqual(['summary', 'weight', 'nutrition']);
+        service.updateViewportWidth(MOBILE_WIDTH);
+        expect(service.loadingBlocks(profile)).toEqual(['summary', 'hydration']);
+        service.initializeLayout({ mobile: ['summary', 'waist'] });
+        expect(service.loadingBlocks(profile)).toEqual(['summary', 'waist', 'nutrition']);
+    });
+
     it('keeps Dynamics visible for existing customized layouts and preserves its opt-out when enabling another card', () => {
         const { service } = setupService();
         service.initializeLayout({ web: ['summary'], mobile: ['nutrition-hidden'] });

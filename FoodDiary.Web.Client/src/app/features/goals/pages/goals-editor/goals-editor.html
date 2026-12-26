@@ -1,6 +1,7 @@
 @let model = draft();
 <div class="goals-editor" [fdUiPreventUnload]="dirty() || saving()">
     <fd-goals-nutrition-card
+        class="goals-editor__nutrition"
         data-tour-id="goals-macros"
         [draft]="model"
         [canUndo]="undoNutrition() !== null"
@@ -18,6 +19,7 @@
         (presetChange)="updatePreset($event)"
     />
     <fd-goals-cycling-row
+        class="goals-editor__week"
         data-tour-id="goals-cycling"
         [enabled]="model.cyclingEnabled"
         [baseCalories]="model.calories"
@@ -38,6 +40,7 @@
         (dayCaloriesChange)="updateDayCalories($event)"
     />
     <fd-goals-side-cards
+        class="goals-editor__side"
         [currentBody]="currentBody()"
         [water]="model.water"
         [waterIncomplete]="model.incompleteNumbers.has('water')"

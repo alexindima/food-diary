@@ -6,6 +6,10 @@
     }
 }
 
+:host-context(fd-page-skeleton) .fd-skeleton {
+    animation: none;
+}
+
 @keyframes fd-skeleton-shimmer {
     0% {
         background-position: 200% 0;

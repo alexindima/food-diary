@@ -1,20 +1,22 @@
 @if (shouldRender()) {
     <fd-dashboard-block class="dashboard__block" data-tour-id="dashboard-hydration" [state]="state()" (blockActivated)="blockToggle.emit()">
-        <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
-            <fd-hydration-card
-                class="dashboard__card dashboard__card--hydration"
-                [ownerId]="cardState().ownerId"
-                [day]="cardState().day"
-                [total]="cardState().total"
-                [goal]="cardState().goal"
-                [history]="cardState().history ?? null"
-                [isLoading]="isLoading()"
-                [canAdd]="canAdd()"
-                [undoEntryId]="undoEntryId()"
-                (addClick)="addClick.emit($event)"
-                (deleteEntries)="deleteEntries.emit($event)"
-                (goalAction)="goalAction.emit()"
-            />
-        </fd-dashboard-card-shell>
+        <ng-template>
+            <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
+                <fd-hydration-card
+                    class="dashboard__card dashboard__card--hydration"
+                    [ownerId]="cardState().ownerId"
+                    [day]="cardState().day"
+                    [total]="cardState().total"
+                    [goal]="cardState().goal"
+                    [history]="cardState().history ?? null"
+                    [isLoading]="isLoading()"
+                    [canAdd]="canAdd()"
+                    [undoEntryId]="undoEntryId()"
+                    (addClick)="addClick.emit($event)"
+                    (deleteEntries)="deleteEntries.emit($event)"
+                    (goalAction)="goalAction.emit()"
+                />
+            </fd-dashboard-card-shell>
+        </ng-template>
     </fd-dashboard-block>
 }

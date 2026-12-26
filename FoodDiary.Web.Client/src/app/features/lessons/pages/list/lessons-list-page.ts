@@ -13,6 +13,7 @@ import { merge, startWith } from 'rxjs';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import type { LessonId } from '../../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
@@ -25,6 +26,7 @@ import { LessonListRouteStateFacade } from '../../lib/list/lesson-list-route-sta
 import { LessonsListFiltersComponent } from './lessons-list-sections/lessons-list-filters/lessons-list-filters';
 import { LessonsListGridComponent } from './lessons-list-sections/lessons-list-grid/lessons-list-grid';
 import { LessonsListProgressComponent } from './lessons-list-sections/lessons-list-progress/lessons-list-progress';
+import { LessonsListSkeletonComponent } from './lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton';
 import { LESSONS_LIST_TOUR } from './lessons-list-tour';
 
 function firstQueryValue(value: string | string[] | undefined): string | undefined {
@@ -42,6 +44,8 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         FdUiSelectComponent,
         PageBodyComponent,
         PageHeaderComponent,
+        PageSkeletonComponent,
+        LessonsListSkeletonComponent,
         FdPageContainerDirective,
         LessonsListFiltersComponent,
         LessonsListGridComponent,
@@ -115,6 +119,7 @@ export class LessonsListPageComponent {
         ];
     });
     protected readonly searchExpanded = signal(false);
+    protected readonly showMobileSearch = computed(() => this.mobile() && (this.searchExpanded() || this.searchQuery().length > 0));
     protected readonly filtersExpanded = signal(false);
     protected readonly hasFilters = computed(() => this.difficultyFilter() !== null || this.sortOrder() !== 'recommended');
     protected readonly nextLesson = computed(() => {

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 607,
-    "componentsWithoutDirectSpecs": 183,
-    "inputs": 2219,
+    "components": 614,
+    "componentsWithoutDirectSpecs": 190,
+    "inputs": 2221,
     "outputs": 704,
     "apiCalls": 359,
-    "templatesWithTranslations": 448,
-    "translationKeys": 2653,
-    "consumerEdges": 1621,
-    "consumedComponents": 407,
+    "templatesWithTranslations": 449,
+    "translationKeys": 2652,
+    "consumerEdges": 1638,
+    "consumedComponents": 414,
     "unconsumedComponents": 199
   },
   "components": [
@@ -3847,6 +3847,25 @@
       "specPath": null
     },
     {
+      "class": "DashboardBlockSkeletonComponent",
+      "selector": "fd-dashboard-block-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "kind",
+          "type": "DashboardBlockId",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DashboardCardShellComponent",
       "selector": "fd-dashboard-card-shell",
       "feature": "dashboard",
@@ -4294,6 +4313,19 @@
       "specPath": null
     },
     {
+      "class": "DashboardQuickAddSkeletonComponent",
+      "selector": "fd-dashboard-quick-add-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DashboardSetupCardComponent",
       "selector": "fd-dashboard-setup-card",
       "feature": "dashboard",
@@ -4358,6 +4390,20 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DashboardSummarySkeletonComponent",
+      "selector": "fd-dashboard-summary-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.scss",
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -11280,6 +11326,21 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.spec.ts"
     },
     {
+      "class": "GamificationSkeletonComponent",
+      "selector": "fd-gamification-skeleton",
+      "feature": "gamification",
+      "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-badge-collection.scss",
+        "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-habit-path.scss",
+        "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "GoalsBalanceActionsComponent",
       "selector": "fd-goals-balance-actions",
       "feature": "goals",
@@ -11742,6 +11803,19 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.spec.ts"
     },
     {
+      "class": "GoalsSkeletonComponent",
+      "selector": "fd-goals-skeleton",
+      "feature": "goals",
+      "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "LessonDetailContentComponent",
       "selector": "fd-lesson-detail-content",
       "feature": "lessons",
@@ -11970,6 +12044,28 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.spec.ts"
+    },
+    {
+      "class": "LessonsListSkeletonComponent",
+      "selector": "fd-lessons-list-skeleton",
+      "feature": "lessons",
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.scss",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.scss",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.scss",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "showRecommendation",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "MealPlanDetailDaysComponent",
@@ -20371,6 +20467,19 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.spec.ts"
+    },
+    {
+      "class": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "PeriodFilterComponent",
@@ -29376,7 +29485,6 @@
         "ERRORS.RETRY",
         "GAMIFICATION.COUNT",
         "GAMIFICATION.EARNED",
-        "GAMIFICATION.LOADING",
         "GAMIFICATION.LOAD_ERROR",
         "GAMIFICATION.TITLE",
         "GAMIFICATION.TOUR.START_TOUR"
@@ -31839,6 +31947,13 @@
         "NUTRITION_TREND.RANGE_LABEL",
         "NUTRITION_TREND.TITLE",
         "SHARED.NUTRIENTS_SUMMARY.FIBER"
+      ]
+    },
+    {
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.html",
+      "keys": [
+        "COMMON.LOADING"
       ]
     },
     {
@@ -34931,6 +35046,18 @@
       "outputsHandled": []
     },
     {
+      "component": "DashboardBlockSkeletonComponent",
+      "selector": "fd-dashboard-block-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "kind"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "DashboardCardShellComponent",
       "selector": "fd-dashboard-card-shell",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-card-shell/dashboard-card-shell.ts",
@@ -35176,6 +35303,16 @@
       ]
     },
     {
+      "component": "DashboardQuickAddSkeletonComponent",
+      "selector": "fd-dashboard-quick-add-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
       "component": "DashboardSetupCardComponent",
       "selector": "fd-dashboard-setup-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.ts",
@@ -35206,6 +35343,16 @@
       "outputsHandled": [
         "blockToggle"
       ]
+    },
+    {
+      "component": "DashboardSummarySkeletonComponent",
+      "selector": "fd-dashboard-summary-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "DashboardTdeeBlockComponent",
@@ -42598,6 +42745,16 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "gamification",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.html",
       "occurrences": 1,
@@ -42621,6 +42778,16 @@
       "consumerFeature": "goals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-side-cards.html",
       "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.html",
+      "occurrences": 4,
       "inputsUsed": [],
       "outputsHandled": []
     },
@@ -52306,6 +52473,16 @@
       "outputsHandled": []
     },
     {
+      "component": "GamificationSkeletonComponent",
+      "selector": "fd-gamification-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.ts",
+      "consumerFeature": "gamification",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
       "component": "GoalsBalanceActionsComponent",
       "selector": "fd-goals-balance-actions",
       "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-balance-actions.ts",
@@ -52468,6 +52645,16 @@
         "bodyTargetChange",
         "waterChange"
       ]
+    },
+    {
+      "component": "GoalsSkeletonComponent",
+      "selector": "fd-goals-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "HeaderActionsOverflowComponent",
@@ -52912,6 +53099,18 @@
         "lessonOpen",
         "resetCategory"
       ]
+    },
+    {
+      "component": "LessonsListSkeletonComponent",
+      "selector": "fd-lessons-list-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "showRecommendation"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "LocaleChoicesComponent",
@@ -54714,6 +54913,46 @@
       "outputsHandled": []
     },
     {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "gamification",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
       "component": "PeriodFilterComponent",
       "selector": "fd-period-filter",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/period-filter/period-filter.ts",
@@ -56164,16 +56403,6 @@
       "component": "SkeletonCardComponent",
       "selector": "fd-skeleton-card",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton-card/skeleton-card.ts",
-      "consumerFeature": "goals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.html",
-      "occurrences": 3,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "SkeletonCardComponent",
-      "selector": "fd-skeleton-card",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton-card/skeleton-card.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.html",
       "occurrences": 3,
@@ -56230,6 +56459,93 @@
       "inputsUsed": [
         "borderRadius",
         "height",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.html",
+      "occurrences": 20,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.html",
+      "occurrences": 8,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.html",
+      "occurrences": 8,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "gamification",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.html",
+      "occurrences": 13,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-skeleton.html",
+      "occurrences": 23,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.html",
+      "occurrences": 14,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
+        "variant",
         "width"
       ],
       "outputsHandled": []

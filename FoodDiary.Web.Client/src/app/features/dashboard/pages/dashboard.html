@@ -90,9 +90,16 @@
                 <fd-ui-button [loading]="isLoading()" (click)="facade.reload(true)">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
             </div>
             @if (isInitialLoading()) {
-                <div class="dashboard__loader fd-ui-body-sm">{{ 'DASHBOARD.LOADING' | translate }}</div>
+                <fd-page-skeleton>
+                    <ng-container [ngTemplateOutlet]="content" />
+                </fd-page-skeleton>
             } @else if (canRenderSnapshot()) {
-                @if (showQuickAdd()) {
+                <ng-container [ngTemplateOutlet]="content" />
+            }
+            <ng-template #content>
+                @if (showQuickAdd() && isInitialLoading()) {
+                    <fd-dashboard-quick-add-skeleton data-skeleton="quick-add" />
+                } @else if (showQuickAdd()) {
                     <fd-dashboard-quick-add
                         [isAiMealSaving]="isAiMealSaving()"
                         [aiMealClearToken]="aiMealClearTokens.quickAdd()"
@@ -111,13 +118,13 @@
                     [class.dashboard__grid--compact-editor]="layout.isEditingLayout() && compactEditor()"
                     [class.dashboard__grid--single]="!showDashboardAside()"
                 >
-                    @if (isLoading()) {
+                    @if (isLoading() && !isInitialLoading()) {
                         <div class="dashboard__refresh-overlay" role="status" [attr.aria-label]="'DASHBOARD.LOADING' | translate">
                             <fd-ui-loader />
                         </div>
                     }
                     @let blockStates = dashboardBlockStates();
-                    @if (layout.isEditingLayout()) {
+                    @if (layout.isEditingLayout() && !isInitialLoading()) {
                         <fd-dashboard-edit-hint
                             class="dashboard__edit-hint"
                             role="region"
@@ -296,8 +303,8 @@
                         </fd-ui-button>
                     </div>
                 </ng-template>
-                <ng-container [ngTemplateOutlet]="isMobile() ? mobileSettings : null" />
-            }
+                <ng-container [ngTemplateOutlet]="isMobile() && !isInitialLoading() ? mobileSettings : null" />
+            </ng-template>
         </div>
     </fd-page-body>
 </div>

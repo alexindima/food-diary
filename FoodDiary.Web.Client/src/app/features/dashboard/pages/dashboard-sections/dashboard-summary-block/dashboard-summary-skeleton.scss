@@ -1,0 +1,42 @@
+.chart {
+    container-type: inline-size;
+    margin-block: auto;
+}
+
+.nutrients {
+    display: grid;
+    grid-template-columns: 26% 1fr 26%;
+    grid-template-rows: repeat(2, clamp(108px, 17.5cqi, 121px));
+    grid-template-areas: 'protein core fats' 'carbs core fiber';
+    row-gap: clamp(calc(var(--fd-space-sm) * 3.5), 10cqi, calc(var(--fd-space-sm) * 6 + var(--fd-space-xxs)));
+    max-width: 750px;
+    margin-inline: auto;
+    padding-block: calc(var(--fd-space-sm) / 2);
+}
+
+.ring {
+    grid-area: core;
+    place-self: center;
+    width: min(92%, clamp(182px, 39cqi, 280px));
+    aspect-ratio: 1;
+    mask: radial-gradient(closest-side, transparent 64%, currentColor 65% 95%, transparent 96%);
+}
+
+.pulse {
+    height: var(--body-height);
+}
+
+@container (width < 452px) {
+    .nutrients {
+        --diameter: clamp(182px, 60cqi, 226px);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: 98px var(--diameter) 98px;
+        grid-template-areas: 'protein fats' 'core core' 'carbs fiber';
+        gap: calc(var(--fd-space-sm) * 2.5) 6%;
+        padding: 0;
+    }
+
+    .ring {
+        width: var(--diameter);
+    }
+}

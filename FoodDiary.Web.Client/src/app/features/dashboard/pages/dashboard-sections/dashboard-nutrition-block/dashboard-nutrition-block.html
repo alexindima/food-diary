@@ -1,16 +1,18 @@
 @if (shouldRender()) {
     <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
-        <fd-nutrition-weekly-trend-card
-            fdDashboardBlockContent
-            [state]="state()"
-            [interactive]="true"
-            [currentDate]="currentDate()"
-            [points]="points()"
-            [dailyGoal]="dailyGoal()"
-            [nutrientGoals]="nutrientGoals()"
-            [insight]="insight()"
-            [isToday]="isToday()"
-            (details)="details.emit()"
-        />
+        <ng-template>
+            <fd-nutrition-weekly-trend-card
+                fdDashboardBlockContent
+                [state]="state()"
+                [interactive]="true"
+                [currentDate]="currentDate()"
+                [points]="points()"
+                [dailyGoal]="dailyGoal()"
+                [nutrientGoals]="nutrientGoals()"
+                [insight]="insight()"
+                [isToday]="isToday()"
+                (details)="details.emit()"
+            />
+        </ng-template>
     </fd-dashboard-block>
 }

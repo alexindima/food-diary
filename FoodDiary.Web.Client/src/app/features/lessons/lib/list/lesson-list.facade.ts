@@ -10,7 +10,7 @@ import type { LessonPage } from '../../models/lesson.data';
 import { type LessonListQuery, lessonListQueryKey } from './lesson-list-query';
 import { LESSON_LIST_QUERY_STATE } from './lesson-list-query-state';
 
-const LESSON_PAGE_SIZE = 10;
+export const LESSON_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
 
 type LessonListFilters = Omit<LessonListQuery, 'page'>;
@@ -72,6 +72,7 @@ export class LessonListFacade {
         return Math.min(pageSize, totalCount - items.length);
     });
     public readonly isLoading = this.lessonsResource.isLoading;
+    public readonly initialLoading = computed(() => this.isLoading() && this.catalogue().totalLessonCount === 0);
     public readonly hasLoadError = computed(() => this.lessonsResource.error() !== undefined);
 
     public constructor() {

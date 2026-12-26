@@ -1,7 +1,11 @@
-<div class="preview">
-    <ng-content />
-</div>
 @let block = state();
+@if (block.initialLoading) {
+    <fd-dashboard-block-skeleton [kind]="block.blockId" [attr.data-skeleton]="block.blockId" />
+} @else {
+    <div class="preview">
+        <ng-container [ngTemplateOutlet]="content()" />
+    </div>
+}
 @if (block.ariaPressed !== null) {
     <div class="dashboard-edit-choice" aria-hidden="true">
         <div class="choice fd-row fd-align-center fd-gap-sm">

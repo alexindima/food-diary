@@ -164,7 +164,7 @@ describe('Routed goal refresh deduplication', () => {
 
         expect(api.getGoalsStrict).toHaveBeenCalledTimes(2);
         expect(pending.observed).toBe(true);
-        expect(host.querySelector('.goals__skeleton')).not.toBeNull();
+        expect(host.querySelector('fd-page-skeleton fd-goals-skeleton')).toBeInstanceOf(HTMLElement);
         pending.error(new Error('Retry unavailable'));
         await waitForAsyncTasksAsync();
         redraw(harness);
@@ -175,7 +175,7 @@ describe('Routed goal refresh deduplication', () => {
         const expectedReadCountAfterRecovery = 3;
         expect(api.getGoalsStrict).toHaveBeenCalledTimes(expectedReadCountAfterRecovery);
         expect(requiredInput(host, '#goals-editor-calories').value).toBe(String(UPDATED_CALORIES));
-        expect(host.querySelector('.goals__skeleton')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
     });
 });
 
@@ -336,7 +336,7 @@ describe('Routed goals load', () => {
         const harness = await RouterTestingHarness.create('/goals');
         const host = page(harness);
         expect(host.querySelector('fd-page-header [role="status"]')).toBeNull();
-        expect(host.querySelector('.goals__skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-page-skeleton fd-goals-skeleton')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('fd-goals-editor')).toBeNull();
 
         pending.error(new Error('Goal history unavailable'));

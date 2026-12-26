@@ -85,6 +85,43 @@ describe('Lessons list route', () => {
 });
 
 describe('Lessons progressive loading', () => {
+    it('only replaces the catalogue with placeholders on the first request', async () => {
+        const api = setupLessons();
+        const initial = new Subject<LessonPage>();
+        const refresh = new Subject<LessonPage>();
+        api.getAll.mockReturnValueOnce(initial).mockReturnValueOnce(refresh);
+        const harness = await RouterTestingHarness.create('/lessons');
+        await vi.waitFor(() => {
+            expect(initial.observed).toBe(true);
+        });
+        harness.detectChanges();
+        const page = requireRoute(harness);
+        const skeleton = page.querySelector('fd-page-skeleton');
+        expect(skeleton?.getAttribute('role')).toBe('status');
+        expect(skeleton?.querySelector('[inert][aria-hidden="true"] .academy-progress')).toBeInstanceOf(HTMLElement);
+        expect(skeleton?.querySelectorAll('.lesson-card')).toHaveLength(PAGE_SIZE);
+        expect(page.querySelector('fd-ui-loader')).toBeNull();
+
+        const result = { ...createPage([SECOND_LESSON]), nextLesson: FIRST_LESSON, totalLessonCount: 2 };
+        initial.next(result);
+        initial.complete();
+        await renderLessonsAsync(harness);
+        const hero = page.querySelector('.academy-progress');
+        expect(hero).toBeInstanceOf(HTMLElement);
+        await harness.navigateByUrl('/lessons?unread=1');
+        await vi.waitFor(() => {
+            expect(refresh.observed).toBe(true);
+        });
+        harness.detectChanges();
+        expect(page.querySelector('fd-page-skeleton')).toBeNull();
+        expect(page.querySelector('.academy-progress')).toBe(hero);
+        expect(page.querySelector('fd-lessons-list-grid fd-ui-loader')).toBeInstanceOf(HTMLElement);
+        refresh.next(result);
+        refresh.complete();
+        await renderLessonsAsync(harness);
+        expect(page.querySelector('fd-ui-loader')).toBeNull();
+    });
+
     it('appends the next page without moving the global recommendation, then resets to unread results', async () => {
         const api = setupLessons();
         const first = Array.from({ length: PAGE_SIZE }, (_, index) => createLesson(`row-${index}`, `Row ${index}`));

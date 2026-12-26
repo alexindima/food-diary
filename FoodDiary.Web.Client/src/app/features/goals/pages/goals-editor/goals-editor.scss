@@ -14,21 +14,36 @@
     reading-flow: grid-rows;
 }
 
-fd-goals-nutrition-card {
+.goals-editor__nutrition {
     grid-area: nutrition;
 }
 
-fd-goals-cycling-row {
+.goals-editor__week {
     grid-area: week;
 }
 
-fd-goals-side-cards {
+.goals-editor__side {
     grid-area: side;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: var(--fd-space-page-card-gap);
+    min-inline-size: 0;
 }
 
 @container goals-editor (max-width: 685px) {
     .goals-editor {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: 'nutrition' 'week' 'side';
+    }
+
+    .goals-editor__side {
+        grid-template-rows: auto;
+    }
+}
+
+@container goals-editor (540px <= width <= 685px) {
+    .goals-editor__side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

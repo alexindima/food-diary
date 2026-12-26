@@ -552,6 +552,7 @@ describe('Dashboard layout initialization', () => {
         const { harness, readSnapshot, updateLayout } = await renderDashboardAsync(snapshot, null, { initialRead: failedRead });
         const dashboard = element(harness, '.dashboard');
         expect(dashboard.textContent).toContain('DASHBOARD.LOAD_ERROR');
+        expect(dashboard.querySelector('fd-page-skeleton')).toBeNull();
 
         readSnapshot.mockReturnValueOnce(of(snapshot));
         button(dashboard, 'ERRORS.RETRY').click();
@@ -877,7 +878,10 @@ describe('Dashboard date filter and route state', () => {
         });
         const screen = dashboardScreen(developmentScreens);
         expect(screen.read()).toMatchObject({ date: DASHBOARD_DATE, loading: true, error: null, appliedPeriod: null });
-        expect(element(harness, '.dashboard__loader').textContent).toContain('DASHBOARD.LOADING');
+        const skeleton = element(harness, 'fd-page-skeleton');
+        expect(skeleton.querySelector('[data-skeleton="summary"]')).not.toBeNull();
+        expect(skeleton.querySelector('[data-skeleton="hydration"]')).not.toBeNull();
+        expect(skeleton.querySelector('fd-hydration-card, fd-day-nutrition-summary, fd-meal-timeline, button, input')).toBeNull();
 
         await expect(screen.setFiltersAsync({ date: '2026-02-30' })).rejects.toThrow('Expected a valid calendar date');
         expect(router.url).toBe(DASHBOARD_URL);

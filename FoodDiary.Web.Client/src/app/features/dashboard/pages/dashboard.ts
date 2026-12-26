@@ -26,6 +26,7 @@ import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import type { AiInputBarResult } from '../../../components/shared/ai-input-bar/ai-input-bar.types';
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../components/shared/page-skeleton/page-skeleton';
 import { NavigationService } from '../../../services/navigation.service';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service';
@@ -73,6 +74,7 @@ import { DashboardHydrationBlockComponent } from './dashboard-sections/dashboard
 import { DashboardMealsBlockComponent } from './dashboard-sections/dashboard-meals-block/dashboard-meals-block';
 import { DashboardNutritionBlockComponent } from './dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-block';
 import { DashboardQuickAddComponent } from './dashboard-sections/dashboard-quick-add/dashboard-quick-add';
+import { DashboardQuickAddSkeletonComponent } from './dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton';
 import { DashboardSummaryBlockComponent } from './dashboard-sections/dashboard-summary-block/dashboard-summary-block';
 import { DashboardTdeeBlockComponent } from './dashboard-sections/dashboard-tdee-block/dashboard-tdee-block';
 import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-trend-block/dashboard-trend-block';
@@ -84,6 +86,8 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         NgTemplateOutlet,
         PageBodyComponent,
         PageHeaderComponent,
+        PageSkeletonComponent,
+        DashboardQuickAddSkeletonComponent,
         FdPageContainerDirective,
         TranslatePipe,
         FdUiFocusWhenDirective,
@@ -177,6 +181,7 @@ export class DashboardComponent {
     protected readonly loadError = this.facade.loadError;
     protected readonly canRenderSnapshot = computed(() => this.hasSnapshot() || this.loadError() === null);
     protected readonly isInitialLoading = computed(() => this.isLoading() && !this.hasSnapshot());
+    private readonly loadingBlocks = computed(() => this.layout.loadingBlocks(this.userFacade.user()?.dashboardLayout ?? null));
     protected readonly hasSnapshot = this.facade.hasSnapshot;
     protected readonly canOfferPasskey = computed(
         () =>
@@ -248,7 +253,9 @@ export class DashboardComponent {
     protected readonly showDashboardAside = computed(
         () =>
             this.layout.isEditingLayout() ||
-            this.layout.visibleBlocks().some(block => isDashboardAsideBlock(block) && (block !== 'cycle' || !this.cycleHidden())),
+            (this.isInitialLoading() ? this.loadingBlocks() : this.layout.visibleBlocks()).some(
+                block => isDashboardAsideBlock(block) && (block !== 'cycle' || !this.cycleHidden()),
+            ),
     );
     protected readonly compactEditor = computed(() => this.layout.layoutKey() === 'mobile');
     protected readonly editSaveActionLabel = computed(() => {
@@ -324,14 +331,16 @@ export class DashboardComponent {
     });
     protected readonly dashboardBlockStates = computed<Record<DashboardBlockId, DashboardBlockState & { shouldRender: boolean }>>(() => {
         this.languageChange();
-        const editing = this.layout.isEditingLayout();
+        const initialLoading = this.isInitialLoading();
+        const editing = !initialLoading && this.layout.isEditingLayout();
 
         const stateFor = (
             blockId: DashboardBlockId,
             options: DashboardBlockStateOptions,
         ): DashboardBlockState & { shouldRender: boolean } => ({
             ...this.buildDashboardBlockState(blockId, editing, options),
-            shouldRender: this.layout.shouldRenderBlock(blockId),
+            initialLoading,
+            shouldRender: initialLoading ? this.loadingBlocks().includes(blockId) : this.layout.shouldRenderBlock(blockId),
         });
 
         return {

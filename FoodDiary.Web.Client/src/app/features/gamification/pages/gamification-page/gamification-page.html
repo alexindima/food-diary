@@ -21,7 +21,9 @@
 
     <fd-page-body>
         @if (isLoading()) {
-            <div role="status" class="gamification__loader fd-ui-body-sm">{{ 'GAMIFICATION.LOADING' | translate }}</div>
+            <fd-page-skeleton>
+                <fd-gamification-skeleton />
+            </fd-page-skeleton>
         } @else if (hasError()) {
             <p role="alert">{{ 'GAMIFICATION.LOAD_ERROR' | translate }}</p>
             <fd-ui-button (click)="retryLoad()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>

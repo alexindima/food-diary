@@ -1,5 +1,3 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
 }
@@ -16,22 +14,10 @@
         margin-right: var(--fd-space-xs);
         color: var(--fd-color-primary-600);
     }
-
-    &__skeleton {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-page-card-gap);
-    }
 }
 
 @media (max-width: 365px) {
     .goals__target {
         display: none;
-    }
-}
-
-@media #{variables.$media-phablet} {
-    .goals__skeleton {
-        grid-template-columns: 1fr;
     }
 }

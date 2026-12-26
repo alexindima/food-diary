@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { buildDashboardBlockState } from '../dashboard-lib/dashboard-view-state.mapper';
 import { DashboardAdviceBlockComponent } from './dashboard-advice-block/dashboard-advice-block';
+import { DashboardBlockComponent } from './dashboard-block/dashboard-block';
 import { DashboardCycleBlockComponent } from './dashboard-cycle-block/dashboard-cycle-block';
 import { DashboardHydrationBlockComponent } from './dashboard-hydration-block/dashboard-hydration-block';
 import { DashboardQuickAddComponent } from './dashboard-quick-add/dashboard-quick-add';
@@ -73,6 +74,6 @@ async function configureSectionAsync(component: Type<unknown>): Promise<void> {
         providers: [provideRouter([]), provideTranslateTesting()],
         deferBlockBehavior: DeferBlockBehavior.Manual,
     })
-        .overrideComponent(component, { set: { imports: [TranslatePipe], schemas: [NO_ERRORS_SCHEMA] } })
+        .overrideComponent(component, { set: { imports: [TranslatePipe, DashboardBlockComponent], schemas: [NO_ERRORS_SCHEMA] } })
         .compileComponents();
 }

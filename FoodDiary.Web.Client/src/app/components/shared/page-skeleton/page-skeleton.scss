@@ -1,0 +1,22 @@
+:host {
+    position: relative;
+    display: block;
+    min-width: 0;
+}
+
+// A single fade keeps a whole page of placeholders from repainting individual gradients.
+@media (prefers-reduced-motion: no-preference) {
+    .page-skeleton {
+        animation: page-loading 1s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes page-loading {
+    from {
+        opacity: 0.72;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

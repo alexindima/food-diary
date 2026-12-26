@@ -1,0 +1,180 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
+import { createClientApiResponse } from '../support/client-api-fixtures';
+import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
+
+const contract = new OpenApiFixtures();
+const horizontalTolerance = 20;
+const viewports = [
+    { width: 1440, height: 950 },
+    { width: 390, height: 844 },
+];
+
+type Section = { selector: string; placeholderSelector?: string; tolerance: number; variableHeight?: boolean };
+type Scenario = { path: string; response?: object; sections: Section[] };
+type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
+
+// Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
+const scenarios: Scenario[] = [
+    {
+        path: '/dashboard',
+        sections: [
+            { selector: 'fd-dashboard-quick-add .dashboard__quick-add', placeholderSelector: '[data-skeleton="quick-add"]', tolerance: 16 },
+            { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
+            { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 40 },
+            { selector: 'fd-dashboard-hydration-block', placeholderSelector: '[data-skeleton="hydration"]', tolerance: 48 },
+        ],
+    },
+    {
+        path: '/goals',
+        sections: [
+            { selector: '.goals-editor__nutrition', tolerance: 40 },
+            { selector: '.goals-editor__week', tolerance: 48 },
+            { selector: '.goals-editor__side > fd-ui-card:first-child', tolerance: 48 },
+            { selector: '.goals-editor__side > fd-ui-card:last-child', tolerance: 64 },
+        ],
+    },
+    {
+        path: '/gamification',
+        response: {
+            currentStreak: 1,
+            longestStreak: 2,
+            totalMealsLogged: 3,
+            healthScore: 0,
+            weeklyAdherence: 0,
+            badges: [
+                { key: 'meals_10', category: 'meals', threshold: 10, progress: 3, isEarned: false },
+                { key: 'streak_7', category: 'streak', threshold: 7, progress: 2, isEarned: false },
+                { key: 'water_days_7', category: 'habits', threshold: 7, progress: 1, isEarned: false },
+                { key: 'academy_articles_5', category: 'academy', threshold: 5, progress: 1, isEarned: false },
+            ],
+        },
+        sections: [
+            { selector: '.habit-path__hero-card', tolerance: 32 },
+            { selector: '.habit-path__stats', tolerance: 32 },
+            { selector: '.shelf__row', tolerance: 40 },
+        ],
+    },
+    {
+        path: '/lessons',
+        response: academyResponse(),
+        sections: [
+            { selector: '.academy-progress', tolerance: 32 },
+            { selector: '.categories', tolerance: 32 },
+            { selector: '.lessons-list__articles', tolerance: 48, variableHeight: true },
+        ],
+    },
+];
+
+function academyResponse(): object {
+    const categories = ['NutritionBasics', 'Hydration', 'FoodQuality', 'CookingTips', 'MealTiming'];
+    const articles = categories.map(category => ({
+        id: fixtureUuid(`skeleton-${category}`),
+        category,
+        title: `Introduction to ${category}`,
+        difficulty: 'Beginner',
+        estimatedReadMinutes: 5,
+        isRead: false,
+    }));
+    return {
+        availableCategories: categories,
+        categoryProgress: categories.map(category => ({
+            category,
+            label: category,
+            icon: 'eco',
+            color: 'teal',
+            readCount: 0,
+            totalCount: 1,
+        })),
+        nextLesson: articles[0],
+        items: articles.slice(1),
+        totalLessonCount: articles.length,
+        readLessonCount: 0,
+        totalCount: articles.length - 1,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+    };
+}
+
+async function measureAsync(root: Locator, selector: string): Promise<Bounds> {
+    const target = root.locator(selector).first();
+    await expect(target).toBeVisible();
+    const box = await target.boundingBox();
+    if (box === null) {
+        throw new Error(`Missing visible landmark ${selector}`);
+    }
+    return box;
+}
+
+async function checkWidthAsync(page: Page): Promise<void> {
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+}
+
+test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+
+for (const scenario of scenarios) {
+    for (const viewport of viewports) {
+        test(`loading layout matches ${scenario.path} at ${viewport.width}px`, async ({ page }) => {
+            await page.setViewportSize(viewport);
+            const session = await installClientAuthApiAsync(page);
+            session.authenticated = true;
+            if (scenario.path === '/dashboard') {
+                session.user.dashboardLayout = { setupHintDismissed: true };
+            }
+            let release!: () => void;
+            const pending = new Promise<void>(resolve => {
+                release = resolve;
+            });
+            await page.route(/\/api\/v1\/(?:weight|waist)-entries\/latest(?:\?|$)/u, async route => {
+                await route.fulfill(createClientApiResponse(contract, 'GET', new URL(route.request().url()).pathname));
+            });
+            await page.route(
+                url => url.pathname === `/api/v1${scenario.path}`,
+                async route => {
+                    const path = new URL(route.request().url()).pathname;
+                    const response =
+                        scenario.response !== undefined
+                            ? jsonFixture(contract, 'GET', path, scenario.response)
+                            : createClientApiResponse(contract, 'GET', path);
+                    await pending;
+                    await route.fulfill(response);
+                },
+            );
+
+            const skeleton = page.locator('fd-page-skeleton');
+            const body = page.locator('fd-page-body');
+            const before: Array<{ section: Section; placeholder: Bounds }> = [];
+            try {
+                await page.goto(scenario.path, { waitUntil: 'domcontentloaded' });
+                await expect(skeleton).toBeVisible();
+                await expect(skeleton).toHaveAttribute('role', 'status');
+                await expect(skeleton.locator('.page-skeleton')).toHaveCSS('animation-name', 'none');
+                await expect(skeleton.locator('.fd-skeleton').first()).toHaveCSS('animation-name', 'none');
+                await expect(skeleton.locator('button, input, select, textarea, a[href], [tabindex="0"]')).toHaveCount(0);
+                await checkWidthAsync(page);
+                for (const section of scenario.sections) {
+                    before.push({ section, placeholder: await measureAsync(skeleton, section.placeholderSelector ?? section.selector) });
+                }
+            } finally {
+                release();
+            }
+            await expect(skeleton).toHaveCount(0);
+            await checkWidthAsync(page);
+            for (const { section, placeholder } of before) {
+                const box = await measureAsync(body, section.selector);
+                for (const axis of ['x', 'y', 'width', 'height'] as const) {
+                    if (axis === 'height' && section.variableHeight === true) {
+                        continue;
+                    }
+                    const tolerance = axis === 'width' || axis === 'x' ? horizontalTolerance : section.tolerance;
+                    expect(Math.abs(box[axis] - placeholder[axis]), `${section.selector} ${axis}`).toBeLessThanOrEqual(tolerance);
+                }
+            }
+        });
+    }
+}

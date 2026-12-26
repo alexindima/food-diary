@@ -1,0 +1,24 @@
+<div class="day-summary">
+    <div class="overview">
+        <div class="heading fd-justify-between">
+            <fd-skeleton width="7rem" />
+            <fd-skeleton width="6rem" height=".75rem" />
+        </div>
+        <div class="chart">
+            <div class="nutrients">
+                <fd-skeleton class="ring" height="100%" borderRadius="50%" />
+                @for (corner of ['protein', 'fats', 'carbs', 'fiber']; track corner) {
+                    <fd-skeleton variant="rect" height="100%" [style.grid-area]="corner" />
+                }
+            </div>
+        </div>
+    </div>
+    <div class="day-summary__details">
+        <div class="heading"><fd-skeleton width="6rem" /></div>
+        <div class="pulse fd-stack fd-justify-center fd-gap-sm">
+            <fd-skeleton height="calc(var(--body-height) / 2)" variant="rect" />
+            <fd-skeleton width="80%" />
+            <fd-skeleton width="60%" height=".75rem" />
+        </div>
+    </div>
+</div>

@@ -73,6 +73,11 @@
           "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
         },
         {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
+          "reviewReason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries."
+        },
+        {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
           "sha256": "9f7c804df85e49f2ae15519aa88bea52f24fa236f025544738a31ff4635ce0fb",
           "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
@@ -83,10 +88,10 @@
           "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
         }
       ],
-      "reason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow.",
+      "reason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries.",
       "baseRef": "HEAD",
-      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
-      "reviewedAtUtc": "2026-12-26T00:03:48.3664835Z"
+      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
+      "reviewedAtUtc": "2026-12-26T01:12:21.2626315Z"
     },
     {
       "pageId": "module.mail-services",
@@ -304,8 +309,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
-          "reviewReason": "The client guide adds a link to the ESLint guide. No source roots, route metadata, template ownership, classes or locales change."
+          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
+          "reviewReason": "The new rule describes first-load behavior and layout tests. Existing selector and component discovery already covers fd-page-skeleton and the feature skeleton classes. The index schema and generation commands are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -313,10 +318,10 @@
           "reviewReason": "Reviewed the production client build budget. The workspace still uses the same frontend projects and entry points. Production now rejects raw initial bundles above 1 MB, which does not alter the index project and routing facts."
         }
       ],
-      "reason": "The client guide adds a link to the ESLint guide. No source roots, route metadata, template ownership, classes or locales change.",
+      "reason": "The new rule describes first-load behavior and layout tests. Existing selector and component discovery already covers fd-page-skeleton and the feature skeleton classes. The index schema and generation commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "30ddfad08192ccb9b12083a0b664c299a08d27aa",
-      "reviewedAtUtc": "2026-12-14T17:10:44.3164078Z"
+      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
+      "reviewedAtUtc": "2026-12-26T01:12:21.6571752Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -1040,8 +1045,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
-          "reviewReason": "The package scripts discover lint suites under eslint/tests including motion. The browser scripts, visual evidence flow and application dependencies are unchanged."
+          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
+          "reviewReason": "The new rule adds side-by-side geometry checks to the client smoke suite at 390px and 1440px. These checks complement the existing browser, interaction, screenshot and responsive evidence requirements. The capture workflow is unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
@@ -1049,10 +1054,10 @@
           "reviewReason": "Reviewed the Dependabot updates to FoodDiary.Web.Client/package.json. Only dependency versions changed. All 117 npm scripts and the @playwright/test range ^1.65.2 are unchanged, so the documented Chrome and Playwright invocation, responsive checks and evidence requirements remain accurate."
         }
       ],
-      "reason": "Reviewed the optional idle profiling link in fooddiary-browser-qa. The linked skill reuses the task-owned Chrome session and keeps the browser choice, WebMCP preparation and visual evidence checklist intact.",
+      "reason": "The new rule adds side-by-side geometry checks to the client smoke suite at 390px and 1440px. These checks complement the existing browser, interaction, screenshot and responsive evidence requirements. The capture workflow is unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "84ebf2b5726d009d43daba7aee8e6593f5a7578f",
-      "reviewedAtUtc": "2026-12-22T22:30:03.7213816Z"
+      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
+      "reviewedAtUtc": "2026-12-26T01:12:22.6540606Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2053,14 +2058,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "dea944c59696ce90d481f844f1f02918c9d30d8fdca95e5d298687872261972c",
-          "reviewReason": "The new guide only explains lint module ownership. The same component inputs, selectors, SDK surfaces and API usage checks apply."
+          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
+          "reviewReason": "The SPA rule distinguishes initial loading from refreshing a populated view. The existing contract checklist covers loading, empty, error and accessibility states. The new tests exercise the rendering transition without changing shared UI kit contracts."
         }
       ],
-      "reason": "The separate email code group uses generated DTOs and the usual auth adapter. Reviewed admin SSO consumers and SDK generation and verified that the user and admin clients still build. The review process for external contracts stays applicable.",
+      "reason": "The SPA rule distinguishes initial loading from refreshing a populated view. The existing contract checklist covers loading, empty, error and accessibility states. The new tests exercise the rendering transition without changing shared UI kit contracts.",
       "baseRef": "HEAD",
-      "gitHead": "5a223db6b315127f96b48becb17e27353faf0b0f",
-      "reviewedAtUtc": "2026-12-20T21:10:40.6369646Z"
+      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
+      "reviewedAtUtc": "2026-12-26T01:12:22.1833624Z"
     },
     {
       "pageId": "workflow.query-context",
