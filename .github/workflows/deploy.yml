@@ -466,6 +466,9 @@ jobs:
           $SCP_CMD "${RUNNER_TEMP}/overlap.json" root@${{ env.SERVER_IP }}:/opt/fooddiary/.deploy-overlap.json
           $SSH_CMD "flock -n /var/lock/fooddiary-deploy.lock python3 /opt/fooddiary/scripts/deploy/blue_green.py initialize-routing"
           $SCP_CMD docker-compose.yml root@${{ env.SERVER_IP }}:/opt/fooddiary/docker-compose.yml
+          $SCP_CMD docker-compose.mail-relay-diagnostics.yml root@${{ env.SERVER_IP }}:/opt/fooddiary/
+          $SCP_CMD scripts/deploy/job-manager-diagnostics.sh root@${{ env.SERVER_IP }}:/opt/fooddiary/scripts/deploy/mail-relay-diagnostics.sh.source
+          $SCP_CMD scripts/deploy/install_rabbitmq_probe.py infra/observability/host_collector.py root@${{ env.SERVER_IP }}:/opt/fooddiary/scripts/deploy/
           $SSH_CMD "install -d -m 0700 /opt/fooddiary/bugtriage"
           $SCP_CMD Services/BugTriage/deployment/compose.yml Services/BugTriage/deployment/deploy.py root@${{ env.SERVER_IP }}:/opt/fooddiary/bugtriage/
           $SCP_CMD Services/MailInbox/FoodDiary.MailInbox.WebApi/mailinbox-pg_hba.conf root@${{ env.SERVER_IP }}:/opt/fooddiary/Services/MailInbox/FoodDiary.MailInbox.WebApi/mailinbox-pg_hba.conf
@@ -530,6 +533,19 @@ jobs:
           python3 scripts/deploy/configure_service_environment.py
           python3 scripts/deploy/configure_forwarded_proxy.py
 
+          # Keep the active bind mount and any Job Manager diagnostic session intact.
+          export MAIL_RELAY_DIAGNOSTICS_SCRIPT=/opt/fooddiary/scripts/deploy/mail-relay-diagnostics.sh
+          install -m 0500 scripts/deploy/mail-relay-diagnostics.sh.source "$MAIL_RELAY_DIAGNOSTICS_SCRIPT.next"
+          mv -fT "$MAIL_RELAY_DIAGNOSTICS_SCRIPT.next" "$MAIL_RELAY_DIAGNOSTICS_SCRIPT"
+          relay_compose() {
+            local files=(-f docker-compose.yml)
+            if [[ -f docker-compose.override.yml ]]; then files+=(-f docker-compose.override.yml); fi
+            docker compose "${files[@]}" -f docker-compose.mail-relay-diagnostics.yml --profile backend "$@"
+          }
+          export -f relay_compose
+          relay_compose config --quiet
+          python3 scripts/deploy/install_rabbitmq_probe.py --check
+
           docker compose --profile backend --profile full --profile mail-inbox pull
 
           bash -n scripts/deploy/parallel_tasks.sh
@@ -557,7 +573,15 @@ jobs:
 
           deploy_mailrelay() {
             docker compose --profile backend run -T --rm mailrelay-db-init update
-            docker compose --profile backend up -d --force-recreate --no-deps mail-relay
+            local options=(-d --no-build --pull never --no-deps --wait)
+            relay_compose up "${options[@]}" --wait-timeout 60 mail-relay-diagnostics-retention || return 1
+            if ! relay_compose up "${options[@]}" --wait-timeout 240 --force-recreate mail-relay; then
+              echo 'Diagnostic MailRelay failed readiness. Restoring plain MailRelay with the release image.' >&2
+              docker compose --profile backend up "${options[@]}" --wait-timeout 240 --force-recreate mail-relay ||
+                echo 'Plain MailRelay also failed readiness. Operator intervention required.' >&2
+              return 1
+            fi
+            python3 scripts/deploy/install_rabbitmq_probe.py
           }
           deploy_mailinbox() {
             docker compose --profile mail-inbox up -d mailinbox-postgres

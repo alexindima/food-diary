@@ -21,6 +21,8 @@ AUXILIARY_INPUTS = ("Services", "FoodDiary.TechRadar", "Shared", "FoodDiary.Anal
                     "Directory.Build.props", "Directory.Packages.props", "FoodDiary.slnx", "NuGet.config",
                     ".nuget", ".dockerignore", ".editorconfig", ".github/workflows/deploy.yml",
                     "scripts/deploy/configure_service_environment.py", "docker-compose.yml",
+                    "docker-compose.mail-relay-diagnostics.yml", "scripts/deploy/job-manager-diagnostics.sh",
+                    "scripts/deploy/install_rabbitmq_probe.py", "infra/observability/host_collector.py",
                     "docker-compose.mailrelay-secrets.yml", "docs/architecture/persistence-technical-sources.txt")
 
 

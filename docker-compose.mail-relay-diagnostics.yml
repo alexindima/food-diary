@@ -1,7 +1,8 @@
-# Explicit, temporary incident overlay. Never included by the deployment workflow.
+# Deploy applies this overlay only to the production MailRelay and its retention helper.
 # Use the exact deployed image digest for MAIL_RELAY_IMAGE_REF.
 services:
   mail-relay:
+    image: ${MAIL_RELAY_IMAGE_REF:?Use the exact deployed MailRelay image digest}
     entrypoint: ["/bin/sh", "/opt/fooddiary/mail-relay-diagnostics.sh", "run", "mail-relay"]
     cap_add:
       - SYS_PTRACE

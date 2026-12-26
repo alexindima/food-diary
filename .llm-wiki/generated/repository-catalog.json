@@ -22,7 +22,7 @@
     "controllers": 123,
     "endpoints": 416,
     "agentGuides": 301,
-    "documentationPages": 262
+    "documentationPages": 263
   },
   "dotnet": {
     "projects": [
@@ -19256,6 +19256,7 @@
       "docs/adr/0065-settlement-and-delivery.md",
       "docs/adr/0066-ownership-and-replay.md",
       "docs/adr/0067-durable-ownership-and-message-lifecycle.md",
+      "docs/adr/0068-production-mailrelay-diagnostics.md",
       "docs/adr/README.md",
       "docs/adr/template.md",
       "docs/ai/AGENT_GUIDE_CATALOG.md",
