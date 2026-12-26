@@ -1286,14 +1286,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "10bbef6bbd37ed42f1e65ec4a55a0a8c0f5170fadfba5b499fcdefb25f0618e6",
-          "reviewReason": "The combined registry retains the two local authentication outcomes and adds the public Facebook outcome with its original task signals, source fingerprints and scores. The standard registry verifier validated the combined sequence of 73 events."
+          "sha256": "e2a78feb5b30eeb1ea21be0fe747e26dfdbb02f053f664474bd6585e5627e69a",
+          "reviewReason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged."
         }
       ],
-      "reason": "The combined registry retains the two local authentication outcomes and adds the public Facebook outcome with its original task signals, source fingerprints and scores. The standard registry verifier validated the combined sequence of 73 events.",
-      "baseRef": "HEAD",
-      "gitHead": "a55238f50d8182a0111d470b6b4c9158c0dffda3",
-      "reviewedAtUtc": "2026-12-21T03:41:16.2959975Z"
+      "reason": "Reviewed the appended MailRelay monitoring task outcome. Its sealed completion and root AGENTS.md fingerprint are bound to the existing chain. The instruction metrics, eligibility rules and interpretation of earlier observations are unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "3703ee3fc4d0ad40775f83d170f7d614cdea25b3",
+      "reviewedAtUtc": "2026-12-26T13:29:42.8818068Z"
     },
     {
       "pageId": "workflow-integration-scan",
