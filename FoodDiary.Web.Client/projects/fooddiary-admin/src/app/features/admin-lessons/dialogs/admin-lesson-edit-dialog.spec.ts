@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { finalize, Subject, throwError } from 'rxjs';
@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
+import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
 import type { AdminLesson } from '../models/admin-lesson.data';
@@ -27,6 +28,101 @@ const LESSON: AdminLesson = {
     createdOnUtc: adminUtcInstant('2026-10-17T00:00:00Z'),
     modifiedOnUtc: null,
 };
+
+async function chooseOptionAsync(fixture: ComponentFixture<AdminLessonEditDialogComponent>, index: number, label: string): Promise<void> {
+    const host = fixture.nativeElement as HTMLElement;
+    requiredItem(host.querySelectorAll<HTMLButtonElement>('fd-ui-select button'), index).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const option = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(
+        candidate => candidate.textContent.trim() === label,
+    );
+    if (option === undefined) {
+        throw new Error(`Missing lesson option ${label}`);
+    }
+    option.click();
+    fixture.detectChanges();
+}
+
+describe('Admin lesson category editing', () => {
+    it('selects a category by locale, with translated built-ins and no metadata leaking to another language', async () => {
+        const update = vi.fn().mockReturnValue(new Subject<AdminLesson>());
+        TestBed.configureTestingModule({
+            imports: [AdminLessonEditDialogComponent],
+            providers: [
+                provideAdminTranslateTesting(),
+                {
+                    provide: FD_UI_DIALOG_DATA,
+                    useValue: {
+                        ...LESSON,
+                        categories: [
+                            { category: 'Outdoor', locale: 'en', categoryLabel: 'Outdoors', categoryIcon: 'eco', categoryColor: 'green' },
+                            { category: 'Outdoor', locale: 'ru', categoryLabel: 'На природе', categoryIcon: 'eco', categoryColor: 'teal' },
+                        ],
+                    },
+                },
+                { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
+                { provide: AdminLessonsFacade, useValue: { update } },
+            ],
+        });
+        const fixture = TestBed.createComponent(AdminLessonEditDialogComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        expect(component['categoryOptions']()).toContainEqual({ value: 'NutritionBasics', label: 'Nutrition Basics' });
+        expect(component['categoryOptions']()).toContainEqual({ value: 'Outdoor', label: 'Outdoors' });
+        await chooseOptionAsync(fixture, 1, 'Outdoors');
+        expect(component['formModel']()).toMatchObject({ categoryLabel: 'Outdoors', categoryColor: 'green' });
+        await chooseOptionAsync(fixture, 0, 'ru');
+        component['onSave']();
+        expect(update).toHaveBeenCalledExactlyOnceWith(
+            LESSON.id,
+            expect.objectContaining({
+                category: 'Outdoor',
+                locale: 'ru',
+                categoryLabel: 'На природе',
+                categoryIcon: 'eco',
+                categoryColor: 'teal',
+            }),
+        );
+    });
+
+    it('requires a valid new category code and sends its label, icon and color', async () => {
+        const create = vi.fn().mockReturnValue(new Subject<AdminLesson>());
+        TestBed.configureTestingModule({
+            imports: [AdminLessonEditDialogComponent],
+            providers: [
+                provideAdminTranslateTesting(),
+                { provide: FD_UI_DIALOG_DATA, useValue: { ...LESSON, isNew: true } },
+                { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
+                { provide: AdminLessonsFacade, useValue: { create } },
+            ],
+        });
+        const fixture = TestBed.createComponent(AdminLessonEditDialogComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        await chooseOptionAsync(fixture, 1, 'New category…');
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('Category code');
+        component['form'].categoryCode().value.set('#bad');
+        component['onSave']();
+        expect(create).not.toHaveBeenCalled();
+        component['formModel'].update(model => ({
+            ...model,
+            categoryCode: ' Outdoor.1 ',
+            categoryLabel: 'Outdoors',
+            categoryColor: 'teal',
+            categoryIcon: 'eco',
+        }));
+        component['onSave']();
+        expect(create).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                category: 'Outdoor.1',
+                categoryLabel: 'Outdoors',
+                categoryIcon: 'eco',
+                categoryColor: 'teal',
+            }),
+        );
+    });
+});
 
 describe('AdminLessonEditDialogComponent pending save', () => {
     it.each([true, false])('prevents cancellation while saving and unlocks after failure (new=%s)', async isNew => {

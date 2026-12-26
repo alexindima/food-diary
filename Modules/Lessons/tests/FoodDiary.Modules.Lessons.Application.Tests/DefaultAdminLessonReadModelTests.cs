@@ -38,6 +38,9 @@ public sealed class DefaultAdminLessonReadModelTests {
         public Task<IReadOnlyList<LessonSummaryReadModel>> GetSummaryReadModelsByLocaleAsync(
             string locale, LessonCategory? category = null, CancellationToken cancellationToken = default) => throw UnexpectedRead();
 
+        public Task<LessonSummaryPageReadModel> GetCatalogPageAsync(
+            LessonCatalogRequest request, CancellationToken cancellationToken = default) => throw UnexpectedRead();
+
         public Task<LessonSummaryPageReadModel> GetSummaryPageByLocaleAsync(
             string locale, LessonCategory? category, LessonDifficulty? difficulty, string? search,
             LessonSortOption sort, int skip, int take, CancellationToken cancellationToken = default) => throw UnexpectedRead();

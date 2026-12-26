@@ -8,7 +8,6 @@ using FoodDiary.Modules.Admin.Application.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Lessons.Contracts.Common;
-using FoodDiary.Modules.Lessons.Contracts.Models;
 
 namespace FoodDiary.Modules.Admin.Application.Commands.ImportAdminLessons;
 
@@ -44,15 +43,22 @@ public sealed class ImportAdminLessonsCommandHandler(ISender lessonAdministratio
                 categoryResult.Value,
                 difficultyResult.Value,
                 item.EstimatedReadMinutes,
-                item.SortOrder, item.IsPublished));
+                item.SortOrder,
+                item.IsPublished,
+                item.CategoryLabel,
+                item.CategoryIcon,
+                item.CategoryColor,
+                item.Id));
         }
 
-        Result<IReadOnlyList<LessonAdminReadModel>> importResult = await lessonAdministrationService.Send(new ImportLessonsCommand(Items: lessons), cancellationToken);
+        Result<LessonImportResult> importResult = await lessonAdministrationService.Send(new ImportLessonsCommand(Items: lessons), cancellationToken);
         if (importResult.IsFailure) {
             return Result.Failure<AdminLessonsImportModel>(importResult.Error);
         }
 
-        List<AdminLessonModel> models = [.. importResult.Value.Select(static lesson => lesson.ToAdminModel())];
-        return Result.Success(new AdminLessonsImportModel(models.Count, models));
+        LessonImportResult import = importResult.Value;
+        List<AdminLessonModel> models = [.. import.Lessons.Select(static lesson => lesson.ToAdminModel())];
+        return Result.Success(new AdminLessonsImportModel(
+            models.Count, models, import.CreatedCount, import.UpdatedCount, import.UnchangedCount));
     }
 }

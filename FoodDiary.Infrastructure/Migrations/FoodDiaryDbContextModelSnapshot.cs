@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261225215710_ExpandAchievementCatalog";
+        public override string LastMigrationId => "20261225232644_AddLessonCategoryDefinitions";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -3159,6 +3159,33 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("ImageObjectDeletionOutbox");
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.Lessons.Domain.Entities.Content.LessonCategoryDefinition", b =>
+                {
+                    b.Property<string>("Locale")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Locale", "Category");
+
+                    b.ToTable("LessonCategoryDefinitions");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Lessons.Domain.Entities.Content.NutritionLesson", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3166,8 +3193,8 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("Content")
                         .IsRequired()

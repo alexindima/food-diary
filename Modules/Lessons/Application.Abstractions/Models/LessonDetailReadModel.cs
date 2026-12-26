@@ -7,4 +7,5 @@ public sealed record LessonDetailReadModel(
     string? Summary,
     string Category,
     string Difficulty,
-    int EstimatedReadMinutes);
+    int EstimatedReadMinutes,
+    string? CategoryLabel = null);

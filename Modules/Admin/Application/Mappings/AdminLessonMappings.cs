@@ -16,5 +16,10 @@ public static class AdminLessonMappings {
             lesson.EstimatedReadMinutes,
             lesson.SortOrder,
             lesson.CreatedOnUtc,
-            lesson.ModifiedOnUtc, lesson.IsPublished, lesson.CompletedCount);
+            lesson.ModifiedOnUtc,
+            lesson.IsPublished,
+            lesson.CompletedCount,
+            lesson.CategoryLabel,
+            lesson.CategoryIcon,
+            lesson.CategoryColor);
 }

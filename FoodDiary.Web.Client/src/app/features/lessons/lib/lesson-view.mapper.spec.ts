@@ -5,17 +5,18 @@ import type { LessonDetail, LessonSummary } from '../models/lesson.data';
 import { buildLessonCategoryOptions, buildLessonDetailView, buildLessonListItems, buildLessonProgress } from './lesson-view.mapper';
 
 describe('lesson view mapper', () => {
-    it('builds category options with selected fill state', () => {
-        const options = buildLessonCategoryOptions(['Hydration', 'Macronutrients'], 'Hydration');
-
-        expect(options[0]).toEqual({
-            value: null,
-            labelKey: 'LESSONS.FILTER_ALL',
-            fill: 'outline',
+    it('builds category options from locale totals and new server metadata with a plain fallback for old responses', () => {
+        const category = { category: 'New-Topic', icon: 'eco', color: 'green', label: 'New category', totalCount: 4, readCount: 3 };
+        const options = buildLessonCategoryOptions(['Hydration', 'New-Topic'], [category], { read: 4, total: 8, percent: 50 }, key => key);
+        expect(options[0]).toMatchObject({ value: null, progress: { read: 4, total: 8, percent: 50 } });
+        expect(options[1]).toMatchObject({ value: 'Hydration', label: 'Hydration', icon: 'menu_book', progress: null });
+        expect(options[2]).toMatchObject({
+            value: 'New-Topic',
+            label: 'New category',
+            icon: 'eco',
+            progress: { read: 3, total: 4, percent: 75 },
         });
-        expect(options.find(option => option.value === 'Hydration')?.fill).toBe('solid');
-        expect(options.find(option => option.value === 'Macronutrients')?.fill).toBe('outline');
-        expect(options.find(option => option.value === 'NutritionBasics')).toBeUndefined();
+        expect(buildLessonListItems([createSummary({ category: 'New-Topic' })], options)[0]?.topic).toEqual(options[2]);
     });
 
     it('builds progress for read lessons', () => {

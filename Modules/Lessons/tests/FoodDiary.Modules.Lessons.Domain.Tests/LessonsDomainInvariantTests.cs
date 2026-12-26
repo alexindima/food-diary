@@ -31,7 +31,7 @@ public sealed class LessonsDomainInvariantTests {
         Assert.Multiple(
             () => Assert.Throws<ArgumentOutOfRangeException>(() => NutritionLesson.Create(
                 title: "Title", content: "Content", summary: null, locale: "en",
-                category: (LessonCategory)int.MaxValue, difficulty: LessonDifficulty.Beginner, estimatedReadMinutes: 5)),
+                category: default, difficulty: LessonDifficulty.Beginner, estimatedReadMinutes: 5)),
             () => Assert.Throws<ArgumentOutOfRangeException>(() => NutritionLesson.Create(
                 title: "Title", content: "Content", summary: null, locale: "en",
                 category: LessonCategory.Macronutrients, difficulty: (LessonDifficulty)int.MaxValue, estimatedReadMinutes: 5)));

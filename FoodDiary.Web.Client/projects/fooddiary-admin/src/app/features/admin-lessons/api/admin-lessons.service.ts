@@ -1,8 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { replayableCreate } from 'fd-api/replayable-create';
-import type { Observable } from 'rxjs';
-import { map } from 'rxjs';
+import { map, type Observable, retry, throwError, timer } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { loadPagedCollection } from '../../../shared/api/load-paged-collection';
@@ -17,6 +16,14 @@ import type {
     AdminLessonUpdateRequest,
 } from '../models/admin-lesson.data';
 import { adminLessonFromSdk, adminLessonsImportFromSdk } from './admin-lessons-sdk.mapper';
+
+const TRANSIENT_IMPORT_ERRORS = new Set<number>([
+    0,
+    HttpStatusCode.BadGateway,
+    HttpStatusCode.ServiceUnavailable,
+    HttpStatusCode.GatewayTimeout,
+]);
+const IMPORT_RETRY_DELAY_MS = 500;
 
 @Service()
 export class AdminLessonsService {
@@ -46,7 +53,16 @@ export class AdminLessonsService {
         const idempotencyKey = crypto.randomUUID();
         return this.sdk.client
             .postAdminLessonsImport({ version: this.sdk.version, idempotencyKey, adminLessonsImportHttpRequest: request })
-            .pipe(map(adminLessonsImportFromSdk));
+            .pipe(
+                retry({
+                    count: 1,
+                    delay: (error: unknown) =>
+                        error instanceof HttpErrorResponse && TRANSIENT_IMPORT_ERRORS.has(error.status)
+                            ? timer(IMPORT_RETRY_DELAY_MS)
+                            : throwError(() => error),
+                }),
+                map(adminLessonsImportFromSdk),
+            );
     }
 
     public delete(id: AdminId<'lesson'>): Observable<void> {

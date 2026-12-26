@@ -1,37 +1,88 @@
 @if (progress(); as progress) {
     <section class="academy-progress">
+        <svg
+            class="academy-progress__illustration"
+            viewBox="0 0 340 168"
+            preserveAspectRatio="xMaxYMax meet"
+            fill="none"
+            aria-hidden="true"
+        >
+            <defs>
+                <linearGradient id="ac-mtn" x1="0" x2="1" y1="0" y2="0">
+                    <stop stop-color="#679fff" stop-opacity="0" />
+                    <stop offset="1" stop-color="#6596fb" stop-opacity=".65" />
+                </linearGradient>
+                <linearGradient id="ac-page" x1="0" x2="1" y1="0" y2="0">
+                    <stop stop-color="#cedfff" />
+                    <stop offset=".22" stop-color="#eef5ff" />
+                    <stop offset=".9" stop-color="#ffffff" />
+                </linearGradient>
+                <linearGradient id="ac-cover" x1="0" x2="0.2" y1="0" y2="1">
+                    <stop stop-color="#4387fe" />
+                    <stop offset="1" stop-color="#154ac6" />
+                </linearGradient>
+                <linearGradient id="ac-leaf" x1="0" x2=".7" y1="0" y2="1">
+                    <stop stop-color="#2fdfb2" />
+                    <stop offset="1" stop-color="#009883" />
+                </linearGradient>
+            </defs>
+            <circle cx="220" cy="91" r="85" fill="#73abff" opacity=".12" />
+            <circle cx="220" cy="91" r="67" fill="#78adff" opacity=".15" />
+            <path d="M0 168 87 122 109 130 154 94 225 125 303 72 340 100V168" fill="url(#ac-mtn)" opacity=".45" />
+            <path d="M0 168 105 141 170 118 203 132 288 111 340 84V168" fill="url(#ac-mtn)" opacity=".67" />
+            <path d="M51 168 172 143 232 149 293 125 340 106V168" fill="url(#ac-mtn)" />
+            <path d="m153 168 110-23 77-21v44" fill="#27bba9" opacity=".6" />
+            <path d="m225 168 115-31v31" fill="#2362ce" opacity=".68" />
+            <ellipse cx="213" cy="142" rx="69" ry="6" fill="#1b52ca" opacity=".15" />
+            <g transform="translate(140 55) rotate(-7 74 40)">
+                <path d="M72 12Q63-17 97-35Q107-7 72 12" fill="url(#ac-leaf)" />
+                <path d="M71 12Q44 12 38-19Q65-21 71 12" fill="#10af97" />
+                <path d="M71 15Q76-6 89-21M71 15Q66 3 49-10" stroke="#baffdc" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M-3 1Q35-6 72 14Q108-3 148 0L151 74Q115 69 82 87Q74 94 64 87Q34 70-6 75Z" fill="url(#ac-cover)" />
+                <path d="M2 0Q39-3 72 14Q107-2 142-1L145 67Q109 66 73 83Q36 65 0 69Z" fill="#80acff" />
+                <path d="M7-4Q47-5 72 11L73 80Q41 60 5 64Z" fill="#d9e7ff" />
+                <path d="M12-10Q45-10 72 11L73 77Q51 56 11 60Z" fill="#fff" />
+                <path d="M72 11Q99-9 135-8L138 62Q107 57 73 78Z" fill="url(#ac-page)" />
+                <path
+                    d="M25 7Q45 9 60 19M25 17Q45 19 60 29M25 27Q45 29 60 39M25 37Q43 39 52 45M86 21Q103 12 122 11M86 31Q103 22 122 21M86 41Q103 32 122 31M86 51Q99 44 113 42"
+                    stroke="#a6c4f2"
+                    stroke-width="3.4"
+                    stroke-linecap="round"
+                />
+                <path d="M103-4 118-8 119 27 111 22 104 30Z" fill="#ffac27" />
+                <path d="M103-4 118-8 118 0 103 4Z" fill="#ffce59" />
+            </g>
+            <path d="m112 33 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm187 51 2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#ffad21" />
+            <path d="m281 17 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM119 104l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#4182ff" />
+        </svg>
         @if (nextLesson(); as lesson) {
-            <div class="academy-progress__lesson">
-                <h2 class="academy-progress__card-title fd-ui-card-title">{{ headingKey() | translate }}</h2>
-                <fd-ui-icon class="academy-progress__icon" name="auto_stories" aria-hidden="true" />
-                <div class="academy-progress__content">
-                    <h3>{{ lesson.title }}</h3>
-                    @if (lesson.summary) {
-                        <p>{{ lesson.summary }}</p>
-                    }
-                    <div class="academy-progress__actions">
-                        <span class="academy-progress__meta">
-                            <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
-                            <span>{{ lesson.difficultyLabelKey | translate }}</span>
-                            <fd-ui-icon name="schedule" size="sm" />
-                            <span>{{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}</span>
-                        </span>
-                        <fd-ui-button variant="primary" fill="solid" size="sm" icon="play_arrow" (click)="lessonOpen.emit(lesson.id)">
-                            {{ actionKey() | translate }}
-                        </fd-ui-button>
-                    </div>
-                </div>
+            <span class="academy-progress__eyebrow fd-ui-body-sm">{{ headingKey() | translate }}</span>
+            <h2 class="academy-progress__title">{{ lesson.title }}</h2>
+            <div class="academy-progress__actions fd-row fd-align-center fd-gap-md fd-ui-body-sm">
+                <fd-ui-button size="sm" (click)="lessonOpen.emit(lesson.id)">
+                    <span class="academy-progress__read-label">
+                        {{ 'LESSONS.OPEN_ARTICLE' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
+                    </span>
+                </fd-ui-button>
+                <span class="fd-row fd-gap-xxs fd-align-center">
+                    <fd-ui-icon name="schedule" size="sm" />
+                    {{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}
+                </span>
+                <span class="academy-progress__difficulty fd-row fd-gap-xxs fd-align-center">
+                    <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
+                    {{ lesson.difficultyLabelKey | translate }}
+                </span>
             </div>
+        } @else {
+            <span class="academy-progress__eyebrow fd-ui-body-sm">
+                {{ 'LESSONS.PROGRESS' | translate: { read: progress.read, total: progress.total } }}
+            </span>
+            <h2 class="academy-progress__title">{{ (inCategory() ? 'LESSONS.CATEGORY_DONE' : 'LESSONS.ALL_DONE') | translate }}</h2>
+            @if (inCategory()) {
+                <fd-ui-button size="sm" (click)="resetCategory.emit()">
+                    {{ 'LESSONS.FILTER_ALL' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
+                </fd-ui-button>
+            }
         }
-        <div class="academy-progress__summary">
-            <div class="academy-progress__summary-heading">
-                <span>{{ 'LESSONS.OVERALL_PROGRESS' | translate }}</span>
-                <strong>{{ progress.read }} / {{ progress.total }}</strong>
-            </div>
-            <div class="lessons-list__progress-bar">
-                <div class="lessons-list__progress-fill" [style.width.%]="progress.percent"></div>
-            </div>
-            <span class="academy-progress__percent">{{ progress.percent }}% {{ 'LESSONS.COMPLETED' | translate }}</span>
-        </div>
     </section>
 }

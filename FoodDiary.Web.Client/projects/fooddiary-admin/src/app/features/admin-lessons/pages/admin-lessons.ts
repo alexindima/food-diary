@@ -1,5 +1,16 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    inject,
+    input,
+    linkedSignal,
+    PendingTasks,
+    signal,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -9,10 +20,11 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
-import { filter, finalize, type Observable, switchMap, tap } from 'rxjs';
+import { concatMap, filter, finalize, from, type Observable, switchMap, tap } from 'rxjs';
 
 import { AdminCatalogFilterComponent, matchesAdminCatalog } from '../../../shared/catalog/admin-catalog-filter';
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
+import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { AdminUtcDateTimePipe } from '../../../shared/i18n/admin-utc-date-time.pipe';
 import { adminId, adminUtcInstant } from '../../../shared/models/semantics/admin-meaning';
 import { navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
@@ -26,7 +38,9 @@ import {
 import { AdminDataTableRowComponent } from '../../../shared/table/admin-data-table-row';
 import { AdminLessonEditDialogComponent } from '../dialogs/admin-lesson-edit-dialog';
 import { AdminLessonsFacade } from '../lib/admin-lessons.facade';
-import type { AdminLesson, AdminLessonCreateRequest, AdminLessonsImportRequest } from '../models/admin-lesson.data';
+import { categoryCatalog, categoryOptions } from '../lib/lesson-categories';
+import { exportLesson, type LessonImportMessage, readLessonFilesAsync } from '../lib/lesson-import';
+import type { AdminLesson, AdminLessonDialogData, AdminLessonsImportRequest } from '../models/admin-lesson.data';
 
 const DEFAULT_ESTIMATED_READ_MINUTES = 5;
 const EXPORT_DATE_LENGTH = 10;
@@ -52,7 +66,9 @@ export class AdminLessonsComponent {
     private readonly lessonsFacade = inject(AdminLessonsFacade);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly translate = inject(TranslateService);
+    private readonly language = inject(AdminLocalizationService).language;
     private readonly destroyRef = inject(DestroyRef);
+    private readonly pendingTasks = inject(PendingTasks);
     private readonly document = inject(DOCUMENT);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
@@ -63,7 +79,7 @@ export class AdminLessonsComponent {
         [
             ['title', 'ADMIN_LESSONS.TITLE', 'title'],
             ['locale', 'ADMIN_LESSONS.LOCALE', 'locale'],
-            ['category', 'ADMIN_LESSONS.CATEGORY', 'category'],
+            ['category', 'ADMIN_LESSONS.CATEGORY', (row): AdminTableValue => this.categoryName(row)],
             ['difficulty', 'ADMIN_LESSONS.DIFFICULTY', 'difficulty'],
             ['estimatedReadMinutes', 'ADMIN_LESSONS.READ_MIN', 'estimatedReadMinutes'],
             ['sortOrder', 'ADMIN_LESSONS.ORDER', 'sortOrder'],
@@ -106,39 +122,52 @@ export class AdminLessonsComponent {
     protected readonly isLoading = this.lessonsResource.isLoading;
     protected readonly loadFailed = computed(() => this.lessonsResource.error() !== undefined);
     protected readonly isImporting = signal(false);
-    protected readonly importMessage = signal<{ key: string; params?: { count: number } } | null>(null);
+    protected readonly importMessage = signal<LessonImportMessage | null>(null);
     protected readonly deleteError = signal<string | null>(null);
     protected readonly appliedFilters = computed(() =>
         convertToParamMap({
             page: this.page() ?? null,
             search: this.search() ?? null,
             locale: this.locale() ?? null,
-            category: this.category() ?? null,
+            category: this.categoryLookup().get(this.category()?.toLowerCase() ?? '')?.value ?? this.category() ?? null,
             state: this.state() ?? null,
         }),
     );
-    protected readonly categories = computed(() => [...new Set(this.lessons().map(item => item.category))].sort());
+    private readonly catalog = computed(() => categoryCatalog(this.lessons()));
+    protected readonly categories = computed(() =>
+        categoryOptions(this.catalog(), this.locale() ?? this.language(), key => String(this.translate.instant(key))),
+    );
+    private readonly categoryLookup = computed(() => new Map(this.categories().map(item => [item.value.toLowerCase(), item])));
     protected readonly filteredItems = computed(() =>
         this.lessons().filter(item =>
             matchesAdminCatalog(this.appliedFilters(), {
-                text: `${item.title} ${item.summary ?? ''}`,
+                text: `${item.title} ${item.summary ?? ''} ${item.category} ${this.categoryName(item)}`,
                 locale: item.locale,
-                category: item.category,
+                category: this.categoryLookup().get(item.category.toLowerCase())?.value,
                 isActive: item.isPublished ?? true,
             }),
         ),
     );
-    protected readonly canExport = computed(() => !this.isLoading() && !this.loadFailed() && this.filteredItems().length > 0);
+    protected readonly canExport = computed(
+        () => !this.isImporting() && !this.isLoading() && !this.loadFailed() && this.filteredItems().length > 0,
+    );
     protected readonly pageSize = 20;
     protected readonly requestedPage = computed(() => adminPage(this.page() ?? null) - 1);
     protected readonly pageIndex = computed(() =>
         Math.min(this.requestedPage(), Math.max(0, Math.ceil(this.filteredItems().length / this.pageSize) - 1)),
     );
     protected readonly pageItems = computed(() =>
-        this.lessonsTable.rows(this.filteredItems()).slice(this.pageIndex() * this.pageSize, (this.pageIndex() + 1) * this.pageSize),
+        this.lessonsTable
+            .rows(this.filteredItems())
+            .slice(this.pageIndex() * this.pageSize, (this.pageIndex() + 1) * this.pageSize)
+            .map(lesson => ({ ...lesson, categoryName: this.categoryName(lesson) })),
     );
     protected readonly rangeStart = computed(() => (this.filteredItems().length === 0 ? 0 : this.pageIndex() * this.pageSize + 1));
     protected readonly rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * this.pageSize, this.filteredItems().length));
+
+    private categoryName(item: AdminLesson): string {
+        return item.categoryLabel ?? this.categoryLookup().get(item.category.toLowerCase())?.label ?? item.category;
+    }
 
     protected goToPage(pageIndex: number): void {
         navigateToAdminPage(this.router, this.route, pageIndex + 1);
@@ -160,7 +189,7 @@ export class AdminLessonsComponent {
     }
 
     protected openCreate(): void {
-        const dialogData: AdminLesson & { isNew: boolean } = {
+        const dialogData: AdminLessonDialogData = {
             id: adminId<'lesson'>(''),
             title: '',
             content: '',
@@ -174,6 +203,7 @@ export class AdminLessonsComponent {
             createdOnUtc: adminUtcInstant(new Date().toISOString()),
             modifiedOnUtc: null,
             isNew: true,
+            categories: this.catalog(),
         };
 
         const dialogRef = this.dialogService.open(AdminLessonEditDialogComponent, {
@@ -194,7 +224,7 @@ export class AdminLessonsComponent {
             ariaLabel: String(this.translate.instant('ADMIN_LESSONS.EDIT_DIALOG_TITLE')),
             size: 'lg',
             panelClass: ['fd-admin-lesson-dialog', 'fd-admin-lesson-dialog--fullscreen'],
-            data: lesson,
+            data: { ...lesson, categories: this.catalog() },
         });
         this.afterClosedWithOwner(dialogRef).subscribe(updated => {
             if (updated === true) {
@@ -245,7 +275,7 @@ export class AdminLessonsComponent {
         }
         const payload: AdminLessonsImportRequest = {
             version: 1,
-            lessons: this.filteredItems().map(lesson => this.toImportLesson(lesson)),
+            lessons: this.filteredItems().map(exportLesson),
         };
         const fileName = `fooddiary-lessons-${new Date().toISOString().slice(0, EXPORT_DATE_LENGTH)}.json`;
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -258,84 +288,60 @@ export class AdminLessonsComponent {
     }
 
     protected importLessons(fileInput: HTMLInputElement): void {
-        const file = fileInput.files?.[0];
-        if (file === undefined || this.isImporting()) {
+        const files = Array.from(fileInput.files ?? []);
+        if (files.length === 0 || this.isImporting()) {
             return;
         }
 
+        fileInput.value = '';
         this.importMessage.set(null);
         this.isImporting.set(true);
-        void this.importLessonsFileAsync(file, fileInput);
+        this.pendingTasks.run(() => this.importLessonFilesAsync(files));
     }
 
-    private async importLessonsFileAsync(file: File, fileInput: HTMLInputElement): Promise<void> {
-        try {
-            const payload = JSON.parse(await file.text()) as unknown;
-            if (!this.isImportPayload(payload)) {
-                this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_INVALID_FORMAT' });
-                this.isImporting.set(false);
-                fileInput.value = '';
-                return;
-            }
-
-            this.lessonsFacade
-                .importLessons(payload)
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe({
-                    next: response => {
-                        this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORTED', params: { count: response.importedCount } });
-                        this.isImporting.set(false);
-                        fileInput.value = '';
-                        this.loadLessons();
-                    },
-                    error: () => {
-                        this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_FAILED' });
-                        this.isImporting.set(false);
-                        fileInput.value = '';
-                    },
-                });
-        } catch {
-            this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_INVALID_JSON' });
+    private async importLessonFilesAsync(files: File[]): Promise<void> {
+        const selection = await readLessonFilesAsync(files);
+        if (this.destroyRef.destroyed) {
+            return;
+        }
+        if ('error' in selection) {
+            this.importMessage.set(selection.error);
             this.isImporting.set(false);
-            fileInput.value = '';
+            return;
         }
+        this.submitImport(selection.batches, selection.total);
     }
 
-    private toImportLesson(lesson: AdminLesson): AdminLessonCreateRequest {
-        return {
-            title: lesson.title,
-            content: lesson.content,
-            summary: lesson.summary,
-            locale: lesson.locale,
-            category: lesson.category,
-            difficulty: lesson.difficulty,
-            estimatedReadMinutes: lesson.estimatedReadMinutes,
-            sortOrder: lesson.sortOrder,
-            isPublished: lesson.isPublished ?? true,
-        };
-    }
-
-    private isImportPayload(value: unknown): value is AdminLessonsImportRequest {
-        if (!this.isRecord(value) || value['version'] !== 1 || !Array.isArray(value['lessons']) || value['lessons'].length === 0) {
-            return false;
-        }
-
-        return value['lessons'].every(lesson => {
-            if (!this.isRecord(lesson)) {
-                return false;
-            }
-
-            return (
-                ['title', 'content', 'locale', 'category', 'difficulty'].every(field => typeof lesson[field] === 'string') &&
-                (typeof lesson['summary'] === 'string' || lesson['summary'] === null) &&
-                Number.isInteger(lesson['estimatedReadMinutes']) &&
-                Number.isInteger(lesson['sortOrder']) &&
-                (lesson['isPublished'] === undefined || typeof lesson['isPublished'] === 'boolean')
-            );
-        });
-    }
-
-    private isRecord(value: unknown): value is Record<string, unknown> {
-        return typeof value === 'object' && value !== null;
+    private submitImport(batches: AdminLessonsImportRequest[], total: number): void {
+        const totals = { count: 0, created: 0, updated: 0, unchanged: 0, total };
+        from(batches)
+            .pipe(
+                concatMap(batch => this.lessonsFacade.importLessons(batch)),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.isImporting.set(false);
+                    if (totals.count > 0 && !this.destroyRef.destroyed) {
+                        this.loadLessons();
+                    }
+                }),
+            )
+            .subscribe({
+                next: response => {
+                    totals.count += response.importedCount;
+                    totals.created += response.createdCount;
+                    totals.updated += response.updatedCount;
+                    totals.unchanged += response.unchangedCount;
+                    this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORT_PROGRESS', params: { ...totals } });
+                },
+                complete: () => {
+                    this.importMessage.set({ key: 'ADMIN_LESSONS.IMPORTED', params: totals });
+                },
+                error: () => {
+                    this.importMessage.set({
+                        key: totals.count > 0 ? 'ADMIN_LESSONS.IMPORT_PARTIAL' : 'ADMIN_LESSONS.IMPORT_FAILED',
+                        params: totals,
+                    });
+                },
+            });
     }
 }

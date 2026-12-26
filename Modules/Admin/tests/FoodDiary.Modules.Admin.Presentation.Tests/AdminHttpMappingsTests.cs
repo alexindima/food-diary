@@ -196,9 +196,9 @@ public sealed class AdminHttpMappingsTests {
     public void AdminLessonRequests_ToCommands_MapAllFields() {
         var lessonId = Guid.NewGuid();
         var create = new AdminLessonCreateHttpRequest(
-            "Title", "Content", "Summary", "en", "nutrition", "beginner", 4, 10);
+            "Title", "Content", "Summary", "en", "nutrition", "beginner", 4, 10, CategoryLabel: "Food");
         var update = new AdminLessonUpdateHttpRequest(
-            "Updated", "Updated content", Summary: null, "ru", "fasting", "advanced", 6, 20);
+            "Updated", "Updated content", Summary: null, "ru", "fasting", "advanced", 6, 20, CategoryIcon: "clock");
 
         CreateAdminLessonCommand createCommand = create.ToCreateCommand();
         UpdateAdminLessonCommand updateCommand = update.ToUpdateCommand(lessonId);
@@ -210,6 +210,8 @@ public sealed class AdminHttpMappingsTests {
             () => Assert.Equal("Summary", createCommand.Summary),
             () => Assert.Equal("en", createCommand.Locale),
             () => Assert.Equal("nutrition", createCommand.Category),
+            () => Assert.Equal("Food", createCommand.CategoryLabel),
+            () => Assert.Equal("clock", updateCommand.CategoryIcon),
             () => Assert.Equal("beginner", createCommand.Difficulty),
             () => Assert.Equal(4, createCommand.EstimatedReadMinutes),
             () => Assert.Equal(10, createCommand.SortOrder),
@@ -403,6 +405,7 @@ public sealed class AdminHttpMappingsTests {
 
     [Fact]
     public void AdminLessonsImportHttpRequest_ToImportCommand_MapsNestedLessons() {
+        var id = Guid.NewGuid();
         var request = new AdminLessonsImportHttpRequest(
             Version: 3,
             Lessons: [
@@ -414,7 +417,11 @@ public sealed class AdminHttpMappingsTests {
                     Category: "nutrition",
                     Difficulty: "beginner",
                     EstimatedReadMinutes: 4,
-                    SortOrder: 10),
+                    SortOrder: 10,
+                    CategoryLabel: "Food",
+                    CategoryIcon: "food",
+                    CategoryColor: "green",
+                    Id: id),
             ]);
 
         ImportAdminLessonsCommand command = request.ToImportCommand();
@@ -422,6 +429,11 @@ public sealed class AdminHttpMappingsTests {
         Assert.Equal(3, command.Version);
         ImportAdminLessonItem lesson = Assert.Single(command.Lessons);
         Assert.Multiple(
+            () => Assert.Equal(id, lesson.Id),
+            () => Assert.Null(lesson.IsPublished),
+            () => Assert.Equal("Food", lesson.CategoryLabel),
+            () => Assert.Equal("food", lesson.CategoryIcon),
+            () => Assert.Equal("green", lesson.CategoryColor),
             () => Assert.Equal("Protein basics", lesson.Title),
             () => Assert.Equal("Content", lesson.Content),
             () => Assert.Null(lesson.Summary),
@@ -539,7 +551,8 @@ public sealed class AdminHttpMappingsTests {
             () => Assert.Equal("key", prompt.ToAiPromptHttpResponse().Key),
             () => Assert.Equal("revision", prompt.ToAiPromptHttpResponse().Revision),
             () => Assert.Equal("Title", lesson.ToLessonHttpResponse().Title),
-            () => Assert.Equal(1, new AdminLessonsImportModel(1, [lesson]).ToLessonsImportHttpResponse().ImportedCount),
+            () => Assert.Equal(1, new AdminLessonsImportModel(1, [lesson], 0, 1, 0).ToLessonsImportHttpResponse().ImportedCount),
+            () => Assert.Equal(1, new AdminLessonsImportModel(1, [lesson], 0, 1, 0).ToLessonsImportHttpResponse().UpdatedCount),
             () => Assert.Equal("welcome", template.ToHttpResponse().Key),
             () => Assert.Equal("token", impersonationStart.ToHttpResponse().Code),
             () => Assert.Equal("actor@example.com", impersonationSession.ToHttpResponse().ActorEmail),

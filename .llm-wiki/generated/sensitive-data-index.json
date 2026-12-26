@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2013,
+    "candidateFields": 2016,
     "credential": 198,
     "identity": 241,
-    "health": 944,
+    "health": 947,
     "financial": 209,
     "privateContent": 421,
     "boundaryFiles": 274,
@@ -5539,6 +5539,27 @@
       "type": "double?",
       "path": "Modules/Identity/Presentation/Features/Auth/Responses/TelegramDiaryGoalsHttpResponse.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "NutritionBasics",
+      "type": "LessonCategory",
+      "path": "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
+      "name": "WeightManagement",
+      "type": "LessonCategory",
+      "path": "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs",
+      "line": 15
+    },
+    {
+      "category": "health",
+      "name": "Hydration",
+      "type": "LessonCategory",
+      "path": "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs",
+      "line": 16
     },
     {
       "category": "health",

@@ -164,7 +164,11 @@ public static class AdminHttpMappings {
                 Category: request.Category,
                 Difficulty: request.Difficulty,
                 EstimatedReadMinutes: request.EstimatedReadMinutes,
-                SortOrder: request.SortOrder, IsPublished: request.IsPublished);
+                SortOrder: request.SortOrder,
+                IsPublished: request.IsPublished,
+                CategoryLabel: request.CategoryLabel,
+                CategoryIcon: request.CategoryIcon,
+                CategoryColor: request.CategoryColor);
         }
     }
 
@@ -179,12 +183,20 @@ public static class AdminHttpMappings {
                 Category: request.Category,
                 Difficulty: request.Difficulty,
                 EstimatedReadMinutes: request.EstimatedReadMinutes,
-                SortOrder: request.SortOrder, IsPublished: request.IsPublished);
+                SortOrder: request.SortOrder,
+                IsPublished: request.IsPublished,
+                CategoryLabel: request.CategoryLabel,
+                CategoryIcon: request.CategoryIcon,
+                CategoryColor: request.CategoryColor);
         }
     }
 
     extension(AdminLessonsImportHttpRequest request) {
         public ImportAdminLessonsCommand ToImportCommand() {
+            if (request.Lessons?.Any(static lesson => lesson is null) is not false) {
+                return new ImportAdminLessonsCommand(request.Version, []);
+            }
+
             return new ImportAdminLessonsCommand(
                 Version: request.Version,
                 Lessons: request.Lessons.Select(static lesson => new ImportAdminLessonItem(
@@ -195,7 +207,12 @@ public static class AdminHttpMappings {
                     Category: lesson.Category,
                     Difficulty: lesson.Difficulty,
                     EstimatedReadMinutes: lesson.EstimatedReadMinutes,
-                    SortOrder: lesson.SortOrder, IsPublished: lesson.IsPublished)).ToList());
+                    SortOrder: lesson.SortOrder,
+                    IsPublished: lesson.Publication,
+                    CategoryLabel: lesson.CategoryLabel,
+                    CategoryIcon: lesson.CategoryIcon,
+                    CategoryColor: lesson.CategoryColor,
+                    Id: lesson.Id)).ToList());
         }
     }
 

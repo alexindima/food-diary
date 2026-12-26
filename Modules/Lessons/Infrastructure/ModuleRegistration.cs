@@ -14,7 +14,9 @@ public static class ModuleRegistration {
             .CreateModuleContext<LessonsDbContext>(static options => new LessonsDbContext(options)));
         services.AddScoped<INutritionLessonRepository>(static provider => new NutritionLessonRepository(
             provider.GetRequiredService<LessonsDbContext>().NutritionLessons,
-            provider.GetRequiredService<LessonsDbContext>().UserLessonProgress));
+            provider.GetRequiredService<LessonsDbContext>().UserLessonProgress,
+            provider.GetRequiredService<LessonsDbContext>().LessonCategoryDefinitions,
+            provider.GetRequiredService<LessonsDbContext>().Database));
         services.AddScoped<INutritionLessonReadRepository>(static provider => provider.GetRequiredService<INutritionLessonRepository>());
         services.AddScoped<INutritionLessonReadModelRepository>(static provider => provider.GetRequiredService<INutritionLessonRepository>());
         services.AddScoped<INutritionLessonWriteRepository>(static provider => provider.GetRequiredService<INutritionLessonRepository>());

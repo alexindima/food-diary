@@ -7,4 +7,5 @@ public sealed record LessonSummaryReadModel(
     string Category,
     string Difficulty,
     int EstimatedReadMinutes,
-    int SortOrder);
+    int SortOrder,
+    bool IsRead = false);

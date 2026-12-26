@@ -1515,6 +1515,82 @@ test.describe('goals native plan input', () => {
     });
 });
 
+test.describe('Academy catalogue', () => {
+    test('filters the Academy by imported categories without losing keyboard focus on mobile', async ({ page }) => {
+        await authenticateUserAsync(page);
+        await mockAuthenticatedClientApiAsync(page);
+        const category = 'Seasonal-2026';
+        const label = 'Seasonal cooking with fruit and vegetables from local markets';
+        const categories = ['NutritionBasics', 'Hydration', 'FoodQuality', 'CookingTips', category];
+        const progress = categories.map(code => ({
+            category: code,
+            label: code === category ? label : code,
+            icon: 'eco',
+            color: 'teal',
+            readCount: 0,
+            totalCount: 1,
+        }));
+        const articles = progress.map(topic => ({
+            id: fixtureUuid(`academy-${topic.category}`),
+            title: `Introduction to ${topic.label}`,
+            category: topic.category,
+            difficulty: 'Beginner',
+            estimatedReadMinutes: 5,
+            isRead: false,
+        }));
+        await page.route('**/api/v1/lessons?**', async route => {
+            const url = new URL(route.request().url());
+            const selected = url.searchParams.get('categoryKey');
+            const matches = articles.filter(
+                article => (selected === null || article.category === selected) && !url.searchParams.has('search'),
+            );
+            const nextLesson = url.searchParams.get('separateNext') === 'true' ? matches.shift() : null;
+            await route.fulfill(
+                jsonFixture(fixtureContract, 'GET', url.href, {
+                    availableCategories: categories,
+                    categoryProgress: progress,
+                    nextLesson,
+                    items: matches,
+                    totalLessonCount: articles.length,
+                    readLessonCount: 0,
+                    totalCount: matches.length,
+                    page: 1,
+                    pageSize: 10,
+                    totalPages: matches.length > 0 ? 1 : 0,
+                }),
+            );
+        });
+        await page.goto('/lessons');
+        await expect(page.getByRole('heading', { name: 'Introduction to NutritionBasics' })).toBeVisible();
+        await expect(page.locator('.lesson-card')).toHaveCount(categories.length - 1);
+        await page.setViewportSize({ width: MINIMUM_MOBILE_WIDTH, height: 740 });
+        const more = page.getByRole('button', { name: '3 more categories' });
+        await more.click();
+        const panel = page.getByRole('dialog', { name: 'Other categories' });
+        const search = panel.getByRole('textbox', { name: 'Search categories' });
+        await expect(search).toBeFocused();
+        await search.fill('xxx');
+        await expect(panel.getByText('No categories found')).toBeVisible();
+        await search.press('Escape');
+        await expect(more).toBeFocused();
+        await more.click();
+        await expect(search).toHaveValue('');
+        await search.fill('seasonal');
+        await panel.getByRole('button', { name: new RegExp(label) }).click();
+        await expect(panel).toBeHidden();
+        await expect(page).toHaveURL(/category=Seasonal-2026/);
+        await expect(page.getByRole('heading', { name: `Introduction to ${label}` })).toBeVisible();
+        await expect(page.locator('.lesson-card')).toHaveCount(0);
+        await expect(page.getByText(/No articles found/)).not.toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(MINIMUM_MOBILE_WIDTH);
+        await page.getByRole('button', { name: 'Search articles' }).click();
+        await page.getByRole('textbox', { name: 'Search articles' }).fill('missing');
+        await expect(page.getByText(/No articles found/)).toBeVisible();
+        await page.getByRole('button', { name: 'Reset filters' }).click();
+        await expect(page.locator('.lesson-card')).toHaveCount(categories.length - 1);
+    });
+});
+
 test.describe('deterministic authenticated feature fixtures', () => {
     test('renders deterministic meal plan detail data', async ({ page }) => {
         await authenticateUserAsync(page);

@@ -55,6 +55,7 @@ export class LessonListRouteStateFacade implements LessonListQueryState {
                 relativeTo: this.route,
                 queryParams: writeLessonListQuery(query),
                 queryParamsHandling: 'merge',
+                scroll: 'manual',
                 replaceUrl: options?.replaceUrl ?? false,
             });
             if (navigated && this.pendingKey === key) {

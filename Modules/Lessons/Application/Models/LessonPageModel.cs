@@ -8,4 +8,7 @@ public sealed record LessonPageModel(
     int TotalPages,
     int TotalLessonCount,
     int ReadLessonCount,
-    IReadOnlyList<string> AvailableCategories);
+    IReadOnlyList<string> AvailableCategories) {
+    public IReadOnlyList<LessonCategoryProgressModel> CategoryProgress { get; init; } = [];
+    public LessonSummaryModel? NextLesson { get; init; }
+}

@@ -53,6 +53,8 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
         createResponse: () => ({
             items: [],
             availableCategories: [],
+            categoryProgress: [],
+            nextLesson: null,
             page: 1,
             pageSize: 20,
             totalCount: 0,
@@ -547,6 +549,7 @@ function createLessonDetail(): Record<string, unknown> {
         content: 'Use vegetables, protein, and whole grains as a practical starting point.',
         summary: 'A simple composition guide.',
         category: 'NutritionBasics',
+        categoryLabel: 'Nutrition basics',
         difficulty: 'Beginner',
         estimatedReadMinutes: 4,
         isRead: false,

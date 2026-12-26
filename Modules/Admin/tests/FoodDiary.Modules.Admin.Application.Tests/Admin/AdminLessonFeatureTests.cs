@@ -65,7 +65,7 @@ public class AdminLessonFeatureTests {
                 Content: "Content",
                 Summary: null,
                 Locale: "en",
-                Category: "InvalidCategory",
+                Category: "Invalid/Category",
                 Difficulty: "Beginner",
                 EstimatedReadMinutes: 5,
                 SortOrder: 0),
@@ -115,7 +115,10 @@ public class AdminLessonFeatureTests {
                 Category: "Macronutrients",
                 Difficulty: "Intermediate",
                 EstimatedReadMinutes: 10,
-                SortOrder: 5),
+                SortOrder: 5,
+                CategoryLabel: "Макронутриенты",
+                CategoryIcon: "nutrition",
+                CategoryColor: "teal"),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -124,9 +127,27 @@ public class AdminLessonFeatureTests {
         Assert.Equal("Updated summary", result.Value.Summary);
         Assert.Equal("ru", result.Value.Locale);
         Assert.Equal("Macronutrients", result.Value.Category);
+        Assert.Equal("Макронутриенты", result.Value.CategoryLabel);
+        Assert.Equal("nutrition", result.Value.CategoryIcon);
+        Assert.Equal("teal", result.Value.CategoryColor);
         Assert.Equal("Intermediate", result.Value.Difficulty);
         Assert.Equal(10, result.Value.EstimatedReadMinutes);
         Assert.Equal(5, result.Value.SortOrder);
+    }
+
+    [Fact]
+    public async Task UpdateAdminLesson_RejectsRenamingToAnExistingTitleBeforeMutationAsync() {
+        var first = NutritionLesson.Create("Original", "First", summary: null, "ru", LessonCategory.Hydration, LessonDifficulty.Beginner, 3);
+        var second = NutritionLesson.Create("Taken", "Second", summary: null, "ru", LessonCategory.Hydration, LessonDifficulty.Beginner, 3);
+        var repo = new InMemoryLessonRepository(first, second);
+        var handler = new UpdateAdminLessonCommandHandler(RequestTestSender.Create(new UpdateLessonCommandHandler(repo, repo)));
+
+        Result<AdminLessonModel> result = await handler.Handle(new UpdateAdminLessonCommand(
+            first.Id.Value, " Taken ", "Edited", Summary: null, "RU", "Hydration", "Beginner", 3, 0), CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        Assert.Equal("Original", first.Title);
+        Assert.Equal("First", first.Content);
     }
 
     [Fact]
@@ -165,7 +186,7 @@ public class AdminLessonFeatureTests {
                 Content: "Content",
                 Summary: null,
                 Locale: "en",
-                Category: "BadCategory",
+                Category: "Bad@Category",
                 Difficulty: "Beginner",
                 EstimatedReadMinutes: 5,
                 SortOrder: 0),
@@ -270,6 +291,7 @@ public class AdminLessonFeatureTests {
 
         ResultAssert.Success(result);
         Assert.Equal(2, result.Value.ImportedCount);
+        Assert.Equal(2, result.Value.CreatedCount);
         Assert.Equal(2, repo.Lessons.Count);
         Assert.Equal("Intro", result.Value.Lessons[0].Title);
         Assert.Equal("en", result.Value.Lessons[0].Locale);
@@ -293,7 +315,56 @@ public class AdminLessonFeatureTests {
         Assert.Multiple(
             () => Assert.Single(repo.Lessons),
             () => Assert.Equal(first.Value.Lessons[0].Id, replay.Value.Lessons[0].Id),
-            () => Assert.Equal(1, replay.Value.ImportedCount));
+            () => Assert.Equal(1, replay.Value.ImportedCount),
+            () => Assert.Equal(1, first.Value.CreatedCount),
+            () => Assert.Equal(0, replay.Value.CreatedCount),
+            () => Assert.Equal(0, replay.Value.UpdatedCount),
+            () => Assert.Equal(1, replay.Value.UnchangedCount));
+    }
+
+    [Fact]
+    public async Task ImportAdminLessons_PreservesStableIdsAndSupportsCustomCategoriesAsync() {
+        var repo = new InMemoryLessonRepository();
+        var handler = new ImportAdminLessonsCommandHandler(RequestTestSender.Create(new ImportLessonsCommandHandler(repo, repo)));
+        var id = Guid.NewGuid();
+        var item = new ImportAdminLessonItem("First", "Text", Summary: null, "ru", "Sport-food", "Beginner", 3, 0,
+            IsPublished: false, CategoryLabel: "Спорт", CategoryIcon: "run", CategoryColor: "green", Id: id);
+
+        Result<AdminLessonsImportModel> first = await handler.Handle(new ImportAdminLessonsCommand(1, [item]), CancellationToken.None);
+        Result<AdminLessonsImportModel> edited = await handler.Handle(new ImportAdminLessonsCommand(1,
+            [item with { Title = "Second", Category = "SPORT-FOOD", IsPublished = null }]), CancellationToken.None);
+
+        ResultAssert.Success(first);
+        ResultAssert.Success(edited);
+        Assert.Equal(1, edited.Value.UpdatedCount);
+        Assert.Equal(0, edited.Value.CreatedCount);
+        Assert.Equal(id, Assert.Single(repo.Lessons).Id.Value);
+        AdminLessonModel lesson = Assert.Single(edited.Value.Lessons);
+        Assert.Multiple(
+            () => Assert.Equal("Second", lesson.Title),
+            () => Assert.Equal("sport-food", lesson.Category),
+            () => Assert.Equal("Спорт", lesson.CategoryLabel),
+            () => Assert.Equal("run", lesson.CategoryIcon),
+            () => Assert.Equal("green", lesson.CategoryColor),
+            () => Assert.False(lesson.IsPublished));
+    }
+
+    [Fact]
+    public async Task CreateAdminLesson_RejectsSameTitleOnlyWithinLocaleAsync() {
+        var repo = new InMemoryLessonRepository();
+        var handler = new CreateAdminLessonCommandHandler(RequestTestSender.Create(new CreateLessonCommandHandler(repo)));
+        var command = new CreateAdminLessonCommand("Basics", "Content", Summary: null, "en", "Sports", "Beginner", 3, 0,
+            CategoryLabel: "Physical activity", CategoryIcon: "directions_run", CategoryColor: "orange");
+
+        Result<AdminLessonModel> created = await handler.Handle(command, CancellationToken.None);
+        Result<AdminLessonModel> duplicate = await handler.Handle(command with { Title = " Basics ", Locale = "EN" }, CancellationToken.None);
+        Result<AdminLessonModel> translated = await handler.Handle(command with { Locale = "ru" }, CancellationToken.None);
+
+        ResultAssert.Success(created);
+        Assert.Equal("Physical activity", created.Value.CategoryLabel);
+        ResultAssert.Failure(duplicate);
+        ResultAssert.Success(translated);
+        Assert.Equal(2, repo.Lessons.Count);
     }
 
     [Fact]
@@ -304,7 +375,7 @@ public class AdminLessonFeatureTests {
             new ImportAdminLessonsCommand(
                 Version: 1,
                 Lessons: [
-                    new ImportAdminLessonItem("Title", "Content", Summary: null, "en", "Unknown", "Beginner", 3, 0),
+                    new ImportAdminLessonItem("Title", "Content", Summary: null, "en", "!!!", "Beginner", 3, 0),
                 ]),
             CancellationToken.None);
 
@@ -429,6 +500,15 @@ public class AdminLessonFeatureTests {
         public Task<IReadOnlyList<NutritionLesson>> GetAllAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<NutritionLesson>>(_lessons);
 
+        public Task<IReadOnlyList<NutritionLesson>> GetImportCandidatesAsync(
+            IReadOnlyCollection<NutritionLessonId> ids, IReadOnlyCollection<string> titles,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<NutritionLesson>>(
+                [.. _lessons.Where(lesson => ids.Contains(lesson.Id) || titles.Contains(lesson.Title, StringComparer.Ordinal))]);
+
+        public Task SetCategoryAsync(LessonCategory category, string locale, string? label, string? icon, string? color,
+            CancellationToken cancellationToken = default) => Task.CompletedTask;
+
         public Task<NutritionLesson?> GetByIdAsync(NutritionLessonId id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_lessons.FirstOrDefault(l => l.Id == id));
 
@@ -470,6 +550,11 @@ public class AdminLessonFeatureTests {
                         lesson.EstimatedReadMinutes,
                         lesson.SortOrder)),
             ]);
+
+        public Task<LessonSummaryPageReadModel> GetCatalogPageAsync(
+            LessonCatalogRequest request, CancellationToken cancellationToken = default) =>
+            GetSummaryPageByLocaleAsync(request.Locale, request.Category, request.Difficulty, request.Search,
+                request.Sort, request.Skip, request.Take, cancellationToken);
 
         public async Task<LessonSummaryPageReadModel> GetSummaryPageByLocaleAsync(
             string locale,

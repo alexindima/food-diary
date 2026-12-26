@@ -40,6 +40,9 @@ export interface GetLessonsRequestParams {
     sort?: 'recommended' | 'shortest';
     page?: number;
     limit?: number;
+    unreadOnly?: boolean;
+    separateNext?: boolean;
+    categoryKey?: string;
 }
 
 export interface GetLessonsByIdRequestParams {
@@ -104,6 +107,9 @@ export class LessonsSdk extends BaseService {
         const sort = requestParameters?.sort;
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const unreadOnly = requestParameters?.unreadOnly;
+        const separateNext = requestParameters?.separateNext;
+        const categoryKey = requestParameters?.categoryKey;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -120,6 +126,24 @@ export class LessonsSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'UnreadOnly', <any>unreadOnly, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'SeparateNext',
+            <any>separateNext,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'CategoryKey',
+            <any>categoryKey,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 

@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
@@ -15,12 +15,37 @@ describe('LessonsListGridComponent', () => {
         });
     });
 
-    it('renders loader while loading', () => {
-        const fixture = createComponent({ isLoading: true, lessons: [createLesson()] });
+    it('shows only the loader on the first request', () => {
+        const fixture = createComponent({ isLoading: true, lessons: [] });
         const element = getElement(fixture);
 
         expect(element.querySelector('fd-ui-loader')).not.toBeNull();
         expect(element.querySelector('.lesson-card')).toBeNull();
+        expect(element.querySelector('.lessons-list__empty')).toBeNull();
+    });
+
+    it('keeps the rows visible and disables them until the filter finishes loading', () => {
+        const fixture = createComponent();
+        const element = getElement(fixture);
+        const row = element.querySelector('button.lesson-card');
+        assert.instanceOf(row, HTMLButtonElement);
+        const open = vi.fn();
+        fixture.componentInstance.lessonOpen.subscribe(open);
+
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(element.querySelector('.lessons-list__grid + fd-ui-loader')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('.lesson-card')).toBe(row);
+        expect(row.disabled).toBe(true);
+        row.click();
+        expect(open).not.toHaveBeenCalled();
+
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(element.querySelector('fd-ui-loader')).toBeNull();
+        expect(row.disabled).toBe(false);
+        row.click();
+        expect(open).toHaveBeenCalledOnce();
     });
 
     it('renders empty state when lessons are empty', () => {
@@ -43,14 +68,11 @@ describe('LessonsListGridComponent', () => {
         expect(lessonOpen).toHaveBeenCalledWith('lesson-1');
     });
 
-    it('opens a lesson with Space and prevents page scrolling', () => {
+    it('uses a native button for keyboard activation and exposes read status', () => {
         const fixture = createComponent();
-        const lessonOpen = vi.fn();
-        fixture.componentInstance.lessonOpen.subscribe(lessonOpen);
-        const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
-        getElement(fixture).querySelector('.lesson-card')?.dispatchEvent(event);
-        expect(lessonOpen).toHaveBeenCalledWith('lesson-1');
-        expect(event.defaultPrevented).toBe(true);
+        const row = getElement(fixture).querySelector('button.lesson-card');
+        expect(row?.getAttribute('type')).toBe('button');
+        expect(row?.textContent).toContain('LESSONS.STATUS_COMPLETED');
     });
 });
 

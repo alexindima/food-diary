@@ -9,4 +9,7 @@ public sealed record AdminLessonUpdateHttpRequest(
     string Difficulty,
     int EstimatedReadMinutes,
     int SortOrder,
-    bool IsPublished = true);
+    bool IsPublished = true,
+    string? CategoryLabel = null,
+    string? CategoryIcon = null,
+    string? CategoryColor = null);

@@ -7,7 +7,7 @@
         <header class="lesson-detail__article-header">
             <div class="lesson-detail__meta-row">
                 <span class="lesson-detail__category fd-ui-pill fd-ui-pill--compact fd-ui-overline">
-                    {{ lesson.categoryLabelKey | translate }}
+                    {{ lesson.categoryLabel ?? (lesson.categoryLabelKey | translate) }}
                 </span>
                 <span class="lesson-detail__meta-item">
                     <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
@@ -28,6 +28,9 @@
 
         <footer class="lesson-detail__actions">
             @if (!lesson.isRead) {
+                <span class="lesson-detail__error" role="alert" [hidden]="!markReadFailed()">{{
+                    'LESSONS.MARK_READ_ERROR' | translate
+                }}</span>
                 <fd-ui-button icon="check" [loading]="isMarkingRead()" (click)="markRead.emit()">
                     {{ 'LESSONS.MARK_READ' | translate }}
                 </fd-ui-button>
@@ -36,6 +39,15 @@
                     <fd-ui-icon name="check_circle" />
                     {{ 'LESSONS.ALREADY_READ' | translate }}
                 </div>
+                @if (followingLesson(); as next) {
+                    <button type="button" class="lesson-detail__next fd-ui-body" (click)="openNext.emit(next.id)">
+                        <span>
+                            <span class="fd-ui-body-sm">{{ 'LESSONS.CONTINUE_LEARNING' | translate }}</span>
+                            <strong>{{ next.title }}</strong>
+                        </span>
+                        <fd-ui-icon name="chevron_right" />
+                    </button>
+                }
             }
         </footer>
     </article>

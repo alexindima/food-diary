@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1884,
+    "contracts": 1887,
     "ambiguousContracts": 35,
-    "consumerEdges": 20015,
-    "productionConsumerEdges": 11266,
-    "testConsumerEdges": 8749,
-    "consumedContracts": 1884,
+    "consumerEdges": 20043,
+    "productionConsumerEdges": 11288,
+    "testConsumerEdges": 8755,
+    "consumedContracts": 1887,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -22258,18 +22258,52 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "LessonCategory",
       "roles": [
         "Other"
       ],
       "kinds": [
-        "enum"
+        "record struct"
       ],
       "areas": [
         "FoodDiary"
       ],
       "definitionPaths": [
         "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "LessonCategoryProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Presentation/Responses/LessonCategoryProgressHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -22304,6 +22338,23 @@
       ],
       "definitionPaths": [
         "Modules/Lessons/Domain.Contracts/Enums/LessonDifficulty.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "LessonImportResult",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -37870,7 +37921,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.Admin.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "AdminLessonImportItemHttpRequest",
@@ -37935,7 +37986,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.Admin.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "AdminLessonsImportHttpRequest",
@@ -38000,7 +38051,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Presentation.Tests/AdminControllersCoverageTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "AdminLessonUpdateHttpRequest",
@@ -52626,7 +52677,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 8
     },
     {
       "contract": "CreateAdminLessonCommand",
@@ -85495,7 +85546,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "GetLessonsQuery",
@@ -97750,7 +97801,46 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/DeleteAdminLesson/DeleteAdminLessonCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAtomicCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IAtomicCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/UpdateAdminLesson/UpdateAdminLessonCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -144071,7 +144161,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Presentation/Mappings/AdminHttpMappings.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "ImportAdminLessonsCommand",
@@ -144084,7 +144174,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "ImportAdminLessonsCommand",
@@ -144370,7 +144460,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 6
     },
     {
       "contract": "ImportLessonsCommand",
@@ -148288,7 +148378,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "INutritionLessonReadRepository",
@@ -148522,6 +148612,19 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
       "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "INutritionLessonWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportPlan.cs",
+      "isTest": false,
       "referenceCount": 1
     },
     {
@@ -148559,7 +148662,33 @@
         "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Common/LessonTitleAvailability.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "INutritionLessonWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Infrastructure/ModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INutritionLessonWriteRepository",
+      "roles": [
+        "WriteRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -148587,7 +148716,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 11
     },
     {
       "contract": "INutritionLessonWriteRepository",
@@ -159349,6 +159478,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application/MealPlans/Queries/GetMealPlans/GetMealPlansQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -159623,6 +159765,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/PersonalDataExportTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -199974,6 +200129,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWriteCapability",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Application/Common/IEmailLoginAccountStore.cs",
       "isTest": false,
       "referenceCount": 1
@@ -200769,7 +200937,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonAdministrationItem",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Common/LessonAdministrationItem.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportPlan.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "LessonAdministrationItem",
@@ -200795,7 +200976,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 8
     },
     {
       "contract": "LessonAdminReadModel",
@@ -200807,19 +200988,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "LessonAdminReadModel",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Lessons/Contracts/Models/LessonAdminReadModel.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -200886,7 +201054,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/CreateLesson/CreateLessonCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "LessonAdminReadModel",
@@ -200899,7 +201067,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 5
+      "referenceCount": 1
     },
     {
       "contract": "LessonAdminReadModel",
@@ -200912,7 +201080,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/UpdateLesson/UpdateLessonCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 5
+    },
+    {
+      "contract": "LessonAdminReadModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Models/LessonAdminReadModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Common/LessonCategoryMetadata.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "LessonAdminReadModel",
@@ -200949,7 +201130,7 @@
         "Modules/Lessons/Contracts/Models/LessonAdminReadModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Lessons/Contracts/Commands/ImportLessons/ImportLessonsCommand.cs",
+      "consumerPath": "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -201032,6 +201213,97 @@
       "referenceCount": 1
     },
     {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonReadModelRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/DefaultAdminLessonReadModelTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "LessonCatalogRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "LessonCategory",
       "roles": [
         "Other"
@@ -201081,7 +201353,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Common/AdminLessonValueParser.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "LessonCategory",
@@ -201118,9 +201390,35 @@
         "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Lessons/Application/Commands/CreateLesson/CreateLessonCommandHandler.cs",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "LessonCategory",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCategory",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Models/LessonCategoryProgressReadModel.cs",
+      "isTest": false,
+      "referenceCount": 10
     },
     {
       "contract": "LessonCategory",
@@ -201133,20 +201431,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "LessonCategory",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Lessons/Application/Commands/UpdateLesson/UpdateLessonCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "LessonCategory",
@@ -201159,7 +201444,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 2
+    },
+    {
+      "contract": "LessonCategory",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryValidator.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "LessonCategory",
@@ -201209,9 +201507,22 @@
         "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Domain/Entities/Content/LessonCategoryDefinition.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "LessonCategory",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "LessonCategory",
@@ -201225,6 +201536,32 @@
       "consumerPath": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
       "isTest": false,
       "referenceCount": 4
+    },
+    {
+      "contract": "LessonCategory",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/PersistenceModel/Configurations/LessonCategoryDefinitionConfiguration.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "LessonCategory",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/PersistenceModel/Configurations/NutritionLessonConfiguration.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "LessonCategory",
@@ -201250,7 +201587,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 12
     },
     {
       "contract": "LessonCategory",
@@ -201276,7 +201613,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 11
     },
     {
       "contract": "LessonCategory",
@@ -201289,7 +201626,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 31
+      "referenceCount": 30
     },
     {
       "contract": "LessonCategory",
@@ -201302,7 +201639,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Domain.Tests/LessonsDomainInvariantTests.cs",
       "isTest": true,
-      "referenceCount": 24
+      "referenceCount": 23
     },
     {
       "contract": "LessonCategory",
@@ -201328,7 +201665,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 12
     },
     {
       "contract": "LessonCategory",
@@ -201367,6 +201704,32 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RetiredDomainAssemblyTests.cs",
       "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCategoryProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Presentation/Responses/LessonCategoryProgressHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Presentation/Mappings/LessonHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonCategoryProgressHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Presentation/Responses/LessonCategoryProgressHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Presentation/Responses/LessonPageHttpResponse.cs",
+      "isTest": false,
       "referenceCount": 1
     },
     {
@@ -201484,7 +201847,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/Common/AdminLessonValueParser.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "LessonDifficulty",
@@ -201508,33 +201871,7 @@
         "Modules/Lessons/Domain.Contracts/Enums/LessonDifficulty.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Lessons/Application/Commands/CreateLesson/CreateLessonCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "LessonDifficulty",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Lessons/Domain.Contracts/Enums/LessonDifficulty.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "LessonDifficulty",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Lessons/Domain.Contracts/Enums/LessonDifficulty.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Lessons/Application/Commands/UpdateLesson/UpdateLessonCommandHandler.cs",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -201549,7 +201886,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 1
     },
     {
       "contract": "LessonDifficulty",
@@ -201640,7 +201977,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "LessonDifficulty",
@@ -201666,7 +202003,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 12
     },
     {
       "contract": "LessonDifficulty",
@@ -201679,7 +202016,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 5
     },
     {
       "contract": "LessonDifficulty",
@@ -201718,7 +202055,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 7
     },
     {
       "contract": "LessonDifficulty",
@@ -201758,6 +202095,58 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RetiredDomainAssemblyTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "LessonImportResult",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "LessonImportResult",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 7
+    },
+    {
+      "contract": "LessonImportResult",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Contracts/Commands/ImportLessons/ImportLessonsCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LessonImportResult",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
+      "isTest": true,
+      "referenceCount": 6
     },
     {
       "contract": "LessonPageHttpResponse",
@@ -201835,7 +202224,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Presentation/Responses/LessonPageHttpResponse.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "LessonSummaryHttpResponse",
@@ -214835,7 +215224,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "NutritionLessonId",
@@ -214861,7 +215250,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
+    },
+    {
+      "contract": "NutritionLessonId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Lessons/Domain.Contracts/ValueObjects/Ids/NutritionLessonId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application/Commands/ImportLessons/ImportPlan.cs",
+      "isTest": false,
+      "referenceCount": 6
     },
     {
       "contract": "NutritionLessonId",
@@ -214887,7 +215289,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/UpdateLesson/UpdateLessonCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
     },
     {
       "contract": "NutritionLessonId",
@@ -214952,7 +215354,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "NutritionLessonId",
@@ -214991,7 +215393,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
       "isTest": false,
-      "referenceCount": 9
+      "referenceCount": 12
     },
     {
       "contract": "NutritionLessonId",
@@ -215030,7 +215432,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "NutritionLessonId",
@@ -215056,7 +215458,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonAdministrationCompletionTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 13
     },
     {
       "contract": "NutritionLessonId",
@@ -237622,7 +238024,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.Admin.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "RegisterHttpRequest",
@@ -250999,7 +251401,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 7
     },
     {
       "contract": "UpdateAdminLessonCommand",
@@ -271226,6 +271628,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs",
       "isTest": false,
       "referenceCount": 3
@@ -271254,7 +271669,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 2
     },
     {
       "contract": "UserId",
@@ -271293,7 +271708,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
       "isTest": false,
-      "referenceCount": 10
+      "referenceCount": 13
     },
     {
       "contract": "UserId",
@@ -280588,7 +281003,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 28
+      "referenceCount": 29
     },
     {
       "contract": "UserId",

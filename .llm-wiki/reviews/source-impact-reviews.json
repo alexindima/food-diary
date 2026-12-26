@@ -74,19 +74,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
-          "sha256": "fe57c2d0cccfde03385ccb12421d8717549fbad929cbcf1203f6efa8454e8f2a",
-          "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
+          "sha256": "9f7c804df85e49f2ae15519aa88bea52f24fa236f025544738a31ff4635ce0fb",
+          "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "b37cb698ce8a3819f7b447ed04bd1085aa44d02387469c9ba669d948cdc1576a",
-          "reviewReason": "The regenerated user schema adds optional BadgeHttpResponse.metric and .progress properties. The frontend still consumes the generated SDK through its service and mapping layer. Existing transport, translation and component guidance applies."
+          "sha256": "52f21e61e3de227966506f4508f227b3e3b565c26aab96261ccde303c1dbaf5d",
+          "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
         }
       ],
-      "reason": "The regenerated user schema adds optional BadgeHttpResponse.metric and .progress properties. The frontend still consumes the generated SDK through its service and mapping layer. Existing transport, translation and component guidance applies.",
+      "reason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow.",
       "baseRef": "HEAD",
-      "gitHead": "3136e12244c086ebb6a72127fe4029ffc048f164",
-      "reviewedAtUtc": "2026-12-25T22:21:18.4920905Z"
+      "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
+      "reviewedAtUtc": "2026-12-26T00:03:48.3664835Z"
     },
     {
       "pageId": "module.mail-services",
@@ -566,20 +566,15 @@
           "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
         },
         {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs",
-          "sha256": "70a9131e4e8e6aa7f2a6e49a73622f05f8670ab78251079c72918acb0608cfd3",
-          "reviewReason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves."
-        },
-        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "44d6a9d7fd3b41cdd908c7806004bbd790900606194117e1d160764fd2d54266",
-          "reviewReason": "The updated contract snapshot adds optional metric and progress properties to badge responses. Existing endpoint headers, request shapes and compatibility classification rules remain valid."
+          "sha256": "80049a75586a2e4d3e969b90e4d815e228bcbf454e4f57c353a2e37826667d58",
+          "reviewReason": "Compared the full snapshot with HEAD. Original Category and public IsPublished boolean remain supported. CategoryKey, UnreadOnly, SeparateNext, optional import counters, localized metadata and nextLesson are additive. Verified the Swagger and concurrent import tests, and the API compatibility check. Contract review instructions remain current."
         }
       ],
-      "reason": "Reviewed the ClientTelemetry Presentation move against the current host, transport tests, CI, module guide, diagrams and architecture rules. Fasting continues to own event names, transactional command, storage and reporting. The single anonymous logs endpoint, SDK visibility, limits, consent and failure behavior remain unchanged. Existing tooling governs tracked DTO moves.",
+      "reason": "Compared the full snapshot with HEAD. Original Category and public IsPublished boolean remain supported. CategoryKey, UnreadOnly, SeparateNext, optional import counters, localized metadata and nextLesson are additive. Verified the Swagger and concurrent import tests, and the API compatibility check. Contract review instructions remain current.",
       "baseRef": "HEAD",
       "gitHead": "7465beaf8f8145d255e90c19c1ba8ef81617102d",
-      "reviewedAtUtc": "2026-12-26T00:02:47.8298079Z"
+      "reviewedAtUtc": "2026-12-26T00:03:51.0224671Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

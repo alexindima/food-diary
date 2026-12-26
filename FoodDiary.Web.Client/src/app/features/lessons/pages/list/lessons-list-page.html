@@ -1,5 +1,51 @@
+@let filterLabel = 'LESSONS.FILTERS' | translate;
+@let searchLabel = 'LESSONS.SEARCH' | translate;
+@let unreadLabel = 'LESSONS.UNREAD' | translate;
+<ng-template #searchBox>
+    <fd-ui-input
+        class="lessons-list__search"
+        id="lessons-search"
+        inputMode="search"
+        floatLabel="always"
+        autocomplete="off"
+        prefixIcon="search"
+        [maxLength]="200"
+        [ariaLabel]="searchLabel"
+        [placeholder]="searchLabel"
+        [suffixButtonIcon]="searchQuery() ? 'close' : undefined"
+        [suffixButtonAriaLabel]="'LESSONS.CLEAR_SEARCH' | translate"
+        [value]="searchQuery()"
+        [fdUiFocusWhen]="mobile() && searchExpanded()"
+        (suffixButtonClicked)="updateSearch('')"
+        (valueChange)="updateSearch($event)"
+    />
+</ng-template>
 <div class="lessons-list" fdPageContainer>
-    <fd-page-header [title]="'LESSONS.TITLE' | translate" [subtitle]="'LESSONS.SUBTITLE' | translate">
+    <fd-page-header [title]="'LESSONS.TITLE' | translate">
+        @if (mobile()) {
+            <fd-ui-button
+                appearance="toolbar"
+                data-fd-overflow-primary
+                variant="secondary"
+                fill="outline"
+                icon="search"
+                [ariaLabel]="searchLabel"
+                (click)="searchExpanded.set(!searchExpanded())"
+            />
+        } @else {
+            <ng-container [ngTemplateOutlet]="searchBox" />
+        }
+        <fd-ui-button
+            data-tour-id="lessons-filters"
+            icon="tune"
+            [variant]="hasFilters() ? 'primary' : 'secondary'"
+            [fill]="hasFilters() ? 'solid' : 'outline'"
+            [ariaExpanded]="filtersExpanded()"
+            [ariaLabel]="filterLabel"
+            (click)="filtersExpanded.set(!filtersExpanded())"
+        >
+            {{ filterLabel }}
+        </fd-ui-button>
         <fd-ui-button
             data-tour-id="lessons-tour-help"
             appearance="toolbar"
@@ -13,99 +59,86 @@
     </fd-page-header>
 
     <fd-page-body>
-        @if (facade.hasLoadError()) {
-            <p role="alert">{{ 'LESSONS.LOAD_ERROR' | translate }}</p>
-            <fd-ui-button (click)="facade.retryLessons()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
-        } @else {
-            <div class="lessons-list__loading-shell" [hidden]="!progress()" [attr.aria-busy]="facade.isLoading()">
-                <fd-lessons-list-progress
-                    data-tour-id="lessons-progress"
-                    [progress]="progress()"
-                    [nextLesson]="nextLesson()"
-                    (lessonOpen)="openLesson($event)"
-                />
-                @if (facade.isLoading()) {
-                    <div class="lessons-list__card-loading fd-ui-body-sm" role="status">
-                        {{ 'LESSONS.LOADING' | translate }}
-                    </div>
-                }
-            </div>
+        @if (mobile() && (searchExpanded() || searchQuery())) {
+            <ng-container [ngTemplateOutlet]="searchBox" />
+        }
+        @if (filtersExpanded()) {
             <div class="lessons-list__toolbar">
-                <fd-ui-input
-                    class="lessons-list__search"
-                    id="lessons-search"
-                    prefixIcon="search"
-                    [ariaLabel]="'LESSONS.SEARCH' | translate"
-                    [placeholder]="'LESSONS.SEARCH' | translate"
-                    [value]="searchQuery()"
-                    (valueChange)="updateSearch($event)"
-                />
                 <fd-ui-select
-                    class="lessons-list__select"
                     [ariaLabel]="'LESSONS.LEVEL_FILTER' | translate"
                     [options]="difficultyOptions()"
                     [value]="difficultyFilter()"
                     (valueChange)="updateDifficulty($event)"
                 />
                 <fd-ui-select
-                    class="lessons-list__select"
                     [ariaLabel]="'LESSONS.SORT' | translate"
                     [options]="sortOptions()"
                     [value]="sortOrder()"
                     (valueChange)="updateSortOrder($event)"
                 />
+                <fd-ui-button fill="text" size="sm" icon="restart_alt" (click)="resetFilters()">
+                    {{ 'LESSONS.RESET' | translate }}
+                </fd-ui-button>
             </div>
-            <fd-lessons-list-filters
-                data-tour-id="lessons-filters"
-                [categories]="facade.page().availableCategories"
-                [selectedCategory]="selectedCategory()"
-                (filterChange)="filterByCategory($event)"
-            />
-            @if (recommendedLesson(); as lesson) {
-                <section
-                    class="lessons-list__recommendation"
-                    aria-labelledby="lessons-recommendation-title"
-                    [attr.aria-busy]="facade.isLoading()"
-                >
-                    <h2 id="lessons-recommendation-title" class="lessons-list__recommendation-title fd-ui-card-title">
-                        {{ 'LESSONS.RECOMMENDED' | translate }}
-                    </h2>
-                    <fd-ui-icon class="lessons-list__recommendation-icon" name="track_changes" aria-hidden="true" />
-                    <div class="lessons-list__recommendation-copy">
-                        <strong>{{ lesson.title }}</strong>
-                        @if (lesson.summary) {
-                            <span>{{ lesson.summary }}</span>
-                        }
-                    </div>
-                    <div class="lessons-list__recommendation-actions">
-                        <span class="lessons-list__recommendation-meta">
-                            <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
-                            <span>{{ lesson.difficultyLabelKey | translate }}</span>
-                            <fd-ui-icon name="schedule" size="sm" />
-                            <span>{{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}</span>
-                        </span>
-                        <fd-ui-button variant="secondary" fill="outline" size="sm" (click)="openLesson(lesson.id)">
-                            {{ 'LESSONS.OPEN_ARTICLE' | translate }}
-                        </fd-ui-button>
-                    </div>
-                    @if (facade.isLoading()) {
-                        <div class="lessons-list__card-loading fd-ui-body-sm" role="status">
-                            {{ 'LESSONS.LOADING' | translate }}
-                        </div>
-                    }
-                </section>
-            }
-            <div class="lessons-list__section-heading fd-row fd-align-center fd-gap-sm">
-                <h2 class="fd-ui-section-title">{{ 'LESSONS.ALL_LESSONS' | translate }}</h2>
-                <span>{{ 'LESSONS.MATERIALS' | translate }}: {{ facade.page().totalCount }}</span>
-            </div>
-            <fd-lessons-list-grid
-                data-tour-id="lessons-grid"
-                [isLoading]="facade.isLoading()"
-                [lessons]="lessons()"
+        }
+        @if (showHero()) {
+            <fd-lessons-list-progress
+                data-tour-id="lessons-progress"
+                [progress]="selectedProgress()"
+                [nextLesson]="nextLesson()"
+                [inCategory]="selectedCategory() !== null"
+                (resetCategory)="filterByCategory(null)"
                 (lessonOpen)="openLesson($event)"
             />
-            <fd-ui-pagination [length]="facade.page().totalCount" [pageSize]="facade.page().pageSize" [(pageIndex)]="facade.pageIndex" />
         }
+        <fd-lessons-list-filters
+            data-tour-id="lessons-categories"
+            [categories]="categories()"
+            [hidden]="!progress()"
+            [selectedCategory]="selectedCategory()"
+            (filterChange)="filterByCategory($event)"
+        />
+        <section
+            class="lessons-list__articles"
+            data-tour-id="lessons-grid"
+            [attr.aria-busy]="facade.isLoading()"
+            [hidden]="onlyRecommendation()"
+        >
+            <div class="lessons-list__section-heading fd-row fd-align-center fd-gap-sm fd-justify-between">
+                <h2 class="fd-ui-section-title">{{ 'LESSONS.ALL_LESSONS' | translate }}</h2>
+                <div class="lessons-list__unread fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+                    <fd-ui-switch
+                        [checked]="facade.unreadOnly()"
+                        [ariaLabel]="unreadLabel"
+                        (checkedChange)="facade.updateFilters({ unreadOnly: $event })"
+                    />
+                    {{ unreadLabel }}
+                </div>
+            </div>
+            <fd-lessons-list-grid
+                [isLoading]="loading()"
+                [lessons]="lessons()"
+                [hasError]="facade.hasLoadError()"
+                [hasNext]="!!nextLesson()"
+                [canReset]="canReset()"
+                (resetFilters)="resetFilters()"
+                (retry)="facade.retryLessons()"
+                (lessonOpen)="openLesson($event)"
+            />
+            <div class="lessons-list__paging" [inert]="loading()" [hidden]="facade.hasLoadError() || facade.remaining() <= 0">
+                @if (facade.hasPreviousPages()) {
+                    <fd-ui-pagination
+                        [length]="facade.page().totalCount"
+                        [pageSize]="facade.page().pageSize"
+                        [(pageIndex)]="facade.pageIndex"
+                    />
+                } @else {
+                    <fd-ui-button fill="text" [loading]="facade.isLoading() && !loading()" (click)="facade.loadMore()">
+                        {{ 'LESSONS.SHOW_MORE' | translate: { count: facade.remaining() } }}
+                        <fd-ui-icon name="expand_more" />
+                    </fd-ui-button>
+                }
+            </div>
+        </section>
     </fd-page-body>
 </div>

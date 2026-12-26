@@ -9,8 +9,19 @@ export type LessonSummary = {
     isRead: boolean;
 };
 
+export type LessonCategoryProgress = {
+    category: string;
+    label: string;
+    icon: string;
+    color: string;
+    readCount: number;
+    totalCount: number;
+};
+
 export type LessonPage = {
     items: LessonSummary[];
+    nextLesson?: LessonSummary | null;
+    categoryProgress?: LessonCategoryProgress[];
     page: number;
     pageSize: number;
     totalCount: number;
@@ -25,12 +36,15 @@ export type LessonQuery = {
     category?: string;
     difficulty?: string;
     search?: string;
+    unreadOnly?: boolean;
+    separateNext?: boolean;
     sort: 'recommended' | 'shortest';
     page: number;
     pageSize: number;
 };
 
 export type LessonDetail = {
+    categoryLabel?: string | null;
     id: LessonId;
     title: string;
     content: string;

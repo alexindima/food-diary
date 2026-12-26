@@ -25,6 +25,16 @@ public sealed class UpdateAdminLessonCommandValidator : AbstractValidator<Update
             .WithErrorCode("Validation.Invalid")
             .WithMessage("Content must be at most 65536 characters.");
 
+        RuleFor(x => x.Summary)
+            .MaximumLength(512)
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("Summary must be at most 512 characters.");
+
+        RuleFor(x => x.SortOrder)
+            .GreaterThanOrEqualTo(0)
+            .WithErrorCode("Validation.Invalid")
+            .WithMessage("Sort order must be zero or greater.");
+
         RuleFor(x => x.Locale)
             .NotEmpty()
             .WithErrorCode("Validation.Required")

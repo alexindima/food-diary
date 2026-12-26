@@ -39,7 +39,7 @@ describe('LessonDetailPageComponent', () => {
         const second = await harness.navigateByUrl('/lessons/lesson-2', LessonDetailPageComponent);
 
         expect(second).toBe(first);
-        expect(facade.loadLesson.mock.calls).toEqual([['lesson-1'], ['lesson-2']]);
+        expect(facade.loadLesson.mock.calls.map(([id]) => id)).toEqual(['lesson-1', 'lesson-2']);
         second['markRead']();
         expect(facade.markRead).toHaveBeenCalledWith('lesson-2');
         await harness.navigateByUrl('/lessons/lesson-2?from=notice', LessonDetailPageComponent);
@@ -49,7 +49,7 @@ describe('LessonDetailPageComponent', () => {
         const facade = createFacadeStub(createDetail());
         const component = createComponent(facade, 'lesson-1');
 
-        expect(facade.loadLesson).toHaveBeenCalledWith('lesson-1');
+        expect(facade.loadLesson).toHaveBeenCalledWith('lesson-1', expect.objectContaining({ page: 1 }));
         expect(component['lesson']()).toMatchObject({
             categoryLabelKey: 'LESSONS.CATEGORY.Macronutrients',
             difficultyLabelKey: 'LESSONS.DIFFICULTY.Beginner',
@@ -61,7 +61,7 @@ describe('LessonDetailPageComponent', () => {
 
         createComponent(facade, null);
 
-        expect(facade.loadLesson).toHaveBeenCalledExactlyOnceWith(null);
+        expect(facade.loadLesson).toHaveBeenCalledExactlyOnceWith(null, expect.objectContaining({ page: 1 }));
     });
 
     it('marks unread lesson as read', () => {
@@ -85,7 +85,7 @@ describe('LessonDetailPageComponent', () => {
     it('navigates back to the filtered list without forwarding unrelated parameters', () => {
         const facade = createFacadeStub(createDetail());
         const router = createRouterStub();
-        const filters = { search: 'Water', page: '2', category: 'Hydration', difficulty: 'Beginner', sort: 'shortest' };
+        const filters = { search: 'Water', page: '2', category: 'Hydration', difficulty: 'Beginner', sort: 'shortest', unread: '1' };
         const component = createComponent(facade, 'lesson-1', router, { ...filters, from: 'notice' });
 
         component['goBack']();
@@ -98,6 +98,7 @@ type FacadeStub = Pick<LessonFacade, 'hasDetailError' | 'isLessonMissing' | 'isM
     selectedLesson: ReturnType<typeof signal<LessonDetail | null>>;
     isDetailLoading: ReturnType<typeof signal<boolean>>;
     loadLesson: ReturnType<typeof vi.fn<LessonFacade['loadLesson']>>;
+    followingLesson: typeof LessonFacade.prototype.followingLesson;
     markRead: ReturnType<typeof vi.fn<(id: string) => void>>;
 };
 
@@ -141,6 +142,7 @@ function createFacadeStub(lesson: LessonDetail | null): FacadeStub {
         isLessonMissing: signal(false),
         isMarkingRead: signal(false),
         markReadFailed: signal(false),
+        followingLesson: signal(null),
         loadLesson: vi.fn(),
         markRead: vi.fn(),
     };

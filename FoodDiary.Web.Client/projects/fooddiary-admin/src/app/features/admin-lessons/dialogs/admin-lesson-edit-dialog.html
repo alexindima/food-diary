@@ -11,10 +11,42 @@
         </div>
 
         <div class="form-row form-row--inline fd-row fd-gap-md">
-            <fd-ui-select [label]="'ADMIN_LESSONS.LOCALE' | translate" [formField]="form.locale" [options]="localeOptions" />
-            <fd-ui-select [label]="'ADMIN_LESSONS.CATEGORY' | translate" [formField]="form.category" [options]="categoryOptions" />
+            <fd-ui-select
+                [label]="'ADMIN_LESSONS.LOCALE' | translate"
+                [formField]="form.locale"
+                [options]="localeOptions"
+                (optionSelected)="selectCategory()"
+            />
+            <fd-ui-select
+                [label]="'ADMIN_LESSONS.CATEGORY' | translate"
+                [formField]="form.category"
+                [options]="categoryOptions()"
+                (optionSelected)="selectCategory()"
+            />
             <fd-ui-select [label]="'ADMIN_LESSONS.DIFFICULTY' | translate" [formField]="form.difficulty" [options]="difficultyOptions" />
         </div>
+
+        @if (newCategory()) {
+            <fd-ui-input
+                [label]="'ADMIN_LESSONS.CATEGORY_CODE' | translate"
+                [formField]="form.categoryCode"
+                [error]="
+                    form.categoryCode().touched() && form.categoryCode().invalid()
+                        ? ('ADMIN_LESSONS.CATEGORY_CODE_ERROR' | translate)
+                        : null
+                "
+            />
+        }
+        <div class="form-row form-row--inline fd-row fd-gap-md">
+            <fd-ui-input [label]="'ADMIN_LESSONS.CATEGORY_LABEL' | translate" [formField]="form.categoryLabel" />
+            <fd-ui-select [label]="'ADMIN_LESSONS.CATEGORY_ICON' | translate" [formField]="form.categoryIcon" [options]="iconOptions()" />
+            <fd-ui-select
+                [label]="'ADMIN_LESSONS.CATEGORY_COLOR' | translate"
+                [formField]="form.categoryColor"
+                [options]="colorOptions()"
+            />
+        </div>
+        <p class="fd-ui-body-xs">{{ 'ADMIN_LESSONS.CATEGORY_HELP' | translate }}</p>
 
         <div class="form-row form-row--inline fd-row fd-gap-md">
             <fd-ui-input

@@ -16,4 +16,7 @@ public sealed record LessonAdminReadModel(
     DateTime CreatedOnUtc,
     DateTime? ModifiedOnUtc,
     bool IsPublished = true,
-    int CompletedCount = 0);
+    int CompletedCount = 0,
+    string? CategoryLabel = null,
+    string? CategoryIcon = null,
+    string? CategoryColor = null);

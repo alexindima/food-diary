@@ -58,15 +58,15 @@ Source: `Modules/Lessons/Presentation/Controllers/LessonsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: NutritionLesson, UserLessonProgress
-- Public contract files: 17
+- Public contract files: 20
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 17
+- Public contract types: 20
 - Interfaces: 5
-- DTO/read-model/projection types: 4
+- DTO/read-model/projection types: 6
 - Enums: 1
 - Exported repository-shaped contracts: 4
 - Contracts referencing domain entities: 2
@@ -85,7 +85,10 @@ Source: `Modules/Lessons/Presentation/Controllers/LessonsController.cs`
 - `record ImportLessonsCommand`
 - `record LessonAdministrationItem`
 - `record LessonAdminReadModel`
+- `record LessonCatalogRequest`
+- `record LessonCategoryProgressReadModel`
 - `record LessonDetailReadModel`
+- `record LessonImportResult`
 - `record LessonSummaryPageReadModel`
 - `record LessonSummaryReadModel`
 - `record UpdateLessonCommand`

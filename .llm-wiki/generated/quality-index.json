@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7831,
+    "productionFiles": 7844,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1123,
@@ -3666,11 +3666,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Learning.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.16
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Meals.cs",
@@ -6402,11 +6402,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/client-api-fixtures.ts",
-      "nonBlankLines": 613,
+      "nonBlankLines": 616,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.76
+      "structuralRiskScore": 22.82
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/dialog-assertions.ts",
@@ -8922,19 +8922,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/api/admin-lessons.service.ts",
-      "nonBlankLines": 48,
-      "decisionPoints": 0,
+      "nonBlankLines": 63,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.96
+      "structuralRiskScore": 2.76
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.ts",
-      "nonBlankLines": 146,
-      "decisionPoints": 5,
+      "nonBlankLines": 191,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.42
+      "structuralRiskScore": 27.82
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/lib/admin-lessons.facade.ts",
@@ -8945,20 +8945,36 @@
       "structuralRiskScore": 0.6
     },
     {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/lib/lesson-categories.ts",
+      "nonBlankLines": 65,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 20.8
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/lib/lesson-import.ts",
+      "nonBlankLines": 214,
+      "decisionPoints": 67,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 104.78
+    },
+    {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/models/admin-lesson.data.ts",
-      "nonBlankLines": 60,
+      "nonBlankLines": 55,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.2
+      "structuralRiskScore": 1.1
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/pages/admin-lessons.ts",
-      "nonBlankLines": 317,
-      "decisionPoints": 37,
+      "nonBlankLines": 327,
+      "decisionPoints": 33,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 61.84
+      "structuralRiskScore": 56.04
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/admin-mail-inbox.routes.ts",
@@ -10466,14 +10482,22 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lesson-create-http-request.ts",
-      "nonBlankLines": 20,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.46
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lesson-http-response.ts",
+      "nonBlankLines": 27,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.54
+    },
+    {
+      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lesson-import-item-http-request.ts",
       "nonBlankLines": 24,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -10481,20 +10505,12 @@
       "structuralRiskScore": 0.48
     },
     {
-      "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lesson-import-item-http-request.ts",
-      "nonBlankLines": 20,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
-    },
-    {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lesson-update-http-request.ts",
-      "nonBlankLines": 20,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.46
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lessons-import-http-request.ts",
@@ -10506,11 +10522,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-lessons-import-http-response.ts",
-      "nonBlankLines": 14,
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.34
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-mail-inbox-dmarc-record-http-response.ts",
@@ -11210,11 +11226,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/catalog/admin-catalog-filter.ts",
-      "nonBlankLines": 54,
+      "nonBlankLines": 56,
       "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 22.08
+      "structuralRiskScore": 22.12
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/shared/development/admin-development-screen.ts",
@@ -14794,19 +14810,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/api/lesson-sdk.mapper.ts",
-      "nonBlankLines": 44,
-      "decisionPoints": 1,
+      "nonBlankLines": 51,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.38
+      "structuralRiskScore": 4.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/api/lesson.service.ts",
-      "nonBlankLines": 61,
+      "nonBlankLines": 49,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.22
+      "structuralRiskScore": 0.98
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lesson.routes.ts",
@@ -14818,19 +14834,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson-view.mapper.ts",
-      "nonBlankLines": 84,
-      "decisionPoints": 6,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.68
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson.facade.ts",
-      "nonBlankLines": 77,
+      "nonBlankLines": 123,
       "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.04
+      "structuralRiskScore": 15.96
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson.facade.ts",
+      "nonBlankLines": 107,
+      "decisionPoints": 16,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 26.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list-query-state.ts",
@@ -14842,51 +14858,51 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list-query.ts",
-      "nonBlankLines": 44,
-      "decisionPoints": 3,
+      "nonBlankLines": 38,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.38
+      "structuralRiskScore": 6.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list-route-state.facade.ts",
-      "nonBlankLines": 74,
+      "nonBlankLines": 75,
       "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.98
+      "structuralRiskScore": 21
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list.facade.ts",
-      "nonBlankLines": 140,
-      "decisionPoints": 14,
+      "nonBlankLines": 192,
+      "decisionPoints": 34,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.8
+      "structuralRiskScore": 54.84
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/models/lesson.data.ts",
-      "nonBlankLines": 39,
+      "nonBlankLines": 52,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.78
+      "structuralRiskScore": 1.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.ts",
-      "nonBlankLines": 62,
+      "nonBlankLines": 67,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.74
+      "structuralRiskScore": 5.84
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "nonBlankLines": 28,
+      "nonBlankLines": 33,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.56
+      "structuralRiskScore": 0.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-tour.ts",
@@ -14898,35 +14914,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.ts",
-      "nonBlankLines": 134,
-      "decisionPoints": 8,
+      "nonBlankLines": 177,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.68
+      "structuralRiskScore": 39.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.ts",
-      "nonBlankLines": 17,
-      "decisionPoints": 0,
+      "nonBlankLines": 73,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.34
+      "structuralRiskScore": 10.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.ts",
-      "nonBlankLines": 27,
+      "nonBlankLines": 24,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.54
+      "structuralRiskScore": 0.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.ts",
-      "nonBlankLines": 21,
+      "nonBlankLines": 22,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.42
+      "structuralRiskScore": 0.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-tour.ts",
@@ -19346,11 +19362,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/lessons.service.ts",
-      "nonBlankLines": 284,
+      "nonBlankLines": 305,
       "decisionPoints": 31,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 52.18
+      "structuralRiskScore": 52.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/logging.service.ts",
@@ -20577,20 +20593,28 @@
       "structuralRiskScore": 0.28
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/lesson-detail-http-response.ts",
-      "nonBlankLines": 19,
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/lesson-category-progress-http-response.ts",
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.34
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/lesson-page-http-response.ts",
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/lesson-detail-http-response.ts",
       "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.4
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/lesson-page-http-response.ts",
+      "nonBlankLines": 23,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/lesson-summary-http-response.ts",
@@ -20770,11 +20794,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/models.ts",
-      "nonBlankLines": 305,
+      "nonBlankLines": 306,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.6
+      "structuralRiskScore": 7.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/notification-http-response.ts",
@@ -24634,27 +24658,27 @@
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommand.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.42
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs",
-      "nonBlankLines": 29,
+      "nonBlankLines": 41,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.58
+      "structuralRiskScore": 5.82
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandValidator.cs",
-      "nonBlankLines": 39,
+      "nonBlankLines": 47,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.78
+      "structuralRiskScore": 2.94
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminUser/CreateAdminUserCommand.cs",
@@ -24802,11 +24826,11 @@
     },
     {
       "path": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonItem.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.3
     },
     {
       "path": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommand.cs",
@@ -24818,19 +24842,19 @@
     },
     {
       "path": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandHandler.cs",
-      "nonBlankLines": 50,
+      "nonBlankLines": 56,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9
+      "structuralRiskScore": 9.12
     },
     {
       "path": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandValidator.cs",
-      "nonBlankLines": 66,
+      "nonBlankLines": 74,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.32
+      "structuralRiskScore": 3.48
     },
     {
       "path": "Modules/Admin/Application/Commands/MarkAdminMailInboxMessageRead/MarkAdminMailInboxMessageReadCommand.cs",
@@ -25082,27 +25106,27 @@
     },
     {
       "path": "Modules/Admin/Application/Commands/UpdateAdminLesson/UpdateAdminLessonCommand.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.36
     },
     {
       "path": "Modules/Admin/Application/Commands/UpdateAdminLesson/UpdateAdminLessonCommandHandler.cs",
-      "nonBlankLines": 39,
+      "nonBlankLines": 52,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.28
+      "structuralRiskScore": 7.54
     },
     {
       "path": "Modules/Admin/Application/Commands/UpdateAdminLesson/UpdateAdminLessonCommandValidator.cs",
-      "nonBlankLines": 43,
+      "nonBlankLines": 51,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.86
+      "structuralRiskScore": 3.02
     },
     {
       "path": "Modules/Admin/Application/Commands/UpdateAdminUser/UpdateAdminUserCommand.cs",
@@ -25170,11 +25194,11 @@
     },
     {
       "path": "Modules/Admin/Application/Common/AdminLessonValueParser.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
+      "nonBlankLines": 15,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 1.8
     },
     {
       "path": "Modules/Admin/Application/Common/AdminRegistrationPeriod.cs",
@@ -25274,11 +25298,11 @@
     },
     {
       "path": "Modules/Admin/Application/Mappings/AdminLessonMappings.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.46
     },
     {
       "path": "Modules/Admin/Application/Mappings/AdminMcpOperationMappings.cs",
@@ -25458,19 +25482,19 @@
     },
     {
       "path": "Modules/Admin/Application/Models/AdminLessonModel.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.36
     },
     {
       "path": "Modules/Admin/Application/Models/AdminLessonsImportModel.cs",
-      "nonBlankLines": 4,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Admin/Application/Models/AdminTemplateRevisionModel.cs",
@@ -27098,11 +27122,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminContentManagementHttpResponseMappings.cs",
-      "nonBlankLines": 42,
+      "nonBlankLines": 50,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.84
+      "structuralRiskScore": 1
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminDailyAdviceGroupHttpMappings.cs",
@@ -27130,11 +27154,11 @@
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpMappings.cs",
-      "nonBlankLines": 192,
-      "decisionPoints": 0,
+      "nonBlankLines": 208,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.84
+      "structuralRiskScore": 5.66
     },
     {
       "path": "Modules/Admin/Presentation/Mappings/AdminHttpQueryMappings.cs",
@@ -27314,27 +27338,27 @@
     },
     {
       "path": "Modules/Admin/Presentation/Requests/AdminLessonCreateHttpRequest.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Admin/Presentation/Requests/AdminLessonImportItemHttpRequest.cs",
-      "nonBlankLines": 11,
-      "decisionPoints": 0,
+      "nonBlankLines": 21,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 1.92
     },
     {
       "path": "Modules/Admin/Presentation/Requests/AdminLessonUpdateHttpRequest.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Admin/Presentation/Requests/AdminLessonsImportHttpRequest.cs",
@@ -27906,19 +27930,19 @@
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminLessonHttpResponse.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.36
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminLessonsImportHttpResponse.cs",
-      "nonBlankLines": 4,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Admin/Presentation/Responses/AdminMailInboxDmarcRecordHttpResponse.cs",
@@ -45090,11 +45114,11 @@
     },
     {
       "path": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonReadModelRepository.cs",
-      "nonBlankLines": 43,
+      "nonBlankLines": 46,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.86
+      "structuralRiskScore": 0.92
     },
     {
       "path": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonReadRepository.cs",
@@ -45114,11 +45138,11 @@
     },
     {
       "path": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 37,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.46
+      "structuralRiskScore": 0.74
     },
     {
       "path": "Modules/Lessons/Application.Abstractions/Common/LessonErrors.cs",
@@ -45129,12 +45153,28 @@
       "structuralRiskScore": 0.16
     },
     {
-      "path": "Modules/Lessons/Application.Abstractions/Models/LessonDetailReadModel.cs",
-      "nonBlankLines": 9,
+      "path": "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs",
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
+      "structuralRiskScore": 0.28
+    },
+    {
+      "path": "Modules/Lessons/Application.Abstractions/Models/LessonCategoryProgressReadModel.cs",
+      "nonBlankLines": 28,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.56
+    },
+    {
+      "path": "Modules/Lessons/Application.Abstractions/Models/LessonDetailReadModel.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Lessons/Application.Abstractions/Models/LessonSortOption.cs",
@@ -45146,19 +45186,19 @@
     },
     {
       "path": "Modules/Lessons/Application.Abstractions/Models/LessonSummaryPageReadModel.cs",
-      "nonBlankLines": 6,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
-    },
-    {
-      "path": "Modules/Lessons/Application.Abstractions/Models/LessonSummaryReadModel.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/Lessons/Application.Abstractions/Models/LessonSummaryReadModel.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Lessons/Application/AssemblyInfo.cs",
@@ -45170,11 +45210,11 @@
     },
     {
       "path": "Modules/Lessons/Application/Commands/CreateLesson/CreateLessonCommandHandler.cs",
-      "nonBlankLines": 37,
-      "decisionPoints": 0,
+      "nonBlankLines": 30,
+      "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.74
+      "structuralRiskScore": 5.6
     },
     {
       "path": "Modules/Lessons/Application/Commands/DeleteLesson/DeleteLessonCommandHandler.cs",
@@ -45186,11 +45226,19 @@
     },
     {
       "path": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
-      "nonBlankLines": 88,
-      "decisionPoints": 6,
+      "nonBlankLines": 69,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.76
+      "structuralRiskScore": 16.88
+    },
+    {
+      "path": "Modules/Lessons/Application/Commands/ImportLessons/ImportPlan.cs",
+      "nonBlankLines": 100,
+      "decisionPoints": 34,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 53
     },
     {
       "path": "Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommand.cs",
@@ -45210,11 +45258,27 @@
     },
     {
       "path": "Modules/Lessons/Application/Commands/UpdateLesson/UpdateLessonCommandHandler.cs",
-      "nonBlankLines": 39,
-      "decisionPoints": 1,
+      "nonBlankLines": 43,
+      "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.28
+      "structuralRiskScore": 10.36
+    },
+    {
+      "path": "Modules/Lessons/Application/Common/LessonCategoryMetadata.cs",
+      "nonBlankLines": 34,
+      "decisionPoints": 15,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 23.18
+    },
+    {
+      "path": "Modules/Lessons/Application/Common/LessonTitleAvailability.cs",
+      "nonBlankLines": 17,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.84
     },
     {
       "path": "Modules/Lessons/Application/DependencyInjection.cs",
@@ -45226,27 +45290,35 @@
     },
     {
       "path": "Modules/Lessons/Application/Mappings/LessonMappings.cs",
-      "nonBlankLines": 55,
+      "nonBlankLines": 56,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.1
+      "structuralRiskScore": 1.12
+    },
+    {
+      "path": "Modules/Lessons/Application/Models/LessonCategoryProgressModel.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Lessons/Application/Models/LessonDetailModel.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Lessons/Application/Models/LessonPageModel.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Lessons/Application/Models/LessonSummaryModel.cs",
@@ -45274,27 +45346,27 @@
     },
     {
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQuery.cs",
-      "nonBlankLines": 13,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.3
     },
     {
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
-      "nonBlankLines": 81,
+      "nonBlankLines": 67,
       "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.12
+      "structuralRiskScore": 10.84
     },
     {
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryValidator.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 0,
+      "nonBlankLines": 18,
+      "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.28
+      "structuralRiskScore": 3.86
     },
     {
       "path": "Modules/Lessons/Application/Queries/GetLessonsForAdministration/GetLessonsForAdministrationQueryHandler.cs",
@@ -45306,11 +45378,11 @@
     },
     {
       "path": "Modules/Lessons/Contracts/Commands/CreateLesson/CreateLessonCommand.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 19,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.38
     },
     {
       "path": "Modules/Lessons/Contracts/Commands/DeleteLesson/DeleteLessonCommand.cs",
@@ -45322,35 +45394,43 @@
     },
     {
       "path": "Modules/Lessons/Contracts/Commands/ImportLessons/ImportLessonsCommand.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Lessons/Contracts/Commands/UpdateLesson/UpdateLessonCommand.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 21,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.42
     },
     {
       "path": "Modules/Lessons/Contracts/Common/LessonAdministrationItem.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Lessons/Contracts/Models/LessonAdminReadModel.cs",
-      "nonBlankLines": 17,
+      "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.34
+      "structuralRiskScore": 0.4
     },
     {
       "path": "Modules/Lessons/Contracts/Queries/GetLessonsForAdministration/GetLessonsForAdministrationQuery.cs",
@@ -45362,11 +45442,11 @@
     },
     {
       "path": "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 0,
+      "nonBlankLines": 51,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 11.52
     },
     {
       "path": "Modules/Lessons/Domain.Contracts/Enums/LessonDifficulty.cs",
@@ -45385,6 +45465,14 @@
       "structuralRiskScore": 0.18
     },
     {
+      "path": "Modules/Lessons/Domain/Entities/Content/LessonCategoryDefinition.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.8
+    },
+    {
       "path": "Modules/Lessons/Domain/Entities/Content/LessonsDomainGuard.cs",
       "nonBlankLines": 13,
       "decisionPoints": 1,
@@ -45394,11 +45482,11 @@
     },
     {
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "nonBlankLines": 114,
-      "decisionPoints": 11,
+      "nonBlankLines": 118,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.78
+      "structuralRiskScore": 21.86
     },
     {
       "path": "Modules/Lessons/Domain/Entities/Content/UserLessonProgress.cs",
@@ -45418,11 +45506,11 @@
     },
     {
       "path": "Modules/Lessons/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 21,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.42
+      "structuralRiskScore": 0.46
     },
     {
       "path": "Modules/Lessons/Infrastructure/Persistence/EfLessonProgressTransactionRunner.cs",
@@ -45434,27 +45522,35 @@
     },
     {
       "path": "Modules/Lessons/Infrastructure/Persistence/LessonsDbContext.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
-      "nonBlankLines": 251,
-      "decisionPoints": 17,
+      "nonBlankLines": 339,
+      "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.52
+      "structuralRiskScore": 47.28
     },
     {
-      "path": "Modules/Lessons/PersistenceModel/Configurations/NutritionLessonConfiguration.cs",
-      "nonBlankLines": 24,
+      "path": "Modules/Lessons/PersistenceModel/Configurations/LessonCategoryDefinitionConfiguration.cs",
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
+      "structuralRiskScore": 0.34
+    },
+    {
+      "path": "Modules/Lessons/PersistenceModel/Configurations/NutritionLessonConfiguration.cs",
+      "nonBlankLines": 25,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.5
     },
     {
       "path": "Modules/Lessons/PersistenceModel/Configurations/UserLessonProgressConfiguration.cs",
@@ -45490,35 +45586,43 @@
     },
     {
       "path": "Modules/Lessons/Presentation/Mappings/LessonHttpMappings.cs",
-      "nonBlankLines": 35,
-      "decisionPoints": 0,
+      "nonBlankLines": 41,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.7
+      "structuralRiskScore": 2.32
     },
     {
       "path": "Modules/Lessons/Presentation/Requests/GetLessonsHttpQuery.cs",
-      "nonBlankLines": 28,
+      "nonBlankLines": 31,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.56
+      "structuralRiskScore": 0.62
+    },
+    {
+      "path": "Modules/Lessons/Presentation/Responses/LessonCategoryProgressHttpResponse.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Lessons/Presentation/Responses/LessonDetailHttpResponse.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Lessons/Presentation/Responses/LessonPageHttpResponse.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Lessons/Presentation/Responses/LessonSummaryHttpResponse.cs",
@@ -64938,7 +65042,7 @@
       "name": "ImportAdminLessonsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandHandler.cs",
-      "line": 15,
+      "line": 14,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminLessonFeatureTests.cs"
@@ -64999,7 +65103,7 @@
       "name": "ImportLessonsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
-      "line": 15,
+      "line": 16,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.LessonCommandTests.cs",
@@ -70385,7 +70489,7 @@
       "name": "GetLessonsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
-      "line": 14,
+      "line": 15,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsFeatureTests.cs",
@@ -73373,7 +73477,7 @@
       "name": "GetLessonsQueryValidator",
       "role": "Validator",
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryValidator.cs",
-      "line": 6,
+      "line": 7,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Lessons/tests/FoodDiary.Modules.Lessons.Application.Tests/LessonsValidatorTests.cs"

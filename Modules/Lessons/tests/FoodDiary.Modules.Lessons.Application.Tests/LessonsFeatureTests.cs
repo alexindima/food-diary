@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Lessons.Application.Mappings;
 using FoodDiary.Modules.Lessons.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
@@ -146,7 +147,7 @@ public class LessonsFeatureTests {
     }
 
     [Fact]
-    public async Task GetLessons_WithUnknownCategory_IgnoresCategoryFilter() {
+    public async Task GetLessons_WithDynamicCategory_PreservesCategoryFilter() {
         INutritionLessonRepository repository = CreateLessonRepository(
             [],
             [],
@@ -158,7 +159,7 @@ public class LessonsFeatureTests {
 
         ResultAssert.Success(result);
         Assert.Empty(result.Value.Items);
-        Assert.Equal(("en", null), localeRequests.Single());
+        Assert.Equal(("en", LessonCategory.Parse("unknown")), localeRequests.Single());
     }
 
     [Fact]
@@ -296,7 +297,7 @@ public class LessonsFeatureTests {
         INutritionLessonRepository repository = Substitute.For<INutritionLessonRepository>();
         ConfigureLessonLookups(repository, storedLessons);
         ConfigureProgressLookups(repository, storedProgress, hasProgress);
-        ConfigureLocaleLookups(repository, storedLessons, capturedLocaleRequests);
+        ConfigureLocaleLookups(repository, storedLessons, storedProgress, capturedLocaleRequests);
         repository
             .AddProgressAsync(Arg.Do<UserLessonProgress>(item => {
                 progressAdded = true;
@@ -411,6 +412,7 @@ public class LessonsFeatureTests {
     private static void ConfigureLocaleLookups(
         INutritionLessonRepository repository,
         IReadOnlyCollection<NutritionLesson> storedLessons,
+        IReadOnlyCollection<UserLessonProgress> storedProgress,
         List<(string Locale, LessonCategory? Category)> capturedLocaleRequests) {
         repository
             .GetByLocaleAsync(Arg.Any<string>(), Arg.Any<LessonCategory?>(), Arg.Any<CancellationToken>())
@@ -440,31 +442,20 @@ public class LessonsFeatureTests {
                 return Task.FromResult(matchingLessons);
             });
         repository
-            .GetSummaryPageByLocaleAsync(
-                Arg.Any<string>(),
-                Arg.Any<LessonCategory?>(),
-                Arg.Any<LessonDifficulty?>(),
-                Arg.Any<string?>(),
-                Arg.Any<LessonSortOption>(),
-                Arg.Any<int>(),
-                Arg.Any<int>(),
-                Arg.Any<CancellationToken>())
-            .Returns(call => ResolveSummaryPage(call, storedLessons, capturedLocaleRequests));
-        repository
-            .CountReadLessonsByLocaleAsync(Arg.Any<UserId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(0);
+            .GetCatalogPageAsync(Arg.Any<LessonCatalogRequest>(), Arg.Any<CancellationToken>())
+            .Returns(call => ResolveSummaryPage(call.Arg<LessonCatalogRequest>(), storedLessons, storedProgress, capturedLocaleRequests));
     }
 
     private static Task<LessonSummaryPageReadModel> ResolveSummaryPage(
-        CallInfo call,
+        LessonCatalogRequest request,
         IReadOnlyCollection<NutritionLesson> storedLessons,
+        IReadOnlyCollection<UserLessonProgress> storedProgress,
         List<(string Locale, LessonCategory? Category)> capturedLocaleRequests) {
-        string locale = call.ArgAt<string>(0);
-        LessonCategory? category = call.ArgAt<LessonCategory?>(1);
-        LessonDifficulty? difficulty = call.ArgAt<LessonDifficulty?>(2);
-        string? search = call.ArgAt<string?>(3);
-        int skip = call.ArgAt<int>(5);
-        int take = call.ArgAt<int>(6);
+        string locale = request.Locale;
+        LessonCategory? category = request.Category;
+        LessonDifficulty? difficulty = request.Difficulty;
+        string? search = request.Search;
+        var read = storedProgress.Where(p => p.UserId == request.UserId).Select(p => p.LessonId).ToHashSet();
         capturedLocaleRequests.Add((locale, category));
         var localeLessons = storedLessons
             .Where(lesson => string.Equals(lesson.Locale, locale, StringComparison.OrdinalIgnoreCase))
@@ -476,7 +467,8 @@ public class LessonsFeatureTests {
             .OrderBy(lesson => lesson.Category)
             .ThenBy(lesson => lesson.SortOrder)
             .ToList();
-        IReadOnlyList<LessonSummaryReadModel> items = [.. filteredLessons.Skip(skip).Take(take).Select(ToSummaryReadModel)];
+        IReadOnlyList<LessonSummaryReadModel> items = [.. filteredLessons.Skip(request.Skip).Take(request.Take)
+            .Select(lesson => ToSummaryReadModel(lesson) with { IsRead = read.Contains(lesson.Id) })];
 
         IReadOnlyList<string> availableCategories = [.. localeLessons
             .Select(lesson => lesson.Category)
@@ -508,7 +500,12 @@ public class LessonsFeatureTests {
 
     private static GetLessonsQueryHandler CreateGetLessonsHandler(
         INutritionLessonRepository repository) =>
-        new(repository, Substitute.For<ICurrentUserAccessService>());
+        new(repository, Substitute.For<ICurrentUserAccessService>(), new InlineSnapshots());
+
+    private sealed class InlineSnapshots : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+    }
 
     private static GetLessonByIdQueryHandler CreateGetLessonByIdHandler(
         INutritionLessonRepository repository) =>

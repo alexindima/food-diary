@@ -15,6 +15,7 @@ public sealed class ImportAdminLessonsCommandValidator : AbstractValidator<Impor
             .WithMessage("Unsupported lesson import format version.");
 
         RuleFor(x => x.Lessons)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .WithErrorCode("Validation.Required")
             .WithMessage("At least one lesson is required.")
@@ -24,7 +25,15 @@ public sealed class ImportAdminLessonsCommandValidator : AbstractValidator<Impor
     }
 
     private void ConfigureLessonRules() {
+        RuleForEach(x => x.Lessons).NotNull()
+            .WithErrorCode("Validation.Required")
+            .WithMessage("A lesson is required.");
         RuleForEach(x => x.Lessons).ChildRules(lesson => {
+            lesson.RuleFor(x => x.Id)
+                .NotEqual(Guid.Empty)
+                .WithErrorCode("Validation.Invalid")
+                .WithMessage("Lesson ID must not be empty.");
+
             lesson.RuleFor(x => x.Title)
                 .NotEmpty()
                 .WithErrorCode("Validation.Required")

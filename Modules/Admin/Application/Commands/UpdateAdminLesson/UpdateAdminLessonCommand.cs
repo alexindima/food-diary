@@ -14,4 +14,7 @@ public sealed record UpdateAdminLessonCommand(
     string Difficulty,
     int EstimatedReadMinutes,
     int SortOrder,
-    bool IsPublished = true) : ICommand<Result<AdminLessonModel>>;
+    bool IsPublished = true,
+    string? CategoryLabel = null,
+    string? CategoryIcon = null,
+    string? CategoryColor = null) : ICommand<Result<AdminLessonModel>>, IAtomicCommand;

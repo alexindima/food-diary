@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
 using FoodDiary.Modules.Lessons.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using Microsoft.EntityFrameworkCore;
@@ -19,8 +20,8 @@ internal sealed class NutritionLessonConfiguration : IEntityTypeConfiguration<Nu
         builder.Property(e => e.Locale).HasMaxLength(10);
 
         builder.Property(e => e.Category)
-            .HasConversion<string>()
-            .HasMaxLength(32);
+            .HasConversion(value => value.ToString(), value => LessonCategory.Parse(value))
+            .HasMaxLength(LessonCategory.MaximumLength);
 
         builder.Property(e => e.Difficulty)
             .HasConversion<string>()

@@ -4245,10 +4245,40 @@
                 },
                 "type": "object"
             },
+            "LessonCategoryProgressHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "color": {
+                        "type": "string"
+                    },
+                    "icon": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "readCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "totalCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "LessonDetailHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "categoryLabel": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "content": {
@@ -4287,11 +4317,25 @@
                         },
                         "type": "array"
                     },
+                    "categoryProgress": {
+                        "items": {
+                            "$ref": "#/components/schemas/LessonCategoryProgressHttpResponse"
+                        },
+                        "type": "array"
+                    },
                     "items": {
                         "items": {
                             "$ref": "#/components/schemas/LessonSummaryHttpResponse"
                         },
                         "type": "array"
+                    },
+                    "nextLesson": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/LessonSummaryHttpResponse"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "page": {
                         "format": "int32",
@@ -34774,6 +34818,30 @@
                             "maximum": 100,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "UnreadOnly",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "SeparateNext",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "CategoryKey",
+                        "schema": {
+                            "maxLength": 64,
+                            "type": "string"
                         }
                     },
                     {

@@ -11,13 +11,14 @@ import type { LessonListItemViewModel, LessonProgressViewModel } from '../../../
     selector: 'fd-lessons-list-progress',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiLevelIndicatorComponent],
     templateUrl: './lessons-list-progress.html',
-    styleUrl: '../../lessons-list-page.scss',
+    styleUrl: './lessons-list-progress.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonsListProgressComponent {
     public readonly progress = input.required<LessonProgressViewModel | null>();
     public readonly nextLesson = input.required<LessonListItemViewModel | null>();
+    public readonly inCategory = input(false);
+    public readonly resetCategory = output();
     public readonly lessonOpen = output<LessonId>();
     protected readonly headingKey = computed(() => (this.progress()?.read === 0 ? 'LESSONS.START_LEARNING' : 'LESSONS.CONTINUE_LEARNING'));
-    protected readonly actionKey = computed(() => (this.progress()?.read === 0 ? 'LESSONS.START' : 'LESSONS.CONTINUE'));
 }

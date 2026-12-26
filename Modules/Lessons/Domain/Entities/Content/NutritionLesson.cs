@@ -38,13 +38,18 @@ public sealed class NutritionLesson : Entity<NutritionLessonId> {
         LessonCategory category,
         LessonDifficulty difficulty,
         int estimatedReadMinutes,
-        int sortOrder = 0) {
-        LessonsDomainGuard.Defined(category, nameof(category));
+        int sortOrder = 0,
+        NutritionLessonId? id = null) {
+        if (id == NutritionLessonId.Empty) {
+            throw new ArgumentOutOfRangeException(nameof(id));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfEqual(category, default(LessonCategory));
         LessonsDomainGuard.Defined(difficulty, nameof(difficulty));
         EnsurePositiveReadMinutes(estimatedReadMinutes);
         ArgumentOutOfRangeException.ThrowIfNegative(sortOrder);
         var lesson = new NutritionLesson {
-            Id = NutritionLessonId.New(),
+            Id = id ?? NutritionLessonId.New(),
             Title = NormalizeRequired(title, TitleMaxLength, nameof(title)),
             Content = NormalizeRequired(content, ContentMaxLength, nameof(content)),
             Summary = NormalizeOptional(summary, SummaryMaxLength),
@@ -67,7 +72,7 @@ public sealed class NutritionLesson : Entity<NutritionLessonId> {
         LessonDifficulty difficulty,
         int estimatedReadMinutes,
         int sortOrder) {
-        LessonsDomainGuard.Defined(category, nameof(category));
+        ArgumentOutOfRangeException.ThrowIfEqual(category, default(LessonCategory));
         LessonsDomainGuard.Defined(difficulty, nameof(difficulty));
         EnsurePositiveReadMinutes(estimatedReadMinutes);
         ArgumentOutOfRangeException.ThrowIfNegative(sortOrder);

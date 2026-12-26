@@ -5,6 +5,7 @@ import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
+import { requiredItem } from '../../../../../testing/required-item';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { LessonService } from '../../api/lesson.service';
 import type { LessonPage, LessonQuery } from '../../models/lesson.data';
@@ -40,7 +41,7 @@ function response(page = 2, totalPages = TOTAL_PAGES): LessonPage {
     return {
         items: [],
         page,
-        pageSize: 18,
+        pageSize: 10,
         totalCount: 40,
         totalPages,
         totalLessonCount: 40,
@@ -114,6 +115,56 @@ it('keeps the catalogue usable when restoring or updating the browser URL fails'
     expect(facade.hasLoadError()).toBe(false);
 });
 
+describe('LessonListFacade unread filter', () => {
+    it('keeps the recommendation, categories and rows in place while switching unread in both directions', async () => {
+        const page = cachedPage();
+        const all = {
+            ...page,
+            nextLesson: { ...requiredItem(page.items, 0), id: entityId<'lesson'>('next') },
+            items: page.items.map(item => ({ ...item, isRead: true })),
+        };
+        getAll.mockReturnValueOnce(of(all));
+        const facade = TestBed.inject(LessonListFacade);
+        await settleAsync();
+
+        const unread = { ...all, page: 1, items: [], totalCount: 0, totalPages: 0 };
+        for (const unreadOnly of [true, false]) {
+            const pending = new Subject<LessonPage>();
+            getAll.mockReturnValueOnce(pending);
+            facade.updateFilters({ unreadOnly });
+            await settleAsync();
+            expect(facade.isLoading()).toBe(true);
+            expect(facade.page().nextLesson).toEqual(all.nextLesson);
+            expect(facade.catalogue().availableCategories).toEqual(all.availableCategories);
+            expect(facade.lessons()).toEqual(unreadOnly ? all.items : unread.items);
+            expect(current().page).toBe(1);
+
+            const result = unreadOnly ? unread : { ...all, page: 1 };
+            pending.next(result);
+            pending.complete();
+            await settleAsync();
+            expect(facade.page()).toEqual(result);
+        }
+    });
+
+    it('clears stale rows on an unread filter error while retaining the recommendation for retry', async () => {
+        const page = cachedPage();
+        const nextLesson = { ...requiredItem(page.items, 0), id: entityId<'lesson'>('next') };
+        getAll.mockReturnValueOnce(of({ ...page, nextLesson }));
+        const facade = TestBed.inject(LessonListFacade);
+        await settleAsync();
+        const pending = new Subject<LessonPage>();
+        getAll.mockReturnValueOnce(pending);
+        facade.updateFilters({ unreadOnly: true });
+        await settleAsync();
+        pending.error(new Error('Unavailable'));
+        await settleAsync();
+        expect(facade.hasLoadError()).toBe(true);
+        expect(facade.page().nextLesson).toEqual(nextLesson);
+        expect(facade.lessons()).toEqual([]);
+    });
+});
+
 describe('LessonListFacade result identity', () => {
     it('discards an old-language response even before the replacement request starts', async () => {
         const pending = new Subject<LessonPage>();
@@ -174,7 +225,7 @@ describe('LessonListFacade route list state', () => {
     it('restores all URL fields before fetching the catalogue', async () => {
         const facade = TestBed.inject(LessonListFacade);
         await settleAsync();
-        expect(getAll).toHaveBeenLastCalledWith({ ...initial, locale: 'ru', pageSize: 18 });
+        expect(getAll).toHaveBeenLastCalledWith({ ...initial, locale: 'ru', pageSize: 10, separateNext: false });
         expect(facade.pageIndex()).toBe(1);
         expect(facade.categoryFilter()).toBe('Micronutrients');
     });
@@ -198,7 +249,7 @@ describe('LessonListFacade route list state', () => {
         await settleAsync();
         await settleAsync();
         expect(writeAsync).toHaveBeenCalledWith({ ...initial, page: 1 }, { replaceUrl: true });
-        expect(getAll).toHaveBeenLastCalledWith({ ...initial, page: 1, locale: 'ru', pageSize: 18 });
+        expect(getAll).toHaveBeenLastCalledWith({ ...initial, page: 1, locale: 'ru', pageSize: 10, separateNext: false });
     });
     it('ignores an obsolete empty response after a newer browser query', async () => {
         const old = new Subject<LessonPage>();
@@ -235,6 +286,13 @@ describe('LessonListFacade route list state', () => {
             expect(current()).toEqual({ ...initial, page: 1, search: 'new draft' });
         });
         await settleAsync();
-        expect(getAll).toHaveBeenLastCalledWith({ ...initial, page: 1, search: 'new draft', locale: 'ru', pageSize: 18 });
+        expect(getAll).toHaveBeenLastCalledWith({
+            ...initial,
+            page: 1,
+            search: 'new draft',
+            locale: 'ru',
+            pageSize: 10,
+            separateNext: false,
+        });
     });
 });

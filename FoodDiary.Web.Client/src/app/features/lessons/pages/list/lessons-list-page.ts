@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiLevelIndicatorComponent, FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit';
+import { FdUiFocusWhenDirective, FdUiHintDirective, FdUiSelectComponent, type FdUiSelectOption, FdUiSwitchComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
@@ -13,9 +14,10 @@ import { merge, startWith } from 'rxjs';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import type { LessonId } from '../../../../shared/models/semantics/entity-id';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
-import { buildLessonListItems, buildLessonProgress } from '../../lib/lesson-view.mapper';
+import { buildLessonCategoryOptions, buildLessonListItems, buildLessonProgress } from '../../lib/lesson-view.mapper';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
 import { readLessonListQuery, writeLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LESSON_LIST_QUERY_STATE } from '../../lib/list/lesson-list-query-state';
@@ -44,7 +46,9 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         LessonsListFiltersComponent,
         LessonsListGridComponent,
         LessonsListProgressComponent,
-        FdUiLevelIndicatorComponent,
+        FdUiFocusWhenDirective,
+        FdUiSwitchComponent,
+        NgTemplateOutlet,
         FdUiPaginationComponent,
     ],
     templateUrl: './lessons-list-page.html',
@@ -63,22 +67,34 @@ export class LessonsListPageComponent {
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly translateService = inject(TranslateService);
     protected readonly facade = inject(LessonListFacade);
+    protected readonly mobile = inject(ViewportService).isMobile;
 
     public readonly page = input(undefined, { transform: firstQueryValue });
     public readonly search = input(undefined, { transform: firstQueryValue });
     public readonly category = input(undefined, { transform: firstQueryValue });
     public readonly difficulty = input(undefined, { transform: firstQueryValue });
     public readonly sort = input(undefined, { transform: firstQueryValue });
+    public readonly unread = input(undefined, { transform: firstQueryValue });
     private readonly translationChange = toSignal(
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },
     );
     protected readonly progress = computed(() => {
-        const page = this.facade.page();
+        const page = this.facade.catalogue();
         return buildLessonProgress(page.readLessonCount, page.totalLessonCount);
     });
-    protected readonly lessons = computed(() => buildLessonListItems(this.facade.lessons()));
-    protected readonly selectedCategory = this.facade.categoryFilter;
+    protected readonly categories = computed(() => {
+        this.translationChange();
+        const page = this.facade.catalogue();
+        return buildLessonCategoryOptions(page.availableCategories, page.categoryProgress ?? [], this.progress(), key =>
+            this.translateService.instant(key),
+        );
+    });
+    protected readonly lessons = computed(() => buildLessonListItems(this.facade.lessons(), this.categories()));
+    protected readonly selectedCategory = computed(() => {
+        const code = this.facade.categoryFilter();
+        return this.categories().find(option => option.value?.toLowerCase() === code?.toLowerCase())?.value ?? code;
+    });
     protected readonly searchQuery = this.facade.searchQuery;
     protected readonly difficultyFilter = this.facade.difficultyFilter;
     protected readonly sortOrder = this.facade.sortOrder;
@@ -98,11 +114,32 @@ export class LessonsListPageComponent {
             { value: 'shortest', label: this.translateService.instant('LESSONS.SORT_SHORTEST') },
         ];
     });
-    protected readonly nextLesson = computed(() => this.lessons().find(lesson => !lesson.isRead) ?? null);
-    protected readonly recommendedLesson = computed(() => {
-        const nextLesson = this.nextLesson();
-        return this.lessons().find(lesson => !lesson.isRead && lesson.id !== nextLesson?.id) ?? nextLesson;
+    protected readonly searchExpanded = signal(false);
+    protected readonly filtersExpanded = signal(false);
+    protected readonly hasFilters = computed(() => this.difficultyFilter() !== null || this.sortOrder() !== 'recommended');
+    protected readonly nextLesson = computed(() => {
+        const next = this.facade.page().nextLesson;
+        return next !== null && next !== undefined ? (buildLessonListItems([next], this.categories())[0] ?? null) : null;
     });
+    protected readonly selectedProgress = computed(
+        () => this.categories().find(option => option.value === this.selectedCategory())?.progress ?? null,
+    );
+    protected readonly showHero = computed(() => {
+        const progress = this.selectedProgress();
+        return this.facade.showRecommendation() && progress !== null && (this.nextLesson() !== null || progress.read === progress.total);
+    });
+    protected readonly loading = computed(() => this.facade.isLoading() && (this.facade.pageIndex() === 0 || this.lessons().length === 0));
+    protected readonly onlyRecommendation = computed(
+        () =>
+            this.nextLesson() !== null &&
+            this.lessons().length === 0 &&
+            !this.facade.unreadOnly() &&
+            !this.facade.isLoading() &&
+            !this.facade.hasLoadError(),
+    );
+    protected readonly canReset = computed(
+        () => this.hasFilters() || this.facade.unreadOnly() || this.searchQuery().length > 0 || Boolean(this.selectedCategory()),
+    );
 
     public constructor() {
         const routeQuery = computed(() =>
@@ -113,6 +150,7 @@ export class LessonsListPageComponent {
                     category: this.category() ?? null,
                     difficulty: this.difficulty() ?? null,
                     sort: this.sort() ?? null,
+                    unread: this.unread() ?? null,
                 }),
             ),
         );
@@ -125,6 +163,12 @@ export class LessonsListPageComponent {
 
     protected updateSearch(value: FdUiInputValue): void {
         this.facade.updateFilters({ search: fdUiCoerceInputTextValue(value) });
+    }
+
+    protected resetFilters(): void {
+        this.searchExpanded.set(false);
+        this.filtersExpanded.set(false);
+        this.facade.updateFilters({ category: null, difficulty: null, search: '', sort: 'recommended', unreadOnly: false });
     }
 
     protected updateDifficulty(value: string | null): void {

@@ -7,6 +7,10 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Lessons.Application.Abstractions.Common;
 
 public interface INutritionLessonReadModelRepository {
+    Task<LessonSummaryPageReadModel> GetCatalogPageAsync(
+        LessonCatalogRequest request,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<LessonSummaryReadModel>> GetSummaryReadModelsByLocaleAsync(
         string locale,
         LessonCategory? category = null,

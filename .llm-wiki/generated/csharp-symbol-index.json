@@ -8,26 +8,26 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5379,
-    "symbols": 5361,
+    "sourceFiles": 5389,
+    "symbols": 5371,
     "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 92,
     "kinds": {
-      "class": 2753,
-      "enum": 86,
+      "class": 2757,
+      "enum": 85,
       "interface": 506,
-      "record": 1854,
+      "record": 1859,
       "record class": 5,
-      "record struct": 147,
+      "record struct": 149,
       "struct": 1,
       "union": 9
     },
     "roles": {
       "Command": 283,
       "CommandHandler": 273,
-      "Configuration": 115,
+      "Configuration": 116,
       "Controller": 126,
-      "Entity": 117,
+      "Entity": 118,
       "Event": 20,
       "Factory": 15,
       "Handler": 12,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2346,
+      "Other": 2352,
       "Query": 341,
       "QueryHandler": 251,
       "ReadModelRepository": 33,
       "ReadRepository": 41,
       "Repository": 113,
-      "Request": 205,
-      "Response": 302,
+      "Request": 206,
+      "Response": 303,
       "Service": 193,
       "Validator": 243,
       "ValueObject": 186,
@@ -3912,7 +3912,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/ImportAdminLessons/ImportAdminLessonsCommandHandler.cs",
-      "line": 15
+      "line": 14
     },
     {
       "name": "ImportAdminLessonsCommandValidator",
@@ -4220,7 +4220,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Application/Common/AdminLessonValueParser.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "AdminRegistrationPeriod",
@@ -21685,13 +21685,27 @@
       "kind": "interface",
       "role": "WriteRepository",
       "path": "Modules/Lessons/Application.Abstractions/Common/INutritionLessonWriteRepository.cs",
-      "line": 6
+      "line": 8
     },
     {
       "name": "LessonErrors",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Lessons/Application.Abstractions/Common/LessonErrors.cs",
+      "line": 5
+    },
+    {
+      "name": "LessonCatalogRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Lessons/Application.Abstractions/Models/LessonCatalogRequest.cs",
+      "line": 6
+    },
+    {
+      "name": "LessonCategoryProgressReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Lessons/Application.Abstractions/Models/LessonCategoryProgressReadModel.cs",
       "line": 5
     },
     {
@@ -21741,7 +21755,14 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Lessons/Application/Commands/ImportLessons/ImportLessonsCommandHandler.cs",
-      "line": 15
+      "line": 16
+    },
+    {
+      "name": "ImportPlan",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Lessons/Application/Commands/ImportLessons/ImportPlan.cs",
+      "line": 12
     },
     {
       "name": "MarkLessonReadCommand",
@@ -21765,6 +21786,20 @@
       "line": 12
     },
     {
+      "name": "LessonCategoryMetadata",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/Lessons/Application/Common/LessonCategoryMetadata.cs",
+      "line": 8
+    },
+    {
+      "name": "LessonTitleAvailability",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Lessons/Application/Common/LessonTitleAvailability.cs",
+      "line": 8
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
@@ -21777,6 +21812,13 @@
       "role": "Other",
       "path": "Modules/Lessons/Application/Mappings/LessonMappings.cs",
       "line": 8
+    },
+    {
+      "name": "LessonCategoryProgressModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Lessons/Application/Models/LessonCategoryProgressModel.cs",
+      "line": 3
     },
     {
       "name": "LessonDetailModel",
@@ -21825,14 +21867,14 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryHandler.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "GetLessonsQueryValidator",
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Lessons/Application/Queries/GetLessons/GetLessonsQueryValidator.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "GetLessonsForAdministrationQueryHandler",
@@ -21860,7 +21902,14 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Lessons/Contracts/Commands/ImportLessons/ImportLessonsCommand.cs",
-      "line": 9
+      "line": 8
+    },
+    {
+      "name": "LessonImportResult",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Lessons/Contracts/Commands/ImportLessons/LessonImportResult.cs",
+      "line": 5
     },
     {
       "name": "UpdateLessonCommand",
@@ -21892,10 +21941,10 @@
     },
     {
       "name": "LessonCategory",
-      "kind": "enum",
+      "kind": "record struct",
       "role": "Other",
       "path": "Modules/Lessons/Domain.Contracts/Enums/LessonCategory.cs",
-      "line": 3
+      "line": 4
     },
     {
       "name": "LessonDifficulty",
@@ -21910,6 +21959,13 @@
       "role": "ValueObject",
       "path": "Modules/Lessons/Domain.Contracts/ValueObjects/Ids/NutritionLessonId.cs",
       "line": 5
+    },
+    {
+      "name": "LessonCategoryDefinition",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/Lessons/Domain/Entities/Content/LessonCategoryDefinition.cs",
+      "line": 6
     },
     {
       "name": "LessonsDomainGuard",
@@ -21965,14 +22021,21 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs",
-      "line": 12
+      "line": 13
+    },
+    {
+      "name": "LessonCategoryDefinitionConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Lessons/PersistenceModel/Configurations/LessonCategoryDefinitionConfiguration.cs",
+      "line": 8
     },
     {
       "name": "NutritionLessonConfiguration",
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Lessons/PersistenceModel/Configurations/NutritionLessonConfiguration.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "UserLessonProgressConfiguration",
@@ -22015,6 +22078,13 @@
       "role": "Query",
       "path": "Modules/Lessons/Presentation/Requests/GetLessonsHttpQuery.cs",
       "line": 6
+    },
+    {
+      "name": "LessonCategoryProgressHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Lessons/Presentation/Responses/LessonCategoryProgressHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "LessonDetailHttpResponse",

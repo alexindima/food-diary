@@ -11,4 +11,8 @@ public sealed record LessonAdministrationItem(
     LessonDifficulty Difficulty,
     int EstimatedReadMinutes,
     int SortOrder,
-    bool IsPublished = true);
+    bool? IsPublished = null,
+    string? CategoryLabel = null,
+    string? CategoryIcon = null,
+    string? CategoryColor = null,
+    Guid? Id = null);

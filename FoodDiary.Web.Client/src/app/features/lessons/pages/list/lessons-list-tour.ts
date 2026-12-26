@@ -6,7 +6,7 @@ export const LESSONS_LIST_TOUR: LocalizedTourConfig = {
     steps: [
         {
             id: 'progress',
-            target: 'lessons-progress',
+            target: 'lessons-categories',
             titleKey: 'PROGRESS_TITLE',
             descriptionKey: 'PROGRESS_DESCRIPTION',
             placement: 'bottom',

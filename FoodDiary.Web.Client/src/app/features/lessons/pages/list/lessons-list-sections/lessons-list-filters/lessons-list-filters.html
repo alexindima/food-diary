@@ -1,13 +1,83 @@
-<div class="lessons-list__filters fd-row fd-gap-xs fd-wrap">
-    @for (category of options(); track category.value) {
-        <fd-ui-button
-            size="sm"
-            [variant]="category.value === selectedCategory() ? 'primary' : 'secondary'"
-            [fill]="category.fill"
-            [ariaPressed]="category.value === selectedCategory()"
-            (click)="filterChange.emit(category.value)"
+<div class="categories">
+    @for (option of cards(); track option.value) {
+        <button
+            type="button"
+            class="category"
+            [attr.aria-pressed]="selectedCategory() === option.value"
+            [style.--category-color]="option.color"
+            (click)="filterChange.emit(option.value)"
         >
-            {{ category.labelKey | translate }}
-        </fd-ui-button>
+            <span class="category__name" [attr.title]="option.label">{{ option.label }}</span>
+            @if (option.progress; as progress) {
+                <span class="category__counts">
+                    <span class="category__track"><span [style.width.%]="progress.percent"></span></span>
+                    {{ 'LESSONS.PROGRESS' | translate: { read: progress.read, total: progress.total } }}
+                </span>
+            }
+        </button>
+    }
+    @if (moreCount()) {
+        <div #origin class="categories__anchor">
+            <button
+                type="button"
+                class="category category--more"
+                aria-haspopup="dialog"
+                [attr.aria-expanded]="expanded()"
+                [fdUiFocusWhen]="restoreFocus()"
+                (fdUiFocused)="restoreFocus.set(false)"
+                (click)="expanded() ? close() : expanded.set(true)"
+            >
+                {{ moreKey() | translate: { count: moreCount() } }}
+                <fd-ui-icon [name]="expanded() ? 'expand_less' : 'expand_more'" />
+            </button>
+            @if (expanded()) {
+                <fd-ui-dropdown [origin]="origin" [ariaLabel]="'LESSONS.OTHER_CATEGORIES' | translate" (dismissed)="close(false)">
+                    <div class="categories-panel" tabindex="-1" (keydown.escape)="closeFromKeyboard($event)">
+                        <div class="fd-row fd-align-center fd-justify-between">
+                            <strong>{{ 'LESSONS.OTHER_CATEGORIES' | translate }}</strong>
+                            <fd-ui-button
+                                fill="text"
+                                variant="secondary"
+                                size="sm"
+                                icon="close"
+                                [ariaLabel]="'COMMON.CLOSE' | translate"
+                                (click)="close()"
+                            />
+                        </div>
+                        <fd-ui-input
+                            prefixIcon="search"
+                            floatLabel="always"
+                            autocomplete="off"
+                            inputMode="search"
+                            [ariaLabel]="'LESSONS.SEARCH_CATEGORIES' | translate"
+                            [placeholder]="'LESSONS.SEARCH_CATEGORIES' | translate"
+                            [value]="query()"
+                            [fdUiFocusWhen]="true"
+                            (valueChange)="search($event)"
+                        />
+                        <div class="categories-panel__list">
+                            @for (option of matches(); track option.value) {
+                                <button
+                                    type="button"
+                                    class="categories-panel__option"
+                                    [style.--category-color]="option.color"
+                                    [attr.aria-pressed]="selectedCategory() === option.value"
+                                    (click)="select(option.value)"
+                                >
+                                    <span class="categories-panel__icon"><fd-ui-icon [name]="option.icon" /></span>
+                                    <span>{{ option.label }}</span>
+                                    <span class="category__counts" [hidden]="!option.progress">
+                                        {{ 'LESSONS.PROGRESS' | translate: { read: option.progress?.read, total: option.progress?.total } }}
+                                        <span class="category__track"><span [style.width.%]="option.progress?.percent"></span></span>
+                                    </span>
+                                </button>
+                            } @empty {
+                                <p role="status">{{ 'LESSONS.NO_CATEGORIES' | translate }}</p>
+                            }
+                        </div>
+                    </div>
+                </fd-ui-dropdown>
+            }
+        </div>
     }
 </div>

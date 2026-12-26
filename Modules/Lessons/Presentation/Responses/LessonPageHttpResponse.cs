@@ -8,4 +8,7 @@ public sealed record LessonPageHttpResponse(
     int TotalPages,
     int TotalLessonCount,
     int ReadLessonCount,
-    IReadOnlyList<string> AvailableCategories);
+    IReadOnlyList<string> AvailableCategories) {
+    public IReadOnlyList<LessonCategoryProgressHttpResponse> CategoryProgress { get; init; } = [];
+    public LessonSummaryHttpResponse? NextLesson { get; init; }
+}

@@ -17,7 +17,12 @@ public static class AdminContentManagementHttpResponseMappings {
                 model.EstimatedReadMinutes,
                 model.SortOrder,
                 model.CreatedOnUtc,
-                model.ModifiedOnUtc, model.IsPublished, model.CompletedCount);
+                model.ModifiedOnUtc,
+                model.IsPublished,
+                model.CompletedCount,
+                model.CategoryLabel,
+                model.CategoryIcon,
+                model.CategoryColor);
         }
     }
 
@@ -25,7 +30,10 @@ public static class AdminContentManagementHttpResponseMappings {
         public AdminLessonsImportHttpResponse ToLessonsImportHttpResponse() {
             return new AdminLessonsImportHttpResponse(
                 model.ImportedCount,
-                model.Lessons.Select(static item => item.ToLessonHttpResponse()).ToList());
+                model.Lessons.Select(static item => item.ToLessonHttpResponse()).ToList(),
+                model.CreatedCount,
+                model.UpdatedCount,
+                model.UnchangedCount);
         }
     }
 

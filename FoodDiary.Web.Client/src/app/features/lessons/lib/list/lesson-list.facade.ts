@@ -10,7 +10,7 @@ import type { LessonPage } from '../../models/lesson.data';
 import { type LessonListQuery, lessonListQueryKey } from './lesson-list-query';
 import { LESSON_LIST_QUERY_STATE } from './lesson-list-query-state';
 
-const LESSON_PAGE_SIZE = 18;
+const LESSON_PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
 
 type LessonListFilters = Omit<LessonListQuery, 'page'>;
@@ -29,6 +29,10 @@ export class LessonListFacade {
     public readonly difficultyFilter = computed(() => this.filters().difficulty);
     public readonly searchQuery = computed(() => this.filters().search);
     public readonly sortOrder = computed(() => this.filters().sort);
+    public readonly unreadOnly = computed(() => this.filters().unreadOnly === true);
+    public readonly showRecommendation = computed(
+        () => this.searchQuery().trim() === '' && this.difficultyFilter() === null && this.sortOrder() === 'recommended',
+    );
     public readonly pageIndex = signal(this.initialQuery.page - 1);
     private readonly debouncedSearchQuery = toSignal(
         toObservable(this.searchQuery).pipe(debounceTime(SEARCH_DEBOUNCE_MS), distinctUntilChanged()),
@@ -54,6 +58,19 @@ export class LessonListFacade {
             },
     );
     public readonly lessons = computed(() => this.page().items);
+    public readonly catalogue = computed(() => {
+        const last = this.lastLoadedPage();
+        const sameLocale = last?.key.startsWith(`${this.getCurrentLocale()}:`) === true;
+        return this.currentLoadedPage() ?? (sameLocale ? last.page : this.page());
+    });
+    public readonly hasPreviousPages = computed(() => {
+        const { items, page, pageSize } = this.page();
+        return page > 1 && items.length <= (page - 1) * pageSize;
+    });
+    public readonly remaining = computed(() => {
+        const { totalCount, pageSize, items } = this.page();
+        return Math.min(pageSize, totalCount - items.length);
+    });
     public readonly isLoading = this.lessonsResource.isLoading;
     public readonly hasLoadError = computed(() => this.lessonsResource.error() !== undefined);
 
@@ -74,6 +91,12 @@ export class LessonListFacade {
 
     public retryLessons(): void {
         this.lessonsResource.reload();
+    }
+
+    public loadMore(): void {
+        if (!this.isLoading() && this.remaining() > 0) {
+            this.pageIndex.set(this.page().page);
+        }
     }
 
     private getCurrentLocale(): string {
@@ -100,6 +123,7 @@ export class LessonListFacade {
             page: this.pageIndex() + 1,
             search: this.debouncedSearchQuery().trim(),
             category: this.categoryFilter(),
+            unreadOnly: this.unreadOnly() || undefined,
             difficulty: this.difficultyFilter(),
             sort: this.sortOrder(),
         };
@@ -115,7 +139,37 @@ export class LessonListFacade {
 
     private cachedListPage(): LessonPage | null {
         const loaded = this.lastLoadedPage();
-        return loaded?.key === this.listRequestKey(this.queryState.current(), this.getCurrentLocale()) ? loaded.page : null;
+        const query = this.queryState.current();
+        const locale = this.getCurrentLocale();
+        if (loaded === null || loaded.key === this.listRequestKey(query, locale)) {
+            return loaded?.page ?? null;
+        }
+        // The unread switch resets pagination but keeps the same recommendation and categories.
+        const beforeToggle = { ...query, page: loaded.page.page, unreadOnly: query.unreadOnly !== true };
+        if (query.page === 1 && loaded.key === this.listRequestKey(beforeToggle, locale)) {
+            return this.hasLoadError() ? { ...loaded.page, items: [] } : loaded.page;
+        }
+        return this.previousPage(query, locale);
+    }
+
+    private previousPage(query: LessonListQuery, locale: string): LessonPage | null {
+        const loaded = this.lastLoadedPage();
+        if (loaded?.key !== this.listRequestKey({ ...query, page: query.page - 1 }, locale)) {
+            return null;
+        }
+        return loaded.page.items.length === loaded.page.page * loaded.page.pageSize ? loaded.page : null;
+    }
+
+    private appendPage(query: LessonListQuery & { locale: string }, page: LessonPage): LessonPage {
+        const previous = this.previousPage(query, query.locale);
+        if (previous === null || previous.nextLesson?.id !== page.nextLesson?.id || previous.totalCount !== page.totalCount) {
+            return page;
+        }
+        const items = new Map(previous.items.map(lesson => [lesson.id, lesson]));
+        for (const lesson of page.items) {
+            items.set(lesson.id, lesson);
+        }
+        return { ...page, items: [...items.values()] };
     }
 
     private loadListPage(query: LessonListQuery & { locale: string }): Observable<LessonPage | null> {
@@ -125,6 +179,7 @@ export class LessonListFacade {
                 category: query.category ?? undefined,
                 difficulty: query.difficulty ?? undefined,
                 search: query.search.length > 0 ? query.search : undefined,
+                separateNext: query.search === '' && query.difficulty === null && query.sort === 'recommended',
                 pageSize: LESSON_PAGE_SIZE,
             })
             .pipe(
@@ -140,7 +195,7 @@ export class LessonListFacade {
                             return null;
                         }
                     }
-                    return page;
+                    return this.appendPage(query, page);
                 }),
             );
     }

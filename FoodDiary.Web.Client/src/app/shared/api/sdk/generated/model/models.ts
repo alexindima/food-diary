@@ -126,6 +126,7 @@ export * from './hydration-entry-http-response';
 export * from './hydration-operation-http-response';
 export * from './invitation-http-response';
 export * from './invite-dietologist-http-request';
+export * from './lesson-category-progress-http-response';
 export * from './lesson-detail-http-response';
 export * from './lesson-page-http-response';
 export * from './lesson-summary-http-response';

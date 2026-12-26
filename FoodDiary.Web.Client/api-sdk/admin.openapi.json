@@ -1756,6 +1756,18 @@
                     "category": {
                         "type": "string"
                     },
+                    "categoryColor": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryIcon": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryLabel": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "content": {
                         "type": "string"
                     },
@@ -1790,6 +1802,18 @@
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "categoryColor": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryIcon": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryLabel": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "completedCount": {
@@ -1845,6 +1869,18 @@
                     "category": {
                         "type": "string"
                     },
+                    "categoryColor": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryIcon": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryLabel": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "content": {
                         "type": "string"
                     },
@@ -1854,6 +1890,11 @@
                     "estimatedReadMinutes": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
                     },
                     "isPublished": {
                         "type": "boolean"
@@ -1879,6 +1920,18 @@
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "categoryColor": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryIcon": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "categoryLabel": {
+                        "nullable": true,
                         "type": "string"
                     },
                     "content": {
@@ -1930,6 +1983,11 @@
             "AdminLessonsImportHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "createdCount": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "importedCount": {
                         "format": "int32",
                         "type": "integer"
@@ -1939,6 +1997,16 @@
                             "$ref": "#/components/schemas/AdminLessonHttpResponse"
                         },
                         "type": "array"
+                    },
+                    "unchangedCount": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "updatedCount": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
                     }
                 },
                 "type": "object"

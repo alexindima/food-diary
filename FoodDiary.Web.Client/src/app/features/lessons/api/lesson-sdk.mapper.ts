@@ -31,7 +31,14 @@ export function lessonPageFromSdk(response: LessonPageHttpResponse | LessonSumma
             'readLessonCount',
             'availableCategories',
         ]);
-        return { ...value, items: value.items.map(lessonSummaryFromSdk) };
+        return {
+            ...value,
+            items: value.items.map(lessonSummaryFromSdk),
+            nextLesson: value.nextLesson !== null && value.nextLesson !== undefined ? lessonSummaryFromSdk(value.nextLesson) : null,
+            categoryProgress: value.categoryProgress?.map(category =>
+                requireSdkFields(category, ['category', 'label', 'icon', 'color', 'readCount', 'totalCount']),
+            ),
+        };
     }
     const lessons = response.map(lessonSummaryFromSdk);
     const start = (query.page - 1) * query.pageSize;

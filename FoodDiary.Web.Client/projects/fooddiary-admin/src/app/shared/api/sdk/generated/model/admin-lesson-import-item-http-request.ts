@@ -10,9 +10,13 @@
 
 export interface AdminLessonImportItemHttpRequest {
     category?: string;
+    categoryColor?: string | null;
+    categoryIcon?: string | null;
+    categoryLabel?: string | null;
     content?: string;
     difficulty?: string;
     estimatedReadMinutes?: number;
+    id?: string | null;
     isPublished?: boolean;
     locale?: string;
     sortOrder?: number;

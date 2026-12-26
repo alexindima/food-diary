@@ -1,3 +1,4 @@
+using System.Globalization;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using Microsoft.Extensions.Options;
@@ -303,6 +304,53 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
     }
 
     [RequiresDockerFact]
+    public async Task NutritionLessonRepository_SeparatesFirstUnreadAcrossPagesAndKeepsLocalizedProgress() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("academy-catalog@example.com", "hash");
+        var other = User.Create("academy-other@example.com", "hash");
+        context.Users.AddRange(user, other);
+        var category = LessonCategory.Parse(" Sports-Nutrition ");
+        var repository = new NutritionLessonRepository(context.NutritionLessons, context.UserLessonProgress,
+            context.LessonCategoryDefinitions, context.Database);
+        await repository.SetCategoryAsync(category, "ru", "Спортивное питание", "nutrition", "teal");
+        await repository.SetCategoryAsync(category, "en", "Sports nutrition", "menu_book", "orange");
+        NutritionLesson[] articles = [.. Enumerable.Range(0, 23).Select(index => NutritionLesson.Create(
+            "Lesson " + index.ToString(CultureInfo.InvariantCulture), "Body", summary: null, index == 22 ? "en" : "ru", category, LessonDifficulty.Beginner, 5, index))];
+        articles[20].SetPublication(isPublished: false);
+        await repository.AddRangeAsync(articles);
+        foreach (NutritionLesson lesson in articles.Take(19)) {
+            await repository.AddProgressAsync(UserLessonProgress.Create(user.Id, lesson.Id, DateTime.UtcNow));
+        }
+
+        await repository.AddProgressAsync(UserLessonProgress.Create(other.Id, articles[19].Id, DateTime.UtcNow));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var request = new LessonCatalogRequest("ru", LessonCategory.Parse("sports-nutrition"), Difficulty: null, Search: null,
+            LessonSortOption.Recommended, 0, 10, user.Id, UnreadOnly: false, SeparateNext: true);
+        LessonSummaryPageReadModel first = await repository.GetCatalogPageAsync(request);
+        Assert.Equal(21, first.TotalLessonCount);
+        Assert.Equal(20, first.TotalCount);
+        Assert.Equal(new LessonCategoryProgressReadModel("sports-nutrition", "Спортивное питание", "nutrition", "teal", 21, 19),
+            Assert.Single(first.CategoryProgress));
+        Assert.Equal(articles[19].Id.Value, first.NextLesson?.Id);
+        Assert.All(first.Items, item => Assert.True(item.IsRead));
+        LessonSummaryPageReadModel second = await repository.GetCatalogPageAsync(request with { Skip = 10 });
+        Assert.Equal(first.NextLesson, second.NextLesson);
+        Assert.Equal(10, second.Items.Count);
+        Assert.DoesNotContain(second.Items, item => item.Id == first.NextLesson?.Id);
+        Assert.Equal(articles[21].Id.Value, second.Items[^1].Id);
+
+        LessonSummaryPageReadModel unread = await repository.GetCatalogPageAsync(request with { UnreadOnly = true });
+        Assert.Equal(articles[21].Id.Value, Assert.Single(unread.Items).Id);
+        LessonSummaryPageReadModel english = await repository.GetCatalogPageAsync(request with { Locale = "en" });
+        Assert.Equal("Sports nutrition", Assert.Single(english.CategoryProgress).Label);
+        Assert.Empty(english.Items);
+        Assert.Equal(articles[22].Id.Value, english.NextLesson?.Id);
+        Assert.Equal("Спортивное питание", (await repository.GetDetailReadModelByIdAsync(articles[19].Id))?.CategoryLabel);
+    }
+
+    [RequiresDockerFact]
     public async Task NutritionLessonRepository_DraftsAreHiddenAndCompletionHistorySurvivesUnpublishing() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create("lesson-publication@example.com", "hash");
@@ -310,7 +358,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
             LessonDifficulty.Beginner, estimatedReadMinutes: 1);
         lesson.SetPublication(isPublished: false);
         context.Users.Add(user);
-        var repository = new NutritionLessonRepository(context.NutritionLessons, context.UserLessonProgress);
+        var repository = new NutritionLessonRepository(context.NutritionLessons, context.UserLessonProgress,
+            context.LessonCategoryDefinitions, context.Database);
         await repository.AddAsync(lesson);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -338,7 +387,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var repository = new NutritionLessonRepository(context.NutritionLessons, context.UserLessonProgress);
+        var repository = new NutritionLessonRepository(context.NutritionLessons, context.UserLessonProgress,
+            context.LessonCategoryDefinitions, context.Database);
         var basics = NutritionLesson.Create(
             "Basics",
             "Content",

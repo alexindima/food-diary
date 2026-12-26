@@ -68,10 +68,40 @@
 
     &__actions {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fd-space-md);
         justify-content: flex-end;
         padding: var(--fd-space-lg) var(--fd-space-xl);
         border-top: var(--fd-border-muted);
         background: var(--fd-bg-overlay-subtle);
+    }
+
+    &__next {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-xs);
+        margin-inline-start: auto;
+        padding: var(--fd-space-xs);
+        text-align: start;
+        background: transparent;
+        border: 0;
+        border-radius: var(--fd-radius-md);
+        color: var(--fd-color-primary-600);
+        cursor: pointer;
+
+        strong {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        &:hover {
+            background: var(--fd-bg-brand-tint);
+        }
+    }
+
+    &__error {
+        color: var(--fd-color-danger);
     }
 
     &__read-badge {

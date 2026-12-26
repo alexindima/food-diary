@@ -8,6 +8,7 @@
             #lessonImportInput
             class="import-input"
             type="file"
+            multiple
             accept="application/json,.json"
             (change)="importLessons(lessonImportInput)"
         />
@@ -16,11 +17,13 @@
             variant="secondary"
             [disabled]="!canExport()"
             [disabledReason]="
-                isLoading()
-                    ? ('ADMIN_COMMON.LOADING' | translate)
-                    : loadFailed()
-                      ? ('ADMIN_COMMON.LOAD_ERROR' | translate)
-                      : ('ADMIN_LESSONS.EXPORT_EMPTY' | translate)
+                isImporting()
+                    ? ('ADMIN_LESSONS.IMPORT_IN_PROGRESS' | translate)
+                    : isLoading()
+                      ? ('ADMIN_COMMON.LOADING' | translate)
+                      : loadFailed()
+                        ? ('ADMIN_COMMON.LOAD_ERROR' | translate)
+                        : ('ADMIN_LESSONS.EXPORT_EMPTY' | translate)
             "
             (click)="exportLessons()"
             >{{ 'ADMIN_LESSONS.EXPORT' | translate }}</fd-ui-button
@@ -49,7 +52,7 @@
         <fd-ui-form-error [error]="error" />
     }
     @if (importMessage(); as message) {
-        <p class="import-message">{{ message.key | translate: message.params }}</p>
+        <p class="import-message" role="status">{{ message.key | translate: message.params }}</p>
     }
     @if (isLoading()) {
         <p>{{ 'ADMIN_LESSONS.LOADING' | translate }}</p>
@@ -82,7 +85,7 @@
                                 <td>{{ lesson.locale }}</td>
                             </ng-template>
                             <ng-template #categoryCell>
-                                <td>{{ lesson.category }}</td>
+                                <td>{{ lesson.categoryName }}</td>
                             </ng-template>
                             <ng-template #difficultyCell>
                                 <td>{{ lesson.difficulty }}</td>

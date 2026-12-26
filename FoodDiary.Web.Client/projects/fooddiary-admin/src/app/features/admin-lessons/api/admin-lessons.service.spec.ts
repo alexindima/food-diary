@@ -1,8 +1,8 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, retry } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { firstValueFrom } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COLLECTION_PAGE_SIZE } from '../../../shared/api/load-paged-collection';
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
@@ -33,6 +33,7 @@ describe('Admin lesson API requests', () => {
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         http.verify();
     });
 
@@ -59,20 +60,33 @@ describe('Admin lesson API requests', () => {
     });
 
     it('keeps the same JSON and idempotency key when retrying the lesson import', async () => {
-        const payload: AdminLessonsImportRequest = { version: 1, lessons: [draft] };
-        const imported = firstValueFrom(lessons.importLessons(payload).pipe(retry(1)));
+        vi.useFakeTimers();
+        const payload: AdminLessonsImportRequest = {
+            version: 1,
+            lessons: [{ ...draft, id: '0ff98b83-47e1-4578-8475-fe5c756e5bb8', category: 'Outdoor', categoryColor: 'blue' }],
+        };
+        const imported = firstValueFrom(lessons.importLessons(payload));
         const first = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/admin/lessons/import'));
         const idempotencyKey = first.request.headers.get('Idempotency-Key');
         expect(idempotencyKey).toBeTruthy();
         expect(first.request.body).toEqual(payload);
         first.flush({}, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
+        await vi.advanceTimersToNextTimerAsync();
 
         const retried = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/admin/lessons/import'));
         expect(retried.request.headers.get('Idempotency-Key')).toBe(idempotencyKey);
         expect(retried.request.body).toEqual(payload);
-        retried.flush({ importedCount: 1, lessons: [draftResponse] });
+        const counts = { importedCount: 1, createdCount: 0, updatedCount: 1, unchangedCount: 0 };
+        retried.flush({ ...counts, lessons: [draftResponse] });
 
-        expect(await imported).toEqual({ importedCount: 1, lessons: [{ ...draftResponse, modifiedOnUtc: null }] });
+        expect(await imported).toEqual({ ...counts, lessons: [{ ...draftResponse, modifiedOnUtc: null }] });
+    });
+
+    it('does not retry invalid import requests', async () => {
+        const imported = firstValueFrom(lessons.importLessons({ version: 1, lessons: [draft] }));
+        const first = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/admin/lessons/import'));
+        first.flush({}, { status: HttpStatusCode.BadRequest, statusText: 'Invalid' });
+        await expect(imported).rejects.toMatchObject({ status: HttpStatusCode.BadRequest });
     });
 
     it('creates a hidden lesson and targets that lesson on delete', async () => {

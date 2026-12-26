@@ -10,6 +10,9 @@
 
 export interface AdminLessonHttpResponse {
     category?: string;
+    categoryColor?: string | null;
+    categoryIcon?: string | null;
+    categoryLabel?: string | null;
     completedCount?: number;
     content?: string;
     createdOnUtc?: string;

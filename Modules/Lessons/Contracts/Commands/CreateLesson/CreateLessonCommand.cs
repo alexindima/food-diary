@@ -15,4 +15,7 @@ public sealed record CreateLessonCommand(
     LessonDifficulty Difficulty,
     int EstimatedReadMinutes,
     int SortOrder,
-    bool IsPublished = true) : IRequest<Result<LessonAdminReadModel>>, IStagedCommand;
+    bool IsPublished = true,
+    string? CategoryLabel = null,
+    string? CategoryIcon = null,
+    string? CategoryColor = null) : IRequest<Result<LessonAdminReadModel>>, IStagedCommand;

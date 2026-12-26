@@ -133,6 +133,47 @@ public sealed partial class PresentationBoundaryIntegrationTests {
     }
 
     [RequiresDockerFact]
+    public async Task AdminLessonsImport_HandlesConcurrentLegacyRetriesAndUpdatesExportedId() {
+        using HttpClient registration = testAuthFactory.CreateClient();
+        using HttpResponseMessage registered = await registration.PostAsJsonAsync("/api/v1/auth/register",
+            new RegisterHttpRequest($"academy-{Guid.NewGuid():N}@example.com", "Password123!", "ru"));
+        registered.EnsureSuccessStatusCode();
+        JsonElement account = await registered.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
+        Guid userId = account["user"].GetProperty("id").GetGuid();
+        using HttpClient client = CreateTestUserClient(testAuthFactory, userId);
+        client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RoleHeader, PresentationRoleNames.Admin);
+
+        string category = $"new-{Guid.NewGuid():N}";
+        var article = new AdminLessonImportItemHttpRequest($"Lesson {Guid.NewGuid():N}", "<p>Body</p>", Summary: null,
+            "ru", category, "Beginner", 3, 0, CategoryLabel: "Новая категория", CategoryIcon: "eco", CategoryColor: "green");
+
+        async Task<JsonElement> ImportAsync(AdminLessonImportItemHttpRequest entry) {
+            using HttpResponseMessage response = await PostWithIdempotencyAsync(client, "/api/v1/admin/lessons/import",
+                new AdminLessonsImportHttpRequest(1, [entry]));
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
+        }
+
+        JsonElement[] attempts = await Task.WhenAll(ImportAsync(article), ImportAsync(article));
+        Guid id = attempts[0]["lessons"][0].GetProperty("id").GetGuid();
+        Assert.Equal(id, attempts[1]["lessons"][0].GetProperty("id").GetGuid());
+        Assert.Equal(1, attempts.Sum(item => item.GetProperty("createdCount").GetInt32()));
+        Assert.Equal(1, attempts.Sum(item => item.GetProperty("unchangedCount").GetInt32()));
+        JsonElement update = await ImportAsync(article with { Id = id, Title = "Updated " + article.Title, CategoryLabel = null });
+        Assert.Equal(1, update.GetProperty("updatedCount").GetInt32());
+
+        using HttpClient reader = CreateTestUserClient(testAuthFactory, userId);
+        JsonElement page = await reader.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/lessons?locale=ru&categoryKey={category}&unreadOnly=true&separateNext=true", JsonOptions);
+        Assert.Equal(id, page.GetProperty("nextLesson").GetProperty("id").GetGuid());
+        Assert.Equal(0, page.GetProperty("totalCount").GetInt32());
+        JsonElement progress = page.GetProperty("categoryProgress").EnumerateArray()
+            .Single(row => string.Equals(row.GetProperty("category").GetString(), category, StringComparison.Ordinal));
+        Assert.Equal("Новая категория", progress.GetProperty("label").GetString());
+        Assert.Equal(1, progress.GetProperty("totalCount").GetInt32());
+    }
+
+    [RequiresDockerFact]
     public async Task AdminLessonsImport_WithAdminRole_CreatesLessons() {
         HttpClient client = testAuthFactory.CreateClient();
         client.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");

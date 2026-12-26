@@ -1,43 +1,34 @@
-using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
-using FoodDiary.Modules.Lessons.Contracts.Models;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Lessons.Application.Abstractions.Common;
+using FoodDiary.Modules.Lessons.Application.Common;
+using FoodDiary.Modules.Lessons.Contracts.Commands.CreateLesson;
+using FoodDiary.Modules.Lessons.Contracts.Models;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using FoodDiary.Results;
-using FoodDiary.Modules.Lessons.Contracts.Commands.CreateLesson;
-using FoodDiary.Mediator;
 
 namespace FoodDiary.Modules.Lessons.Application.Commands.CreateLesson;
 
-public sealed class CreateLessonCommandHandler(INutritionLessonWriteRepository repository) : IRequestHandler<CreateLessonCommand, Result<LessonAdminReadModel>> {
+public sealed class CreateLessonCommandHandler(INutritionLessonWriteRepository repository)
+    : IRequestHandler<CreateLessonCommand, Result<LessonAdminReadModel>> {
     public async Task<Result<LessonAdminReadModel>> Handle(CreateLessonCommand request, CancellationToken cancellationToken) {
-        string title = request.Title;
-        string content = request.Content;
-        string? summary = request.Summary;
-        string locale = request.Locale;
-        LessonCategory category = request.Category;
-        LessonDifficulty difficulty = request.Difficulty;
-        int estimatedReadMinutes = request.EstimatedReadMinutes;
-        int sortOrder = request.SortOrder;
-        bool isPublished = request.IsPublished;
-        var lesson = NutritionLesson.Create(
-            title,
-            content,
-            summary,
-            locale,
-            category,
-            difficulty,
-            estimatedReadMinutes,
-            sortOrder);
+        Result<LessonCategoryMetadata> parsed = LessonCategoryMetadata.Parse(
+            request.CategoryLabel, request.CategoryIcon, request.CategoryColor);
+        if (parsed.IsFailure) {
+            return Result.Failure<LessonAdminReadModel>(parsed.Error);
+        }
 
-        lesson.SetPublication(isPublished);
+        var lesson = NutritionLesson.Create(request.Title, request.Content, request.Summary,
+            request.Locale, request.Category, request.Difficulty, request.EstimatedReadMinutes, request.SortOrder);
+        lesson.SetPublication(request.IsPublished);
+        Result available = await LessonTitleAvailability.CheckAsync(repository, lesson.Title, lesson.Locale, cancellationToken);
+        if (available.IsFailure) {
+            return Result.Failure<LessonAdminReadModel>(available.Error);
+        }
+
+        LessonCategoryMetadata metadata = parsed.Value;
+        await repository.SetCategoryAsync(lesson.Category, lesson.Locale,
+            metadata.Label, metadata.Icon, metadata.Color, cancellationToken);
         await repository.AddAsync(lesson, cancellationToken);
-        return Result.Success(ToAdminReadModel(lesson));
-
+        return Result.Success(metadata.ToAdminReadModel(lesson));
     }
-
-    private static LessonAdminReadModel ToAdminReadModel(NutritionLesson lesson) =>
-        new(lesson.Id.Value, lesson.Title, lesson.Content, lesson.Summary, lesson.Locale,
-            lesson.Category.ToString(), lesson.Difficulty.ToString(), lesson.EstimatedReadMinutes,
-            lesson.SortOrder, lesson.CreatedOnUtc, lesson.ModifiedOnUtc, lesson.IsPublished);
-
 }

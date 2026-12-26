@@ -200,7 +200,8 @@ describe('LessonListFacade catalogue', () => {
             search: undefined,
             sort: 'recommended',
             page: 1,
-            pageSize: 18,
+            pageSize: 10,
+            separateNext: true,
         });
         expect(listFacade.lessons()).toEqual([createSummary()]);
     });
@@ -228,7 +229,8 @@ describe('LessonListFacade catalogue', () => {
             search: undefined,
             sort: 'recommended',
             page: 1,
-            pageSize: 18,
+            pageSize: 10,
+            separateNext: true,
         });
     });
 });
@@ -367,7 +369,7 @@ function createPage(): LessonPage {
     return {
         items: [createSummary()],
         page: 1,
-        pageSize: 18,
+        pageSize: 10,
         totalCount: 1,
         totalPages: 1,
         totalLessonCount: 1,

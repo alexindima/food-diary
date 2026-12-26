@@ -65,7 +65,8 @@ describe('AdminLessonsComponent dialog names', () => {
         expect(open).toHaveBeenLastCalledWith(AdminLessonEditDialogComponent, expect.objectContaining({ ariaLabel: create }));
         expect(open.mock.calls.at(-1)?.[1].data).toMatchObject({ isNew: true, isPublished: false });
         host.querySelector<HTMLButtonElement>('.actions fd-ui-button:first-child button')?.click();
-        expect(open).toHaveBeenLastCalledWith(AdminLessonEditDialogComponent, expect.objectContaining({ ariaLabel: edit, data: LESSON }));
+        expect(open).toHaveBeenLastCalledWith(AdminLessonEditDialogComponent, expect.objectContaining({ ariaLabel: edit }));
+        expect(open.mock.calls.at(-1)?.[1].data).toMatchObject({ ...LESSON, categories: [{ category: LESSON.category }] });
         expect(LESSON.title).toBe('QA lesson');
     });
 });
@@ -307,15 +308,19 @@ const importPayload: AdminLessonsImportRequest = {
     ],
 };
 
-function selectFile(fixture: ComponentFixture<AdminLessonsComponent>, contents: string): void {
+function selectFile(fixture: ComponentFixture<AdminLessonsComponent>, ...sources: string[]): void {
     const host = fixture.nativeElement as HTMLElement;
     const input = host.querySelector<HTMLInputElement>('input[type="file"]');
     if (input === null) {
         throw new Error('Expected a lesson import input');
     }
-    const file = new File([contents], 'lessons.json', { type: 'application/json' });
-    Object.defineProperty(file, 'text', { value: vi.fn<() => Promise<string>>().mockResolvedValue(contents) });
-    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    expect(input.multiple).toBe(true);
+    const files = sources.map((contents, index) => {
+        const file = new File([contents], `lessons-${index}.json`, { type: 'application/json' });
+        Object.defineProperty(file, 'text', { value: vi.fn<() => Promise<string>>().mockResolvedValue(contents) });
+        return file;
+    });
+    Object.defineProperty(input, 'files', { configurable: true, value: files });
     input.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
 }
@@ -341,6 +346,55 @@ async function setupImportAsync(): Promise<{
     fixture.detectChanges();
     return { fixture, host: fixture.nativeElement as HTMLElement, getAll, importLessons };
 }
+
+describe('AdminLessonsComponent batch import', () => {
+    it('validates every file before submitting any of them', async () => {
+        const { fixture, host, importLessons } = await setupImportAsync();
+        selectFile(fixture, JSON.stringify(importPayload), 'not JSON');
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(importLessons).not.toHaveBeenCalled();
+        expect(host.textContent).toContain('lessons-1.json');
+    });
+
+    it('stops on a failed batch and reloads lessons from the successful batches', async () => {
+        const { fixture, host, getAll, importLessons } = await setupImportAsync();
+        const first = new Subject<AdminLessonsImportResponse>();
+        importLessons.mockReturnValueOnce(first);
+        const firstFileSize = 90;
+        const maxBatchSize = 100;
+        const rows = Array.from({ length: 201 }, (_, i) => ({ ...importPayload.lessons[0], title: `Lesson ${i}` }));
+        selectFile(
+            fixture,
+            JSON.stringify({ version: 1, lessons: rows.slice(0, firstFileSize) }),
+            JSON.stringify({ version: 1, lessons: rows.slice(firstFileSize) }),
+        );
+        await fixture.whenStable();
+        expect(importLessons).toHaveBeenCalledOnce();
+        expect(importLessons.mock.calls[0]?.[0].lessons).toHaveLength(maxBatchSize);
+        first.next({ importedCount: 100, createdCount: 80, updatedCount: 13, unchangedCount: 7, lessons: [] });
+        first.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(importLessons).toHaveBeenCalledTimes(2);
+        expect(getAll).toHaveBeenCalledTimes(2);
+        expect(host.textContent).toContain('Import stopped after 100 of 201 lessons. Created 80, updated 13, unchanged 7.');
+    });
+
+    it('combines counters for all batches after a successful large import', async () => {
+        const { fixture, host, getAll, importLessons } = await setupImportAsync();
+        importLessons
+            .mockReturnValueOnce(of({ importedCount: 100, createdCount: 12, updatedCount: 5, unchangedCount: 83, lessons: [] }))
+            .mockReturnValueOnce(of({ importedCount: 1, createdCount: 0, updatedCount: 1, unchangedCount: 0, lessons: [] }));
+        const rows = Array.from({ length: 101 }, (_, i) => ({ ...importPayload.lessons[0], title: `Lesson ${i}` }));
+        selectFile(fixture, JSON.stringify({ version: 1, lessons: rows }));
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(importLessons).toHaveBeenCalledTimes(2);
+        expect(getAll).toHaveBeenCalledTimes(2);
+        expect(host.textContent).toContain('Created 12, updated 6, unchanged 83.');
+    });
+});
 
 describe('AdminLessonsComponent JSON import', () => {
     it.each([
@@ -372,7 +426,9 @@ describe('AdminLessonsComponent JSON import', () => {
     it('locks the import while it is pending and refreshes the lessons after a successful retry', async () => {
         const { fixture, host, getAll, importLessons } = await setupImportAsync();
         const pending = new Subject<AdminLessonsImportResponse>();
-        importLessons.mockReturnValueOnce(pending).mockReturnValueOnce(of({ importedCount: 1, lessons: [LESSON] }));
+        importLessons
+            .mockReturnValueOnce(pending)
+            .mockReturnValueOnce(of({ importedCount: 1, createdCount: 1, updatedCount: 0, unchangedCount: 0, lessons: [LESSON] }));
         const contents = JSON.stringify(importPayload);
 
         selectFile(fixture, contents);
@@ -395,7 +451,7 @@ describe('AdminLessonsComponent JSON import', () => {
         fixture.detectChanges();
         expect(importLessons.mock.calls).toEqual([[importPayload], [importPayload]]);
         expect(getAll).toHaveBeenCalledTimes(2);
-        expect(host.textContent).toContain('Imported 1 lessons.');
+        expect(host.textContent).toContain('Created 1, updated 0, unchanged 0.');
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('ru', { ADMIN_LESSONS: { IMPORTED: 'Загружено уроков {{count}}' } });
         translate.use('ru');
@@ -552,6 +608,7 @@ describe('AdminLessonsComponent filtered JSON export', () => {
             version: 1,
             lessons: matching.map(lesson => ({
                 ...importPayload.lessons[0],
+                id: lesson.id,
                 title: lesson.title,
                 sortOrder: lesson.sortOrder,
                 isPublished: lesson.isPublished ?? true,

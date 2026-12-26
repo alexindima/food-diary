@@ -7,11 +7,14 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { LessonCategoryProgressHttpResponse } from './lesson-category-progress-http-response';
 import { LessonSummaryHttpResponse } from './lesson-summary-http-response';
 
 export interface LessonPageHttpResponse {
     availableCategories?: Array<string>;
+    categoryProgress?: Array<LessonCategoryProgressHttpResponse>;
     items?: Array<LessonSummaryHttpResponse>;
+    nextLesson?: LessonSummaryHttpResponse | null;
     page?: number;
     pageSize?: number;
     readLessonCount?: number;

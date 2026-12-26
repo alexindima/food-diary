@@ -10,6 +10,9 @@
 import { AdminLessonHttpResponse } from './admin-lesson-http-response';
 
 export interface AdminLessonsImportHttpResponse {
+    createdCount?: number | null;
     importedCount?: number;
     lessons?: Array<AdminLessonHttpResponse>;
+    unchangedCount?: number | null;
+    updatedCount?: number | null;
 }

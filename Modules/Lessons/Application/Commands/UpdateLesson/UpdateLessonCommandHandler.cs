@@ -1,11 +1,11 @@
-using FoodDiary.Modules.Lessons.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
-using FoodDiary.Modules.Lessons.Contracts.Models;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Lessons.Application.Abstractions.Common;
+using FoodDiary.Modules.Lessons.Application.Common;
+using FoodDiary.Modules.Lessons.Contracts.Commands.UpdateLesson;
+using FoodDiary.Modules.Lessons.Contracts.Models;
+using FoodDiary.Modules.Lessons.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using FoodDiary.Results;
-using FoodDiary.Modules.Lessons.Contracts.Commands.UpdateLesson;
-using FoodDiary.Mediator;
 
 namespace FoodDiary.Modules.Lessons.Application.Commands.UpdateLesson;
 
@@ -13,33 +13,36 @@ public sealed class UpdateLessonCommandHandler(
     INutritionLessonWriteRepository repository,
     INutritionLessonReadRepository readRepository) : IRequestHandler<UpdateLessonCommand, Result<LessonAdminReadModel>> {
     public async Task<Result<LessonAdminReadModel>> Handle(UpdateLessonCommand request, CancellationToken cancellationToken) {
-        NutritionLessonId lessonId = request.LessonId;
-        string title = request.Title;
-        string content = request.Content;
-        string? summary = request.Summary;
-        string locale = request.Locale;
-        LessonCategory category = request.Category;
-        LessonDifficulty difficulty = request.Difficulty;
-        int estimatedReadMinutes = request.EstimatedReadMinutes;
-        int sortOrder = request.SortOrder;
-        bool isPublished = request.IsPublished;
-        NutritionLesson? lesson = await repository.GetByIdTrackingAsync(lessonId, cancellationToken);
+        Result<LessonCategoryMetadata> parsed = LessonCategoryMetadata.Parse(
+            request.CategoryLabel, request.CategoryIcon, request.CategoryColor);
+        if (parsed.IsFailure) {
+            return Result.Failure<LessonAdminReadModel>(parsed.Error);
+        }
+
+        NutritionLesson? lesson = await repository.GetByIdTrackingAsync(request.LessonId, cancellationToken);
         if (lesson is null) {
-            return Result.Failure<LessonAdminReadModel>(LessonErrors.NotFound(lessonId.Value));
+            return Result.Failure<LessonAdminReadModel>(LessonErrors.NotFound(request.LessonId.Value));
+        }
+
+        string title = request.Title.Trim();
+        string locale = request.Locale.Trim().ToLowerInvariant();
+        if (!string.Equals(lesson.Title, title, StringComparison.Ordinal)
+            || !string.Equals(lesson.Locale, locale, StringComparison.Ordinal)) {
+            Result available = await LessonTitleAvailability.CheckAsync(repository, title, locale, cancellationToken);
+            if (available.IsFailure) {
+                return Result.Failure<LessonAdminReadModel>(available.Error);
+            }
         }
 
         IReadOnlyDictionary<NutritionLessonId, int> completionCounts = await readRepository
-            .GetCompletionCountsAsync([lessonId], cancellationToken);
-        lesson.Update(title, content, summary, locale, category, difficulty, estimatedReadMinutes, sortOrder);
-        lesson.SetPublication(isPublished);
+            .GetCompletionCountsAsync([request.LessonId], cancellationToken);
+        lesson.Update(request.Title, request.Content, request.Summary, request.Locale,
+            request.Category, request.Difficulty, request.EstimatedReadMinutes, request.SortOrder);
+        lesson.SetPublication(request.IsPublished);
+        LessonCategoryMetadata metadata = parsed.Value;
+        await repository.SetCategoryAsync(lesson.Category, lesson.Locale,
+            metadata.Label, metadata.Icon, metadata.Color, cancellationToken);
         await repository.UpdateAsync(lesson, cancellationToken);
-        return Result.Success(ToAdminReadModel(lesson, completionCounts.GetValueOrDefault(lessonId)));
-
+        return Result.Success(metadata.ToAdminReadModel(lesson, completionCounts.GetValueOrDefault(request.LessonId)));
     }
-
-    private static LessonAdminReadModel ToAdminReadModel(NutritionLesson lesson, int completedCount) =>
-        new(lesson.Id.Value, lesson.Title, lesson.Content, lesson.Summary, lesson.Locale,
-            lesson.Category.ToString(), lesson.Difficulty.ToString(), lesson.EstimatedReadMinutes,
-            lesson.SortOrder, lesson.CreatedOnUtc, lesson.ModifiedOnUtc, lesson.IsPublished, completedCount);
-
 }

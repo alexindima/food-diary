@@ -1,0 +1,89 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+}
+
+.academy-progress {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--fd-space-lg);
+    gap: var(--fd-space-xs);
+    min-height: 10.5rem;
+    box-sizing: border-box;
+    border: var(--fd-border-default);
+    border-radius: var(--fd-radius-card);
+    background: linear-gradient(
+        110deg,
+        var(--fd-bg-surface-raised) 40%,
+        color-mix(in srgb, var(--fd-color-primary-500) 7%, var(--fd-bg-surface-raised))
+    );
+    box-shadow: var(--fd-shadow-sm);
+
+    &__illustration {
+        position: absolute;
+        inset: auto 0 0 auto;
+        z-index: -1;
+        height: 100%;
+        max-width: 48%;
+        pointer-events: none;
+    }
+
+    &__eyebrow {
+        color: var(--fd-color-primary-600);
+        font-weight: var(--fd-font-weight-bold);
+    }
+
+    &__title {
+        margin: 0 0 var(--fd-space-sm);
+        max-width: 65%;
+        font-size: var(--fd-text-title-md-size);
+        font-weight: var(--fd-text-title-md-weight);
+        line-height: var(--fd-text-title-md-line-height);
+        min-height: 2lh;
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
+    }
+
+    &__actions {
+        color: var(--fd-color-text-muted);
+        flex-wrap: wrap;
+        max-width: 65%;
+    }
+
+    &__read-label {
+        padding-inline-start: var(--fd-space-xxs);
+    }
+}
+
+@media #{variables.$media-phablet} {
+    .academy-progress {
+        padding: var(--fd-space-md);
+
+        &__title {
+            font-size: var(--fd-text-title-sm-size);
+            max-width: 100%;
+            margin-bottom: var(--fd-space-lg);
+        }
+
+        &__illustration {
+            max-width: 42%;
+            height: auto;
+            max-height: 42%;
+        }
+
+        &__actions {
+            gap: var(--fd-space-xs);
+            max-width: 70%;
+        }
+
+        &__difficulty {
+            display: none;
+        }
+    }
+}

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
+import { buildLessonCategoryOptions } from '../../../../lib/lesson-view.mapper';
 import { LessonsListFiltersComponent } from './lessons-list-filters';
 
 describe('LessonsListFiltersComponent', () => {
@@ -14,12 +15,21 @@ describe('LessonsListFiltersComponent', () => {
         });
     });
 
-    it('builds options from selected category', () => {
-        const fixture = createComponent(['Hydration', 'Macronutrients'], 'Hydration');
+    it('pins two recent categories and searches the full catalogue even after earlier selections', () => {
+        const fixture = createComponent(['Hydration', 'Macronutrients', 'Energy', 'Food safety', 'Cooking'], 'Cooking');
         const component = fixture.componentInstance;
-
-        expect(component['options']().find(option => option.value === null)?.fill).toBe('outline');
-        expect(component['options']().find(option => option.value === 'Hydration')?.fill).toBe('solid');
+        expect(component['cards']().map(card => card.value)).toEqual([null, 'Hydration', 'Cooking']);
+        fixture.componentRef.setInput('selectedCategory', 'Energy');
+        fixture.detectChanges();
+        expect(component['cards']().map(card => card.value)).toEqual([null, 'Energy', 'Cooking']);
+        fixture.componentRef.setInput('selectedCategory', 'Food safety');
+        fixture.detectChanges();
+        expect(component['cards']().map(card => card.value)).toEqual([null, 'Energy', 'Food safety']);
+        expect(component['matches']().map(card => card.value)).toEqual(['Hydration', 'Macronutrients', 'Cooking']);
+        component['search'](' SAFETY ');
+        expect(component['matches']().map(card => card.value)).toEqual(['Food safety']);
+        component['search']('unknown');
+        expect(component['matches']()).toEqual([]);
     });
 
     it('renders only available categories and exposes the selected button', () => {
@@ -31,10 +41,7 @@ describe('LessonsListFiltersComponent', () => {
         expect(buttons).toHaveLength(categories.length + 1);
         expect(buttons.filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
         expect(requiredItem(buttons, 1).getAttribute('aria-pressed')).toBe('true');
-        expect(buttons.filter(button => button.classList.contains('fd-ui-button--solid'))).toHaveLength(1);
-        expect(requiredItem(buttons, 1).classList).toContain('fd-ui-button--solid');
-        expect(requiredItem(buttons, 0).classList).toContain('fd-ui-button--secondary');
-        expect(requiredItem(buttons, 1).classList).toContain('fd-ui-button--primary');
+        expect(requiredItem(buttons, 1).textContent).toContain('Hydration');
     });
 
     it('emits selected category', () => {
@@ -42,7 +49,7 @@ describe('LessonsListFiltersComponent', () => {
         const filterChange = vi.fn();
         fixture.componentInstance['filterChange'].subscribe(filterChange);
 
-        fixture.componentInstance['filterChange'].emit('Macronutrients');
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button:last-child')?.click();
 
         expect(filterChange).toHaveBeenCalledWith('Macronutrients');
     });
@@ -50,7 +57,10 @@ describe('LessonsListFiltersComponent', () => {
 
 function createComponent(categories: readonly string[], selectedCategory: string | null): ComponentFixture<LessonsListFiltersComponent> {
     const fixture = TestBed.createComponent(LessonsListFiltersComponent);
-    fixture.componentRef.setInput('categories', categories);
+    fixture.componentRef.setInput(
+        'categories',
+        buildLessonCategoryOptions(categories, [], null, key => key),
+    );
     fixture.componentRef.setInput('selectedCategory', selectedCategory);
     fixture.detectChanges();
 

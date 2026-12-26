@@ -68,7 +68,7 @@ describe('LessonsListPageComponent', () => {
     it('carries the committed filters and page into the selected lesson URL', () => {
         const facade = createFacadeStub();
         const router = createRouterStub();
-        const filters = { search: 'Water', page: '2', category: 'Hydration', difficulty: 'Beginner', sort: 'shortest' };
+        const filters = { search: 'Water', page: '2', category: 'Hydration', difficulty: 'Beginner', sort: 'shortest', unread: '1' };
         const component = createComponent(facade, router, readLessonListQuery(convertToParamMap(filters)));
 
         component['openLesson'](entityId<'lesson'>('lesson-1'));
@@ -108,7 +108,7 @@ function createComponent(
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
-            { provide: LessonListFacade, useValue: facade },
+            { provide: LessonListFacade, useValue: { ...facade, catalogue: facade.page } },
             { provide: LessonListRouteStateFacade, useValue: { bind: vi.fn(), current: signal(query) } },
             { provide: Router, useValue: router },
         ],
@@ -136,7 +136,7 @@ function createFacadeStub(lessons: LessonSummary[] = []): FacadeStub {
         page: signal({
             items: lessons,
             page: 1,
-            pageSize: 18,
+            pageSize: 10,
             totalCount: lessons.length,
             totalPages: lessons.length > 0 ? 1 : 0,
             totalLessonCount: lessons.length,

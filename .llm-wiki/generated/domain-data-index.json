@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 320,
-    "entities": 106,
+    "domainTypes": 321,
+    "entities": 107,
     "valueObjects": 145,
-    "invariants": 861,
-    "persistenceMappings": 111,
+    "invariants": 862,
+    "persistenceMappings": 112,
     "indexes": 209,
     "relationships": 45
   },
@@ -471,6 +471,13 @@
       "role": "entity",
       "path": "Modules/Images/Domain/Entities/Assets/ImageAsset.cs",
       "line": 8
+    },
+    {
+      "area": "FoodDiary",
+      "name": "LessonCategoryDefinition",
+      "role": "entity",
+      "path": "Modules/Lessons/Domain/Entities/Content/LessonCategoryDefinition.cs",
+      "line": 6
     },
     {
       "area": "FoodDiary",
@@ -4837,73 +4844,80 @@
     },
     {
       "area": "FoodDiary",
-      "type": "LessonsDomainGuard.Defined",
-      "message": "LessonsDomainGuard.Defined(category, nameof(category))",
+      "type": "ArgumentOutOfRangeException",
+      "message": "throw new ArgumentOutOfRangeException(nameof(id))",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 42
+      "line": 44
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException.ThrowIfEqual",
+      "message": "ArgumentOutOfRangeException.ThrowIfEqual(category, default(LessonCategory))",
+      "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
+      "line": 47
     },
     {
       "area": "FoodDiary",
       "type": "LessonsDomainGuard.Defined",
       "message": "LessonsDomainGuard.Defined(difficulty, nameof(difficulty))",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 43
+      "line": 48
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException.ThrowIfNegative",
       "message": "ArgumentOutOfRangeException.ThrowIfNegative(sortOrder)",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 45
+      "line": 50
     },
     {
       "area": "FoodDiary",
-      "type": "LessonsDomainGuard.Defined",
-      "message": "LessonsDomainGuard.Defined(category, nameof(category))",
+      "type": "ArgumentOutOfRangeException.ThrowIfEqual",
+      "message": "ArgumentOutOfRangeException.ThrowIfEqual(category, default(LessonCategory))",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 70
+      "line": 75
     },
     {
       "area": "FoodDiary",
       "type": "LessonsDomainGuard.Defined",
       "message": "LessonsDomainGuard.Defined(difficulty, nameof(difficulty))",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 71
+      "line": 76
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException.ThrowIfNegative",
       "message": "ArgumentOutOfRangeException.ThrowIfNegative(sortOrder)",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 73
+      "line": 78
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException($\"{paramName} is required.\", paramName)",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 105
+      "line": 110
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, string.Create(CultureInfo.InvariantCulture, $\"Must be at most {maxLength} characters.\"))",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 110
+      "line": 115
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), string.Create(CultureInfo.InvariantCulture, $\"Must be at most {maxLength} characters.\"))",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 121
+      "line": 126
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException.ThrowIfNegativeOrZero",
       "message": "ArgumentOutOfRangeException.ThrowIfNegativeOrZero(estimatedReadMinutes)",
       "path": "Modules/Lessons/Domain/Entities/Content/NutritionLesson.cs",
-      "line": 126
+      "line": 131
     },
     {
       "area": "FoodDiary",
@@ -8880,6 +8894,14 @@
       ],
       "relationships": [],
       "path": "Modules/Images/PersistenceModel/Configurations/Images/ImageObjectDeletionOutboxMessageConfiguration.cs"
+    },
+    {
+      "area": "FoodDiary",
+      "entity": "LessonCategoryDefinition",
+      "table": null,
+      "indexes": [],
+      "relationships": [],
+      "path": "Modules/Lessons/PersistenceModel/Configurations/LessonCategoryDefinitionConfiguration.cs"
     },
     {
       "area": "FoodDiary",

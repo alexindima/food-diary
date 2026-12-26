@@ -7,7 +7,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { entityId, type LessonId } from '../../../../shared/models/semantics/entity-id';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { LessonFacade } from '../../lib/lesson.facade';
@@ -46,7 +46,8 @@ export class LessonDetailPageComponent {
         effect(() => {
             const id = this.id();
             untracked(() => {
-                this.facade.loadLesson(id === undefined || id.trim().length === 0 ? null : entityId<'lesson'>(id));
+                const filters = readLessonListQuery(this.route.snapshot.queryParamMap);
+                this.facade.loadLesson(id === undefined || id.trim().length === 0 ? null : entityId<'lesson'>(id), filters);
             });
         });
     }
@@ -61,6 +62,11 @@ export class LessonDetailPageComponent {
     protected goBack(): void {
         const filters = readLessonListQuery(this.route.snapshot.queryParamMap);
         void this.router.navigate(['/lessons'], { queryParams: writeLessonListQuery(filters) });
+    }
+
+    protected openNext(id: LessonId): void {
+        const filters = readLessonListQuery(this.route.snapshot.queryParamMap);
+        void this.router.navigate(['/lessons', id], { queryParams: writeLessonListQuery(filters) });
     }
 
     protected startLessonDetailTour(force = true): void {

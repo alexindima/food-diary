@@ -12,4 +12,6 @@ public record GetLessonsQuery(
     string? Search = null,
     string? Sort = null,
     int Page = 1,
-    int PageSize = 20) : IQuery<Result<LessonPageModel>>, IUserRequest;
+    int PageSize = 20,
+    bool UnreadOnly = false,
+    bool SeparateNext = false) : IQuery<Result<LessonPageModel>>, IUserRequest;

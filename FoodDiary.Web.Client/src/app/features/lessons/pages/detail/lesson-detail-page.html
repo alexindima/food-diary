@@ -25,12 +25,14 @@
             <p role="alert">{{ 'LESSONS.DETAIL_LOAD_ERROR' | translate }}</p>
             <fd-ui-button (click)="facade.retryLesson()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
         } @else {
-            <p role="alert" [hidden]="!facade.markReadFailed()">{{ 'LESSONS.MARK_READ_ERROR' | translate }}</p>
             <fd-lesson-detail-content
                 data-tour-id="lesson-detail-content"
                 [isLoading]="facade.isDetailLoading()"
                 [lesson]="lesson()"
                 [isMarkingRead]="facade.isMarkingRead()"
+                [markReadFailed]="facade.markReadFailed()"
+                [followingLesson]="facade.followingLesson()"
+                (openNext)="openNext($event)"
                 (markRead)="markRead()"
             />
         }

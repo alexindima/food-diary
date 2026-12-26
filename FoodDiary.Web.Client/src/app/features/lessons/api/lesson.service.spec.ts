@@ -42,11 +42,11 @@ describe('LessonService', () => {
         );
 
         const request = httpMock.expectOne(
-            `${environment.apiUrls.lessons}?locale=en&category=nutritionbasics&difficulty=beginner&search=protein&sort=shortest&page=2&limit=20`,
+            `${environment.apiUrls.lessons}?locale=en&difficulty=beginner&search=protein&sort=shortest&page=2&limit=20&categoryKey=NutritionBasics`,
         );
         expect(request.request.method).toBe('GET');
         request.flush(page);
-        await expect(pending).resolves.toEqual(page);
+        await expect(pending).resolves.toEqual({ ...page, nextLesson: null });
     });
 
     it('propagates load failures instead of inventing an empty catalogue', async () => {

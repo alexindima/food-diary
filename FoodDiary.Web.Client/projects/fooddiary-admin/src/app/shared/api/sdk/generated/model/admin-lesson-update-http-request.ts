@@ -10,6 +10,9 @@
 
 export interface AdminLessonUpdateHttpRequest {
     category?: string;
+    categoryColor?: string | null;
+    categoryIcon?: string | null;
+    categoryLabel?: string | null;
     content?: string;
     difficulty?: string;
     estimatedReadMinutes?: number;

@@ -8,4 +8,5 @@ public sealed record LessonDetailHttpResponse(
     string Category,
     string Difficulty,
     int EstimatedReadMinutes,
-    bool IsRead);
+    bool IsRead,
+    string? CategoryLabel = null);

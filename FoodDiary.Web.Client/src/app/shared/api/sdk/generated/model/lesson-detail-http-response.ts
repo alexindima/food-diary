@@ -10,6 +10,7 @@
 
 export interface LessonDetailHttpResponse {
     category?: string;
+    categoryLabel?: string | null;
     content?: string;
     difficulty?: string;
     estimatedReadMinutes?: number;

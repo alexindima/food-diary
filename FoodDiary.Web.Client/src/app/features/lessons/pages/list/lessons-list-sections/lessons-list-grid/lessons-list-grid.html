@@ -1,43 +1,43 @@
-@if (isLoading()) {
-    <fd-ui-loader />
-} @else if (lessons().length === 0) {
+@if (lessons().length) {
+    <div class="lessons-list__grid">
+        @for (lesson of lessons(); track lesson.id) {
+            <button type="button" class="lesson-card fd-ui-body" [disabled]="isLoading()" (click)="lessonOpen.emit(lesson.id)">
+                <span class="lesson-card__icon" [style.--category-color]="lesson.topic?.color">
+                    <fd-ui-icon [name]="lesson.topic?.icon ?? 'menu_book'" />
+                </span>
+                <span class="lesson-card__main">
+                    <span class="lesson-card__title">{{ lesson.title }}</span>
+                    <span class="lesson-card__meta fd-ui-body-sm">
+                        {{ lesson.topic?.label ?? (lesson.categoryLabelKey | translate) }}
+                        · {{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}
+                        <span class="lesson-card__difficulty"> · {{ lesson.difficultyLabelKey | translate }}</span>
+                    </span>
+                </span>
+                @if (lesson.isRead) {
+                    <span class="lesson-card__status fd-ui-body-sm">
+                        <fd-ui-icon name="check_circle" size="sm" />
+                        <span>{{ 'LESSONS.STATUS_COMPLETED' | translate }}</span>
+                    </span>
+                }
+                <fd-ui-icon name="chevron_right" />
+            </button>
+        }
+    </div>
+} @else if (!isLoading() && !hasError() && !hasNext()) {
     <div class="lessons-list__empty fd-stack fd-align-center fd-gap-sm">
         <fd-ui-icon name="school" size="xl" />
-        <span>{{ 'LESSONS.EMPTY' | translate }}</span>
+        <span role="status">{{ (canReset() ? 'LESSONS.EMPTY' : 'LESSONS.NO_ARTICLES') | translate }}</span>
+        <fd-ui-button variant="secondary" fill="outline" size="sm" [hidden]="!canReset()" (click)="resetFilters.emit()">
+            {{ 'LESSONS.RESET' | translate }}
+        </fd-ui-button>
     </div>
-} @else {
-    <div class="lessons-list__grid fd-grid fd-gap-page-card">
-        @for (lesson of lessons(); track lesson.id) {
-            <div
-                class="lesson-card fd-stack fd-gap-xs"
-                fdCardHover
-                fdUiActivate
-                [class.lesson-card--read]="lesson.isRead"
-                (fdUiActivated)="lessonOpen.emit(lesson.id)"
-            >
-                <div class="lesson-card__top fd-row fd-justify-between">
-                    <span class="lesson-card__category fd-ui-pill fd-ui-pill--compact fd-ui-overline">
-                        {{ lesson.categoryLabelKey | translate }}
-                    </span>
-                    @if (lesson.isRead) {
-                        <span class="lesson-card__status lesson-card__status--complete">
-                            <fd-ui-icon name="check_circle" /> {{ 'LESSONS.STATUS_COMPLETED' | translate }}
-                        </span>
-                    }
-                </div>
-                <h3 class="lesson-card__title fd-ui-section-title">{{ lesson.title }}</h3>
-                @if (lesson.summary) {
-                    <p class="lesson-card__summary fd-ui-caption">{{ lesson.summary }}</p>
-                }
-                <div class="lesson-card__meta fd-row fd-justify-end fd-gap-sm fd-ui-field-label--floating">
-                    <span class="fd-row fd-align-center fd-gap-xs">
-                        <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
-                        <span>{{ lesson.difficultyLabelKey | translate }}</span>
-                        <fd-ui-icon name="schedule" size="sm" />
-                        <span>{{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}</span>
-                    </span>
-                </div>
-            </div>
-        }
+}
+@if (isLoading()) {
+    <fd-ui-loader class="lessons-list__loader" />
+}
+@if (hasError()) {
+    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-sm">
+        <span role="alert">{{ 'LESSONS.LOAD_ERROR' | translate }}</span>
+        <fd-ui-button (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
     </div>
 }

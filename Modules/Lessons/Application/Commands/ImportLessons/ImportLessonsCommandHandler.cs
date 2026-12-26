@@ -1,100 +1,80 @@
+using System.Globalization;
+using FoodDiary.Application.Contracts.Common.Abstractions.Results;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Lessons.Application.Abstractions.Common;
+using FoodDiary.Modules.Lessons.Application.Common;
+using FoodDiary.Modules.Lessons.Contracts.Commands.ImportLessons;
+using FoodDiary.Modules.Lessons.Contracts.Common;
+using FoodDiary.Modules.Lessons.Contracts.Models;
 using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
 using FoodDiary.Modules.Lessons.Domain.Contracts.ValueObjects.Ids;
-using System.Globalization;
-using FoodDiary.Modules.Lessons.Contracts.Models;
-using FoodDiary.Application.Contracts.Common.Abstractions.Results;
-using FoodDiary.Modules.Lessons.Application.Abstractions.Common;
-using FoodDiary.Modules.Lessons.Contracts.Common;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using FoodDiary.Results;
-using FoodDiary.Modules.Lessons.Contracts.Commands.ImportLessons;
-using FoodDiary.Mediator;
 
 namespace FoodDiary.Modules.Lessons.Application.Commands.ImportLessons;
 
-public sealed class ImportLessonsCommandHandler(INutritionLessonReadRepository readRepository,
-    INutritionLessonWriteRepository repository) : IRequestHandler<ImportLessonsCommand, Result<IReadOnlyList<LessonAdminReadModel>>> {
-    public async Task<Result<IReadOnlyList<LessonAdminReadModel>>> Handle(ImportLessonsCommand request, CancellationToken cancellationToken) {
-        IReadOnlyList<LessonAdministrationItem> items = request.Items;
-        var parsedLessons = new List<NutritionLesson>(items.Count);
-        for (int index = 0; index < items.Count; index++) {
-            LessonAdministrationItem item = items[index];
+public sealed class ImportLessonsCommandHandler(
+    INutritionLessonReadRepository readRepository,
+    INutritionLessonWriteRepository repository) : IRequestHandler<ImportLessonsCommand, Result<LessonImportResult>> {
+    public async Task<Result<LessonImportResult>> Handle(ImportLessonsCommand request, CancellationToken cancellationToken) {
+        if (request.Items.Count is < 1 or > 100) {
+            return Invalid("lessons", "Import between 1 and 100 lessons at a time.");
+        }
+
+        var categories = new Dictionary<(LessonCategory Category, string Locale), LessonCategoryMetadata>();
+        var parsed = new NutritionLesson[request.Items.Count];
+        for (int index = 0; index < request.Items.Count; index++) {
+            LessonAdministrationItem item = request.Items[index];
+            string field = Field(index);
+            Result<LessonCategoryMetadata> metadata = LessonCategoryMetadata.Parse(
+                item.CategoryLabel, item.CategoryIcon, item.CategoryColor, field + ".");
+            if (metadata.IsFailure) {
+                return Result.Failure<LessonImportResult>(metadata.Error);
+            }
+
             try {
-                var parsed = NutritionLesson.Create(
-                    item.Title,
-                    item.Content,
-                    item.Summary,
-                    item.Locale,
-                    item.Category,
-                    item.Difficulty,
-                    item.EstimatedReadMinutes,
-                    item.SortOrder);
-                parsed.SetPublication(item.IsPublished);
-                parsedLessons.Add(parsed);
+                parsed[index] = NutritionLesson.Create(item.Title, item.Content, item.Summary, item.Locale,
+                    item.Category, item.Difficulty, item.EstimatedReadMinutes, item.SortOrder,
+                    id: item.Id is Guid id ? new NutritionLessonId(id) : null);
             } catch (ArgumentException exception) {
-                return Result.Failure<IReadOnlyList<LessonAdminReadModel>>(
-                    Errors.Validation.Invalid($"lessons[{index.ToString(CultureInfo.InvariantCulture)}]", exception.Message));
-            }
-        }
-
-        IReadOnlyList<NutritionLesson> existingLessons = await readRepository
-            .GetAllAsync(cancellationToken);
-        var lessonsByContent = new Dictionary<LessonContentIdentity, NutritionLesson>();
-        foreach (NutritionLesson existingLesson in existingLessons) {
-            lessonsByContent.TryAdd(ToContentIdentity(existingLesson), existingLesson);
-        }
-
-        var importedLessons = new List<NutritionLesson>(parsedLessons.Count);
-        var newLessons = new List<NutritionLesson>(parsedLessons.Count);
-        foreach (NutritionLesson parsedLesson in parsedLessons) {
-            LessonContentIdentity identity = ToContentIdentity(parsedLesson);
-            if (lessonsByContent.TryGetValue(identity, out NutritionLesson? existingLesson)) {
-                importedLessons.Add(existingLesson);
-                continue;
+                return Invalid(field, exception.Message);
             }
 
-            lessonsByContent.Add(identity, parsedLesson);
-            newLessons.Add(parsedLesson);
-            importedLessons.Add(parsedLesson);
+            (LessonCategory Category, string Locale) key = (item.Category, parsed[index].Locale);
+            if (!categories.GetValueOrDefault(key).TryMerge(metadata.Value, out LessonCategoryMetadata merged)) {
+                return Invalid(field + ".category", "Conflicting category settings for the same locale.");
+            }
+            categories[key] = merged;
         }
 
-        if (newLessons.Count > 0) {
-            await repository.AddRangeAsync(newLessons, cancellationToken);
+        NutritionLessonId[] ids = [.. parsed.Where((_, i) => request.Items[i].Id.HasValue).Select(lesson => lesson.Id).Distinct()];
+        string[] titles = [.. parsed.Where((_, i) => !request.Items[i].Id.HasValue).Select(lesson => lesson.Title).Distinct(StringComparer.Ordinal)];
+        IReadOnlyList<NutritionLesson> candidates = await repository.GetImportCandidatesAsync(ids, titles, cancellationToken);
+        if (candidates.Count > INutritionLessonWriteRepository.MaxImportCandidates) {
+            return Invalid("lessons", "Too many matching titles. Specify lesson IDs or import a smaller batch.");
         }
 
-        NutritionLessonId[] importedIds = [.. importedLessons.Select(lesson => lesson.Id).Distinct()];
-        IReadOnlyDictionary<NutritionLessonId, int> completionCounts = await readRepository
-            .GetCompletionCountsAsync(importedIds, cancellationToken);
-        return Result.Success<IReadOnlyList<LessonAdminReadModel>>(importedLessons
-            .Select(lesson => ToAdminReadModel(lesson, completionCounts.GetValueOrDefault(lesson.Id)))
-            .ToArray());
+        Result<ImportPlan> result = ImportPlan.Resolve(request.Items, parsed, candidates);
+        if (result.IsFailure) {
+            return Result.Failure<LessonImportResult>(result.Error);
+        }
 
+        foreach (((LessonCategory Category, string Locale) key, LessonCategoryMetadata metadata) in categories) {
+            await repository.SetCategoryAsync(key.Category, key.Locale, metadata.Label, metadata.Icon, metadata.Color, cancellationToken);
+        }
+
+        ImportPlan plan = result.Value;
+        await plan.ApplyAsync(repository, cancellationToken);
+        IReadOnlyDictionary<NutritionLessonId, int> counts = await readRepository
+            .GetCompletionCountsAsync(plan.Ids, cancellationToken);
+        LessonAdminReadModel[] snapshots = [.. plan.Rows.Select(lesson =>
+            categories[(lesson.Category, lesson.Locale)].ToAdminReadModel(lesson, counts.GetValueOrDefault(lesson.Id)))];
+        return Result.Success(new LessonImportResult(snapshots, plan.CreatedCount, plan.UpdatedCount,
+            snapshots.Length - plan.CreatedCount - plan.UpdatedCount));
     }
 
-    private static LessonAdminReadModel ToAdminReadModel(NutritionLesson lesson, int completedCount) =>
-        new(lesson.Id.Value, lesson.Title, lesson.Content, lesson.Summary, lesson.Locale,
-            lesson.Category.ToString(), lesson.Difficulty.ToString(), lesson.EstimatedReadMinutes,
-            lesson.SortOrder, lesson.CreatedOnUtc, lesson.ModifiedOnUtc, lesson.IsPublished, completedCount);
+    private static Result<LessonImportResult> Invalid(string field, string message) =>
+        Result.Failure<LessonImportResult>(Errors.Validation.Invalid(field, message));
 
-    private static LessonContentIdentity ToContentIdentity(NutritionLesson lesson) =>
-        new(
-            lesson.Title,
-            lesson.Content,
-            lesson.Summary,
-            lesson.Locale,
-            lesson.Category,
-            lesson.Difficulty,
-            lesson.EstimatedReadMinutes,
-            lesson.SortOrder, lesson.IsPublished);
-
-    private sealed record LessonContentIdentity(
-        string Title,
-        string Content,
-        string? Summary,
-        string Locale,
-        LessonCategory Category,
-        LessonDifficulty Difficulty,
-        int EstimatedReadMinutes,
-        int SortOrder, bool IsPublished);
-
+    private static string Field(int index) => string.Create(CultureInfo.InvariantCulture, $"lessons[{index}]");
 }

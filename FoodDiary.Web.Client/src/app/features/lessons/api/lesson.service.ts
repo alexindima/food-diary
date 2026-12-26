@@ -21,7 +21,6 @@ export class LessonService {
 
     public getAll(query: LessonQuery): Observable<LessonPage> {
         return defer(() => {
-            const category = sdkQueryString(query.category?.trim().toLowerCase());
             const difficulty = sdkQueryString(query.difficulty?.trim().toLowerCase());
             return this.sdk.client.getLessons({
                 version: this.sdk.version,
@@ -29,20 +28,9 @@ export class LessonService {
                 sort: query.sort,
                 page: query.page,
                 limit: query.pageSize,
-                category:
-                    category !== undefined
-                        ? sdkEnum(category, [
-                              'nutritionbasics',
-                              'macronutrients',
-                              'micronutrients',
-                              'mealtiming',
-                              'mindfuleating',
-                              'weightmanagement',
-                              'hydration',
-                              'foodquality',
-                              'cookingtips',
-                          ] as const)
-                        : undefined,
+                categoryKey: sdkQueryString(query.category?.trim()),
+                unreadOnly: query.unreadOnly,
+                separateNext: query.separateNext,
                 difficulty: difficulty !== undefined ? sdkEnum(difficulty, ['beginner', 'intermediate', 'advanced'] as const) : undefined,
                 search: sdkQueryString(query.search?.trim()),
             });

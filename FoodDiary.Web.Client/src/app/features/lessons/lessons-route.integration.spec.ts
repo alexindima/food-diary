@@ -12,47 +12,47 @@ import { entityId } from '../../shared/models/semantics/entity-id';
 import { LessonService } from './api/lesson.service';
 import type { LessonDetail, LessonPage, LessonSummary } from './models/lesson.data';
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 10;
 const FIRST_LESSON = createLesson('first-lesson', 'Planning breakfast');
 const SECOND_LESSON = createLesson('second-lesson', 'Choosing a snack');
 const THIRD_LESSON = createLesson('third-lesson', 'Hydration habits');
 
 describe('Lessons list route', () => {
-    it('offers the next unread lesson and links the distinct recommendation to its detail route', async () => {
+    it('offers one next article without duplicating it in the list and opens the reader', async () => {
         const api = setupLessons([{ ...FIRST_LESSON, isRead: true }, SECOND_LESSON, THIRD_LESSON]);
+        api.getAll.mockReturnValueOnce(
+            of({ ...createPage([{ ...FIRST_LESSON, isRead: true }, THIRD_LESSON]), nextLesson: SECOND_LESSON, totalLessonCount: 3 }),
+        );
         const harness = await RouterTestingHarness.create('/lessons');
         await renderLessonsAsync(harness);
         const list = requireRoute(harness);
         const progress = list.querySelector('fd-lessons-list-progress');
-        const recommendation = list.querySelector('.lessons-list__recommendation');
         expect(progress?.textContent).toContain(SECOND_LESSON.title);
-        expect(recommendation?.textContent).toContain(THIRD_LESSON.title);
-        if (!(recommendation instanceof HTMLElement)) {
-            throw new Error('Expected the recommendation to render');
-        }
-
-        clickLabel(recommendation, 'LESSONS.OPEN_ARTICLE');
+        expect(list.querySelector('.lessons-list__grid')?.textContent).not.toContain(SECOND_LESSON.title);
+        expect(list.querySelector('.lessons-list__grid')?.textContent).toContain(THIRD_LESSON.title);
+        expect(api.getAll).toHaveBeenCalledWith(expect.objectContaining({ separateNext: true }));
+        progress?.querySelector('button')?.click();
         await vi.dynamicImportSettled();
         await renderLessonsAsync(harness);
 
-        expect(TestBed.inject(Router).url).toBe(`/lessons/${THIRD_LESSON.id}`);
-        expect(api.getById).toHaveBeenCalledExactlyOnceWith(THIRD_LESSON.id);
-        expect(requireRoute(harness).querySelector('#lesson-detail-title')?.textContent).toBe(THIRD_LESSON.title);
+        expect(TestBed.inject(Router).url).toBe(`/lessons/${SECOND_LESSON.id}`);
+        expect(api.getById).toHaveBeenCalledExactlyOnceWith(SECOND_LESSON.id);
+        expect(requireRoute(harness).querySelector('#lesson-detail-title')?.textContent).toBe(SECOND_LESSON.title);
     });
 
     it('keeps a single unread lesson actionable and clears the recommendation when all lessons are read', async () => {
         const api = setupLessons();
-        api.getAll.mockReturnValueOnce(of(createPage([FIRST_LESSON])));
+        api.getAll.mockReturnValueOnce(of({ ...createPage([]), nextLesson: FIRST_LESSON, totalLessonCount: 1 }));
         const harness = await RouterTestingHarness.create('/lessons');
         await renderLessonsAsync(harness);
-        expect(requireRoute(harness).querySelector('.lessons-list__recommendation')?.textContent).toContain(FIRST_LESSON.title);
-
+        expect(requireRoute(harness).querySelector('.academy-progress')?.textContent).toContain(FIRST_LESSON.title);
+        expect(requireRoute(harness).querySelector('.lessons-list__empty')).toBeNull();
         api.getAll.mockReturnValue(of(createPage([{ ...FIRST_LESSON, isRead: true }])));
         await harness.navigateByUrl('/lessons?sort=shortest');
         await renderLessonsAsync(harness);
 
         expect(api.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'shortest' }));
-        expect(requireRoute(harness).querySelector('.lessons-list__recommendation')).toBeNull();
+        expect(requireRoute(harness).querySelector('.academy-progress')).toBeNull();
         expect(requireRoute(harness).querySelector('fd-lessons-list-grid')?.textContent).toContain(FIRST_LESSON.title);
     });
 
@@ -66,6 +66,7 @@ describe('Lessons list route', () => {
             page: 1,
             pageSize: PAGE_SIZE,
             search: 'snack',
+            separateNext: false,
             sort: 'shortest',
             locale: 'en',
             category: undefined,
@@ -80,6 +81,33 @@ describe('Lessons list route', () => {
         expect(api.getAll.mock.calls).toEqual([[query], [query]]);
         expect(page.querySelector('[role="alert"]')).toBeNull();
         expect(page.querySelector('fd-lessons-list-grid')?.textContent).toContain(SECOND_LESSON.title);
+    });
+});
+
+describe('Lessons progressive loading', () => {
+    it('appends the next page without moving the global recommendation, then resets to unread results', async () => {
+        const api = setupLessons();
+        const first = Array.from({ length: PAGE_SIZE }, (_, index) => createLesson(`row-${index}`, `Row ${index}`));
+        const totals = { nextLesson: FIRST_LESSON, totalCount: PAGE_SIZE + 1, totalLessonCount: PAGE_SIZE + 2, totalPages: 2 };
+        api.getAll
+            .mockReturnValueOnce(of({ ...createPage(first), ...totals }))
+            .mockReturnValueOnce(of({ ...createPage([SECOND_LESSON]), ...totals, page: 2 }))
+            .mockReturnValueOnce(of({ ...createPage([THIRD_LESSON]), nextLesson: FIRST_LESSON, totalLessonCount: PAGE_SIZE + 2 }));
+        const harness = await RouterTestingHarness.create('/lessons');
+        await renderLessonsAsync(harness);
+        const page = requireRoute(harness);
+        page.querySelector<HTMLButtonElement>('.lessons-list__paging button')?.click();
+        await renderLessonsAsync(harness);
+        expect(api.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, separateNext: true }));
+        expect(page.querySelectorAll('.lesson-card')).toHaveLength(PAGE_SIZE + 1);
+        expect(page.querySelector('.academy-progress')?.textContent).toContain(FIRST_LESSON.title);
+        expect(page.querySelector('.lessons-list__grid')?.textContent).toContain(SECOND_LESSON.title);
+        page.querySelector<HTMLButtonElement>('[role="switch"]')?.click();
+        await renderLessonsAsync(harness);
+        expect(api.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, unreadOnly: true, separateNext: true }));
+        expect(page.querySelectorAll('.lesson-card')).toHaveLength(1);
+        expect(page.querySelector('.lessons-list__grid')?.textContent).toContain(THIRD_LESSON.title);
+        expect(TestBed.inject(Router).url).toBe('/lessons?unread=1');
     });
 });
 
@@ -129,6 +157,8 @@ describe('Lessons list controls', () => {
         await renderLessonsAsync(harness);
         expect(api.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, search: 'breakfast', sort: 'recommended' }));
 
+        clickLabel(requireRoute(harness), 'LESSONS.FILTERS');
+        await renderLessonsAsync(harness);
         await selectLessonOptionAsync(harness, 'LESSONS.LEVEL_FILTER', 'LESSONS.DIFFICULTY.Beginner');
         expect(api.getAll).toHaveBeenLastCalledWith(
             expect.objectContaining({ page: 1, search: 'breakfast', difficulty: 'Beginner', sort: 'recommended' }),
@@ -164,6 +194,26 @@ describe('Lessons list controls', () => {
 });
 
 describe('Lesson detail route', () => {
+    it('keeps the selected category when opening the next unread article from the reader', async () => {
+        const api = setupLessons();
+        api.getAll.mockReturnValueOnce(of(createPage([SECOND_LESSON])));
+        const context = '?category=custom-topic&unread=1';
+        const harness = await RouterTestingHarness.create(`/lessons/${FIRST_LESSON.id}${context}`);
+        await renderLessonsAsync(harness);
+        expect(api.getAll).not.toHaveBeenCalled();
+        clickLabel(requireRoute(harness), 'LESSONS.MARK_READ');
+        await renderLessonsAsync(harness);
+        expect(api.getAll).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ category: 'custom-topic', page: 1, pageSize: 1, unreadOnly: true }),
+        );
+        const next = requireRoute(harness).querySelector<HTMLButtonElement>('.lesson-detail__next');
+        expect(next?.textContent).toContain(SECOND_LESSON.title);
+        next?.click();
+        await renderLessonsAsync(harness);
+        expect(TestBed.inject(Router).url).toBe(`/lessons/${SECOND_LESSON.id}${context}`);
+        expect(requireRoute(harness).querySelector('.lesson-detail__next')).toBeNull();
+    });
+
     it('keeps the lesson unread after a failed save and shows the read badge after retry succeeds', async () => {
         const api = setupLessons();
         api.markRead.mockReturnValueOnce(throwError(() => new Error('Unavailable')));
@@ -268,7 +318,7 @@ describe('Lessons on query and route updates', () => {
         const initialUrl = '/lessons?search=breakfast';
         const harness = await RouterTestingHarness.create(initialUrl);
         await renderLessonsAsync(harness);
-        expect(requireRoute(harness).querySelector('.lessons-list__recommendation')?.textContent).toContain(FIRST_LESSON.title);
+        expect(requireRoute(harness).querySelector('.lessons-list__grid')?.textContent).toContain(FIRST_LESSON.title);
 
         const other = new Subject<LessonPage>();
         api.getAll.mockReturnValueOnce(other);
@@ -277,7 +327,7 @@ describe('Lessons on query and route updates', () => {
             expect(other.observed).toBe(true);
         });
         harness.detectChanges();
-        expect(requireRoute(harness).querySelector('.lessons-list__recommendation')).toBeNull();
+        expect(requireRoute(harness).querySelector('.lessons-list__grid')).toBeNull();
 
         const returning = new Subject<LessonPage>();
         api.getAll.mockReturnValueOnce(returning);
@@ -289,7 +339,7 @@ describe('Lessons on query and route updates', () => {
 
         expect(other.observed).toBe(false);
         expect(api.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'breakfast' }));
-        const recommendation = requireRoute(harness).querySelector('.lessons-list__recommendation');
+        const recommendation = requireRoute(harness).querySelector('.lessons-list__articles');
         expect(recommendation?.textContent).toContain(FIRST_LESSON.title);
         expect(recommendation?.getAttribute('aria-busy')).toBe('true');
 

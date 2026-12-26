@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Lessons.Application.Mappings;
 using FoodDiary.Modules.Lessons.Domain.Contracts.Enums;
 using FoodDiary.Modules.Lessons.Application.Abstractions.Common;
@@ -13,9 +14,15 @@ namespace FoodDiary.Modules.Lessons.Application.Queries.GetLessons;
 
 public sealed class GetLessonsQueryHandler(
     INutritionLessonReadModelRepository readModelRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetLessonsQuery, Result<LessonPageModel>> {
-    public async Task<Result<LessonPageModel>> Handle(
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(10), MaximumQueries: 12);
+
+    public Task<Result<LessonPageModel>> Handle(GetLessonsQuery query, CancellationToken cancellationToken) =>
+        snapshots.ExecuteAsync(SnapshotBudget, token => ReadSnapshotAsync(query, token), cancellationToken);
+
+    private async Task<Result<LessonPageModel>> ReadSnapshotAsync(
         GetLessonsQuery query,
         CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
@@ -26,24 +33,38 @@ public sealed class GetLessonsQueryHandler(
             return CurrentUserAccessResolver.ToFailure<LessonPageModel>(userIdResult);
         }
 
-        LessonCategory? categoryFilter = ParseOptional<LessonCategory>(query.Category);
-        LessonDifficulty? difficultyFilter = ParseOptional<LessonDifficulty>(query.Difficulty);
-        LessonSortOption sort = ParseOptional<LessonSortOption>(query.Sort)
-            ?? LessonSortOption.Recommended;
+        int page = PaginationPolicy.NormalizePage(query.Page);
+        int pageSize = PaginationPolicy.NormalizePageSize(query.PageSize);
+        var request = new LessonCatalogRequest(
+            string.IsNullOrWhiteSpace(query.Locale) ? "en" : query.Locale.Trim().ToLowerInvariant(),
+            LessonCategory.TryParse(query.Category, out LessonCategory category) ? category : null,
+            ParseOptional<LessonDifficulty>(query.Difficulty),
+            query.Search,
+            ParseOptional<LessonSortOption>(query.Sort) ?? LessonSortOption.Recommended,
+            (page - 1) * pageSize,
+            pageSize,
+            userIdResult.Value,
+            query.UnreadOnly,
+            query.SeparateNext);
 
-        string locale = string.IsNullOrWhiteSpace(query.Locale) ? "en" : query.Locale.Trim().ToLowerInvariant();
-        LessonPageModel model = await GetPageByLocaleAsync(
-                userIdResult.Value,
-                locale,
-                categoryFilter,
-                difficultyFilter,
-                query.Search,
-                sort,
-                PaginationPolicy.NormalizePage(query.Page),
-                PaginationPolicy.NormalizePageSize(query.PageSize),
-                cancellationToken);
+        LessonSummaryPageReadModel result = await readModelRepository.GetCatalogPageAsync(request, cancellationToken);
+        if (result.TotalLessonCount == 0 && !string.Equals(request.Locale, "en", StringComparison.Ordinal)) {
+            result = await readModelRepository.GetCatalogPageAsync(request with { Locale = "en" }, cancellationToken);
+        }
 
-        return Result.Success(model);
+        return Result.Success(new LessonPageModel(
+            result.Items.Select(lesson => lesson.ToSummaryModel()).ToList(),
+            page,
+            pageSize,
+            result.TotalCount,
+            (int)Math.Ceiling(result.TotalCount / (double)pageSize),
+            result.TotalLessonCount,
+            result.CategoryProgress.Sum(item => item.ReadCount),
+            result.AvailableCategories) {
+            CategoryProgress = result.CategoryProgress.Select(item => new LessonCategoryProgressModel(
+                item.Category, item.Label, item.Icon, item.Color, item.TotalCount, item.ReadCount)).ToList(),
+            NextLesson = result.NextLesson?.ToSummaryModel(),
+        });
     }
 
     private static TEnum? ParseOptional<TEnum>(string? value)
@@ -51,40 +72,4 @@ public sealed class GetLessonsQueryHandler(
         !string.IsNullOrWhiteSpace(value) && SharedEnumValueParser.TryParse(value, out TEnum parsed)
             ? parsed
             : null;
-    private async Task<LessonPageModel> GetPageByLocaleAsync(
-        UserId userId,
-        string locale,
-        LessonCategory? categoryFilter,
-        LessonDifficulty? difficultyFilter,
-        string? search,
-        LessonSortOption sort,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken) {
-        int skip = (page - 1) * pageSize;
-        LessonSummaryPageReadModel result = await readModelRepository
-            .GetSummaryPageByLocaleAsync(locale, categoryFilter, difficultyFilter, search, sort, skip, pageSize, cancellationToken);
-
-        string effectiveLocale = locale;
-        if (result.TotalLessonCount == 0 && !string.Equals(locale, "en", StringComparison.Ordinal)) {
-            effectiveLocale = "en";
-            result = await readModelRepository
-                .GetSummaryPageByLocaleAsync("en", categoryFilter, difficultyFilter, search, sort, skip, pageSize, cancellationToken);
-        }
-
-        IReadOnlyList<Guid> readLessonIds = await readModelRepository.GetReadLessonIdsAsync(userId, cancellationToken);
-        var readIds = new HashSet<Guid>(readLessonIds);
-        int readLessonCount = await readModelRepository.CountReadLessonsByLocaleAsync(userId, effectiveLocale, cancellationToken);
-        int totalPages = result.TotalCount == 0 ? 0 : (int)Math.Ceiling(result.TotalCount / (double)pageSize);
-
-        return new LessonPageModel(
-            result.Items.Select(lesson => lesson.ToSummaryModel(readIds)).ToList(),
-            page,
-            pageSize,
-            result.TotalCount,
-            totalPages,
-            result.TotalLessonCount,
-            readLessonCount,
-            result.AvailableCategories);
-    }
 }

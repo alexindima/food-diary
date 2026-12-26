@@ -1029,14 +1029,19 @@
     "Modules/Lessons/Infrastructure/Persistence/NutritionLessonRepository.cs": {
       "module": "Lessons",
       "capabilities": [
+        "call:LessonCategoryDefinition.Apply",
+        "entity:LessonCategoryDefinition",
         "entity:NutritionLesson",
         "entity:UserLessonProgress",
+        "tracked:LessonCategoryDefinition",
         "tracked:NutritionLesson",
         "tracked:UserLessonProgress",
+        "write:LessonCategoryDefinition",
         "write:NutritionLesson",
         "write:UserLessonProgress"
       ],
-      "reason": "Lessons-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+      "reason": "Reads and writes only the three Lessons-owned sets. Serializes match-before-insert and metadata changes with a constant PostgreSQL advisory lock in the active Admin transaction. The shared coordinator owns SaveChanges and commit.",
+      "technicalSourceSha256": "5c15d1850bd479ccf3e2f887e5230a1ddc5f636c0015d17656ffde2aae901484"
     },
     "Modules/Marketing/Infrastructure/Persistence/MarketingAttributionEventRepository.cs": {
       "module": "Marketing",
@@ -1739,13 +1744,16 @@
       "module": "Lessons",
       "capabilities": [
         "context:CreateModuleContext",
+        "context:Database",
+        "entity:LessonCategoryDefinition",
         "entity:NutritionLesson",
         "entity:UserLessonProgress",
+        "tracked:LessonCategoryDefinition",
         "tracked:NutritionLesson",
         "tracked:UserLessonProgress"
       ],
-      "reason": "Registers two owned Lessons sets on the shared connection and unit-of-work coordinator; no foreign entity access.",
-      "technicalSourceSha256": "664c07c207da9742dc13f4153fb79fca6307fe60f1ddc12176f5b46e68e6c26a"
+      "reason": "Registers three Lessons-owned sets and the shared transaction handle for catalogue writes. No foreign entity access.",
+      "technicalSourceSha256": "bea3f344b5b663d4be56aeab4fc44e5ad8c3b9f9bda08ad4335f6c54d0ad778e"
     },
     "Modules/WeeklyGoals/Infrastructure/ModuleRegistration.cs": {
       "module": "WeeklyGoals",

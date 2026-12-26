@@ -15,7 +15,7 @@ import lessonRoutes from './lesson.routes';
 const LESSON_ID = '2b4822ad-19bc-4312-a310-9a965c28d569';
 const API_PATH = environment.apiUrls.lessons;
 const FIRST_PAGE = 1;
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 10;
 const ESTIMATED_MINUTES = 5;
 const SUMMARY = {
     id: LESSON_ID,
@@ -58,7 +58,14 @@ describe('Lesson detail requests', () => {
             harness.detectChanges();
             expect(harness.routeNativeElement?.querySelector('.lesson-detail__read-badge')?.textContent).toContain('LESSONS.ALREADY_READ');
         });
-        http.expectNone(isCatalogueRequest);
+        const unread = await vi.waitFor(() => http.expectOne(isCatalogueRequest));
+        expect(unread.request.params.get('unreadOnly')).toBe('true');
+        expect(unread.request.params.get('limit')).toBe('1');
+        unread.flush({ ...CATALOGUE, items: [FOLLOWUP], totalCount: 1, pageSize: 1, readLessonCount: 1 });
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(harness.routeNativeElement?.querySelector('.lesson-detail__next')?.textContent).toContain(FOLLOWUP.title);
+        });
 
         const back = harness.routeNativeElement?.querySelector('button[aria-label="LESSONS.BACK"]');
         if (!(back instanceof HTMLButtonElement)) {
@@ -70,14 +77,15 @@ describe('Lesson detail requests', () => {
         expect(urlAfterRedirects).toBe('/lessons');
         harness.detectChanges();
         const catalogue = http.expectOne(isCatalogueRequest);
-        expect(catalogue.request.urlWithParams).toBe(`${API_PATH}?locale=en&sort=recommended&page=${FIRST_PAGE}&limit=${PAGE_SIZE}`);
-        catalogue.flush({ ...CATALOGUE, items: [{ ...SUMMARY, isRead: true }, FOLLOWUP], readLessonCount: 1 });
+        expect(catalogue.request.params.get('separateNext')).toBe('true');
+        expect(catalogue.request.params.get('limit')).toBe(String(PAGE_SIZE));
+        catalogue.flush({ ...CATALOGUE, items: [{ ...SUMMARY, isRead: true }], nextLesson: FOLLOWUP, totalCount: 1, readLessonCount: 1 });
         await vi.waitFor(() => {
             harness.detectChanges();
             const page = harness.routeNativeElement;
-            expect(page?.querySelector('.academy-progress__summary strong')?.textContent.trim()).toBe('1 / 2');
-            expect(page?.querySelector('.lessons-list__recommendation')?.textContent).toContain(FOLLOWUP.title);
-            const completed = Array.from(page?.querySelectorAll('.lesson-card--read .lesson-card__title') ?? []);
+            expect((page?.querySelector('.category__track span') as HTMLElement | null)?.style.width).toBe('50%');
+            expect(page?.querySelector('.academy-progress')?.textContent).toContain(FOLLOWUP.title);
+            const completed = Array.from(page?.querySelectorAll('.lesson-card:has(.lesson-card__status) .lesson-card__title') ?? []);
             expect(completed.map(heading => heading.textContent.trim())).toEqual([SUMMARY.title]);
         });
     });

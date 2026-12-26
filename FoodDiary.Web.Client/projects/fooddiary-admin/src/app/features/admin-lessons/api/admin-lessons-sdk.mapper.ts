@@ -26,6 +26,6 @@ export function adminLessonFromSdk(response: AdminLessonHttpResponse): AdminLess
 }
 
 export function adminLessonsImportFromSdk(response: AdminLessonsImportHttpResponse): AdminLessonsImportResponse {
-    const value = requireSdkFields(response, ['importedCount', 'lessons']);
+    const value = requireSdkFields(response, ['importedCount', 'createdCount', 'updatedCount', 'unchangedCount', 'lessons']);
     return { ...value, lessons: value.lessons.map(item => adminLessonFromSdk(item)) };
 }

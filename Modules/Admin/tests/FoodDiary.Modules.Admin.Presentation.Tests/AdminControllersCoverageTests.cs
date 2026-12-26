@@ -90,14 +90,15 @@ public sealed class AdminControllersCoverageTests {
         Assert.IsType<List<AdminLessonHttpResponse>>(ok.Value);
         Assert.IsType<GetAdminLessonsQuery>(listSender.Request);
 
-        var importModel = new AdminLessonsImportModel(1, [CreateLesson()]);
+        var importModel = new AdminLessonsImportModel(1, [CreateLesson()], 1, 0, 0);
         CapturedSender importSender = SubstituteSender.Capture(Result.Success(importModel));
         AdminLessonsController importController = CreateController(new AdminLessonsController(importSender));
 
         IActionResult import = await importController.Import(new AdminLessonsImportHttpRequest(1, [CreateImportLessonRequest()]));
 
         OkObjectResult importOk = Assert.IsType<OkObjectResult>(import);
-        Assert.IsType<AdminLessonsImportHttpResponse>(importOk.Value);
+        AdminLessonsImportHttpResponse imported = Assert.IsType<AdminLessonsImportHttpResponse>(importOk.Value);
+        Assert.Equal(1, imported.CreatedCount);
     }
 
     [Fact]

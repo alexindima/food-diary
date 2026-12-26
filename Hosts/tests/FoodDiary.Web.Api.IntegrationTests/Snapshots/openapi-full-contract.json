@@ -16478,6 +16478,13 @@
               ]
             },
             {
+              "Name": "CategoryKey",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 64
+            },
+            {
               "Name": "Difficulty",
               "Location": "query",
               "Required": false,
@@ -16525,6 +16532,13 @@
               "MaxLength": 128
             },
             {
+              "Name": "SeparateNext",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "Sort",
               "Location": "query",
               "Required": false,
@@ -16534,6 +16548,13 @@
                 "recommended",
                 "shortest"
               ]
+            },
+            {
+              "Name": "UnreadOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             }
           ],
           "PathParameters": [
@@ -26647,6 +26668,24 @@
           "Nullable": true
         },
         {
+          "Name": "categoryColor",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryIcon",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryLabel",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "content",
           "Required": false,
           "Type": "string",
@@ -26703,6 +26742,24 @@
       "Properties": [
         {
           "Name": "category",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryColor",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryIcon",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryLabel",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -26797,6 +26854,24 @@
           "Nullable": true
         },
         {
+          "Name": "categoryColor",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryIcon",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryLabel",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "content",
           "Required": false,
           "Type": "string",
@@ -26814,6 +26889,13 @@
           "Type": "integer",
           "Format": "int32",
           "Nullable": false
+        },
+        {
+          "Name": "id",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
         },
         {
           "Name": "isPublished",
@@ -26853,6 +26935,24 @@
       "Properties": [
         {
           "Name": "category",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryColor",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryIcon",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryLabel",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -26932,6 +27032,13 @@
       "Name": "AdminLessonsImportHttpResponse",
       "Properties": [
         {
+          "Name": "createdCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
           "Name": "importedCount",
           "Required": false,
           "Type": "integer",
@@ -26944,6 +27051,20 @@
           "Type": "array",
           "Nullable": true,
           "ItemReference": "#/components/schemas/AdminLessonHttpResponse"
+        },
+        {
+          "Name": "unchangedCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "updatedCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
         }
       ]
     },
@@ -35486,10 +35607,59 @@
       ]
     },
     {
+      "Name": "LessonCategoryProgressHttpResponse",
+      "Properties": [
+        {
+          "Name": "category",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "color",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "icon",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "label",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "readCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "totalCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "LessonDetailHttpResponse",
       "Properties": [
         {
           "Name": "category",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "categoryLabel",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -35551,11 +35721,24 @@
           "ItemType": "string"
         },
         {
+          "Name": "categoryProgress",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/LessonCategoryProgressHttpResponse"
+        },
+        {
           "Name": "items",
           "Required": false,
           "Type": "array",
           "Nullable": true,
           "ItemReference": "#/components/schemas/LessonSummaryHttpResponse"
+        },
+        {
+          "Name": "nextLesson",
+          "Required": false,
+          "Reference": "#/components/schemas/LessonSummaryHttpResponse",
+          "Nullable": false
         },
         {
           "Name": "page",

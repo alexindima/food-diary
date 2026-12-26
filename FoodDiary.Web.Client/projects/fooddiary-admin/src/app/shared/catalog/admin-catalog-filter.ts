@@ -32,12 +32,14 @@ export class AdminCatalogFilterComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     public readonly appliedFilters = input.required<ParamMap>();
-    public readonly categories = input<string[]>([]);
+    public readonly categories = input<Array<string | { value: string; label: string }>>([]);
     public readonly showLocale = input(true);
     public readonly showState = input(false);
     public readonly activeLabel = input('ADMIN_PROMPTS.ACTIVE');
     public readonly inactiveLabel = input('ADMIN_PROMPTS.INACTIVE');
-    protected readonly categoryOptions = computed(() => this.categories().map(value => ({ value, label: value })));
+    protected readonly categoryOptions = computed(() =>
+        this.categories().map(item => (typeof item === 'string' ? { value: item, label: item } : item)),
+    );
     protected readonly search = linkedSignal(() => this.appliedFilters().get('search') ?? '');
     protected readonly locale = linkedSignal(() => this.appliedFilters().get('locale') ?? '');
     protected readonly category = linkedSignal(() => this.appliedFilters().get('category') ?? '');

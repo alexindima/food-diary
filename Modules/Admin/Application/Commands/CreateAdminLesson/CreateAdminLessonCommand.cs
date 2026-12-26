@@ -14,7 +14,10 @@ public sealed record CreateAdminLessonCommand(
     string Difficulty,
     int EstimatedReadMinutes,
     int SortOrder,
-    bool IsPublished = true) : ICommand<Result<AdminLessonModel>>, IUserRequest, IIdempotentAtomicCommand {
+    bool IsPublished = true,
+    string? CategoryLabel = null,
+    string? CategoryIcon = null,
+    string? CategoryColor = null) : ICommand<Result<AdminLessonModel>>, IUserRequest, IIdempotentAtomicCommand {
     public Guid? UserId { get; init; }
     public AtomicOperation? Operation { get; init; }
 }

@@ -6,4 +6,4 @@ namespace FoodDiary.Modules.Admin.Application.Commands.ImportAdminLessons;
 
 public sealed record ImportAdminLessonsCommand(
     int Version,
-    IReadOnlyList<ImportAdminLessonItem> Lessons) : ICommand<Result<AdminLessonsImportModel>>;
+    IReadOnlyList<ImportAdminLessonItem> Lessons) : ICommand<Result<AdminLessonsImportModel>>, IAtomicCommand;

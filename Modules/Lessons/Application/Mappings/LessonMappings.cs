@@ -31,7 +31,7 @@ public static class LessonMappings {
     }
 
     extension(LessonSummaryReadModel lesson) {
-        public LessonSummaryModel ToSummaryModel(IReadOnlySet<Guid> readLessonIds) {
+        public LessonSummaryModel ToSummaryModel() {
             return new LessonSummaryModel(
                 lesson.Id,
                 lesson.Title,
@@ -39,7 +39,7 @@ public static class LessonMappings {
                 lesson.Category,
                 lesson.Difficulty,
                 lesson.EstimatedReadMinutes,
-                readLessonIds.Contains(lesson.Id));
+                lesson.IsRead);
         }
     }
 
@@ -53,7 +53,8 @@ public static class LessonMappings {
                 lesson.Category,
                 lesson.Difficulty,
                 lesson.EstimatedReadMinutes,
-                isRead);
+                isRead,
+                lesson.CategoryLabel);
         }
     }
 }

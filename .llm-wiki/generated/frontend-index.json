@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3262,
+    "typescriptFiles": 3266,
     "symbols": 1006,
     "routes": 120,
     "features": 47,
-    "specs": 1043,
+    "specs": 1044,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -308,6 +308,7 @@
       "tests": [
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/api/admin-lessons.service.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.spec.ts",
+        "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/lib/lesson-import.spec.ts",
         "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/pages/admin-lessons.spec.ts"
       ]
     },
@@ -2983,14 +2984,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/api/admin-lessons.service.ts",
-      "line": 22
+      "line": 29
     },
     {
       "name": "AdminLessonEditDialogComponent",
       "role": "Component",
       "selector": "fd-admin-lesson-edit-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.ts",
-      "line": 61
+      "line": 72
     },
     {
       "name": "AdminLessonsFacade",
@@ -3004,7 +3005,7 @@
       "role": "Component",
       "selector": "fd-admin-lessons",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/pages/admin-lessons.ts",
-      "line": 51
+      "line": 65
     },
     {
       "name": "AdminMailInboxService",
@@ -5657,7 +5658,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson.facade.ts",
-      "line": 12
+      "line": 15
     },
     {
       "name": "LessonListRouteStateFacade",
@@ -5685,28 +5686,28 @@
       "role": "Component",
       "selector": "fd-lesson-detail-content",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "line": 25
+      "line": 27
     },
     {
       "name": "LessonsListPageComponent",
       "role": "Component",
       "selector": "fd-lessons-list-page",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.ts",
-      "line": 59
+      "line": 63
     },
     {
       "name": "LessonsListFiltersComponent",
       "role": "Component",
       "selector": "fd-lessons-list-filters",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.ts",
-      "line": 14
+      "line": 20
     },
     {
       "name": "LessonsListGridComponent",
       "role": "Component",
       "selector": "fd-lessons-list-grid",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.ts",
-      "line": 25
+      "line": 17
     },
     {
       "name": "LessonsListProgressComponent",
@@ -8072,7 +8073,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/lessons.service.ts",
-      "line": 56
+      "line": 59
     },
     {
       "name": "LoggingSdk",
@@ -9501,16 +9502,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4604,
-      "russianProperties": 4604,
+      "englishProperties": 4620,
+      "russianProperties": 4620,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2169,
-      "russianProperties": 2169,
+      "englishProperties": 2209,
+      "russianProperties": 2209,
       "countsMatch": true
     },
     {
