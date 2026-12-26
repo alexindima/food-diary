@@ -197,6 +197,38 @@
     color: var(--fd-color-danger);
 }
 
+// Legal documents contain both projected sections and translated HTML.
+.fd-legal-content {
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-sm-size);
+    line-height: 1.7;
+    font-weight: var(--fd-text-body-sm-weight);
+
+    h2 {
+        line-height: var(--fd-text-section-title-line-height);
+        margin-block-end: var(--fd-space-xs);
+    }
+
+    h2 + p,
+    h2 + ul,
+    h2 + ol {
+        margin-block-start: 0;
+    }
+
+    address {
+        font-style: normal;
+    }
+
+    a {
+        color: var(--fd-color-primary-700);
+    }
+
+    > p:last-child,
+    > section:last-child > p:last-child {
+        margin-block-end: 0;
+    }
+}
+
 .fd-rich-content {
     > :first-child {
         margin-top: 0;

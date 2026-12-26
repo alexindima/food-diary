@@ -1,8 +1,5 @@
-<article class="public-article refund-policy">
-    <header>
-        <h1>{{ 'REFUND_POLICY.TITLE' | translate }}</h1>
-        <p>{{ 'REFUND_POLICY.DESCRIPTION' | translate }}</p>
-    </header>
+<fd-legal-document [heading]="'REFUND_POLICY.TITLE' | translate">
+    <p>{{ 'REFUND_POLICY.DESCRIPTION' | translate }}</p>
 
     <section>
         <h2>{{ 'REFUND_POLICY.ELIGIBILITY.TITLE' | translate }}</h2>
@@ -35,4 +32,4 @@
             <a [routerLink]="termsPath">{{ 'TERMS_OF_SERVICE.TITLE' | translate }}</a>
         </p>
     </section>
-</article>
+</fd-legal-document>

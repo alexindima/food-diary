@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3266,
-    "symbols": 1006,
+    "typescriptFiles": 3267,
+    "symbols": 1007,
     "routes": 120,
     "features": 47,
     "specs": 1044,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 594,
+      "Component": 595,
       "Directive": 24,
       "Facade": 96,
       "Other": 48,
@@ -1417,6 +1417,7 @@
         "LandingFaqComponent",
         "LandingPreviewTourComponent",
         "LandingStepsComponent",
+        "LegalDocumentComponent",
         "MainComponent",
         "NotFoundComponent",
         "PrivacyPolicyComponent",
@@ -6807,6 +6808,13 @@
       "selector": "fd-landing-steps",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-steps/landing-steps.ts",
       "line": 16
+    },
+    {
+      "name": "LegalDocumentComponent",
+      "role": "Component",
+      "selector": "fd-legal-document",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.ts",
+      "line": 13
     },
     {
       "name": "PublicSiteFooterComponent",

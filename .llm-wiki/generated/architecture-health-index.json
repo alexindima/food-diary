@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 182,
+    "componentsWithoutDirectSpecs": 183,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -7147,6 +7147,25 @@
       "specPath": null
     },
     {
+      "class": "LegalDocumentComponent",
+      "selector": "fd-legal-document",
+      "feature": "public",
+      "path": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/public/components/legal-document/legal-document.scss"
+      ],
+      "inputs": [
+        {
+          "name": "heading",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "NotFoundComponent",
       "selector": "fd-not-found",
       "feature": "public",
@@ -7165,9 +7184,7 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/privacy-policy/privacy-policy.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/privacy-policy/privacy-policy.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/public/pages/privacy-policy/privacy-policy.scss"
-      ],
+      "stylePaths": [],
       "inputs": [],
       "outputs": [],
       "specPath": null
@@ -7208,10 +7225,7 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.scss",
-        "FoodDiary.Web.Client/src/app/features/public/pages/refund-policy/refund-policy.scss"
-      ],
+      "stylePaths": [],
       "inputs": [],
       "outputs": [],
       "specPath": null
@@ -7285,10 +7299,7 @@
       "feature": "public",
       "path": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/public/pages/public-article/public-article-page.scss",
-        "FoodDiary.Web.Client/src/app/features/public/pages/terms-of-service/terms-of-service.scss"
-      ],
+      "stylePaths": [],
       "inputs": [],
       "outputs": [],
       "specPath": null

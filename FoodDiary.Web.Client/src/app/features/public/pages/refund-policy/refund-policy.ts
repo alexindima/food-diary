@@ -3,12 +3,12 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { localizedPublicPath, publicSiteLocale, TERMS_OF_SERVICE_PATH } from '../../../../config/public-site-paths';
+import { LegalDocumentComponent } from '../../components/legal-document/legal-document';
 
 @Component({
     selector: 'fd-refund-policy',
-    imports: [RouterLink, TranslatePipe],
+    imports: [RouterLink, TranslatePipe, LegalDocumentComponent],
     templateUrl: './refund-policy.html',
-    styleUrls: ['../public-article/public-article-page.scss', './refund-policy.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RefundPolicyComponent {

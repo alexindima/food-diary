@@ -1,0 +1,16 @@
+.legal-document {
+    // The document title belongs inside the card, without a separate page header.
+    max-width: var(--fd-layout-page-content-max-width);
+    margin-inline: auto;
+    padding: var(--fd-page-container-padding);
+
+    &__card {
+        margin-block-start: var(--fd-space-page-card-gap);
+        overflow-wrap: anywhere;
+    }
+
+    &__title {
+        color: var(--fd-color-text-strong);
+        margin: 0 0 var(--fd-space-lg);
+    }
+}

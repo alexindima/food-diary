@@ -4,12 +4,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { environment } from '../../../../../environments/environment';
 import { localizedPublicPath, publicSiteLocale, REFUND_POLICY_PATH } from '../../../../config/public-site-paths';
+import { LegalDocumentComponent } from '../../components/legal-document/legal-document';
 
 @Component({
     selector: 'fd-terms-of-service',
-    imports: [RouterLink, TranslatePipe],
+    imports: [RouterLink, TranslatePipe, LegalDocumentComponent],
     templateUrl: './terms-of-service.html',
-    styleUrls: ['../public-article/public-article-page.scss', './terms-of-service.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TermsOfServiceComponent {
