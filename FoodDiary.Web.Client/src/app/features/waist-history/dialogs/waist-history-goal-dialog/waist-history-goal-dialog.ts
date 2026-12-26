@@ -29,7 +29,7 @@ import { WaistHistoryFacade } from '../../lib/waist-history.facade';
 export class WaistHistoryGoalDialogComponent {
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly facade = inject(WaistHistoryFacade);
-    private readonly dialogRef = inject(FdUiDialogRef<WaistHistoryGoalDialogComponent, void>);
+    private readonly dialogRef = inject(FdUiDialogRef<WaistHistoryGoalDialogComponent, 'history'>);
     private readonly initialSaveVersion = this.facade.desiredWaistSaveVersion();
     protected readonly desiredWaistCm = this.facade.desiredWaistCm;
     protected readonly form = this.facade.desiredWaistForm;
@@ -72,6 +72,12 @@ export class WaistHistoryGoalDialogComponent {
     protected cancelGoal(): void {
         if (!this.isSaving()) {
             this.facade.cancelWaistGoal();
+        }
+    }
+
+    protected openHistory(): void {
+        if (!this.isSaving()) {
+            this.dialogRef.close('history');
         }
     }
 

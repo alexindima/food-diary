@@ -1,3 +1,4 @@
+import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { describe } from 'vitest';
 
 import { registerEntryPaginationTests } from '../../../../../testing/measurement-dialog-pagination.contract';
@@ -5,7 +6,7 @@ import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { WaistEntry } from '../../../../shared/models/waist-entry.data';
 import { WaistHistoryFacade } from '../../lib/waist-history.facade';
-import { WaistHistoryEntriesDialogComponent } from './waist-history-entries-dialog';
+import { WaistHistoryEntriesDialogComponent, type WaistHistoryEntriesDialogData } from './waist-history-entries-dialog';
 
 const PAGE_SIZE = 20;
 const BASE_MEASUREMENT = 80;
@@ -25,6 +26,12 @@ describe('Waist measurement dialog pagination', () => {
     registerEntryPaginationTests<WaistEntry>({
         dialog: WaistHistoryEntriesDialogComponent,
         facade: WaistHistoryFacade,
+        providers: [
+            {
+                provide: FD_UI_DIALOG_DATA,
+                useValue: { currentWaist: BASE_MEASUREMENT, desiredWaistCm: 75 } satisfies WaistHistoryEntriesDialogData,
+            },
+        ],
         title: 'shows 20 rows with the last delta, then appends the final row and passes it to editing',
         entries: page,
         nextDate: '2026-09-01',

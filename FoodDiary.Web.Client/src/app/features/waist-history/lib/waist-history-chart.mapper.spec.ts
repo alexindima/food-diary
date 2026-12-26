@@ -6,7 +6,6 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
 import { buildWaistEntryViewModels, buildWaistHistoryChartPoints } from './waist-history-chart.mapper';
 
-const CURRENT_YEAR = 2026;
 const AVERAGE_CIRCUMFERENCE = 82;
 const POINTS: WaistEntrySummaryPoint[] = [
     {
@@ -18,12 +17,15 @@ const POINTS: WaistEntrySummaryPoint[] = [
 ];
 
 describe('waist history chart mapper', () => {
-    it('sorts summary points and maps empty averages to gaps', () => {
-        const points = buildWaistHistoryChartPoints(POINTS, 'en', CURRENT_YEAR);
-
-        expect(points).toEqual([
-            { label: '01\nMay', value: null },
-            { label: '02\nMay', value: AVERAGE_CIRCUMFERENCE },
+    it('uses actual dated centimetres in chronological order, without zero-valued gaps', () => {
+        const day = calendarDate('2026-04-30');
+        const points = buildWaistHistoryChartPoints(
+            [...POINTS, { startDate: day, endDate: day, averageCircumferenceCm: AVERAGE_CIRCUMFERENCE + 1 }],
+            'en',
+        );
+        expect(points.map(point => [point.date, point.value])).toEqual([
+            [day, AVERAGE_CIRCUMFERENCE + 1],
+            ['2026-05-02', AVERAGE_CIRCUMFERENCE],
         ]);
     });
 
@@ -71,21 +73,20 @@ describe('Chart date boundaries', () => {
                 [{ startDate: calendarDate('invalid'), endDate: calendarDate('invalid'), averageCircumferenceCm: 0 }],
                 'ru',
             ),
-        ).toEqual([{ label: 'invalid', value: null }]);
+        ).toEqual([]);
         expect(buildWaistHistoryChartPoints([], 'ru')).toEqual([]);
     });
     it.each([
-        { locale: 'en', date: '2025-09-01', expected: '01\nSep\n2025' },
-        { locale: 'ru', date: '2025-09-01', expected: '01\nсент.\n2025' },
-        { locale: 'ru', date: '2025-03-01', expected: '01\nмар.\n2025' },
-        { locale: 'en', date: '2025-05-01', expected: '01\nMay\n2025' },
+        { locale: 'en', date: '2025-09-01', expected: 'September 1, 2025' },
+        { locale: 'ru', date: '2025-09-01', expected: '1 сентября 2025 г.' },
+        { locale: 'ru', date: '2025-03-01', expected: '1 марта 2025 г.' },
+        { locale: 'en', date: '2025-05-01', expected: 'May 1, 2025' },
     ])('labels $locale dates from earlier years', ({ locale, date, expected }) => {
         expect(
             requiredItem(
                 buildWaistHistoryChartPoints(
                     [{ startDate: calendarDate(date), endDate: calendarDate(date), averageCircumferenceCm: 80 }],
                     locale,
-                    CURRENT_YEAR,
                 ),
                 0,
             ).label,
@@ -113,7 +114,7 @@ describe('waist calendar date regressions', () => {
             ).dateLabel,
         ).toBe('30.09.2026');
     });
-    it('labels both ends of an aggregate bucket', () => {
+    it('never treats a multi-day aggregate as a measurement', () => {
         const points = buildWaistHistoryChartPoints(
             [
                 {
@@ -123,8 +124,7 @@ describe('waist calendar date regressions', () => {
                 },
             ],
             'ru',
-            CURRENT_YEAR,
         );
-        expect(requiredItem(points, 0).label).toBe('29\nсент. – 30\nсент.');
+        expect(points).toEqual([]);
     });
 });

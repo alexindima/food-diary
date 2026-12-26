@@ -7,12 +7,14 @@ import { finalize, firstValueFrom, tap } from 'rxjs';
 import { UserService } from '../../../shared/api/user.service';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { translatedMessage } from '../../../shared/i18n/translated-message';
-import { compareDatesDesc } from '../../../shared/lib/local-date.utils';
-import { measurementDateInputValue, measurementMonthRange, toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
+import { measurementDateInputValue, toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
 import { parseDecimalInput } from '../../../shared/lib/number.utils';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
+import { MEASUREMENT_CALENDAR_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
+import { MeasurementHistoryCalendar } from '../../../shared/measurements/measurement-history-calendar';
+import { injectMeasurementHistoryDay } from '../../../shared/measurements/measurement-history-day';
 import { type MeasurementSystem, MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
-import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
+import type { CalendarDate } from '../../../shared/models/semantics/date-value';
 import type { DesiredWeightResponse, WeightGoalHistoryItem } from '../../../shared/models/user.data';
 import type {
     CreateWeightEntryPayload,
@@ -23,18 +25,9 @@ import type {
 import { createHistorySummary, type HistorySummaryRequest } from '../../../shared/state/history-summary';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { WeightEntriesService } from '../api/weight-entries.service';
-import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_CALENDAR_FETCH_LIMIT, WEIGHT_INPUT_FRACTION_DIGITS } from './weight-history.constants';
-import type { WeightHistoryCustomRange, WeightHistoryDateRange, WeightHistoryRange } from './weight-history.types';
+import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_INPUT_FRACTION_DIGITS } from './weight-history.constants';
 import { buildBmiViewModel } from './weight-history-bmi.mapper';
 import { buildWeightHistoryChartPeriod, buildWeightHistoryChartPoints } from './weight-history-chart.mapper';
-import { injectWeightHistoryDay } from './weight-history-day';
-import {
-    buildDefaultWeightHistoryCustomRange,
-    buildWeightHistoryFiltersForRange,
-    calculateWeightHistoryRangeDates,
-    formatWeightHistoryDateInput,
-    isWeightHistoryRange,
-} from './weight-history-range.utils';
 
 type WeightEntryFormModel = {
     date: string;
@@ -43,10 +36,6 @@ type WeightEntryFormModel = {
 
 type DesiredWeightFormModel = {
     weight: string;
-};
-
-type WeightCustomRangeFormModel = {
-    range: WeightHistoryCustomRange | null;
 };
 
 type PageRead = HistorySummaryRequest<WeightEntrySummaryFilters> & { pageVersion: number };
@@ -59,10 +48,9 @@ export class WeightHistoryFacade {
     private readonly translate = inject(TranslateService);
     private readonly measurements = inject(MeasurementSystemService);
     private readonly destroyRef = inject(DestroyRef);
-    public readonly todayDate = injectWeightHistoryDay(computed(() => this.userService.user()?.timeZoneId));
+    public readonly todayDate = injectMeasurementHistoryDay(computed(() => this.userService.user()?.timeZoneId));
 
     public readonly userHeightCm = signal<number | null>(null);
-    private readonly defaultRange: WeightHistoryRange = 'month';
     private readonly editingEntry = signal<WeightEntry | null>(null);
     private readonly initialized = signal(false);
     private lastLoadedRangeKey: string | null = null;
@@ -76,44 +64,25 @@ export class WeightHistoryFacade {
     );
     private currentMeasurementSystem: MeasurementSystem = this.measurements.system();
 
-    private readonly viewedMonthEnd = signal<Date | null>(null);
-    public readonly today = computed(() => formatWeightHistoryDateInput(this.todayDate()));
-    private readonly periodEnd = computed(() => this.viewedMonthEnd() ?? this.todayDate());
-    public readonly selectedRange = signal<WeightHistoryRange>(this.defaultRange);
-    public readonly currentRange = computed<WeightHistoryDateRange>(() =>
-        calculateWeightHistoryRangeDates(this.selectedRange(), this.customRangeModel().range, this.periodEnd()),
-    );
     public readonly entries = signal<WeightEntry[]>([]);
     public readonly latestEntry = signal<WeightEntry | null>(null);
     public readonly isLoading = signal(false);
     private readonly loadedPage = signal(false);
     public readonly initialLoading = computed(() => !this.loadedPage() && this.isLoading());
-    public readonly customRangeModel = signal<WeightCustomRangeFormModel>({ range: null });
-    public readonly entriesDescending = computed(() => [...this.entries()].sort((a, b) => compareDatesDesc(a.date, b.date)));
-    public readonly calendarMonth = computed(() => {
-        const end = this.currentRange().end;
-        const visible = end > this.todayDate() ? this.todayDate() : end;
-        return formatWeightHistoryDateInput(new Date(visible.getFullYear(), visible.getMonth(), 1));
-    });
 
-    // The initial page includes the current month. Older months only need one bounded
-    // cursor read when the recent entries no longer cover their first comparison.
-    private readonly olderMonth = rxResource({
-        params: () => {
-            const month = this.calendarMonth();
-            const entries = this.entriesDescending();
-            const oldest = entries.at(-1);
-            if (oldest === undefined || entries.length < WEIGHT_CALENDAR_FETCH_LIMIT || measurementDateInputValue(oldest.date) < month) {
-                return undefined;
-            }
-            const end = measurementMonthRange(month)?.end;
-            return end === undefined ? undefined : { dateTo: calendarDate(formatWeightHistoryDateInput(end)), entries };
-        },
-        stream: ({ params }) => this.weightEntriesService.getHistoryPage(params.dateTo, WEIGHT_CALENDAR_FETCH_LIMIT),
-    });
-    public readonly calendarLoading = this.olderMonth.isLoading;
-    public readonly calendarError = computed(() => this.olderMonth.error() !== undefined);
-    public readonly calendarEntries = computed(() => (this.olderMonth.hasValue() ? this.olderMonth.value() : this.entriesDescending()));
+    private readonly calendar = new MeasurementHistoryCalendar(this.todayDate, this.entries, (dateTo, limit) =>
+        this.weightEntriesService.getHistoryPage(dateTo, limit),
+    );
+    public readonly today = this.calendar.today;
+    public readonly selectedRange = this.calendar.selectedRange;
+    public readonly currentRange = this.calendar.currentRange;
+    public readonly customRangeModel = this.calendar.customRangeModel;
+    public readonly entriesDescending = this.calendar.entriesDescending;
+    public readonly calendarMonth = this.calendar.month;
+    public readonly calendarLoading = this.calendar.loading;
+    public readonly calendarError = this.calendar.failed;
+    public readonly calendarEntries = this.calendar.visibleEntries;
+
     public readonly isSaving = signal(false);
     private readonly entryErrorKey = signal<string | null>(null);
     public readonly entryError = translatedMessage(this.translate, this.entryErrorKey);
@@ -435,61 +404,19 @@ export class WeightHistoryFacade {
     }
 
     public showLatestMeasurement(): void {
-        const date = this.latestWeightDate();
-        const range = date === null ? null : measurementMonthRange(date);
-        if (range !== null) {
-            this.selectMonth(range.start);
-        }
-    }
-
-    private selectMonth(month: Date): void {
-        this.anchorMonth(month);
-        this.selectedRange.set('month');
-        this.customRangeModel.set({ range: null });
+        this.calendar.showMeasurement(this.latestWeightDate());
     }
 
     public shiftMonth(offset: number): void {
-        const month = measurementMonthRange(this.calendarMonth());
-        if (month === null || (offset !== -1 && offset !== 1)) {
-            return;
-        }
-        const next = new Date(month.start.getFullYear(), month.start.getMonth() + offset, 1);
-        const today = this.todayDate();
-        if (next > today) {
-            return;
-        }
-        this.selectMonth(next);
+        this.calendar.shiftMonth(offset);
     }
 
     public retryCalendarLoad(): void {
-        this.olderMonth.reload();
+        this.calendar.retry();
     }
 
     public changeRange(value: string): void {
-        if (!isWeightHistoryRange(value) || value === this.selectedRange()) {
-            return;
-        }
-
-        this.selectedRange.set(value);
-
-        if (value === 'custom') {
-            const current = this.customRangeModel().range;
-            if (current === null || current.start === null || current.end === null) {
-                this.customRangeModel.set({ range: buildDefaultWeightHistoryCustomRange(this.periodEnd()) });
-            }
-            return;
-        }
-
-        const custom = this.customRangeModel().range;
-        if (custom !== null && custom.end !== null) {
-            this.anchorMonth(custom.end);
-        }
-        this.customRangeModel.set({ range: null });
-    }
-
-    private anchorMonth(date: Date): void {
-        const end = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-        this.viewedMonthEnd.set(formatWeightHistoryDateInput(end) >= this.today() ? null : end);
+        this.calendar.changeRange(value);
     }
 
     public retryPageLoad(): void {
@@ -506,11 +433,7 @@ export class WeightHistoryFacade {
     }
 
     private loadEntries(force = false): void {
-        const { summaryParams, rangeKey } = buildWeightHistoryFiltersForRange(
-            this.selectedRange(),
-            this.customRangeModel().range,
-            this.periodEnd(),
-        );
+        const { summaryParams, rangeKey } = this.calendar.filters();
 
         if (!force && rangeKey === this.lastLoadedRangeKey) {
             return;
@@ -521,11 +444,7 @@ export class WeightHistoryFacade {
     }
 
     private loadPageSummary(): void {
-        const { summaryParams, rangeKey } = buildWeightHistoryFiltersForRange(
-            this.selectedRange(),
-            this.customRangeModel().range,
-            this.periodEnd(),
-        );
+        const { summaryParams, rangeKey } = this.calendar.filters();
         this.lastLoadedRangeKey = rangeKey;
         const pageRequestVersion = ++this.pageRequestVersion;
         this.pageLoadError.set(false);
@@ -538,7 +457,7 @@ export class WeightHistoryFacade {
 
     private readPageSummary(request: PageRead): ReturnType<WeightEntriesService['getPageSummary']> {
         const { filters, pageVersion: pageRequestVersion } = request;
-        return this.weightEntriesService.getPageSummary({ ...filters, entriesLimit: WEIGHT_CALENDAR_FETCH_LIMIT }).pipe(
+        return this.weightEntriesService.getPageSummary({ ...filters, entriesLimit: MEASUREMENT_CALENDAR_FETCH_LIMIT }).pipe(
             tap({
                 next: page => {
                     if (pageRequestVersion !== this.pageRequestVersion) {

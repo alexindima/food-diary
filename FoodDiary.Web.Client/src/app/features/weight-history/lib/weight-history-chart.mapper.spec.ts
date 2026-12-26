@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
+import { buildMeasurementTrend, formatMeasurementPeriod } from '../../../shared/measurements/measurement-chart.mapper';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
-import {
-    buildWeightEntryViewModels,
-    buildWeightHistoryChartPeriod,
-    buildWeightHistoryChartPoints,
-    buildWeightHistoryTrend,
-    formatWeightHistoryPeriod,
-} from './weight-history-chart.mapper';
+import { buildWeightEntryViewModels, buildWeightHistoryChartPeriod, buildWeightHistoryChartPoints } from './weight-history-chart.mapper';
 
 const START = 76.2;
 const END = 75;
@@ -31,11 +26,11 @@ function trend(
     points: WeightEntrySummaryPoint[],
     dateFrom = DECEMBER_FIRST,
     dateTo = DECEMBER_LAST,
-): ReturnType<typeof buildWeightHistoryTrend> {
-    return buildWeightHistoryTrend(buildWeightHistoryChartPoints(points, 'ru'), buildWeightHistoryChartPeriod({ dateFrom, dateTo }), {
+): ReturnType<typeof buildMeasurementTrend> {
+    return buildMeasurementTrend(buildWeightHistoryChartPoints(points, 'ru'), buildWeightHistoryChartPeriod({ dateFrom, dateTo }), {
         locale: 'ru',
-        displayWeight: value => value,
-        goalKg: null,
+        displayValue: value => value,
+        goal: null,
     });
 }
 
@@ -97,7 +92,7 @@ describe('weight history chart mapper', () => {
 
     it('includes both years when the period crosses a year boundary', () => {
         const period = buildWeightHistoryChartPeriod({ dateFrom: '2025-12-31', dateTo: '2026-01-02' });
-        const label = formatWeightHistoryPeriod(period, 'ru');
+        const label = formatMeasurementPeriod(period, 'ru');
         expect(label).toContain('2025');
         expect(label).toContain('2026');
     });

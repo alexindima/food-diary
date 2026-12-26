@@ -17,7 +17,7 @@ const WEIGHT_URL = environment.apiUrls.weights;
 const GOAL_URL = `${environment.apiUrls.users}/desired-weight`;
 const ENTRY_DIALOG = 'fd-weight-history-entry-dialog';
 const GOAL_DIALOG = 'fd-weight-history-goal-dialog';
-const ENTRIES_LOADER = 'fd-weight-history-calendar-card[aria-busy="true"]';
+const ENTRIES_LOADER = 'fd-measurement-history-calendar[aria-busy="true"]';
 const ADD = 'button[aria-label="WEIGHT_HISTORY.QUICK_ADD"]';
 const CONFIGURE_GOAL = '[data-tour-id="weight-history-goal"] button';
 const INITIAL_MEASUREMENT = 81;
@@ -102,8 +102,8 @@ describe('Weight history routed refresh ownership', () => {
         const page = await saveMeasurementAsync(harness);
         const period = findButtonByLabel(
             requiredHost(harness.routeNativeElement),
-            'fd-weight-history-period button',
-            'WEIGHT_HISTORY.RANGE_WEEK',
+            'fd-measurement-history-period button',
+            'MEASUREMENT_HISTORY.RANGE_WEEK',
         );
         period.click();
         harness.detectChanges();
@@ -203,7 +203,7 @@ function pageError(harness: RouterTestingHarness): HTMLElement {
 }
 
 function currentMeasurement(harness: RouterTestingHarness): string {
-    return requiredHost(harness.routeNativeElement).querySelector('.overview__weight')?.textContent.trim() ?? '';
+    return requiredHost(harness.routeNativeElement).querySelector('.overview__current')?.textContent.trim() ?? '';
 }
 
 async function openEditorAsync(harness: RouterTestingHarness, trigger: string, dialog: string): Promise<void> {

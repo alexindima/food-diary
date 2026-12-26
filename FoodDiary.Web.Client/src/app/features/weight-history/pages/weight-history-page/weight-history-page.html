@@ -57,7 +57,8 @@
             (configureGoal)="openGoalDialog()"
         />
         <div class="weight-history-page__history">
-            <fd-weight-history-chart-card
+            <fd-measurement-history-chart
+                metric="weight"
                 data-tour-id="weight-history-chart"
                 [isLoading]="loading"
                 [isRefreshing]="facade.isSummaryLoading()"
@@ -66,7 +67,7 @@
                 [chartPoints]="facade.chartPoints()"
                 [period]="facade.chartPeriod()"
                 [hasError]="facade.summaryLoadError()"
-                [desiredWeightKg]="desiredWeightKg()"
+                [goalValue]="desiredWeightKg()"
                 [goalLabel]="
                     'WEIGHT_HISTORY.GOAL_VALUE'
                         | translate
@@ -87,7 +88,8 @@
                 (addEntry)="openEntryDialog()"
                 (showLatest)="showLatestMeasurement()"
             />
-            <fd-weight-history-calendar-card
+            <fd-measurement-history-calendar
+                metric="weight"
                 data-tour-id="weight-history-entries"
                 [attr.aria-busy]="facade.isLoading() || facade.calendarLoading()"
                 [entries]="facade.calendarEntries()"

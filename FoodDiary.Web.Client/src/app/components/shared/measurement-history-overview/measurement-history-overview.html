@@ -1,0 +1,107 @@
+@let copy = labels();
+@let bodyIndex = index();
+<fd-ui-card class="overview">
+    <section class="overview__content" [class.overview__content--waist]="metric() === 'waist'" [attr.aria-label]="copy.summary | translate">
+        @if (isLoading()) {
+            @for (placeholder of ['latest', 'goal', 'index']; track placeholder) {
+                <div class="overview__metric" aria-hidden="true">
+                    <fd-skeleton width="78%" />
+                    <fd-skeleton width="59%" height="var(--fd-text-metric-md-size)" />
+                    <fd-skeleton width="70%" height="var(--fd-text-caption-size)" />
+                </div>
+            }
+        } @else {
+            @let unit = unitKey() | translate;
+            @let noMeasurements = copy.noMeasurements | translate;
+            <div class="overview__metric">
+                <span class="overview__label fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon size="sm" [name]="copy.icon" />
+                    {{ copy.latest | translate }}
+                </span>
+                <strong class="overview__current">
+                    {{ (current() | localizedNumber: locale() : 0 : 2) || '—' }}
+                    <small [hidden]="current() === null">{{ unit }}</small>
+                </strong>
+                <span>{{ (measurementDate() | calendarDate: 'd MMMM y' : locale()) ?? noMeasurements }}</span>
+            </div>
+
+            <div class="overview__metric" [attr.data-tour-id]="copy.tourId">
+                <span class="overview__label fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="track_changes" size="sm" />
+                    {{ copy.goalTitle | translate }}
+                </span>
+                @if (target() === null) {
+                    <strong class="overview__unset">{{ copy.unset | translate }}</strong>
+                    <fd-ui-button class="overview__set-goal" type="button" size="sm" fill="text" (click)="configureGoal.emit()">
+                        <span class="fd-row fd-align-center fd-gap-xxs">
+                            {{ copy.set | translate }}
+                            <fd-ui-icon name="chevron_right" size="sm" />
+                        </span>
+                    </fd-ui-button>
+                } @else {
+                    @let goal = target() | localizedNumber: locale() : 0 : 2;
+                    <fd-ui-button
+                        type="button"
+                        variant="secondary"
+                        fill="text"
+                        [ariaLabel]="`${(copy.edit | translate)} ${goal} ${unit}`"
+                        (click)="configureGoal.emit()"
+                    >
+                        <span class="overview__value fd-row fd-align-center fd-gap-xs">
+                            <span
+                                >{{ goal }} <small>{{ unit }}</small></span
+                            >
+                            <fd-ui-icon name="edit" size="sm" />
+                        </span>
+                    </fd-ui-button>
+                    <span [class.overview__progress]="remaining() !== null">
+                        @if (remaining(); as left) {
+                            {{ copy.toGoal | translate }} {{ left.belowMinimum ? '<' : ''
+                            }}{{ left.value | localizedNumber: locale() : 0 : 2 }} {{ unit }}
+                        } @else {
+                            {{ remaining() === null ? noMeasurements : (copy.reached | translate) }}
+                        }
+                    </span>
+                }
+            </div>
+
+            <div class="overview__metric">
+                <span class="overview__label overview__label--index fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="accessibility_new" size="sm" />
+                    {{ copy.index | translate }}
+                </span>
+                @let indexValue = (bodyIndex?.value | localizedNumber: locale() : 0 : copy.digits) || '—';
+                <fd-ui-button
+                    type="button"
+                    variant="secondary"
+                    fill="text"
+                    [ariaLabel]="`${(copy.indexTitle | translate)} ${indexValue}`"
+                    [fdUiHint]="indexHint"
+                    [fdUiHintToggleOnClick]="true"
+                >
+                    <span class="overview__value fd-row fd-align-center fd-gap-xs">
+                        {{ indexValue }}
+                        <fd-ui-icon name="info_outline" size="sm" />
+                    </span>
+                </fd-ui-button>
+                <span class="fd-row fd-wrap fd-gap-xxs">
+                    {{ copy.height | translate }}
+                    @for (part of height(); track part.unit) {
+                        <span class="overview__height"
+                            >{{ part.value | localizedNumber: locale() : 0 : 1 }} {{ part.unit | translate }}</span
+                        >
+                    } @empty {
+                        —
+                    }
+                </span>
+                <ng-template #indexHint>
+                    <span class="fd-stack fd-gap-xxs">
+                        <strong>{{ bodyIndex?.status.labelKey ?? copy.indexTitle | translate }}</strong>
+                        {{ (bodyIndex ? copy.note : copy.missing) | translate }}
+                        {{ metric() === 'waist' && bodyIndex ? (bodyIndex.status.descriptionKey | translate) : '' }}
+                    </span>
+                </ng-template>
+            </div>
+        }
+    </section>
+</fd-ui-card>

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
-import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +10,6 @@ import { provideTranslateTesting } from '../../../testing/translate-testing.modu
 import type { UserDesiredWaistHttpResponse } from '../../shared/api/sdk/generated/model/user-desired-waist-http-response';
 import type { WaistEntryHttpResponse } from '../../shared/api/sdk/generated/model/waist-entry-http-response';
 import type { WaistHistoryPageSummaryHttpResponse } from '../../shared/api/sdk/generated/model/waist-history-page-summary-http-response';
-import { formatWaistHistoryDateInput } from './lib/waist-history-range.utils';
 import routes from './waist-history.routes';
 
 const WAIST_ROUTE = '/waist-history';
@@ -18,14 +17,15 @@ const WAIST_URL = environment.apiUrls.waists;
 const GOAL_URL = `${environment.apiUrls.users}/desired-waist`;
 const ENTRY_DIALOG = 'fd-waist-history-entry-dialog';
 const GOAL_DIALOG = 'fd-waist-history-goal-dialog';
-const ADD = 'button[aria-label="WAIST_HISTORY.QUICK_ADD"]';
-const CONFIGURE_GOAL = '.waist-history-page__goal-primary-action button';
+const CALENDAR = 'fd-measurement-history-calendar';
+const ENTRIES_LOADER = `${CALENDAR}[aria-busy="true"]`;
+const ADD = '[data-tour-id="waist-history-entry-action"] button';
+const CONFIGURE_GOAL = 'fd-waist-history-overview-card [data-tour-id="waist-history-goal"] button';
 const INITIAL_MEASUREMENT = 81;
 const SAVED_MEASUREMENT = 84;
 const ORIGINAL_TARGET = 79;
 const SAVED_TARGET = 75;
-const CHART_START = '2026-06-01';
-const CHART_END = '2026-06-30';
+const CURRENT_DAY = '2026-06-21';
 const INITIAL_ENTRY = {
     revision: 'initial-revision',
     id: 'previous-waist-entry',
@@ -37,7 +37,7 @@ const NEW_ENTRY = {
     ...INITIAL_ENTRY,
     revision: 'new-revision',
     id: 'new-waist-entry',
-    date: formatWaistHistoryDateInput(new Date()),
+    date: CURRENT_DAY,
     circumferenceCm: SAVED_MEASUREMENT,
 };
 const ORIGINAL_GOAL = {
@@ -54,29 +54,10 @@ const NEW_GOAL = {
 } satisfies UserDesiredWaistHttpResponse;
 
 describe('Waist history routed refresh ownership', () => {
-    beforeEach(() => {
-        vi.stubGlobal('matchMedia', (media: string) => ({
-            matches: false,
-            media,
-            onchange: null,
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            dispatchEvent: vi.fn(() => true),
-        }));
-        TestBed.configureTestingModule({
-            deferBlockBehavior: DeferBlockBehavior.Manual,
-            providers: [
-                provideRouter([{ path: 'waist-history', children: routes }]),
-                provideHttpClient(),
-                provideHttpClientTesting(),
-                provideTranslateTesting(),
-            ],
-        });
-    });
+    beforeEach(configureWaistHistory);
 
     afterEach(() => {
+        vi.useRealTimers();
         vi.unstubAllGlobals();
         TestBed.inject(HttpTestingController).verify();
     });
@@ -95,14 +76,46 @@ describe('Waist history routed refresh ownership', () => {
         expect(numberInput(GOAL_DIALOG).value).toBe(String(SAVED_TARGET));
     });
 
+    it('edits the calendar measurement using its original revision and updates the overview and day', async () => {
+        const harness = await openWaistHistoryAsync();
+        const day = `${CALENDAR} button[data-date="${INITIAL_ENTRY.date}"]`;
+        await openEditorAsync(harness, day, ENTRY_DIALOG);
+        expect(numberInput(ENTRY_DIALOG).value).toBe(String(INITIAL_MEASUREMENT));
+        await updateMeasurementAsync(harness);
+        harness.detectChanges();
+        expect(currentMeasurement(harness)).toContain(String(SAVED_MEASUREMENT));
+        expect(requiredHost(harness.routeNativeElement).querySelector(`${day} strong`)?.textContent).toBe(String(SAVED_MEASUREMENT));
+    });
+
+    it('keeps the loaded calendar visible and busy until the latest refresh completes', async () => {
+        const harness = await openWaistHistoryAsync();
+        const older = await saveMeasurementAsync(harness);
+        const latest = await saveGoalAsync(harness);
+        const host = requiredHost(harness.routeNativeElement);
+        expect(older.cancelled).toBe(true);
+        expect(host.querySelector(ENTRIES_LOADER)).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector(`${CALENDAR} fd-skeleton`)).toBeNull();
+        expect(currentMeasurement(harness)).toContain(String(INITIAL_MEASUREMENT));
+        latest.flush(pageSummary(NEW_ENTRY, NEW_GOAL));
+        harness.detectChanges();
+        expect(host.querySelector(ENTRIES_LOADER)).toBeNull();
+        expect(host.querySelector(`${CALENDAR} [data-date="${CURRENT_DAY}"] strong`)?.textContent).toBe(String(SAVED_MEASUREMENT));
+        expect(currentMeasurement(harness)).toContain(String(SAVED_MEASUREMENT));
+    });
+
     it('applies current body measurements even when a newer chart range read completes first', async () => {
         const harness = await openWaistHistoryAsync();
         const page = await saveMeasurementAsync(harness);
-        const period = findButtonByLabel(requiredHost(harness.routeNativeElement), 'fd-period-filter button', 'WAIST_HISTORY.RANGE_YEAR');
+        const host = requiredHost(harness.routeNativeElement);
+        const period = findButtonByLabel(host, 'fd-measurement-history-period button', 'MEASUREMENT_HISTORY.RANGE_WEEK');
         period.click();
         harness.detectChanges();
         const chart = expectHttp('GET', `${WAIST_URL}/summary`);
-        chart.flush([{ startDate: CHART_START, endDate: CHART_END, averageCircumferenceCm: SAVED_MEASUREMENT }]);
+        expect(chart.request.params.get('quantizationDays')).toBe('1');
+        chart.flush([
+            { startDate: INITIAL_ENTRY.date, endDate: INITIAL_ENTRY.date, averageCircumferenceCm: INITIAL_MEASUREMENT },
+            { startDate: CURRENT_DAY, endDate: CURRENT_DAY, averageCircumferenceCm: SAVED_MEASUREMENT },
+        ]);
         harness.detectChanges();
         expect(currentMeasurement(harness)).toContain(String(INITIAL_MEASUREMENT));
 
@@ -110,13 +123,43 @@ describe('Waist history routed refresh ownership', () => {
         harness.detectChanges();
 
         expect(period.getAttribute('aria-checked')).toBe('true');
+        expect(host.querySelectorAll('fd-measurement-history-plot .dot')).toHaveLength(2);
         expect(currentMeasurement(harness)).toContain(String(SAVED_MEASUREMENT));
         expect(pageError(harness).hidden).toBe(true);
     });
 });
 
+function configureWaistHistory(): void {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${CURRENT_DAY}T12:00:00`));
+    vi.stubGlobal('matchMedia', (media: string) => ({
+        matches: false,
+        media,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(() => true),
+    }));
+    TestBed.configureTestingModule({
+        providers: [
+            provideRouter([{ path: 'waist-history', children: routes }]),
+            provideHttpClient(),
+            provideHttpClientTesting(),
+            provideTranslateTesting(),
+        ],
+    });
+}
+
 async function openWaistHistoryAsync(): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create(WAIST_ROUTE);
+    const localeRequests = TestBed.inject(HttpTestingController).match(
+        request => request.method === 'GET' && /^\.\/assets\/i18n\/en\/(core|app)\.json(?:\?|$)/.test(request.url),
+    );
+    for (const request of localeRequests) {
+        request.flush({});
+    }
     expectHttp('GET', `${WAIST_URL}/page-summary`).flush(pageSummary(INITIAL_ENTRY, ORIGINAL_GOAL));
     harness.detectChanges();
     expect(currentMeasurement(harness)).toContain(String(INITIAL_MEASUREMENT));
@@ -133,6 +176,19 @@ async function saveMeasurementAsync(harness: RouterTestingHarness): Promise<Test
     request.flush(NEW_ENTRY);
     await waitUntilClosedAsync(harness, ENTRY_DIALOG);
     return expectHttp('GET', `${WAIST_URL}/page-summary`);
+}
+
+async function updateMeasurementAsync(harness: RouterTestingHarness): Promise<void> {
+    changeNumber(ENTRY_DIALOG, SAVED_MEASUREMENT);
+    harness.detectChanges();
+    click(requiredHost(document.querySelector(ENTRY_DIALOG)), 'button[type="submit"]');
+    const update = expectHttp('PUT', `${WAIST_URL}/${INITIAL_ENTRY.id}`);
+    expect(update.request.params.get('expectedRevision')).toBe(INITIAL_ENTRY.revision);
+    expect(update.request.body).toEqual({ date: `${INITIAL_ENTRY.date}T00:00:00.000Z`, circumferenceCm: SAVED_MEASUREMENT });
+    const edited = { ...INITIAL_ENTRY, revision: 'edited-revision', circumferenceCm: SAVED_MEASUREMENT };
+    update.flush(edited);
+    await waitUntilClosedAsync(harness, ENTRY_DIALOG);
+    expectHttp('GET', `${WAIST_URL}/page-summary`).flush(pageSummary(edited, ORIGINAL_GOAL));
 }
 
 async function saveGoalAsync(harness: RouterTestingHarness): Promise<TestRequest> {
@@ -168,14 +224,17 @@ function pageError(harness: RouterTestingHarness): HTMLElement {
 }
 
 function currentMeasurement(harness: RouterTestingHarness): string {
-    return requiredHost(harness.routeNativeElement).querySelector('.waist-history-page__metric-value')?.textContent.trim() ?? '';
+    return (
+        requiredHost(harness.routeNativeElement).querySelector('fd-waist-history-overview-card .overview__current')?.textContent.trim() ??
+        ''
+    );
 }
 
 async function openEditorAsync(harness: RouterTestingHarness, trigger: string, dialog: string): Promise<void> {
     click(requiredHost(harness.routeNativeElement), trigger);
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(document.querySelector(dialog)).not.toBeNull();
+        expect(document.querySelector(dialog)).toBeInstanceOf(HTMLElement);
     });
 }
 

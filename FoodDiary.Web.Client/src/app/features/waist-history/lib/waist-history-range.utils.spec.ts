@@ -26,7 +26,7 @@ describe('waist history range utils', () => {
     it('calculates preset ranges from the current date', () => {
         const localNoon = new Date('2026-05-15T12:00:00');
         expect(calculateWaistHistoryRangeDates('week', null, localNoon).start).toEqual(new Date('2026-05-09T12:00:00'));
-        expect(calculateWaistHistoryRangeDates('month', null, localNoon).start).toEqual(new Date('2026-04-15T12:00:00'));
+        expect(calculateWaistHistoryRangeDates('month', null, localNoon).start).toEqual(new Date('2026-05-01T00:00:00'));
         expect(calculateWaistHistoryRangeDates('quarter', null, localNoon).start).toEqual(new Date('2026-02-15T12:00:00'));
         expect(calculateWaistHistoryRangeDates('halfYear', null, localNoon).start).toEqual(new Date('2025-11-15T12:00:00'));
         expect(calculateWaistHistoryRangeDates('year', null, localNoon).start).toEqual(new Date('2025-05-16T12:00:00'));
@@ -45,21 +45,28 @@ describe('waist history range utils', () => {
 
     it('builds normalized filters and summary quantization', () => {
         const filters = buildWaistHistoryFiltersForRange('custom', {
-            start: new Date('2026-05-01T15:00:00Z'),
-            end: new Date('2026-05-15T10:00:00Z'),
+            start: new Date('2026-05-01T15:00:00'),
+            end: new Date('2026-05-15T10:00:00'),
         });
 
-        expect(filters.entriesParams).toEqual({
+        expect(filters.summaryParams).toEqual({
             dateFrom: '2026-05-01T00:00:00.000Z',
             dateTo: '2026-05-15T23:59:59.999Z',
-            sort: 'desc',
-            limit: 75,
+            quantizationDays: 1,
         });
-        expect(filters.summaryParams.quantizationDays).toBe(1);
+    });
+
+    it('preserves daily measurement dates when widening a month to three months', () => {
+        const filters = buildWaistHistoryFiltersForRange('quarter', null, new Date('2026-12-26T12:00:00'));
+        expect(filters.summaryParams).toEqual({
+            dateFrom: '2026-09-26T00:00:00.000Z',
+            dateTo: '2026-12-26T23:59:59.999Z',
+            quantizationDays: 1,
+        });
     });
 
     it('normalizes day boundaries and date input format', () => {
-        const date = new Date('2026-05-15T12:34:56Z');
+        const date = new Date('2026-05-15T12:34:56');
 
         expect(normalizeStartOfDay(date).toISOString()).toBe('2026-05-15T00:00:00.000Z');
         expect(normalizeEndOfDay(date).toISOString()).toBe('2026-05-15T23:59:59.999Z');

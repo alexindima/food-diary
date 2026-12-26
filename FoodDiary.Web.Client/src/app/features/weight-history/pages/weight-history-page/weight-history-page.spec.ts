@@ -175,8 +175,8 @@ describe('Weight history page retry actions', () => {
         const pending = new Subject<WeightEntrySummaryPoint[]>();
         load.mockReturnValueOnce(throwError(() => new Error('Chart unavailable'))).mockReturnValueOnce(pending);
         const root = fixture.nativeElement as HTMLElement;
-        const week = Array.from(root.querySelectorAll<HTMLButtonElement>('fd-weight-history-period button')).find(
-            button => button.textContent.trim() === 'WEIGHT_HISTORY.RANGE_WEEK',
+        const week = Array.from(root.querySelectorAll<HTMLButtonElement>('fd-measurement-history-period button')).find(
+            button => button.textContent.trim() === 'MEASUREMENT_HISTORY.RANGE_WEEK',
         );
         if (week === undefined) {
             throw new Error('Expected the weekly chart filter');
@@ -187,7 +187,7 @@ describe('Weight history page retry actions', () => {
         const failedFilters = load.mock.lastCall?.[0];
         expect(week.getAttribute('aria-checked')).toBe('true');
         expect(failedFilters).toBeDefined();
-        const banner = root.querySelector<HTMLElement>('fd-weight-history-chart-card .empty');
+        const banner = root.querySelector<HTMLElement>('fd-measurement-history-chart .empty');
         if (banner === null) {
             throw new Error('Expected the chart error banner');
         }
@@ -199,17 +199,17 @@ describe('Weight history page retry actions', () => {
         fixture.detectChanges();
         expect(load.mock.calls.map(([filters]) => filters)).toEqual([failedFilters, failedFilters]);
         expect(banner.isConnected).toBe(false);
-        expect(root.querySelector('fd-weight-history-chart-card .trend')?.getAttribute('aria-busy')).toBe('true');
-        expect(root.querySelector('fd-weight-history-calendar-card')?.textContent).toContain(String(ENTRY.weightKg));
+        expect(root.querySelector('fd-measurement-history-chart .trend')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('fd-measurement-history-calendar')?.textContent).toContain(String(ENTRY.weightKg));
 
         const today = calendarDate(formatDateInputValue(context.facade.todayDate()));
         pending.next([{ startDate: today, endDate: today, averageWeightKg: FIXTURE_CURRENT_MEASUREMENT }]);
         pending.complete();
         fixture.detectChanges();
-        const chart = root.querySelector('fd-weight-history-chart-card .change');
-        expect(root.querySelectorAll('fd-weight-history-plot .dot')).toHaveLength(1);
+        const chart = root.querySelector('fd-measurement-history-chart .change');
+        expect(root.querySelectorAll('fd-measurement-history-plot .dot')).toHaveLength(1);
         expect(chart?.textContent).toContain(String(FIXTURE_CURRENT_MEASUREMENT));
-        expect(root.querySelector('fd-weight-history-chart-card [role="status"]')).toBeNull();
+        expect(root.querySelector('fd-measurement-history-chart [role="status"]')).toBeNull();
         expect(pageLoad).toHaveBeenCalledTimes(pageLoadCount);
     });
 });
@@ -256,7 +256,7 @@ describe('History dialogs and actions', () => {
         const { fixture, component } = context;
         const root = fixture.nativeElement as HTMLElement;
         expect(root.querySelector('fd-weight-history-overview-card')).not.toBeNull();
-        expect(root.querySelector('fd-weight-history-calendar-card')).not.toBeNull();
+        expect(root.querySelector('fd-measurement-history-calendar')).not.toBeNull();
         expect(root.textContent).toContain('80');
         expect(component['facade'].chartPoints()).toEqual([]);
     });

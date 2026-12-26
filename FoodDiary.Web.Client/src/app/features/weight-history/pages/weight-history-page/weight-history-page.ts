@@ -23,6 +23,8 @@ import {
     ConfirmDeleteDialogComponent,
     type ConfirmDeleteDialogData,
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
+import { MeasurementHistoryCalendarComponent } from '../../../../components/shared/measurement-history-calendar/measurement-history-calendar';
+import { MeasurementHistoryChartComponent } from '../../../../components/shared/measurement-history-chart/measurement-history-chart';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
 import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
@@ -39,8 +41,6 @@ import { CurrentLocalDayService } from '../../../../shared/platform/current-loca
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
-import { WeightHistoryCalendarCardComponent } from '../../components/weight-history-calendar-card/weight-history-calendar-card';
-import { WeightHistoryChartCardComponent } from '../../components/weight-history-chart-card/weight-history-chart-card';
 import { WeightHistoryOverviewCardComponent } from '../../components/weight-history-overview-card/weight-history-overview-card';
 import { WeightGoalHistoryDialogComponent } from '../../dialogs/weight-goal-history-dialog/weight-goal-history-dialog';
 import {
@@ -67,8 +67,8 @@ import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
-        WeightHistoryChartCardComponent,
-        WeightHistoryCalendarCardComponent,
+        MeasurementHistoryChartComponent,
+        MeasurementHistoryCalendarComponent,
         WeightHistoryOverviewCardComponent,
     ],
     templateUrl: './weight-history-page.html',

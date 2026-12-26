@@ -9,6 +9,7 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 
 import { MeasurementUnitPipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { MAX_WAIST_CM, MIN_WAIST_CM, WAIST_INPUT_FRACTION_DIGITS } from '../../lib/waist-history.constants';
 
 @Component({
@@ -28,12 +29,14 @@ import { MAX_WAIST_CM, MIN_WAIST_CM, WAIST_INPUT_FRACTION_DIGITS } from '../../l
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryFormCardComponent {
+    protected readonly today = inject(CurrentLocalDayService).today;
     protected readonly measurements = inject(MeasurementSystemService);
     public readonly form = input.required<FieldTree<{ date: string; circumference: string }>>();
     public readonly isSaving = input.required<boolean>();
     public readonly isEditing = input.required<boolean>();
     public readonly error = input<string | null>(null);
 
+    public readonly removeEntry = output();
     public readonly editCancel = output();
 
     protected readonly dateError = computed(() => {

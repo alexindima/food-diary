@@ -1,0 +1,110 @@
+<fd-ui-card>
+    <div class="calendar" [attr.aria-busy]="isLoading() || isRefreshing()">
+        @if (isLoading()) {
+            <div class="calendar__heading fd-row fd-align-center fd-justify-between">
+                <fd-skeleton width="6rem" />
+                <fd-skeleton width="5rem" />
+            </div>
+            <div class="calendar__month fd-row fd-align-center fd-justify-center">
+                <fd-skeleton width="7rem" />
+            </div>
+            <div class="calendar__days">
+                <fd-skeleton class="calendar__week-placeholder" />
+                @for (day of calendar().days; track day.iso) {
+                    <fd-skeleton variant="rect" height="100%" [style.grid-column-start]="day.column" />
+                }
+            </div>
+            <div class="calendar__summary fd-row fd-align-center">
+                <fd-skeleton width="100%" />
+            </div>
+        } @else {
+            @let unit = unitKey() | translate;
+            @let item = summary();
+            @let edit = 'MEASUREMENT_HISTORY.EDIT' | translate;
+            @let add = 'MEASUREMENT_HISTORY.QUICK_ADD' | translate;
+            <div class="calendar__heading fd-row fd-align-center fd-justify-between fd-gap-xxs">
+                <h2 class="calendar__title fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="calendar_month" />
+                    {{ 'MEASUREMENT_HISTORY.CALENDAR_TITLE' | translate }}
+                </h2>
+                <fd-ui-button size="xs" fill="text" (click)="showAll.emit()">
+                    {{ 'MEASUREMENT_HISTORY.CALENDAR_ALL' | translate }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </fd-ui-button>
+            </div>
+            <div class="calendar__month fd-row fd-align-center fd-justify-between">
+                <fd-ui-button
+                    size="sm"
+                    fill="text"
+                    icon="chevron_left"
+                    [ariaLabel]="'CALENDAR.PREVIOUS_MONTH' | translate"
+                    (click)="shiftMonth.emit(-1)"
+                />
+                <h3 aria-live="polite">{{ calendar().title }}</h3>
+                <fd-ui-button
+                    size="sm"
+                    fill="text"
+                    icon="chevron_right"
+                    [ariaLabel]="'CALENDAR.NEXT_MONTH' | translate"
+                    [disabled]="isCurrentMonth()"
+                    [disabledReason]="'CALENDAR.OUTSIDE_RANGE' | translate"
+                    (click)="shiftMonth.emit(1)"
+                />
+            </div>
+            <div class="calendar__days" role="group" [attr.aria-label]="calendar().title" [class.calendar__days--busy]="isRefreshing()">
+                @for (weekday of calendar().weekdays; track weekday) {
+                    <span class="calendar__weekday" aria-hidden="true">{{ weekday }}</span>
+                }
+                <!-- fd-ui-calendar supports dot markers only. Measurement cells also show values and preview the matching chart point. -->
+                @for (day of days(); track day.iso) {
+                    @let action = day.entry ? `${day.entry.value} ${unit}, ${edit}` : add;
+                    <button
+                        #dayButton
+                        type="button"
+                        class="calendar__day"
+                        [class.calendar__day--measured]="day.entry !== null"
+                        [class.calendar__day--active]="item?.iso === day.iso"
+                        [style.grid-column-start]="day.column"
+                        [disabled]="day.future || isRefreshing() || hasError()"
+                        [attr.data-date]="day.iso"
+                        [attr.tabindex]="tabStop() === day.iso ? 0 : -1"
+                        [attr.aria-current]="day.iso === today() ? 'date' : null"
+                        [attr.aria-label]="day.future ? day.label : `${day.label}, ${action}`"
+                        (pointerenter)="highlightDate.emit(day.entry ? day.iso : null)"
+                        (pointerleave)="highlightDate.emit(null)"
+                        (focus)="focusDay(day.iso, day.entry !== null)"
+                        (blur)="highlightDate.emit(null)"
+                        (keydown)="navigate($event, $index)"
+                        (click)="selectDate.emit(day.iso)"
+                    >
+                        {{ day.day }}
+                        <strong [style.--measurement-characters]="day.entry?.cellValue?.length">{{ day.entry?.cellValue }}</strong>
+                    </button>
+                }
+            </div>
+            <div class="calendar__summary fd-row fd-align-center fd-justify-between fd-gap-xxs">
+                @if (isRefreshing()) {
+                    <fd-ui-loader />
+                } @else if (hasError()) {
+                    <span role="alert">{{ 'MEASUREMENT_HISTORY.ERROR_LOAD_CALENDAR' | translate }}</span>
+                    <fd-ui-button size="xs" fill="text" (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+                } @else if (item) {
+                    <span class="calendar__date fd-row fd-align-center fd-gap-xxs">{{
+                        item.date | calendarDate: dayPattern() : language()
+                    }}</span>
+                    <strong>{{ item.value }} {{ unit }}</strong>
+                    <span
+                        class="calendar__delta fd-row fd-align-center fd-gap-xxs"
+                        [fdUiHint]="item.delta === null ? null : ('MEASUREMENT_HISTORY.CHANGE_HINT' | translate)"
+                        [attr.tabindex]="item.delta === null ? null : 0"
+                    >
+                        <fd-ui-icon size="sm" [name]="item.icon" [hidden]="item.delta === null" />
+                        {{ item.delta === null ? ('MEASUREMENT_HISTORY.CALENDAR_FIRST' | translate) : `${item.delta} ${unit}` }}
+                    </span>
+                } @else {
+                    <span>{{ 'MEASUREMENT_HISTORY.CALENDAR_EMPTY' | translate }}</span>
+                }
+            </div>
+        }
+    </div>
+</fd-ui-card>

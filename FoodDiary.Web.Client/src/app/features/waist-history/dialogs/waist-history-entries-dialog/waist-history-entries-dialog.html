@@ -16,8 +16,8 @@
                     class="waist-history-page__entry-change fd-ui-caption"
                     [fdUiHint]="item.change === null ? null : ('WAIST_HISTORY.CHANGE_HINT' | translate)"
                     [attr.tabindex]="item.change === null ? null : 0"
-                    [class.waist-history-page__entry-change--loss]="item.change !== null && item.change < 0"
-                    [class.waist-history-page__entry-change--gain]="item.change !== null && item.change > 0"
+                    [class.waist-history-page__entry-change--loss]="item.tone === 'positive'"
+                    [class.waist-history-page__entry-change--gain]="item.tone === 'negative'"
                 >
                     @if (item.change === null) {
                         —

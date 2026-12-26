@@ -10,6 +10,7 @@
         [isSaving]="isSaving()"
         [isEditing]="isEditing()"
         [error]="error()"
+        (removeEntry)="requestRemoval()"
         (editCancel)="close()"
     />
 </fd-ui-dialog>

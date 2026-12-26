@@ -7,11 +7,12 @@ import { finalize, firstValueFrom, tap } from 'rxjs';
 import { UserService } from '../../../shared/api/user.service';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { translatedMessage } from '../../../shared/i18n/translated-message';
-import { compareDatesDesc } from '../../../shared/lib/local-date.utils';
-import { measurementDateInputValue, measurementMonthRange, toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
+import { measurementDateInputValue, toMeasurementDateIso } from '../../../shared/lib/measurement-date.utils';
 import { parseDecimalInput } from '../../../shared/lib/number.utils';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
-import { RECENT_MEASUREMENT_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
+import { MEASUREMENT_CALENDAR_FETCH_LIMIT } from '../../../shared/measurements/measurement-history.constants';
+import { MeasurementHistoryCalendar } from '../../../shared/measurements/measurement-history-calendar';
+import { injectMeasurementHistoryDay } from '../../../shared/measurements/measurement-history-day';
 import { type MeasurementSystem, MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../shared/models/semantics/date-value';
 import type { DesiredWaistResponse, WaistGoalHistoryItem } from '../../../shared/models/user.data';
@@ -21,20 +22,11 @@ import type {
     WaistEntrySummaryFilters,
     WaistEntrySummaryPoint,
 } from '../../../shared/models/waist-entry.data';
-import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { createHistorySummary, type HistorySummaryRequest } from '../../../shared/state/history-summary';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { WaistEntriesService } from '../api/waist-entries.service';
 import { MAX_DESIRED_WAIST_CM, MAX_WAIST_CM, MIN_WAIST_CM, WAIST_INPUT_FRACTION_DIGITS } from './waist-history.constants';
-import type { WaistHistoryCustomRange, WaistHistoryDateRange, WaistHistoryRange } from './waist-history.types';
-import { buildWaistHistoryChartPoints } from './waist-history-chart.mapper';
-import {
-    buildDefaultWaistHistoryCustomRange,
-    buildWaistHistoryFiltersForRange,
-    calculateWaistHistoryRangeDates,
-    formatWaistHistoryDateInput,
-    isWaistHistoryRange,
-} from './waist-history-range.utils';
+import { buildWaistHistoryChartPeriod, buildWaistHistoryChartPoints } from './waist-history-chart.mapper';
 import { buildWhtViewModel } from './waist-history-wht.mapper';
 
 type WaistEntryFormModel = {
@@ -44,10 +36,6 @@ type WaistEntryFormModel = {
 
 type DesiredWaistFormModel = {
     circumference: string;
-};
-
-type WaistCustomRangeFormModel = {
-    range: WaistHistoryCustomRange | null;
 };
 
 type PageRead = HistorySummaryRequest<WaistEntrySummaryFilters> & { pageVersion: number };
@@ -60,11 +48,10 @@ export class WaistHistoryFacade {
     private readonly translate = inject(TranslateService);
     private readonly measurements = inject(MeasurementSystemService);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly localDay = inject(CurrentLocalDayService);
+    public readonly todayDate = injectMeasurementHistoryDay(computed(() => this.userService.user()?.timeZoneId));
 
-    private readonly defaultRange: WaistHistoryRange = 'month';
     private readonly editingEntry = signal<WaistEntry | null>(null);
-    private readonly userHeightCm = signal<number | null>(null);
+    public readonly userHeightCm = signal<number | null>(null);
     private readonly initialized = signal(false);
     private lastLoadedRangeKey: string | null = null;
     private pageRequestVersion = 0;
@@ -77,12 +64,25 @@ export class WaistHistoryFacade {
     );
     private currentMeasurementSystem: MeasurementSystem = this.measurements.system();
 
-    public readonly selectedRange = signal<WaistHistoryRange>(this.defaultRange);
-    public readonly currentRange = computed<WaistHistoryDateRange>(() =>
-        calculateWaistHistoryRangeDates(this.selectedRange(), this.customRangeModel().range, this.localDay.today()),
-    );
     public readonly entries = signal<WaistEntry[]>([]);
+    public readonly latestEntry = signal<WaistEntry | null>(null);
     public readonly isLoading = signal(false);
+    private readonly loadedPage = signal(false);
+    public readonly initialLoading = computed(() => !this.loadedPage() && this.isLoading());
+
+    private readonly calendar = new MeasurementHistoryCalendar(this.todayDate, this.entries, (dateTo, limit) =>
+        this.waistEntriesService.getHistoryPage(dateTo, limit),
+    );
+    public readonly today = this.calendar.today;
+    public readonly selectedRange = this.calendar.selectedRange;
+    public readonly currentRange = this.calendar.currentRange;
+    public readonly customRangeModel = this.calendar.customRangeModel;
+    public readonly entriesDescending = this.calendar.entriesDescending;
+    public readonly calendarMonth = this.calendar.month;
+    public readonly calendarLoading = this.calendar.loading;
+    public readonly calendarError = this.calendar.failed;
+    public readonly calendarEntries = this.calendar.visibleEntries;
+
     public readonly isSaving = signal(false);
     private readonly entryErrorKey = signal<string | null>(null);
     public readonly entryError = translatedMessage(this.translate, this.entryErrorKey);
@@ -93,11 +93,10 @@ export class WaistHistoryFacade {
     public readonly entrySaveVersion = signal(0);
     public readonly isEditing = signal(false);
     public readonly summaryPoints = this.summary.points;
-    public readonly rollingMonthSummaryPoints = this.summary.monthPoints;
+    public readonly chartPeriod = computed(() => buildWaistHistoryChartPeriod(this.summary.appliedFilters()));
     public readonly isSummaryLoading = this.summary.loading;
     public readonly pageLoadError = signal(false);
     public readonly summaryLoadError = this.summary.failed;
-    public readonly customRangeModel = signal<WaistCustomRangeFormModel>({ range: null });
     public readonly customRangeForm = form(this.customRangeModel);
     public readonly waistGoal = signal<DesiredWaistResponse>({ desiredWaistCm: null, startWaistCm: null, startedAtUtc: null });
     public readonly desiredWaistCm = computed(() => this.waistGoal().desiredWaistCm);
@@ -106,7 +105,6 @@ export class WaistHistoryFacade {
     public readonly lastCompletedWaistGoal = computed(() => this.waistGoalHistory().find(goal => goal.status !== 'Active') ?? null);
     public readonly isDesiredWaistSaving = signal(false);
     public readonly desiredWaistSaveVersion = signal(0);
-    public readonly latestEntry = signal<WaistEntry | null>(null);
     private goalDraftRevision?: string;
     public readonly desiredWaistModel = signal<DesiredWaistFormModel>({ circumference: '' });
     public readonly desiredWaistForm = form(this.desiredWaistModel, path => {
@@ -117,7 +115,7 @@ export class WaistHistoryFacade {
     });
 
     public readonly formModel = signal<WaistEntryFormModel>({
-        date: formatWaistHistoryDateInput(new Date()),
+        date: this.today(),
         circumference: '',
     });
     private readonly submitWaistEntryFormAsync = async (): Promise<void> => {
@@ -144,8 +142,6 @@ export class WaistHistoryFacade {
             },
         },
     );
-
-    public readonly entriesDescending = computed(() => [...this.entries()].sort((a, b) => compareDatesDesc(a.date, b.date)));
 
     public readonly chartPoints = computed(() =>
         buildWaistHistoryChartPoints(this.summaryPoints(), resolveTranslateLanguage(this.translate)),
@@ -174,17 +170,11 @@ export class WaistHistoryFacade {
             this.syncDisplayForms();
         });
 
-        let lastSummaryDay = this.localDay.today();
         effect(() => {
             if (!this.initialized()) {
                 return;
             }
 
-            const today = this.localDay.today();
-            if (today !== lastSummaryDay) {
-                lastSummaryDay = today;
-                this.loadRollingMonthSummaryIfNeeded();
-            }
             const range = this.selectedRange();
             const customRange = this.customRangeModel().range;
 
@@ -263,7 +253,6 @@ export class WaistHistoryFacade {
             this.entrySaveVersion.update(version => version + 1);
             this.invalidation.reportBodyMetricMutation();
             this.loadPageSummary();
-            this.loadRollingMonthSummaryIfNeeded();
             if (original !== null) {
                 this.resetEditingState();
                 return;
@@ -275,22 +264,22 @@ export class WaistHistoryFacade {
         }
     }
 
+    public startAdd(date = this.today()): void {
+        this.resetEditingState();
+        this.form().reset({ date, circumference: this.formatDisplayWaist(this.latestWaist()) });
+    }
+
     public startEdit(entry: WaistEntry): void {
         this.isEditing.set(true);
         this.editingEntry.set(entry);
-        this.formModel.set({
+        this.form().reset({
             date: measurementDateInputValue(entry.date),
             circumference: this.formatDisplayWaist(entry.circumferenceCm),
         });
     }
 
     public cancelEdit(): void {
-        this.resetEditingState();
-        const latest = this.entriesDescending()[0];
-        this.formModel.set({
-            date: formatWaistHistoryDateInput(new Date()),
-            circumference: this.formatDisplayWaist(latest?.circumferenceCm ?? null),
-        });
+        this.startAdd();
     }
 
     public deleteEntry(entry: WaistEntry): void {
@@ -311,7 +300,6 @@ export class WaistHistoryFacade {
                 next: () => {
                     this.invalidation.reportBodyMetricMutation();
                     this.loadPageSummary();
-                    this.loadRollingMonthSummaryIfNeeded();
                     if (this.editingEntry()?.id === entry.id) {
                         this.resetEditingState();
                     }
@@ -324,6 +312,11 @@ export class WaistHistoryFacade {
                     this.deleteErrorKey.set('WAIST_HISTORY.ERROR_DELETE_ENTRY');
                 },
             });
+    }
+
+    public resetDesiredWaistDraft(): void {
+        this.goalDraftRevision = this.waistGoal().revision;
+        this.desiredWaistForm().reset({ circumference: this.formatDisplayWaist(this.desiredWaistCm()) });
     }
 
     public saveDesiredWaist(): void {
@@ -349,8 +342,7 @@ export class WaistHistoryFacade {
                 next: goal => {
                     this.invalidation.reportGoalMutation();
                     this.waistGoal.set(goal);
-                    this.goalDraftRevision = goal.revision;
-                    this.desiredWaistForm().reset({ circumference: this.formatDisplayWaist(goal.desiredWaistCm) });
+                    this.resetDesiredWaistDraft();
                     this.desiredWaistSaveVersion.update(version => version + 1);
                     this.loadPageSummary();
                 },
@@ -378,8 +370,7 @@ export class WaistHistoryFacade {
                 next: goal => {
                     this.invalidation.reportGoalMutation();
                     this.waistGoal.set(goal);
-                    this.goalDraftRevision = goal.revision;
-                    this.desiredWaistForm().reset({ circumference: '' });
+                    this.resetDesiredWaistDraft();
                     this.desiredWaistSaveVersion.update(version => version + 1);
                     this.loadPageSummary();
                 },
@@ -390,30 +381,19 @@ export class WaistHistoryFacade {
     }
 
     public showLatestMeasurement(): void {
-        const date = this.latestWaistDate();
-        const range = date === null ? null : measurementMonthRange(date);
-        if (range !== null) {
-            this.customRangeModel.set({ range });
-            this.changeRange('custom');
-        }
+        this.calendar.showMeasurement(this.latestWaistDate());
+    }
+
+    public shiftMonth(offset: number): void {
+        this.calendar.shiftMonth(offset);
+    }
+
+    public retryCalendarLoad(): void {
+        this.calendar.retry();
     }
 
     public changeRange(value: string): void {
-        if (!isWaistHistoryRange(value) || value === this.selectedRange()) {
-            return;
-        }
-
-        this.selectedRange.set(value);
-
-        if (value === 'custom') {
-            const current = this.customRangeModel().range;
-            if (current?.start === undefined || current.start === null || current.end === null) {
-                this.customRangeModel.set({ range: buildDefaultWaistHistoryCustomRange() });
-            }
-            return;
-        }
-
-        this.customRangeModel.set({ range: null });
+        this.calendar.changeRange(value);
     }
 
     private parseDesiredWaist(value: string): number | null | undefined {
@@ -442,7 +422,6 @@ export class WaistHistoryFacade {
             return;
         }
         this.loadPageSummary();
-        this.loadRollingMonthSummaryIfNeeded();
     }
 
     public retrySummaryLoad(): void {
@@ -452,39 +431,31 @@ export class WaistHistoryFacade {
     }
 
     private loadEntries(force = false): void {
-        const { summaryParams, rangeKey } = buildWaistHistoryFiltersForRange(
-            this.selectedRange(),
-            this.customRangeModel().range,
-            this.localDay.today(),
-        );
+        const { summaryParams, rangeKey } = this.calendar.filters();
 
         if (!force && rangeKey === this.lastLoadedRangeKey) {
             return;
         }
 
         this.lastLoadedRangeKey = rangeKey;
-        this.summary.load(summaryParams, this.selectedRange() === 'month');
+        this.summary.load(summaryParams, false);
     }
 
     private loadPageSummary(): void {
-        const { summaryParams, rangeKey } = buildWaistHistoryFiltersForRange(
-            this.selectedRange(),
-            this.customRangeModel().range,
-            this.localDay.today(),
-        );
+        const { summaryParams, rangeKey } = this.calendar.filters();
         this.lastLoadedRangeKey = rangeKey;
         const pageRequestVersion = ++this.pageRequestVersion;
         this.pageLoadError.set(false);
         this.isLoading.set(true);
         this.requestedPage.set({
-            ...this.summary.beginPage(summaryParams, this.selectedRange() === 'month'),
+            ...this.summary.beginPage(summaryParams, false),
             pageVersion: pageRequestVersion,
         });
     }
 
     private readPageSummary(request: PageRead): ReturnType<WaistEntriesService['getPageSummary']> {
         const { filters, pageVersion: pageRequestVersion } = request;
-        return this.waistEntriesService.getPageSummary({ ...filters, entriesLimit: RECENT_MEASUREMENT_FETCH_LIMIT }).pipe(
+        return this.waistEntriesService.getPageSummary({ ...filters, entriesLimit: MEASUREMENT_CALENDAR_FETCH_LIMIT }).pipe(
             tap({
                 next: page => {
                     if (pageRequestVersion !== this.pageRequestVersion) {
@@ -492,6 +463,7 @@ export class WaistHistoryFacade {
                     }
                     const latestEntry = page.latest;
                     this.entries.set(page.entries);
+                    this.loadedPage.set(true);
                     this.latestEntry.set(latestEntry);
                     this.summary.accept(request, page.summary);
                     this.userHeightCm.set(page.heightCm);
@@ -501,7 +473,7 @@ export class WaistHistoryFacade {
                         this.goalDraftRevision = page.goal.revision;
                         this.desiredWaistModel.set({ circumference: this.formatDisplayWaist(page.goal.desiredWaistCm) });
                     }
-                    if (!this.isEditing()) {
+                    if (!this.isEditing() && !this.form().dirty()) {
                         this.form.circumference().value.set(this.formatDisplayWaist(latestEntry?.circumferenceCm ?? null));
                     }
                 },
@@ -529,15 +501,6 @@ export class WaistHistoryFacade {
         return this.userService.getWaistGoalHistoryPage(cursor);
     }
 
-    private loadRollingMonthSummaryIfNeeded(): void {
-        if (this.selectedRange() === 'month') {
-            return;
-        }
-
-        const { summaryParams } = buildWaistHistoryFiltersForRange('month', null, this.localDay.today());
-        this.summary.loadMonth(summaryParams);
-    }
-
     private buildPayload(): CreateWaistEntryPayload | null {
         const { date: rawDate, circumference: rawCircumference } = this.formModel();
         const date = toMeasurementDateIso(rawDate);
@@ -560,7 +523,7 @@ export class WaistHistoryFacade {
     private resetEditingState(): void {
         this.isEditing.set(false);
         this.editingEntry.set(null);
-        this.form.date().value.set(formatWaistHistoryDateInput(new Date()));
+        this.form.date().value.set(this.today());
     }
 
     private syncDisplayForms(): void {

@@ -1,19 +1,20 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
-    computed,
     DestroyRef,
     effect,
     inject,
     input,
+    linkedSignal,
     untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiCardComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { take } from 'rxjs';
@@ -22,32 +23,34 @@ import {
     ConfirmDeleteDialogComponent,
     type ConfirmDeleteDialogData,
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
+import { MeasurementHistoryCalendarComponent } from '../../../../components/shared/measurement-history-calendar/measurement-history-calendar';
+import { MeasurementHistoryChartComponent } from '../../../../components/shared/measurement-history-chart/measurement-history-chart';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { PeriodFilterComponent } from '../../../../components/shared/period-filter/period-filter';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
+import { NavigationService } from '../../../../services/navigation.service';
 import { connectDevelopmentScreen } from '../../../../shared/development/development-tools';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
-import { formatMeasurementDateLabel } from '../../../../shared/lib/measurement-date.utils';
+import { formatMeasurementDateLabel, measurementDateInputValue, toMeasurementDateIso } from '../../../../shared/lib/measurement-date.utils';
 import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { WaistEntry } from '../../../../shared/models/waist-entry.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
-import { WaistHistoryChartCardComponent } from '../../components/waist-history-chart-card/waist-history-chart-card';
-import { WaistHistoryEntriesCardComponent } from '../../components/waist-history-entries-card/waist-history-entries-card';
-import { WaistHistoryGoalCardComponent } from '../../components/waist-history-goal-card/waist-history-goal-card';
+import { WaistHistoryOverviewCardComponent } from '../../components/waist-history-overview-card/waist-history-overview-card';
 import { WaistGoalHistoryDialogComponent } from '../../dialogs/waist-goal-history-dialog/waist-goal-history-dialog';
 import {
     WaistHistoryEntriesDialogComponent,
+    type WaistHistoryEntriesDialogData,
     type WaistHistoryEntriesDialogResult,
 } from '../../dialogs/waist-history-entries-dialog/waist-history-entries-dialog';
 import { WaistHistoryEntryDialogComponent } from '../../dialogs/waist-history-entry-dialog/waist-history-entry-dialog';
 import { WaistHistoryGoalDialogComponent } from '../../dialogs/waist-history-goal-dialog/waist-history-goal-dialog';
 import { WaistHistoryFacade } from '../../lib/waist-history.facade';
-import { WAIST_HISTORY_RANGE_TABS } from '../../lib/waist-history-page.config';
 import { WAIST_HISTORY_TOUR } from './waist-history-tour';
 
 @Component({
@@ -58,16 +61,15 @@ import { WAIST_HISTORY_TOUR } from './waist-history-tour';
         TranslatePipe,
         LocalizedNumberPipe,
         FdUiHintDirective,
-        FdUiCardComponent,
-        FdUiIconComponent,
+        NgTemplateOutlet,
+        PageSkeletonComponent,
         FdUiButtonComponent,
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
-        PeriodFilterComponent,
-        WaistHistoryChartCardComponent,
-        WaistHistoryEntriesCardComponent,
-        WaistHistoryGoalCardComponent,
+        MeasurementHistoryChartComponent,
+        MeasurementHistoryCalendarComponent,
+        WaistHistoryOverviewCardComponent,
     ],
     templateUrl: './waist-history-page.html',
     styleUrl: './waist-history-page.scss',
@@ -76,80 +78,33 @@ import { WAIST_HISTORY_TOUR } from './waist-history-tour';
 })
 export class WaistHistoryPageComponent {
     protected readonly measurements = inject(MeasurementSystemService);
-    private readonly facade = inject(WaistHistoryFacade);
+    private readonly navigationService = inject(NavigationService);
+    protected readonly facade = inject(WaistHistoryFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
+    private readonly viewportService = inject(ViewportService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
-    private readonly viewportService = inject(ViewportService);
+
+    private readonly measurementProviders = [
+        { provide: WaistHistoryFacade, useValue: this.facade },
+        { provide: CurrentLocalDayService, useValue: { today: this.facade.todayDate } },
+    ];
 
     public readonly addEntry = input(false, { transform: booleanAttribute });
 
     protected readonly locale = injectCurrentLanguage();
 
-    protected readonly selectedRange = this.facade.selectedRange;
-    protected readonly currentRange = this.facade.currentRange;
-    protected readonly isLoading = this.facade.isLoading;
-    protected readonly deleteError = this.facade.deleteError;
-    protected readonly pageLoadError = this.facade.pageLoadError;
-    protected readonly summaryLoadError = this.facade.summaryLoadError;
-    protected readonly retryPageLoad = (): void => {
-        this.facade.retryPageLoad();
-    };
-    protected readonly retrySummaryLoad = (): void => {
-        this.facade.retrySummaryLoad();
-    };
-    protected readonly isSummaryLoading = this.facade.isSummaryLoading;
-    protected readonly customRangeForm = this.facade.customRangeForm;
-    protected readonly desiredWaistCm = this.facade.desiredWaistCm;
-    protected readonly waistGoal = this.facade.waistGoal;
     protected readonly latestWaist = this.facade.latestWaist;
-    protected readonly latestWaistDate = this.facade.latestWaistDate;
-    protected readonly hasCompletedWaistGoals = this.facade.hasCompletedWaistGoals;
-    protected readonly lastCompletedWaistGoal = this.facade.lastCompletedWaistGoal;
-    protected readonly entriesDescending = this.facade.entriesDescending;
-    protected readonly chartPoints = this.facade.chartPoints;
-    protected readonly whtViewModel = this.facade.whtViewModel;
+    protected readonly desiredWaistCm = this.facade.desiredWaistCm;
     protected readonly isMobileView = this.viewportService.isMobile;
-
-    protected readonly waistChange = computed<{ value: number; tone: 'positive' | 'negative' | 'neutral' } | null>(() => {
-        const values = this.facade
-            .rollingMonthSummaryPoints()
-            .map(point => point.averageCircumferenceCm)
-            .filter(value => value > 0);
-        const first = values.at(0);
-        const latest = values.at(-1);
-        if (first === undefined || latest === undefined || values.length < 2) {
-            return null;
-        }
-
-        const value = latest - first;
-        const goal = this.desiredWaistCm();
-        const tone =
-            value === 0 || goal === null || latest === goal
-                ? 'neutral'
-                : Math.sign(value) === Math.sign(goal - latest)
-                  ? 'positive'
-                  : 'negative';
-        return { value, tone };
+    protected readonly highlightedDate = linkedSignal({
+        source: this.facade.currentRange,
+        computation: (): string | null => null,
     });
-
-    protected readonly waistToGoal = computed(() => {
-        const current = this.latestWaist();
-        const goal = this.desiredWaistCm();
-        const start = this.waistGoal().startWaistCm;
-        if (current === null || goal === null || start === null) {
-            return null;
-        }
-
-        const direction = Math.sign(goal - start);
-        return direction === 0 ? Math.abs(goal - current) : Math.max(0, (goal - current) * direction);
-    });
-
-    protected readonly rangeTabs = WAIST_HISTORY_RANGE_TABS;
 
     public constructor() {
         connectDevelopmentScreen({
@@ -181,9 +136,25 @@ export class WaistHistoryPageComponent {
         });
     }
 
+    protected navigateBack(): void {
+        void this.navigationService.navigateToHomeAsync();
+    }
+
     protected startEdit(entry: WaistEntry): void {
-        this.facade.startEdit(entry);
-        this.openEntryDialog();
+        this.openEntryDialog(undefined, entry);
+    }
+
+    protected selectDate(date: string): void {
+        if (
+            date > this.facade.today() ||
+            toMeasurementDateIso(date) === null ||
+            this.facade.calendarLoading() ||
+            this.facade.calendarError()
+        ) {
+            return;
+        }
+        const entry = this.facade.calendarEntries().find(item => measurementDateInputValue(item.date) === date);
+        this.openEntryDialog(date, entry);
     }
 
     protected deleteEntry(entry: WaistEntry): void {
@@ -204,12 +175,21 @@ export class WaistHistoryPageComponent {
     }
 
     protected openGoalDialog(): void {
-        this.dialogService.open(WaistHistoryGoalDialogComponent, {
-            size: 'sm',
-            autoFocus: 'fd-ui-input input',
-            preset: 'form',
-            providers: [{ provide: WaistHistoryFacade, useValue: this.facade }],
-        });
+        this.facade.resetDesiredWaistDraft();
+        this.dialogService
+            .open<WaistHistoryGoalDialogComponent, void, 'history'>(WaistHistoryGoalDialogComponent, {
+                size: 'sm',
+                autoFocus: 'fd-ui-input input',
+                preset: 'form',
+                providers: [{ provide: WaistHistoryFacade, useValue: this.facade }],
+            })
+            .afterClosed()
+            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+            .subscribe(result => {
+                if (result === 'history') {
+                    this.openGoalHistoryDialog();
+                }
+            });
     }
 
     protected openGoalHistoryDialog(): void {
@@ -220,29 +200,44 @@ export class WaistHistoryPageComponent {
         });
     }
 
-    protected openEntryDialog(): void {
+    protected openEntryDialog(date?: string, entry?: WaistEntry): void {
+        if (entry !== undefined) {
+            this.facade.startEdit(entry);
+        } else {
+            this.facade.startAdd(date);
+        }
         this.dialogService
-            .open(WaistHistoryEntryDialogComponent, {
+            .open<WaistHistoryEntryDialogComponent, void, 'remove'>(WaistHistoryEntryDialogComponent, {
                 size: 'sm',
                 autoFocus: 'fd-ui-input input',
                 preset: 'form',
-                providers: [{ provide: WaistHistoryFacade, useValue: this.facade }],
+                providers: this.measurementProviders,
             })
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
+            .subscribe(result => {
                 if (this.facade.isEditing()) {
                     this.facade.cancelEdit();
+                }
+                if (entry !== undefined && result === 'remove') {
+                    this.deleteEntry(entry);
                 }
             });
     }
 
     protected openEntriesDialog(): void {
         this.dialogService
-            .open<WaistHistoryEntriesDialogComponent, undefined, WaistHistoryEntriesDialogResult>(WaistHistoryEntriesDialogComponent, {
-                providers: [{ provide: WaistHistoryFacade, useValue: this.facade }],
-                preset: 'form',
-            })
+            .open<WaistHistoryEntriesDialogComponent, WaistHistoryEntriesDialogData, WaistHistoryEntriesDialogResult>(
+                WaistHistoryEntriesDialogComponent,
+                {
+                    data: {
+                        currentWaist: this.latestWaist(),
+                        desiredWaistCm: this.desiredWaistCm(),
+                    },
+                    providers: this.measurementProviders,
+                    preset: 'form',
+                },
+            )
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {

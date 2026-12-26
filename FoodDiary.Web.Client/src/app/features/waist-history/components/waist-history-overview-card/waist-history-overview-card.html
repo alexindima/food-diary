@@ -1,0 +1,11 @@
+<fd-measurement-history-overview
+    metric="waist"
+    [isLoading]="isLoading()"
+    [latest]="currentWaist()"
+    [latestDate]="currentWaistDate()"
+    [goal]="desiredWaistCm()"
+    [start]="startWaistCm()"
+    [heightCm]="heightCm()"
+    [index]="wht()"
+    (configureGoal)="configureGoal.emit()"
+/>

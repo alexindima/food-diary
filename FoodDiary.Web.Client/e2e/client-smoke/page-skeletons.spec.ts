@@ -30,8 +30,17 @@ const scenarios: Scenario[] = [
         apiPath: '/weight-entries/page-summary',
         sections: [
             { selector: 'fd-weight-history-overview-card', tolerance: 32 },
-            { selector: 'fd-weight-history-chart-card', tolerance: 48 },
-            { selector: 'fd-weight-history-calendar-card', tolerance: 48 },
+            { selector: 'fd-measurement-history-chart', tolerance: 48 },
+            { selector: 'fd-measurement-history-calendar', tolerance: 48 },
+        ],
+    },
+    {
+        path: '/waist-history',
+        apiPath: '/waist-entries/page-summary',
+        sections: [
+            { selector: 'fd-waist-history-overview-card', tolerance: 32 },
+            { selector: 'fd-measurement-history-chart', tolerance: 48 },
+            { selector: 'fd-measurement-history-calendar', tolerance: 48 },
         ],
     },
     {

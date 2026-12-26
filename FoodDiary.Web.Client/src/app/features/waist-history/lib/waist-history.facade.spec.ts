@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { UserService } from '../../../shared/api/user.service';
+import { MS_PER_DAY } from '../../../shared/lib/time.constants';
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { calendarDate, optionalCalendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -25,6 +26,7 @@ const UPDATED_TARGET_WAIST = 77;
 const EXPECTED_WHTR = 0.46;
 
 const today = signal(new Date());
+const profile = signal<{ timeZoneId: string } | null>(null);
 let facade: WaistHistoryFacade;
 let measurements: MeasurementSystemService;
 let waistEntriesService: {
@@ -38,6 +40,7 @@ let waistEntriesService: {
     update: ReturnType<typeof vi.fn>;
 };
 let userService: {
+    user: typeof profile;
     getWaistGoal: ReturnType<typeof vi.fn>;
     getWaistGoalHistoryPage: ReturnType<typeof vi.fn>;
     getWaistGoalHistory: ReturnType<typeof vi.fn>;
@@ -47,8 +50,10 @@ let userService: {
 
 beforeEach(() => {
     today.set(new Date());
+    profile.set(null);
     waistEntriesService = createWaistEntriesServiceMock();
     userService = {
+        user: profile,
         getWaistGoal: vi.fn().mockReturnValue(of({ desiredWaistCm: TARGET_WAIST, startWaistCm: 84, startedAtUtc: '2026-03-01T00:00:00Z' })),
         getWaistGoalHistoryPage: vi.fn().mockReturnValue(of({ items: [], nextCursor: null })),
         getWaistGoalHistory: vi.fn().mockReturnValue(of([])),
@@ -93,7 +98,7 @@ describe('WaistHistoryFacade entry draft', () => {
 });
 
 describe('WaistHistoryFacade calendar rollover', () => {
-    it('updates the monthly trend as well as the selected week after midnight', () => {
+    it('updates only the selected week after midnight', () => {
         today.set(new Date('2026-12-13T23:59:59'));
         facade.initialize();
         TestBed.tick();
@@ -102,15 +107,11 @@ describe('WaistHistoryFacade calendar rollover', () => {
         waistEntriesService.getSummary.mockClear();
         today.set(new Date('2026-12-14T00:00:00'));
         TestBed.tick();
-        expect(waistEntriesService.getSummary).toHaveBeenCalledTimes(2);
-        for (const dateFrom of ['2026-11-14', '2026-12-08']) {
-            expect(waistEntriesService.getSummary).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    dateFrom: `${dateFrom}T00:00:00.000Z`,
-                    dateTo: '2026-12-14T23:59:59.999Z',
-                }),
-            );
-        }
+        expect(waistEntriesService.getSummary).toHaveBeenCalledExactlyOnceWith({
+            dateFrom: '2026-12-08T00:00:00.000Z',
+            dateTo: '2026-12-14T23:59:59.999Z',
+            quantizationDays: 1,
+        });
     });
 });
 describe('WaistHistoryFacade edit precision', () => {
@@ -224,7 +225,7 @@ describe('WaistHistoryFacade loading', () => {
         TestBed.tick();
 
         expect(waistEntriesService.getPageSummary).toHaveBeenCalledTimes(1);
-        expect(waistEntriesService.getPageSummary).toHaveBeenCalledWith(expect.objectContaining({ entriesLimit: 6 }));
+        expect(waistEntriesService.getPageSummary).toHaveBeenCalledWith(expect.objectContaining({ entriesLimit: 32, quantizationDays: 1 }));
         expect(waistEntriesService.getEntries).not.toHaveBeenCalled();
         expect(waistEntriesService.getLatest).not.toHaveBeenCalled();
         expect(waistEntriesService.getSummary).not.toHaveBeenCalled();
@@ -349,6 +350,7 @@ describe('WaistHistoryFacade entry editing', () => {
             },
         ]);
 
+        facade.latestEntry.set(requiredItem(facade.entries(), 1));
         facade.startEdit(entry);
         facade.cancelEdit();
 
@@ -659,7 +661,7 @@ describe('Facade save and refresh', () => {
         expect(facade.formModel()).toEqual({ date: '2026-04-02', circumference: '75' });
         expect(facade.entrySaveVersion()).toBe(0);
     });
-    it('refreshes rolling-month summary after a non-month mutation', async () => {
+    it('refreshes only the displayed range after a non-month mutation', async () => {
         facade.initialize();
         TestBed.tick();
         facade.changeRange('year');
@@ -670,8 +672,8 @@ describe('Facade save and refresh', () => {
         await vi.waitFor(() => {
             expect(facade.entrySaveVersion()).toBe(1);
         });
-        expect(waistEntriesService.getSummary).toHaveBeenCalledTimes(1);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(facade.summaryPoints());
+        expect(waistEntriesService.getPageSummary).toHaveBeenCalledTimes(2);
+        expect(waistEntriesService.getSummary).not.toHaveBeenCalled();
     });
 });
 describe('Facade editing and goal boundaries', () => {
@@ -835,7 +837,7 @@ describe('Goal lifecycle', () => {
 });
 
 describe('Summary and display resets', () => {
-    it('refreshes the rolling month when returning from another period', () => {
+    it('refreshes the calendar month when returning from another period', () => {
         facade.initialize();
         TestBed.tick();
         facade.changeRange('year');
@@ -844,7 +846,6 @@ describe('Summary and display resets', () => {
         waistEntriesService.getSummary.mockReturnValue(of(points));
         facade.changeRange('month');
         TestBed.tick();
-        expect(facade.rollingMonthSummaryPoints()).toEqual(points);
         expect(facade.summaryPoints()).toEqual(points);
     });
     it('clears edit input when no latest measurement exists', () => {
@@ -881,7 +882,7 @@ describe('Goal validation feedback', () => {
 });
 
 describe('WaistHistoryFacade loading recovery', () => {
-    it('recovers a failed rolling-month refresh without repeating a successful deletion', () => {
+    it('recovers a failed page refresh without repeating a successful deletion', () => {
         facade.initialize();
         TestBed.tick();
         facade.changeRange('year');
@@ -890,17 +891,17 @@ describe('WaistHistoryFacade loading recovery', () => {
         const recoveredPoints = [
             { startDate: calendarDate('2026-04-02T00:00:00Z'), endDate: calendarDate('2026-04-02T23:59:59Z'), averageCircumferenceCm: 75 },
         ];
-        waistEntriesService.getSummary.mockReturnValueOnce(throwError(() => new Error('Month refresh unavailable')));
+        waistEntriesService.getPageSummary.mockReturnValueOnce(throwError(() => new Error('Page refresh unavailable')));
         facade.deleteEntry(entry);
         TestBed.tick();
         expect(waistEntriesService.remove).toHaveBeenCalledExactlyOnceWith(entry.id, 'original-revision');
         expect(facade.pageLoadError()).toBe(true);
         expect(facade.deleteError()).toBeNull();
-        waistEntriesService.getSummary.mockReturnValueOnce(of(recoveredPoints));
+        waistEntriesService.getPageSummary.mockReturnValueOnce(of({ ...createWaistPageSummary(), summary: recoveredPoints }));
         facade.retryPageLoad();
         TestBed.tick();
         expect(facade.pageLoadError()).toBe(false);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(recoveredPoints);
+        expect(facade.summaryPoints()).toEqual(recoveredPoints);
         expect(waistEntriesService.remove).toHaveBeenCalledTimes(1);
     });
 
@@ -1115,6 +1116,7 @@ describe('WaistHistoryFacade summary recovery during period changes', () => {
         TestBed.tick();
         const previous = facade.summaryPoints();
         const older = new Subject<typeof previous>();
+        const previousPeriod = facade.chartPeriod();
         const newer = new Subject<typeof previous>();
         waistEntriesService.getSummary.mockReturnValueOnce(older).mockReturnValueOnce(newer);
         facade.changeRange('year');
@@ -1125,8 +1127,14 @@ describe('WaistHistoryFacade summary recovery during period changes', () => {
         expect(facade.summaryPoints()).toEqual(previous);
         expect(facade.summaryLoadError()).toBe(false);
         expect(facade.isSummaryLoading()).toBe(true);
+        expect(facade.chartPeriod()).toEqual(previousPeriod);
         newer.next(previous);
         newer.complete();
+        const period = facade.chartPeriod();
+        expect(period).not.toBeNull();
+        if (period !== null) {
+            expect((period.end - period.start) / MS_PER_DAY).toBe(FIXTURE_RANGE_END_DAY - 1);
+        }
         expect(facade.isSummaryLoading()).toBe(false);
     });
 
@@ -1143,12 +1151,11 @@ describe('WaistHistoryFacade summary recovery during period changes', () => {
         page.complete();
         expect(facade.summaryPoints()).toEqual(points);
         expect(facade.entries()).toEqual(createWaistPageSummary().entries);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(createWaistPageSummary().summary);
     });
 });
 
-describe('WaistHistoryFacade rolling month ownership', () => {
-    it('retains the newer rolling month summary when the initial page response arrives late', () => {
+describe('WaistHistoryFacade calendar month ownership', () => {
+    it('retains the newer calendar month summary when the initial page response arrives late', () => {
         const initial = createWaistPageSummary();
         const page = new Subject<WaistHistoryPageSummary>();
         const freshMonth = [{ ...initial.summary[0], averageCircumferenceCm: TARGET_WAIST }];
@@ -1161,18 +1168,16 @@ describe('WaistHistoryFacade rolling month ownership', () => {
         TestBed.tick();
         facade.changeRange('month');
         TestBed.tick();
-        expect(facade.rollingMonthSummaryPoints()).toEqual(freshMonth);
         expect(page.observed).toBe(true);
 
         page.next(initial);
         page.complete();
 
         expect(facade.summaryPoints()).toEqual(freshMonth);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(freshMonth);
         expect(facade.entries()).toEqual(initial.entries);
     });
 
-    it('uses the initial rolling month summary if the newer month request was canceled', () => {
+    it('keeps the selected year if a pending month request is canceled', () => {
         const initial = createWaistPageSummary();
         const page = new Subject<WaistHistoryPageSummary>();
         const pendingMonth = new Subject<(typeof initial)['summary']>();
@@ -1193,6 +1198,79 @@ describe('WaistHistoryFacade rolling month ownership', () => {
         page.next(initial);
         page.complete();
 
-        expect(facade.rollingMonthSummaryPoints()).toEqual(initial.summary);
+        expect(facade.selectedRange()).toBe('year');
+        expect(facade.entries()).toEqual(initial.entries);
+    });
+});
+
+describe('Waist history calendar and drafts', () => {
+    it('returns to the latest month without opening a custom range picker', () => {
+        today.set(new Date('2026-12-31T12:00:00'));
+        facade.initialize();
+        TestBed.tick();
+        facade.changeRange('week');
+        facade.latestEntry.set({ ...requiredItem(facade.entries(), 0), date: calendarDate('2026-04-01') });
+        facade.showLatestMeasurement();
+        TestBed.tick();
+        expect(facade.calendarMonth()).toBe('2026-04-01');
+        expect(facade.selectedRange()).toBe('month');
+        expect(facade.customRangeModel().range).toBeNull();
+        expect(waistEntriesService.getSummary).toHaveBeenLastCalledWith({
+            dateFrom: '2026-04-01T00:00:00.000Z',
+            dateTo: '2026-04-30T23:59:59.999Z',
+            quantizationDays: 1,
+        });
+    });
+
+    it('uses the selected day only once and gets today again after midnight', () => {
+        today.set(new Date('2026-12-26T23:59:59'));
+        facade.initialize();
+        TestBed.tick();
+        facade.startAdd('2026-11-01');
+        expect(facade.formModel().date).toBe('2026-11-01');
+        facade.fillEntryDraft('2026-11-10', '82.2');
+        today.set(new Date('2026-12-27T00:00:00'));
+        facade.startAdd();
+        expect(facade.formModel()).toEqual({ date: '2026-12-27', circumference: String(facade.latestWaist()) });
+        expect(facade.form().dirty()).toBe(false);
+    });
+
+    it('never replaces a typed new measurement with the latest waist on a late initial response', () => {
+        const page = new Subject<WaistHistoryPageSummary>();
+        waistEntriesService.getPageSummary.mockReturnValueOnce(page);
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.initialLoading()).toBe(true);
+        facade.startAdd();
+        facade.fillEntryDraft('2026-04-01', '71.5');
+        page.next(createWaistPageSummary());
+        page.complete();
+        TestBed.tick();
+        expect(facade.initialLoading()).toBe(false);
+        expect(facade.formModel()).toEqual({ date: '2026-04-01', circumference: '71.5' });
+    });
+});
+
+describe('Waist history calendar month navigation', () => {
+    it('loads older measurements with a bounded date cursor if the recent page is full', () => {
+        today.set(new Date('2026-01-31T12:00:00'));
+        const page = createWaistPageSummary();
+        const latest = requiredItem(page.entries, 0);
+        const lastDay = Date.parse('2026-01-31T00:00:00Z');
+        const limit = 32;
+        const entries = Array.from({ length: limit }, (_, index) => ({
+            ...latest,
+            date: calendarDate(new Date(lastDay - index * MS_PER_DAY).toISOString()),
+        }));
+        const december = [{ ...latest, date: calendarDate('2025-12-03') }];
+        waistEntriesService.getPageSummary.mockReturnValueOnce(of({ ...page, entries }));
+        waistEntriesService.getHistoryPage.mockReturnValueOnce(of(december));
+        facade.initialize();
+        TestBed.tick();
+        expect(waistEntriesService.getHistoryPage).not.toHaveBeenCalled();
+        facade.shiftMonth(-1);
+        TestBed.tick();
+        expect(waistEntriesService.getHistoryPage).toHaveBeenCalledExactlyOnceWith('2025-12-31', limit);
+        expect(facade.calendarEntries()).toEqual(december);
     });
 });

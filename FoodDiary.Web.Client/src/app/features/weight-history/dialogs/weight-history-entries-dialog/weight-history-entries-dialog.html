@@ -8,7 +8,7 @@
                         <span class="weight-history-page__entry-today fd-ui-caption">{{ 'WEIGHT_HISTORY.TODAY' | translate }}</span>
                     }
                 </div>
-                <div class="weight-history-page__entry-weight fd-ui-caption">
+                <div class="weight-history-page__entry-value fd-ui-caption">
                     {{ item.entry.weightKg | measurementValue: 'weight' | localizedNumber: locale() : 0 : 2 }}
                     {{ 'weight' | measurementUnit | translate }}
                 </div>

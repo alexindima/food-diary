@@ -16,7 +16,7 @@ import { WaistHistoryFacade } from '../../lib/waist-history.facade';
 })
 export class WaistHistoryEntryDialogComponent {
     private readonly facade = inject(WaistHistoryFacade);
-    private readonly dialogRef = inject(FdUiDialogRef<WaistHistoryEntryDialogComponent, void>);
+    private readonly dialogRef = inject(FdUiDialogRef<WaistHistoryEntryDialogComponent, 'remove'>);
     private readonly initialSaveVersion = this.facade.entrySaveVersion();
 
     protected readonly form = this.facade.form;
@@ -57,6 +57,12 @@ export class WaistHistoryEntryDialogComponent {
                 this.dialogRef.close();
             }
         });
+    }
+
+    protected requestRemoval(): void {
+        if (this.isEditing() && !this.isSaving()) {
+            this.dialogRef.close('remove');
+        }
     }
 
     protected close(): void {

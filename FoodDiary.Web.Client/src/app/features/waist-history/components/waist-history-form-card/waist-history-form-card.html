@@ -2,6 +2,7 @@
     <div class="waist-history-page__form-row waist-history-page__form-row--compact fd-grid fd-gap-lg">
         <fd-ui-date-input
             class="waist-history-page__form-control"
+            [latestDate]="today()"
             [label]="'WAIST_HISTORY.DATE_LABEL' | translate"
             [placeholder]="'WAIST_HISTORY.DATE_PLACEHOLDER' | translate"
             [todayLabel]="'WAIST_HISTORY.TODAY' | translate"
@@ -26,6 +27,18 @@
     </div>
 
     <div class="waist-history-page__form-actions fd-row fd-wrap fd-justify-end fd-gap-actions">
+        @if (isEditing()) {
+            <fd-ui-button
+                type="button"
+                variant="danger"
+                fill="text"
+                icon="delete"
+                [ariaLabel]="'WAIST_HISTORY.DELETE' | translate"
+                [disabled]="isSaving()"
+                [disabledReason]="isSaving() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                (click)="removeEntry.emit()"
+            />
+        }
         <fd-ui-button
             type="button"
             variant="secondary"

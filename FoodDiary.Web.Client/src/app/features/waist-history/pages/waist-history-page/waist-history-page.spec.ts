@@ -1,5 +1,5 @@
 import { signal, type WritableSignal } from '@angular/core';
-import { type ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
@@ -13,9 +13,11 @@ import { ConfirmDeleteDialogComponent } from '../../../../components/shared/conf
 import { NavigationService } from '../../../../services/navigation.service';
 import { UserService } from '../../../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../shared/development/development-tools';
+import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { WaistEntrySummaryPoint } from '../../../../shared/models/waist-entry.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { WaistEntriesService } from '../../api/waist-entries.service';
@@ -26,16 +28,10 @@ import { WaistHistoryEntryDialogComponent } from '../../dialogs/waist-history-en
 import { WaistHistoryGoalDialogComponent } from '../../dialogs/waist-history-goal-dialog/waist-history-goal-dialog';
 import { WaistHistoryFacade } from '../../lib/waist-history.facade';
 import { WaistHistoryPageComponent } from './waist-history-page';
-import { WAIST_HISTORY_TOUR } from './waist-history-tour';
 
 const FIXTURE_YEAR = 2026;
 const FIXTURE_JUNE_INDEX = 5;
-const FIXTURE_JUNE_LAST_DAY = 30;
-const FIXTURE_REFERENCE_MEASUREMENT = 80;
 const FIXTURE_CURRENT_MEASUREMENT = 78;
-const FIXTURE_TARGET_MEASUREMENT = 75;
-const FIXTURE_ABOVE_GOAL_MEASUREMENT = 85;
-const FIXTURE_GOAL_DISTANCE = 5;
 const ENTRY = {
     revision: 'original-revision',
     id: entityId<'waist-entry'>('entry'),
@@ -43,7 +39,7 @@ const ENTRY = {
     date: calendarDate('2026-06-20'),
     circumferenceCm: 80,
 };
-async function setupAsync(renderEntries = true): Promise<{
+async function setupAsync(): Promise<{
     fixture: ComponentFixture<WaistHistoryPageComponent>;
     component: WaistHistoryPageComponent;
     facade: WaistHistoryFacade;
@@ -61,12 +57,12 @@ async function setupAsync(renderEntries = true): Promise<{
     const mobile = signal(false);
     const attach = vi.fn((_screen: DevelopmentScreen) => vi.fn());
     TestBed.configureTestingModule({
-        deferBlockBehavior: DeferBlockBehavior.Manual,
         imports: [WaistHistoryPageComponent],
         providers: [
             provideTranslateTesting(),
             { provide: DEVELOPMENT_SCREENS, useValue: { attach } },
             provideRouter([]),
+            { provide: CurrentLocalDayService, useValue: { today: signal(new Date('2026-06-21T12:00:00')) } },
             {
                 provide: WaistEntriesService,
                 useValue: {
@@ -84,7 +80,7 @@ async function setupAsync(renderEntries = true): Promise<{
                     remove: vi.fn().mockReturnValue(of(void 0)),
                 },
             },
-            { provide: UserService, useValue: {} },
+            { provide: UserService, useValue: { user: signal(null) } },
             { provide: FdUiDialogService, useValue: { open } },
             { provide: FdTourService, useValue: { start: startTour } },
             { provide: LocalizedTourDefinitionService, useValue: { build: vi.fn((definition: unknown) => definition) } },
@@ -95,11 +91,6 @@ async function setupAsync(renderEntries = true): Promise<{
     await TestBed.compileComponents();
     const fixture = TestBed.createComponent(WaistHistoryPageComponent);
     fixture.detectChanges();
-    if (renderEntries) {
-        for (const block of await fixture.getDeferBlocks()) {
-            await block.render(DeferBlockState.Complete);
-        }
-    }
     fixture.detectChanges();
     return {
         fixture,
@@ -148,7 +139,10 @@ describe('Waist history WebMCP screen', () => {
         expect(open).toHaveBeenCalledWith(
             WaistHistoryEntryDialogComponent,
             expect.objectContaining({
-                providers: [{ provide: WaistHistoryFacade, useValue: facade }],
+                providers: [
+                    { provide: WaistHistoryFacade, useValue: facade },
+                    { provide: CurrentLocalDayService, useValue: { today: facade.todayDate } },
+                ],
             }),
         );
         fixture.destroy();
@@ -172,76 +166,99 @@ describe('Waist history page retry actions', () => {
         expect(load).toHaveBeenCalledTimes(initialLoadCount + 2);
     });
 
-    it('keeps one chart retry in flight without reloading the visible measurements', () => {
-        const { fixture, facade } = context;
-        const host = fixture.nativeElement as HTMLElement;
+    it('retries the selected chart once before repaint and keeps the measurement list visible', () => {
+        const { fixture } = context;
         const service = TestBed.inject(WaistEntriesService);
         const load = vi.spyOn(service, 'getSummary');
         const pageLoad = vi.spyOn(service, 'getPageSummary');
-        const entries = facade.entries();
         const pageLoadCount = pageLoad.mock.calls.length;
-        const chartLoadCount = load.mock.calls.length;
-        const year = [...host.querySelectorAll<HTMLButtonElement>('fd-period-filter button')].find(
-            button => button.textContent.trim() === 'WAIST_HISTORY.RANGE_YEAR',
-        );
-        if (year === undefined) {
-            throw new Error('Expected the annual range control');
-        }
-        load.mockReturnValueOnce(throwError(() => new Error('Chart unavailable')));
-        year.click();
-        TestBed.tick();
-        fixture.detectChanges();
-        const filters = load.mock.lastCall?.[0];
-        const banner = host.querySelector<HTMLElement>('.waist-history-page__chart-section > div');
-        const retry = banner?.querySelector<HTMLButtonElement>('button');
-        if (filters === undefined || banner === null || !(retry instanceof HTMLButtonElement)) {
-            throw new Error('Expected the failed chart Retry action');
-        }
-        expect(year.getAttribute('aria-checked')).toBe('true');
-        expect(load).toHaveBeenCalledTimes(chartLoadCount + 1);
-        expect(banner.hidden).toBe(false);
         const pending = new Subject<WaistEntrySummaryPoint[]>();
-        load.mockReturnValueOnce(pending);
-
-        retry.click();
-        expect(retry.isConnected).toBe(true);
-        retry.click();
+        load.mockReturnValueOnce(throwError(() => new Error('Chart unavailable'))).mockReturnValueOnce(pending);
+        const root = fixture.nativeElement as HTMLElement;
+        const week = Array.from(root.querySelectorAll<HTMLButtonElement>('fd-measurement-history-period button')).find(
+            button => button.textContent.trim() === 'MEASUREMENT_HISTORY.RANGE_WEEK',
+        );
+        if (week === undefined) {
+            throw new Error('Expected the weekly chart filter');
+        }
+        week.click();
         TestBed.tick();
-        expect(load).toHaveBeenCalledTimes(chartLoadCount + 2);
-        expect(load).toHaveBeenLastCalledWith(filters);
-        expect(pending.observed).toBe(true);
         fixture.detectChanges();
-        expect(banner.hidden).toBe(true);
-        expect(host.querySelector('fd-waist-history-chart-card [role="status"]')?.textContent).toContain('WAIST_HISTORY.LOADING');
-        expect(host.querySelector('.waist-history-page__metric-value')?.textContent).toContain(String(FIXTURE_REFERENCE_MEASUREMENT));
-        expect(pageLoad).toHaveBeenCalledTimes(pageLoadCount);
+        const failedFilters = load.mock.lastCall?.[0];
+        expect(week.getAttribute('aria-checked')).toBe('true');
+        expect(failedFilters).toBeDefined();
+        const banner = root.querySelector<HTMLElement>('fd-measurement-history-chart .empty');
+        if (banner === null) {
+            throw new Error('Expected the chart error banner');
+        }
+        expect(banner.hidden).toBe(false);
+        const retry = banner.querySelector<HTMLButtonElement>('button');
+        expect(retry?.disabled).toBe(false);
+        retry?.click();
+        retry?.click();
+        fixture.detectChanges();
+        expect(load.mock.calls.map(([filters]) => filters)).toEqual([failedFilters, failedFilters]);
+        expect(banner.isConnected).toBe(false);
+        expect(root.querySelector('fd-measurement-history-chart .trend')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('fd-measurement-history-calendar')?.textContent).toContain(String(ENTRY.circumferenceCm));
 
-        const firstDay = calendarDate(filters.dateFrom);
-        pending.next([{ startDate: firstDay, endDate: firstDay, averageCircumferenceCm: FIXTURE_CURRENT_MEASUREMENT }]);
+        const today = calendarDate(formatDateInputValue(context.facade.todayDate()));
+        pending.next([{ startDate: today, endDate: today, averageCircumferenceCm: FIXTURE_CURRENT_MEASUREMENT }]);
         pending.complete();
         fixture.detectChanges();
-        expect(facade.summaryLoadError()).toBe(false);
-        expect(host.querySelector('fd-waist-history-chart-card fd-ui-line-chart')).not.toBeNull();
-        expect(facade.entries()).toEqual(entries);
+        const chart = root.querySelector('fd-measurement-history-chart .change');
+        expect(root.querySelectorAll('fd-measurement-history-plot .dot')).toHaveLength(1);
+        expect(chart?.textContent).toContain(String(FIXTURE_CURRENT_MEASUREMENT));
+        expect(root.querySelector('fd-measurement-history-chart [role="status"]')).toBeNull();
         expect(pageLoad).toHaveBeenCalledTimes(pageLoadCount);
     });
 });
 
 describe('Waist history page composition', () => {
-    it('keeps the entry tour target on the page before opening the dialog', () => {
-        const step = WAIST_HISTORY_TOUR.steps.find(candidate => candidate.id === 'entry-form');
-        const root = context.fixture.nativeElement as HTMLElement;
-        expect(step).toBeDefined();
-        expect(root.querySelector(`[data-tour-id="${step?.target}"]`)).not.toBeNull();
+    it('keeps the calendar present without entries and opens a fresh add draft after choosing a past date', () => {
+        const { fixture, facade, closed } = context;
+        facade.entries.set([]);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const day = root.querySelector<HTMLButtonElement>('[data-tour-id="waist-history-entries"] [data-date="2026-06-18"]');
+        expect(day).toBeInstanceOf(HTMLButtonElement);
+        day?.click();
+        expect(facade.formModel().date).toBe('2026-06-18');
+        expect(facade.isEditing()).toBe(false);
+        closed.next(undefined);
+        root.querySelector<HTMLButtonElement>('[data-tour-id="waist-history-entry-action"] button')?.click();
+        expect(facade.formModel().date).toBe('2026-06-21');
     });
 
+    it('edits a measured day and forwards a removal through confirmation with its original revision', () => {
+        const { fixture, facade, open } = context;
+        const editor = new Subject<'remove'>();
+        open.mockReturnValueOnce({ afterClosed: () => editor });
+        const remove = vi.spyOn(TestBed.inject(WaistEntriesService), 'remove');
+        const root = fixture.nativeElement as HTMLElement;
+        root.querySelector<HTMLButtonElement>('[data-date="2026-06-20"]')?.click();
+        expect(facade.isEditing()).toBe(true);
+        expect(facade.formModel()).toEqual({ date: '2026-06-20', circumference: '80' });
+        open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        editor.next('remove');
+        expect(remove).toHaveBeenCalledExactlyOnceWith(ENTRY.id, ENTRY.revision);
+    });
+
+    it('links the goal editor to the history dialog', () => {
+        const { component, open } = context;
+        open.mockReturnValueOnce({ afterClosed: () => of('history') });
+        component['openGoalDialog']();
+        expect(open).toHaveBeenLastCalledWith(WaistGoalHistoryDialogComponent, expect.any(Object));
+    });
+});
+describe('History dialogs and actions', () => {
     it('renders metric data with both lower cards', () => {
         const { fixture, component } = context;
         const root = fixture.nativeElement as HTMLElement;
-        expect(root.querySelector('fd-waist-history-goal-card')).not.toBeNull();
-        expect(root.querySelector('fd-waist-history-entries-card')).not.toBeNull();
+        expect(root.querySelector('fd-waist-history-overview-card')).not.toBeNull();
+        expect(root.querySelector('fd-measurement-history-calendar')).not.toBeNull();
         expect(root.textContent).toContain('80');
-        expect(component['waistChange']()).toBeNull();
+        expect(component['facade'].chartPoints()).toEqual([]);
     });
     it('uses the same facade for entry dialog and cleans up abandoned editing', () => {
         const { component, facade, closed, open } = context;
@@ -252,7 +269,10 @@ describe('Waist history page composition', () => {
             expect.objectContaining({
                 size: 'sm',
                 autoFocus: 'fd-ui-input input',
-                providers: [{ provide: WaistHistoryFacade, useValue: facade }],
+                providers: [
+                    { provide: WaistHistoryFacade, useValue: facade },
+                    { provide: CurrentLocalDayService, useValue: { today: facade.todayDate } },
+                ],
             }),
         );
         closed.next(undefined);
@@ -288,7 +308,10 @@ describe('Waist history page composition', () => {
         expect(open).toHaveBeenCalledWith(
             WaistHistoryEntriesDialogComponent,
             expect.objectContaining({
-                providers: [{ provide: WaistHistoryFacade, useValue: facade }],
+                providers: [
+                    { provide: WaistHistoryFacade, useValue: facade },
+                    { provide: CurrentLocalDayService, useValue: { today: facade.todayDate } },
+                ],
             }),
         );
         if (action === 'remove') {
@@ -335,12 +358,7 @@ describe('Measurement deletion confirmation', () => {
         await firstValueFrom(translate.use('en'));
         fixture.detectChanges();
 
-        const host = fixture.nativeElement as HTMLElement;
-        const removeButton = host.querySelector<HTMLButtonElement>(
-            'fd-waist-history-entries-card button[aria-label="WAIST_HISTORY.DELETE"]',
-        );
-        expect(removeButton).not.toBeNull();
-        removeButton?.click();
+        fixture.componentInstance['deleteEntry'](ENTRY);
 
         expect(open.mock.calls[0]?.[0]).toBe(ConfirmDeleteDialogComponent);
         expect(open.mock.calls[0]?.[1]).toMatchObject({
@@ -350,6 +368,29 @@ describe('Measurement deletion confirmation', () => {
         confirmation.next(confirmed);
         confirmation.next(true);
         expect(remove).toHaveBeenCalledTimes(confirmed === true ? 1 : 0);
+    });
+
+    it('shows the original date when confirming deletion of an invalid stored measurement date', async () => {
+        const { facade, fixture, open } = context;
+        const storedDate = '2026-02-30';
+        facade.entries.set([{ ...ENTRY, date: calendarDate(storedDate) }]);
+        const confirmation = new Subject<boolean>();
+        open.mockReturnValueOnce({ afterClosed: () => confirmation });
+        const remove = vi.spyOn(TestBed.inject(WaistEntriesService), 'remove');
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { WAIST_HISTORY: { DELETE_CONFIRM_MESSAGE: 'Remove the measurement from {{date}}?' } });
+        await firstValueFrom(translate.use('en'));
+        fixture.detectChanges();
+
+        fixture.componentInstance['deleteEntry']({ ...ENTRY, date: calendarDate(storedDate) });
+
+        expect(open).toHaveBeenCalledExactlyOnceWith(ConfirmDeleteDialogComponent, {
+            size: 'sm',
+            data: { title: 'WAIST_HISTORY.DELETE_CONFIRM_TITLE', message: 'Remove the measurement from 2026-02-30?' },
+        });
+        expect(remove).not.toHaveBeenCalled();
+        confirmation.next(true);
+        expect(remove).toHaveBeenCalledExactlyOnceWith(ENTRY.id, ENTRY.revision);
     });
 
     it('does not delete when the page closes before confirmation', () => {
@@ -369,12 +410,10 @@ describe('History page periods and KPI states', () => {
         const { component, facade } = context;
         facade.latestEntry.set(date === null ? null : { ...ENTRY, date: calendarDate(date) });
         component['showLatestMeasurement']();
-        expect(facade.selectedRange()).toBe(date === '2026-06-20' ? 'custom' : 'month');
+        expect(facade.selectedRange()).toBe('month');
         if (date === '2026-06-20') {
-            expect(facade.customRangeModel().range).toEqual({
-                start: new Date(FIXTURE_YEAR, FIXTURE_JUNE_INDEX, 1),
-                end: new Date(FIXTURE_YEAR, FIXTURE_JUNE_INDEX, FIXTURE_JUNE_LAST_DAY),
-            });
+            expect(facade.currentRange().start).toEqual(new Date(FIXTURE_YEAR, FIXTURE_JUNE_INDEX, 1));
+            expect(facade.customRangeModel().range).toBeNull();
         }
     });
     it('delegates periods and starts contextual tour', () => {
@@ -386,64 +425,9 @@ describe('History page periods and KPI states', () => {
         component['startWaistHistoryTour'](false);
         expect(startTour).toHaveBeenLastCalledWith(expect.any(Object), { force: false });
     });
-    it.each([
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, FIXTURE_TARGET_MEASUREMENT, 'positive'],
-        [FIXTURE_CURRENT_MEASUREMENT, FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_TARGET_MEASUREMENT, 'negative'],
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_TARGET_MEASUREMENT, 'neutral'],
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, null, 'neutral'],
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, 'neutral'],
-    ])('interprets monthly %s to %s toward %s', (first, last, goal, tone) => {
-        const { component, facade } = context;
-        facade.waistGoal.set({ desiredWaistCm: goal, startWaistCm: 100, startedAtUtc: null });
-        vi.spyOn(TestBed.inject(WaistEntriesService), 'getSummary').mockReturnValueOnce(
-            of([
-                { startDate: calendarDate('2026-06-01'), endDate: calendarDate('2026-06-01'), averageCircumferenceCm: first },
-                { startDate: calendarDate('2026-06-02'), endDate: calendarDate('2026-06-02'), averageCircumferenceCm: 0 },
-                { startDate: calendarDate('2026-06-03'), endDate: calendarDate('2026-06-03'), averageCircumferenceCm: last },
-            ]),
-        );
-        facade.retrySummaryLoad();
-        TestBed.tick();
-        expect(component['waistChange']()).toEqual({ value: last - first, tone });
-    });
-    it('does not show remaining amount without current, start or goal', () => {
-        const { component, facade } = context;
-        facade.latestEntry.set(null);
-        expect(component['waistToGoal']()).toBeNull();
-        facade.latestEntry.set(ENTRY);
-        facade.waistGoal.set({ desiredWaistCm: 75, startWaistCm: null, startedAtUtc: null });
-        expect(component['waistToGoal']()).toBeNull();
-        facade.waistGoal.set({ desiredWaistCm: null, startWaistCm: 100, startedAtUtc: null });
-        expect(component['waistToGoal']()).toBeNull();
-    });
-    it('reports zero when start and goal coincide', () => {
-        const { component, facade } = context;
-        facade.waistGoal.set({ desiredWaistCm: 80, startWaistCm: 80, startedAtUtc: null });
-        expect(component['waistToGoal']()).toBe(0);
-    });
-    it.each([FIXTURE_TARGET_MEASUREMENT, FIXTURE_ABOVE_GOAL_MEASUREMENT])(
-        'reports distance after moving away from an equal-start-and-target goal to %s',
-        current => {
-            const { component, facade } = context;
-            facade.waistGoal.set({ desiredWaistCm: 80, startWaistCm: 80, startedAtUtc: null });
-            facade.latestEntry.set({ ...ENTRY, circumferenceCm: current });
-            expect(component['waistToGoal']()).toBe(FIXTURE_GOAL_DISTANCE);
-        },
-    );
-});
-
-describe('Waist history deferred tour', () => {
-    it('keeps the history tour target present while entries are deferred', async () => {
-        TestBed.resetTestingModule();
-        const { fixture } = await setupAsync(false);
-        const block = requiredItem(await fixture.getDeferBlocks(), 0);
-        const root = fixture.nativeElement as HTMLElement;
-        const target = root.querySelector('[data-tour-id="waist-history-entries"]');
-        expect(target).not.toBeNull();
-        expect(target?.querySelector('fd-waist-history-entries-card')).toBeNull();
-        await block.render(DeferBlockState.Complete);
-        fixture.detectChanges();
-        expect(root.querySelector('[data-tour-id="waist-history-entries"]')).toBe(target);
-        expect(target?.querySelector('fd-waist-history-entries-card')).toBeInstanceOf(Element);
+    it('navigates back', () => {
+        const { component, navigate } = context;
+        component['navigateBack']();
+        expect(navigate).toHaveBeenCalledOnce();
     });
 });
