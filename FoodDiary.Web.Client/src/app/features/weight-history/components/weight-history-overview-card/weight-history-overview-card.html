@@ -1,0 +1,103 @@
+<fd-ui-card class="overview">
+    <section class="overview__content" [attr.aria-label]="'WEIGHT_HISTORY.SUMMARY_TITLE' | translate">
+        @if (isLoading()) {
+            @for (metric of ['latest', 'goal', 'bmi']; track metric) {
+                <div class="overview__metric" aria-hidden="true">
+                    <fd-skeleton width="78%" />
+                    <fd-skeleton width="59%" height="var(--fd-text-metric-md-size)" />
+                    <fd-skeleton width="70%" height="var(--fd-text-caption-size)" />
+                </div>
+            }
+        } @else {
+            @let weightUnit = unitKey() | translate;
+            @let noMeasurements = 'WEIGHT_HISTORY.NO_MEASUREMENTS' | translate;
+            <div class="overview__metric">
+                <span class="overview__label fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="monitor_weight" size="sm" />
+                    {{ 'WEIGHT_HISTORY.LAST_MEASUREMENT' | translate }}
+                </span>
+                <strong class="overview__weight">
+                    {{ (current() | localizedNumber: locale() : 0 : 2) || '—' }}
+                    <small [hidden]="current() === null">{{ weightUnit }}</small>
+                </strong>
+                <span>{{ (measurementDate() | calendarDate: 'd MMMM y' : locale()) ?? noMeasurements }}</span>
+            </div>
+
+            <div class="overview__metric" data-tour-id="weight-history-goal">
+                <span class="overview__label fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="track_changes" size="sm" />
+                    {{ 'WEIGHT_HISTORY.GOAL_TITLE' | translate }}
+                </span>
+                @if (target() === null) {
+                    <strong class="overview__unset">{{ 'WEIGHT_HISTORY.GOAL_UNSET' | translate }}</strong>
+                    <fd-ui-button class="overview__set-goal" type="button" size="sm" fill="text" (click)="configureGoal.emit()">
+                        <span class="fd-row fd-align-center fd-gap-xxs">
+                            {{ 'WEIGHT_HISTORY.GOAL_SET' | translate }}
+                            <fd-ui-icon name="chevron_right" size="sm" />
+                        </span>
+                    </fd-ui-button>
+                } @else {
+                    @let goal = target() | localizedNumber: locale() : 0 : 2;
+                    <fd-ui-button
+                        type="button"
+                        variant="secondary"
+                        fill="text"
+                        [ariaLabel]="`${('WEIGHT_HISTORY.EDIT_GOAL' | translate)} ${goal} ${weightUnit}`"
+                        (click)="configureGoal.emit()"
+                    >
+                        <span class="overview__value fd-row fd-align-center fd-gap-xs">
+                            <span
+                                >{{ goal }} <small>{{ weightUnit }}</small></span
+                            >
+                            <fd-ui-icon name="edit" size="sm" />
+                        </span>
+                    </fd-ui-button>
+                    <span [class.overview__progress]="remaining() !== null">
+                        @if (remaining(); as left) {
+                            {{ 'WEIGHT_HISTORY.TO_GOAL' | translate }} {{ left | localizedNumber: locale() : 0 : 2 }} {{ weightUnit }}
+                        } @else {
+                            {{ remaining() === null ? noMeasurements : ('WEIGHT_HISTORY.GOAL_REACHED' | translate) }}
+                        }
+                    </span>
+                }
+            </div>
+
+            <div class="overview__metric">
+                <span class="overview__label overview__label--bmi fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon name="accessibility_new" size="sm" />
+                    {{ 'WEIGHT_HISTORY.BMI_SHORT' | translate }}
+                </span>
+                @let bmiValue = (bmi()?.value | localizedNumber: locale() : 0 : 1) || '—';
+                <fd-ui-button
+                    type="button"
+                    variant="secondary"
+                    fill="text"
+                    [ariaLabel]="`${('WEIGHT_HISTORY.BMI_CARD_TITLE' | translate)} ${bmiValue}`"
+                    [fdUiHint]="bmiHint"
+                    [fdUiHintToggleOnClick]="true"
+                >
+                    <span class="overview__value fd-row fd-align-center fd-gap-xs">
+                        {{ bmiValue }}
+                        <fd-ui-icon name="info_outline" size="sm" />
+                    </span>
+                </fd-ui-button>
+                <span class="fd-row fd-wrap fd-gap-xxs">
+                    {{ 'WEIGHT_HISTORY.HEIGHT' | translate }}
+                    @for (part of height(); track part.unit) {
+                        <span class="overview__height"
+                            >{{ part.value | localizedNumber: locale() : 0 : 1 }} {{ part.unit | translate }}</span
+                        >
+                    } @empty {
+                        —
+                    }
+                </span>
+                <ng-template #bmiHint>
+                    <span class="fd-stack fd-gap-xxs">
+                        <strong>{{ bmi()?.status.labelKey ?? 'WEIGHT_HISTORY.BMI_CARD_TITLE' | translate }}</strong>
+                        {{ (bmi() ? 'WEIGHT_HISTORY.BMI_NOTE' : 'WEIGHT_HISTORY.BMI_NO_DATA') | translate }}
+                    </span>
+                </ng-template>
+            </div>
+        }
+    </section>
+</fd-ui-card>

@@ -1,0 +1,50 @@
+<div class="heading fd-row fd-justify-between fd-wrap fd-gap-sm">
+    <h2 class="fd-ui-card-title fd-row fd-gap-xs">
+        <fd-ui-icon name="insights" />
+        {{ 'WEIGHT_HISTORY.CHART_TITLE' | translate }}
+    </h2>
+    <div class="controls fd-row fd-gap-xxs" data-tour-id="weight-history-period">
+        <fd-ui-segmented-toggle
+            appearance="soft"
+            size="compact"
+            [ariaLabel]="'COMMON.PERIOD' | translate"
+            [options]="ranges"
+            [selectedValue]="selectedRange()"
+            [fullWidth]="true"
+            [stackOnNarrow]="false"
+            (selectedValueChange)="rangeChange.emit($event)"
+        />
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            fdUiMenuAlign="end"
+            [variant]="activeExtra() ? 'primary' : 'secondary'"
+            [fdUiMenuTrigger]="more"
+            [class.chosen]="activeExtra()"
+        >
+            <span class="more-label fd-ui-caption fd-row fd-gap-xxs">
+                {{ activeExtra()?.labelKey ?? 'WEIGHT_HISTORY.RANGE_MORE' | translate }}
+                <fd-ui-icon name="expand_more" size="sm" />
+            </span>
+        </fd-ui-button>
+        <fd-ui-menu #more>
+            @for (option of moreRanges; track option.value) {
+                <fd-ui-menu-item (itemClick)="rangeChange.emit(option.value)">
+                    {{ option.labelKey ?? '' | translate }}
+                    @if (selectedRange() === option.value) {
+                        <fd-ui-icon name="check" size="sm" />
+                    }
+                </fd-ui-menu-item>
+            }
+        </fd-ui-menu>
+    </div>
+</div>
+@if (selectedRange() === 'custom') {
+    <fd-ui-date-range-input
+        [formField]="rangeField()"
+        [startLabel]="'WEIGHT_HISTORY.CUSTOM_RANGE_FROM_LABEL' | translate"
+        [endLabel]="'WEIGHT_HISTORY.CUSTOM_RANGE_TO_LABEL' | translate"
+        [startPlaceholder]="'WEIGHT_HISTORY.CUSTOM_RANGE_PLACEHOLDER' | translate"
+        [endPlaceholder]="'WEIGHT_HISTORY.CUSTOM_RANGE_PLACEHOLDER' | translate"
+    />
+}

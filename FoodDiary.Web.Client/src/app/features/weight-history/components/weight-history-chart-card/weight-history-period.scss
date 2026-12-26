@@ -1,0 +1,50 @@
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+.fd-ui-card-title {
+    color: var(--fd-color-text);
+
+    fd-ui-icon {
+        color: var(--fd-color-primary-600);
+    }
+}
+
+.controls {
+    width: min(100%, 19rem);
+
+    fd-ui-segmented-toggle {
+        min-width: 0;
+        flex: 1;
+        --fd-segmented-toggle-active-background: var(--fd-bg-surface-raised);
+        --fd-segmented-toggle-active-color: var(--fd-color-primary-700);
+        --fd-segmented-toggle-active-shadow: var(--fd-shadow-sm);
+    }
+
+    fd-ui-button {
+        flex: 0 0 auto;
+        background: var(--fd-bg-brand-tint-subtle);
+        border-radius: var(--fd-radius-toggle);
+
+        &.chosen {
+            background: var(--fd-bg-brand-tint-strong);
+        }
+    }
+}
+
+.more-label {
+    padding-inline: var(--fd-space-xs) var(--fd-space-xxs);
+}
+
+fd-ui-date-range-input {
+    display: block;
+    margin: var(--fd-space-md) 0 0 auto;
+    max-width: 26rem;
+}
+
+@container (max-width: 31rem) {
+    .controls {
+        width: 100%;
+    }
+}

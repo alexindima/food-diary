@@ -1,0 +1,112 @@
+:host {
+    display: grid;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.trend {
+    position: relative;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    --fd-card-content-justify: flex-start;
+}
+
+.summary {
+    text-align: right;
+}
+
+.change {
+    color: var(--fd-color-primary-700);
+    background: var(--fd-bg-brand-tint);
+    border-radius: var(--fd-radius-md);
+    padding: var(--fd-space-xxs) var(--fd-space-xs);
+    min-height: var(--fd-size-control-sm);
+    font-size: var(--fd-text-body-sm-size);
+    white-space: nowrap;
+}
+
+.stats {
+    padding-block: var(--fd-space-md) var(--fd-space-xs);
+    border-top: var(--fd-border-muted);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+
+    > div {
+        display: grid;
+        gap: var(--fd-space-xxs);
+        align-content: space-between;
+        overflow-wrap: anywhere;
+
+        + div {
+            border-left: var(--fd-border-muted);
+        }
+    }
+
+    span {
+        font-size: var(--fd-text-caption-size);
+        color: var(--fd-color-text-muted);
+    }
+}
+
+.empty {
+    flex: 1;
+    min-height: 16rem;
+    padding-block: var(--fd-space-lg);
+    text-align: center;
+
+    svg {
+        color: var(--fd-color-primary-600);
+    }
+
+    .plus {
+        stroke: var(--fd-bg-surface-raised);
+    }
+
+    p {
+        margin: 0;
+        max-width: 26rem;
+    }
+
+    h3 {
+        color: var(--fd-color-text);
+    }
+}
+
+.skeleton-plot {
+    display: block;
+    min-height: 14rem;
+    flex: 1;
+}
+
+@container (max-width: 26rem) {
+    .stats,
+    .change {
+        font-size: var(--fd-text-caption-size);
+    }
+
+    .stats {
+        padding-block: var(--fd-space-sm) var(--fd-space-xxs);
+    }
+
+    .stats span,
+    .summary span {
+        font-size: var(--fd-text-helper-size);
+    }
+}
+
+.refresh {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+}
+
+.trend[aria-busy='true'] {
+    .summary,
+    .stats,
+    .empty,
+    fd-weight-history-plot {
+        opacity: 0.5;
+    }
+}

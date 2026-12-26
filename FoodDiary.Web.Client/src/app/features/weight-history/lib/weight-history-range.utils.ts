@@ -1,28 +1,13 @@
 import {
     buildDefaultHistoryCustomRange,
-    buildHistoryFiltersForRange,
     calculateHistoryRangeDates as calculateSharedHistoryRangeDates,
     formatHistoryDateInput,
-    type HistoryFilterConfig,
     isHistoryRange,
     normalizeEndOfHistoryDay,
     normalizeStartOfHistoryDay,
 } from '../../../shared/lib/history-range.utils';
-import type { WeightEntryFilters, WeightEntrySummaryFilters } from '../../../shared/models/weight-entry.data';
-import { WEIGHT_HISTORY_ENTRIES_LIMIT_MAX } from './weight-history.constants';
+import type { WeightEntrySummaryFilters } from '../../../shared/models/weight-entry.data';
 import type { WeightHistoryCustomRange, WeightHistoryDateRange, WeightHistoryRange } from './weight-history.types';
-
-const ENTRIES_LIMIT_PER_DAY = 5;
-const MONTH_QUANTIZATION_DAYS = 3;
-const YEAR_QUANTIZATION_DAYS = 14;
-const CUSTOM_QUANTIZATION_DIVISOR = 12;
-const WEIGHT_HISTORY_FILTER_CONFIG: HistoryFilterConfig = {
-    entriesLimitMax: WEIGHT_HISTORY_ENTRIES_LIMIT_MAX,
-    entriesLimitPerDay: ENTRIES_LIMIT_PER_DAY,
-    monthQuantizationDays: MONTH_QUANTIZATION_DAYS,
-    yearQuantizationDays: YEAR_QUANTIZATION_DAYS,
-    customQuantizationDivisor: CUSTOM_QUANTIZATION_DIVISOR,
-};
 
 export function isWeightHistoryRange(value: string): value is WeightHistoryRange {
     return isHistoryRange(value);
@@ -33,6 +18,10 @@ export function calculateWeightHistoryRangeDates(
     customRange: WeightHistoryCustomRange | null | undefined,
     now = new Date(),
 ): WeightHistoryDateRange {
+    // Month arrows and the monthly view describe the same calendar page.
+    if (range === 'month') {
+        return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now) };
+    }
     return calculateSharedHistoryRangeDates(range, customRange, now);
 }
 
@@ -45,11 +34,14 @@ export function buildWeightHistoryFiltersForRange(
     customRange: WeightHistoryCustomRange | null | undefined,
     now = new Date(),
 ): {
-    entriesParams: WeightEntryFilters;
     summaryParams: WeightEntrySummaryFilters;
     rangeKey: string;
 } {
-    return buildHistoryFiltersForRange(range, customRange, WEIGHT_HISTORY_FILTER_CONFIG, now);
+    const { start, end } = calculateWeightHistoryRangeDates(range, customRange, now);
+    const dateFrom = normalizeStartOfDay(start).toISOString();
+    const dateTo = normalizeEndOfDay(end).toISOString();
+    // A measurement is unique per calendar date. Wider buckets lose both endpoint values and dates.
+    return { summaryParams: { dateFrom, dateTo, quantizationDays: 1 }, rangeKey: `${dateFrom}_${dateTo}` };
 }
 
 export function normalizeStartOfDay(date: Date): Date {

@@ -1,5 +1,5 @@
 import { signal, type WritableSignal } from '@angular/core';
-import { type ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
@@ -17,6 +17,7 @@ import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { WeightEntrySummaryPoint } from '../../../../shared/models/weight-entry.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { WeightEntriesService } from '../../api/weight-entries.service';
@@ -30,10 +31,7 @@ import { WeightHistoryPageComponent } from './weight-history-page';
 
 const FIXTURE_YEAR = 2026;
 const FIXTURE_JUNE_INDEX = 5;
-const FIXTURE_JUNE_LAST_DAY = 30;
-const FIXTURE_REFERENCE_MEASUREMENT = 80;
 const FIXTURE_CURRENT_MEASUREMENT = 78;
-const FIXTURE_TARGET_MEASUREMENT = 75;
 const ENTRY = {
     revision: 'original-revision',
     id: entityId<'weight-entry'>('entry'),
@@ -41,7 +39,7 @@ const ENTRY = {
     date: calendarDate('2026-06-20'),
     weightKg: 80,
 };
-async function setupAsync(renderEntries = true): Promise<{
+async function setupAsync(): Promise<{
     fixture: ComponentFixture<WeightHistoryPageComponent>;
     component: WeightHistoryPageComponent;
     facade: WeightHistoryFacade;
@@ -59,12 +57,12 @@ async function setupAsync(renderEntries = true): Promise<{
     const mobile = signal(false);
     const attach = vi.fn((_screen: DevelopmentScreen) => vi.fn());
     TestBed.configureTestingModule({
-        deferBlockBehavior: DeferBlockBehavior.Manual,
         imports: [WeightHistoryPageComponent],
         providers: [
             provideTranslateTesting(),
             { provide: DEVELOPMENT_SCREENS, useValue: { attach } },
             provideRouter([]),
+            { provide: CurrentLocalDayService, useValue: { today: signal(new Date('2026-06-21T12:00:00')) } },
             {
                 provide: WeightEntriesService,
                 useValue: {
@@ -82,7 +80,7 @@ async function setupAsync(renderEntries = true): Promise<{
                     remove: vi.fn().mockReturnValue(of(void 0)),
                 },
             },
-            { provide: UserService, useValue: {} },
+            { provide: UserService, useValue: { user: signal(null) } },
             { provide: FdUiDialogService, useValue: { open } },
             { provide: FdTourService, useValue: { start: startTour } },
             { provide: LocalizedTourDefinitionService, useValue: { build: vi.fn((definition: unknown) => definition) } },
@@ -93,11 +91,6 @@ async function setupAsync(renderEntries = true): Promise<{
     await TestBed.compileComponents();
     const fixture = TestBed.createComponent(WeightHistoryPageComponent);
     fixture.detectChanges();
-    if (renderEntries) {
-        for (const block of await fixture.getDeferBlocks()) {
-            await block.render(DeferBlockState.Complete);
-        }
-    }
     fixture.detectChanges();
     return {
         fixture,
@@ -146,7 +139,10 @@ describe('Weight history WebMCP screen', () => {
         expect(open).toHaveBeenCalledWith(
             WeightHistoryEntryDialogComponent,
             expect.objectContaining({
-                providers: [{ provide: WeightHistoryFacade, useValue: facade }],
+                providers: [
+                    { provide: WeightHistoryFacade, useValue: facade },
+                    { provide: CurrentLocalDayService, useValue: { today: facade.todayDate } },
+                ],
             }),
         );
         fixture.destroy();
@@ -179,7 +175,7 @@ describe('Weight history page retry actions', () => {
         const pending = new Subject<WeightEntrySummaryPoint[]>();
         load.mockReturnValueOnce(throwError(() => new Error('Chart unavailable'))).mockReturnValueOnce(pending);
         const root = fixture.nativeElement as HTMLElement;
-        const week = Array.from(root.querySelectorAll<HTMLButtonElement>('fd-period-filter button')).find(
+        const week = Array.from(root.querySelectorAll<HTMLButtonElement>('fd-weight-history-period button')).find(
             button => button.textContent.trim() === 'WEIGHT_HISTORY.RANGE_WEEK',
         );
         if (week === undefined) {
@@ -191,7 +187,7 @@ describe('Weight history page retry actions', () => {
         const failedFilters = load.mock.lastCall?.[0];
         expect(week.getAttribute('aria-checked')).toBe('true');
         expect(failedFilters).toBeDefined();
-        const banner = root.querySelector<HTMLElement>('.weight-history-page__chart-section > div');
+        const banner = root.querySelector<HTMLElement>('fd-weight-history-chart-card .empty');
         if (banner === null) {
             throw new Error('Expected the chart error banner');
         }
@@ -202,44 +198,66 @@ describe('Weight history page retry actions', () => {
         retry?.click();
         fixture.detectChanges();
         expect(load.mock.calls.map(([filters]) => filters)).toEqual([failedFilters, failedFilters]);
-        expect(banner.hidden).toBe(true);
-        expect(root.querySelector('fd-weight-history-chart-card [role="status"]')).not.toBeNull();
-        expect(root.querySelector('fd-weight-history-entries-card')?.textContent).toContain(String(ENTRY.weightKg));
+        expect(banner.isConnected).toBe(false);
+        expect(root.querySelector('fd-weight-history-chart-card .trend')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('fd-weight-history-calendar-card')?.textContent).toContain(String(ENTRY.weightKg));
 
         const today = calendarDate(formatDateInputValue(new Date()));
         pending.next([{ startDate: today, endDate: today, averageWeightKg: FIXTURE_CURRENT_MEASUREMENT }]);
         pending.complete();
         fixture.detectChanges();
-        const chart = root.querySelector('fd-ui-line-chart [role="img"]');
-        expect(chart?.getAttribute('aria-label')).toContain(String(FIXTURE_CURRENT_MEASUREMENT));
+        const chart = root.querySelector('fd-weight-history-chart-card .empty');
+        expect(chart?.textContent).toContain(String(FIXTURE_CURRENT_MEASUREMENT));
         expect(root.querySelector('fd-weight-history-chart-card [role="status"]')).toBeNull();
         expect(pageLoad).toHaveBeenCalledTimes(pageLoadCount);
     });
 });
 
 describe('Weight history page composition', () => {
-    it('keeps the history tour target present while entries are deferred', async () => {
-        TestBed.resetTestingModule();
-        const { fixture } = await setupAsync(false);
-        const block = requiredItem(await fixture.getDeferBlocks(), 0);
+    it('keeps the calendar present without entries and opens a fresh add draft after choosing a past date', () => {
+        const { fixture, facade, closed } = context;
+        facade.entries.set([]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
-        const target = root.querySelector('[data-tour-id="weight-history-entries"]');
-        expect(target).not.toBeNull();
-        expect(target?.querySelector('fd-weight-history-entries-card')).toBeNull();
-        await block.render(DeferBlockState.Complete);
-        fixture.detectChanges();
-        expect(root.querySelector('[data-tour-id="weight-history-entries"]')).toBe(target);
-        expect(target?.querySelector('fd-weight-history-entries-card')).toBeInstanceOf(Element);
+        const day = root.querySelector<HTMLButtonElement>('[data-tour-id="weight-history-entries"] [data-date="2026-06-18"]');
+        expect(day).toBeInstanceOf(HTMLButtonElement);
+        day?.click();
+        expect(facade.formModel().date).toBe('2026-06-18');
+        expect(facade.isEditing()).toBe(false);
+        closed.next(undefined);
+        root.querySelector<HTMLButtonElement>('[data-tour-id="weight-history-entry-action"] button')?.click();
+        expect(facade.formModel().date).toBe('2026-06-21');
     });
 
+    it('edits a measured day and forwards a removal through confirmation with its original revision', () => {
+        const { fixture, facade, open } = context;
+        const editor = new Subject<'remove'>();
+        open.mockReturnValueOnce({ afterClosed: () => editor });
+        const remove = vi.spyOn(TestBed.inject(WeightEntriesService), 'remove');
+        const root = fixture.nativeElement as HTMLElement;
+        root.querySelector<HTMLButtonElement>('[data-date="2026-06-20"]')?.click();
+        expect(facade.isEditing()).toBe(true);
+        expect(facade.formModel()).toEqual({ date: '2026-06-20', weight: '80' });
+        open.mockReturnValueOnce({ afterClosed: () => of(true) });
+        editor.next('remove');
+        expect(remove).toHaveBeenCalledExactlyOnceWith(ENTRY.id, ENTRY.revision);
+    });
+
+    it('links the goal editor to the history dialog', () => {
+        const { component, open } = context;
+        open.mockReturnValueOnce({ afterClosed: () => of('history') });
+        component['openGoalDialog']();
+        expect(open).toHaveBeenLastCalledWith(WeightGoalHistoryDialogComponent, expect.any(Object));
+    });
+});
+describe('History dialogs and actions', () => {
     it('renders metric data with both lower cards', () => {
         const { fixture, component } = context;
         const root = fixture.nativeElement as HTMLElement;
-        expect(root.querySelector('fd-weight-history-goal-card')).not.toBeNull();
-        expect(root.querySelector('fd-weight-history-entries-card')).not.toBeNull();
+        expect(root.querySelector('fd-weight-history-overview-card')).not.toBeNull();
+        expect(root.querySelector('fd-weight-history-calendar-card')).not.toBeNull();
         expect(root.textContent).toContain('80');
-        expect(component['weightChange']()).toBeNull();
+        expect(component['facade'].chartPoints()).toEqual([]);
     });
     it('uses the same facade for entry dialog and cleans up abandoned editing', () => {
         const { component, facade, closed, open } = context;
@@ -250,7 +268,10 @@ describe('Weight history page composition', () => {
             expect.objectContaining({
                 size: 'sm',
                 autoFocus: 'fd-ui-input input',
-                providers: [{ provide: WeightHistoryFacade, useValue: facade }],
+                providers: [
+                    { provide: WeightHistoryFacade, useValue: facade },
+                    { provide: CurrentLocalDayService, useValue: { today: facade.todayDate } },
+                ],
             }),
         );
         closed.next(undefined);
@@ -286,7 +307,10 @@ describe('Weight history page composition', () => {
         expect(open).toHaveBeenCalledWith(
             WeightHistoryEntriesDialogComponent,
             expect.objectContaining({
-                providers: [{ provide: WeightHistoryFacade, useValue: facade }],
+                providers: [
+                    { provide: WeightHistoryFacade, useValue: facade },
+                    { provide: CurrentLocalDayService, useValue: { today: facade.todayDate } },
+                ],
             }),
         );
         if (action === 'remove') {
@@ -333,12 +357,7 @@ describe('Measurement deletion confirmation', () => {
         await firstValueFrom(translate.use('en'));
         fixture.detectChanges();
 
-        const host = fixture.nativeElement as HTMLElement;
-        const removeButton = host.querySelector<HTMLButtonElement>(
-            'fd-weight-history-entries-card button[aria-label="WEIGHT_HISTORY.DELETE"]',
-        );
-        expect(removeButton).not.toBeNull();
-        removeButton?.click();
+        fixture.componentInstance['deleteEntry'](ENTRY);
 
         expect(open.mock.calls[0]?.[0]).toBe(ConfirmDeleteDialogComponent);
         expect(open.mock.calls[0]?.[1]).toMatchObject({
@@ -362,12 +381,7 @@ describe('Measurement deletion confirmation', () => {
         await firstValueFrom(translate.use('en'));
         fixture.detectChanges();
 
-        const host = fixture.nativeElement as HTMLElement;
-        const removeButton = host.querySelector<HTMLButtonElement>(
-            'fd-weight-history-entries-card button[aria-label="WEIGHT_HISTORY.DELETE"]',
-        );
-        expect(removeButton).not.toBeNull();
-        removeButton?.click();
+        fixture.componentInstance['deleteEntry']({ ...ENTRY, date: calendarDate(storedDate) });
 
         expect(open).toHaveBeenCalledExactlyOnceWith(ConfirmDeleteDialogComponent, {
             size: 'sm',
@@ -395,12 +409,10 @@ describe('History page periods and KPI states', () => {
         const { component, facade } = context;
         facade.latestEntry.set(date === null ? null : { ...ENTRY, date: calendarDate(date) });
         component['showLatestMeasurement']();
-        expect(facade.selectedRange()).toBe(date === '2026-06-20' ? 'custom' : 'month');
+        expect(facade.selectedRange()).toBe('month');
         if (date === '2026-06-20') {
-            expect(facade.customRangeModel().range).toEqual({
-                start: new Date(FIXTURE_YEAR, FIXTURE_JUNE_INDEX, 1),
-                end: new Date(FIXTURE_YEAR, FIXTURE_JUNE_INDEX, FIXTURE_JUNE_LAST_DAY),
-            });
+            expect(facade.currentRange().start).toEqual(new Date(FIXTURE_YEAR, FIXTURE_JUNE_INDEX, 1));
+            expect(facade.customRangeModel().range).toBeNull();
         }
     });
     it('delegates periods and starts contextual tour', () => {
@@ -411,36 +423,6 @@ describe('History page periods and KPI states', () => {
         expect(startTour).toHaveBeenLastCalledWith(expect.any(Object), { force: true });
         component['startWeightHistoryTour'](false);
         expect(startTour).toHaveBeenLastCalledWith(expect.any(Object), { force: false });
-    });
-    it.each([
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, FIXTURE_TARGET_MEASUREMENT, 'positive'],
-        [FIXTURE_CURRENT_MEASUREMENT, FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_TARGET_MEASUREMENT, 'negative'],
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_TARGET_MEASUREMENT, 'neutral'],
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, null, 'neutral'],
-        [FIXTURE_REFERENCE_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, FIXTURE_CURRENT_MEASUREMENT, 'neutral'],
-    ])('interprets monthly %s to %s toward %s', (first, last, goal, tone) => {
-        const { component, facade } = context;
-        facade.weightGoal.set({ desiredWeightKg: goal, startWeightKg: 100, startedAtUtc: null });
-        vi.spyOn(TestBed.inject(WeightEntriesService), 'getSummary').mockReturnValueOnce(
-            of([
-                { startDate: calendarDate('2026-06-01'), endDate: calendarDate('2026-06-01'), averageWeightKg: first },
-                { startDate: calendarDate('2026-06-02'), endDate: calendarDate('2026-06-02'), averageWeightKg: 0 },
-                { startDate: calendarDate('2026-06-03'), endDate: calendarDate('2026-06-03'), averageWeightKg: last },
-            ]),
-        );
-        facade.retrySummaryLoad();
-        TestBed.tick();
-        expect(component['weightChange']()).toEqual({ value: last - first, tone });
-    });
-    it('does not show remaining amount without current, start or goal', () => {
-        const { component, facade } = context;
-        facade.latestEntry.set(null);
-        expect(component['weightToGoal']()).toBeNull();
-        facade.latestEntry.set(ENTRY);
-        facade.weightGoal.set({ desiredWeightKg: 75, startWeightKg: null, startedAtUtc: null });
-        expect(component['weightToGoal']()).toBeNull();
-        facade.weightGoal.set({ desiredWeightKg: null, startWeightKg: 100, startedAtUtc: null });
-        expect(component['weightToGoal']()).toBeNull();
     });
     it('navigates back', () => {
         const { component, navigate } = context;

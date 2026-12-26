@@ -5,6 +5,7 @@
             [label]="'WEIGHT_HISTORY.DATE_LABEL' | translate"
             [placeholder]="'WEIGHT_HISTORY.DATE_PLACEHOLDER' | translate"
             [todayLabel]="'WEIGHT_HISTORY.TODAY' | translate"
+            [latestDate]="today()"
             [formField]="form().date"
             [error]="dateError() | translate"
             [showRequiredIndicator]="false"
@@ -26,6 +27,18 @@
     </div>
 
     <div class="weight-history-page__form-actions fd-row fd-wrap fd-justify-end fd-gap-actions">
+        @if (isEditing()) {
+            <fd-ui-button
+                type="button"
+                variant="danger"
+                fill="text"
+                icon="delete"
+                [ariaLabel]="'WEIGHT_HISTORY.DELETE' | translate"
+                [disabled]="isSaving()"
+                [disabledReason]="isSaving() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                (click)="removeEntry.emit()"
+            />
+        }
         <fd-ui-button
             type="button"
             variant="secondary"

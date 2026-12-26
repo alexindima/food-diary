@@ -29,7 +29,7 @@ import { WeightHistoryFacade } from '../../lib/weight-history.facade';
 export class WeightHistoryGoalDialogComponent {
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly facade = inject(WeightHistoryFacade);
-    private readonly dialogRef = inject(FdUiDialogRef<WeightHistoryGoalDialogComponent, void>);
+    private readonly dialogRef = inject(FdUiDialogRef<WeightHistoryGoalDialogComponent, 'history'>);
     private readonly initialSaveVersion = this.facade.desiredWeightSaveVersion();
 
     protected readonly desiredWeightKg = this.facade.desiredWeightKg;
@@ -71,6 +71,12 @@ export class WeightHistoryGoalDialogComponent {
     protected cancelGoal(): void {
         if (!this.isSaving()) {
             this.facade.cancelWeightGoal();
+        }
+    }
+
+    protected openHistory(): void {
+        if (!this.isSaving()) {
+            this.dialogRef.close('history');
         }
     }
 

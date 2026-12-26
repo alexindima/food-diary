@@ -9,6 +9,7 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 
 import { MeasurementUnitPipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_INPUT_FRACTION_DIGITS } from '../../lib/weight-history.constants';
 
 @Component({
@@ -28,6 +29,7 @@ import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, WEIGHT_INPUT_FRACTION_DIGITS } from '../.
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightHistoryFormCardComponent {
+    protected readonly today = inject(CurrentLocalDayService).today;
     protected readonly measurements = inject(MeasurementSystemService);
     public readonly form = input.required<FieldTree<{ date: string; weight: string }>>();
     public readonly isSaving = input.required<boolean>();
@@ -35,6 +37,7 @@ export class WeightHistoryFormCardComponent {
     public readonly error = input<string | null>(null);
 
     public readonly editCancel = output();
+    public readonly removeEntry = output();
 
     protected readonly dateError = computed(() => {
         const field = this.form().date();

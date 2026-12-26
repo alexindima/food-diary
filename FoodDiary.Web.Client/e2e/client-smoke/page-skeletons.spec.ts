@@ -11,7 +11,7 @@ const viewports = [{ width: 1440, height: 950 }, mobileViewport];
 const lessonId = fixtureUuid('skeleton-lesson');
 
 type Section = { selector: string; placeholderSelector?: string; tolerance: number; variableHeight?: boolean; desktopOnly?: boolean };
-type Scenario = { path: string; response?: object; sections: Section[] };
+type Scenario = { path: string; apiPath?: string; response?: object; sections: Section[] };
 type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
@@ -23,6 +23,15 @@ const scenarios: Scenario[] = [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 40 },
             { selector: 'fd-dashboard-hydration-block', placeholderSelector: '[data-skeleton="hydration"]', tolerance: 48 },
+        ],
+    },
+    {
+        path: '/weight-history',
+        apiPath: '/weight-entries/page-summary',
+        sections: [
+            { selector: 'fd-weight-history-overview-card', tolerance: 32 },
+            { selector: 'fd-weight-history-chart-card', tolerance: 48 },
+            { selector: 'fd-weight-history-calendar-card', tolerance: 48 },
         ],
     },
     {
@@ -180,7 +189,7 @@ for (const scenario of scenarios) {
                 await route.fulfill(createClientApiResponse(contract, 'GET', new URL(route.request().url()).pathname));
             });
             await page.route(
-                url => url.pathname === `/api/v1${scenario.path}`,
+                url => url.pathname === `/api/v1${scenario.apiPath ?? scenario.path}`,
                 async route => {
                     const path = new URL(route.request().url()).pathname;
                     const response =

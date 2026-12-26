@@ -1,118 +1,174 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import type { WeightHistoryChartPoint } from '../../lib/weight-history-chart.mapper';
+import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
+import { calendarDate } from '../../../../shared/models/semantics/date-value';
+import type { WeightHistoryCustomRange } from '../../lib/weight-history.types';
+import { buildWeightHistoryChartPoints, type WeightHistoryChartPoint } from '../../lib/weight-history-chart.mapper';
 import { WeightHistoryChartCardComponent } from './weight-history-chart-card';
 
+const PLOT_WIDTH = 100;
+const LAST_X = 96;
 const CHART_VALUE = 74.2;
 const DESIRED_WEIGHT = 70;
+const DAY_ONE = calendarDate('2026-11-06');
+const DAY_TWO = calendarDate('2026-11-07');
+const POINTS = buildWeightHistoryChartPoints(
+    [
+        { startDate: DAY_ONE, endDate: DAY_ONE, averageWeightKg: CHART_VALUE - 1 },
+        { startDate: DAY_TWO, endDate: DAY_TWO, averageWeightKg: CHART_VALUE },
+    ],
+    'en',
+);
 
 describe('WeightHistoryChartCardComponent', () => {
     it.each(['2026-11-07', '2026-11-07T00:00:00', '2026-11-07T00:00:00.000Z'])(
         'preserves the latest calendar day from %s when the period is empty',
         async latestDate => {
-            const { fixture } = await setupComponentAsync([]);
+            const { fixture, root } = await setupComponentAsync([]);
             fixture.componentRef.setInput('latestValue', CHART_VALUE);
             fixture.componentRef.setInput('latestDate', latestDate);
             fixture.detectChanges();
-
-            expect(getText(fixture), 'Calendar date must remain November 7').toContain('7 November 2026');
+            expect(root.textContent).toContain('7 November 2026');
         },
     );
 
-    it('hides the empty-data message when chart loading failed', async () => {
-        const { fixture } = await setupComponentAsync([]);
+    it('shows a retry action instead of an empty period on load failure', async () => {
+        const { component, fixture, root } = await setupComponentAsync([]);
+        const retry = vi.fn();
+        component.retry.subscribe(retry);
         fixture.componentRef.setInput('hasError', true);
         fixture.detectChanges();
-        const viewport = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.weight-history-page__chart-viewport');
-        expect(viewport?.hidden).toBe(true);
-        fixture.componentRef.setInput('hasError', false);
+        expect(root.querySelector('[role="alert"]')?.textContent).toContain('WEIGHT_HISTORY.ERROR_LOAD_CHART');
+        clickEmptyAction(root);
+        expect(retry).toHaveBeenCalledOnce();
+    });
+
+    it('shows only skeletons during initial loading and preserves the loaded plot on refresh', async () => {
+        const { fixture, root } = await setupComponentAsync([], true);
+        expect(root.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(root.querySelector('button')).toBeNull();
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput('chartPoints', POINTS);
         fixture.detectChanges();
-        expect(viewport?.hidden).toBe(false);
-    });
-
-    it('keeps a stable chart viewport while loading', async () => {
-        const { fixture } = await setupComponentAsync([], true);
-
-        expect((fixture.nativeElement as HTMLElement).querySelector('.weight-history-page__chart-viewport')).not.toBeNull();
-        expect(getText(fixture)).toContain('WEIGHT_HISTORY.LOADING');
-    });
-
-    it('keeps existing chart content mounted under the loading overlay', async () => {
-        const { fixture } = await setupComponentAsync([{ label: '2026-05-15', value: CHART_VALUE }], true);
-        const root = fixture.nativeElement as HTMLElement;
-
-        expect(root.querySelector('fd-ui-line-chart')).not.toBeNull();
-        expect(root.querySelector('.weight-history-page__chart-loading')).not.toBeNull();
-        expect(root.querySelector('.weight-history-page__chart--loading')).not.toBeNull();
-    });
-
-    it('derives empty state from chart data labels', async () => {
-        const { component, fixture } = await setupComponentAsync([]);
-
-        expect(component['hasPoints']()).toBe(false);
-        expect(getText(fixture)).toContain('WEIGHT_HISTORY.EMPTY_TITLE');
+        const plot = root.querySelector('fd-weight-history-plot');
+        expect(plot).toBeInstanceOf(HTMLElement);
+        fixture.componentRef.setInput('isRefreshing', true);
+        fixture.detectChanges();
+        expect(root.querySelector('fd-ui-card')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('fd-weight-history-plot')).toBe(plot);
+        expect(root.querySelector('fd-skeleton')).toBeNull();
     });
 
     it('offers the latest measurement when the selected period is empty', async () => {
-        const { component, fixture } = await setupComponentAsync([]);
+        const { component, fixture, root } = await setupComponentAsync([]);
+        expect(root.textContent).toContain('WEIGHT_HISTORY.EMPTY_TITLE');
         const showLatest = vi.fn();
         component.showLatest.subscribe(showLatest);
         fixture.componentRef.setInput('latestValue', CHART_VALUE);
-        fixture.componentRef.setInput('latestDate', '2026-06-20');
+        fixture.componentRef.setInput('latestDate', DAY_TWO);
         fixture.detectChanges();
-        expect(getText(fixture)).toContain('WEIGHT_HISTORY.EMPTY_PERIOD_TITLE');
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button')?.click();
+        expect(root.textContent).toContain('WEIGHT_HISTORY.EMPTY_PERIOD_TITLE');
+        clickEmptyAction(root);
         expect(showLatest).toHaveBeenCalledOnce();
     });
 
-    it('detects chart points without a separate input', async () => {
-        const { component } = await setupComponentAsync([{ label: '2026-05-15', value: CHART_VALUE }], true);
+    it('offers to add another day when a single weight exists', async () => {
+        const { component, root } = await setupComponentAsync(POINTS.slice(1));
+        const add = vi.fn();
+        component.addEntry.subscribe(add);
+        expect(root.textContent).toContain('WEIGHT_HISTORY.SINGLE_TITLE');
+        expect(root.textContent).toContain('74.2');
+        expect(root.querySelector('fd-weight-history-plot')).toBeNull();
+        clickEmptyAction(root);
+        expect(add).toHaveBeenCalledOnce();
+    });
+});
 
-        expect(component['hasPoints']()).toBe(true);
+describe('Weight history plot', () => {
+    it('displays a gain with the correct arrow, signed value, and unit conversion', async () => {
+        const { fixture, root } = await setupComponentAsync(POINTS);
+        expect(root.querySelector('.change')?.textContent).toContain('+1');
+        expect(root.querySelector('.change fd-ui-icon')?.textContent).toContain('trending_up');
+        TestBed.inject(MeasurementSystemService).setSystem('imperial');
+        fixture.detectChanges();
+        expect(root.querySelector('.change')?.textContent).toContain('+2.2');
+        expect(root.querySelector('.change')?.textContent).toContain('GENERAL.UNITS.LB');
     });
 
-    it('passes the desired weight to the chart as a labeled reference line', async () => {
-        const { component, fixture } = await setupComponentAsync([{ label: '2026-05-15', value: CHART_VALUE }]);
+    it('synchronizes calendar focus, keyboard navigation, and pointer selection', async () => {
+        const { component, fixture, root } = await setupComponentAsync(POINTS);
+        const highlight = vi.fn();
+        component.highlightDate.subscribe(highlight);
+        const plot = root.querySelector<HTMLElement>('[role=slider]');
+        if (plot === null) {
+            throw new Error('Missing chart');
+        }
+        expect(root.querySelectorAll('.dot')).toHaveLength(2);
+        expect(root.querySelector('.tip')).toBeNull();
+        plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+        expect(highlight).toHaveBeenLastCalledWith(DAY_ONE);
+        fixture.componentRef.setInput('highlightedDate', DAY_ONE);
+        fixture.detectChanges();
+        expect(root.querySelector('.tip')?.textContent).toContain('73.2');
+        expect(plot.getAttribute('aria-valuetext')).toContain('November 6');
+        vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, PLOT_WIDTH, PLOT_WIDTH));
+        plot.dispatchEvent(new MouseEvent('pointermove', { clientX: LAST_X }));
+        expect(highlight).toHaveBeenLastCalledWith(DAY_TWO);
+        plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(highlight).toHaveBeenLastCalledWith(null);
+    });
 
-        expect(component['referenceLines']()).toEqual([{ value: DESIRED_WEIGHT, label: 'Goal: 70 kg' }]);
-        expect((fixture.nativeElement as HTMLElement).querySelector('.fd-ui-line-chart__reference-label')?.textContent).toContain(
-            'Goal: 70 kg',
-        );
+    it('displays a labeled goal and hides it if the goal is removed', async () => {
+        const { fixture, root } = await setupComponentAsync(POINTS);
+        expect(root.querySelector('.goal')?.textContent).toContain('Goal: 70 kg');
+        fixture.componentRef.setInput('desiredWeightKg', null);
+        fixture.detectChanges();
+        expect(root.querySelector('.goal')).toBeNull();
+    });
+
+    it('emits preset changes and offers date inputs only for a custom range', async () => {
+        const { fixture, root, component } = await setupComponentAsync(POINTS);
+        const change = vi.fn();
+        component.rangeChange.subscribe(change);
+        const week = root.querySelector<HTMLButtonElement>('fd-ui-segmented-toggle button');
+        expect(week).toBeInstanceOf(HTMLButtonElement);
+        week?.click();
+        expect(change).toHaveBeenCalledWith('week');
+        expect(root.querySelector('fd-ui-date-range-input')).toBeNull();
+        fixture.componentRef.setInput('selectedRange', 'custom');
+        fixture.detectChanges();
+        expect(root.querySelector('fd-ui-date-range-input')).toBeInstanceOf(HTMLElement);
     });
 });
 
 async function setupComponentAsync(
     chartPoints: readonly WeightHistoryChartPoint[],
     isLoading = false,
-): Promise<{ component: WeightHistoryChartCardComponent; fixture: ComponentFixture<WeightHistoryChartCardComponent> }> {
+): Promise<{ component: WeightHistoryChartCardComponent; fixture: ComponentFixture<WeightHistoryChartCardComponent>; root: HTMLElement }> {
     await TestBed.configureTestingModule({
         imports: [WeightHistoryChartCardComponent],
-        providers: [provideTranslateTesting()],
+        providers: [provideRouter([]), provideTranslateTesting()],
     }).compileComponents();
-
+    const rangeField = TestBed.runInInjectionContext(() => form(signal<{ range: WeightHistoryCustomRange | null }>({ range: null })).range);
     const fixture = TestBed.createComponent(WeightHistoryChartCardComponent);
+    fixture.componentRef.setInput('selectedRange', 'month');
+    fixture.componentRef.setInput('rangeField', rangeField);
     fixture.componentRef.setInput('isLoading', isLoading);
     fixture.componentRef.setInput('chartPoints', chartPoints);
     fixture.componentRef.setInput('desiredWeightKg', DESIRED_WEIGHT);
     fixture.componentRef.setInput('goalLabel', 'Goal: 70 kg');
     fixture.detectChanges();
 
-    return {
-        component: fixture.componentInstance,
-        fixture,
-    };
+    return { component: fixture.componentInstance, fixture, root: fixture.nativeElement as HTMLElement };
 }
 
-function getText(fixture: ComponentFixture<WeightHistoryChartCardComponent>): string {
-    return (fixture.nativeElement as HTMLElement).textContent;
+function clickEmptyAction(root: HTMLElement): void {
+    const button = root.querySelector<HTMLButtonElement>('.empty button');
+    expect(button).toBeInstanceOf(HTMLButtonElement);
+    button?.click();
 }
-
-it('keeps all-null series empty and omits a missing goal reference', async () => {
-    const { component, fixture } = await setupComponentAsync([{ label: '2026-05-15', value: null }]);
-    fixture.componentRef.setInput('desiredWeightKg', null);
-    fixture.detectChanges();
-    expect(component['hasPoints']()).toBe(false);
-    expect(component['referenceLines']()).toEqual([]);
-});

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
-import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,9 +17,9 @@ const WEIGHT_URL = environment.apiUrls.weights;
 const GOAL_URL = `${environment.apiUrls.users}/desired-weight`;
 const ENTRY_DIALOG = 'fd-weight-history-entry-dialog';
 const GOAL_DIALOG = 'fd-weight-history-goal-dialog';
-const ENTRIES_LOADER = 'fd-weight-history-entries-card .weight-history-page__loader';
+const ENTRIES_LOADER = 'fd-weight-history-calendar-card[aria-busy="true"]';
 const ADD = 'button[aria-label="WEIGHT_HISTORY.QUICK_ADD"]';
-const CONFIGURE_GOAL = '.weight-history-page__goal-primary-action button';
+const CONFIGURE_GOAL = '[data-tour-id="weight-history-goal"] button';
 const INITIAL_MEASUREMENT = 81;
 const SAVED_MEASUREMENT = 84;
 const ORIGINAL_TARGET = 79;
@@ -79,21 +79,20 @@ describe('Weight history routed refresh ownership', () => {
 
     it('keeps the entries loading while the newer full refresh is pending', async () => {
         const harness = await openWeightHistoryAsync();
-        for (const block of await harness.fixture.getDeferBlocks()) {
-            await block.render(DeferBlockState.Complete);
-        }
         const older = await saveMeasurementAsync(harness);
         const latest = await saveGoalAsync(harness);
         const host = requiredHost(harness.routeNativeElement);
-        expect(host.querySelector(ENTRIES_LOADER)?.textContent).toContain('WEIGHT_HISTORY.LOADING');
+        expect(host.querySelector(ENTRIES_LOADER)).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(currentMeasurement(harness)).toContain(String(INITIAL_MEASUREMENT));
 
         expect(older.cancelled).toBe(true);
         harness.detectChanges();
-        const loadingWhileWaiting = host.querySelector(ENTRIES_LOADER)?.textContent;
+        const loadingWhileWaiting = host.querySelector(ENTRIES_LOADER);
 
         latest.flush(pageSummary(NEW_ENTRY, NEW_GOAL));
         harness.detectChanges();
-        expect(loadingWhileWaiting).toContain('WEIGHT_HISTORY.LOADING');
+        expect(loadingWhileWaiting).toBeInstanceOf(HTMLElement);
         expect(host.querySelector(ENTRIES_LOADER)).toBeNull();
         expect(currentMeasurement(harness)).toContain(String(SAVED_MEASUREMENT));
     });
@@ -101,7 +100,11 @@ describe('Weight history routed refresh ownership', () => {
     it('applies current body measurements even when a newer chart range read completes first', async () => {
         const harness = await openWeightHistoryAsync();
         const page = await saveMeasurementAsync(harness);
-        const period = findButtonByLabel(requiredHost(harness.routeNativeElement), 'fd-period-filter button', 'WEIGHT_HISTORY.RANGE_YEAR');
+        const period = findButtonByLabel(
+            requiredHost(harness.routeNativeElement),
+            'fd-weight-history-period button',
+            'WEIGHT_HISTORY.RANGE_WEEK',
+        );
         period.click();
         harness.detectChanges();
         const chart = expectHttp('GET', `${WEIGHT_URL}/summary`);
@@ -132,7 +135,6 @@ function configureWeightHistory(): void {
         dispatchEvent: vi.fn(() => true),
     }));
     TestBed.configureTestingModule({
-        deferBlockBehavior: DeferBlockBehavior.Manual,
         providers: [
             provideRouter([{ path: 'weight-history', children: routes }]),
             provideHttpClient(),
@@ -201,7 +203,7 @@ function pageError(harness: RouterTestingHarness): HTMLElement {
 }
 
 function currentMeasurement(harness: RouterTestingHarness): string {
-    return requiredHost(harness.routeNativeElement).querySelector('.weight-history-page__metric-value')?.textContent.trim() ?? '';
+    return requiredHost(harness.routeNativeElement).querySelector('.overview__weight')?.textContent.trim() ?? '';
 }
 
 async function openEditorAsync(harness: RouterTestingHarness, trigger: string, dialog: string): Promise<void> {

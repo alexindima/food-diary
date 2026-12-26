@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { UserService } from '../../../shared/api/user.service';
+import { MS_PER_DAY } from '../../../shared/lib/time.constants';
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { calendarDate, optionalCalendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -28,6 +29,7 @@ const LATEST_WEIGHT = 74.2;
 const INDEPENDENT_LATEST_WEIGHT = 72.6;
 
 const today = signal(new Date());
+const profile = signal<{ timeZoneId: string } | null>(null);
 let facade: WeightHistoryFacade;
 let measurements: MeasurementSystemService;
 let weightEntriesService: {
@@ -41,6 +43,7 @@ let weightEntriesService: {
     update: ReturnType<typeof vi.fn>;
 };
 let userService: {
+    user: typeof profile;
     getWeightGoal: ReturnType<typeof vi.fn>;
     getWeightGoalHistoryPage: ReturnType<typeof vi.fn>;
     getWeightGoalHistory: ReturnType<typeof vi.fn>;
@@ -51,7 +54,9 @@ let userService: {
 beforeEach(() => {
     today.set(new Date());
     weightEntriesService = createWeightEntriesServiceMock();
+    profile.set(null);
     userService = {
+        user: profile,
         getWeightGoal: vi
             .fn()
             .mockReturnValue(of({ desiredWeightKg: TARGET_WEIGHT, startWeightKg: 75, startedAtUtc: '2026-01-01T00:00:00Z' })),
@@ -98,7 +103,7 @@ describe('WeightHistoryFacade entry draft', () => {
 });
 
 describe('WeightHistoryFacade calendar rollover', () => {
-    it('updates the monthly trend as well as the selected week after midnight', () => {
+    it('updates only the selected week after midnight', () => {
         today.set(new Date('2026-12-13T23:59:59'));
         facade.initialize();
         TestBed.tick();
@@ -107,15 +112,11 @@ describe('WeightHistoryFacade calendar rollover', () => {
         weightEntriesService.getSummary.mockClear();
         today.set(new Date('2026-12-14T00:00:00'));
         TestBed.tick();
-        expect(weightEntriesService.getSummary).toHaveBeenCalledTimes(2);
-        for (const dateFrom of ['2026-11-14', '2026-12-08']) {
-            expect(weightEntriesService.getSummary).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    dateFrom: `${dateFrom}T00:00:00.000Z`,
-                    dateTo: '2026-12-14T23:59:59.999Z',
-                }),
-            );
-        }
+        expect(weightEntriesService.getSummary).toHaveBeenCalledExactlyOnceWith({
+            dateFrom: '2026-12-08T00:00:00.000Z',
+            dateTo: '2026-12-14T23:59:59.999Z',
+            quantizationDays: 1,
+        });
     });
 });
 describe('WeightHistoryFacade entry history pagination', () => {
@@ -162,7 +163,9 @@ describe('WeightHistoryFacade loading', () => {
         TestBed.tick();
 
         expect(weightEntriesService.getPageSummary).toHaveBeenCalledTimes(1);
-        expect(weightEntriesService.getPageSummary).toHaveBeenCalledWith(expect.objectContaining({ entriesLimit: 6 }));
+        expect(weightEntriesService.getPageSummary).toHaveBeenCalledWith(
+            expect.objectContaining({ entriesLimit: 32, quantizationDays: 1 }),
+        );
         expect(weightEntriesService.getEntries).not.toHaveBeenCalled();
         expect(weightEntriesService.getLatest).not.toHaveBeenCalled();
         expect(weightEntriesService.getSummary).not.toHaveBeenCalled();
@@ -753,7 +756,7 @@ describe('Facade boundary regressions', () => {
         expect(facade.formModel()).toEqual({ date: '2026-04-02', weight: '75' });
         expect(facade.entrySaveVersion()).toBe(0);
     });
-    it('refreshes rolling-month summary after a non-month mutation', async () => {
+    it('refreshes only the displayed range after a non-month mutation', async () => {
         facade.initialize();
         TestBed.tick();
         facade.changeRange('year');
@@ -764,8 +767,8 @@ describe('Facade boundary regressions', () => {
         await vi.waitFor(() => {
             expect(facade.entrySaveVersion()).toBe(1);
         });
-        expect(weightEntriesService.getSummary).toHaveBeenCalledTimes(1);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(facade.summaryPoints());
+        expect(weightEntriesService.getPageSummary).toHaveBeenCalledTimes(2);
+        expect(weightEntriesService.getSummary).not.toHaveBeenCalled();
     });
 });
 describe('Facade editing and goal boundaries', () => {
@@ -929,7 +932,7 @@ describe('Goal lifecycle', () => {
 });
 
 describe('Summary and display resets', () => {
-    it('refreshes the rolling month when returning from another period', () => {
+    it('refreshes the calendar month when returning from another period', () => {
         facade.initialize();
         TestBed.tick();
         facade.changeRange('year');
@@ -938,7 +941,6 @@ describe('Summary and display resets', () => {
         weightEntriesService.getSummary.mockReturnValue(of(points));
         facade.changeRange('month');
         TestBed.tick();
-        expect(facade.rollingMonthSummaryPoints()).toEqual(points);
         expect(facade.summaryPoints()).toEqual(points);
     });
     it('clears edit input when no latest measurement exists', () => {
@@ -975,7 +977,7 @@ describe('Goal validation feedback', () => {
 });
 
 describe('WeightHistoryFacade loading recovery', () => {
-    it('recovers a failed rolling-month refresh without repeating a successful deletion', () => {
+    it('recovers a failed page refresh without repeating a successful deletion', () => {
         facade.initialize();
         TestBed.tick();
         facade.changeRange('year');
@@ -984,17 +986,17 @@ describe('WeightHistoryFacade loading recovery', () => {
         const recoveredPoints = [
             { startDate: calendarDate('2026-04-02T00:00:00Z'), endDate: calendarDate('2026-04-02T23:59:59Z'), averageWeightKg: 75 },
         ];
-        weightEntriesService.getSummary.mockReturnValueOnce(throwError(() => new Error('Month refresh unavailable')));
+        weightEntriesService.getPageSummary.mockReturnValueOnce(throwError(() => new Error('Month refresh unavailable')));
         facade.deleteEntry(entry);
         TestBed.tick();
         expect(weightEntriesService.remove).toHaveBeenCalledExactlyOnceWith(entry.id, 'original-revision');
         expect(facade.pageLoadError()).toBe(true);
         expect(facade.deleteError()).toBeNull();
-        weightEntriesService.getSummary.mockReturnValueOnce(of(recoveredPoints));
+        weightEntriesService.getPageSummary.mockReturnValueOnce(of({ ...createWeightPageSummary(), summary: recoveredPoints }));
         facade.retryPageLoad();
         TestBed.tick();
         expect(facade.pageLoadError()).toBe(false);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(recoveredPoints);
+        expect(facade.summaryPoints()).toEqual(recoveredPoints);
         expect(weightEntriesService.remove).toHaveBeenCalledTimes(1);
     });
 
@@ -1220,12 +1222,11 @@ describe('WeightHistoryFacade summary recovery during period changes', () => {
         page.complete();
         expect(facade.summaryPoints()).toEqual(points);
         expect(facade.entries()).toEqual(createWeightPageSummary().entries);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(createWeightPageSummary().summary);
     });
 });
 
-describe('WeightHistoryFacade rolling month ownership', () => {
-    it('retains the newer rolling month summary when the initial page response arrives late', () => {
+describe('WeightHistoryFacade calendar month ownership', () => {
+    it('retains the newer calendar month summary when the initial page response arrives late', () => {
         const initial = createWeightPageSummary();
         const page = new Subject<WeightHistoryPageSummary>();
         const freshMonth = [{ ...initial.summary[0], averageWeightKg: UPDATED_ENTRY_WEIGHT }];
@@ -1238,18 +1239,16 @@ describe('WeightHistoryFacade rolling month ownership', () => {
         TestBed.tick();
         facade.changeRange('month');
         TestBed.tick();
-        expect(facade.rollingMonthSummaryPoints()).toEqual(freshMonth);
         expect(page.observed).toBe(true);
 
         page.next(initial);
         page.complete();
 
         expect(facade.summaryPoints()).toEqual(freshMonth);
-        expect(facade.rollingMonthSummaryPoints()).toEqual(freshMonth);
         expect(facade.entries()).toEqual(initial.entries);
     });
 
-    it('uses the initial rolling month summary if the newer month request was canceled', () => {
+    it('keeps the selected year if a pending month request is canceled', () => {
         const initial = createWeightPageSummary();
         const page = new Subject<WeightHistoryPageSummary>();
         const pendingMonth = new Subject<(typeof initial)['summary']>();
@@ -1270,6 +1269,109 @@ describe('WeightHistoryFacade rolling month ownership', () => {
         page.next(initial);
         page.complete();
 
-        expect(facade.rollingMonthSummaryPoints()).toEqual(initial.summary);
+        expect(facade.selectedRange()).toBe('year');
+        expect(facade.entries()).toEqual(initial.entries);
+    });
+});
+
+describe('Weight history calendar and drafts', () => {
+    it('returns to the latest month without opening a custom range picker', () => {
+        today.set(new Date('2026-12-31T12:00:00'));
+        facade.initialize();
+        TestBed.tick();
+        facade.changeRange('week');
+        facade.latestEntry.set({ ...requiredItem(facade.entries(), 0), date: calendarDate('2026-04-01') });
+        facade.showLatestMeasurement();
+        TestBed.tick();
+        expect(facade.calendarMonth()).toBe('2026-04-01');
+        expect(facade.selectedRange()).toBe('month');
+        expect(facade.customRangeModel().range).toBeNull();
+        expect(weightEntriesService.getSummary).toHaveBeenLastCalledWith({
+            dateFrom: '2026-04-01T00:00:00.000Z',
+            dateTo: '2026-04-30T23:59:59.999Z',
+            quantizationDays: 1,
+        });
+    });
+
+    it('uses the selected day only once and gets today again after midnight', () => {
+        today.set(new Date('2026-12-26T23:59:59'));
+        facade.initialize();
+        TestBed.tick();
+        facade.startAdd('2026-11-01');
+        expect(facade.formModel().date).toBe('2026-11-01');
+        facade.fillEntryDraft('2026-11-10', '82.2');
+        today.set(new Date('2026-12-27T00:00:00'));
+        facade.startAdd();
+        expect(facade.formModel()).toEqual({ date: '2026-12-27', weight: String(facade.latestWeight()) });
+        expect(facade.form().dirty()).toBe(false);
+    });
+
+    it('never replaces a typed new measurement with the latest weight on a late initial response', () => {
+        const page = new Subject<WeightHistoryPageSummary>();
+        weightEntriesService.getPageSummary.mockReturnValueOnce(page);
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.initialLoading()).toBe(true);
+        facade.startAdd();
+        facade.fillEntryDraft('2026-04-01', '71.5');
+        page.next(createWeightPageSummary());
+        page.complete();
+        TestBed.tick();
+        expect(facade.initialLoading()).toBe(false);
+        expect(facade.formModel()).toEqual({ date: '2026-04-01', weight: '71.5' });
+    });
+});
+describe('Weight history calendar month navigation', () => {
+    it('keeps a sparse month local, loads February through leap day and blocks future months', () => {
+        today.set(new Date('2024-03-05T12:00:00'));
+        facade.initialize();
+        TestBed.tick();
+        facade.shiftMonth(-1);
+        TestBed.tick();
+        expect(facade.calendarMonth()).toBe('2024-02-01');
+        expect(weightEntriesService.getSummary).toHaveBeenLastCalledWith({
+            dateFrom: '2024-02-01T00:00:00.000Z',
+            dateTo: '2024-02-29T23:59:59.999Z',
+            quantizationDays: 1,
+        });
+        expect(weightEntriesService.getHistoryPage).not.toHaveBeenCalled();
+        facade.shiftMonth(1);
+        facade.shiftMonth(1);
+        expect(facade.calendarMonth()).toBe('2024-03-01');
+        expect(facade.currentRange().end).toEqual(today());
+    });
+
+    it('uses a bounded cursor for older months, ignores stale responses and retries load errors', () => {
+        today.set(new Date('2026-01-31T12:00:00'));
+        const page = createWeightPageSummary();
+        const latest = requiredItem(page.entries, 0);
+        const lastDay = Date.parse('2026-01-31T00:00:00Z');
+        const expectedLimit = 32;
+        const entries = Array.from({ length: expectedLimit }, (_, index) => ({
+            ...latest,
+            date: calendarDate(new Date(lastDay - index * MS_PER_DAY).toISOString()),
+        }));
+        weightEntriesService.getPageSummary.mockReturnValueOnce(of({ ...page, entries }));
+        const pending = new Subject<typeof entries>();
+        weightEntriesService.getHistoryPage
+            .mockReturnValueOnce(pending)
+            .mockReturnValueOnce(throwError(() => new Error('unavailable')))
+            .mockReturnValueOnce(of([]));
+        facade.initialize();
+        TestBed.tick();
+        expect(weightEntriesService.getHistoryPage).not.toHaveBeenCalled();
+        facade.shiftMonth(-1);
+        TestBed.tick();
+        expect(weightEntriesService.getHistoryPage).toHaveBeenCalledWith('2025-12-31', expectedLimit);
+        expect(facade.calendarLoading()).toBe(true);
+        facade.shiftMonth(-1);
+        TestBed.tick();
+        expect(pending.observed).toBe(false);
+        expect(facade.calendarError()).toBe(true);
+        facade.retryCalendarLoad();
+        TestBed.tick();
+        expect(weightEntriesService.getHistoryPage).toHaveBeenLastCalledWith('2025-11-30', expectedLimit);
+        expect(facade.calendarError()).toBe(false);
+        expect(facade.calendarEntries()).toEqual([]);
     });
 });

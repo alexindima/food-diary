@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3284,
-    "symbols": 1018,
+    "typescriptFiles": 3286,
+    "symbols": 1019,
     "routes": 120,
     "features": 47,
     "specs": 1048,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 606,
+      "Component": 607,
       "Directive": 24,
       "Facade": 96,
       "Other": 48,
@@ -1827,27 +1827,27 @@
       "symbols": [
         "WeightEntriesService",
         "WeightGoalHistoryDialogComponent",
-        "WeightHistoryBmiCardComponent",
+        "WeightHistoryCalendarCardComponent",
         "WeightHistoryChartCardComponent",
-        "WeightHistoryEntriesCardComponent",
         "WeightHistoryEntriesDialogComponent",
         "WeightHistoryEntryDialogComponent",
         "WeightHistoryFacade",
         "WeightHistoryFormCardComponent",
-        "WeightHistoryGoalCardComponent",
         "WeightHistoryGoalDialogComponent",
-        "WeightHistoryPageComponent"
+        "WeightHistoryOverviewCardComponent",
+        "WeightHistoryPageComponent",
+        "WeightHistoryPeriodComponent",
+        "WeightHistoryPlotComponent"
       ],
       "routes": [
         ""
       ],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/weight-history/api/weight-entries.service.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-bmi-card/weight-history-bmi-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-calendar-card/weight-history-calendar-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-entries-card/weight-history-entries-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-form-card/weight-history-form-card.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-goal-card/weight-history-goal-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-overview-card/weight-history-overview-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-goal-history-dialog/weight-goal-history-dialog.pagination.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-goal-history-dialog/weight-goal-history-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-history-entries-dialog/weight-history-entries-dialog.pagination.spec.ts",
@@ -1856,6 +1856,7 @@
         "FoodDiary.Web.Client/src/app/features/weight-history/dialogs/weight-history-goal-dialog/weight-history-goal-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-bmi.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-chart.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-day.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-progress.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history-range.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.spec.ts",
@@ -7775,39 +7776,46 @@
       "line": 27
     },
     {
-      "name": "WeightHistoryBmiCardComponent",
+      "name": "WeightHistoryCalendarCardComponent",
       "role": "Component",
-      "selector": "fd-weight-history-bmi-card",
-      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-bmi-card/weight-history-bmi-card.ts",
-      "line": 14
+      "selector": "fd-weight-history-calendar-card",
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-calendar-card/weight-history-calendar-card.ts",
+      "line": 54
     },
     {
       "name": "WeightHistoryChartCardComponent",
       "role": "Component",
       "selector": "fd-weight-history-chart-card",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-chart-card.ts",
+      "line": 37
+    },
+    {
+      "name": "WeightHistoryPeriodComponent",
+      "role": "Component",
+      "selector": "fd-weight-history-period",
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-period.ts",
       "line": 36
     },
     {
-      "name": "WeightHistoryEntriesCardComponent",
+      "name": "WeightHistoryPlotComponent",
       "role": "Component",
-      "selector": "fd-weight-history-entries-card",
-      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-entries-card/weight-history-entries-card.ts",
-      "line": 34
+      "selector": "fd-weight-history-plot",
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-chart-card/weight-history-plot.ts",
+      "line": 21
     },
     {
       "name": "WeightHistoryFormCardComponent",
       "role": "Component",
       "selector": "fd-weight-history-form-card",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-form-card/weight-history-form-card.ts",
-      "line": 30
+      "line": 31
     },
     {
-      "name": "WeightHistoryGoalCardComponent",
+      "name": "WeightHistoryOverviewCardComponent",
       "role": "Component",
-      "selector": "fd-weight-history-goal-card",
-      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-goal-card/weight-history-goal-card.ts",
-      "line": 35
+      "selector": "fd-weight-history-overview-card",
+      "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-overview-card/weight-history-overview-card.ts",
+      "line": 34
     },
     {
       "name": "WeightGoalHistoryDialogComponent",
@@ -7842,14 +7850,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts",
-      "line": 56
+      "line": 55
     },
     {
       "name": "WeightHistoryPageComponent",
       "role": "Component",
       "selector": "fd-weight-history-page",
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/pages/weight-history-page/weight-history-page.ts",
-      "line": 80
+      "line": 79
     },
     {
       "name": "AuthService",
@@ -9600,8 +9608,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4638,
-      "russianProperties": 4638,
+      "englishProperties": 4661,
+      "russianProperties": 4661,
       "countsMatch": true
     },
     {

@@ -26,7 +26,7 @@ describe('weight history range utils', () => {
     it('calculates preset ranges from the current date', () => {
         const localNoon = new Date('2026-05-15T12:00:00');
         expect(calculateWeightHistoryRangeDates('week', null, localNoon).start).toEqual(new Date('2026-05-09T12:00:00'));
-        expect(calculateWeightHistoryRangeDates('month', null, localNoon).start).toEqual(new Date('2026-04-15T12:00:00'));
+        expect(calculateWeightHistoryRangeDates('month', null, localNoon).start).toEqual(new Date('2026-05-01T00:00:00'));
         expect(calculateWeightHistoryRangeDates('quarter', null, localNoon).start).toEqual(new Date('2026-02-15T12:00:00'));
         expect(calculateWeightHistoryRangeDates('halfYear', null, localNoon).start).toEqual(new Date('2025-11-15T12:00:00'));
         expect(calculateWeightHistoryRangeDates('year', null, localNoon).start).toEqual(new Date('2025-05-16T12:00:00'));
@@ -49,13 +49,17 @@ describe('weight history range utils', () => {
             end: new Date('2026-05-15T10:00:00Z'),
         });
 
-        expect(filters.entriesParams).toEqual({
+        expect(filters.summaryParams).toEqual({
             dateFrom: '2026-05-01T00:00:00.000Z',
             dateTo: '2026-05-15T23:59:59.999Z',
-            sort: 'desc',
-            limit: 75,
+            quantizationDays: 1,
         });
-        expect(filters.summaryParams.quantizationDays).toBe(1);
+    });
+
+    it.each(['week', 'month', 'quarter', 'halfYear', 'year', 'custom'] as const)('preserves measurement dates for %s', range => {
+        const period = { start: new Date('2024-01-01T00:00:00'), end: new Date('2024-12-31T00:00:00') };
+        const { summaryParams } = buildWeightHistoryFiltersForRange(range, period, NOW);
+        expect(summaryParams.quantizationDays).toBe(1);
     });
 
     it('normalizes day boundaries and date input format', () => {

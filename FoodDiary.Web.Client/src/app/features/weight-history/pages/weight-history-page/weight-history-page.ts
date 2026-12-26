@@ -1,19 +1,20 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
-    computed,
     DestroyRef,
     effect,
     inject,
     input,
+    linkedSignal,
     untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiCardComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { take } from 'rxjs';
@@ -24,22 +25,23 @@ import {
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { PeriodFilterComponent } from '../../../../components/shared/period-filter/period-filter';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { NavigationService } from '../../../../services/navigation.service';
 import { connectDevelopmentScreen } from '../../../../shared/development/development-tools';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
-import { formatMeasurementDateLabel } from '../../../../shared/lib/measurement-date.utils';
+import { formatMeasurementDateLabel, measurementDateInputValue, toMeasurementDateIso } from '../../../../shared/lib/measurement-date.utils';
 import { MeasurementUnitPipe, MeasurementValuePipe } from '../../../../shared/measurements/measurement-display.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { WeightEntry } from '../../../../shared/models/weight-entry.data';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
+import { WeightHistoryCalendarCardComponent } from '../../components/weight-history-calendar-card/weight-history-calendar-card';
 import { WeightHistoryChartCardComponent } from '../../components/weight-history-chart-card/weight-history-chart-card';
-import { WeightHistoryEntriesCardComponent } from '../../components/weight-history-entries-card/weight-history-entries-card';
-import { WeightHistoryGoalCardComponent } from '../../components/weight-history-goal-card/weight-history-goal-card';
+import { WeightHistoryOverviewCardComponent } from '../../components/weight-history-overview-card/weight-history-overview-card';
 import { WeightGoalHistoryDialogComponent } from '../../dialogs/weight-goal-history-dialog/weight-goal-history-dialog';
 import {
     WeightHistoryEntriesDialogComponent,
@@ -49,8 +51,6 @@ import {
 import { WeightHistoryEntryDialogComponent } from '../../dialogs/weight-history-entry-dialog/weight-history-entry-dialog';
 import { WeightHistoryGoalDialogComponent } from '../../dialogs/weight-history-goal-dialog/weight-history-goal-dialog';
 import { WeightHistoryFacade } from '../../lib/weight-history.facade';
-import { WEIGHT_HISTORY_RANGE_TABS } from '../../lib/weight-history-page.config';
-import { getWeightChangeTone, getWeightRemainingToGoal } from '../../lib/weight-history-progress.utils';
 import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
 
 @Component({
@@ -61,16 +61,15 @@ import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
         TranslatePipe,
         LocalizedNumberPipe,
         FdUiHintDirective,
-        FdUiCardComponent,
-        FdUiIconComponent,
+        NgTemplateOutlet,
+        PageSkeletonComponent,
         FdUiButtonComponent,
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
-        PeriodFilterComponent,
         WeightHistoryChartCardComponent,
-        WeightHistoryEntriesCardComponent,
-        WeightHistoryGoalCardComponent,
+        WeightHistoryCalendarCardComponent,
+        WeightHistoryOverviewCardComponent,
     ],
     templateUrl: './weight-history-page.html',
     styleUrl: './weight-history-page.scss',
@@ -80,7 +79,7 @@ import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
 export class WeightHistoryPageComponent {
     protected readonly measurements = inject(MeasurementSystemService);
     private readonly navigationService = inject(NavigationService);
-    private readonly facade = inject(WeightHistoryFacade);
+    protected readonly facade = inject(WeightHistoryFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly viewportService = inject(ViewportService);
@@ -90,63 +89,22 @@ export class WeightHistoryPageComponent {
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
 
+    private readonly measurementProviders = [
+        { provide: WeightHistoryFacade, useValue: this.facade },
+        { provide: CurrentLocalDayService, useValue: { today: this.facade.todayDate } },
+    ];
+
     public readonly addEntry = input(false, { transform: booleanAttribute });
 
     protected readonly locale = injectCurrentLanguage();
 
-    protected readonly selectedRange = this.facade.selectedRange;
-    protected readonly currentRange = this.facade.currentRange;
-    protected readonly entries = this.facade.entries;
-    protected readonly isLoading = this.facade.isLoading;
-    protected readonly deleteError = this.facade.deleteError;
-    protected readonly pageLoadError = this.facade.pageLoadError;
-    protected readonly summaryLoadError = this.facade.summaryLoadError;
-    protected readonly retryPageLoad = (): void => {
-        this.facade.retryPageLoad();
-    };
-    protected readonly retrySummaryLoad = (): void => {
-        this.facade.retrySummaryLoad();
-    };
-    protected readonly desiredWeightKg = this.facade.desiredWeightKg;
-    protected readonly weightGoal = this.facade.weightGoal;
-    protected readonly hasCompletedWeightGoals = this.facade.hasCompletedWeightGoals;
-    protected readonly lastCompletedWeightGoal = this.facade.lastCompletedWeightGoal;
-    protected readonly isSummaryLoading = this.facade.isSummaryLoading;
-    protected readonly customRangeForm = this.facade.customRangeForm;
-    protected readonly entriesDescending = this.facade.entriesDescending;
-    protected readonly chartPoints = this.facade.chartPoints;
-    protected readonly bmiViewModel = this.facade.bmiViewModel;
     protected readonly latestWeight = this.facade.latestWeight;
-    protected readonly latestWeightDate = this.facade.latestWeightDate;
+    protected readonly desiredWeightKg = this.facade.desiredWeightKg;
     protected readonly isMobileView = this.viewportService.isMobile;
-
-    protected readonly weightChange = computed<{ value: number; tone: 'positive' | 'negative' | 'neutral' } | null>(() => {
-        const values = this.facade
-            .rollingMonthSummaryPoints()
-            .map(point => point.averageWeightKg)
-            .filter(value => value > 0);
-
-        const latestValue = values.at(-1);
-        const firstValue = values.at(0);
-        if (latestValue === undefined || firstValue === undefined || values.length < 2) {
-            return null;
-        }
-
-        const value = latestValue - firstValue;
-        return { value, tone: getWeightChangeTone(value, latestValue, this.desiredWeightKg()) };
+    protected readonly highlightedDate = linkedSignal({
+        source: this.facade.currentRange,
+        computation: (): string | null => null,
     });
-
-    protected readonly weightToGoal = computed<{ value: number } | null>(() => {
-        const latestWeight = this.latestWeight();
-        const desiredWeightKg = this.desiredWeightKg();
-
-        const startWeightKg = this.facade.weightGoal().startWeightKg;
-        return latestWeight === null || desiredWeightKg === null || startWeightKg === null
-            ? null
-            : { value: getWeightRemainingToGoal(startWeightKg, latestWeight, desiredWeightKg) };
-    });
-
-    protected readonly rangeTabs = WEIGHT_HISTORY_RANGE_TABS;
 
     public constructor() {
         connectDevelopmentScreen({
@@ -183,8 +141,20 @@ export class WeightHistoryPageComponent {
     }
 
     protected startEdit(entry: WeightEntry): void {
-        this.facade.startEdit(entry);
-        this.openEntryDialog();
+        this.openEntryDialog(undefined, entry);
+    }
+
+    protected selectDate(date: string): void {
+        if (
+            date > this.facade.today() ||
+            toMeasurementDateIso(date) === null ||
+            this.facade.calendarLoading() ||
+            this.facade.calendarError()
+        ) {
+            return;
+        }
+        const entry = this.facade.calendarEntries().find(item => measurementDateInputValue(item.date) === date);
+        this.openEntryDialog(date, entry);
     }
 
     protected deleteEntry(entry: WeightEntry): void {
@@ -206,12 +176,20 @@ export class WeightHistoryPageComponent {
 
     protected openGoalDialog(): void {
         this.facade.resetDesiredWeightDraft();
-        this.dialogService.open(WeightHistoryGoalDialogComponent, {
-            size: 'sm',
-            autoFocus: 'fd-ui-input input',
-            preset: 'form',
-            providers: [{ provide: WeightHistoryFacade, useValue: this.facade }],
-        });
+        this.dialogService
+            .open<WeightHistoryGoalDialogComponent, void, 'history'>(WeightHistoryGoalDialogComponent, {
+                size: 'sm',
+                autoFocus: 'fd-ui-input input',
+                preset: 'form',
+                providers: [{ provide: WeightHistoryFacade, useValue: this.facade }],
+            })
+            .afterClosed()
+            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+            .subscribe(result => {
+                if (result === 'history') {
+                    this.openGoalHistoryDialog();
+                }
+            });
     }
 
     protected openGoalHistoryDialog(): void {
@@ -222,19 +200,27 @@ export class WeightHistoryPageComponent {
         });
     }
 
-    protected openEntryDialog(): void {
+    protected openEntryDialog(date?: string, entry?: WeightEntry): void {
+        if (entry !== undefined) {
+            this.facade.startEdit(entry);
+        } else {
+            this.facade.startAdd(date);
+        }
         this.dialogService
-            .open(WeightHistoryEntryDialogComponent, {
+            .open<WeightHistoryEntryDialogComponent, void, 'remove'>(WeightHistoryEntryDialogComponent, {
                 size: 'sm',
                 autoFocus: 'fd-ui-input input',
                 preset: 'form',
-                providers: [{ provide: WeightHistoryFacade, useValue: this.facade }],
+                providers: this.measurementProviders,
             })
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
+            .subscribe(result => {
                 if (this.facade.isEditing()) {
                     this.facade.cancelEdit();
+                }
+                if (entry !== undefined && result === 'remove') {
+                    this.deleteEntry(entry);
                 }
             });
     }
@@ -248,7 +234,7 @@ export class WeightHistoryPageComponent {
                         currentWeight: this.latestWeight(),
                         desiredWeightKg: this.desiredWeightKg(),
                     },
-                    providers: [{ provide: WeightHistoryFacade, useValue: this.facade }],
+                    providers: this.measurementProviders,
                     preset: 'form',
                 },
             )
