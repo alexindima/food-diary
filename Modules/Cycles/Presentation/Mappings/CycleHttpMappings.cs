@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Cycles.Application.Abstractions.Models;
 using FoodDiary.Modules.Cycles.Application.Commands.CreateCycle;
 using FoodDiary.Modules.Cycles.Application.Commands.DeleteMenstrualEpisode;
 using FoodDiary.Modules.Cycles.Application.Commands.DeleteCycleProfile;
@@ -9,7 +10,9 @@ using FoodDiary.Modules.Cycles.Application.Commands.UpdateMenstrualEpisode;
 using FoodDiary.Modules.Cycles.Application.Commands.UpdateCycleSettings;
 using FoodDiary.Modules.Cycles.Application.Commands.UpdateCycleConsent;
 using FoodDiary.Modules.Cycles.Application.Queries.GetCycleNutritionSummary;
+using FoodDiary.Modules.Cycles.Application.Queries.GetCyclePrivacy;
 using FoodDiary.Modules.Cycles.Contracts.Queries.GetCurrentCycle;
+using FoodDiary.Modules.Cycles.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Cycles.Presentation.Requests;
 
 namespace FoodDiary.Modules.Cycles.Presentation.Mappings;
@@ -18,8 +21,15 @@ public static class CycleHttpMappings {
     extension(Guid userId) {
         public GetCurrentCycleQuery ToCurrentQuery() => new(userId);
 
+        public GetCyclePrivacyQuery ToPrivacyQuery() => new(userId);
+
         public GetCycleNutritionSummaryQuery ToNutritionSummaryQuery(DateTime dateFrom, DateTime dateTo, string? timeZoneId = null) =>
                 new(userId, DateOnly.FromDateTime(dateFrom), DateOnly.FromDateTime(dateTo), timeZoneId);
+    }
+
+    extension(CyclePrivacyReadModel model) {
+        public CyclePrivacyHttpResponse ToHttpResponse() =>
+            new(model.Id, model.NutritionInsightsConsentGranted, model.FertilitySignalsConsentGranted);
     }
 
     extension(CreateCycleHttpRequest request) {

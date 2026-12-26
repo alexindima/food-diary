@@ -1,84 +1,19 @@
-<form method="post" class="cycle-settings" [formRoot]="settingsForm()" [attr.aria-busy]="isBusy()">
-    <fd-ui-dialog-shell size="lg" [title]="'CYCLE_TRACKING.SETTINGS_TITLE' | translate" [disableClose]="isBusy()">
-        <fieldset class="cycle-settings__body fd-stack fd-gap-card-content" [disabled]="isBusy()">
-            <p class="cycle-settings__hint fd-ui-body-sm">{{ 'CYCLE_TRACKING.SETTINGS_DESCRIPTION' | translate }}</p>
-            <div class="cycle-settings__options fd-grid fd-gap-card-content">
-                <fd-ui-select [label]="'CYCLE_TRACKING.GOAL' | translate" [options]="goalOptions()" [formField]="settingsForm().goal" />
-                <fd-ui-select
-                    [label]="'CYCLE_TRACKING.REPRODUCTIVE_STATE' | translate"
-                    [options]="reproductiveStateOptions()"
-                    [formField]="settingsForm().reproductiveState"
-                />
-            </div>
-            <details>
-                <summary class="fd-ui-action-text">{{ 'CYCLE_TRACKING.REFERENCE_LENGTHS' | translate }}</summary>
-                <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.REFERENCE_LENGTHS_HELP' | translate }}</p>
-                <div class="cycle-settings__lengths fd-grid fd-gap-card-content">
-                    <fd-ui-input
-                        type="number"
-                        [label]="'CYCLE_TRACKING.AVG_LENGTH' | translate"
-                        [formField]="settingsForm().averageCycleLength"
-                        [error]="cycleLengthError() ?? '' | translate"
-                    />
-                    <fd-ui-input
-                        type="number"
-                        [label]="'CYCLE_TRACKING.PERIOD_LENGTH' | translate"
-                        [formField]="settingsForm().averagePeriodLength"
-                        [error]="periodLengthError() ?? '' | translate"
-                    />
-                    <fd-ui-input
-                        type="number"
-                        [label]="'CYCLE_TRACKING.LUTEAL_LENGTH' | translate"
-                        [formField]="settingsForm().lutealLength"
-                        [error]="lutealLengthError() ?? '' | translate"
-                    />
-                </div>
-            </details>
-            <div class="fd-stack fd-gap-sm">
-                <fd-ui-checkbox [formField]="settingsForm().isRegular">
-                    {{ 'CYCLE_TRACKING.IS_REGULAR' | translate }}
-                </fd-ui-checkbox>
-                <fd-ui-checkbox [formField]="settingsForm().hideFromDashboard">
-                    {{ 'CYCLE_TRACKING.HIDE_FROM_DASHBOARD' | translate }}
-                </fd-ui-checkbox>
-                <fd-ui-checkbox [formField]="settingsForm().nutritionInsightsConsentGranted">
-                    {{ 'CYCLE_TRACKING.CONSENT_NUTRITION' | translate }}
-                </fd-ui-checkbox>
-                <fd-ui-checkbox
-                    [formField]="settingsForm().fertilitySignalsConsentGranted"
-                    [hint]="'CYCLE_TRACKING.CONSENT_FERTILITY_REMOVAL_HINT' | translate"
-                >
-                    {{ 'CYCLE_TRACKING.CONSENT_FERTILITY' | translate }}
-                </fd-ui-checkbox>
-                @if (!settingsForm().confirmFertilityRemoval().hidden()) {
-                    <fd-ui-checkbox [formField]="settingsForm().confirmFertilityRemoval">
-                        {{ 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL' | translate }}
-                    </fd-ui-checkbox>
-                }
-            </div>
-            <div class="cycle-settings__danger fd-stack fd-gap-sm">
-                <strong class="fd-ui-action-text">{{ 'CYCLE_TRACKING.DANGER_ZONE' | translate }}</strong>
-                <p class="cycle-settings__hint fd-ui-body-sm">{{ 'CYCLE_TRACKING.DELETE_CYCLE_SHORT' | translate }}</p>
-                <fd-ui-button
-                    type="button"
-                    variant="danger"
-                    fill="outline"
-                    [loading]="isDeleting()"
-                    [disabled]="isBusy()"
-                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                    (click)="deleteRequested.emit()"
-                >
-                    {{ 'CYCLE_TRACKING.DELETE_CYCLE' | translate }}
-                </fd-ui-button>
-            </div>
-        </fieldset>
+<form method="post" class="cycle-settings" [formRoot]="settingsForm()" [attr.aria-busy]="isSaving()">
+    <fd-ui-dialog-shell size="md" bodyScrollInset="edge" [title]="'CYCLE_TRACKING.SETTINGS_TITLE' | translate" [disableClose]="isSaving()">
+        <fd-cycle-preferences
+            [fields]="settingsForm()"
+            [goalOptions]="goalOptions()"
+            [reproductiveStateOptions]="reproductiveStateOptions()"
+            [includeLuteal]="true"
+        />
         <div fdUiDialogFooter class="cycle-settings__footer fd-ui-actions fd-ui-actions--end">
             <fd-ui-form-error class="cycle-settings__error" [hidden]="error() === null" [error]="error()" />
             <fd-ui-button
                 type="button"
                 variant="secondary"
                 fill="outline"
-                [disabled]="isBusy()"
+                [fullWidth]="true"
+                [disabled]="isSaving()"
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
                 (click)="close()"
             >
@@ -87,14 +22,10 @@
             <fd-ui-button
                 type="submit"
                 appearance="brand-action"
+                [fullWidth]="true"
                 [loading]="isSaving()"
-                [disabled]="isBusy() || isMutationPending() || settingsForm().confirmFertilityRemoval().invalid()"
-                [disabledReason]="
-                    (settingsForm().confirmFertilityRemoval().invalid()
-                        ? 'CYCLE_TRACKING.CONFIRM_REMOVAL_REQUIRED'
-                        : 'CYCLE_TRACKING.REQUEST_PENDING'
-                    ) | translate
-                "
+                [disabled]="isSaving() || isMutationPending()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
             >
                 {{ 'CYCLE_TRACKING.SAVE_SETTINGS' | translate }}
             </fd-ui-button>

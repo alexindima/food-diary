@@ -1,0 +1,91 @@
+@let form = fields();
+<div class="preferences__options fd-grid fd-gap-md fd-align-center">
+    <fd-ui-select size="lg" [label]="'CYCLE_TRACKING.GOAL' | translate" [options]="goalOptions()" [formField]="form.goal" />
+    <fd-ui-select
+        size="lg"
+        [label]="'CYCLE_TRACKING.REPRODUCTIVE_STATE' | translate"
+        [options]="reproductiveStateOptions()"
+        [formField]="form.reproductiveState"
+    />
+    <ng-content />
+</div>
+<div class="preferences__row">
+    <span class="cycle-tile cycle-tile--rose"><fd-ui-icon name="monitor_heart" size="sm" /></span>
+    <span>{{ 'CYCLE_TRACKING.IS_REGULAR' | translate }}</span>
+    <fd-ui-switch
+        [ariaLabel]="'CYCLE_TRACKING.IS_REGULAR' | translate"
+        [checked]="form.isRegular().value()"
+        [disabled]="form.isRegular().disabled()"
+        (checkedChange)="setSwitch(form.isRegular, $event)"
+    />
+</div>
+<fd-ui-button
+    class="preferences__disclosure"
+    fill="text"
+    ariaControls="cycle-preference-lengths"
+    [fullWidth]="true"
+    [stretchContent]="true"
+    [disabled]="form.averageCycleLength().disabled() || hasLengthError()"
+    [disabledReason]="(hasLengthError() ? 'CYCLE_TRACKING.FIX_LENGTHS' : 'CYCLE_TRACKING.REQUEST_PENDING') | translate"
+    [ariaExpanded]="lengthsOpen()"
+    (click)="toggleLengths()"
+>
+    <span class="preferences__row">
+        <span class="cycle-tile cycle-tile--purple"><fd-ui-icon name="calendar_month" size="sm" /></span>
+        <span class="fd-stack fd-gap-xxs">
+            {{ 'CYCLE_TRACKING.REFERENCE_LENGTHS' | translate }}
+            <small>{{ 'CYCLE_TRACKING.REFERENCE_LENGTHS_HELP' | translate }}</small>
+        </span>
+        <span class="preferences__summary fd-row fd-align-center fd-gap-xxs">
+            @if (lengthsOpen()) {
+                {{ 'CYCLE_TRACKING.COLLAPSE' | translate }}
+            } @else if (lengthSummary(); as lengths) {
+                {{ 'CYCLE_TRACKING.LENGTHS_SUMMARY' | translate: lengths }}
+            } @else {
+                {{ 'CYCLE_TRACKING.SPECIFY' | translate }}
+            }
+            <fd-ui-icon size="sm" [name]="lengthsOpen() ? 'expand_less' : 'expand_more'" />
+        </span>
+    </span>
+</fd-ui-button>
+<div class="preferences__lengths fd-grid fd-gap-sm" id="cycle-preference-lengths" [hidden]="!lengthsOpen()">
+    <fd-ui-input
+        type="number"
+        size="lg"
+        inputMode="numeric"
+        [showRequiredIndicator]="false"
+        [label]="'CYCLE_TRACKING.AVG_LENGTH' | translate"
+        [formField]="form.averageCycleLength"
+        [error]="cycleLengthError() | translate"
+    />
+    <fd-ui-input
+        type="number"
+        size="lg"
+        inputMode="numeric"
+        [showRequiredIndicator]="false"
+        [label]="'CYCLE_TRACKING.PERIOD_LENGTH' | translate"
+        [formField]="form.averagePeriodLength"
+        [error]="periodLengthError() | translate"
+    />
+    @if (includeLuteal()) {
+        <fd-ui-input
+            type="number"
+            size="lg"
+            inputMode="numeric"
+            [showRequiredIndicator]="false"
+            [label]="'CYCLE_TRACKING.LUTEAL_LENGTH' | translate"
+            [formField]="form.lutealLength"
+            [error]="lutealLengthError() | translate"
+        />
+    }
+</div>
+<div class="preferences__row">
+    <span class="cycle-tile"><fd-ui-icon name="dashboard" size="sm" /></span>
+    <span>{{ 'CYCLE_TRACKING.SHOW_ON_DASHBOARD' | translate }}</span>
+    <fd-ui-switch
+        [ariaLabel]="'CYCLE_TRACKING.SHOW_ON_DASHBOARD' | translate"
+        [checked]="!form.hideFromDashboard().value()"
+        [disabled]="form.hideFromDashboard().disabled()"
+        (checkedChange)="setSwitch(form.hideFromDashboard, !$event)"
+    />
+</div>

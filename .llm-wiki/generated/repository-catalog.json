@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 123,
-    "endpoints": 416,
+    "endpoints": 417,
     "agentGuides": 303,
     "documentationPages": 263
   },
@@ -17106,28 +17106,33 @@
           },
           {
             "verb": "GET",
-            "route": "/api/v{version:apiVersion}/cycles/current/nutrition-summary",
+            "route": "/api/v{version:apiVersion}/cycles/privacy",
             "line": 24
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/cycles/current/nutrition-summary",
+            "line": 32
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/cycles",
-            "line": 35
+            "line": 43
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}",
-            "line": 43
-          },
-          {
-            "verb": "PUT",
-            "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/settings",
             "line": 51
           },
           {
             "verb": "PUT",
+            "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/settings",
+            "line": 59
+          },
+          {
+            "verb": "PUT",
             "route": "/api/v{version:apiVersion}/cycles/{cycleProfileId:guid}/consents/{purpose:int}",
-            "line": 62
+            "line": 70
           }
         ]
       },

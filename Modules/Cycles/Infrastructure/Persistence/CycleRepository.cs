@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Cycles.Domain.Contracts.Enums;
 using FoodDiary.Modules.Cycles.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Cycles.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -101,16 +102,29 @@ public sealed class CycleRepository(DbSet<CycleProfile> profiles) : ICycleWriteR
         return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
+    public Task<CyclePrivacyReadModel?> GetPrivacyAsync(
+        UserId userId,
+        CancellationToken cancellationToken = default) =>
+        CurrentProfiles(userId)
+            .Select(profile => new CyclePrivacyReadModel(
+                profile.Id.Value,
+                profile.Consents.Any(consent => consent.Purpose == CycleConsentPurpose.NutritionInsights && consent.RevokedAtUtc == null),
+                profile.Consents.Any(consent => consent.Purpose == CycleConsentPurpose.FertilitySignals && consent.RevokedAtUtc == null)))
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<CycleProfileReadModel?> GetCurrentReadModelAsync(
         UserId userId,
         CancellationToken cancellationToken = default) {
-        return await profiles
-            .AsNoTracking().AsSplitQuery()
-            .Where(profile => profile.UserId == userId)
-            .OrderByDescending(profile => profile.CreatedOnUtc).ThenByDescending(profile => profile.Id)
+        return await CurrentProfiles(userId)
+            .AsSplitQuery()
             .Select(ReadModelProjection)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    private IOrderedQueryable<CycleProfile> CurrentProfiles(UserId userId) =>
+        profiles.AsNoTracking()
+            .Where(profile => profile.UserId == userId)
+            .OrderByDescending(profile => profile.CreatedOnUtc).ThenByDescending(profile => profile.Id);
 
     private IQueryable<CycleProfile> BuildQuery(bool includeDetails, bool asTracking) {
         IQueryable<CycleProfile> query = asTracking

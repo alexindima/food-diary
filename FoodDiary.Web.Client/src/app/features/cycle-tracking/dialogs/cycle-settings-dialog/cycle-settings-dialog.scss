@@ -1,57 +1,27 @@
 :host {
     display: block;
     min-width: 0;
+    container-type: inline-size;
 }
 
 .cycle-settings {
-    container-type: inline-size;
-
-    &__body {
-        min-width: 0;
-        margin: 0;
-        padding: 0;
-        border: 0;
-    }
-
-    &__hint {
-        margin: 0;
-        color: var(--fd-color-text-muted);
-    }
-
-    &__options,
-    &__lengths {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    summary {
-        cursor: pointer;
-        color: var(--fd-color-primary-700);
-    }
-
-    &__danger {
-        align-items: start;
-        border-top: var(--fd-border-muted);
-        padding-top: var(--fd-space-card-content-gap);
-    }
-
     &__footer {
-        flex-wrap: wrap;
         width: 100%;
+        flex-wrap: wrap;
     }
 
     &__error {
         width: 100%;
+
+        &[hidden] {
+            display: none;
+        }
     }
 }
 
-@container (min-width: 40rem) {
-    .cycle-settings__options {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@container (min-width: 50rem) {
-    .cycle-settings__lengths {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+@container (max-width: 30rem) {
+    .cycle-settings__footer fd-ui-button {
+        flex: 1 1 0;
+        min-width: 0;
     }
 }

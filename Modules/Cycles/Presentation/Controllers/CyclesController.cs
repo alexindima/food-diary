@@ -21,6 +21,14 @@ public sealed class CyclesController(ISender mediator) : AuthorizedController(me
     public Task<IActionResult> GetCurrent([FromCurrentUser] Guid userId) =>
         HandleOptional(userId.ToCurrentQuery(), static value => value?.ToHttpResponse());
 
+    [HttpGet("privacy")]
+    [BlockImpersonatedAccess]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<CyclePrivacyHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public Task<IActionResult> GetPrivacy([FromCurrentUser] Guid userId) =>
+        HandleOptional(userId.ToPrivacyQuery(), static value => value?.ToHttpResponse());
+
     [HttpGet("current/nutrition-summary")]
     [ProducesResponseType<CycleNutritionSummaryHttpResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

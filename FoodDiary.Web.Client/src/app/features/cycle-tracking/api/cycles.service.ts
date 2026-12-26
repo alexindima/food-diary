@@ -6,7 +6,7 @@ import { environment } from '../../../../environments/environment';
 import { cycleDayFromSdk, cycleFromSdk, cycleNutritionFromSdk } from '../../../shared/api/sdk/cycle-sdk.mapper';
 import { CyclesSdk } from '../../../shared/api/sdk/generated/api/cycles.service';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
-import { sdkOptional } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkOptional } from '../../../shared/api/sdk/sdk-response';
 import { rethrowApiError } from '../../../shared/lib/api-error.utils';
 import type {
     CreateCyclePayload,
@@ -20,7 +20,8 @@ import type {
     UpsertCycleFactorPayload,
 } from '../../../shared/models/cycle.data';
 import type { CalendarDate } from '../../../shared/models/semantics/date-value';
-import type { CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
+import { type CycleProfileId, entityId, type MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
+import type { CyclePrivacy } from '../models/cycle-privacy';
 
 @Service()
 export class CyclesService {
@@ -33,6 +34,22 @@ export class CyclesService {
         return this.sdk.client.getCyclesCurrent({ version: this.sdk.version }).pipe(
             map(value => sdkOptional(value, cycleFromSdk)),
             catchError((error: unknown) => rethrowApiError('Cycle fetch error', error)),
+        );
+    }
+
+    public getPrivacy(): Observable<CyclePrivacy | null> {
+        return this.sdk.client.getCyclesPrivacy({ version: this.sdk.version }).pipe(
+            map(response =>
+                sdkOptional(response, item => {
+                    const value = requireSdkFields(item, ['id', 'nutritionInsightsConsentGranted', 'fertilitySignalsConsentGranted']);
+                    return {
+                        id: entityId<'cycle-profile'>(value.id),
+                        nutritionInsightsConsentGranted: value.nutritionInsightsConsentGranted,
+                        fertilitySignalsConsentGranted: value.fertilitySignalsConsentGranted,
+                    };
+                }),
+            ),
+            catchError((error: unknown) => rethrowApiError('Cycle privacy fetch error', error)),
         );
     }
 

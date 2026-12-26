@@ -11,8 +11,7 @@ import {
     type OvulationTestResult,
 } from '../../../shared/models/cycle.data';
 
-export type StartCycleFormModel = {
-    trackingStartDate: string;
+export type CycleSettingsFormModel = {
     mode: CycleTrackingMode;
     averageCycleLength: number | null;
     averagePeriodLength: number | null;
@@ -23,12 +22,14 @@ export type StartCycleFormModel = {
     goal: CycleTrackingGoal;
     reproductiveState: CycleReproductiveState;
     hideFromDashboard: boolean;
+};
+
+export type StartCycleFormModel = CycleSettingsFormModel & {
+    trackingStartDate: string;
     cycleTrackingConsentGranted: boolean;
     nutritionInsightsConsentGranted: boolean;
     fertilitySignalsConsentGranted: boolean;
 };
-
-export type CycleSettingsFormModel = Omit<StartCycleFormModel, 'trackingStartDate'> & { confirmFertilityRemoval: boolean };
 
 export type CycleDayFormModel = {
     date: string | null;

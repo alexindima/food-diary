@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "52f21e61e3de227966506f4508f227b3e3b565c26aab96261ccde303c1dbaf5d",
-          "reviewReason": "Reviewed the regenerated user and admin SDKs. LessonService sends categoryKey for dynamic filters, old category values stay accepted, and optional import counts and IDs map through the admin adapter. Both apps and localized desktop and mobile paths retain the existing SDK workflow."
+          "sha256": "9c5b85d3a87ae34171993896a363b6c0828d4aa208261848b16222c715e08d34",
+          "reviewReason": "Checked the generated user contract and CyclesSdk.getCyclesPrivacy. The new cycle consent flags use the existing user SDK scope, HttpClient and feature service described by this page. The admin and bot scopes stay unchanged."
         }
       ],
-      "reason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries.",
+      "reason": "Checked the generated user contract and CyclesSdk.getCyclesPrivacy. The new cycle consent flags use the existing user SDK scope, HttpClient and feature service described by this page. The admin and bot scopes stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "9d1d0dc38aed8fc1c64d8fa1b72fa4b689ff37db",
-      "reviewedAtUtc": "2026-12-26T01:12:21.2626315Z"
+      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "reviewedAtUtc": "2026-12-26T22:53:11.2358745Z"
     },
     {
       "pageId": "module.mail-services",
@@ -611,15 +611,20 @@
           "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
         },
         {
+          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs",
+          "sha256": "20502791688ba2fe7e0cce48392920fc441d6ad4ff73cb66733e01338d5f2133",
+          "reviewReason": "Reviewed the added GET cycles/privacy and its CyclePrivacyHttpResponse in the full snapshot plus the expected route list in PresentationBoundaryIntegrationTests.OpenApi.cs. No existing route, header, payload or compatibility rule changed. The updated Swagger tests passed."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "80049a75586a2e4d3e969b90e4d815e228bcbf454e4f57c353a2e37826667d58",
-          "reviewReason": "Compared the full snapshot with HEAD. Original Category and public IsPublished boolean remain supported. CategoryKey, UnreadOnly, SeparateNext, optional import counters, localized metadata and nextLesson are additive. Verified the Swagger and concurrent import tests, and the API compatibility check. Contract review instructions remain current."
+          "sha256": "a91d2f0b73602e81ad7b9c09404a7045f3917db162492ab2e699e7f38709bb92",
+          "reviewReason": "Reviewed the added GET cycles/privacy and its CyclePrivacyHttpResponse in the full snapshot plus the expected route list in PresentationBoundaryIntegrationTests.OpenApi.cs. No existing route, header, payload or compatibility rule changed. The updated Swagger tests passed."
         }
       ],
-      "reason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged.",
+      "reason": "Reviewed the added GET cycles/privacy and its CyclePrivacyHttpResponse in the full snapshot plus the expected route list in PresentationBoundaryIntegrationTests.OpenApi.cs. No existing route, header, payload or compatibility rule changed. The updated Swagger tests passed.",
       "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:24.8366432Z"
+      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "reviewedAtUtc": "2026-12-26T22:53:14.7884162Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5421,
-    "symbols": 5403,
+    "sourceFiles": 5425,
+    "symbols": 5407,
     "interfaceImplementationLinks": 255,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2771,
+      "class": 2772,
       "enum": 85,
       "interface": 512,
-      "record": 1871,
+      "record": 1874,
       "record class": 5,
       "record struct": 149,
       "struct": 1,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2376,
-      "Query": 342,
-      "QueryHandler": 253,
+      "Other": 2377,
+      "Query": 343,
+      "QueryHandler": 254,
       "ReadModelRepository": 33,
       "ReadRepository": 40,
       "Repository": 113,
       "Request": 206,
-      "Response": 303,
+      "Response": 304,
       "Service": 202,
       "Validator": 242,
       "ValueObject": 186,
@@ -3058,7 +3058,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/HealthConsentMiddleware.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "ImpersonationAccessGuardMiddleware",
@@ -10698,6 +10698,13 @@
       "line": 3
     },
     {
+      "name": "CyclePrivacyReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Cycles/Application.Abstractions/Models/CyclePrivacyReadModel.cs",
+      "line": 3
+    },
+    {
       "name": "CycleProfileReadModel",
       "kind": "record",
       "role": "Other",
@@ -11018,6 +11025,20 @@
       "role": "Validator",
       "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQueryValidator.cs",
       "line": 5
+    },
+    {
+      "name": "GetCyclePrivacyQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetCyclePrivacyQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
+      "line": 10
     },
     {
       "name": "CycleHistory",
@@ -11409,7 +11430,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Cycles/Infrastructure/Persistence/CycleRepository.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "CyclesDbContext",
@@ -11559,6 +11580,13 @@
       "line": 3
     },
     {
+      "name": "CyclePrivacyHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Cycles/Presentation.Contracts/Responses/CyclePrivacyHttpResponse.cs",
+      "line": 3
+    },
+    {
       "name": "CycleSymptomEntryHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -11619,7 +11647,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Cycles/Presentation/Mappings/CycleHttpMappings.cs",
-      "line": 17
+      "line": 20
     },
     {
       "name": "BleedingLogHttpModel",

@@ -382,6 +382,7 @@ public sealed partial class PresentationBoundaryIntegrationTests {
         string[] optionalPaths = [
             "/api/v{version}/cycles/current",
             "/api/v{version}/cycles/current/nutrition-summary",
+            "/api/v{version}/cycles/privacy",
             "/api/v{version}/dietologist/my-dietologist",
             "/api/v{version}/dietologist/relationship",
             "/api/v{version}/fasting/current",

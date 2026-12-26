@@ -425,6 +425,79 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
         });
     });
 
+    test.describe(`cycle setup at ${width}px`, () => {
+        test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
+        test('validates preferences before consent and creates one journal from both steps', async ({ page }, testInfo) => {
+            await page.route(currentCycleRoute, async route => route.fulfill({ status: 204 }));
+            const createRoute = '**/api/v1/cycles';
+            const created = { ...profile, averageCycleLength: 30, hideFromDashboard: true, trackingStartDate: '2026-12-26T00:00:00Z' };
+            let creates = 0;
+            await page.route(createRoute, async route => {
+                creates += 1;
+                const request = route.request();
+                expect(request.method()).toBe('POST');
+                expect(request.postDataJSON()).toMatchObject({
+                    trackingStartDate: '2026-12-26',
+                    averageCycleLength: created.averageCycleLength,
+                    averagePeriodLength: created.averagePeriodLength,
+                    lutealLength: created.lutealLength,
+                    isRegular: true,
+                    hideFromDashboard: true,
+                    cycleTrackingConsentGranted: true,
+                    nutritionInsightsConsentGranted: true,
+                    fertilitySignalsConsentGranted: false,
+                });
+                await route.fulfill(jsonFixture(contract, 'POST', request.url(), created));
+            });
+            await page.goto('/cycle-tracking');
+            const setup = page.locator('fd-cycle-setup');
+            const next = setup.getByRole('button', { name: 'Далее', exact: true });
+            const regular = setup.getByRole('switch', { name: 'Цикл регулярный' });
+            const visible = setup.getByRole('switch', { name: 'Показывать на главном экране' });
+            const lengths = setup.getByRole('button', { name: /Средняя длительность/u });
+            const duration = setup.getByRole('spinbutton', { name: 'Цикл, дней' });
+            await expect(setup.getByRole('heading', { name: 'Настройка цикла', level: 1 })).toBeVisible();
+            await expect(setup.locator('fd-ui-date-input input')).toHaveValue('Сегодня, 26 декабря');
+            await expect(regular).toHaveAttribute('aria-checked', 'false');
+            await expect(visible).toHaveAttribute('aria-checked', 'true');
+            await expect(lengths).toHaveAttribute('aria-expanded', 'false');
+            await expect(setup.getByRole('checkbox')).toHaveCount(0);
+            expect(await setup.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+            await setup.screenshot({ path: testInfo.outputPath('cycle-setup-preferences.png') });
+            await regular.click();
+            await visible.click();
+            await lengths.click();
+            await duration.fill('7');
+            await next.click();
+            await expect(duration).toBeFocused();
+            await expect(duration).toHaveAttribute('aria-invalid', 'true');
+            await duration.fill(String(created.averageCycleLength));
+            await next.click();
+            const start = setup.getByRole('button', { name: 'Начать отслеживание' });
+            const tracking = setup.getByRole('checkbox', { name: /^Цикл и самочувствие/u });
+            const nutrition = setup.getByRole('checkbox', { name: /^Сравнение с питанием/u });
+            await expect(tracking).not.toBeChecked();
+            await expect(nutrition).not.toBeChecked();
+            expect(await setup.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+            await setup.screenshot({ path: testInfo.outputPath('cycle-setup-consents.png') });
+            await start.click();
+            await expect(tracking).toBeFocused();
+            await expect(setup.getByRole('alert')).toContainText('Для ведения журнала нужно согласие');
+            expect(creates).toBe(0);
+            await tracking.press('Space');
+            await nutrition.press('Space');
+            await setup.getByRole('button', { name: 'Назад' }).click();
+            await expect(visible).toHaveAttribute('aria-checked', 'false');
+            await expect(lengths).toContainText('30 / 5 дн.');
+            await next.click();
+            await expect(tracking).toBeChecked();
+            await expect(nutrition).toBeChecked();
+            await start.click();
+            await expect(page.locator('fd-cycle-journal-hero')).toBeVisible();
+            expect(creates).toBe(1);
+        });
+    });
+
     test.describe(`cycle settings at ${width}px`, () => {
         test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
         test('opens the cycle settings dialog directly from the hero', async ({ page }, testInfo) => {
@@ -448,7 +521,19 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
             for (const area of [panel, panel.locator('.fd-ui-dialog__body'), footer]) {
                 expect(await area.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
             }
+            const lengths = panel.getByRole('button', { name: /Средняя длительность/u });
+            await expect(lengths).toHaveAttribute('aria-expanded', 'false');
+            await expect(panel.getByRole('switch')).toHaveCount(2);
+            await expect(panel.getByRole('checkbox')).toHaveCount(0);
+            await expect(panel.getByRole('button', { name: /Удалить/u })).toHaveCount(0);
+            await expect(panel.locator('fd-ui-date-input')).toHaveCount(0);
             await page.screenshot({ path: testInfo.outputPath('cycle-settings-dialog.png') });
+            await lengths.click();
+            await expect(panel.getByRole('spinbutton', { name: 'Цикл, дней' })).toHaveValue(String(profile.averageCycleLength));
+            await expect(panel.getByRole('spinbutton', { name: 'Месячные, дней' })).toHaveValue(String(profile.averagePeriodLength));
+            await expect(panel.getByRole('spinbutton', { name: 'Лютеиновая фаза, дней' })).toHaveValue(String(profile.lutealLength));
+            expect(await panel.locator('.fd-ui-dialog__body').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+            await page.screenshot({ path: testInfo.outputPath('cycle-settings-expanded.png') });
             await close.click();
             await expect(dialog).toHaveCount(0);
             expect(errors).toEqual([]);

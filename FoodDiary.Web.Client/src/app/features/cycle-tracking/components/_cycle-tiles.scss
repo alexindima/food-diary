@@ -1,0 +1,28 @@
+.cycle-tile {
+    display: grid;
+    place-items: center;
+    width: var(--fd-size-control-chip);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-lg);
+    color: var(--fd-color-primary-600);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+
+    &--rose {
+        color: var(--fd-color-rose-500);
+    }
+
+    &--purple {
+        color: var(--fd-color-purple-700);
+    }
+
+    &--teal {
+        color: var(--fd-color-teal-700);
+    }
+}
+
+@container (max-width: 30rem) {
+    .cycle-tile {
+        width: var(--fd-size-control-sm);
+        border-radius: var(--fd-radius-md);
+    }
+}

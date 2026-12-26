@@ -365,6 +365,7 @@
             "DELETE /api/v{version}/cycles/{cycleProfileId}/days": "deleteCyclesByCycleProfileIdDays",
             "PUT /api/v{version}/cycles/{cycleProfileId}/factors": "putCyclesByCycleProfileIdFactors",
             "GET /api/v{version}/cycles/current": "getCyclesCurrent",
+            "GET /api/v{version}/cycles/privacy": "getCyclesPrivacy",
             "GET /api/v{version}/cycles/current/nutrition-summary": "getCyclesCurrentNutritionSummary",
             "POST /api/v{version}/cycles": "postCycles",
             "DELETE /api/v{version}/cycles/{cycleProfileId}": "deleteCyclesByCycleProfileId",

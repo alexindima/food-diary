@@ -1,0 +1,123 @@
+@let form = startForm();
+<header class="setup__hero fd-stack fd-gap-xs">
+    <fd-cycle-scene class="setup__scene" />
+    <div class="setup__heading fd-row fd-align-center fd-gap-xs">
+        <h1>{{ 'CYCLE_TRACKING.CREATE_CYCLE_TITLE' | translate }}</h1>
+        <fd-ui-button
+            data-tour-id="cycle-tracking-tour-help"
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            size="sm"
+            icon="help_outline"
+            [fdUiHint]="'CYCLE_TRACKING.TOUR.START_TOUR' | translate"
+            [ariaLabel]="'CYCLE_TRACKING.TOUR.START_TOUR' | translate"
+            (click)="tourRequested.emit()"
+        />
+    </div>
+    <nav class="setup__steps fd-row fd-align-center" [attr.aria-label]="'CYCLE_TRACKING.CREATE_CYCLE_TITLE' | translate">
+        <fd-ui-button
+            #firstStep
+            fill="text"
+            [ariaCurrent]="onConsentStep() ? null : 'step'"
+            [disabled]="saving()"
+            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+            (click)="back()"
+        >
+            <span class="setup__step" [class.setup__step--current]="!onConsentStep()">
+                <span class="setup__number setup__number--done" aria-hidden="true">{{ onConsentStep() ? '✓' : '1' }}</span>
+                {{ 'CYCLE_TRACKING.ABOUT_CYCLE' | translate }}
+            </span>
+        </fd-ui-button>
+        <span class="setup__line" aria-hidden="true" [class.setup__line--done]="onConsentStep()"></span>
+        <fd-ui-button
+            #secondStep
+            fill="text"
+            [ariaCurrent]="onConsentStep() ? 'step' : null"
+            [disabled]="saving()"
+            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+            (click)="next()"
+        >
+            <span class="setup__step" [class.setup__step--current]="onConsentStep()">
+                <span class="setup__number" aria-hidden="true">2</span>
+                {{ 'CYCLE_TRACKING.CONSENTS' | translate }}
+            </span>
+        </fd-ui-button>
+    </nav>
+</header>
+<fd-ui-card class="setup__card">
+    @if (!onConsentStep()) {
+        <fd-cycle-preferences [fields]="form" [goalOptions]="goalOptions()" [reproductiveStateOptions]="reproductiveStateOptions()">
+            <fd-ui-date-input
+                size="lg"
+                [label]="'CYCLE_TRACKING.TRACKING_START_DATE' | translate"
+                [todayLabel]="'CYCLE_TRACKING.TRACKING_TODAY' | translate: { date: todayText() }"
+                [formField]="form.trackingStartDate"
+                [showRequiredIndicator]="false"
+                [latestDate]="today()"
+            />
+            <p class="setup__hint">{{ 'CYCLE_TRACKING.CREATE_CYCLE_DESCRIPTION' | translate }}</p>
+        </fd-cycle-preferences>
+        <div class="setup__actions fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button
+                class="setup__next"
+                appearance="brand-action"
+                [ariaLabel]="'CYCLE_TRACKING.NEXT' | translate"
+                [fullWidth]="true"
+                (click)="next()"
+            >
+                {{ 'CYCLE_TRACKING.NEXT' | translate }}
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </fd-ui-button>
+        </div>
+    } @else {
+        <form method="post" [formRoot]="form" [attr.aria-busy]="saving()">
+            <h2 class="fd-ui-title-sm">{{ 'CYCLE_TRACKING.CONSENT_REQUIRED_TITLE' | translate }}</h2>
+            <fd-ui-checkbox class="setup__consent" [formField]="form.cycleTrackingConsentGranted">
+                <span class="setup__copy">
+                    <span class="cycle-tile cycle-tile--rose"><fd-ui-icon name="favorite_border" size="sm" /></span>
+                    <span class="fd-stack fd-gap-xxs">
+                        {{ 'CYCLE_TRACKING.CONSENT_CYCLE_TRACKING' | translate }}
+                        <small>{{ 'CYCLE_TRACKING.CONSENT_CYCLE_DETAILS' | translate }}</small>
+                    </span>
+                </span>
+            </fd-ui-checkbox>
+            <h2 class="fd-ui-title-sm">{{ 'CYCLE_TRACKING.CONSENT_OPTIONAL_TITLE' | translate }}</h2>
+            <fd-ui-checkbox class="setup__consent" [formField]="form.nutritionInsightsConsentGranted">
+                <span class="setup__copy">
+                    <span class="cycle-tile cycle-tile--teal"><fd-ui-icon name="restaurant" size="sm" /></span>
+                    <span class="fd-stack fd-gap-xxs">
+                        {{ 'CYCLE_TRACKING.CONSENT_NUTRITION' | translate }}
+                        <small>{{ 'CYCLE_TRACKING.CONSENT_NUTRITION_DETAILS' | translate }}</small>
+                    </span>
+                </span>
+            </fd-ui-checkbox>
+            <fd-ui-checkbox class="setup__consent" [formField]="form.fertilitySignalsConsentGranted">
+                <span class="setup__copy">
+                    <span class="cycle-tile cycle-tile--purple"><fd-ui-icon name="shield" size="sm" /></span>
+                    <span class="fd-stack fd-gap-xxs">
+                        {{ 'CYCLE_TRACKING.CONSENT_FERTILITY' | translate }}
+                        <small>{{ 'CYCLE_TRACKING.CONSENT_FERTILITY_DETAILS' | translate }}</small>
+                    </span>
+                </span>
+            </fd-ui-checkbox>
+            <fd-ui-inline-alert severity="info" [message]="'CYCLE_TRACKING.CONSENT_HINT' | translate" />
+            <fd-ui-form-error [error]="error()" />
+            <div class="setup__actions setup__actions--consents fd-ui-actions">
+                <fd-ui-button
+                    icon="chevron_left"
+                    iconSize="sm"
+                    fill="text"
+                    [disabled]="saving()"
+                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                    (click)="back()"
+                >
+                    {{ 'CYCLE_TRACKING.BACK' | translate }}
+                </fd-ui-button>
+                <fd-ui-button type="submit" appearance="brand-action" [loading]="saving()">
+                    {{ 'CYCLE_TRACKING.SAVE_CYCLE' | translate }}
+                </fd-ui-button>
+            </div>
+        </form>
+    }
+</fd-ui-card>

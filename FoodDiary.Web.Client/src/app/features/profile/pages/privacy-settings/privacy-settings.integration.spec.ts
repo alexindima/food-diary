@@ -1,12 +1,15 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
+import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { ExportService } from '../../../../shared/api/export.service';
@@ -33,10 +36,15 @@ const AI_DIALOG = 'fd-ai-consent-dialog';
 const HEALTH_DIALOG = 'fd-health-consent-dialog';
 const DELETE_DIALOG = 'fd-confirm-delete-dialog';
 const ACCOUNT_ACTIONS = 'fd-account-deletion-offer';
+const CYCLE_PRIVACY = { method: 'GET', url: `${environment.apiUrls.cycles}/privacy` };
+const CYCLE = { id: 'cycle-owner', nutritionInsightsConsentGranted: false, fertilitySignalsConsentGranted: true };
+const CYCLE_CARD = 'details[data-consent="cycle"]';
+const CYCLE_DATA = 'fd-privacy-cycle-data details';
 
 afterEach(() => {
     TestBed.inject(FdUiDialogService).closeAll();
     vi.unstubAllGlobals();
+    TestBed.inject(HttpTestingController).verify();
 });
 
 type PrivacyFixture = {
@@ -72,7 +80,9 @@ function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true): 
     const onLogoutAsync = vi.fn<AuthService['onLogoutAsync']>().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
         providers: [
-            provideRouter([{ path: 'privacy-settings', component: PrivacySettingsComponent }]),
+            provideRouter([{ path: 'privacy-settings', component: PrivacySettingsComponent }], withComponentInputBinding()),
+            provideHttpClient(),
+            provideHttpClientTesting(),
             provideTranslateTesting(),
             {
                 provide: UserService,
@@ -91,8 +101,9 @@ function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true): 
     return { getPrivacy, updatePrivacy, deleteCurrentUser, exportPersonalData, onLogoutAsync };
 }
 
-async function renderPrivacyAsync(): Promise<RouterTestingHarness> {
+async function renderPrivacyAsync(cycle: typeof CYCLE | null = null): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create('/privacy-settings');
+    TestBed.inject(HttpTestingController).expectOne(CYCLE_PRIVACY).flush(cycle);
     await redrawAsync(harness);
     return harness;
 }
@@ -310,6 +321,90 @@ describe('Routed privacy consent choices', () => {
         expect(updatePrivacy).toHaveBeenLastCalledWith(PrivacyConsentPurpose.AiProcessing, false, PRIVACY_NOTICE_VERSION);
         expect(renderedSurface(page, AI_CARD).textContent).toContain('PRIVACY_CHOICES.AI_OPTIONAL');
         expect(renderedSurface(page, HEALTH_CARD).textContent).toContain('PRIVACY_CHOICES.HEALTH_ALLOWED');
+    });
+});
+
+describe('Routed cycle privacy', () => {
+    it('only shows the cycle choices and downloads for an existing profile', async () => {
+        configurePrivacy();
+        await renderPrivacyAsync();
+        expect(document.querySelector(CYCLE_CARD)).toBeNull();
+        expect(document.querySelector(CYCLE_DATA)).toBeNull();
+        expect(renderedButton(document, 'PRIVACY_CHOICES.DOWNLOAD').disabled).toBe(false);
+    });
+
+    it('opens the consent row from the journal link after loading and keeps sensitive storage enabled on cancel', async () => {
+        configurePrivacy();
+        const harness = await RouterTestingHarness.create('/privacy-settings?section=cycle');
+        const page = renderedSurface(document, 'fd-privacy-settings');
+        expect(page.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(renderedButton(page, 'PRIVACY_CHOICES.DOWNLOAD').disabled).toBe(false);
+        TestBed.inject(HttpTestingController).expectOne(CYCLE_PRIVACY).flush(CYCLE);
+        await redrawAsync(harness);
+
+        const consent = renderedSurface(page, CYCLE_CARD);
+        expect(consent.hasAttribute('open')).toBe(true);
+        expect(consent.textContent).toContain('PRIVACY_CHOICES.CYCLE_WITHDRAWAL');
+        expect(consent.textContent).not.toContain('PRIVACY_CHOICES.WITHDRAW');
+        expect(renderedSurface(page, CYCLE_DATA).hasAttribute('open')).toBe(false);
+        const fertility = renderedSurface(consent, 'button[aria-label="PRIVACY_CHOICES.CYCLE_FERTILITY"]');
+        expect(fertility.getAttribute('aria-checked')).toBe('true');
+        fertility.click();
+        await redrawAsync(harness);
+        const confirmation = renderedSurface(document, 'fd-ui-confirm-dialog');
+        expect(confirmation.textContent).toContain('PRIVACY_CHOICES.CYCLE_FERTILITY_WARNING');
+        renderedButton(confirmation, 'COMMON.CANCEL').click();
+        await redrawAsync(harness);
+        expect(fertility.getAttribute('aria-checked')).toBe('true');
+    });
+
+    it('opens the requested CSV dialog and keeps account deletion unavailable until the dialog closes', async () => {
+        const { exportPersonalData } = configurePrivacy();
+        const harness = await renderPrivacyAsync(CYCLE);
+        const account = renderedSurface(document, ACCOUNT_ACTIONS);
+        const data = expandConsent(account, CYCLE_DATA);
+        const remove = renderedButton(account, 'PRIVACY_CHOICES.DELETE_ACCOUNT');
+        for (const [action, title, passwords] of [
+            ['CYCLE_STANDARD', 'EXPORT_CYCLE', 0],
+            ['CYCLE_EXTENDED', 'SENSITIVE_EXPORT_TITLE', 1],
+        ] as const) {
+            const button = renderedSurface(data, `button[aria-label$="PRIVACY_CHOICES.${action}"]`);
+            button.click();
+            await redrawAsync(harness);
+            const dialog = renderedSurface(document, 'fd-cycle-export-dialog');
+            expect(dialog.textContent).toContain(`CYCLE_TRACKING.${title}`);
+            expect(dialog.querySelectorAll('input[type="password"]')).toHaveLength(passwords);
+            expect(remove.disabled).toBe(true);
+            renderedButton(dialog, 'COMMON.CANCEL').click();
+            await redrawAsync(harness);
+            expect(remove.disabled).toBe(false);
+        }
+        expect(exportPersonalData).not.toHaveBeenCalled();
+    });
+
+    it('keeps cycle deletion available after health withdrawal without enabling exports or deleting the account', async () => {
+        const { deleteCurrentUser } = configurePrivacy({ ...INITIAL_STATE, healthAcceptedAtUtc: null, healthDeclinedAtUtc: ACCEPTED_AT });
+        const harness = await renderPrivacyAsync(CYCLE);
+        const page = renderedSurface(document, 'fd-privacy-settings');
+        expect(renderedSurface(page, CYCLE_CARD).hasAttribute('open')).toBe(false);
+        const consent = expandConsent(page, CYCLE_CARD);
+        expect(consent.querySelectorAll('button[role="switch"]:disabled')).toHaveLength(2);
+        const data = expandConsent(renderedSurface(page, ACCOUNT_ACTIONS), CYCLE_DATA);
+        expect(data.textContent).toContain('PRIVACY_CHOICES.CYCLE_HEALTH_REQUIRED');
+        expect(data.querySelectorAll('.export button:disabled')).toHaveLength(2);
+        renderedButton(data, 'CYCLE_TRACKING.DELETE_CYCLE').click();
+        await redrawAsync(harness);
+        const confirmation = renderedSurface(document, 'fd-ui-confirm-dialog');
+        expect(confirmation.textContent).toContain('CYCLE_TRACKING.DELETE_CYCLE_MESSAGE');
+        renderedButton(confirmation, 'CYCLE_TRACKING.DELETE_CYCLE').click();
+        await redrawAsync(harness);
+        const http = TestBed.inject(HttpTestingController);
+        http.expectOne({ method: 'DELETE', url: `${environment.apiUrls.cycles}/${CYCLE.id}` }).flush(null);
+        await redrawAsync(harness);
+        expect(page.querySelector(CYCLE_CARD)).toBeNull();
+        expect(page.querySelector(CYCLE_DATA)).toBeNull();
+        expect(renderedButton(page, 'PRIVACY_CHOICES.DELETE_ACCOUNT').disabled).toBe(false);
+        expect(deleteCurrentUser).not.toHaveBeenCalled();
     });
 });
 

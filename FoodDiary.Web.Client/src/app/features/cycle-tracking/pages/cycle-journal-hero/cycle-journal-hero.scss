@@ -135,12 +135,12 @@
         }
 
         &__settings-long,
-        &__forecast-long,
-        &__landscape {
+        &__forecast-long {
             display: none;
         }
 
         &__scene {
+            --cycle-landscape: none;
             grid-area: 1 / 2 / 2 / -1;
             inset-block: var(--fd-size-control-sm) auto;
             inset-inline-end: calc(-1 * var(--fd-space-md));

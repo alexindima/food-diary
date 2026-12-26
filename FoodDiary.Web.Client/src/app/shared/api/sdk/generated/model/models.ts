@@ -56,6 +56,7 @@ export * from './cycle-log-day-http-response';
 export * from './cycle-nutrition-summary-http-response';
 export * from './cycle-prediction-revision-http-response';
 export * from './cycle-predictions-http-response';
+export * from './cycle-privacy-http-response';
 export * from './cycle-symptom-entry-http-response';
 export * from './daily-advice-http-response';
 export * from './daily-calories-http-response';

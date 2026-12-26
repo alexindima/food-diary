@@ -3,6 +3,7 @@
 .cycle-tracking {
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
 
+    fd-page-header[hidden],
     &__export-error[hidden],
     &__unavailable fd-ui-button[hidden],
     &__setup-card[hidden] {
@@ -14,15 +15,15 @@
     }
 
     &__setup-card {
-        display: block;
-        max-width: 920px;
+        width: 100%;
+        max-width: 44rem;
         margin-inline: auto;
     }
 
-    &__setup-copy {
-        max-width: 680px;
-        margin: 0;
-        color: var(--fd-color-text-muted);
+    &__privacy {
+        width: fit-content;
+        min-height: var(--fd-size-control-touch);
+        color: var(--fd-color-primary-700);
     }
 
     &__primary-grid {
@@ -242,19 +243,6 @@
 
     &__form-row {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-
-        &--wide {
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-            align-items: center;
-        }
-    }
-
-    &__form-control {
-        width: 100%;
-    }
-
-    &__checkbox {
-        margin-top: var(--fd-space-card-header-gap);
     }
 
     &__actions {
@@ -410,15 +398,10 @@
         &__grid,
         &__grid--log,
         &__form-row,
-        &__form-row--wide,
         &__summary,
         &__predictions,
         &__symptom-grid {
             grid-template-columns: minmax(0, 1fr);
-        }
-
-        &__checkbox {
-            margin-top: 0;
         }
     }
 }

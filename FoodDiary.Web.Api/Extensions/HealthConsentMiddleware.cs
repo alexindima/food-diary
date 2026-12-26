@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Cycles.Presentation.Controllers;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -25,7 +26,11 @@ public sealed class HealthConsentMiddleware(RequestDelegate next, IOptions<Priva
         bool healthAction = action is not null && (HealthAssemblies.Contains(action.ControllerTypeInfo.Assembly.GetName().Name ?? string.Empty)
             || (string.Equals(action.ControllerName, "Users", StringComparison.Ordinal)
                 && action.ActionName is "UpdateDesiredWeight" or "UpdateDesiredWaist"));
-        if (!options.Value.RequireHealthConsent || !healthAction || HttpMethods.IsDelete(context.Request.Method)
+        // Owners must still be able to identify their profile for erasure after revoking health consent.
+        bool cyclePrivacy = HttpMethods.IsGet(context.Request.Method)
+            && action?.ControllerTypeInfo.AsType() == typeof(CyclesController)
+            && string.Equals(action.ActionName, nameof(CyclesController.GetPrivacy), StringComparison.Ordinal);
+        if (!options.Value.RequireHealthConsent || !healthAction || HttpMethods.IsDelete(context.Request.Method) || cyclePrivacy
             || context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null
             || context.User.Identity?.IsAuthenticated != true || context.User.GetUserGuid() is not { } userId) {
             await next(context);

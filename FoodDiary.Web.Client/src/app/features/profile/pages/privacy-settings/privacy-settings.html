@@ -21,11 +21,37 @@
                     @if (privacy.state()) {
                         <fd-privacy-consent-row kind="ai" />
                     }
+                    @if (cycle.profile(); as profile) {
+                        <fd-privacy-cycle-consent
+                            [openOnArrival]="section() === 'cycle'"
+                            [nutrition]="profile.nutritionInsightsConsentGranted"
+                            [fertility]="profile.fertilitySignalsConsentGranted"
+                            [accountBusy]="account.accountBusy()"
+                        />
+                    } @else if (cycle.loading()) {
+                        <fd-page-skeleton>
+                            <div class="privacy-settings__placeholder fd-grid fd-align-center fd-gap-md">
+                                <fd-skeleton variant="circle" height="var(--fd-size-control-lg)" />
+                                <fd-skeleton width="50%" />
+                            </div>
+                        </fd-page-skeleton>
+                    } @else if (cycle.failed()) {
+                        <fd-ui-inline-alert
+                            severity="warning"
+                            [message]="'PRIVACY_CHOICES.CYCLE_LOAD_ERROR' | translate"
+                            [primaryActionLabel]="'ERRORS.RETRY' | translate"
+                            (primaryAction)="cycle.retry()"
+                        />
+                    }
                 </div>
             </fd-ui-card>
         </section>
 
         <fd-privacy-marketing-settings />
-        <fd-account-deletion-offer />
+        <fd-account-deletion-offer #account [dataBusy]="cycle.profile() !== null && cycle.busy()">
+            @if (cycle.profile()) {
+                <fd-privacy-cycle-data [accountBusy]="account.accountBusy()" />
+            }
+        </fd-account-deletion-offer>
     </fd-page-body>
 </section>

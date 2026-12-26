@@ -1,0 +1,14 @@
+:host {
+    display: block;
+    aspect-ratio: 400 / 185;
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cycle-scene__landscape {
+    display: var(--cycle-landscape, inline);
+}

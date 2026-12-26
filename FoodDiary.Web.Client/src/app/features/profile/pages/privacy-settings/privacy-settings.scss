@@ -71,8 +71,19 @@
 .privacy-settings__list {
     container-type: inline-size;
 
-    fd-privacy-consent-row + fd-privacy-consent-row {
+    fd-privacy-consent-row + fd-privacy-consent-row,
+    fd-privacy-cycle-consent,
+    .privacy-settings__placeholder {
         border-block-start: var(--fd-border-default);
+    }
+
+    .privacy-settings__placeholder {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding-block: var(--fd-space-md);
+    }
+
+    fd-ui-inline-alert {
+        margin-block-end: var(--fd-space-md);
     }
 }
 

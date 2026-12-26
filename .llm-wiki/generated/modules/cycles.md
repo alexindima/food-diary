@@ -55,6 +55,7 @@ Source: `Modules/Cycles/Presentation/Controllers/CycleLogsController.cs`
 Source: `Modules/Cycles/Presentation/Controllers/CyclesController.cs`
 
 - `GET /api/v{version:apiVersion}/cycles/current`
+- `GET /api/v{version:apiVersion}/cycles/privacy`
 - `GET /api/v{version:apiVersion}/cycles/current/nutrition-summary`
 - `POST /api/v{version:apiVersion}/cycles`
 - `DELETE /api/v{version:apiVersion}/cycles/{cycleProfileId:guid}`
@@ -75,15 +76,15 @@ Source: `Modules/Cycles/Presentation/Controllers/MenstrualEpisodesController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: CycleProfile, CycleFactor, CycleConsent, CycleSymptomEntry, CyclePredictionRevision, BleedingEntry, FertilitySignal
-- Public contract files: 25
+- Public contract files: 26
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 25
+- Public contract types: 26
 - Interfaces: 2
-- DTO/read-model/projection types: 21
+- DTO/read-model/projection types: 22
 - Enums: 0
 - Exported repository-shaped contracts: 2
 - Contracts referencing domain entities: 1
@@ -105,6 +106,7 @@ Source: `Modules/Cycles/Presentation/Controllers/MenstrualEpisodesController.cs`
 - `record CyclePredictionRevisionModel`
 - `record CyclePredictionRevisionReadModel`
 - `record CyclePredictionsModel`
+- `record CyclePrivacyReadModel`
 - `record CycleProfileReadModel`
 - `record CycleSymptomEntryModel`
 - `record CycleSymptomEntryReadModel`
@@ -118,7 +120,7 @@ Source: `Modules/Cycles/Presentation/Controllers/MenstrualEpisodesController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 36 matching test files across 6 layers.
+Showing 30 of 37 matching test files across 6 layers.
 - [application] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.ConsentAndConfirmation.cs`
 - [domain] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Domain.Tests/CycleAdditionalInvariantTests.cs`
 - [integration] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Infrastructure.IntegrationTests/CycleRepositoryIntegrationTests.cs`
@@ -148,7 +150,7 @@ Showing 30 of 36 matching test files across 6 layers.
 - [application] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.MappingAndPrediction.cs`
 - [application] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.NutritionCalendar.cs`
 - [application] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.NutritionSummary.cs`
-- [application] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.SettingsCommands.cs`
+- [application] `Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.Privacy.cs`
 
 ## Working Rule
 

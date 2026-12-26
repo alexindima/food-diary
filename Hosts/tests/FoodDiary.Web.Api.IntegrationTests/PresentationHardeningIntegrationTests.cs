@@ -22,8 +22,9 @@ public sealed class PresentationHardeningIntegrationTests(TestAuthApiWebApplicat
     [InlineData("POST", "/api/v1/dietologist/invitations/11111111-1111-1111-1111-111111111111/accept-current-user")]
     [InlineData("POST", "/api/v1/dietologist/invitations/11111111-1111-1111-1111-111111111111/decline-current-user")]
     [InlineData("POST", "/api/v1/cycles")]
+    [InlineData("GET", "/api/v1/cycles/privacy")]
     [InlineData("PUT", "/api/v1/cycles/11111111-1111-1111-1111-111111111111/consents/1")]
-    public async Task SensitiveMutations_WithImpersonatedUser_ReturnForbidden(string method, string route) {
+    public async Task SensitiveActions_WithImpersonatedUser_ReturnForbidden(string method, string route) {
         HttpClient client = await CreateAuthenticatedClientAsync(impersonated: true);
         using var request = new HttpRequestMessage(new HttpMethod(method), route) {
             Content = JsonContent.Create(new { }),

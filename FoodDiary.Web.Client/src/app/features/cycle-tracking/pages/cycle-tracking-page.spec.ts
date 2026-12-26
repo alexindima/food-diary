@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
+import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component, getDebugNode } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
@@ -201,6 +201,8 @@ describe('Cycle tracking setup', () => {
         create.mockReturnValueOnce(throwError(() => API_ERROR)).mockReturnValueOnce(of(cycleProfile()));
         await renderAsync();
 
+        click('CYCLE_TRACKING.NEXT', page);
+        await stabilizeAsync();
         click('CYCLE_TRACKING.SAVE_CYCLE', page);
         await stabilizeAsync();
         expect(page.textContent).toContain('CYCLE_TRACKING.CONSENT_REQUIRED');
@@ -282,6 +284,12 @@ describe('Cycle onboarding preferences', () => {
         await pickDateAsync(dateInput, startDate);
         await selectCyclePreferenceAsync(setup, 'CYCLE_TRACKING.GOAL', 'CYCLE_TRACKING.GOAL_TRYING_TO_CONCEIVE');
         await selectCyclePreferenceAsync(setup, 'CYCLE_TRACKING.REPRODUCTIVE_STATE', 'CYCLE_TRACKING.STATE_POSTPARTUM');
+        click('CYCLE_TRACKING.NEXT', setup);
+        await stabilizeAsync();
+        click('CYCLE_TRACKING.BACK', setup);
+        await stabilizeAsync();
+        click('CYCLE_TRACKING.NEXT', setup);
+        await stabilizeAsync();
         requiredElementOfType(setup, 'input[type="checkbox"]', HTMLInputElement).click();
         await stabilizeAsync();
 
@@ -513,12 +521,13 @@ describe('Cycle diary history', () => {
         expect(button('CYCLE_JOURNAL.TAB_DAYS', reopened).getAttribute('aria-pressed')).toBe('true');
     });
 
-    it('opens nutrition preferences from the journal without granting consent', async () => {
+    it('links to nutrition preferences from the journal without granting consent', async () => {
         await renderAsync();
         showJournalPanel(page, 'NUTRITION');
-        click('CYCLE_TRACKING.SETTINGS_TITLE', requiredElement(document.body, JOURNAL));
-        await stabilizeAsync();
-        expect(permissionCheckbox(settingsDialog(), 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(false);
+        const link = requiredElementOfType(requiredElement(document.body, JOURNAL), 'a.cycle-tracking__privacy', HTMLAnchorElement);
+        expect(link.getAttribute('href')).toBe('/privacy-settings?section=cycle');
+        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
+
         expect(updateConsent).not.toHaveBeenCalled();
     });
 
@@ -571,7 +580,7 @@ describe('Cycle preferences', () => {
         const dialog = settingsDialog();
         expect(dialog.closest('[role="dialog"]')).toBeInstanceOf(HTMLElement);
         expect(requiredElement(dialog, '.fd-ui-dialog__title').textContent).toContain('CYCLE_TRACKING.SETTINGS_TITLE');
-        const length = settingsLength(requiredElement(dialog, '.cycle-settings__body'));
+        const length = settingsLength(dialog);
         expect(length.value).toBe('28');
         input(length, String(updatedLength));
         await stabilizeAsync();
@@ -591,161 +600,21 @@ describe('Cycle preferences', () => {
         expect(settingsLength(settingsDialog()).value).toBe(String(updatedLength));
     });
 
-    it('keeps the cycle after cancellation and locks its settings while confirmed deletion is pending', async () => {
-        const pending = new Subject<void>();
-        deleteCycle.mockReturnValue(pending);
+    it('keeps consent changes and profile deletion out of everyday tracking settings', async () => {
         await renderAsync();
         click('CYCLE_TRACKING.SETTINGS_TITLE', page);
         await stabilizeAsync();
-
         const dialog = settingsDialog();
-        const backdrop = requiredElement(document.body, '.fd-ui-dialog-backdrop');
-        click('CYCLE_TRACKING.DELETE_CYCLE', dialog);
-        await stabilizeAsync();
-        click('COMMON.CANCEL', requiredElement(document.body, 'fd-ui-confirm-dialog'));
-        await stabilizeAsync();
-        expect(deleteCycle).not.toHaveBeenCalled();
-        const deleteButton = button('CYCLE_TRACKING.DELETE_CYCLE', dialog);
-
-        deleteButton.click();
-        await stabilizeAsync();
-        click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
-        expect(pending.observed).toBe(true);
-        expect(deleteButton.disabled).toBe(false);
-        deleteButton.click();
-        backdrop.click();
-        await stabilizeAsync();
-
-        expect(deleteCycle).toHaveBeenCalledExactlyOnceWith(CYCLE_ID);
-        expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
-        expect(dialog.isConnected).toBe(true);
-        expect(deleteButton.disabled).toBe(true);
-
-        pending.next(undefined);
-        pending.complete();
+        expect(dialog.querySelectorAll('fd-ui-switch')).toHaveLength(2);
+        expect(dialog.querySelector('fd-ui-checkbox')).toBeNull();
+        expect(dialog.textContent).not.toContain('CYCLE_TRACKING.DELETE_CYCLE');
+        expect(dialog.querySelector('a')).toBeNull();
+        click('COMMON.CANCEL', dialog);
         await waitForDialogCloseAsync(SETTINGS_DIALOG);
-        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
-        expect(page.querySelector<HTMLElement>('.cycle-tracking__setup-card')?.hidden).toBe(false);
+        expect(deleteCycle).not.toHaveBeenCalled();
+        expect(updateConsent).not.toHaveBeenCalled();
     });
 });
-
-describe('Cycle profile deletion while a refresh replaces its owner', () => {
-    it('does not let a confirmation for the previous profile remove its replacement', async () => {
-        const { harness, host, http, reload, replacement } = await openCycleDeletionWithPendingRetryAsync();
-        const oldConfirmation = requiredElement(document.body, CONFIRM_DIALOG);
-        const oldDelete = button('CYCLE_TRACKING.DELETE_CYCLE', oldConfirmation);
-        loadReplacementCycle(reload, replacement, harness);
-        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
-        expect(oldDelete.isConnected).toBe(true);
-        expect(oldDelete.disabled).toBe(false);
-
-        oldDelete.click();
-        const replacementRequest = cycleDeletionRequest(replacement.id);
-        http.expectNone(replacementRequest, 'a confirmation for the previous cycle must not delete the replacement');
-        await harness.fixture.whenStable();
-        harness.detectChanges();
-        confirmCycleDeletion(harness);
-        http.expectOne(replacementRequest).flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
-        await harness.fixture.whenStable();
-        harness.detectChanges();
-        expect(requiredElement(host, '.cycle-tracking__setup-card').hidden).toBe(false);
-        http.verify();
-    });
-
-    it.each(['success', 'failure'] as const)('keeps replacement state after a previous DELETE returns %s', async outcome => {
-        const { harness, host, http, reload, original, replacement } = await openCycleDeletionWithPendingRetryAsync();
-        click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
-        const pending = http.expectOne(cycleDeletionRequest(original.id));
-        loadReplacementCycle(reload, replacement, harness);
-        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
-
-        if (outcome === 'success') {
-            pending.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
-        } else {
-            pending.flush({ error: 'Cycle.NotFound' }, { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
-        }
-        await harness.fixture.whenStable();
-        harness.detectChanges();
-
-        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
-        const facade = harness.routeDebugElement?.injector.get(CycleTrackingFacade);
-        expect(facade?.settingsError()).toBeNull();
-        http.expectNone(cycleDeletionRequest(replacement.id));
-        http.verify();
-    });
-
-    it('keeps replacement deletion locked when a previous DELETE finishes', async () => {
-        const { harness, host, http, reload, original, replacement } = await openCycleDeletionWithPendingRetryAsync();
-        click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
-        const previous = http.expectOne(cycleDeletionRequest(original.id));
-        loadReplacementCycle(reload, replacement, harness);
-        click('CYCLE_TRACKING.SETTINGS_TITLE', host);
-        harness.detectChanges();
-        expect(document.querySelector(SETTINGS_DIALOG)).toBeInstanceOf(HTMLElement);
-        const dialog = settingsDialog();
-        const deleteButton = button('CYCLE_TRACKING.DELETE_CYCLE', dialog);
-        deleteButton.click();
-        harness.detectChanges();
-        click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
-        const current = http.expectOne(cycleDeletionRequest(replacement.id));
-        harness.detectChanges();
-        expect(deleteButton.disabled).toBe(true);
-
-        previous.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
-        await harness.fixture.whenStable();
-        harness.detectChanges();
-        expectSelectedNote(host, REPLACEMENT_DELETION_NOTE);
-        expect(dialog.isConnected).toBe(true);
-        expect(deleteButton.disabled).toBe(true);
-
-        current.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
-        await harness.fixture.whenStable();
-        harness.detectChanges();
-        expect(requiredElement(host, '.cycle-tracking__setup-card').hidden).toBe(false);
-        http.verify();
-    });
-});
-
-const REPLACEMENT_DELETION_NOTE = 'Replacement journal survives deletion of the old profile';
-
-async function openCycleDeletionWithPendingRetryAsync(): Promise<{
-    harness: RouterTestingHarness;
-    host: HTMLElement;
-    http: HttpTestingController;
-    reload: Subject<CycleResponse>;
-    original: CycleResponse;
-    replacement: CycleResponse;
-}> {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-    const http = TestBed.inject(HttpTestingController);
-    const transport = TestBed.runInInjectionContext(() => new CyclesService());
-    deleteCycle.mockImplementation(id => transport.deleteCycle(id));
-    const removedNote = 'Journal entry removed ahead of the cycle retry';
-    const original = cycleProfile({
-        id: entityId<'cycle-profile'>('00000000-0000-4000-8000-000000000014'),
-        dayNotes: [{ date: calendarDate('2026-08-16'), notes: removedNote }],
-    });
-    const replacement = cycleProfile({
-        id: entityId<'cycle-profile'>('00000000-0000-4000-8000-000000000015'),
-        dayNotes: [{ date: calendarDate(TODAY), notes: REPLACEMENT_DELETION_NOTE }],
-    });
-    const reload = new Subject<CycleResponse>();
-    getCurrent.mockReturnValueOnce(of(original)).mockReturnValueOnce(of(null)).mockReturnValueOnce(reload);
-    clearDay.mockReturnValueOnce(of(void 0));
-    const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-    const host = await retryAfterJournalRemovalAsync(harness, removedNote);
-    expect(reload.observed).toBe(true);
-    harness.detectChanges();
-    click('CYCLE_TRACKING.SETTINGS_TITLE', host);
-    harness.detectChanges();
-    click('CYCLE_TRACKING.DELETE_CYCLE', settingsDialog());
-    harness.detectChanges();
-    return { harness, host, http, reload, original, replacement };
-}
-
-function cycleDeletionRequest(id: CycleResponse['id']): { method: string; url: string } {
-    return { method: 'DELETE', url: `${environment.apiUrls.cycles}/${id}` };
-}
 
 it('keeps an episode deletion confirmation on the profile that opened it', async () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
@@ -1177,19 +1046,6 @@ describe('Cycle route dialog ownership', () => {
         expect(clearDay).not.toHaveBeenCalled();
     });
 
-    it('dismisses unconfirmed profile deletion when the owner route and settings close', async () => {
-        const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        click('CYCLE_TRACKING.SETTINGS_TITLE', cycleRouteHost(harness));
-        harness.detectChanges();
-        const dialog = settingsDialog();
-        click('CYCLE_TRACKING.DELETE_CYCLE', dialog);
-        harness.detectChanges();
-
-        await verifyRouteChangeClosesDialogAsync(harness, CONFIRM_DIALOG);
-        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
-        expect(deleteCycle).not.toHaveBeenCalled();
-    });
-
     it('dismisses episode deletion without changing the episode when leaving history', async () => {
         const episode = {
             id: EPISODE_ID,
@@ -1506,12 +1362,15 @@ describe('Cycle factor response ownership after profile deletion', () => {
         const initial = cycleProfile({ factors: [factor] });
         getCurrent.mockReturnValueOnce(of(initial));
         upsertFactor.mockReturnValueOnce(pending);
-        deleteCycle.mockReturnValueOnce(of(undefined));
+
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         const host = cycleRouteHost(harness);
         await submitPendingFactorActionAsync(harness, action, pending);
 
-        await deleteCycleDuringFactorRequestAsync(harness);
+        const pendingDelete = await beginRemovalRefreshAsync(harness);
+        pendingDelete.next(null);
+        pendingDelete.complete();
+        await waitForCycleDeletedAsync(harness);
         expect(pending.observed).toBe(false);
         const replacementLength = 32;
         const replacement = cycleProfile({ id: entityId<'cycle-profile'>('new-cycle'), averageCycleLength: replacementLength });
@@ -1553,20 +1412,20 @@ describe('Cycle factor failures queued during profile deletion', () => {
             notes: 'Old profile factor',
         };
         const pendingFactor = new Subject<CycleResponse>();
-        const pendingDelete = new Subject<void>();
+
         getCurrent.mockReturnValueOnce(of(cycleProfile({ factors: [factor] })));
         upsertFactor.mockReturnValueOnce(pendingFactor);
-        deleteCycle.mockReturnValueOnce(pendingDelete);
+
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         await submitPendingFactorActionAsync(harness, action, pendingFactor);
-        confirmCycleDeletion(harness);
+        const pendingDelete = await beginRemovalRefreshAsync(harness);
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(pendingDelete.observed).toBe(true);
             expect(pendingFactor.observed).toBe(true);
         });
 
-        pendingDelete.next(undefined);
+        pendingDelete.next(null);
         pendingFactor.error(API_ERROR);
         await waitForCycleDeletedAsync(harness);
         await replaceDeletedCycleAsync(harness, cycleProfile({ id: entityId<'cycle-profile'>('replacement-cycle') }));
@@ -1585,15 +1444,15 @@ describe('Cycle episode results after profile deletion', () => {
     ] as const)('discards an old episode $action after removing the profile', async ({ action, queued, replace }) => {
         const initial = profileWithEpisode();
         const pendingEpisode = new Subject<CycleResponse>();
-        const pendingDelete = new Subject<void>();
+
         getCurrent.mockReturnValueOnce(of(initial));
-        deleteCycle.mockReturnValueOnce(pendingDelete);
+
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         await startPendingEpisodeActionAsync(harness, action, pendingEpisode);
-        confirmCycleDeletion(harness);
+        const pendingDelete = await beginRemovalRefreshAsync(harness);
         expect(pendingDelete.observed).toBe(true);
 
-        pendingDelete.next(undefined);
+        pendingDelete.next(null);
         pendingDelete.complete();
         if (queued) {
             pendingEpisode.next(initial);
@@ -1632,15 +1491,15 @@ describe('Cycle episode results after profile deletion', () => {
 
     it('keeps episode history clear of an old error queued after deletion', async () => {
         const pendingEpisode = new Subject<CycleResponse>();
-        const pendingDelete = new Subject<void>();
+
         getCurrent.mockReturnValueOnce(of(profileWithEpisode()));
-        deleteCycle.mockReturnValueOnce(pendingDelete);
+
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         await startPendingEpisodeActionAsync(harness, 'exclude', pendingEpisode);
-        confirmCycleDeletion(harness);
+        const pendingDelete = await beginRemovalRefreshAsync(harness);
         expect(pendingDelete.observed).toBe(true);
 
-        pendingDelete.next(undefined);
+        pendingDelete.next(null);
         pendingDelete.complete();
         pendingEpisode.error(API_ERROR);
         await waitForCycleDeletedAsync(harness);
@@ -1774,21 +1633,18 @@ async function submitPendingFactorActionAsync(
     expect(upsertFactor).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining({ factorId: FACTOR_ID }));
 }
 
-async function deleteCycleDuringFactorRequestAsync(harness: RouterTestingHarness): Promise<void> {
-    confirmCycleDeletion(harness);
-    await waitForCycleDeletedAsync(harness);
-}
-
-function confirmCycleDeletion(harness: RouterTestingHarness): void {
+async function beginRemovalRefreshAsync(harness: RouterTestingHarness): Promise<Subject<CycleResponse | null>> {
     if (document.querySelector(JOURNAL) !== null) {
         closeJournal();
     }
-    const host = cycleRouteHost(harness);
-    click('CYCLE_TRACKING.SETTINGS_TITLE', host);
-    harness.detectChanges();
-    click('CYCLE_TRACKING.DELETE_CYCLE');
-    harness.detectChanges();
-    click('CYCLE_TRACKING.DELETE_CYCLE', requiredElement(document.body, CONFIRM_DIALOG));
+    const refresh = new Subject<CycleResponse | null>();
+    getCurrent.mockReturnValueOnce(refresh);
+    harness.routeDebugElement?.injector.get(CycleTrackingFacade).initialize();
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(refresh.observed).toBe(true);
+    });
+    return refresh;
 }
 
 async function waitForCycleDeletedAsync(harness: RouterTestingHarness): Promise<void> {
@@ -1797,13 +1653,15 @@ async function waitForCycleDeletedAsync(harness: RouterTestingHarness): Promise<
         harness.detectChanges();
         expect(requiredElement(host, '.cycle-tracking__setup-card').hidden).toBe(false);
     });
-    expect(deleteCycle).toHaveBeenCalledExactlyOnceWith(CYCLE_ID);
+    expect(deleteCycle).not.toHaveBeenCalled();
 }
 
 async function replaceDeletedCycleAsync(harness: RouterTestingHarness, replacement: CycleResponse): Promise<void> {
     const host = cycleRouteHost(harness);
     create.mockReturnValueOnce(of(replacement));
     const setup = requiredElement(host, '.cycle-tracking__setup-card');
+    click('CYCLE_TRACKING.NEXT', setup);
+    harness.detectChanges();
     requiredElementOfType(setup, 'input[type="checkbox"]', HTMLInputElement).click();
     harness.detectChanges();
     click('CYCLE_TRACKING.SAVE_CYCLE', setup);
@@ -3455,88 +3313,6 @@ describe('Cycle period confirmation and factor persistence', () => {
     });
 });
 
-it('keeps a fertility revocation draft while a factor saves and persists it afterward', async () => {
-    const { initial, factor, factorRequest, episode } = cyclePeriodAndFactorFixture();
-    const tracking = cycleConsent('tracking', CYCLE_CONSENT_PURPOSE_CYCLE_TRACKING);
-    const fertility = cycleConsent('fertility', CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS);
-    const profile: CycleResponse = {
-        ...initial,
-        consents: [tracking, fertility],
-        fertilitySignals: [
-            {
-                id: entityId<'fertility-signal'>('a26904be-8cfd-4fe1-9bb9-51faa12066ff'),
-                cycleProfileId: initial.id,
-                date: episode.startDate,
-                basalBodyTemperatureCelsius: 36.66,
-                ovulationTestResult: OVULATION_TEST_RESULT_UNKNOWN,
-            },
-        ],
-    };
-    const factorSaved = { ...profile, factors: [{ ...factor, endDate: calendarDate(TODAY) }] };
-    const consentRevoked = {
-        ...factorSaved,
-        consents: [tracking, { ...fertility, isActive: false, revokedAtUtc: utcInstant('2026-08-17T12:00:00Z') }],
-        fertilitySignals: [],
-    };
-    const { harness, host, http } = await mountCycleMutationsOverHttpAsync(profile);
-    const transport = TestBed.runInInjectionContext(() => new CyclesService());
-    updateConsent.mockImplementation((profileId, purpose, payload) => transport.updateConsent(profileId, purpose, payload));
-    const journal = (): HTMLElement => showJournalEntry(host, sameProfilePeriodNote);
-    expect(journal().textContent).toContain('CYCLE_TRACKING.BBT_SUMMARY');
-    const card = showJournalPanel(host, 'FACTORS');
-
-    click('CYCLE_TRACKING.END_FACTOR', card);
-    const factorEnd = http.expectOne(factorRequest);
-    expect(factorEnd.request.body).toMatchObject({ factorId: factor.id, endDate: TODAY });
-    harness.detectChanges();
-    expect(button('CYCLE_TRACKING.EDIT_FACTOR', card).disabled).toBe(true);
-
-    closeJournal();
-    click('CYCLE_TRACKING.SETTINGS_TITLE', host);
-    harness.detectChanges();
-    const dialog = settingsDialog();
-    const permission = permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY');
-    expect(permission.checked).toBe(true);
-    permission.click();
-    harness.detectChanges();
-    confirmRemovalIfRequested(dialog, harness);
-    const save = button('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
-    const consentRequest = {
-        method: 'PUT',
-        url: `${environment.apiUrls.cycles}/${initial.id}/consents/${CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS}`,
-    };
-    expect(save.disabled).toBe(true);
-    expect(button('COMMON.CANCEL', dialog).disabled).toBe(false);
-    save.click();
-    http.expectNone(consentRequest);
-    expect(factorEnd.cancelled).toBe(false);
-
-    factorEnd.flush(factorSaved);
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(save.disabled).toBe(false);
-    });
-    expect(permission.checked).toBe(false);
-    save.click();
-    const revoke = await vi.waitFor(() => http.expectOne(consentRequest));
-    expect(revoke.request.body).toEqual({ granted: false });
-    revoke.flush(consentRevoked);
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
-    });
-    expect(showJournalPanel(host, 'FACTORS').textContent).toContain('CYCLE_TRACKING.FACTOR_ENDS_TODAY');
-    const fertilityReadingVisible = journal().textContent.includes('CYCLE_TRACKING.BBT_SUMMARY');
-    closeJournal();
-    click('CYCLE_TRACKING.SETTINGS_TITLE', host);
-    harness.detectChanges();
-    const reopened = settingsDialog();
-    expect({
-        consent: permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked,
-        fertilityReadingVisible,
-    }).toEqual({ consent: false, fertilityReadingVisible: false });
-});
-
 it('clears the episode editor when the user confirms deletion from the still-rendered row', async () => {
     const { initial, episode } = cyclePeriodAndFactorFixture();
     const profile = { ...initial, menstrualEpisodes: [episode] };
@@ -4174,20 +3950,10 @@ describe('Cycle settings draft during same-profile Retry', () => {
 });
 
 describe('Cycle settings after Retry changes profiles', () => {
-    it.each(['settings', 'consent', 'failure'] as const)('does not apply a late %s result to the replacement profile', async outcome => {
+    it.each(['settings', 'failure'] as const)('does not apply a late %s result to the replacement profile', async outcome => {
         const state = await submitSettingsWhileRetryPendingAsync();
-        const { harness, host, dialog, reload, settings, attempted, replacement, replacementNote, nutrition } = state;
-        if (outcome === 'consent') {
-            updateConsent.mockReturnValueOnce(nutrition);
-            settings.next(attempted);
-            settings.complete();
-            await vi.waitFor(() => {
-                expect(nutrition.observed).toBe(true);
-                expect(updateConsent).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, {
-                    granted: true,
-                });
-            });
-        }
+        const { harness, host, dialog, reload, settings, attempted, replacement, replacementNote } = state;
+
         loadReplacementCycle(reload, replacement, harness);
         expectSelectedNote(host, replacementNote);
         const oldDialogClosed = !dialog.isConnected;
@@ -4196,15 +3962,9 @@ describe('Cycle settings after Retry changes profiles', () => {
 
         if (outcome === 'failure') {
             settings.error(API_ERROR);
-        } else if (outcome === 'settings') {
+        } else {
             settings.next(attempted);
             settings.complete();
-        } else {
-            nutrition.next({
-                ...attempted,
-                consents: [...(attempted.consents ?? []), cycleConsent('nutrition', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS)],
-            });
-            nutrition.complete();
         }
         const saving = harness.routeDebugElement?.injector.get(CycleTrackingFacade).isSavingSettings;
         await vi.waitFor(() => {
@@ -4221,29 +3981,19 @@ describe('Cycle settings after Retry changes profiles', () => {
         harness.detectChanges();
         const currentDialog = settingsDialog();
         expect(settingsLength(currentDialog).value).toBe(String(replacement.averageCycleLength));
-        expect(permissionCheckbox(currentDialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(false);
-        expect(permissionCheckbox(currentDialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked).toBe(false);
+        expect(currentDialog.querySelector('fd-ui-checkbox')).toBeNull();
     });
 });
 
 it('keeps the replacement nutrition range when Retry commits just after the settings acknowledgements', async () => {
     const { harness, host, dialog, reload, settings, attempted, replacement, replacementNote } =
         await submitSettingsWhileRetryPendingAsync();
-    const fertility = cycleConsent('fertility', CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS);
-    const nutrition = cycleConsent('nutrition', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
-    const afterNutrition = { ...attempted, consents: [fertility, nutrition] };
-    const afterFertility = {
-        ...afterNutrition,
-        consents: [{ ...fertility, isActive: false, revokedAtUtc: utcInstant(`${TODAY}T12:00:00Z`) }, nutrition],
-    };
-    updateConsent.mockReturnValueOnce(of(afterNutrition)).mockReturnValueOnce(of(afterFertility));
+
     const readsBeforeReplacement = getNutritionSummary.mock.calls.length;
     settings.next(attempted);
     settings.complete();
-    expect(updateConsent.mock.calls).toEqual([
-        [CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: true }],
-        [CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false }],
-    ]);
+    expect(updateConsent).not.toHaveBeenCalled();
+
     const replacementStart = calendarDate('2026-08-08');
     loadReplacementCycle(reload, { ...replacement, trackingStartDate: replacementStart }, harness);
     await waitForAsyncTasksAsync();
@@ -4322,7 +4072,6 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
     attempted: CycleResponse;
     replacement: CycleResponse;
     replacementNote: string;
-    nutrition: Subject<CycleResponse>;
 }> {
     const date = calendarDate(TODAY);
     const removedDate = calendarDate('2026-08-16');
@@ -4340,11 +4089,11 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
     const attempted = { ...original, averageCycleLength: 30, dayNotes: [] };
     const reload = new Subject<CycleResponse>();
     const settings = new Subject<CycleResponse>();
-    const nutrition = new Subject<CycleResponse>();
+
     getCurrent.mockReturnValueOnce(of(original)).mockReturnValueOnce(of(null)).mockReturnValueOnce(reload);
     clearDay.mockReturnValueOnce(of(void 0));
     updateSettings.mockReturnValueOnce(settings);
-    updateConsent.mockReturnValue(of(attempted));
+
     const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
     const host = await retryAfterJournalRemovalAsync(harness, removedNote);
     expect(reload.observed).toBe(true);
@@ -4352,10 +4101,9 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
     harness.detectChanges();
     const dialog = settingsDialog();
     input(settingsLength(dialog), String(attempted.averageCycleLength));
-    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+
     harness.detectChanges();
-    confirmRemovalIfRequested(dialog, harness);
+
     click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     await vi.waitFor(() => {
         expect(settings.observed).toBe(true);
@@ -4364,7 +4112,7 @@ async function submitSettingsWhileRetryPendingAsync(): Promise<{
             expect.objectContaining({ averageCycleLength: attempted.averageCycleLength }),
         );
     });
-    return { harness, host, dialog, reload, settings, attempted, replacement, replacementNote, nutrition };
+    return { harness, host, dialog, reload, settings, attempted, replacement, replacementNote };
 }
 
 function loadReplacementCycle(reload: Subject<CycleResponse>, replacement: CycleResponse, harness: RouterTestingHarness): void {
@@ -4446,56 +4194,22 @@ it('ignores a stale Log Today click when Journal Retry returns no profile', asyn
 });
 
 describe('Cycle settings after a stale same-profile read', () => {
-    it('rereads the confirmed duration and retries only the permission that failed', async () => {
-        const { harness, dialog, duration, freshRequested } = await prepareCycleSettingsRereadAsync(false);
-        const persistedDuration = harness.routeDebugElement?.injector.get(CycleTrackingFacade).cycle()?.averageCycleLength;
-        expect(settingsLength(dialog).value).toBe(String(duration));
-        expect(button('CYCLE_TRACKING.SAVE_SETTINGS', dialog).disabled).toBe(false);
-        click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
-        });
-
-        expect({
-            persistedDuration,
-            settingsWrites: updateSettings.mock.calls.length,
-            repeatedPermissions: updateConsent.mock.calls.slice(2),
-            freshRequested,
-            reads: getCurrent.mock.calls.length,
-        }).toEqual({
-            persistedDuration: duration,
-            settingsWrites: 1,
-            repeatedPermissions: [[CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false }]],
-            freshRequested: true,
-            reads: 4,
-        });
-    });
-
-    it('shows the remote revocation from the fresh read when reopening settings', async () => {
-        const { harness, host, dialog, duration, freshRequested } = await prepareCycleSettingsRereadAsync(true);
-        click('COMMON.CANCEL', dialog);
-        harness.detectChanges();
+    it('uses the confirmed duration and the latest remote consent without overwriting either', async () => {
+        const { harness, host, duration, freshRequested } = await prepareCycleSettingsRereadAsync();
+        expect(freshRequested).toBe(true);
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
-        const reopened = settingsDialog();
-
-        expect({
-            duration: settingsLength(reopened).value,
-            nutritionAllowed: permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_NUTRITION').checked,
-            freshRequested,
-            reads: getCurrent.mock.calls.length,
-        }).toEqual({ duration: String(duration), nutritionAllowed: false, freshRequested: true, reads: 4 });
+        expect(settingsLength(settingsDialog()).value).toBe(String(duration));
+        expect(harness.routeDebugElement?.injector.get(CycleTrackingFacade).fertilityConsentGranted()).toBe(false);
+        expect(updateConsent).not.toHaveBeenCalled();
         expect(updateSettings).toHaveBeenCalledOnce();
-        expect(updateConsent).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false });
     });
 
     it('keeps the confirmed duration when the fresh read fails and allows a new Retry', async () => {
-        const { harness, host, dialog, duration, freshRequested } = await prepareCycleSettingsRereadAsync(false, API_ERROR);
+        const { harness, host, duration, freshRequested } = await prepareCycleSettingsRereadAsync(API_ERROR);
         expect(freshRequested).toBe(true);
         expectPageLoadToast('CYCLE_TRACKING.LOAD_FAILED');
-        click('COMMON.CANCEL', dialog);
-        harness.detectChanges();
+
         click('CYCLE_TRACKING.SETTINGS_TITLE', host);
         harness.detectChanges();
         const reopened = settingsDialog();
@@ -4516,7 +4230,7 @@ describe('Cycle settings after a stale same-profile read', () => {
 type CycleSettingsRereadFixture = {
     harness: RouterTestingHarness;
     host: HTMLElement;
-    dialog: HTMLElement;
+
     duration: number;
     freshRequested: boolean;
 };
@@ -4535,40 +4249,31 @@ function mockSettingsReread(
         .mockReturnValue(of(fallback));
 }
 
-async function prepareCycleSettingsRereadAsync(
-    nutritionRevokedElsewhere: boolean,
-    freshReadError?: Error,
-): Promise<CycleSettingsRereadFixture> {
+async function prepareCycleSettingsRereadAsync(freshReadError?: Error): Promise<CycleSettingsRereadFixture> {
     const removedNote = 'Earlier journal entry to remove before settings retry';
     const tracking = cycleConsent('tracking', CYCLE_CONSENT_PURPOSE_CYCLE_TRACKING);
     const fertility = cycleConsent('fertility', CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS);
-    const nutrition = cycleConsent('nutrition', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
+
     const original = cycleProfile({
-        consents: nutritionRevokedElsewhere ? [tracking, fertility, nutrition] : [tracking, fertility],
+        consents: [tracking, fertility],
         dayNotes: [{ date: calendarDate('2026-08-16'), notes: removedNote }],
     });
     const olderSnapshot = { ...original, dayNotes: [] };
     const duration = 30;
     const updated = { ...olderSnapshot, averageCycleLength: duration };
-    const withNutrition = { ...updated, consents: [tracking, fertility, nutrition] };
-    const freshSnapshot = nutritionRevokedElsewhere
-        ? {
-              ...withNutrition,
-              consents: [tracking, fertility, { ...nutrition, isActive: false, revokedAtUtc: utcInstant('2026-08-17T11:00:00Z') }],
-          }
-        : withNutrition;
-    const completed = { ...withNutrition, consents: [tracking, { ...fertility, isActive: false }, nutrition] };
+    const freshSnapshot = {
+        ...updated,
+        consents: [tracking, { ...fertility, isActive: false, revokedAtUtc: utcInstant('2026-08-17T11:00:00Z') }],
+    };
+
     const olderRead = new Subject<CycleResponse>();
     const freshRead = new Subject<CycleResponse>();
     const settings = new Subject<CycleResponse>();
-    const permission = new Subject<CycleResponse>();
+
     mockSettingsReread(original, olderRead, freshRead, freshSnapshot);
     clearDay.mockReturnValueOnce(of(void 0));
-    updateSettings.mockReturnValueOnce(settings).mockReturnValue(of(withNutrition));
-    if (!nutritionRevokedElsewhere) {
-        updateConsent.mockReturnValueOnce(of(withNutrition));
-    }
-    updateConsent.mockReturnValueOnce(permission).mockReturnValueOnce(of(completed));
+    updateSettings.mockReturnValueOnce(settings);
+
     const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
     const host = await retryAfterJournalRemovalAsync(harness, removedNote);
     expect(olderRead.observed).toBe(true);
@@ -4576,12 +4281,9 @@ async function prepareCycleSettingsRereadAsync(
     harness.detectChanges();
     const dialog = settingsDialog();
     input(settingsLength(dialog), String(duration));
-    if (!nutritionRevokedElsewhere) {
-        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-    }
-    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+
     harness.detectChanges();
-    confirmRemovalIfRequested(dialog, harness);
+
     click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
     await vi.waitFor(() => {
         harness.detectChanges();
@@ -4592,18 +4294,17 @@ async function prepareCycleSettingsRereadAsync(
     settings.complete();
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(permission.observed).toBe(true);
+        expect(dialog.isConnected).toBe(false);
     });
     expect(updateSettings).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, expect.objectContaining({ averageCycleLength: duration }));
-    expect(updateConsent).toHaveBeenLastCalledWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false });
+    expect(updateConsent).not.toHaveBeenCalled();
 
     olderRead.next(olderSnapshot);
     olderRead.complete();
-    permission.error(new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable }));
+
     await waitForAsyncTasksAsync();
     harness.detectChanges();
-    expect(settingsDialog()).toBe(dialog);
-    expect(dialog.querySelector('fd-ui-form-error [role="alert"]')?.textContent.trim()).toBe('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
+
     const freshRequested = freshRead.observed;
     if (freshRequested) {
         const result = freshReadError === undefined ? of(freshSnapshot) : throwError(() => freshReadError);
@@ -4611,7 +4312,7 @@ async function prepareCycleSettingsRereadAsync(
         await harness.fixture.whenStable();
         harness.detectChanges();
     }
-    return { harness, host, dialog, duration, freshRequested };
+    return { harness, host, duration, freshRequested };
 }
 
 describe('Cycle nutrition summary recovery', () => {
@@ -4700,197 +4401,6 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
     );
 });
 
-describe('Cycle nutrition during settings revocation', () => {
-    it.each(['already rendered', 'still in flight'] as const)(
-        'hides a summary that is %s when nutrition consent is revoked while fertility is still saving',
-        async phase => {
-            const tracking = cycleConsent('tracking', CYCLE_CONSENT_PURPOSE_CYCLE_TRACKING);
-            const fertility = cycleConsent('fertility', CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS);
-            const nutrition = cycleConsent('nutrition', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
-            const initial = cycleProfile({ consents: [tracking, fertility, nutrition] });
-            const nutritionRevoked = { ...initial, consents: [tracking, fertility, { ...nutrition, isActive: false }] };
-            const oldSummary = new Subject<CycleNutritionSummary>();
-            const pendingFertility = new Subject<CycleResponse>();
-            const previous: CycleNutritionSummary = {
-                dateFrom: calendarDate(TRACKING_START),
-                dateTo: calendarDate(TODAY),
-                loggedCycleDays: 31,
-                daysWithMeals: 4,
-                bleedingDays: 2,
-                averageCaloriesOnBleedingDays: 2100,
-                averageCaloriesOnNonBleedingCycleDays: 1800,
-                averageFiberOnBleedingDays: 18,
-                averageFiberOnNonBleedingCycleDays: 28,
-                averagePainImpactOnDaysWithMeals: 6,
-                hasEnoughNutritionData: true,
-            };
-            getCurrent.mockReturnValueOnce(of(initial));
-            getNutritionSummary.mockReturnValueOnce(phase === 'already rendered' ? of(previous) : oldSummary);
-            updateConsent.mockReturnValueOnce(of(nutritionRevoked)).mockReturnValueOnce(pendingFertility);
-            const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-            const host = cycleRouteHost(harness);
-            const card = showJournalPanel(host, 'NUTRITION');
-            const loggedDays = (): string | undefined => card.querySelector('.cycle-tracking__nutrition-metric strong')?.textContent.trim();
-            if (phase === 'already rendered') {
-                expect(loggedDays()).toBe(String(previous.loggedCycleDays));
-            } else {
-                expect(oldSummary.observed).toBe(true);
-                expect(card.textContent).toContain('CYCLE_TRACKING.LOADING');
-            }
-
-            const facade = harness.routeDebugElement?.injector.get(CycleTrackingFacade);
-            closeJournal();
-            click('CYCLE_TRACKING.SETTINGS_TITLE', host);
-            harness.detectChanges();
-            const dialog = settingsDialog();
-            permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-            permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
-            harness.detectChanges();
-            confirmRemovalIfRequested(dialog, harness);
-            click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
-            await vi.waitFor(() => {
-                harness.detectChanges();
-                expect(pendingFertility.observed).toBe(true);
-            });
-            expect(updateConsent.mock.calls).toEqual([
-                [CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: false }],
-                [CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false }],
-            ]);
-
-            const obsoleteReadWasStillObserved = oldSummary.observed;
-            oldSummary.next(previous);
-            oldSummary.complete();
-            harness.detectChanges();
-            expect(facade?.nutritionSummary()).toBeNull();
-            expect(obsoleteReadWasStillObserved).toBe(false);
-
-            pendingFertility.error(API_ERROR);
-            await vi.waitFor(() => {
-                harness.detectChanges();
-                expect(dialog.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
-            });
-            expect(facade?.nutritionSummary()).toBeNull();
-            click('COMMON.CANCEL', dialog);
-            await harness.fixture.whenStable();
-            harness.detectChanges();
-            expect(showJournalPanel(host, 'NUTRITION').querySelector('.cycle-tracking__nutrition-metric')).toBeNull();
-        },
-    );
-});
-
-describe('Cycle settings permission recovery', () => {
-    it.each(['permissions only', 'duration and permissions', 'reproductive state and permissions'] as const)(
-        'retries only the failed permission after editing %s',
-        verifySettingsConsentRetryAsync,
-    );
-});
-
-async function verifySettingsConsentRetryAsync(
-    scope: 'permissions only' | 'duration and permissions' | 'reproductive state and permissions',
-): Promise<void> {
-    const tracking = cycleConsent('tracking', CYCLE_CONSENT_PURPOSE_CYCLE_TRACKING);
-    const fertility = cycleConsent('fertility', CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS);
-    const nutrition = cycleConsent('nutrition', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
-    const initial = cycleProfile({ consents: [tracking, fertility] });
-    const updatedLength = 30;
-    const changesLength = scope === 'duration and permissions';
-    const changesState = scope === 'reproductive state and permissions';
-    const changesSettings = changesState || changesLength;
-    const settingsSaved = {
-        ...initial,
-        averageCycleLength: changesLength ? updatedLength : initial.averageCycleLength,
-        reproductiveState: changesState ? CYCLE_REPRODUCTIVE_STATE_POSTPARTUM : initial.reproductiveState,
-        mode: changesState ? CYCLE_TRACKING_MODE_POSTPARTUM_LACTATION : initial.mode,
-    };
-    const partial = { ...settingsSaved, consents: [tracking, fertility, nutrition] };
-    const completed = { ...settingsSaved, consents: [tracking, { ...fertility, isActive: false }, nutrition] };
-    getCurrent.mockReturnValue(of(initial));
-    updateSettings.mockReturnValue(throwError(() => new Error('Settings endpoint unavailable')));
-    if (changesSettings) {
-        updateSettings.mockReturnValueOnce(of(settingsSaved));
-    }
-    updateConsent
-        .mockReturnValueOnce(of(partial))
-        .mockReturnValueOnce(throwError(() => API_ERROR))
-        .mockReturnValueOnce(of(completed));
-    await renderAsync();
-    getNutritionSummary.mockClear();
-
-    click('CYCLE_TRACKING.SETTINGS_TITLE', page);
-    await stabilizeAsync();
-    const dialog = settingsDialog();
-    await setCycleSettingsForConsentRetryAsync(dialog, settingsSaved, initial);
-    const nutritionChoice = permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION');
-    const fertilityChoice = permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY');
-    expect(nutritionChoice.checked).toBe(false);
-    expect(fertilityChoice.checked).toBe(true);
-    nutritionChoice.click();
-    await stabilizeAsync();
-    fertilityChoice.click();
-    await stabilizeAsync();
-    expect(nutritionChoice.checked).toBe(true);
-    expect(fertilityChoice.checked).toBe(false);
-    expect(button('CYCLE_TRACKING.SAVE_SETTINGS', dialog).disabled).toBe(true);
-    expect(updateConsent).not.toHaveBeenCalled();
-    permissionCheckbox(dialog, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
-    await stabilizeAsync();
-    click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
-    const firstConsentWrites = [
-        [CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: true }],
-        [CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false }],
-    ];
-    await vi.waitFor(() => {
-        fixture.detectChanges();
-        expect(updateConsent.mock.calls).toEqual(firstConsentWrites);
-        expect(dialog.textContent).toContain('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
-    });
-    expect(nutritionChoice.checked).toBe(true);
-    expect(fertilityChoice.checked).toBe(false);
-    expect(getNutritionSummary).toHaveBeenCalled();
-    const plannedSettingsWrites = changesSettings ? 1 : 0;
-    expect(updateSettings).toHaveBeenCalledTimes(plannedSettingsWrites);
-
-    await waitAndClickAsync('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
-    await stabilizeAsync();
-    await vi.waitFor(() => {
-        fixture.detectChanges();
-        expect(updateConsent).toHaveBeenCalledTimes(firstConsentWrites.length + 1);
-    });
-    await waitForDialogCloseAsync(SETTINGS_DIALOG);
-    expect(updateConsent).toHaveBeenLastCalledWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, { granted: false });
-    expect(updateSettings).toHaveBeenCalledTimes(plannedSettingsWrites);
-    await verifySavedSettingsAfterConsentRetryAsync(settingsSaved, changesState);
-}
-
-async function verifySavedSettingsAfterConsentRetryAsync(settingsSaved: CycleResponse, changesState: boolean): Promise<void> {
-    click('CYCLE_TRACKING.SETTINGS_TITLE', page);
-    await stabilizeAsync();
-    const reopened = settingsDialog();
-    expect(permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_NUTRITION').checked).toBe(true);
-    expect(permissionCheckbox(reopened, 'CYCLE_TRACKING.CONSENT_FERTILITY').checked).toBe(false);
-    expect(requiredElementOfType(reopened, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement).value).toBe(
-        String(settingsSaved.averageCycleLength),
-    );
-    if (changesState) {
-        expect(cyclePreferenceControl(reopened, 'CYCLE_TRACKING.REPRODUCTIVE_STATE').textContent).toContain(
-            'CYCLE_TRACKING.STATE_POSTPARTUM',
-        );
-    }
-    click('COMMON.CLOSE', requiredElement(reopened, '.fd-ui-dialog__header'));
-    await waitForDialogCloseAsync(SETTINGS_DIALOG);
-}
-
-async function setCycleSettingsForConsentRetryAsync(dialog: HTMLElement, draft: CycleResponse, initial: CycleResponse): Promise<void> {
-    if (draft.averageCycleLength !== initial.averageCycleLength) {
-        const length = requiredElementOfType(dialog, 'input[aria-label="CYCLE_TRACKING.AVG_LENGTH"]', HTMLInputElement);
-        editField(length, String(draft.averageCycleLength));
-        await stabilizeAsync();
-    }
-    if (draft.reproductiveState !== initial.reproductiveState) {
-        await selectCyclePreferenceAsync(dialog, 'CYCLE_TRACKING.REPRODUCTIVE_STATE', 'CYCLE_TRACKING.STATE_POSTPARTUM');
-    }
-}
-
 describe('Cycle settings validation and selections', () => {
     it.each([
         { field: 'PERIOD_LENGTH', invalid: '0', corrected: 7, expected: { averagePeriodLength: 7 } },
@@ -4951,40 +4461,25 @@ describe('Cycle settings validation and selections', () => {
 });
 
 describe('Cycle settings request ownership', () => {
-    it('locks the dialog during the first consent update and drops the second update when leaving the page', async () => {
-        const pendingConsent = new Subject<CycleResponse>();
-        const grant = cycleConsent('consented-later', CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
-        updateSettings.mockReturnValue(of(cycleProfile()));
-        updateConsent.mockReturnValue(pendingConsent);
+    it('cancels the outstanding settings request when leaving the page', async () => {
+        const pending = new Subject<CycleResponse>();
+        getCurrent.mockReturnValue(of(cycleProfile()));
+        updateSettings.mockReturnValueOnce(pending);
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
         click('CYCLE_TRACKING.SETTINGS_TITLE', cycleRouteHost(harness));
         harness.detectChanges();
         const dialog = settingsDialog();
-        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_NUTRITION').click();
-        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONSENT_FERTILITY').click();
+        input(settingsLength(dialog), '31');
         harness.detectChanges();
-        confirmRemovalIfRequested(dialog, harness);
         click('CYCLE_TRACKING.SAVE_SETTINGS', dialog);
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(pendingConsent.observed).toBe(true);
-            expect(dialog.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
+            expect(pending.observed).toBe(true);
+            expect(button('COMMON.CANCEL', dialog).disabled).toBe(true);
         });
-        expect(updateConsent).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS, { granted: true });
-        expect(button('COMMON.CANCEL', dialog).disabled).toBe(true);
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- CDK Dialog uses keyCode to handle Escape.
-        dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
-        harness.detectChanges();
-        expect(dialog.isConnected).toBe(true);
-
-        await harness.navigateByUrl(OTHER_ROUTE, CycleOtherRouteComponent);
-        expect(cycleRouteHost(harness).textContent).toContain('Another page');
-        expect(dialog.isConnected).toBe(false);
-        expect(pendingConsent.observed).toBe(false);
-        pendingConsent.next(cycleProfile({ consents: [grant] }));
-        pendingConsent.complete();
-        harness.detectChanges();
-        expect(updateConsent).toHaveBeenCalledTimes(1);
+        harness.fixture.destroy();
+        expect(pending.observed).toBe(false);
+        expect(updateConsent).not.toHaveBeenCalled();
     });
 });
 
@@ -5087,23 +4582,6 @@ async function selectCyclePreferenceAsync(dialog: HTMLElement, label: string, op
     click(option, listbox);
     await stabilizeAsync();
     expect(control.textContent).toContain(option);
-}
-
-function confirmRemovalIfRequested(dialog: HTMLElement, harness: RouterTestingHarness): void {
-    if (dialog.textContent.includes('CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL')) {
-        permissionCheckbox(dialog, 'CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL').click();
-        harness.detectChanges();
-    }
-}
-
-function permissionCheckbox(dialog: HTMLElement, label: string): HTMLInputElement {
-    const control = Array.from(dialog.querySelectorAll<HTMLElement>('fd-ui-checkbox')).find(
-        item => item.querySelector('.fd-ui-checkbox__label-text')?.textContent.trim() === label,
-    );
-    if (control === undefined) {
-        throw new Error(`Could not find the ${label} preference.`);
-    }
-    return requiredElementOfType(control, 'input[type="checkbox"]', HTMLInputElement);
 }
 
 function registerCycleScreen(): {

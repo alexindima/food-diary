@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2018,
+    "candidateFields": 2020,
     "credential": 198,
     "identity": 238,
-    "health": 948,
+    "health": 950,
     "financial": 209,
     "privateContent": 425,
-    "boundaryFiles": 274,
+    "boundaryFiles": 275,
     "potentialLoggingLeads": 9,
     "externalTransferLeads": 3
   },
@@ -3953,6 +3953,13 @@
     },
     {
       "category": "health",
+      "name": "NutritionInsightsConsentGranted",
+      "type": "bool",
+      "path": "Modules/Cycles/Application.Abstractions/Models/CyclePrivacyReadModel.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
       "name": "AverageCycleLength",
       "type": "int",
       "path": "Modules/Cycles/Application.Abstractions/Models/CycleProfileReadModel.cs",
@@ -4398,6 +4405,13 @@
       "type": "int",
       "path": "Modules/Cycles/Presentation.Contracts/Responses/CyclePredictionsHttpResponse.cs",
       "line": 14
+    },
+    {
+      "category": "health",
+      "name": "NutritionInsightsConsentGranted",
+      "type": "bool",
+      "path": "Modules/Cycles/Presentation.Contracts/Responses/CyclePrivacyHttpResponse.cs",
+      "line": 5
     },
     {
       "category": "health",
@@ -14788,6 +14802,13 @@
     },
     {
       "path": "Modules/Cycles/Presentation.Contracts/Responses/CyclePredictionsHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Cycles/Presentation.Contracts/Responses/CyclePrivacyHttpResponse.cs",
       "categories": [
         "health"
       ],

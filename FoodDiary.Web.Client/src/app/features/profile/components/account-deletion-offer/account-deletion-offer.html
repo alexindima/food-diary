@@ -31,6 +31,7 @@
                 {{ 'PRIVACY_CHOICES.DOWNLOAD' | translate }}
             </fd-ui-button>
         </div>
+        <ng-content />
     </fd-ui-card>
     @if (privacy.state()?.healthDeclinedAtUtc) {
         <fd-ui-inline-alert

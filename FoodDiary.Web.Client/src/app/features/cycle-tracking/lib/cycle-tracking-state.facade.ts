@@ -41,26 +41,6 @@ export class CycleTrackingStateFacade {
     private profileReadRevision = 0;
     private latestFullReadRevision = 0;
     private readonly requestedCycle = signal<{ id: number; onLoaded: (cycle: CycleResponse | null) => void } | undefined>(undefined);
-    private readonly cycleResource = rxResource({
-        params: this.requestedCycle,
-        stream: resource =>
-            this.readCurrentCycle().pipe(
-                tap({
-                    next: acceptCurrentResourceResult(resource, this.requestedCycle, ({ cycle, revision }) => {
-                        const { id, onLoaded } = resource.params;
-                        this.cycleLoad.succeed(id, true);
-                        this.latestFullReadRevision = revision;
-                        this.refreshError.set(null);
-                        this.publishProfileSnapshot(cycle);
-                        onLoaded(cycle);
-                        this.refreshNutritionSummary();
-                    }),
-                    error: acceptCurrentResourceResult(resource, this.requestedCycle, () => {
-                        this.cycleLoad.fail(resource.params.id, 'CYCLE_TRACKING.LOAD_FAILED');
-                    }),
-                }),
-            ),
-    });
     private readonly requestedNutrition = signal<{ id: number; from: CalendarDate; to: CalendarDate; zone: string | null } | undefined>(
         undefined,
     );
@@ -86,10 +66,6 @@ export class CycleTrackingStateFacade {
     public readonly createError = signal<string | null>(null);
 
     public readonly isSavingSettings = signal(false);
-
-    public readonly isDeletingCycle = signal(false);
-
-    public readonly isSettingsBusy = computed(() => this.isSavingSettings() || this.isDeletingCycle());
 
     public readonly isSavingDay = signal(false);
 
@@ -136,7 +112,7 @@ export class CycleTrackingStateFacade {
     );
 
     public readonly isProfileMutationPending = computed(
-        () => this.isSettingsBusy() || this.isDayMutationPending() || this.isSavingFactor() || this.isEpisodeWritePending(),
+        () => this.isSavingSettings() || this.isDayMutationPending() || this.isSavingFactor() || this.isEpisodeWritePending(),
     );
 
     public readonly editingDayDate = signal<string | null>(null);
@@ -169,6 +145,27 @@ export class CycleTrackingStateFacade {
     public readonly fertilityConsentGranted = computed(() => this.hasActiveConsent(this.cycle(), CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS));
 
     public constructor() {
+        rxResource({
+            params: this.requestedCycle,
+            stream: resource =>
+                this.readCurrentCycle().pipe(
+                    tap({
+                        next: acceptCurrentResourceResult(resource, this.requestedCycle, ({ cycle, revision }) => {
+                            const { id, onLoaded } = resource.params;
+                            this.cycleLoad.succeed(id, true);
+                            this.latestFullReadRevision = revision;
+                            this.refreshError.set(null);
+                            this.publishProfileSnapshot(cycle);
+                            onLoaded(cycle);
+                            this.refreshNutritionSummary();
+                        }),
+                        error: acceptCurrentResourceResult(resource, this.requestedCycle, () => {
+                            this.cycleLoad.fail(resource.params.id, 'CYCLE_TRACKING.LOAD_FAILED');
+                        }),
+                    }),
+                ),
+        });
+
         this.destroyRef.onDestroy(() => {
             this.cycleLoad.reset();
             this.resetNutritionSummary();
@@ -229,7 +226,7 @@ export class CycleTrackingStateFacade {
     }
 
     public loadCycle(onLoaded: (cycle: CycleResponse | null) => void): void {
-        if (this.isLoading()) {
+        if (this.isLoading() || this.isSavingCycle()) {
             return;
         }
         this.refreshError.set(null);
@@ -249,13 +246,6 @@ export class CycleTrackingStateFacade {
                 return of({ cycle, revision });
             }),
         );
-    }
-
-    public clearCycle(): void {
-        this.cycleLoad.reset();
-        this.requestedCycle.set(undefined);
-        this.cycleResource.set(undefined);
-        this.publishProfileSnapshot(null);
     }
 
     public setRefreshError(error: string | null): void {

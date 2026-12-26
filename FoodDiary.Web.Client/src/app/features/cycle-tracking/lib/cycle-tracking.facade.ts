@@ -1,9 +1,6 @@
-import { DestroyRef, inject, Injectable } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { inject, Injectable } from '@angular/core';
 
 import type { CycleFactorId, CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
-import { CyclesService } from '../api/cycles.service';
 import { CycleDayFacade } from './cycle-day.facade';
 import { CycleEpisodeFacade } from './cycle-episode.facade';
 import { CycleExportFacade } from './cycle-export.facade';
@@ -15,21 +12,17 @@ export type { CycleDayFormModel, CycleSettingsFormModel } from './cycle-tracking
 
 @Injectable()
 export class CycleTrackingFacade {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly cyclesService = inject(CyclesService);
     private readonly state = inject(CycleTrackingStateFacade);
     private readonly settings = inject(CycleSettingsFacade);
     private readonly day = inject(CycleDayFacade);
     private readonly factor = inject(CycleFactorFacade);
     private readonly episode = inject(CycleEpisodeFacade);
     private readonly export = inject(CycleExportFacade);
-    private activeCycleDeletion: symbol | null = null;
     public readonly isLoading = this.state.isLoading;
     public readonly loadError = this.state.loadError;
     public readonly isSavingCycle = this.state.isSavingCycle;
     public readonly createError = this.state.createError;
     public readonly isSavingSettings = this.state.isSavingSettings;
-    public readonly isDeletingCycle = this.state.isDeletingCycle;
     public readonly isSavingDay = this.state.isSavingDay;
     public readonly isDayMutationPending = this.state.isDayMutationPending;
     public readonly isProfileMutationPending = this.state.isProfileMutationPending;
@@ -141,7 +134,6 @@ export class CycleTrackingFacade {
         this.state.loadCycle(cycle => {
             const sameProfile = cycle?.id === profileId;
             if (profileId !== undefined && !sameProfile) {
-                this.releaseCycleDeletion();
                 this.day.clearAfterProfileChange();
                 this.factor.clearAfterProfileChange();
                 this.episode.clearAfterProfileChange();
@@ -156,41 +148,5 @@ export class CycleTrackingFacade {
         if (this.nutritionError() !== null) {
             this.state.refreshNutritionSummary();
         }
-    }
-
-    public async deleteCycleAsync(): Promise<void> {
-        const currentCycle = this.state.cycle();
-        if (currentCycle === null || this.state.isDeletingCycle() || this.state.isSavingSettings()) {
-            return;
-        }
-
-        const deletion = Symbol();
-        const ownsProfile = (): boolean => this.activeCycleDeletion === deletion && this.state.cycle()?.id === currentCycle.id;
-        this.activeCycleDeletion = deletion;
-        this.state.settingsError.set(null);
-        this.state.isDeletingCycle.set(true);
-        try {
-            await firstValueFrom(this.cyclesService.deleteCycle(currentCycle.id).pipe(takeUntilDestroyed(this.destroyRef)));
-            if (!ownsProfile()) {
-                return;
-            }
-            this.state.clearCycle();
-            this.day.clearAfterProfileChange();
-            this.factor.clearAfterProfileChange();
-            this.episode.clearAfterProfileChange();
-        } catch {
-            if (ownsProfile()) {
-                this.state.settingsError.set('CYCLE_TRACKING.DELETE_CYCLE_FAILED');
-            }
-        } finally {
-            if (this.activeCycleDeletion === deletion) {
-                this.releaseCycleDeletion();
-            }
-        }
-    }
-
-    private releaseCycleDeletion(): void {
-        this.activeCycleDeletion = null;
-        this.state.isDeletingCycle.set(false);
     }
 }

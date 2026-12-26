@@ -5415,15 +5415,21 @@ test.describe('scoped frontend owners', () => {
 
         await page.goto('/cycle-tracking');
         await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'en');
-        await expect(page.getByRole('heading', { name: 'Cycle tracking', exact: true, level: 1 })).toBeVisible();
         const cycleSetup = page.locator('[data-tour-id="cycle-tracking-setup"]');
-        await expect(cycleSetup).toBeVisible();
-        await expect(cycleSetup).toContainText('Start a new cycle');
-        const consent = page.locator('fd-cycle-tracking-page').getByRole('checkbox').first();
+        await expect(cycleSetup.getByRole('heading', { name: 'Set up cycle tracking', exact: true, level: 1 })).toBeVisible();
+        await expect(cycleSetup.getByRole('button', { name: 'Your cycle', exact: true })).toHaveAttribute('aria-current', 'step');
+        await expect(cycleSetup.getByRole('checkbox')).toHaveCount(0);
+        await stabilizeAccessibilityPageAsync(page, '/cycle-tracking');
+        const preferencesAccessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(preferencesAccessibility.violations).toEqual([]);
+        await page.screenshot({ path: testInfo.outputPath('cycle-preferences.png') });
+        await cycleSetup.getByRole('button', { name: 'Next', exact: true }).click();
+        await expect(cycleSetup.getByRole('button', { name: 'Consent', exact: true })).toHaveAttribute('aria-current', 'step');
+        const consent = cycleSetup.getByRole('checkbox', { name: /^Cycle and wellbeing/u });
         await consent.focus();
         await consent.press('Space');
         await expect(consent).toBeChecked();
-        await expect(page.getByRole('button', { name: 'Save cycle', exact: true })).toBeEnabled();
+        await expect(cycleSetup.getByRole('button', { name: 'Start tracking', exact: true })).toBeEnabled();
         await stabilizeAccessibilityPageAsync(page, '/cycle-tracking');
         const cycleAccessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         expect(cycleAccessibility.violations).toEqual([]);

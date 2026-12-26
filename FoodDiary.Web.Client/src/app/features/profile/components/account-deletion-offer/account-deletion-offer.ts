@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiCardComponent, FdUiDialogService, FdUiInlineAlertComponent } from 'fd-ui-kit';
@@ -25,8 +25,11 @@ export class AccountDeletionOfferComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly sessions = inject(SessionEventsService);
 
+    public readonly dataBusy = input(false);
     protected readonly downloading = signal(false);
-    protected readonly busy = computed(() => this.downloading() || this.privacy.busy() || this.deletion.busy());
+    // eslint-disable-next-line local/prefer-protected-template-members -- The privacy page pauses related actions during account deletion or download.
+    public readonly accountBusy = computed(() => this.downloading() || this.deletion.busy());
+    protected readonly busy = computed(() => this.accountBusy() || this.privacy.busy() || this.dataBusy());
     private showingArchiveInfo = false;
 
     protected showArchiveInfo(): void {

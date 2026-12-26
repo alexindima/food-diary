@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1907,
+    "contracts": 1909,
     "ambiguousContracts": 35,
-    "consumerEdges": 20222,
-    "productionConsumerEdges": 11369,
-    "testConsumerEdges": 8853,
-    "consumedContracts": 1907,
+    "consumerEdges": 20236,
+    "productionConsumerEdges": 11380,
+    "testConsumerEdges": 8856,
+    "consumedContracts": 1909,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -5637,6 +5637,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "CyclePrivacyHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Presentation.Contracts/Responses/CyclePrivacyHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "CycleSymptomEntryHttpResponse",
       "roles": [
         "Response"
@@ -9967,6 +9984,23 @@
       ],
       "definitionPaths": [
         "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "GetCyclePrivacyQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -54367,6 +54401,19 @@
         "Modules/Cycles/Presentation/Requests/CreateCycleHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/HealthConsentApiTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CreateCycleHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Presentation/Requests/CreateCycleHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationPayloadContractIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -58509,6 +58556,19 @@
         "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
@@ -61996,6 +62056,32 @@
       "consumerPath": "Modules/Cycles/Presentation.Mappings/Mappings/CycleHttpResponseMappings.cs",
       "isTest": false,
       "referenceCount": 2
+    },
+    {
+      "contract": "CyclePrivacyHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Presentation.Contracts/Responses/CyclePrivacyHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Presentation/Controllers/CyclesController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CyclePrivacyHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Presentation.Contracts/Responses/CyclePrivacyHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Presentation/Mappings/CycleHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "CycleSymptomEntryHttpResponse",
@@ -82593,6 +82679,45 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Presentation.Tests/CyclesControllerCoverageTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetCyclePrivacyQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "GetCyclePrivacyQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Presentation/Mappings/CycleHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetCyclePrivacyQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.Privacy.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -112545,6 +112670,19 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -116094,6 +116232,19 @@
         "Modules/Cycles/Application.Abstractions/Common/ICycleReadModelRepository.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICycleReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application.Abstractions/Common/ICycleReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Infrastructure/ModuleRegistration.cs",
       "isTest": false,
       "referenceCount": 1
@@ -116121,6 +116272,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 4
+    },
+    {
+      "contract": "ICycleReadModelRepository",
+      "roles": [
+        "ReadModelRepository"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Application.Abstractions/Common/ICycleReadModelRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.Privacy.cs",
       "isTest": true,
       "referenceCount": 4
     },
@@ -155957,6 +156121,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Contracts/Queries/GetCurrentCycle/GetCurrentCycleQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -158350,6 +158527,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IQueryHandler",
+      "roles": [
+        "QueryHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IQueryHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -194165,6 +194355,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQuery.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -269695,7 +269898,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Application.Abstractions/Common/ICycleReadModelRepository.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "UserId",
@@ -269875,6 +270078,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Domain/Entities/CycleProfile.cs",
       "isTest": false,
       "referenceCount": 7
@@ -269890,7 +270106,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/Infrastructure/Persistence/CycleRepository.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "UserId",
@@ -281759,7 +281975,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 16
+      "referenceCount": 19
     },
     {
       "contract": "UserId",
@@ -297924,6 +298140,14 @@
         "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/GetCycleNutritionSummaryQueryHandler.cs"
       ],
       "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.NutritionSummary.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetCyclePrivacyQueryHandler",
+      "definitionPaths": [
+        "Modules/Cycles/Application/Queries/GetCyclePrivacy/GetCyclePrivacyQueryHandler.cs"
+      ],
+      "consumerPath": "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.Privacy.cs",
       "isTest": true
     },
     {

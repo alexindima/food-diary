@@ -1,0 +1,91 @@
+@use '../cycle-tiles';
+
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.preferences {
+    &__options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-block: var(--fd-space-xs) var(--fd-space-lg);
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--fd-space-sm);
+        padding-block: var(--fd-space-sm);
+        border-top: var(--fd-border-muted);
+        font-size: var(--fd-text-body-compact-size);
+        font-weight: var(--fd-font-weight-medium);
+        line-height: var(--fd-text-body-xs-line-height);
+        color: var(--fd-color-text);
+        text-align: start;
+        white-space: normal;
+    }
+
+    &__disclosure {
+        --fd-button-text-padding-x: 0;
+        --fd-button-host-width: 100%;
+        --fd-button-label-display: block;
+    }
+
+    &__row small,
+    &__summary {
+        font-size: var(--fd-text-body-micro-size);
+    }
+
+    &__row small {
+        color: var(--fd-color-text-muted);
+        font-weight: var(--fd-text-body-sm-weight);
+    }
+
+    &__summary {
+        color: var(--fd-color-primary-700);
+    }
+
+    &__lengths {
+        align-items: start;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+        padding-block: var(--fd-space-xs) var(--fd-space-md);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+}
+
+@container (max-width: 30rem) {
+    .preferences {
+        &__options {
+            grid-template-columns: minmax(0, 1fr);
+            padding-bottom: var(--fd-space-md);
+        }
+
+        &__row {
+            gap: var(--fd-space-xs);
+            font-size: var(--fd-text-body-xs-size);
+        }
+
+        &__summary {
+            font-size: var(--fd-text-body-nano-size);
+        }
+
+        &__lengths {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > :nth-child(3) {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+}
+
+@container (max-width: 19rem) {
+    .preferences__lengths {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -4,12 +4,13 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import type { CycleResponse, MenstrualEpisode } from '../../../../shared/models/cycle.data';
+import { CycleSceneComponent } from '../../components/cycle-scene/cycle-scene';
 import type { CycleOverviewViewModel, CyclePredictionViewModel } from '../cycle-tracking-page-lib/cycle-tracking-page.types';
 import { buildJournalHero } from './cycle-journal-hero.model';
 
 @Component({
     selector: 'fd-cycle-journal-hero',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
+    imports: [CycleSceneComponent, TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './cycle-journal-hero.html',
     styleUrl: './cycle-journal-hero.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

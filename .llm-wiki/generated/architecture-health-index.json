@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 199,
+    "componentsWithoutDirectSpecs": 204,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3245,6 +3245,107 @@
       "outputs": [
         {
           "name": "historyRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "CyclePreferencesComponent",
+      "selector": "fd-cycle-preferences",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.scss"
+      ],
+      "inputs": [
+        {
+          "name": "fields",
+          "type": "FieldTree<CycleSettingsFormModel> | FieldTree<StartCycleFormModel>",
+          "required": true
+        },
+        {
+          "name": "goalOptions",
+          "type": "Array<FdUiSelectOption<CycleTrackingGoal>>",
+          "required": true
+        },
+        {
+          "name": "reproductiveStateOptions",
+          "type": "Array<FdUiSelectOption<CycleReproductiveState>>",
+          "required": true
+        },
+        {
+          "name": "includeLuteal",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CycleSceneComponent",
+      "selector": "fd-cycle-scene",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CycleSetupComponent",
+      "selector": "fd-cycle-setup",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.scss"
+      ],
+      "inputs": [
+        {
+          "name": "startForm",
+          "type": "FieldTree<StartCycleFormModel>",
+          "required": true
+        },
+        {
+          "name": "goalOptions",
+          "type": "Array<FdUiSelectOption<CycleTrackingGoal>>",
+          "required": true
+        },
+        {
+          "name": "reproductiveStateOptions",
+          "type": "Array<FdUiSelectOption<CycleReproductiveState>>",
+          "required": true
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "saving",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "error",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tourRequested",
           "type": ""
         }
       ],
@@ -7113,6 +7214,59 @@
         {
           "name": "kind",
           "type": "keyof typeof choices",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PrivacyCycleConsentComponent",
+      "selector": "fd-privacy-cycle-consent",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.scss"
+      ],
+      "inputs": [
+        {
+          "name": "nutrition",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "fertility",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "accountBusy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "openOnArrival",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PrivacyCycleDataComponent",
+      "selector": "fd-privacy-cycle-data",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.scss"
+      ],
+      "inputs": [
+        {
+          "name": "accountBusy",
+          "type": "boolean",
           "required": true
         }
       ],

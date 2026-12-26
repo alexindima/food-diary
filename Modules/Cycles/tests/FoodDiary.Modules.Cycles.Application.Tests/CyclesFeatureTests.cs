@@ -77,6 +77,9 @@ public partial class CyclesFeatureTests {
 
         public Task<CycleProfile?> GetCurrentAsync(UserId userId, bool includeDetails = false, CancellationToken cancellationToken = default) => Task.FromResult<CycleProfile?>(null);
 
+        public Task<CyclePrivacyReadModel?> GetPrivacyAsync(UserId userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<CyclePrivacyReadModel?>(null);
+
         public Task<CycleProfileReadModel?> GetCurrentReadModelAsync(UserId userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<CycleProfileReadModel?>(null);
 
@@ -105,6 +108,12 @@ public partial class CyclesFeatureTests {
 
         public Task<CycleProfile?> GetCurrentAsync(UserId userId, bool includeDetails = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(profile.UserId == userId ? profile : null);
+
+        public Task<CyclePrivacyReadModel?> GetPrivacyAsync(UserId userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(profile.UserId == userId
+                ? new CyclePrivacyReadModel(profile.Id.Value, profile.HasActiveConsent(CycleConsentPurpose.NutritionInsights),
+                    profile.HasActiveConsent(CycleConsentPurpose.FertilitySignals))
+                : null);
 
         public Task<CycleProfileReadModel?> GetCurrentReadModelAsync(UserId userId, CancellationToken cancellationToken = default) =>
             Task.FromResult(profile.UserId == userId ? ToReadModel(profile) : null);

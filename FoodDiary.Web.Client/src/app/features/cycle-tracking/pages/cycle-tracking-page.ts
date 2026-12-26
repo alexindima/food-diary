@@ -15,13 +15,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormField } from '@angular/forms/signals';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
-import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
@@ -72,6 +71,7 @@ import { CurrentLocalDayService } from '../../../shared/platform/current-local-d
 import { ViewportService } from '../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
+import { CycleSetupComponent } from '../components/cycle-setup/cycle-setup';
 import { CycleDayEditorDialogComponent } from '../dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog';
 import { CycleExportDialogComponent, type CycleExportSelection } from '../dialogs/cycle-export-dialog/cycle-export-dialog';
 import { CycleJournalDialogComponent, type JournalTab } from '../dialogs/cycle-journal-dialog/cycle-journal-dialog';
@@ -132,7 +132,8 @@ import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-to
         FdUiSelectComponent,
         FdUiTextareaComponent,
         FdUiDateInputComponent,
-        FdUiCheckboxComponent,
+        CycleSetupComponent,
+        RouterLink,
         FdUiFormErrorComponent,
         FdUiInlineAlertComponent,
         CycleCalendarCardComponent,
@@ -201,14 +202,11 @@ export class CycleTrackingPageComponent {
     protected readonly createError = this.facade.createError;
     protected readonly settingsError = this.facade.settingsError;
     protected readonly isSavingSettings = this.facade.isSavingSettings;
-    protected readonly isDeletingCycle = this.facade.isDeletingCycle;
     protected readonly isSavingDay = this.facade.isSavingDay;
     protected readonly dayError = this.facade.dayError;
     protected readonly isSavingFactor = this.facade.isSavingFactor;
     protected readonly isProfileMutationPending = this.facade.isProfileMutationPending;
-    protected readonly settingsPending = computed(
-        () => this.isSavingSettings() || this.isDeletingCycle() || this.facade.isDayMutationPending(),
-    );
+    protected readonly settingsPending = computed(() => this.isSavingSettings() || this.facade.isDayMutationPending());
     protected readonly isExportingCycle = this.facade.isExportingCycle;
     protected readonly exportError = this.facade.exportError;
     protected readonly periodStartError = this.facade.periodStartError;
@@ -222,10 +220,6 @@ export class CycleTrackingPageComponent {
     protected readonly nutritionSummary = this.facade.nutritionSummary;
     protected readonly nutritionError = this.facade.nutritionError;
     protected readonly startCycleForm = this.facade.startCycleForm;
-    protected readonly cycleConsentError = computed(() => {
-        const field = this.startCycleForm.cycleTrackingConsentGranted();
-        return field.invalid() && field.touched() ? 'CYCLE_TRACKING.CONSENT_REQUIRED' : null;
-    });
     protected readonly settingsForm = this.facade.settingsForm;
     protected readonly dayForm = this.facade.dayForm;
     protected readonly factorForm = this.facade.factorForm;
@@ -572,12 +566,11 @@ export class CycleTrackingPageComponent {
         let disposing = false;
         const dialog = this.dialogService.open(template, {
             preset: 'form',
-            size: 'lg',
+            size: editor === 'day' ? 'lg' : 'md',
             viewContainerRef: this.viewContainerRef,
             providers: this.calendarProviders,
             // A mutation can start before the dialog shell renders its dismissal lock.
-            closePredicate: () =>
-                disposing || (editor === 'day' ? !this.facade.isDayMutationPending() : !this.isSavingSettings() && !this.isDeletingCycle()),
+            closePredicate: () => disposing || (editor === 'day' ? !this.facade.isDayMutationPending() : !this.isSavingSettings()),
         });
         const subscription = dialog.afterClosed().subscribe(() => {
             if (editor === 'day') {
@@ -603,7 +596,7 @@ export class CycleTrackingPageComponent {
     }
 
     protected closeSettings(): void {
-        if (this.isSavingSettings() || this.isDeletingCycle()) {
+        if (this.isSavingSettings()) {
             return;
         }
         this.facade.cancelSettingsEdit();
@@ -659,28 +652,6 @@ export class CycleTrackingPageComponent {
             .subscribe(() => {
                 if (this.cycle()?.id === renderedProfileId) {
                     void this.facade.deleteMenstrualEpisodeAsync(episodeId);
-                }
-            });
-    }
-
-    protected deleteCycle(): void {
-        const profileId = this.cycle()?.id;
-        if (profileId === undefined || this.isSavingSettings() || this.isDeletingCycle()) {
-            return;
-        }
-        this.openRouteDialog(FdUiConfirmDialogComponent, {
-            size: 'sm',
-            data: {
-                title: this.translateService.instant('CYCLE_TRACKING.DELETE_CYCLE_TITLE'),
-                message: this.translateService.instant('CYCLE_TRACKING.DELETE_CYCLE_MESSAGE'),
-                confirmLabel: this.translateService.instant('CYCLE_TRACKING.DELETE_CYCLE'),
-                danger: true,
-            },
-        })
-            .pipe(filter((confirmed): confirmed is true => confirmed === true))
-            .subscribe(() => {
-                if (this.cycle()?.id === profileId) {
-                    void this.facade.deleteCycleAsync();
                 }
             });
     }

@@ -69,6 +69,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/dashboard', createResponse: createDashboardSnapshot },
     { path: '/meals/overview', createResponse: createMealsOverview },
     { path: '/fasting/overview', createResponse: createFastingOverview },
+    { path: '/cycles/privacy', createResponse: () => null },
     { path: '/cycles/current', createResponse: () => null },
     { path: '/tdee', createResponse: createTdeeInsight },
     { path: '/usda/daily-micronutrients', createResponse: createDailyMicronutrients },

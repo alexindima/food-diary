@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 622,
-    "componentsWithoutDirectSpecs": 199,
-    "inputs": 2273,
+    "components": 627,
+    "componentsWithoutDirectSpecs": 204,
+    "inputs": 2290,
     "outputs": 727,
-    "apiCalls": 359,
-    "templatesWithTranslations": 450,
-    "translationKeys": 2618,
-    "consumerEdges": 1676,
-    "consumedComponents": 424,
+    "apiCalls": 360,
+    "templatesWithTranslations": 454,
+    "translationKeys": 2641,
+    "consumerEdges": 1698,
+    "consumedComponents": 429,
     "unconsumedComponents": 197
   },
   "components": [
@@ -3838,6 +3838,53 @@
       "specPath": null
     },
     {
+      "class": "CyclePreferencesComponent",
+      "selector": "fd-cycle-preferences",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.scss"
+      ],
+      "inputs": [
+        {
+          "name": "fields",
+          "type": "FieldTree<CycleSettingsFormModel> | FieldTree<StartCycleFormModel>",
+          "required": true
+        },
+        {
+          "name": "goalOptions",
+          "type": "Array<FdUiSelectOption<CycleTrackingGoal>>",
+          "required": true
+        },
+        {
+          "name": "reproductiveStateOptions",
+          "type": "Array<FdUiSelectOption<CycleReproductiveState>>",
+          "required": true
+        },
+        {
+          "name": "includeLuteal",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "CycleSceneComponent",
+      "selector": "fd-cycle-scene",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "CycleSettingsDialogComponent",
       "selector": "fd-cycle-settings-dialog",
       "feature": "cycle-tracking",
@@ -3876,24 +3923,69 @@
           "name": "error",
           "type": "string | null",
           "required": false
-        },
-        {
-          "name": "isDeleting",
-          "type": "boolean",
-          "required": true
         }
       ],
       "outputs": [
         {
           "name": "closed",
           "type": ""
-        },
-        {
-          "name": "deleteRequested",
-          "type": ""
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.spec.ts"
+    },
+    {
+      "class": "CycleSetupComponent",
+      "selector": "fd-cycle-setup",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.scss"
+      ],
+      "inputs": [
+        {
+          "name": "startForm",
+          "type": "FieldTree<StartCycleFormModel>",
+          "required": true
+        },
+        {
+          "name": "goalOptions",
+          "type": "Array<FdUiSelectOption<CycleTrackingGoal>>",
+          "required": true
+        },
+        {
+          "name": "reproductiveStateOptions",
+          "type": "Array<FdUiSelectOption<CycleReproductiveState>>",
+          "required": true
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "saving",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "error",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tourRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "CycleTrackingPageComponent",
@@ -15043,7 +15135,13 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.scss"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "dataBusy",
+          "type": "",
+          "required": false
+        }
+      ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/components/account-deletion-offer/account-deletion-offer.spec.ts"
     },
@@ -15328,6 +15426,59 @@
       "specPath": null
     },
     {
+      "class": "PrivacyCycleConsentComponent",
+      "selector": "fd-privacy-cycle-consent",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.scss"
+      ],
+      "inputs": [
+        {
+          "name": "nutrition",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "fertility",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "accountBusy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "openOnArrival",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PrivacyCycleDataComponent",
+      "selector": "fd-privacy-cycle-data",
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.scss"
+      ],
+      "inputs": [
+        {
+          "name": "accountBusy",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "PrivacyMarketingSettingsComponent",
       "selector": "fd-privacy-marketing-settings",
       "feature": "profile",
@@ -15349,7 +15500,13 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.scss"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "section",
+          "type": "string",
+          "required": false
+        }
+      ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.spec.ts"
     },
@@ -24204,7 +24361,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/current",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 33,
+      "line": 34,
       "publicMethod": "getCurrent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24214,9 +24371,21 @@
       "feature": "cycle-tracking",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/cycles/privacy",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
+      "line": 41,
+      "publicMethod": "getPrivacy",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.cycles",
+      "resolvedUrlExpression": "/api/v{version}/cycles/privacy"
+    },
+    {
+      "feature": "cycle-tracking",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/cycles/current/nutrition-summary",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 44,
+      "line": 61,
       "publicMethod": "getNutritionSummary",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24228,7 +24397,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 58,
+      "line": 75,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24240,7 +24409,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/settings",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 65,
+      "line": 82,
       "publicMethod": "updateSettings",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24252,7 +24421,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/consents/{purpose}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 74,
+      "line": 91,
       "publicMethod": "updateConsent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24264,7 +24433,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 88,
+      "line": 105,
       "publicMethod": "deleteCycle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24276,7 +24445,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/days",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 94,
+      "line": 111,
       "publicMethod": "upsertDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24288,7 +24457,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/days",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 107,
+      "line": 124,
       "publicMethod": "clearDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24300,7 +24469,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/period-start",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 113,
+      "line": 130,
       "publicMethod": "confirmPeriodStart",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24312,7 +24481,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/menstrual-episodes/{menstrualEpisodeId}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 126,
+      "line": 143,
       "publicMethod": "updateMenstrualEpisode",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24324,7 +24493,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/menstrual-episodes/{menstrualEpisodeId}",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 140,
+      "line": 157,
       "publicMethod": "deleteMenstrualEpisode",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -24336,7 +24505,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/cycles/{cycleProfileId}/factors",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
-      "line": 153,
+      "line": 170,
       "publicMethod": "upsertFactor",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.cycles",
@@ -28765,6 +28934,50 @@
     },
     {
       "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "keys": [
+        "CYCLE_TRACKING.AVG_LENGTH",
+        "CYCLE_TRACKING.COLLAPSE",
+        "CYCLE_TRACKING.GOAL",
+        "CYCLE_TRACKING.IS_REGULAR",
+        "CYCLE_TRACKING.LENGTHS_SUMMARY",
+        "CYCLE_TRACKING.LUTEAL_LENGTH",
+        "CYCLE_TRACKING.PERIOD_LENGTH",
+        "CYCLE_TRACKING.REFERENCE_LENGTHS",
+        "CYCLE_TRACKING.REFERENCE_LENGTHS_HELP",
+        "CYCLE_TRACKING.REPRODUCTIVE_STATE",
+        "CYCLE_TRACKING.SHOW_ON_DASHBOARD",
+        "CYCLE_TRACKING.SPECIFY"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "keys": [
+        "CYCLE_TRACKING.ABOUT_CYCLE",
+        "CYCLE_TRACKING.BACK",
+        "CYCLE_TRACKING.CONSENTS",
+        "CYCLE_TRACKING.CONSENT_CYCLE_DETAILS",
+        "CYCLE_TRACKING.CONSENT_CYCLE_TRACKING",
+        "CYCLE_TRACKING.CONSENT_FERTILITY",
+        "CYCLE_TRACKING.CONSENT_FERTILITY_DETAILS",
+        "CYCLE_TRACKING.CONSENT_HINT",
+        "CYCLE_TRACKING.CONSENT_NUTRITION",
+        "CYCLE_TRACKING.CONSENT_NUTRITION_DETAILS",
+        "CYCLE_TRACKING.CONSENT_OPTIONAL_TITLE",
+        "CYCLE_TRACKING.CONSENT_REQUIRED_TITLE",
+        "CYCLE_TRACKING.CREATE_CYCLE_DESCRIPTION",
+        "CYCLE_TRACKING.CREATE_CYCLE_TITLE",
+        "CYCLE_TRACKING.NEXT",
+        "CYCLE_TRACKING.REQUEST_PENDING",
+        "CYCLE_TRACKING.SAVE_CYCLE",
+        "CYCLE_TRACKING.TOUR.START_TOUR",
+        "CYCLE_TRACKING.TRACKING_START_DATE",
+        "CYCLE_TRACKING.TRACKING_TODAY"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog.html",
       "keys": [
         "COMMON.CANCEL",
@@ -28819,25 +29032,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
       "keys": [
         "COMMON.CANCEL",
-        "CYCLE_TRACKING.AVG_LENGTH",
-        "CYCLE_TRACKING.CONFIRM_FERTILITY_REMOVAL",
-        "CYCLE_TRACKING.CONSENT_FERTILITY",
-        "CYCLE_TRACKING.CONSENT_FERTILITY_REMOVAL_HINT",
-        "CYCLE_TRACKING.CONSENT_NUTRITION",
-        "CYCLE_TRACKING.DANGER_ZONE",
-        "CYCLE_TRACKING.DELETE_CYCLE",
-        "CYCLE_TRACKING.DELETE_CYCLE_SHORT",
-        "CYCLE_TRACKING.GOAL",
-        "CYCLE_TRACKING.HIDE_FROM_DASHBOARD",
-        "CYCLE_TRACKING.IS_REGULAR",
-        "CYCLE_TRACKING.LUTEAL_LENGTH",
-        "CYCLE_TRACKING.PERIOD_LENGTH",
-        "CYCLE_TRACKING.REFERENCE_LENGTHS",
-        "CYCLE_TRACKING.REFERENCE_LENGTHS_HELP",
-        "CYCLE_TRACKING.REPRODUCTIVE_STATE",
         "CYCLE_TRACKING.REQUEST_PENDING",
         "CYCLE_TRACKING.SAVE_SETTINGS",
-        "CYCLE_TRACKING.SETTINGS_DESCRIPTION",
         "CYCLE_TRACKING.SETTINGS_TITLE"
       ]
     },
@@ -29038,30 +29234,20 @@
         "CYCLE_JOURNAL.STANDARD_CSV",
         "CYCLE_TRACKING.CANCEL_EDIT",
         "CYCLE_TRACKING.CLEAR_FACTOR_END_DATE",
-        "CYCLE_TRACKING.CONSENT_CYCLE_TRACKING",
-        "CYCLE_TRACKING.CONSENT_FERTILITY",
-        "CYCLE_TRACKING.CONSENT_NUTRITION",
-        "CYCLE_TRACKING.CREATE_CYCLE_DESCRIPTION",
-        "CYCLE_TRACKING.CREATE_CYCLE_TITLE",
         "CYCLE_TRACKING.EXPORT_CYCLE",
         "CYCLE_TRACKING.FACTORS_TITLE",
         "CYCLE_TRACKING.FACTOR_END_DATE",
         "CYCLE_TRACKING.FACTOR_START_DATE",
         "CYCLE_TRACKING.FACTOR_TYPE",
-        "CYCLE_TRACKING.GOAL",
-        "CYCLE_TRACKING.HIDE_FROM_DASHBOARD",
         "CYCLE_TRACKING.JOURNAL_UNAVAILABLE",
+        "CYCLE_TRACKING.MANAGE_CONSENTS",
         "CYCLE_TRACKING.NOTES",
         "CYCLE_TRACKING.NOTES_PLACEHOLDER",
-        "CYCLE_TRACKING.REPRODUCTIVE_STATE",
         "CYCLE_TRACKING.REQUEST_PENDING",
         "CYCLE_TRACKING.RETRY_LOAD",
-        "CYCLE_TRACKING.SAVE_CYCLE",
         "CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE",
-        "CYCLE_TRACKING.SETTINGS_TITLE",
         "CYCLE_TRACKING.TITLE",
-        "CYCLE_TRACKING.TOUR.START_TOUR",
-        "CYCLE_TRACKING.TRACKING_START_DATE"
+        "CYCLE_TRACKING.TOUR.START_TOUR"
       ]
     },
     {
@@ -30940,6 +31126,33 @@
     },
     {
       "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.html",
+      "keys": [
+        "PRIVACY_CHOICES.CYCLE_FERTILITY",
+        "PRIVACY_CHOICES.CYCLE_FERTILITY_DESCRIPTION",
+        "PRIVACY_CHOICES.CYCLE_HEALTH_REQUIRED",
+        "PRIVACY_CHOICES.CYCLE_NUTRITION",
+        "PRIVACY_CHOICES.CYCLE_NUTRITION_DESCRIPTION",
+        "PRIVACY_CHOICES.CYCLE_PURPOSE",
+        "PRIVACY_CHOICES.CYCLE_TITLE",
+        "PRIVACY_CHOICES.CYCLE_WITHDRAWAL",
+        "PRIVACY_CHOICES.GRANTED"
+      ]
+    },
+    {
+      "feature": "profile",
+      "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.html",
+      "keys": [
+        "CYCLE_TRACKING.DELETE_CYCLE",
+        "DISABLED_HINTS.ACCOUNT_ACTION_BUSY",
+        "PRIVACY_CHOICES.CYCLE_DATA",
+        "PRIVACY_CHOICES.CYCLE_DATA_DESCRIPTION",
+        "PRIVACY_CHOICES.CYCLE_DOWNLOAD",
+        "PRIVACY_CHOICES.CYCLE_HEALTH_REQUIRED"
+      ]
+    },
+    {
+      "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-marketing-settings/privacy-marketing-settings.html",
       "keys": [
         "MARKETING_CONSENT.ALLOW",
@@ -30997,7 +31210,9 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "keys": [
+        "ERRORS.RETRY",
         "PRIVACY_CHOICES.CONSENTS",
+        "PRIVACY_CHOICES.CYCLE_LOAD_ERROR",
         "PRIVACY_CHOICES.ERROR",
         "PRIVACY_CHOICES.RELOAD",
         "PRIVACY_CHOICES.TITLE",
@@ -33151,7 +33366,9 @@
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "dataBusy"
+      ],
       "outputsHandled": []
     },
     {
@@ -35385,6 +35602,35 @@
       ]
     },
     {
+      "component": "CyclePreferencesComponent",
+      "selector": "fd-cycle-preferences",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fields",
+        "goalOptions",
+        "reproductiveStateOptions"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "CyclePreferencesComponent",
+      "selector": "fd-cycle-preferences",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fields",
+        "goalOptions",
+        "includeLuteal",
+        "reproductiveStateOptions"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "CycleQuickCheckComponent",
       "selector": "fd-cycle-quick-check",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.ts",
@@ -35403,6 +35649,26 @@
       ]
     },
     {
+      "component": "CycleSceneComponent",
+      "selector": "fd-cycle-scene",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "CycleSceneComponent",
+      "selector": "fd-cycle-scene",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-scene/cycle-scene.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
       "component": "CycleSettingsDialogComponent",
       "selector": "fd-cycle-settings-dialog",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.ts",
@@ -35412,15 +35678,33 @@
       "inputsUsed": [
         "error",
         "goalOptions",
-        "isDeleting",
         "isMutationPending",
         "isSaving",
         "reproductiveStateOptions",
         "settingsForm"
       ],
       "outputsHandled": [
-        "closed",
-        "deleteRequested"
+        "closed"
+      ]
+    },
+    {
+      "component": "CycleSetupComponent",
+      "selector": "fd-cycle-setup",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error",
+        "goalOptions",
+        "locale",
+        "reproductiveStateOptions",
+        "saving",
+        "startForm",
+        "today"
+      ],
+      "outputsHandled": [
+        "tourRequested"
       ]
     },
     {
@@ -39256,6 +39540,48 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaControls",
+        "ariaExpanded",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "stretchContent"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 6,
+      "inputsUsed": [
+        "appearance",
+        "ariaCurrent",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
+        "iconSize",
+        "loading",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-choices.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -39343,12 +39669,13 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "appearance",
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "loading",
         "type",
         "variant"
@@ -39505,10 +39832,9 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 9,
+      "occurrences": 7,
       "inputsUsed": [
         "appearance",
-        "ariaHasPopup",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -41287,6 +41613,26 @@
         "loading",
         "size",
         "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaHasPopup",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -43148,6 +43494,16 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-calendar-card/cycle-calendar-card.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -43251,7 +43607,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "title"
       ],
@@ -43990,20 +44346,8 @@
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
-      "occurrences": 5,
-      "inputsUsed": [
-        "hint"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCheckboxComponent",
-      "selector": "fd-ui-checkbox",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
-      "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 4,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 3,
       "inputsUsed": [],
       "outputsHandled": []
     },
@@ -44228,6 +44572,22 @@
       "selector": "fd-ui-date-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "latestDate",
+        "showRequiredIndicator",
+        "size",
+        "todayLabel"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDateInputComponent",
+      "selector": "fd-ui-date-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -44288,13 +44648,12 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "clearAriaLabel",
         "earliestDate",
         "error",
-        "label",
-        "latestDate"
+        "label"
       ],
       "outputsHandled": []
     },
@@ -45327,6 +45686,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "disableClose",
         "size",
         "title"
@@ -45898,6 +46258,18 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiFormErrorComponent",
+      "selector": "fd-ui-form-error",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -45971,7 +46343,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "error"
       ],
@@ -46829,6 +47201,32 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -47622,6 +48020,31 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -48317,6 +48740,19 @@
       "selector": "fd-ui-inline-alert",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "message",
+        "severity"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInlineAlertComponent",
+      "selector": "fd-ui-inline-alert",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -48334,7 +48770,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "message",
         "severity"
@@ -48458,12 +48894,15 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
         "message",
+        "primaryActionLabel",
         "severity"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "primaryAction"
+      ]
     },
     {
       "component": "FdUiInlineAlertComponent",
@@ -49047,6 +49486,23 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "error",
+        "inputMode",
+        "label",
+        "showRequiredIndicator",
+        "size",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-fertility-fields.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -49066,20 +49522,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "autocomplete",
-        "error",
-        "label",
-        "type"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiInputComponent",
-      "selector": "fd-ui-input",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
-      "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
-      "occurrences": 3,
-      "inputsUsed": [
         "error",
         "label",
         "type"
@@ -51886,6 +52328,20 @@
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "label",
+        "options",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-fertility-fields.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -51899,21 +52355,8 @@
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "label",
-        "options"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiSelectComponent",
-      "selector": "fd-ui-select",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
-      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 3,
+      "occurrences": 1,
       "inputsUsed": [
         "label",
         "options"
@@ -52391,6 +52834,18 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiStatusBadgeComponent",
+      "selector": "fd-ui-status-badge",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "tone"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiSwitchComponent",
       "selector": "fd-ui-switch",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
@@ -52404,6 +52859,22 @@
         "offLabel",
         "onLabel",
         "showStateLabel"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiSwitchComponent",
+      "selector": "fd-ui-switch",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-preferences/cycle-preferences.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "checked",
+        "disabled"
       ],
       "outputsHandled": [
         "checkedChange"
@@ -52435,6 +52906,22 @@
       "inputsUsed": [
         "ariaLabel",
         "checked"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiSwitchComponent",
+      "selector": "fd-ui-switch",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "checked",
+        "disabled"
       ],
       "outputsHandled": [
         "checkedChange"
@@ -56020,6 +56507,16 @@
       "component": "PageSkeletonComponent",
       "selector": "fd-page-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "waist-history",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/waist-history/pages/waist-history-page/waist-history-page.html",
       "occurrences": 1,
@@ -56202,6 +56699,33 @@
       "occurrences": 2,
       "inputsUsed": [
         "kind"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PrivacyCycleConsentComponent",
+      "selector": "fd-privacy-cycle-consent",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-consent.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "accountBusy",
+        "fertility",
+        "nutrition",
+        "openOnArrival"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PrivacyCycleDataComponent",
+      "selector": "fd-privacy-cycle-data",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-cycle-settings/privacy-cycle-data.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "accountBusy"
       ],
       "outputsHandled": []
     },
@@ -57664,6 +58188,20 @@
       "occurrences": 14,
       "inputsUsed": [
         "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
+      "occurrences": 2,
+      "inputsUsed": [
         "height",
         "variant",
         "width"

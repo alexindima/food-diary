@@ -1,0 +1,52 @@
+@let busyHint = 'DISABLED_HINTS.ACCOUNT_ACTION_BUSY' | translate;
+@let healthHint = 'PRIVACY_CHOICES.CYCLE_HEALTH_REQUIRED' | translate;
+@let download = 'PRIVACY_CHOICES.CYCLE_DOWNLOAD' | translate;
+<details>
+    <summary class="fd-grid fd-align-center">
+        <img ngSrc="assets/images/privacy/cycle-calendar.svg" width="118" height="101" alt="" />
+        <span class="fd-stack fd-gap-xxs">
+            <strong class="title">{{ 'PRIVACY_CHOICES.CYCLE_DATA' | translate }}</strong>
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PRIVACY_CHOICES.CYCLE_DATA_DESCRIPTION' | translate }}</span>
+        </span>
+        <fd-ui-icon class="arrow" name="expand_more" />
+    </summary>
+    @if (!cycle.healthAllowed()) {
+        <p class="fd-ui-body-sm fd-ui-text-muted" role="status">{{ healthHint }}</p>
+    }
+    @for (option of exports; track option.kind) {
+        <div class="export fd-grid fd-align-center fd-gap-md">
+            <div class="fd-stack fd-gap-xxs">
+                <strong>{{ option.title | translate }}</strong>
+                <span class="fd-ui-body-sm fd-ui-text-muted">{{ option.description | translate }}</span>
+            </div>
+            <fd-ui-button
+                size="sm"
+                fill="text"
+                ariaHasPopup="dialog"
+                [icon]="option.icon"
+                [ariaLabel]="`${download} · ${(option.title | translate)}`"
+                [disabled]="busy() || !cycle.healthAllowed()"
+                [disabledReason]="cycle.healthAllowed() ? busyHint : healthHint"
+                [loading]="cycle.exporting() === option.kind"
+                (click)="cycle.openExport(option.kind === 'sensitive')"
+            >
+                {{ download }}
+            </fd-ui-button>
+        </div>
+    }
+    <div class="delete">
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            variant="danger"
+            icon="delete"
+            ariaHasPopup="dialog"
+            [loading]="cycle.deleting()"
+            [disabled]="busy()"
+            [disabledReason]="busyHint"
+            (click)="cycle.confirmDeletion()"
+        >
+            {{ 'CYCLE_TRACKING.DELETE_CYCLE' | translate }}
+        </fd-ui-button>
+    </div>
+</details>

@@ -11198,6 +11198,50 @@
       ]
     },
     {
+      "Path": "/api/v{version}/cycles/privacy",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "204",
+            "401",
+            "403",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/CyclePrivacyHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/CyclePrivacyHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/CyclePrivacyHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/cycles/{cycleprofileid}",
       "Operations": [
         {
@@ -32269,6 +32313,30 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "CyclePrivacyHttpResponse",
+      "Properties": [
+        {
+          "Name": "fertilitySignalsConsentGranted",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "id",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        },
+        {
+          "Name": "nutritionInsightsConsentGranted",
+          "Required": false,
+          "Type": "boolean",
           "Nullable": false
         }
       ]

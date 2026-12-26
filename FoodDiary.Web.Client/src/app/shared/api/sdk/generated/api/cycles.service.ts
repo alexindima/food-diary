@@ -24,6 +24,8 @@ import { CycleLogDayHttpResponse } from '../model/cycle-log-day-http-response';
 
 import { CycleNutritionSummaryHttpResponse } from '../model/cycle-nutrition-summary-http-response';
 
+import { CyclePrivacyHttpResponse } from '../model/cycle-privacy-http-response';
+
 import { UpdateCycleConsentHttpRequest } from '../model/update-cycle-consent-http-request';
 
 import { UpdateCycleSettingsHttpRequest } from '../model/update-cycle-settings-http-request';
@@ -64,6 +66,10 @@ export interface GetCyclesCurrentNutritionSummaryRequestParams {
     dateFrom?: string;
     dateTo?: string;
     timeZoneId?: string;
+}
+
+export interface GetCyclesPrivacyRequestParams {
+    version: string;
 }
 
 export interface PostCyclesRequestParams {
@@ -535,6 +541,83 @@ export class CyclesSdk extends BaseService {
         return this.httpClient.request<CycleNutritionSummaryHttpResponse>('get', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             params: localVarQueryParameters.toHttpParams(),
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint get /api/v{version}/cycles/privacy
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getCyclesPrivacy(
+        requestParameters: GetCyclesPrivacyRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<CyclePrivacyHttpResponse>;
+    public getCyclesPrivacy(
+        requestParameters: GetCyclesPrivacyRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<CyclePrivacyHttpResponse>>;
+    public getCyclesPrivacy(
+        requestParameters: GetCyclesPrivacyRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<CyclePrivacyHttpResponse>>;
+    public getCyclesPrivacy(
+        requestParameters: GetCyclesPrivacyRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getCyclesPrivacy.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/cycles/privacy`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<CyclePrivacyHttpResponse>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

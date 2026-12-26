@@ -191,6 +191,28 @@ public sealed class CycleRepositoryIntegrationTests(PostgresDatabaseFixture data
             () => Assert.Equal("Daily note", Assert.Single(readModel.DayNotes!).Notes));
     }
 
+    [RequiresDockerFact]
+    public async Task Privacy_ReturnsOnlyCurrentOwnerConsentFlagsWithoutTrackingJournalEntries() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"cycle-privacy-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"cycle-other-{Guid.NewGuid():N}@example.com", "hash");
+        var today = new DateOnly(2026, 10, 21);
+        var profile = CycleProfile.Create(user.Id, today.AddDays(-28));
+        AddCycleDetails(profile, today);
+        context.AddRange(user, other, profile);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var repository = new CycleRepository(context.CycleProfiles);
+
+        CyclePrivacyReadModel? privacy = await repository.GetPrivacyAsync(user.Id);
+        CyclePrivacyReadModel? missing = await repository.GetPrivacyAsync(other.Id);
+
+        Assert.Multiple(
+            () => Assert.Equal(new CyclePrivacyReadModel(profile.Id.Value, NutritionInsightsConsentGranted: false, FertilitySignalsConsentGranted: true), privacy),
+            () => Assert.Null(missing),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
     private static void AddCycleDetails(CycleProfile profile, DateOnly today) {
         profile.SetDayNotes(today.AddDays(-1), "Daily note");
         profile.UpsertBleedingEntry(today.AddDays(-3), BleedingType.Bleeding, CycleFlowLevel.Medium, painImpact: 4, notes: "start");

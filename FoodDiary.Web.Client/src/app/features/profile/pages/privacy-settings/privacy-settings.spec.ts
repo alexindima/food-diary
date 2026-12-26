@@ -12,6 +12,7 @@ import { MARKETING_ATTRIBUTION_ENABLED } from '../../../../shared/marketing/mark
 import { MarketingConsentService } from '../../../../shared/marketing/marketing-consent.service';
 import { PrivacyConsentFacade } from '../../../../shared/privacy/privacy-consent.facade';
 import { PRIVACY_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
+import { CyclePrivacyFacade } from '../../../cycle-tracking/contracts/cycle-privacy';
 import { AccountDeletionOfferComponent } from '../../components/account-deletion-offer/account-deletion-offer';
 import { AccountDeletionFacade } from '../../lib/account-deletion.facade';
 import { PrivacySettingsComponent } from './privacy-settings';
@@ -34,6 +35,7 @@ const privacy = {
     ensureHealthConsentAsync: vi.fn(),
 };
 const deletion = { busy: signal(false), failed: signal(false), confirmAsync: vi.fn() };
+const cycle = { profile: signal(null), loading: signal(false), failed: signal(false), busy: signal(false), retry: vi.fn() };
 const dialogs = { open: vi.fn() };
 const marketing = {
     currentDecision: signal<{ allowed: boolean } | null>(null),
@@ -55,6 +57,7 @@ async function setupAsync(marketingAttributionEnabled = true): Promise<void> {
     privacy.chooseAsync.mockResolvedValue(true);
     marketing.currentDecision.set(null);
     marketing.accountSyncFailed.set(false);
+    cycle.failed.set(false);
     await TestBed.configureTestingModule({
         imports: [PrivacySettingsComponent],
         providers: [
@@ -66,6 +69,9 @@ async function setupAsync(marketingAttributionEnabled = true): Promise<void> {
             { provide: MarketingConsentService, useValue: marketing },
         ],
     })
+        .overrideComponent(PrivacySettingsComponent, {
+            set: { providers: [{ provide: CyclePrivacyFacade, useValue: cycle }] },
+        })
         .overrideComponent(AccountDeletionOfferComponent, {
             set: { providers: [{ provide: AccountDeletionFacade, useValue: deletion }] },
         })
@@ -131,6 +137,20 @@ it('allows withdrawal of existing marketing consent while the feature is disable
     expect(root.textContent).not.toContain('MARKETING_CONSENT.ALLOW');
     click('MARKETING_CONSENT.REJECT');
     expect(marketing.decide).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it('offers a retry for the cycle profile without blocking account actions', async () => {
+    await setupAsync();
+    cycle.failed.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('PRIVACY_CHOICES.CYCLE_LOAD_ERROR');
+    expect(root.querySelector('fd-privacy-cycle-data')).toBeNull();
+    click('ERRORS.RETRY');
+    expect(cycle.retry).toHaveBeenCalledOnce();
+    click('PRIVACY_CHOICES.DOWNLOAD');
+    expect(privacy.downloadAsync).toHaveBeenCalledOnce();
+    await fixture.whenStable();
 });
 
 it('shows the two consent choices independently and keeps data actions available', async () => {

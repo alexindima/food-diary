@@ -57,8 +57,50 @@ beforeEach(() => {
     fixture.componentRef.setInput('goalOptions', []);
     fixture.componentRef.setInput('reproductiveStateOptions', []);
     fixture.componentRef.setInput('isSaving', false);
-    fixture.componentRef.setInput('isDeleting', false);
     fixture.detectChanges();
+});
+
+describe('CycleSettingsDialogComponent preferences', () => {
+    it('keeps consent changes and deletion out of cycle settings', () => {
+        expect(document.body.querySelector('fd-ui-checkbox')).toBeNull();
+        expect(document.body.textContent).not.toContain('CYCLE_TRACKING.DELETE_CYCLE');
+        expect(facade.settingsModel()).not.toHaveProperty('fertilitySignalsConsentGranted');
+        expect(facade.settingsModel()).not.toHaveProperty('nutritionInsightsConsentGranted');
+    });
+
+    it('maps positive switches to stored preferences and tracks the edit', () => {
+        const regular = document.body.querySelector('button[aria-label="CYCLE_TRACKING.IS_REGULAR"]');
+        const dashboard = document.body.querySelector('button[aria-label="CYCLE_TRACKING.SHOW_ON_DASHBOARD"]');
+        assert.instanceOf(regular, HTMLButtonElement);
+        assert.instanceOf(dashboard, HTMLButtonElement);
+        expect(regular.getAttribute('aria-checked')).toBe('false');
+        expect(dashboard.getAttribute('aria-checked')).toBe('true');
+        regular.click();
+        dashboard.click();
+        fixture.detectChanges();
+        expect(regular.getAttribute('aria-checked')).toBe('true');
+        expect(dashboard.getAttribute('aria-checked')).toBe('false');
+        expect(facade.settingsModel()).toMatchObject({ isRegular: true, hideFromDashboard: true });
+        expect(publishedScreen.isDirty?.()).toBe(true);
+    });
+
+    it('exposes the duration controls on demand and preserves the draft on collapse', () => {
+        const control = document.body.querySelector('button[aria-controls="cycle-preference-lengths"]');
+        const panel = document.body.querySelector('#cycle-preference-lengths');
+        assert.instanceOf(control, HTMLButtonElement);
+        assert.instanceOf(panel, HTMLElement);
+        expect(panel.hidden).toBe(true);
+        control.click();
+        fixture.detectChanges();
+        expect(panel.hidden).toBe(false);
+        expect(control.getAttribute('aria-expanded')).toBe('true');
+        const duration = 30;
+        facade.settingsForm.averageCycleLength().value.set(duration);
+        control.click();
+        fixture.detectChanges();
+        expect(panel.hidden).toBe(true);
+        expect(facade.settingsModel().averageCycleLength).toBe(duration);
+    });
 });
 
 describe('CycleSettingsDialogComponent errors', () => {
@@ -88,7 +130,7 @@ describe('CycleSettingsDialogComponent errors', () => {
 });
 
 describe('CycleSettingsDialogComponent pending actions', () => {
-    it.each(['isSaving', 'isDeleting'] as const)('blocks dismissal while %s', operation => {
+    it('blocks dismissal while saving', () => {
         const closed = vi.fn();
         fixture.componentInstance.closed.subscribe(closed);
         const element = document.body;
@@ -98,7 +140,7 @@ describe('CycleSettingsDialogComponent pending actions', () => {
         assert.instanceOf(dismiss, HTMLButtonElement);
         expect(dismiss.disabled).toBe(false);
 
-        fixture.componentRef.setInput(operation, true);
+        fixture.componentRef.setInput('isSaving', true);
         cancel.click();
         expect(closed).not.toHaveBeenCalled();
 
@@ -106,7 +148,7 @@ describe('CycleSettingsDialogComponent pending actions', () => {
         expect(cancel.disabled).toBe(true);
         expect(dismiss.disabled).toBe(true);
         expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
-        fixture.componentRef.setInput(operation, false);
+        fixture.componentRef.setInput('isSaving', false);
         fixture.detectChanges();
         expect(dismiss.disabled).toBe(false);
         cancel.click();
@@ -117,7 +159,7 @@ describe('CycleSettingsDialogComponent pending actions', () => {
 describe('Cycle settings development capability', () => {
     const draft = { averageCycleLength: 29, averagePeriodLength: 6, lutealLength: 13 };
 
-    it('fills the actual numeric form while retaining consent values and exposing only allowlisted state', () => {
+    it('fills the actual numeric form while exposing only allowlisted state', () => {
         const original = { ...facade.settingsModel() };
         publishedScreen.fillDraft?.(draft);
         fixture.detectChanges();
@@ -151,9 +193,9 @@ describe('Cycle settings development capability', () => {
 
     it('preserves other settings edited through the interface when discard is requested', () => {
         publishedScreen.fillDraft?.(draft);
-        facade.settingsModel.update(value => ({ ...value, nutritionInsightsConsentGranted: true }));
+        facade.settingsModel.update(value => ({ ...value, isRegular: true }));
         expect(() => publishedScreen.clearDraft?.()).toThrow('Other settings changed');
-        expect(facade.settingsModel()).toMatchObject({ ...draft, nutritionInsightsConsentGranted: true });
+        expect(facade.settingsModel()).toMatchObject({ ...draft, isRegular: true });
     });
 
     it('reports actual validation errors and refuses tools while saving', () => {

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 118 101" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <path id="petal" d="M0 6Q-43-28-18-51Q-10-59 0-52Q12-60 21-46Q36-21 0 6" />
+        <path id="spark" d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8" />
+    </defs>
+    <ellipse cx="59" cy="88" rx="36" ry="5" fill="#6a9cff" opacity=".18" />
+    <circle cx="58" cy="48" r="43" fill="#fc8ead" opacity=".1" />
+    <path d="M57 86Q26 86 15 56Q41 55 57 86Z" fill="#15ad9e" />
+    <path d="M59 86Q72 55 102 56Q86 85 59 86Z" fill="#098b87" />
+    <path d="m26 64 32 22 33-22M58 86V46" stroke="#b6ffda" stroke-width="2.2" fill="none" stroke-linecap="round" />
+    <g transform="translate(58 39) scale(.59)">
+        <use href="#petal" fill="#fb99b6" />
+        <g fill="#ef6b97">
+            <use href="#petal" transform="rotate(72)" />
+            <use href="#petal" transform="rotate(216)" />
+        </g>
+        <g fill="#ffafc8">
+            <use href="#petal" transform="rotate(144)" />
+            <use href="#petal" transform="rotate(288)" />
+        </g>
+        <circle r="19" fill="#e44d8b" />
+        <circle r="13" fill="#ffc64f" />
+        <circle cx="-4" cy="-4" r="5" fill="#ffe9a8" />
+    </g>
+    <use href="#spark" x="20" y="25" fill="#ffac19" />
+    <use href="#spark" x="95" y="15" fill="#638dff" />
+</svg>

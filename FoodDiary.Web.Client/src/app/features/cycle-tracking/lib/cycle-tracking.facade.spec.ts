@@ -49,7 +49,6 @@ let cyclesService: {
     clearDay: ReturnType<typeof vi.fn<CyclesService['clearDay']>>;
     confirmPeriodStart: ReturnType<typeof vi.fn<CyclesService['confirmPeriodStart']>>;
     create: ReturnType<typeof vi.fn<CyclesService['create']>>;
-    deleteCycle: ReturnType<typeof vi.fn<CyclesService['deleteCycle']>>;
     deleteMenstrualEpisode: ReturnType<typeof vi.fn<CyclesService['deleteMenstrualEpisode']>>;
     getCurrent: ReturnType<typeof vi.fn<CyclesService['getCurrent']>>;
     getNutritionSummary: ReturnType<typeof vi.fn<CyclesService['getNutritionSummary']>>;
@@ -83,7 +82,6 @@ beforeEach(() => {
                 predictions: null,
             }),
         ),
-        deleteCycle: vi.fn<CyclesService['deleteCycle']>().mockReturnValue(of(void 0)),
         deleteMenstrualEpisode: vi
             .fn<CyclesService['deleteMenstrualEpisode']>()
             .mockReturnValue(of({ ...createCycleResponse(), menstrualEpisodes: [] })),
@@ -194,13 +192,16 @@ describe('CycleTrackingFacade read lifetime', () => {
         expect(facade.isLoadingNutritionSummary()).toBe(false);
         expect(cyclesService.getNutritionSummary).toHaveBeenCalledTimes(expectedReads);
     });
+});
 
-    it('cancels a nutrition read on deletion and ignores its late response', async () => {
+describe('CycleTrackingFacade nutrition read cancellation', () => {
+    it('cancels a nutrition read when the profile disappears and ignores its late response', () => {
         const pending = new Subject<CycleNutritionSummary | null>();
         cyclesService.getNutritionSummary.mockReturnValue(pending);
         initializeFacade();
         expect(pending.observed).toBe(true);
-        await facade.deleteCycleAsync();
+        cyclesService.getCurrent.mockReturnValueOnce(of(null));
+        initializeFacade();
         expect(pending.observed).toBe(false);
         pending.next(createNutritionSummary());
         expect(facade.cycle()).toBeNull();
@@ -412,29 +413,6 @@ describe('CycleTrackingFacade current cycle', () => {
         expect(facade.nutritionSummary()?.loggedCycleDays).toBe(LOGGED_CYCLE_DAYS);
     });
 
-    it('deletes the current cycle and returns to the empty state', async () => {
-        initializeFacade();
-
-        await facade.deleteCycleAsync();
-
-        expect(cyclesService.deleteCycle).toHaveBeenCalledWith('cycle-1');
-        expect(facade.cycle()).toBeNull();
-        expect(facade.nutritionSummary()).toBeNull();
-        expect(facade.isDeletingCycle()).toBe(false);
-    });
-
-    it('keeps the current cycle when deletion fails', async () => {
-        cyclesService.deleteCycle.mockReturnValueOnce(throwError(() => new Error('delete failed')));
-        initializeFacade();
-
-        await expect(facade.deleteCycleAsync()).resolves.toBeUndefined();
-        expect(facade.settingsError()).toBe('CYCLE_TRACKING.DELETE_CYCLE_FAILED');
-
-        expect(facade.cycle()?.id).toBe('cycle-1');
-        expect(facade.nutritionSummary()).not.toBeNull();
-        expect(facade.isDeletingCycle()).toBe(false);
-    });
-
     it('creates a new cycle from form values', async () => {
         facade.startCycleModel.set({
             trackingStartDate: calendarDate('2026-04-03'),
@@ -500,12 +478,21 @@ describe('CycleTrackingFacade current cycle', () => {
 });
 
 describe('CycleTrackingFacade creation recovery', () => {
+    it.each(['2026-02-30', '2026-05-02'])('rejects a malformed or future tracking date %s before creating a journal', async date => {
+        localDay.set(new Date('2026-05-01T00:00:00'));
+        facade.startCycleModel.update(model => ({ ...model, trackingStartDate: date, cycleTrackingConsentGranted: true }));
+        expect(await submit(facade.startCycleForm)).toBe(false);
+        expect(facade.startCycleForm.trackingStartDate().invalid()).toBe(true);
+        expect(cyclesService.create).not.toHaveBeenCalled();
+    });
+
     it('keeps entered preferences after a creation failure and clears the error on retry', async () => {
         facade.startCycleModel.update(value => ({
             ...value,
             trackingStartDate: calendarDate('2026-04-03'),
             cycleTrackingConsentGranted: true,
             nutritionInsightsConsentGranted: true,
+            fertilitySignalsConsentGranted: true,
         }));
         const entered = facade.startCycleModel();
         const created = createCycleResponse();
@@ -525,6 +512,11 @@ describe('CycleTrackingFacade creation recovery', () => {
         expect(cyclesService.create.mock.calls[1]).toEqual(cyclesService.create.mock.calls[0]);
         expect(facade.createError()).toBeNull();
         expect(facade.cycle()).toEqual(created);
+        expect(facade.startCycleModel()).toMatchObject({
+            cycleTrackingConsentGranted: false,
+            nutritionInsightsConsentGranted: false,
+            fertilitySignalsConsentGranted: false,
+        });
         expect(facade.isSavingCycle()).toBe(false);
     });
 
@@ -538,6 +530,8 @@ describe('CycleTrackingFacade creation recovery', () => {
 
         expect(cyclesService.create).toHaveBeenCalledOnce();
         expect(facade.isSavingCycle()).toBe(true);
+        initializeFacade();
+        expect(cyclesService.getCurrent).not.toHaveBeenCalled();
         pending.next(createCycleResponse());
         pending.complete();
         await vi.waitFor(() => {
@@ -737,8 +731,6 @@ describe('CycleTrackingFacade settings cancellation', () => {
             averageCycleLength: null,
             isRegular: !model.isRegular,
             hideFromDashboard: !model.hideFromDashboard,
-            nutritionInsightsConsentGranted: !model.nutritionInsightsConsentGranted,
-            fertilitySignalsConsentGranted: !model.fertilitySignalsConsentGranted,
         }));
         facade.settingsForm.averageCycleLength().markAsTouched();
         facade.settingsError.set('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
@@ -751,11 +743,11 @@ describe('CycleTrackingFacade settings cancellation', () => {
         expect(cyclesService.updateConsent).not.toHaveBeenCalled();
     });
 
-    it.each(['isSavingSettings', 'isDeletingCycle'] as const)('does not discard a draft while %s', operation => {
+    it('does not discard a draft while saving settings', () => {
         initializeFacade();
         facade.settingsModel.update(model => ({ ...model, averageCycleLength: 30 }));
         const draft = facade.settingsModel();
-        facade[operation].set(true);
+        facade.isSavingSettings.set(true);
         facade.cancelSettingsEdit();
         expect(facade.settingsModel()).toEqual(draft);
     });
@@ -773,15 +765,13 @@ describe('CycleTrackingFacade settings cancellation', () => {
 });
 
 describe('CycleTrackingFacade settings operations', () => {
-    it('does not delete the cycle during an unresolved settings save', async () => {
+    it('disables the form until the settings request completes', async () => {
         initializeFacade();
         const persisted = { ...createCycleResponse(), averageCycleLength: 30 };
         facade.settingsForm.averageCycleLength().value.set(persisted.averageCycleLength);
         const pending = new Subject<CycleResponse>();
         cyclesService.updateSettings.mockReturnValue(pending);
         const saving = submit(facade.settingsForm);
-        await facade.deleteCycleAsync();
-        expect(cyclesService.deleteCycle).not.toHaveBeenCalled();
         expect(facade.settingsForm().disabled()).toBe(true);
         pending.next(persisted);
         pending.complete();
@@ -789,45 +779,17 @@ describe('CycleTrackingFacade settings operations', () => {
         expect(facade.settingsForm().disabled()).toBe(false);
     });
 
-    it('does not save settings during unresolved deletion', async () => {
+    it('saves preferences without changing consents', async () => {
         initializeFacade();
-        const pending = new Subject<void>();
-        cyclesService.deleteCycle.mockReturnValue(pending);
-        const deleting = facade.deleteCycleAsync();
-        await submit(facade.settingsForm);
-        expect(cyclesService.updateSettings).not.toHaveBeenCalled();
-        pending.next();
-        pending.complete();
-        await deleting;
-        expect(facade.cycle()).toBeNull();
-    });
-
-    it('shows deletion failure and allows retry without losing the cycle', async () => {
-        initializeFacade();
-        cyclesService.deleteCycle.mockReturnValueOnce(throwError(() => new Error('unavailable')));
-        await expect(facade.deleteCycleAsync()).resolves.toBeUndefined();
-        expect(facade.settingsError()).toBe('CYCLE_TRACKING.DELETE_CYCLE_FAILED');
-        expect(facade.cycle()?.id).toBe('cycle-1');
-        expect(facade.isDeletingCycle()).toBe(false);
-        await facade.deleteCycleAsync();
-        expect(cyclesService.deleteCycle).toHaveBeenCalledTimes(2);
-        expect(facade.settingsError()).toBeNull();
-        expect(facade.cycle()).toBeNull();
-    });
-
-    it('retains confirmed settings when a later consent request fails', async () => {
-        initializeFacade();
-        const persisted = { ...createCycleResponse(), averageCycleLength: 30 };
+        const persisted = { ...createCycleResponse(), averageCycleLength: 30, isRegular: true, hideFromDashboard: true };
         cyclesService.updateSettings.mockReturnValue(of(persisted));
-        cyclesService.updateConsent.mockReturnValue(throwError(() => new Error('unavailable')));
-        facade.settingsModel.update(model => ({ ...model, averageCycleLength: 30, nutritionInsightsConsentGranted: true }));
+        facade.settingsModel.update(model => ({ ...model, averageCycleLength: 30, isRegular: true, hideFromDashboard: true }));
         await submit(facade.settingsForm);
-        expect(facade.cycle()?.averageCycleLength).toBe(persisted.averageCycleLength);
-        expect(facade.settingsSaveRevision()).toBe(0);
-        expect(facade.settingsError()).toBe('CYCLE_TRACKING.SAVE_SETTINGS_FAILED');
-        facade.cancelSettingsEdit();
-        expect(facade.settingsModel().averageCycleLength).toBe(persisted.averageCycleLength);
-        expect(facade.settingsModel().nutritionInsightsConsentGranted).toBe(false);
+        expect(cyclesService.updateSettings).toHaveBeenCalledExactlyOnceWith(persisted.id, facade.settingsModel());
+        expect(cyclesService.updateConsent).not.toHaveBeenCalled();
+        expect(facade.cycle()).toEqual(persisted);
+        expect(facade.settingsSaveRevision()).toBe(1);
+        expect(facade.settingsError()).toBeNull();
     });
 });
 
@@ -1823,7 +1785,7 @@ describe('CycleTrackingFacade day ordering', () => {
 });
 
 describe('CycleTrackingFacade persisted optional state', () => {
-    it('clears every public health projection after deleting the profile and loading an absent record', async () => {
+    it('clears every public health projection when loading an absent record', () => {
         const profile = createCycleResponse();
         const day = createCycleLogDay();
         const recorded: CycleResponse = {
@@ -1853,10 +1815,8 @@ describe('CycleTrackingFacade persisted optional state', () => {
         expect(facade.menstrualEpisodes()).toEqual(recorded.menstrualEpisodes);
         expect(facade.predictions()).toEqual(recorded.predictions);
 
-        await facade.deleteCycleAsync();
         initializeFacade();
 
-        expect(cyclesService.deleteCycle).toHaveBeenCalledExactlyOnceWith(profile.id);
         expect(cyclesService.getCurrent).toHaveBeenCalledTimes(2);
         expect(cyclesService.getNutritionSummary).toHaveBeenCalledOnce();
         expect(facade.cycle()).toBeNull();
