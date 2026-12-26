@@ -22,10 +22,11 @@ repository or aggregate capability. See docs/ai/feature-error-retirement.md.
 
 ## Consumer boundary
 
-Products and Meals use Contracts for USDA search/suggestions, product-link and meal
-nutrition capabilities. They must not reference USDA Application.Abstractions. The
-existing owner implementations, access checks, SQL projections and provider behavior
-remain unchanged. Contracts imports Mediator, Results and scalar Products/Users contracts.
+Products uses Contracts for USDA search, suggestions and product links.
+ReadModel.Composition implements the USDA-owned `IUsdaMealNutritionReadService`
+directly over MealItems and Products. Keep consumer access checks and the daily
+item limit in USDA Application. Meals needs no USDA references.
+Contracts imports Mediator, Results and scalar Products/Users contracts.
 
 USDA owns a five-entity runtime read context. Its repository receives only owned
 sets for food, nutrient links, portions and reference values; nutrient navigation

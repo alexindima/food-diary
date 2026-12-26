@@ -26,7 +26,7 @@ public sealed class MealRepeatVersionIntegrationTests(PostgresDatabaseFixture da
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context),
+        var repository = new MealRepository(context.Meals,
             new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
         Meal? tracked = await repository.GetByIdAsync(meal.Id, user.Id, includeItems: true, asTracking: true);
         Assert.NotNull(tracked);

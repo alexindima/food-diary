@@ -1,3 +1,4 @@
+using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Persistence.Runtime.Persistence;
 using System.Net;
@@ -86,6 +87,7 @@ public class PostgresApiWebApplicationFactory : WebApplicationFactory<Program>, 
         builder.ConfigureServices(services => {
             services.RemoveAll<IImageStorageService>();
             services.RemoveAll<IEmailSender>();
+            services.RemoveAll<IEmailTransport>();
             services.RemoveAll<TestEmailSender>();
             services.RemoveAll<IPasswordHasher>();
 
@@ -94,6 +96,7 @@ public class PostgresApiWebApplicationFactory : WebApplicationFactory<Program>, 
             services.AddSingleton<IImageStorageService, TestImageStorageService>();
             services.AddSingleton(EmailSender);
             services.AddSingleton<IEmailSender>(EmailSender);
+            services.AddSingleton(Substitute.For<IEmailTransport>());
             services.AddSingleton<IPasswordHasher, TestPasswordHasher>();
         });
     }

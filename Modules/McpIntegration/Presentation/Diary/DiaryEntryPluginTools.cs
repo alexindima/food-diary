@@ -19,7 +19,7 @@ using ModelContextProtocol.Server;
 namespace FoodDiary.Modules.McpIntegration.Presentation.Diary;
 
 [McpServerToolType]
-public sealed class DiaryEntryPluginTools(ISender sender, IUserDashboardProfileReadService profiles, IHttpContextAccessor http, TimeProvider clock) {
+public sealed class DiaryEntryPluginTools(ISender sender, IUserCalendarProfileReadService calendars, IHttpContextAccessor http, TimeProvider clock) {
     private const int PageSize = 10;
 
     [McpServerTool(Name = RecipePluginAccess.ListDiaryEntriesTool, Title = "Read FoodDiary diary entries", ReadOnly = true,
@@ -36,8 +36,9 @@ public sealed class DiaryEntryPluginTools(ISender sender, IUserDashboardProfileR
         }
 
         var owner = new UserId(RecipePluginAccess.GetOwner(http.HttpContext!.User));
-        Result<UserDashboardProfileModel> profile = await profiles.GetDashboardProfileAsync(owner, cancellationToken);
-        if (profile.IsFailure || !LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
+        Result<UserCalendarProfileModel> profile = await calendars.GetCalendarProfileAsync(owner, cancellationToken);
+        if (profile.IsFailure || profile.Value.Id != owner.Value ||
+            !LocalCalendar.TryResolve(profile.Value.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
             return Error("FoodDiary could not read the account's time zone.");
         }
 

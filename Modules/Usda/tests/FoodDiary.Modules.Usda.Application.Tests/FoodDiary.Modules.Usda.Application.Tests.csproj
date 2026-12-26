@@ -4,8 +4,6 @@
     <ProjectReference Include="../../Application.Abstractions/FoodDiary.Modules.Usda.Application.Abstractions.csproj" />
     <ProjectReference Include="../../Application/FoodDiary.Modules.Usda.Application.csproj" />
     <ProjectReference Include="../../Contracts/FoodDiary.Modules.Usda.Contracts.csproj" />
-    <ProjectReference Include="../../../Meals/Application.Abstractions/FoodDiary.Modules.Meals.Application.Abstractions.csproj" />
-    <ProjectReference Include="../../../Meals/Application/FoodDiary.Modules.Meals.Application.csproj" />
     <ProjectReference Include="../../../Products/Application/FoodDiary.Modules.Products.Application.csproj" />
     <ProjectReference Include="../../../Products/Contracts/FoodDiary.Modules.Products.Contracts.csproj" />
     <ProjectReference Include="../../../Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj" />

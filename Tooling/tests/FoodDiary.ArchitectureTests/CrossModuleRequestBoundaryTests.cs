@@ -129,7 +129,9 @@ using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealCount;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealsForExport;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadTotalMealCount;
 using FoodDiary.Modules.Notifications.Application.Commands.CleanupExpiredNotifications;
+using FoodDiary.Modules.Notifications.Application.Commands.SendTestEmail;
 using FoodDiary.Modules.Notifications.Contracts.Commands.CleanupExpiredNotifications;
+using FoodDiary.Modules.Notifications.Contracts.Commands.SendTestEmail;
 using FoodDiary.Modules.OpenFoodFacts.Application.Queries.SearchProducts;
 using FoodDiary.Modules.OpenFoodFacts.Contracts.Queries.SearchProducts;
 using FoodDiary.Modules.RecentItems.Application.Queries.ReadRecentProducts;
@@ -176,6 +178,17 @@ namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class CrossModuleRequestBoundaryTests {
+    [Fact]
+    public void TestEmail_IsAnExternalEffectOwnedByNotifications() {
+        Assert.True(typeof(IExternalEffectRequest).IsAssignableFrom(typeof(SendTestEmailCommand)));
+        Assert.Same(typeof(CleanupExpiredNotificationsCommand).Assembly, typeof(SendTestEmailCommand).Assembly);
+        Assert.Same(typeof(CleanupExpiredNotificationsCommandHandler).Assembly, typeof(SendTestEmailCommandHandler).Assembly);
+        Assert.Empty(SourceScanner.FindLinePatternViolations(
+            [ModuleSourceCatalog.ApplicationRoot("Dashboard"), ModuleSourceCatalog.ApplicationRoot("Identity"),
+                ArchitectureTestPaths.FromRoot("Modules", "Identity", "Contracts")],
+            ["SendDashboardTestEmail", nameof(SendTestEmailCommand), "TestEmailMessage"], requireSourceRoot: true));
+    }
+
     [Fact]
     public void UsersCleanup_ExposesRequestInsteadOfInfrastructurePort() {
         var contracts = Assembly.Load("FoodDiary.Modules.Users.Contracts");
@@ -307,6 +320,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(GetEnabledFeaturesQuery), typeof(GetEnabledFeaturesQueryHandler))]
     [InlineData(typeof(CleanupMarketingAttributionCommand), typeof(CleanupMarketingAttributionCommandHandler))]
     [InlineData(typeof(CleanupExpiredNotificationsCommand), typeof(CleanupExpiredNotificationsCommandHandler))]
+    [InlineData(typeof(SendTestEmailCommand), typeof(SendTestEmailCommandHandler))]
     [InlineData(typeof(ReadMealCountQuery), typeof(ReadMealCountQueryHandler))]
     [InlineData(typeof(ReadDistinctMealDatesQuery), typeof(ReadDistinctMealDatesQueryHandler))]
     [InlineData(typeof(ReadTotalMealCountQuery), typeof(ReadTotalMealCountQueryHandler))]

@@ -16,8 +16,8 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Dashboard/Application/FoodDiary.Modules.Dashboard.Application.csproj`
-- Business-module dependencies: BodyMetrics, Cycles, DailyAdvices, Dietologist, Exercises, Fasting, Hydration, Identity, Meals, Tdee, Users
-- Abstraction-contract dependencies: BodyMetrics, Cycles, DailyAdvices, Dietologist, Exercises, Fasting, Hydration, Identity, Meals, Tdee, Users
+- Business-module dependencies: BodyMetrics, Cycles, DailyAdvices, Dietologist, Exercises, Fasting, Hydration, Meals, Tdee, Users
+- Abstraction-contract dependencies: BodyMetrics, Cycles, DailyAdvices, Dietologist, Exercises, Fasting, Hydration, Meals, Tdee, Users
 - Business-module consumers: none observed
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -33,12 +33,11 @@ sources:
 | Dashboard | `Exercises.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:2` |
 | Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:3` |
 | Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:10` |
-| Dashboard | `Identity.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:2` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
 | Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:4` |
 | Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:16` |
-| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:1` |
-| Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:9` |
+| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:2` |
+| Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:4` |
 
 ## Source Areas
 

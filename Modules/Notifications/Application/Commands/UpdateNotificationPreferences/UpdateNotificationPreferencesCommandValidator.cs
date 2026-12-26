@@ -1,4 +1,5 @@
 using FluentValidation;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 
 namespace FoodDiary.Modules.Notifications.Application.Commands.UpdateNotificationPreferences;
 
@@ -23,7 +24,7 @@ public sealed class UpdateNotificationPreferencesCommandValidator : AbstractVali
             .Must(command =>
                 !command.FastingCheckInReminderHours.HasValue ||
                 !command.FastingCheckInFollowUpReminderHours.HasValue ||
-                command.FastingCheckInFollowUpReminderHours.Value > command.FastingCheckInReminderHours.Value)
-            .WithMessage("Follow-up reminder hour must be greater than the first reminder hour.");
+                FastingReminderSettings.IsOrdered(command.FastingCheckInReminderHours.Value, command.FastingCheckInFollowUpReminderHours.Value))
+            .WithMessage(FastingReminderSettings.InvalidOrderMessage);
     }
 }

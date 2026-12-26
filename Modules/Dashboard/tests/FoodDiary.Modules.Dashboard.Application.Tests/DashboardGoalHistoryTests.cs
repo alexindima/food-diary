@@ -21,7 +21,7 @@ public sealed class DashboardGoalHistoryTests {
     public void WeeklyTarget_UsesDailyFallbackForUnspecifiedCyclingDays(bool cycling, double? daily, double expected) {
         var schedule = new UserCalorieSchedule(daily, cycling, MondayCalories: 3000, TuesdayCalories: null,
             WednesdayCalories: null, ThursdayCalories: null, FridayCalories: 2000, SaturdayCalories: null, SundayCalories: null);
-        var context = new DashboardUserContextModel(Guid.NewGuid(), Email: null, Language: null, DashboardLayoutJson: null,
+        var context = new DashboardUserContextModel(Guid.NewGuid(), DashboardLayoutJson: null,
             DesiredWeightKg: null, DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null,
             ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, schedule);
 
@@ -108,7 +108,7 @@ public sealed class DashboardGoalHistoryTests {
         UserDailyGoals newGoals = oldGoals with {
             CalorieSchedule = newSchedule, ProteinTarget = 120, WaterGoal = 2500, ScaleMacrosWithCalories = scaleMacros,
         };
-        var user = new DashboardUserContextModel(userId.Value, Email: null, Language: null, DashboardLayoutJson: null,
+        var user = new DashboardUserContextModel(userId.Value, DashboardLayoutJson: null,
             DesiredWeightKg: null, DesiredWaistCm: null, HydrationGoal: null, 2500,
             120, 75, 250, 25, newSchedule, "UTC", new UserGoalTimeline([
                 new UserGoalVersion(0, DateOnly.MinValue, oldGoals),

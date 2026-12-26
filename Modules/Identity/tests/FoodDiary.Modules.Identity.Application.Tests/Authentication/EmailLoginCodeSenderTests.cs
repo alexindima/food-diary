@@ -14,19 +14,17 @@ public sealed class EmailLoginCodeSenderTests {
     public async Task SendEmailLoginCode_QueuesTrustedLocalizedContentOnly(
         string? language, string locale, int minutes, string subject, string lifetime, string warning) {
         ISender templates = Substitute.For<ISender>();
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
         IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
         EmailMessage? queued = null;
         using var cancellation = new CancellationTokenSource();
         outbox.EnqueueAsync(Arg.Do<EmailMessage>(message => queued = message), cancellation.Token).Returns(Task.CompletedTask);
-        var sender = new EmailSender(new EmailOptions { FromAddress = "noreply@example.test" }, templates, transport, outbox);
+        var sender = new EmailSender(new EmailOptions { FromAddress = "noreply@example.test" }, templates, outbox);
         var request = new EmailLoginCodeMessage("user@example.test", "000018", language, minutes, Guid.NewGuid());
 
         await sender.SendEmailLoginCodeAsync(request, cancellation.Token);
 
         await outbox.Received(1).EnqueueAsync(Arg.Any<EmailMessage>(), cancellation.Token);
         Assert.Empty(templates.ReceivedCalls());
-        await transport.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
         EmailMessage mail = Assert.IsType<EmailMessage>(queued);
         string text = Assert.IsType<string>(mail.TextBody);
         Assert.Multiple(
@@ -53,7 +51,7 @@ public sealed class EmailLoginCodeSenderTests {
     [InlineData("12345\n")]
     public async Task SendEmailLoginCode_RejectsNonNumericContentBeforeQueueing(string code) {
         IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
-        var sender = new EmailSender(new EmailOptions(), Substitute.For<ISender>(), Substitute.For<IEmailTransport>(), outbox);
+        var sender = new EmailSender(new EmailOptions(), Substitute.For<ISender>(), outbox);
 
         await Assert.ThrowsAsync<ArgumentException>(() => sender.SendEmailLoginCodeAsync(
             new EmailLoginCodeMessage("user@example.test", code, "en", 10, Guid.NewGuid()), CancellationToken.None));
@@ -66,7 +64,7 @@ public sealed class EmailLoginCodeSenderTests {
         IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
         outbox.EnqueueAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException(new InvalidOperationException("enqueue failed")));
-        var sender = new EmailSender(new EmailOptions(), Substitute.For<ISender>(), Substitute.For<IEmailTransport>(), outbox);
+        var sender = new EmailSender(new EmailOptions(), Substitute.For<ISender>(), outbox);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => sender.SendEmailLoginCodeAsync(
             new EmailLoginCodeMessage("user@example.test", "049182", "en", 10, Guid.NewGuid()), CancellationToken.None));

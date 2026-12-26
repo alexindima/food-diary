@@ -2,7 +2,7 @@ using FoodDiary.Presentation.Api.Tests;
 using FoodDiary.Results;
 using FoodDiary.Modules.DailyAdvices.Contracts.Models;
 using FoodDiary.Modules.DailyAdvices.Contracts.Queries.GetDailyAdvice;
-using FoodDiary.Modules.Dashboard.Application.Commands.SendDashboardTestEmail;
+using FoodDiary.Modules.Notifications.Contracts.Commands.SendTestEmail;
 using FoodDiary.Modules.Dashboard.Contracts.Models;
 using FoodDiary.Modules.Dashboard.Application.Queries.GetDashboardSnapshot;
 using FoodDiary.Mediator;
@@ -51,7 +51,7 @@ public sealed class DashboardControllerTests {
         IActionResult result = await controller.SendTestEmail(userId);
 
         Assert.IsType<NoContentResult>(result);
-        SendDashboardTestEmailCommand command = Assert.IsType<SendDashboardTestEmailCommand>(sentRequest);
+        SendTestEmailCommand command = Assert.IsType<SendTestEmailCommand>(sentRequest);
         Assert.Equal(userId, command.UserId);
     }
 

@@ -888,7 +888,6 @@ public sealed class DependencyInjectionTests {
                 "FoodDiary.Modules.Meals.Application.Abstractions.Common.IMealReadRepository",
                 "FoodDiary.Modules.Meals.Application.Abstractions.Common.IMealProjectionReadRepository",
                 "FoodDiary.Modules.Meals.Application.Abstractions.Common.IMealActivityReadRepository",
-                "FoodDiary.Modules.Meals.Application.Abstractions.Common.IMealProductNutritionReadRepository",
                 "FoodDiary.Modules.Meals.Application.Abstractions.Common.IMealWriteRepository",
             ]
         },

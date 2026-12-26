@@ -17,7 +17,7 @@ public sealed class EmailSenderTests {
             [("email_verification", "en")] = new("{{BRAND}} confirmation", "<a href=\"{{LINK}}\">{{brand}}</a>", "{{Brand}} {{link}}"),
         };
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(fromName: "FD"), CreateTemplateSender(templates), CreateSuccessfulTransport(), outbox);
+        var sender = new EmailSender(CreateOptions(fromName: "FD"), CreateTemplateSender(templates), outbox);
 
         await sender.SendEmailVerificationAsync(new EmailVerificationMessage("user@example.test", "user-id", "proof", "en", ClientOrigin: null), CancellationToken.None);
 
@@ -36,7 +36,6 @@ public sealed class EmailSenderTests {
         var sender = new EmailSender(
             CreateOptions(fromName: ""),
             CreateTemplateSender(),
-            CreateSuccessfulTransport(),
             outbox);
 
         await sender.SendAccountCreatedAsync(
@@ -65,7 +64,6 @@ public sealed class EmailSenderTests {
         var sender = new EmailSender(
             CreateOptions(fromName: "FD", allowedFrontendBaseUrls: ["https://tenant.example"]),
             CreateTemplateSender(templates),
-            CreateSuccessfulTransport(),
             outbox);
 
         await sender.SendAccountCreatedAsync(
@@ -88,7 +86,6 @@ public sealed class EmailSenderTests {
         var sender = new EmailSender(
             CreateOptions(),
             CreateTemplateSender(),
-            CreateSuccessfulTransport(),
             outbox);
 
         InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -108,7 +105,6 @@ public sealed class EmailSenderTests {
         var sender = new EmailSender(
             CreateOptions(allowedFrontendBaseUrls: ["https://tenant.example/"]),
             templateSender,
-            CreateSuccessfulTransport(),
             outbox);
 
         using var cancellation = new CancellationTokenSource();
@@ -137,7 +133,7 @@ public sealed class EmailSenderTests {
             [("password_reset", locale)] = new("Custom subject", "", "Custom plain text"),
         };
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(templates), CreateSuccessfulTransport(), outbox);
+        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(templates), outbox);
 
         await sender.SendPasswordResetAsync(new PasswordResetMessage("user@example.com", "user-1", "token", language), CancellationToken.None);
 
@@ -160,7 +156,7 @@ public sealed class EmailSenderTests {
         };
         ISender templateSender = CreateTemplateSender(templates);
         IEmailOutbox outbox = CreateCapturingOutbox(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(fromName: "FD"), templateSender, CreateSuccessfulTransport(), outbox);
+        var sender = new EmailSender(CreateOptions(fromName: "FD"), templateSender, outbox);
 
         await sender.SendPasswordResetAsync(
             new PasswordResetMessage("user@example.com", "user-1", "token", "ru"),
@@ -171,48 +167,10 @@ public sealed class EmailSenderTests {
     }
 
     [Fact]
-    public async Task SendTestEmail_WithRussianLanguage_SendsRussianSubjectAndPlainText() {
-        IEmailTransport transport = CreateCapturingTransport(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(), transport, CreateNullOutbox());
-
-        await sender.SendTestEmailAsync(new TestEmailMessage("user@example.com", "ru-RU"), CancellationToken.None);
-
-        Assert.Equal("user@example.com", getSent().ToEmail);
-        Assert.Contains("FoodDiary", getSent().Subject, StringComparison.Ordinal);
-        Assert.Contains("MailRelay", getSent().Body, StringComparison.Ordinal);
-        Assert.Contains("<html lang=\"ru\">", getSent().Body, StringComparison.Ordinal);
-        Assert.Contains("Если кнопка не работает", getSent().Body, StringComparison.Ordinal);
-        Assert.Contains(getSent().AlternateViewBodies, body => body.Contains("MailRelay", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task SendTestEmail_WithBlankLanguage_UsesEnglishFallback() {
-        IEmailTransport transport = CreateCapturingTransport(out Func<SentEmail> getSent);
-        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(), transport, CreateNullOutbox());
-
-        await sender.SendTestEmailAsync(new TestEmailMessage("user@example.com", " "), CancellationToken.None);
-
-        Assert.Equal("FoodDiary test email", getSent().Subject);
-        Assert.Contains("main email dispatch path is working", getSent().Body, StringComparison.Ordinal);
-        Assert.Contains("<html lang=\"en\">", getSent().Body, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task SendTestEmail_WhenTransportFails_Rethrows() {
-        var sender = new EmailSender(CreateOptions(), CreateTemplateSender(), CreateThrowingTransport(), CreateNullOutbox());
-
-        InvalidOperationException ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            sender.SendTestEmailAsync(new TestEmailMessage("user@example.com", "en"), CancellationToken.None));
-
-        Assert.Equal("transport failed", ex.Message);
-    }
-
-    [Fact]
     public async Task SendEmailVerification_WhenFrontendBaseUrlMissing_Throws() {
         var sender = new EmailSender(
             CreateOptions(frontendBaseUrl: ""),
             CreateTemplateSender(),
-            CreateSuccessfulTransport(),
             CreateNullOutbox());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -312,32 +270,6 @@ public sealed class EmailSenderTests {
         return sender;
     }
 
-    private static IEmailTransport CreateCapturingTransport(out Func<SentEmail> getSent) {
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
-        SentEmail sent = new(
-            ToEmail: null,
-            Subject: null,
-            Body: null,
-            AlternateViewBodies: []);
-        transport
-            .SendAsync(Arg.Do<EmailMessage>(message => {
-                List<string> alternateViewBodies = [];
-                if (message.TextBody is not null) {
-                    alternateViewBodies.Add(message.TextBody);
-                }
-
-                alternateViewBodies.Add(message.HtmlBody);
-                sent = new SentEmail(
-                    ToEmail: message.ToAddresses.Single(),
-                    Subject: message.Subject,
-                    Body: message.HtmlBody,
-                    AlternateViewBodies: alternateViewBodies);
-            }), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        getSent = () => sent;
-        return transport;
-    }
-
     private static IEmailOutbox CreateCapturingOutbox(out Func<SentEmail> getSent) {
         IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
         SentEmail sent = new(
@@ -370,22 +302,6 @@ public sealed class EmailSenderTests {
             .EnqueueAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
         return outbox;
-    }
-
-    private static IEmailTransport CreateSuccessfulTransport() {
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
-        transport
-            .SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        return transport;
-    }
-
-    private static IEmailTransport CreateThrowingTransport() {
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
-        transport
-            .SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new InvalidOperationException("transport failed")));
-        return transport;
     }
 
     [ExcludeFromCodeCoverage]

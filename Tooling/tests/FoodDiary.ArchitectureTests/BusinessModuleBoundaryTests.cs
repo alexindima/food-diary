@@ -328,7 +328,6 @@ public sealed class BusinessModuleBoundaryTests {
         // ADR 0037: consume the owned recognition result, never the mutable job store.
         "FoodDiary.Modules.Ai.Contracts.Common",
         "FoodDiary.Modules.Ai.Contracts.Models",
-        "FoodDiary.Application.Abstractions.Usda",
         "FoodDiary.Application.Abstractions.Achievements.Common",
         "FoodDiary.Application.Contracts.Common",
         "FoodDiary.Application.Abstractions.Meals",
@@ -761,6 +760,7 @@ public sealed class BusinessModuleBoundaryTests {
             "IMealActivityReadRepository",
             "IMealProjectionReadRepository",
             "IMealProductNutritionReadRepository",
+            "IMealProductNutritionQuery",
         ];
 
         string[] violations = [.. ModuleSourceCatalog.ApplicationFiles()

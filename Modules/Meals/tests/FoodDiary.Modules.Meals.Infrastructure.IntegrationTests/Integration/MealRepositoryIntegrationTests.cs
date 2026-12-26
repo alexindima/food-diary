@@ -12,11 +12,9 @@ using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.ReadModel.Composition.Meals;
 using FoodDiary.Modules.Products.Infrastructure.Persistence.Products;
-using FoodDiary.Modules.Usda.Contracts.Models;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Products.Domain.Entities;
-using FoodDiary.Modules.Usda.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Contracts.Common;
@@ -45,7 +43,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.AddRange(owner, attacker, product, recipe, meal);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
         MealProjectionReadModel projection = (await repository.GetByIdMealProjectionAsync(meal.Id, attacker.Id))!;
         Assert.All(projection.Items, item => {
             Assert.Null(item.ProductName);
@@ -77,7 +75,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 
-        MealProjectionReadModel? result = await new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context)).GetByIdMealProjectionAsync(meal.Id, user.Id);
+        MealProjectionReadModel? result = await new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context)).GetByIdMealProjectionAsync(meal.Id, user.Id);
 
         Assert.NotNull(result);
         MealItemProjectionReadModel item = Assert.Single(result.Items);
@@ -101,7 +99,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
         MealProjectionReadModel? result = await repository.GetByIdMealProjectionAsync(meal.Id, user.Id);
 
         Assert.NotNull(result);
@@ -185,7 +183,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Products.Add(product);
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
         await repository.AddAsync(meal);
         MealProjectionReadModel staged = await repository.ProjectStagedAsync(meal, CancellationToken.None);
         Assert.False(await context.Meals.AnyAsync(row => row.Id == meal.Id));
@@ -220,7 +218,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Meals.AddRange(olderMeal, newerMeal, filteredOutMeal);
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         (IReadOnlyList<Meal>? items, int totalItems) = await repository.GetPagedAsync(
             user.Id,
@@ -270,7 +268,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Meals.AddRange(morningMeal, eveningMeal, nextDayMeal);
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         (IReadOnlyList<Meal>? items, int totalItems) = await repository.GetPagedAsync(
             user.Id,
@@ -310,7 +308,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Meals.AddRange(previousLocalDayMeal, firstLocalDayMeal, lastLocalDayMeal, nextLocalDayMeal);
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         (IReadOnlyList<Meal>? items, int totalItems) = await repository.GetPagedAsync(
             user.Id,
@@ -336,7 +334,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
 
         (Meal breakfastWithImage, Meal lunchWithAi, Meal dinnerNoImage) =
             await SeedMealFiltersAsync(context, user.Id);
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         IReadOnlyList<MealId> mealTypeIds = await GetMealIdsAsync(repository, user.Id, new MealQueryFilters(
             DateFrom: null,
@@ -385,7 +383,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
             Meal.Create(user.Id, new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc)));
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         IReadOnlyList<DateTime> dates = await repository.GetDistinctMealDatesAsync(
             user.Id,
@@ -411,7 +409,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         var second = DateTime.Parse(secondText, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
         context.Meals.AddRange(Meal.Create(user.Id, first), Meal.Create(user.Id, second), Meal.Create(other.Id, second.AddDays(1)));
         await context.SaveChangesAsync();
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
         var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
         IReadOnlyList<DateTime> dates = await repository.GetDistinctMealDatesAsync(user.Id, first.AddDays(-1), second.AddDays(1), timeZone: zone);
         Assert.Equal(2, dates.Count);
@@ -437,7 +435,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Meals.AddRange(meal, otherDayMeal);
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         IReadOnlyList<Meal> meals = await repository.GetWithItemsAndProductsAsync(
             user.Id,
@@ -445,62 +443,6 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
 
         Meal actualMeal = Assert.Single(meals);
         Assert.Equal(meal.Id, actualMeal.Id);
-    }
-
-    [RequiresDockerFact]
-    public async Task GetProductNutritionReadModelsAsync_ProjectsProductItemsForDay() {
-        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
-        var user = User.Create($"meals-product-nutrition-{Guid.NewGuid():N}@example.com", "hash");
-        context.Users.Add(user);
-        await context.SaveChangesAsync();
-
-        context.UsdaFoods.Add(new UsdaFood {
-            FdcId = 10,
-            Description = "Spinach",
-            FoodCategory = "Vegetables",
-        });
-        await context.SaveChangesAsync();
-
-        var linkedProduct = Product.Create(user.Id, "Spinach", MeasurementUnit.G, 100, 50, 23, 2.9, 0.4, 3.6, 2.2, 0);
-        linkedProduct.LinkToUsdaFood(10);
-        var unlinkedProduct = Product.Create(user.Id, "Drink", MeasurementUnit.Ml, 100, 100, 130, 2.7, 0.3, 28, 0.4, 0);
-        context.Products.AddRange(linkedProduct, unlinkedProduct);
-        await context.SaveChangesAsync();
-
-        var meal = Meal.Create(user.Id, new DateTime(2026, 5, 2, 13, 45, 0, DateTimeKind.Utc));
-        meal.AddProduct(linkedProduct.Id, ProductUnitQuantity.FromUnits(50));
-        meal.AddProduct(unlinkedProduct.Id, ProductUnitQuantity.FromUnits(125));
-        var otherDayMeal = Meal.Create(user.Id, new DateTime(2026, 5, 3, 0, 0, 0, DateTimeKind.Utc));
-        otherDayMeal.AddProduct(linkedProduct.Id, ProductUnitQuantity.FromUnits(75));
-        context.Meals.AddRange(meal, otherDayMeal);
-        await context.SaveChangesAsync();
-
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
-
-        IReadOnlyList<UsdaMealProductNutritionReadModel> items = await repository.GetProductNutritionReadModelsAsync(
-            user.Id,
-            new DateTime(2026, 5, 2, 23, 30, 0, DateTimeKind.Utc),
-            limit: 10);
-
-        Assert.Collection(
-            items.OrderBy(item => item.Amount),
-            linkedItem => {
-                Assert.Equal(50, linkedItem.Amount);
-                Assert.Equal(MeasurementUnit.G, linkedItem.ProductBaseUnit);
-                Assert.Equal(10, linkedItem.UsdaFdcId);
-            },
-            unlinkedItem => {
-                Assert.Equal(125, unlinkedItem.Amount);
-                Assert.Equal(MeasurementUnit.Ml, unlinkedItem.ProductBaseUnit);
-                Assert.Null(unlinkedItem.UsdaFdcId);
-            });
-
-        IReadOnlyList<UsdaMealProductNutritionReadModel> limitedItems = await repository.GetProductNutritionReadModelsAsync(
-            user.Id,
-            new DateTime(2026, 5, 2, 23, 30, 0, DateTimeKind.Utc),
-            limit: 1);
-
-        Assert.Single(limitedItems);
     }
 
     [RequiresDockerFact]
@@ -525,7 +467,7 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         context.Meals.Add(meal);
         await context.SaveChangesAsync();
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
 
         IReadOnlyList<Meal> meals = await repository.GetByPeriodAsync(
             user.Id,

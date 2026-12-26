@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Usda/Application/FoodDiary.Modules.Usda.Application.csproj`
 - Business-module dependencies: Users
 - Abstraction-contract dependencies: Products, Users
-- Business-module consumers: Meals, Products
+- Business-module consumers: Products
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -29,7 +29,6 @@ sources:
 | Usda | `Products.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:1` |
 | Usda | `Users.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:7` |
 | Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
-| Meals | `Usda.Contracts` | `Modules/Meals/Application/DependencyInjection.cs:1` |
 | Products | `Usda.Contracts` | `Modules/Products/Application/DependencyInjection.cs:1` |
 
 ## Source Areas
@@ -61,7 +60,7 @@ Source: `Modules/Usda/Presentation/Controllers/UsdaController.cs`
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: DailyReferenceValue, UsdaFood, UsdaFoodNutrient, UsdaFoodPortion, UsdaNutrient
 - Public contract files: 22
-- Observed external consumer groups: 5
+- Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

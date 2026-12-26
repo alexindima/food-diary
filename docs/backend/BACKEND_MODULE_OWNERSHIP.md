@@ -154,7 +154,7 @@ The Users application implementation now lives in the dedicated `FoodDiary.Appli
 
 Authentication delegates password authentication, successful-authentication recording, account restoration, Google and Telegram authentication/linking, email-verification token issuance/completion and password-reset issuance/completion to `IUserAuthenticationIdentityService`. Registration and initial-admin bootstrap use `IUserAuthenticationRegistrationService`. Authentication remains responsible for validating provider assertions, replay protection, raw token generation and session/JWT issuance, while Users owns identity uniqueness checks, credential hashing, credential verification, one-time-token validation and aggregate mutation. Authentication handlers receive only results, `UserModel`, delivery data or `UserAuthenticationPrincipalModel`; they never acquire the `User` aggregate.
 
-Admin reads and mutations use `IUserAdministrationReadService` and `IUserAdministrationMutationService`; impersonation obtains only `UserAuthenticationPrincipalModel`. Notifications uses `IUserNotificationProfileService` for preference/context projections and mutations. Billing uses `IUserBillingService` for an immutable billing profile plus trial and Premium-role operations. These boundaries keep aggregate mutation inside Users and are protected by architecture tests.
+Admin reads and mutations use `IUserAdministrationReadService` and `IUserAdministrationMutationService`; impersonation obtains only `UserAuthenticationPrincipalModel`. Notifications reads preferences through `IUserNotificationProfileReadService` and submits changes through the write-only `IUserNotificationProfileService`. Billing uses `IUserBillingService` for an immutable billing profile plus trial and Premium-role operations. These boundaries keep aggregate mutation inside Users and are protected by architecture tests.
 
 ## Notifications boundary
 
@@ -179,7 +179,7 @@ Current producers include Fasting, Dietologist, Authentication and RecipeComment
 
 ### Approved dependencies and adapters
 
-Notifications Application may depend on abstraction-level Users access contracts to resolve and validate the notification owner. User preferences and notification context are obtained through `IUserNotificationProfileService`; Notifications never loads the `User` aggregate. JobManager may invoke cleanup and web-push outbox processor contracts. Presentation may implement live `INotificationPusher` and test scheduling adapters. Resources implements notification text rendering. None of those adapters owns notification state.
+Notifications Application may depend on abstraction-level Users access contracts to resolve and validate the notification owner. Queries read preferences through `IUserNotificationProfileReadService`. On a change, Notifications passes only the requested settings to `IUserNotificationProfileService`. Users loads the aggregate once, checks access and the resulting reminder order, and returns the updated preferences for the response and audit. The test email command reads only the accessible recipient and language through `IUserEmailRecipientReader` and calls the transport immediately so failures reach the caller. JobManager may invoke cleanup and web-push outbox processor contracts. Presentation may implement live `INotificationPusher` and test scheduling adapters. Resources implements notification text rendering. None of those adapters owns notification state.
 
 Web-push delivery uses `IWebPushDeliveryAudienceService`. Notifications resolves user preferences, selects active subscriptions, prunes expired entries and removes provider-rejected subscriptions; its Infrastructure provider adapter receives only delivery-ready endpoint material. Presentation test scheduling refreshes clients through `INotificationClientRefreshService`, never through notification repositories or direct pusher orchestration.
 
@@ -286,7 +286,10 @@ Other modules must not acquire `IUserRepository`, `IUserLookupRepository` or `IU
 - `IUserRoleMembershipService` for role membership changes;
 - `IUserAdministrationReadService` and `IUserAdministrationMutationService` for privileged administration workflows;
 - `IUserAuthenticationIdentityService` and `IUserAuthenticationRegistrationService` for authentication, registration, account restoration, credential-token workflows and external identities;
-- `IUserNotificationProfileService` for notification preferences/context;
+- `IUserNotificationProfileReadService` for notification preferences and `IUserNotificationProfileService` for preference updates
+- `IUserEmailRecipientReader` for the current recipient of a test email
+- `IUserCalendarProfileReadService` for account identity and time zone in Statistics and MCP
+- `IUserDiaryGoalsReadService` for dated calorie targets and the current water goal in Statistics
 - `IUserBillingService` for billing identity, trial state and Premium-role operations.
 
 The public cross-module capabilities return projection models rather than the `User` aggregate. Aggregate-oriented lookup/write contracts remain persistence ports for Users implementations and adapters, not APIs for neighboring application modules.
@@ -372,7 +375,7 @@ Executable hosts, shared Presentation, Initializer and JobManager may not inject
 
 Repository-shaped cross-module projections are no longer allowlisted. Admin reporting/content/audit screens, Gamification, Weekly Check-In, Export, USDA micronutrient calculation and USDA product suggestions all use semantic owner capabilities. Architecture tests reject new foreign repository consumers, including read-model repositories.
 
-Meal Diary exposes `IMealActivityReadService`, `IMealExportReadService` and `IMealProductNutritionReadService` for calculation/reporting consumers. USDA exposes `IUsdaProductSuggestionReadService` to Products. These APIs preserve optimized read paths without exporting persistence vocabulary.
+Meal Diary exposes `IMealActivityReadService` and `IMealExportReadService`. The USDA daily micronutrient query uses its own `IUsdaMealNutritionReadService` implemented directly by `MealProductNutritionQuery` in `FoodDiary.ReadModel.Composition`. USDA exposes `IUsdaProductSuggestionReadService` to Products. These APIs preserve optimized read paths without exporting persistence vocabulary.
 
 ## Administrative content capabilities
 

@@ -43,8 +43,10 @@ public sealed partial class UserProfileProjectionService {
         return ToGoalTimeline(revisions);
     }
 
+    private static bool IsValidGoalRange(DateOnly from, DateOnly to) => to >= from && to.DayNumber - from.DayNumber <= 366;
+
     private IQueryable<UserGoalRevision> GetGoalHistoryQuery(UserId userId, DateOnly from, DateOnly to) {
-        if (to < from || to.DayNumber - from.DayNumber > 366) {
+        if (!IsValidGoalRange(from, to)) {
             throw new ArgumentOutOfRangeException(nameof(to), "Goal history requires an ordered calendar range of at most 367 days.");
         }
 

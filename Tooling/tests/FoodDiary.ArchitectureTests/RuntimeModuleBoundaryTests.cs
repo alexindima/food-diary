@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FoodDiary.Modules.Users.Contracts.Common;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -61,6 +62,11 @@ public sealed class RuntimeModuleBoundaryTests {
     public void UserConsumerProfiles_AreRegisteredToProjectionAdapter() {
         string registration = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules", "Users", "Infrastructure", "UsersModuleRegistration.cs"));
         Assert.Contains("AddScoped<UserProfileProjectionService>", registration, StringComparison.Ordinal);
+        string[] readers = [nameof(IUserCalendarProfileReadService), nameof(IUserDiaryGoalsReadService),
+            nameof(IUserEmailRecipientReader), nameof(IUserNotificationProfileReadService)];
+        Assert.All(readers, reader => Assert.Contains(
+            $"AddScoped<{reader}>(static provider => provider.GetRequiredService<UserProfileProjectionService>())",
+            registration, StringComparison.Ordinal));
         string application = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules", "Users", "Application", "DependencyInjection.cs"));
         Assert.DoesNotContain("AddScoped<ICurrentUserAccessService>", application, StringComparison.Ordinal);
         Assert.DoesNotContain("AddScoped<IUserHydrationProfileReadService>", application, StringComparison.Ordinal);

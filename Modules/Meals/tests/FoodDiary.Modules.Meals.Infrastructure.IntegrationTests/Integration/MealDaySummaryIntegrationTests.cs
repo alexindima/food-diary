@@ -40,7 +40,7 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
             context.AddRange(meals);
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();
-            var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+            var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
             IReadOnlyList<MealDaySummary> totals = await repository.GetDaySummariesAsync(user.Id, [day, day, day.AddDays(1)], zone);
             MealDaySummary total = Assert.Single(totals, value => value.Date == day);
             Assert.Multiple(() => Assert.Equal(600, total.TotalCalories), () => Assert.Equal(3, total.MealCount),

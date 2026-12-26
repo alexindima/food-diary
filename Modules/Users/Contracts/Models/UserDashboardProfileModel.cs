@@ -4,8 +4,6 @@ namespace FoodDiary.Modules.Users.Contracts.Models;
 
 public sealed record UserDashboardProfileModel(
     Guid Id,
-    string? Email,
-    string? Language,
     string? DashboardLayoutJson,
     double? DesiredWeightKg,
     double? DesiredWaistCm,

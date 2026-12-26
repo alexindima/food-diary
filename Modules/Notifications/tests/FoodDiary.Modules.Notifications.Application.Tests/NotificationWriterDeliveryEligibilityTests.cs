@@ -33,7 +33,7 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         INotificationWebPushOutbox outbox = Substitute.For<INotificationWebPushOutbox>();
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
         IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
-        IUserNotificationProfileService profiles = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
         profiles.GetAsync(userId, cancellation.Token).Returns(Result.Success(new UserNotificationProfileModel(
             userId, HasPassword: true, Language: "en", PushNotificationsEnabled: accountEnabled,
             FastingPushNotificationsEnabled: categoryEnabled, SocialPushNotificationsEnabled: true,

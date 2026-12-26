@@ -12,7 +12,7 @@ using FoodDiary.Modules.Dashboard.Presentation.Mappings;
 using FoodDiary.Modules.Dashboard.Presentation.Mappings.Mappings;
 using FoodDiary.Modules.Dashboard.Presentation.Requests;
 using FoodDiary.Modules.Dashboard.Application.Queries.GetDashboardSnapshot;
-using FoodDiary.Modules.Dashboard.Application.Commands.SendDashboardTestEmail;
+using FoodDiary.Modules.Notifications.Contracts.Commands.SendTestEmail;
 using FoodDiary.Modules.DailyAdvices.Contracts.Queries.GetDailyAdvice;
 using FoodDiary.Modules.Dashboard.Presentation.Contracts.Responses;
 using FoodDiary.Modules.Meals.Presentation.Contracts.Responses;
@@ -56,7 +56,7 @@ public sealed class DashboardHttpMappingsTests {
     public void UserId_ToTestEmailCommand_MapsUserId() {
         var userId = Guid.NewGuid();
 
-        SendDashboardTestEmailCommand command = userId.ToTestEmailCommand();
+        SendTestEmailCommand command = userId.ToTestEmailCommand();
 
         Assert.Equal(userId, command.UserId);
     }

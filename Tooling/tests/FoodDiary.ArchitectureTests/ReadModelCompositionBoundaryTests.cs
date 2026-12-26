@@ -31,6 +31,16 @@ public sealed class ReadModelCompositionBoundaryTests {
     }
 
     [Fact]
+    public void UsdaNutrition_UsesTheComposedReaderWithoutAMealsRepository() {
+        string registration = File.ReadAllText(ArchitectureTestPaths.FromRoot("FoodDiary.ReadModel.Composition", "ReadModelCompositionRegistration.cs"));
+        Assert.Contains("AddScoped<IUsdaMealNutritionReadService, MealProductNutritionQuery>", registration, StringComparison.Ordinal);
+        Assert.Empty(SourceScanner.FindLinePatternViolations(
+            ArchitectureTestPaths.FromRoot("Modules", "Meals"),
+            ["FoodDiary.Modules.Usda", "IMealProductNutritionQuery", "IMealProductNutritionReadRepository", "MealProductNutritionReadService"],
+            requireSourceRoot: true));
+    }
+
+    [Fact]
     public void DashboardApplication_HasNoPersistenceDependency() {
         const string project = "Modules/Dashboard/Application/FoodDiary.Modules.Dashboard.Application.csproj";
         Assert.DoesNotContain("FoodDiary.Infrastructure", ProjectReferenceReader.ReadProjectReferences(project), StringComparer.Ordinal);

@@ -8,6 +8,7 @@ using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Application.Services;
 using FoodDiary.Modules.Notifications.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -270,8 +271,10 @@ public partial class NotificationsFeatureTests {
         return service;
     }
 
-    private static IUserNotificationProfileService CreateNotificationPreferencesService(User user) =>
-        CreateNotificationProfileService(user);
+    private static IUserNotificationProfileService CreateNotificationPreferencesService(User user) {
+        var repository = new SingleUserRepository(user);
+        return new UserNotificationProfileService(repository, repository);
+    }
 
     private static INotificationUserContextService CreateNotificationUserContextService(User user) =>
         new NotificationUserContextService(CreateNotificationProfileService(user));
@@ -279,9 +282,12 @@ public partial class NotificationsFeatureTests {
     private static ICurrentUserAccessService CreateNotificationUserAccessService(User user) =>
         new SingleUserRepository(user);
 
-    private static IUserNotificationProfileService CreateNotificationProfileService(User user) {
-        var repository = new SingleUserRepository(user);
-        return new UserNotificationProfileService(repository, repository);
+    private static IUserNotificationProfileReadService CreateNotificationProfileService(User user) {
+        IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
+        profiles.GetAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(new UserNotificationProfileModel(
+            user.Id, user.HasPassword, user.Language, user.PushNotificationsEnabled, user.FastingPushNotificationsEnabled,
+            user.SocialPushNotificationsEnabled, user.FastingCheckInReminderHours, user.FastingCheckInFollowUpReminderHours)));
+        return profiles;
     }
 
     [ExcludeFromCodeCoverage]

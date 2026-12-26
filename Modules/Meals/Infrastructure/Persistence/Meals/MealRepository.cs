@@ -2,7 +2,6 @@ using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Usda.Contracts.Models;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Validation;
@@ -18,7 +17,7 @@ using FoodDiary.Domain.Primitives;
 
 namespace FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 
-public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQuery nutritionQueries, IProductSnapshotReadService products, IMealSourceSnapshotQuery sourceSnapshots, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IMealRepository {
+public sealed class MealRepository(DbSet<Meal> records, IProductSnapshotReadService products, IMealSourceSnapshotQuery sourceSnapshots, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IMealRepository {
     public async Task<IReadOnlyList<MealDaySummary>> GetDaySummariesAsync(
         UserId userId, IReadOnlyCollection<DateOnly> dates, TimeZoneInfo timeZone,
         CancellationToken cancellationToken = default) {
@@ -422,13 +421,6 @@ public sealed class MealRepository(DbSet<Meal> records, IMealProductNutritionQue
             .Where(m => m.UserId == userId && m.Date >= from && m.Date <= toInclusive)
             .ToListAsync(cancellationToken);
     }
-
-    public Task<IReadOnlyList<UsdaMealProductNutritionReadModel>> GetProductNutritionReadModelsAsync(
-        UserId userId,
-        DateTime date,
-        int limit,
-        CancellationToken cancellationToken = default) =>
-        nutritionQueries.GetProductNutritionReadModelsAsync(userId, date, limit, cancellationToken);
 
     private async Task<IReadOnlyList<MealProjectionReadModel>> ToMealProjectionReadModelsAsync(
         IReadOnlyCollection<Meal> meals,

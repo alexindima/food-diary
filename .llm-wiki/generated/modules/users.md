@@ -42,8 +42,8 @@ sources:
 | Cycles | `Users.Domain.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:10` |
 | DailyAdvices | `Users.Contracts` | `Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs:7` |
 | DailyAdvices | `Users.Domain.Contracts` | `Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs:9` |
-| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:1` |
-| Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs:9` |
+| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:2` |
+| Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:4` |
 | Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:6` |
 | Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
 | EmailTemplates | `Users.Domain.Contracts` | `Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs:7` |
@@ -175,15 +175,15 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 141
+- Public contract files: 148
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 141
-- Interfaces: 56
-- DTO/read-model/projection types: 44
+- Public contract types: 148
+- Interfaces: 59
+- DTO/read-model/projection types: 47
 - Enums: 3
 - Exported repository-shaped contracts: 10
 - Contracts referencing domain entities: 7
@@ -222,9 +222,9 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserBillingProfileReadModelRepository`
 - `interface IUserBodyMetricHistoryReadService`
 - `interface IUserCalendarAchievementEvaluationRequest`
+- `interface IUserCalendarProfileReadService`
 - `interface IUserCleanupService`
-- `interface IUserCommentAuthorReadService`
-- ... 111 more type(s)
+- ... 118 more type(s)
 
 ## Extraction Readiness
 

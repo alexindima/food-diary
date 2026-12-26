@@ -14,7 +14,7 @@ namespace FoodDiary.Modules.Notifications.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ScheduleAdminTestNotificationTests {
-    private readonly IUserNotificationProfileService _profiles = Substitute.For<IUserNotificationProfileService>();
+    private readonly IUserNotificationProfileReadService _profiles = Substitute.For<IUserNotificationProfileReadService>();
     private readonly INotificationTestScheduler _scheduler = Substitute.For<INotificationTestScheduler>();
     private readonly IAuditLogger _audit = Substitute.For<IAuditLogger>();
     private readonly Guid _actorId = Guid.NewGuid();

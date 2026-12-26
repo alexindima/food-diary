@@ -72,7 +72,7 @@ public sealed class DashboardCalendarTests {
     [InlineData("Asia/Kathmandu", "2026-10-12", "2026-10-11T18:15:00Z", "2026-10-12T18:15:00Z")]
     public async Task ClientCalendar_UsesSavedClientZoneInsteadOfCallerZone(string zoneId, string dateText, string startUtc, string endUtc) {
         var user = User.Create("client-calendar@example.com", "hash");
-        var profile = new DashboardUserContextModel(Id: user.Id.Value, Email: null, Language: "en", DashboardLayoutJson: null,
+        var profile = new DashboardUserContextModel(Id: user.Id.Value, DashboardLayoutJson: null,
             DesiredWeightKg: null, DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null, ProteinTarget: null,
             FatTarget: null, CarbTarget: null, FiberTarget: null, CalorieSchedule: default, TimeZoneId: zoneId);
         IDashboardUserContextService users = Substitute.For<IDashboardUserContextService>();
@@ -100,7 +100,7 @@ public sealed class DashboardCalendarTests {
         var date = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var user = User.Create("dashboard-calendar@example.com", "hash");
         var request = new DashboardSnapshotRequest(user.Id.Value, date, DateTo: null, "en", 30, 1, 10,
-            UserContext: new DashboardUserContextModel(user.Id.Value, user.Email, user.Language, user.DashboardLayoutJson,
+            UserContext: new DashboardUserContextModel(user.Id.Value, user.DashboardLayoutJson,
                 user.DesiredWeightKg, user.DesiredWaistCm, user.HydrationGoal, user.WaterGoal, user.ProteinTarget,
                 user.FatTarget, user.CarbTarget, user.FiberTarget, default), TimeZoneId: zoneId);
         ISender sender = Substitute.For<ISender>();

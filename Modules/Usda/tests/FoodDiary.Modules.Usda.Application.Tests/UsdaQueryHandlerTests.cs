@@ -1,19 +1,12 @@
-using System.Collections.Concurrent;
-using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Usda.Contracts.Queries.SearchUsdaFoods;
-using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Usda.Application.Abstractions.Common;
 using FoodDiary.Modules.Usda.Contracts.Common;
 using FoodDiary.Modules.Usda.Contracts.Models;
-using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Usda.Application.Queries.GetDailyMicronutrients;
 using FoodDiary.Modules.Usda.Application.Queries.GetMicronutrients;
 using FoodDiary.Modules.Usda.Application.Queries.SearchUsdaFoods;
-using FoodDiary.Modules.Meals.Application.Services;
-using FoodDiary.Modules.Meals.Domain.Entities;
-using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Usda.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -22,7 +15,6 @@ namespace FoodDiary.Modules.Usda.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class UsdaQueryHandlerTests {
-    private static readonly ConcurrentDictionary<ProductId, int?> ProductUsdaLinks = new();
     [Fact]
     public async Task SearchUsdaFoods_WhenLocalResultsAreSparse_AddsNonDuplicateBrandedResults() {
         IUsdaFoodRepository repository = CreateUsdaFoodRepository(
@@ -159,36 +151,11 @@ public sealed class UsdaQueryHandlerTests {
     public async Task GetDailyMicronutrients_WithLinkedProducts_AggregatesScaledNutrientsAndDailyValues() {
         var userId = UserId.New();
         var date = new DateTime(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
-        var linkedProduct = Product.Create(
-            userId,
-            "Spinach",
-            MeasurementUnit.G,
-            100,
-            defaultPortionAmount: null,
-            caloriesPerBase: 23,
-            proteinsPerBase: 2.9,
-            fatsPerBase: 0.4,
-            carbsPerBase: 3.6,
-            fiberPerBase: 2.2,
-            alcoholPerBase: 0);
-        linkedProduct.LinkToUsdaFood(10);
-        var unlinkedProduct = Product.Create(
-            userId,
-            "Rice",
-            MeasurementUnit.G,
-            100,
-            defaultPortionAmount: null,
-            caloriesPerBase: 130,
-            proteinsPerBase: 2.7,
-            fatsPerBase: 0.3,
-            carbsPerBase: 28,
-            fiberPerBase: 0.4,
-            alcoholPerBase: 0);
-        var meal = Meal.Create(userId, date);
-        AddProductItem(meal, linkedProduct, 50);
-        AddProductItem(meal, linkedProduct, 150);
-        AddProductItem(meal, unlinkedProduct, 100);
-        IMealRepository meals = CreateMealRepository([meal]);
+        IUsdaMealNutritionReadService meals = CreateMealReader(userId, date, [
+            new(50, MeasurementUnit.G, 10),
+            new(150, MeasurementUnit.G, 10),
+            new(100, MeasurementUnit.G, UsdaFdcId: null),
+        ]);
         IUsdaFoodRepository repository = CreateUsdaFoodRepository(
             dailyValues: new Dictionary<int, DailyReferenceValue> {
                 [301] = new() { NutrientId = 301, Value = 1000, Unit = "mg", AgeGroup = "adult", Gender = "all" },
@@ -200,7 +167,7 @@ public sealed class UsdaQueryHandlerTests {
                     CreateNutrient(10, nutrientId: 303, "Iron", "mg", amount: 2.5),
                 ],
             });
-        var handler = new GetDailyMicronutrientsQueryHandler(new MealProductNutritionReadService(meals), repository, Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>(), TimeProvider.System);
+        var handler = new GetDailyMicronutrientsQueryHandler(meals, repository, Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>(), TimeProvider.System);
 
         Result<DailyMicronutrientSummaryModel> result = await handler.Handle(new GetDailyMicronutrientsQuery(userId.Value, date), CancellationToken.None);
 
@@ -247,23 +214,9 @@ public sealed class UsdaQueryHandlerTests {
     public async Task GetDailyMicronutrients_WithNoLinkedProducts_ReturnsEmptySummaryWithoutUsdaLookup() {
         var userId = UserId.New();
         var date = new DateTime(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
-        var product = Product.Create(
-            userId,
-            "Rice",
-            MeasurementUnit.G,
-            100,
-            defaultPortionAmount: null,
-            caloriesPerBase: 130,
-            proteinsPerBase: 2.7,
-            fatsPerBase: 0.3,
-            carbsPerBase: 28,
-            fiberPerBase: 0.4,
-            alcoholPerBase: 0);
-        var meal = Meal.Create(userId, date);
-        AddProductItem(meal, product, 100);
         IUsdaFoodRepository repository = CreateUsdaFoodRepository(nutrientsByFdcIdsCalled: out Func<bool> wereNutrientsByFdcIdsCalled);
         var handler = new GetDailyMicronutrientsQueryHandler(
-            new MealProductNutritionReadService(CreateMealRepository([meal])), repository,
+            CreateMealReader(userId, date, [new(100, MeasurementUnit.G, UsdaFdcId: null)]), repository,
             Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>(), TimeProvider.System);
 
         Result<DailyMicronutrientSummaryModel> result = await handler.Handle(new GetDailyMicronutrientsQuery(userId.Value, date), CancellationToken.None);
@@ -303,8 +256,9 @@ public sealed class UsdaQueryHandlerTests {
 
     [Fact]
     public async Task GetDailyMicronutrients_WithNullUserId_ReturnsFailure() {
+        IUsdaMealNutritionReadService meals = Substitute.For<IUsdaMealNutritionReadService>();
         var handler = new GetDailyMicronutrientsQueryHandler(
-            new MealProductNutritionReadService(CreateMealRepository([])), CreateUsdaFoodRepository(),
+            meals, CreateUsdaFoodRepository(),
             Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>(), TimeProvider.System);
 
         Result<DailyMicronutrientSummaryModel> result = await handler.Handle(
@@ -312,32 +266,18 @@ public sealed class UsdaQueryHandlerTests {
             CancellationToken.None);
 
         ResultAssert.Failure(result);
+        Assert.Empty(meals.ReceivedCalls());
     }
 
     [Fact]
     public async Task GetDailyMicronutrients_WhenNutrientsForLinkedProductAreMissing_SkipsProductNutrients() {
         var userId = UserId.New();
         var date = new DateTime(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
-        var product = Product.Create(
-            userId,
-            "Spinach",
-            MeasurementUnit.G,
-            100,
-            defaultPortionAmount: null,
-            caloriesPerBase: 23,
-            proteinsPerBase: 2.9,
-            fatsPerBase: 0.4,
-            carbsPerBase: 3.6,
-            fiberPerBase: 2.2,
-            alcoholPerBase: 0);
-        product.LinkToUsdaFood(10);
-        var meal = Meal.Create(userId, date);
-        AddProductItem(meal, product, 50);
         IUsdaFoodRepository repository = CreateUsdaFoodRepository(
             dailyValues: new Dictionary<int, DailyReferenceValue>(),
             nutrientsByFdcId: new Dictionary<int, IReadOnlyList<UsdaFoodNutrient>>());
         var handler = new GetDailyMicronutrientsQueryHandler(
-            new MealProductNutritionReadService(CreateMealRepository([meal])), repository,
+            CreateMealReader(userId, date, [new(50, MeasurementUnit.G, 10)]), repository,
             Substitute.For<ICurrentUserAccessService>(), Substitute.For<IUsdaFoodSearchService>(), TimeProvider.System);
 
         Result<DailyMicronutrientSummaryModel> result = await handler.Handle(new GetDailyMicronutrientsQuery(userId.Value, date), CancellationToken.None);
@@ -566,35 +506,11 @@ public sealed class UsdaQueryHandlerTests {
         return service;
     }
 
-    private static IMealRepository CreateMealRepository(IReadOnlyList<Meal> meals) {
-        IMealRepository repository = Substitute.For<IMealRepository>();
-        repository
-            .GetWithItemsAndProductsAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(meals));
-        repository
-            .GetProductNutritionReadModelsAsync(
-                Arg.Any<UserId>(),
-                Arg.Any<DateTime>(),
-                Arg.Any<int>(),
-                Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<UsdaMealProductNutritionReadModel>>([
-                .. meals
-                    .SelectMany(static meal => meal.Items)
-                    .Where(static item => item.IsProduct && item.SnapshotBaseAmount.HasValue)
-                    .Select(static item => new UsdaMealProductNutritionReadModel(
-                        item.Amount,
-                        Enum.Parse<MeasurementUnit>(item.SnapshotUnit!),
-                        ProductUsdaLinks.GetValueOrDefault(item.ProductId!.Value))),
-            ]));
-
-        return repository;
-    }
-
-    private static void AddProductItem(Meal meal, Product product, double amount) {
-        MealItem item = meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(amount));
-        item.ApplyProductSnapshot(product.Name, product.ImageUrl, product.BaseUnit, product.BaseAmount,
-            product.CaloriesPerBase, product.ProteinsPerBase, product.FatsPerBase, product.CarbsPerBase,
-            product.FiberPerBase, product.AlcoholPerBase);
-        ProductUsdaLinks[product.Id] = product.UsdaFdcId;
+    private static IUsdaMealNutritionReadService CreateMealReader(
+        UserId userId, DateTime date, IReadOnlyList<UsdaMealProductNutritionReadModel> rows) {
+        IUsdaMealNutritionReadService reader = Substitute.For<IUsdaMealNutritionReadService>();
+        reader.GetForDateAsync(userId, date, GetDailyMicronutrientsQueryHandler.MaximumProductItemsPerDay + 1, Arg.Any<CancellationToken>())
+            .Returns(rows);
+        return reader;
     }
 }

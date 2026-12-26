@@ -131,7 +131,7 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         UserId userId = await AddUserAsync(context);
 
-        var repository = new MealRepository(context.Meals, new MealProductNutritionQuery(context), new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
         DateTime now = DateTime.UtcNow;
         var meal = Meal.Create(userId, DateTime.SpecifyKind(now.Date.AddHours(8), DateTimeKind.Unspecified), MealType.Breakfast, "Start");
         meal.AddAiSession(

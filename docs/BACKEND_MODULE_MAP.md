@@ -271,6 +271,21 @@ Platform Infrastructure.Tests; snapshot application tests stay with Dashboard.
 Preserve scoped identity, filtering, ordering and the single weekly read for one-day
 snapshots. See ADR 0049.
 
+The existing `POST /api/v{version}/dashboard/test-email` route retains its current-user,
+rate limit and idempotency policies in Dashboard Presentation. It dispatches
+`SendTestEmailCommand` from Notifications Contracts. Notifications reads the recipient
+and language from Users and sends the test message immediately. Identity handles
+account email. Dashboard data queries no longer request email or language.
+
+Statistics and the MCP diary tool read the account ID and time zone through
+`IUserCalendarProfileReadService`. Statistics then requests the current water goal
+and calorie targets for the selected local dates through `IUserDiaryGoalsReadService`
+in the same read snapshot. Users resolves historical targets and weekday schedules.
+
+The USDA daily micronutrient query reads meal items through its own
+`IUsdaMealNutritionReadService`. The host registers the SQL implementation in
+`AddReadModelComposition`. Meals requires no USDA reference.
+
 ## Recipes physical ownership
 
 Recipes use cases, ports, read contracts, persistence model and adapters live under `Modules/Recipes`. Recipe/Steps/Ingredients and value objects/events live in Recipes Domain; recipe IDs live in Recipes Domain.Contracts. Removed inverse CLR navigations remain absent. Shared context/migrations/snapshot and cross-module tests stay central. Hosts compose AddRecipesModule; JobManager uses AddRecipesPersistence without adding application handlers. See `docs/ai/recipes-ownership-inventory.md`; this is not full Domain/database isolation.

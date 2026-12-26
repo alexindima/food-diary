@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7868,
+    "productionFiles": 7872,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1124,
@@ -503,20 +503,20 @@
       "structuralRiskScore": 135.74
     },
     {
-      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "nonBlankLines": 539,
-      "decisionPoints": 83,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 135.28
-    },
-    {
       "path": ".llm-wiki/tools/Manage-LlmWikiContextOutcome.ps1",
       "nonBlankLines": 435,
       "decisionPoints": 83,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 135.2
+    },
+    {
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
+      "nonBlankLines": 532,
+      "decisionPoints": 83,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 135.14
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiVerificationPlan.ps1",
@@ -5114,11 +5114,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "nonBlankLines": 94,
+      "nonBlankLines": 95,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.88
+      "structuralRiskScore": 1.9
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
@@ -34185,30 +34185,6 @@
       "structuralRiskScore": 0.06
     },
     {
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommand.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
-    },
-    {
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs",
-      "nonBlankLines": 42,
-      "decisionPoints": 5,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.34
-    },
-    {
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandValidator.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.2
-    },
-    {
       "path": "Modules/Dashboard/Application/Common/IDashboardUserContextService.cs",
       "nonBlankLines": 12,
       "decisionPoints": 0,
@@ -34234,11 +34210,11 @@
     },
     {
       "path": "Modules/Dashboard/Application/Models/DashboardUserContextModel.cs",
-      "nonBlankLines": 25,
+      "nonBlankLines": 23,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2
+      "structuralRiskScore": 1.96
     },
     {
       "path": "Modules/Dashboard/Application/Queries/GetDashboardSnapshot/GetDashboardSnapshotQuery.cs",
@@ -34362,11 +34338,11 @@
     },
     {
       "path": "Modules/Dashboard/Application/Services/DashboardUserContextService.cs",
-      "nonBlankLines": 42,
+      "nonBlankLines": 40,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.84
+      "structuralRiskScore": 0.8
     },
     {
       "path": "Modules/Dashboard/Application/Services/IDashboardSectionDataLoader.cs",
@@ -43066,11 +43042,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Services/EmailSender.cs",
-      "nonBlankLines": 381,
-      "decisionPoints": 24,
+      "nonBlankLines": 343,
+      "decisionPoints": 23,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.62
+      "structuralRiskScore": 41.36
     },
     {
       "path": "Modules/Identity/Application/Authentication/Services/PasskeyCeremonyService.cs",
@@ -43234,11 +43210,11 @@
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/IEmailSender.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/Common/IUserAccessTokenSessionReader.cs",
@@ -43263,14 +43239,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 6.86
-    },
-    {
-      "path": "Modules/Identity/Contracts/Authentication/Common/TestEmailMessage.cs",
-      "nonBlankLines": 4,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Identity/Contracts/Authentication/IdentityInputLimits.cs",
@@ -46234,11 +46202,11 @@
     },
     {
       "path": "Modules/McpIntegration/Presentation/Diary/DiaryEntryPluginTools.cs",
-      "nonBlankLines": 116,
-      "decisionPoints": 14,
+      "nonBlankLines": 117,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.32
+      "structuralRiskScore": 24.84
     },
     {
       "path": "Modules/McpIntegration/Presentation/Extensions/McpIntegrationPresentationExtensions.cs",
@@ -47625,22 +47593,6 @@
       "structuralRiskScore": 0.36
     },
     {
-      "path": "Modules/Meals/Application.Abstractions/Common/IMealProductNutritionQuery.cs",
-      "nonBlankLines": 2,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
-    },
-    {
-      "path": "Modules/Meals/Application.Abstractions/Common/IMealProductNutritionReadRepository.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
       "path": "Modules/Meals/Application.Abstractions/Common/IMealProjectionReadRepository.cs",
       "nonBlankLines": 34,
       "decisionPoints": 0,
@@ -47682,11 +47634,11 @@
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Common/IMealRepository.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Meals/Application.Abstractions/Common/IMealSourceSnapshotQuery.cs",
@@ -48050,11 +48002,11 @@
     },
     {
       "path": "Modules/Meals/Application/DependencyInjection.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.32
     },
     {
       "path": "Modules/Meals/Application/Mappings/MealMappings.cs",
@@ -48279,14 +48231,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.16
-    },
-    {
-      "path": "Modules/Meals/Application/Services/MealProductNutritionReadService.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Meals/Application/Services/SatietyLevelValidator.cs",
@@ -48626,11 +48570,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
-      "nonBlankLines": 50,
+      "nonBlankLines": 48,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.5
+      "structuralRiskScore": 2.46
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs",
@@ -48666,11 +48610,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "nonBlankLines": 539,
+      "nonBlankLines": 532,
       "decisionPoints": 83,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 135.28
+      "structuralRiskScore": 135.14
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs",
@@ -49417,6 +49361,30 @@
       "structuralRiskScore": 19.58
     },
     {
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandHandler.cs",
+      "nonBlankLines": 45,
+      "decisionPoints": 6,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.9
+    },
+    {
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandValidator.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.22
+    },
+    {
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/TestEmailContent.cs",
+      "nonBlankLines": 71,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.42
+    },
+    {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommand.cs",
       "nonBlankLines": 17,
       "decisionPoints": 0,
@@ -49426,19 +49394,19 @@
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandHandler.cs",
-      "nonBlankLines": 92,
-      "decisionPoints": 9,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.34
-    },
-    {
-      "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandValidator.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 54,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.46
+      "structuralRiskScore": 6.08
+    },
+    {
+      "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandValidator.cs",
+      "nonBlankLines": 24,
+      "decisionPoints": 2,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.48
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpsertWebPushSubscription/UpsertWebPushSubscriptionCommand.cs",
@@ -49495,14 +49463,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.34
-    },
-    {
-      "path": "Modules/Notifications/Application/Common/NotificationPreferencesUpdateResult.cs",
-      "nonBlankLines": 6,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Notifications/Application/Common/NotificationUserContext.cs",
@@ -49783,6 +49743,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/Notifications/Contracts/Commands/SendTestEmail/SendTestEmailCommand.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Notifications/Contracts/Common/DietologistInvitationDecisionNotificationPayload.cs",
@@ -54195,10 +54163,10 @@
     {
       "path": "Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs",
       "nonBlankLines": 74,
-      "decisionPoints": 12,
+      "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.48
+      "structuralRiskScore": 19.98
     },
     {
       "path": "Modules/Statistics/Application/Queries/GetStatistics/GetStatisticsQuery.cs",
@@ -56058,11 +56026,11 @@
     },
     {
       "path": "Modules/Users/Application/Services/UserNotificationProfileService.cs",
-      "nonBlankLines": 54,
-      "decisionPoints": 1,
+      "nonBlankLines": 52,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.58
+      "structuralRiskScore": 4.04
     },
     {
       "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
@@ -56313,6 +56281,14 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Users/Contracts/Common/IUserCalendarProfileReadService.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/Users/Contracts/Common/IUserCommentAuthorReadService.cs",
       "nonBlankLines": 7,
       "decisionPoints": 0,
@@ -56377,12 +56353,28 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Users/Contracts/Common/IUserDiaryGoalsReadService.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
       "path": "Modules/Users/Contracts/Common/IUserDietologistProfileReadService.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/Users/Contracts/Common/IUserEmailRecipientReader.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserFastingReminderReadService.cs",
@@ -56434,11 +56426,11 @@
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserNotificationProfileService.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserPrivacyStateReader.cs",
@@ -56761,6 +56753,14 @@
       "structuralRiskScore": 3.38
     },
     {
+      "path": "Modules/Users/Contracts/Models/UserCalendarProfileModel.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
       "path": "Modules/Users/Contracts/Models/UserCommentAuthorModel.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -56770,11 +56770,11 @@
     },
     {
       "path": "Modules/Users/Contracts/Models/UserDashboardProfileModel.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 22,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.98
+      "structuralRiskScore": 1.94
     },
     {
       "path": "Modules/Users/Contracts/Models/UserDesiredWaistModel.cs",
@@ -56793,6 +56793,14 @@
       "structuralRiskScore": 0.12
     },
     {
+      "path": "Modules/Users/Contracts/Models/UserDiaryGoalsModel.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
       "path": "Modules/Users/Contracts/Models/UserDietologistProfileModel.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -56807,6 +56815,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.58
+    },
+    {
+      "path": "Modules/Users/Contracts/Models/UserEmailRecipientModel.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Users/Contracts/Models/UserEmailVerificationDeliveryModel.cs",
@@ -56879,6 +56895,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.92
+    },
+    {
+      "path": "Modules/Users/Contracts/Models/UserNotificationPreferenceUpdate.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Users/Contracts/Models/UserNotificationPreferencesModel.cs",
@@ -57146,19 +57170,19 @@
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/FastingReminderSchedule.cs",
-      "nonBlankLines": 28,
-      "decisionPoints": 6,
+      "nonBlankLines": 30,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.56
+      "structuralRiskScore": 14.1
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/FastingReminderSettings.cs",
-      "nonBlankLines": 27,
+      "nonBlankLines": 28,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.54
+      "structuralRiskScore": 3.56
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/Ids/SystemContentOwner.cs",
@@ -57833,20 +57857,28 @@
       "structuralRiskScore": 7.86
     },
     {
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.EmailRecipient.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.76
+    },
+    {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.GoalHistory.cs",
-      "nonBlankLines": 58,
+      "nonBlankLines": 59,
       "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.16
+      "structuralRiskScore": 19.18
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs",
-      "nonBlankLines": 197,
-      "decisionPoints": 45,
+      "nonBlankLines": 247,
+      "decisionPoints": 52,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 71.44
+      "structuralRiskScore": 82.94
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileWriteGuardInterceptor.cs",
@@ -57914,11 +57946,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
-      "nonBlankLines": 90,
+      "nonBlankLines": 93,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.3
+      "structuralRiskScore": 3.36
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/BodyMetrics/WaistGoalConfiguration.cs",
@@ -66318,18 +66350,6 @@
       "coveredThrough": []
     },
     {
-      "name": "SendDashboardTestEmailCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs",
-      "line": 14,
-      "testReferenceCount": 1,
-      "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs"
-      ],
-      "coverageKind": "direct-symbol-reference",
-      "coveredThrough": []
-    },
-    {
       "name": "SendFastingNotificationsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Fasting/Application/Commands/SendFastingNotifications/SendFastingNotificationsCommandHandler.cs",
@@ -66364,6 +66384,19 @@
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Billing/tests/FoodDiary.Modules.Billing.Application.Tests/Billing/BillingFeatureTests.CancellationTelegramTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "SendTestEmailCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandHandler.cs",
+      "line": 14,
+      "testReferenceCount": 2,
+      "testReferences": [
+        "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/SendTestEmailCommandHandlerTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -67015,7 +67048,7 @@
       "name": "UpdateNotificationPreferencesCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandHandler.cs",
-      "line": 16,
+      "line": 14,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Preferences.cs",
@@ -74850,13 +74883,13 @@
       "coveredThrough": []
     },
     {
-      "name": "SendDashboardTestEmailCommandValidator",
+      "name": "SendTestEmailCommandValidator",
       "role": "Validator",
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandValidator.cs",
-      "line": 5,
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandValidator.cs",
+      "line": 6,
       "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs"
+        "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/SendTestEmailCommandHandlerTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -75267,7 +75300,7 @@
       "name": "UpdateNotificationPreferencesCommandValidator",
       "role": "Validator",
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandValidator.cs",
-      "line": 5,
+      "line": 6,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsValidatorTests.cs"

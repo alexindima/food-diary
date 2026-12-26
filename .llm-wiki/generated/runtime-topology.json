@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "62909ab72f2a7ebe4482895171e06596ccbbf5ae30b0b42dbb9dee9e725fd65d",
-    "sourceFileCount": 5398
+    "sourceFingerprint": "986e811f687291e870b2ef04c48c81128992eb9404a082251218d75aa54b514a",
+    "sourceFileCount": 5402
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 29,
     "webhooks": 22,
     "recurringJobRegistrations": 23,
-    "networkPolicies": 60
+    "networkPolicies": 59
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1652,24 +1652,6 @@
       "behaviorSignals": [
         "cancellation-propagation-candidate",
         "idempotency",
-        "outbox-delivery"
-      ],
-      "behaviorSignalScope": "policy-file",
-      "evidenceStatus": "inferred-from-code",
-      "runtimeEvidenceRequired": [
-        "effective DNS result at connection time",
-        "effective proxy and redirect behavior"
-      ]
-    },
-    {
-      "name": "EmailSender",
-      "path": "Modules/Identity/Application/Authentication/Services/EmailSender.cs",
-      "securitySignals": [
-        "ip-address-policy",
-        "uri-policy"
-      ],
-      "behaviorSignals": [
-        "cancellation-propagation-candidate",
         "outbox-delivery"
       ],
       "behaviorSignalScope": "policy-file",

@@ -15,7 +15,7 @@ public sealed class ScheduleAdminTestNotificationFailureTests {
     [InlineData(true)]
     [InlineData(false)]
     public async Task EmptyActorOrTarget_DoesNotReadProfilesScheduleOrAudit(bool emptyActor) {
-        IUserNotificationProfileService profiles = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
         INotificationTestScheduler scheduler = Substitute.For<INotificationTestScheduler>();
         IAuditLogger audit = Substitute.For<IAuditLogger>();
         var handler = new ScheduleAdminTestNotificationCommandHandler(profiles, scheduler, audit);
@@ -34,7 +34,7 @@ public sealed class ScheduleAdminTestNotificationFailureTests {
     [InlineData(false)]
     public async Task ProfileOrSchedulerFailure_DoesNotAuditASuccess(bool profileFails) {
         var target = UserId.New();
-        IUserNotificationProfileService profiles = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
         var failure = new Error("Notification.Unavailable", "Unavailable.");
         profiles.GetAsync(target, Arg.Any<CancellationToken>()).Returns(profileFails
             ? Result.Failure<UserNotificationProfileModel>(failure)

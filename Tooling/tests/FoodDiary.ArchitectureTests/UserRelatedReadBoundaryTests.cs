@@ -1,7 +1,28 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Modules.Users.Contracts.Common;
+
 namespace FoodDiary.ArchitectureTests;
 
 [ExcludeFromCodeCoverage]
 public sealed class UserRelatedReadBoundaryTests {
+    [Fact]
+    public void NotificationPreferences_HaveSeparateReadAndWriteContracts() {
+        Type writer = typeof(IUserNotificationProfileService);
+        Assert.Equal(typeof(IWriteCapability), Assert.Single(writer.GetInterfaces()));
+        Assert.Equal(nameof(IUserNotificationProfileService.UpdatePreferencesAsync), Assert.Single(writer.GetMethods()).Name);
+        Assert.False(typeof(IWriteCapability).IsAssignableFrom(typeof(IUserNotificationProfileReadService)));
+    }
+
+    [Theory]
+    [InlineData("Statistics", "Application")]
+    [InlineData("McpIntegration", "Presentation")]
+    public void DiaryConsumers_DoNotAcquireTheDashboardProfile(string module, string layer) {
+        Assert.Empty(SourceScanner.FindLinePatternViolations(
+            ArchitectureTestPaths.FromRoot("Modules", module, layer),
+            [nameof(IUserDashboardProfileReadService), nameof(IUserDashboardProfileReadService.GetDashboardProfileAsync)],
+            requireSourceRoot: true));
+    }
+
     [Theory]
     [InlineData("Fasting")]
     [InlineData("RecipeCommunity")]

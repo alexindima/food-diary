@@ -132,7 +132,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 41 matching test files across 5 layers.
+Showing 30 of 42 matching test files across 5 layers.
 - [application] `Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [domain] `Modules/Notifications/tests/FoodDiary.Modules.Notifications.Domain.Tests/IdentifierCopyContractTests.cs`
 - [infrastructure] `Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationRepositoryTests.cs`

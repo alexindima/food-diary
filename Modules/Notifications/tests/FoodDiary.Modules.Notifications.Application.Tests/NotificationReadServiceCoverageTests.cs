@@ -76,7 +76,7 @@ public sealed class NotificationReadServiceCoverageTests {
         var service = new WebPushDeliveryAudienceService(
             reader,
             writer,
-            Substitute.For<IUserNotificationProfileService>());
+            Substitute.For<IUserNotificationProfileReadService>());
 
         await service.RemoveInvalidSubscriptionsAsync(UserId.New(), [], CancellationToken.None);
 
@@ -95,7 +95,7 @@ public sealed class NotificationReadServiceCoverageTests {
             user.Id, "https://push.example.com/expired", "old", "old-auth", utcNow, "ru");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
         IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
-        IUserNotificationProfileService users = CreateUserProfileService(user);
+        IUserNotificationProfileReadService users = CreateUserProfileService(user);
         reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns([active, expired]);
         var service = new WebPushDeliveryAudienceService(reader, writer, users);
 
@@ -119,7 +119,7 @@ public sealed class NotificationReadServiceCoverageTests {
             user.Id, "https://push.example.com/active-only", "p256", "auth", utcNow.AddHours(1), "en");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
         IWebPushSubscriptionCleanup writer = Substitute.For<IWebPushSubscriptionCleanup>();
-        IUserNotificationProfileService users = CreateUserProfileService(user);
+        IUserNotificationProfileReadService users = CreateUserProfileService(user);
         reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns([active]);
         var service = new WebPushDeliveryAudienceService(reader, writer, users);
 
@@ -136,7 +136,7 @@ public sealed class NotificationReadServiceCoverageTests {
     [Fact]
     public async Task WebPushDeliveryAudienceService_GetActiveAudienceAsync_WhenUserMissing_ReturnsEmptyWithoutReadingSubscriptions() {
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IUserNotificationProfileService users = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService users = Substitute.For<IUserNotificationProfileReadService>();
         users.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(AuthenticationErrors.InvalidToken)));
         var service = new WebPushDeliveryAudienceService(
@@ -181,7 +181,7 @@ public sealed class NotificationReadServiceCoverageTests {
         var user = User.Create("push-disabled@example.com", "hash");
         user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, FastingPushNotificationsEnabled: false));
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
-        IUserNotificationProfileService users = CreateUserProfileService(user);
+        IUserNotificationProfileReadService users = CreateUserProfileService(user);
         var service = new WebPushDeliveryAudienceService(
             reader,
             Substitute.For<IWebPushSubscriptionCleanup>(),
@@ -203,7 +203,7 @@ public sealed class NotificationReadServiceCoverageTests {
         var matching = new WebPushDeliverySubscription(Guid.NewGuid(), "https://push.example.com/matching", "p", "a", "en");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
         IWebPushSubscriptionCleanup cleanup = Substitute.For<IWebPushSubscriptionCleanup>();
-        var service = new WebPushDeliveryAudienceService(reader, cleanup, Substitute.For<IUserNotificationProfileService>());
+        var service = new WebPushDeliveryAudienceService(reader, cleanup, Substitute.For<IUserNotificationProfileReadService>());
 
         await service.RemoveInvalidSubscriptionsAsync(userId, [matching], CancellationToken.None);
 
@@ -237,8 +237,8 @@ public sealed class NotificationReadServiceCoverageTests {
         Assert.True(result);
     }
 
-    private static IUserNotificationProfileService CreateUserProfileService(User user) {
-        IUserNotificationProfileService service = Substitute.For<IUserNotificationProfileService>();
+    private static IUserNotificationProfileReadService CreateUserProfileService(User user) {
+        IUserNotificationProfileReadService service = Substitute.For<IUserNotificationProfileReadService>();
         service.GetAsync(user.Id, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Success(ToNotificationProfile(user))));
         return service;

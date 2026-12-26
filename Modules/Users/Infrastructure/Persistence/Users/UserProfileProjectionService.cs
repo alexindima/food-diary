@@ -17,6 +17,7 @@ namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed partial class UserProfileProjectionService(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, TimeProvider? timeProvider = null) :
     ICurrentUserAccessService, IUserLocalDayReader, IUserAiProfileReadService, IUserDashboardProfileReadService,
+    IUserCalendarProfileReadService, IUserDiaryGoalsReadService,
     IUserDailyGoalsReadService, IUserDietologistProfileReadService, IUserGamificationProfileReadService,
     IUserHydrationProfileReadService, IUserTdeeProfileReadService, IUserWeeklyCheckInProfileReadService,
     IUserNotificationProfileReadService, IUserBillingProfileReadModelRepository {
@@ -94,12 +95,64 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
             user.PremiumTrialStartedAtUtc, user.PremiumTrialEndsAtUtc), cancellationToken);
     }
 
+    public async Task<Result<UserCalendarProfileModel>> GetCalendarProfileAsync(
+        UserId userId, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        // Consumers distinguish an invalid stored zone from a missing one.
+        return await ReadAsync(userId, user => new UserCalendarProfileModel(user.Id.Value, user.Preferences.TimeZoneId), cancellationToken);
+    }
+
+    public async Task<Result<UserDiaryGoalsModel>> GetDiaryGoalsAsync(
+        UserId userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        if (!IsValidGoalRange(from, to) && !await AccessibleUsers.AsNoTracking().AnyAsync(user => user.Id == userId, cancellationToken)) {
+            return Result.Failure<UserDiaryGoalsModel>(AuthenticationErrors.InvalidToken);
+        }
+        IQueryable<UserGoalRevision> revisions = GetGoalHistoryQuery(userId, from, to);
+        var row = await AccessibleUsers.AsNoTracking().Where(user => user.Id == userId)
+            .Select(user => new {
+                EffectiveWaterGoal = user.NutritionProfile.HydrationGoal ?? user.NutritionProfile.WaterGoal,
+                Current = new UserCalorieSchedule(user.NutritionProfile.DailyCalorieTarget, user.NutritionProfile.CalorieCyclingEnabled,
+                    user.NutritionProfile.MondayCalories, user.NutritionProfile.TuesdayCalories, user.NutritionProfile.WednesdayCalories,
+                    user.NutritionProfile.ThursdayCalories, user.NutritionProfile.FridayCalories, user.NutritionProfile.SaturdayCalories,
+                    user.NutritionProfile.SundayCalories),
+                Revisions = revisions.AsNoTracking().Select(revision => new {
+                    revision.Revision,
+                    revision.EffectiveFrom,
+                    Schedule = new UserCalorieSchedule(revision.DailyCalorieTarget, revision.CalorieCyclingEnabled,
+                        revision.MondayCalories, revision.TuesdayCalories, revision.WednesdayCalories, revision.ThursdayCalories,
+                        revision.FridayCalories, revision.SaturdayCalories, revision.SundayCalories),
+                }).ToList(),
+            })
+            .AsSingleQuery()
+            .FirstOrDefaultAsync(cancellationToken);
+        if (row is null) {
+            return Result.Failure<UserDiaryGoalsModel>(AuthenticationErrors.InvalidToken);
+        }
+
+        // Keep history selection in the owner without reading unrelated macro targets.
+        var timeline = new UserGoalTimeline([.. row.Revisions.Select(revision =>
+            new UserGoalVersion(revision.Revision, revision.EffectiveFrom, new UserDailyGoals(revision.Schedule,
+                ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null, WaterGoal: null, HydrationGoal: null, StepGoal: null)))]);
+        var targets = new Dictionary<DateOnly, double?>();
+        for (int offset = 0; offset <= to.DayNumber - from.DayNumber; offset++) {
+            DateOnly date = from.AddDays(offset);
+            UserCalorieSchedule schedule = timeline.GetGoalsForDate(date)?.CalorieSchedule ?? row.Current;
+            targets.Add(date, schedule.GetTargetForDate(date.ToDateTime(TimeOnly.MinValue)));
+        }
+        return Result.Success(new UserDiaryGoalsModel(row.EffectiveWaterGoal, targets));
+    }
+
     public async Task<Result<UserDashboardProfileModel>> GetDashboardProfileAsync(UserId userId, CancellationToken cancellationToken = default,
         DateOnly? goalsFrom = null, DateOnly? goalsTo = null) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        Expression<Func<User, UserDashboardProfileModel>> projection = user => new UserDashboardProfileModel(user.Id.Value, user.Email, user.Preferences.Language,
+        Expression<Func<User, UserDashboardProfileModel>> projection = user => new UserDashboardProfileModel(user.Id.Value,
             user.Preferences.DashboardLayoutJson, user.NutritionProfile.DesiredWeightKg, user.NutritionProfile.DesiredWaistCm, user.NutritionProfile.HydrationGoal, user.NutritionProfile.WaterGoal,
             user.NutritionProfile.ProteinTarget, user.NutritionProfile.FatTarget, user.NutritionProfile.CarbTarget, user.NutritionProfile.FiberTarget,
             new UserCalorieSchedule(user.NutritionProfile.DailyCalorieTarget, user.NutritionProfile.CalorieCyclingEnabled,
@@ -107,7 +160,7 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
                 user.NutritionProfile.FridayCalories, user.NutritionProfile.SaturdayCalories, user.NutritionProfile.SundayCalories), user.Preferences.TimeZoneId,
             GoalHistory: null, ScaleMacrosWithCalories: user.NutritionProfile.ScaleMacrosWithCalories);
         DateOnly goalsEnd = goalsTo ?? goalsFrom ?? DateOnly.MinValue;
-        if (goalsFrom is null || goalsEnd < goalsFrom.Value || goalsEnd.DayNumber - goalsFrom.Value.DayNumber > 366) {
+        if (goalsFrom is null || !IsValidGoalRange(goalsFrom.Value, goalsEnd)) {
             Result<UserDashboardProfileModel> result = await ReadAsync(userId, projection, cancellationToken);
             if (result.IsFailure || goalsFrom is null) {
                 return result;

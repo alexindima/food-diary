@@ -22,6 +22,9 @@ public sealed class QueryReadBoundaryScannerTests {
     [InlineData("IAchievementBadgeReader", false)]
     [InlineData("IUserNotificationProfileService", true)]
     [InlineData("IUserNotificationProfileReadService", false)]
+    [InlineData("IUserEmailRecipientReader", false)]
+    [InlineData("IUserCalendarProfileReadService", false)]
+    [InlineData("IUserDiaryGoalsReadService", false)]
     [InlineData("System.Func<IAchievementBadgeReader>", false)]
     public void QueryDependencies_AreCheckedEvenWhenOnlyScalarsAreReturned(string dependency, bool violates) {
         string source = $$"""

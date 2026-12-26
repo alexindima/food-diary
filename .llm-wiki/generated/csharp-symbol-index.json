@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5397,
-    "symbols": 5378,
-    "interfaceImplementationLinks": 256,
-    "dependencyInjectionRegistrations": 92,
+    "sourceFiles": 5401,
+    "symbols": 5382,
+    "interfaceImplementationLinks": 255,
+    "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2763,
+      "class": 2764,
       "enum": 85,
-      "interface": 506,
-      "record": 1860,
+      "interface": 507,
+      "record": 1862,
       "record class": 5,
       "record struct": 149,
       "struct": 1,
@@ -35,15 +35,15 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2357,
-      "Query": 343,
+      "Other": 2361,
+      "Query": 342,
       "QueryHandler": 253,
       "ReadModelRepository": 33,
-      "ReadRepository": 41,
+      "ReadRepository": 40,
       "Repository": 113,
       "Request": 206,
       "Response": 303,
-      "Service": 193,
+      "Service": 195,
       "Validator": 243,
       "ValueObject": 186,
       "WriteRepository": 47
@@ -2218,7 +2218,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "line": 44
+      "line": 45
     },
     {
       "name": "RecipeOverviewReadService",
@@ -11986,27 +11986,6 @@
       "line": 3
     },
     {
-      "name": "SendDashboardTestEmailCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommand.cs",
-      "line": 6
-    },
-    {
-      "name": "SendDashboardTestEmailCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandHandler.cs",
-      "line": 14
-    },
-    {
-      "name": "SendDashboardTestEmailCommandValidator",
-      "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Dashboard/Application/Commands/SendDashboardTestEmail/SendDashboardTestEmailCommandValidator.cs",
-      "line": 5
-    },
-    {
       "name": "IDashboardUserContextService",
       "kind": "interface",
       "role": "Service",
@@ -19882,13 +19861,6 @@
       "line": 6
     },
     {
-      "name": "TestEmailMessage",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Identity/Contracts/Authentication/Common/TestEmailMessage.cs",
-      "line": 3
-    },
-    {
       "name": "IdentityInputLimits",
       "kind": "class",
       "role": "Other",
@@ -23739,20 +23711,6 @@
       "line": 6
     },
     {
-      "name": "IMealProductNutritionQuery",
-      "kind": "interface",
-      "role": "Query",
-      "path": "Modules/Meals/Application.Abstractions/Common/IMealProductNutritionQuery.cs",
-      "line": 3
-    },
-    {
-      "name": "IMealProductNutritionReadRepository",
-      "kind": "interface",
-      "role": "ReadRepository",
-      "path": "Modules/Meals/Application.Abstractions/Common/IMealProductNutritionReadRepository.cs",
-      "line": 6
-    },
-    {
       "name": "IMealProjectionReadRepository",
       "kind": "interface",
       "role": "ReadRepository",
@@ -24107,7 +24065,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/DependencyInjection.cs",
-      "line": 10
+      "line": 9
     },
     {
       "name": "MealMappings",
@@ -24304,13 +24262,6 @@
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealNutritionSummary.cs",
       "line": 3
-    },
-    {
-      "name": "MealProductNutritionReadService",
-      "kind": "class",
-      "role": "Service",
-      "path": "Modules/Meals/Application/Services/MealProductNutritionReadService.cs",
-      "line": 8
     },
     {
       "name": "SatietyLevelValidator",
@@ -24639,7 +24590,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "line": 21
+      "line": 20
     },
     {
       "name": "MealsDbContext",
@@ -25307,6 +25258,27 @@
       "line": 11
     },
     {
+      "name": "SendTestEmailCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "SendTestEmailCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandValidator.cs",
+      "line": 6
+    },
+    {
+      "name": "TestEmailContent",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Notifications/Application/Commands/SendTestEmail/TestEmailContent.cs",
+      "line": 6
+    },
+    {
       "name": "UpdateNotificationPreferencesCommand",
       "kind": "record",
       "role": "Command",
@@ -25318,14 +25290,14 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandHandler.cs",
-      "line": 16
+      "line": 14
     },
     {
       "name": "UpdateNotificationPreferencesCommandValidator",
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandValidator.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "UpsertWebPushSubscriptionCommand",
@@ -25375,13 +25347,6 @@
       "role": "Other",
       "path": "Modules/Notifications/Application/Common/NotificationPostCommitActions.cs",
       "line": 7
-    },
-    {
-      "name": "NotificationPreferencesUpdateResult",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Notifications/Application/Common/NotificationPreferencesUpdateResult.cs",
-      "line": 6
     },
     {
       "name": "NotificationUserContext",
@@ -25627,6 +25592,13 @@
       "role": "Command",
       "path": "Modules/Notifications/Contracts/Commands/SendPersonalReminders/SendPersonalRemindersCommand.cs",
       "line": 6
+    },
+    {
+      "name": "SendTestEmailCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Notifications/Contracts/Commands/SendTestEmail/SendTestEmailCommand.cs",
+      "line": 7
     },
     {
       "name": "DietologistInvitationDecisionNotificationPayload",
@@ -31037,7 +31009,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Users/Application/Services/UserNotificationProfileService.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "UserPremiumActivationService",
@@ -31257,6 +31229,13 @@
       "line": 6
     },
     {
+      "name": "IUserCalendarProfileReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Contracts/Common/IUserCalendarProfileReadService.cs",
+      "line": 7
+    },
+    {
       "name": "IUserCommentAuthorReadService",
       "kind": "interface",
       "role": "Service",
@@ -31313,10 +31292,24 @@
       "line": 6
     },
     {
+      "name": "IUserDiaryGoalsReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Users/Contracts/Common/IUserDiaryGoalsReadService.cs",
+      "line": 7
+    },
+    {
       "name": "IUserDietologistProfileReadService",
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserDietologistProfileReadService.cs",
+      "line": 7
+    },
+    {
+      "name": "IUserEmailRecipientReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserEmailRecipientReader.cs",
       "line": 7
     },
     {
@@ -31366,7 +31359,7 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserNotificationProfileService.cs",
-      "line": 9
+      "line": 8
     },
     {
       "name": "IUserPrivacyStateReader",
@@ -31649,6 +31642,13 @@
       "line": 5
     },
     {
+      "name": "UserCalendarProfileModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserCalendarProfileModel.cs",
+      "line": 3
+    },
+    {
       "name": "UserCommentAuthorModel",
       "kind": "record",
       "role": "Other",
@@ -31677,6 +31677,13 @@
       "line": 3
     },
     {
+      "name": "UserDiaryGoalsModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserDiaryGoalsModel.cs",
+      "line": 3
+    },
+    {
       "name": "UserDietologistProfileModel",
       "kind": "record",
       "role": "Other",
@@ -31689,6 +31696,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserEmailLoginTargetModel.cs",
       "line": 6
+    },
+    {
+      "name": "UserEmailRecipientModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserEmailRecipientModel.cs",
+      "line": 3
     },
     {
       "name": "UserEmailVerificationDeliveryModel",
@@ -31759,6 +31773,13 @@
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserNotificationPreferencesModel.cs",
       "line": 3
+    },
+    {
+      "name": "UserNotificationPreferenceUpdate",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserNotificationPreferenceUpdate.cs",
+      "line": 5
     },
     {
       "name": "UserNotificationProfileModel",
@@ -32578,6 +32599,13 @@
       "role": "Service",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs",
       "line": 18
+    },
+    {
+      "name": "UserProfileProjectionService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.EmailRecipient.cs",
+      "line": 8
     },
     {
       "name": "UserProfileProjectionService",
@@ -38658,13 +38686,6 @@
       "confidence": "naming-convention"
     },
     {
-      "interface": "IMealProductNutritionQuery",
-      "interfacePath": "Modules/Meals/Application.Abstractions/Common/IMealProductNutritionQuery.cs",
-      "implementation": "MealProductNutritionQuery",
-      "implementationPath": "FoodDiary.ReadModel.Composition/Meals/MealProductNutritionQuery.cs",
-      "confidence": "naming-convention"
-    },
-    {
       "interface": "IMealRecognitionReceiptRepository",
       "interfacePath": "Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs",
       "implementation": "MealRecognitionReceiptRepository",
@@ -39889,21 +39910,14 @@
       "implementation": "FavoriteMealSourceReadService",
       "lifetime": "Scoped",
       "path": "Modules/Meals/Application/DependencyInjection.cs",
-      "line": 15
-    },
-    {
-      "service": "IUsdaMealNutritionReadService",
-      "implementation": "MealProductNutritionReadService",
-      "lifetime": "Scoped",
-      "path": "Modules/Meals/Application/DependencyInjection.cs",
-      "line": 16
+      "line": 14
     },
     {
       "service": "IMealNutritionService",
       "implementation": "MealNutritionService",
       "lifetime": "Scoped",
       "path": "Modules/Meals/Application/DependencyInjection.cs",
-      "line": 17
+      "line": 15
     },
     {
       "service": "INotificationClientRefreshService",

@@ -13,6 +13,11 @@ namespace FoodDiary.ArchitectureTests;
 public sealed class UsersIdentityContractAssemblyTests {
     [Theory]
     [InlineData(typeof(IUserProfileReadService), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserEmailRecipientReader), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserCalendarProfileReadService), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserDiaryGoalsReadService), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserNotificationProfileReadService), "FoodDiary.Modules.Users.Contracts")]
+    [InlineData(typeof(IUserNotificationProfileService), "FoodDiary.Modules.Users.Contracts")]
     [InlineData(typeof(IUserAccessTokenSecurityReader), "FoodDiary.Modules.Users.Contracts")]
     [InlineData(typeof(UserErrors), "FoodDiary.Modules.Users.Contracts")]
     [InlineData(typeof(IUserRepository), "FoodDiary.Modules.Users.Application.Abstractions")]

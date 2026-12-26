@@ -1,5 +1,5 @@
 using FoodDiary.Modules.DailyAdvices.Contracts.Queries.GetDailyAdvice;
-using FoodDiary.Modules.Dashboard.Application.Commands.SendDashboardTestEmail;
+using FoodDiary.Modules.Notifications.Contracts.Commands.SendTestEmail;
 using FoodDiary.Modules.Dashboard.Application.Queries.GetDashboardSnapshot;
 using FoodDiary.Modules.Dashboard.Presentation.Requests;
 
@@ -27,8 +27,8 @@ public static class DashboardHttpQueryMappings {
     }
 
     extension(Guid userId) {
-        public SendDashboardTestEmailCommand ToTestEmailCommand() {
-            return new SendDashboardTestEmailCommand(userId);
+        public SendTestEmailCommand ToTestEmailCommand() {
+            return new SendTestEmailCommand(userId);
         }
     }
 }

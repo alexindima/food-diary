@@ -88,7 +88,7 @@ public partial class NotificationsFeatureTests {
 
     [Fact]
     public async Task NotificationUserContextService_WhenUserMissing_ReturnsAccessFailure() {
-        IUserNotificationProfileService userProfileService = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService userProfileService = Substitute.For<IUserNotificationProfileReadService>();
         userProfileService
             .GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(AuthenticationErrors.InvalidToken)));

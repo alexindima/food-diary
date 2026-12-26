@@ -1,4 +1,10 @@
 using System.Net;
+using FoodDiary.Email.Contracts.Email.Common;
+using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
+using FoodDiary.Modules.Users.Domain.Entities;
+using Microsoft.Extensions.DependencyInjection;
 using FoodDiary.Modules.Identity.Presentation.Features.Auth.Requests;
 using FoodDiary.Modules.Users.Presentation.Requests;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -44,21 +50,51 @@ public sealed partial class PresentationBoundaryIntegrationTests {
                 });
             });
         });
-        HttpClient firstUserClient = CreateTestUserClient(limitedFactory, Guid.NewGuid());
-        HttpClient secondUserClient = CreateTestUserClient(limitedFactory, Guid.NewGuid());
+        var first = User.Create($"test-mail-{Guid.NewGuid():N}@example.test", "hash");
+        first.SetLanguage("ru");
+        var second = User.Create($"test-mail-{Guid.NewGuid():N}@example.test", "hash");
+        var withoutConsent = User.Create($"test-mail-{Guid.NewGuid():N}@example.test", "hash");
+        // The dashboard route requires health tracking consent before invoking its command.
+        first.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        second.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        await using (AsyncServiceScope scope = testAuthFactory.Services.CreateAsyncScope()) {
+            FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+            db.Users.AddRange(first, second, withoutConsent);
+            await db.SaveChangesAsync();
+        }
+        IEmailTransport transport = limitedFactory.Services.GetRequiredService<IEmailTransport>();
+        Assert.Empty(transport.ReceivedCalls());
+        using HttpClient anonymous = limitedFactory.CreateClient();
+        using HttpClient missingConsent = CreateTestUserClient(limitedFactory, withoutConsent.Id.Value);
+        using HttpClient firstUserClient = CreateTestUserClient(limitedFactory, first.Id.Value);
+        using HttpClient secondUserClient = CreateTestUserClient(limitedFactory, second.Id.Value);
 
-        HttpResponseMessage firstUserInitial = await firstUserClient.PostAsync("/api/v1/dashboard/test-email", content: null);
-        HttpResponseMessage secondUserInitial = await secondUserClient.PostAsync("/api/v1/dashboard/test-email", content: null);
-        HttpResponseMessage firstUserLimited = await firstUserClient.PostAsync("/api/v1/dashboard/test-email", content: null);
+        const string route = "/api/v1/dashboard/test-email";
+        using HttpResponseMessage unauthenticated = await anonymous.PostAsync(route, content: null);
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthenticated.StatusCode);
+        using HttpResponseMessage denied = await missingConsent.PostAsync(route, content: null);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        ErrorPayload? consentError = await denied.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
+        Assert.Equal("Privacy.HealthConsentRequired", consentError?.Error);
+        Assert.Empty(transport.ReceivedCalls());
+
+        using HttpResponseMessage firstUserInitial = await firstUserClient.PostAsync(route, content: null);
+        using HttpResponseMessage secondUserInitial = await secondUserClient.PostAsync(route, content: null);
+        using HttpResponseMessage firstUserLimited = await firstUserClient.PostAsync(route, content: null);
         ErrorPayload? payload = await firstUserLimited.Content.ReadFromJsonAsync<ErrorPayload>(JsonOptions);
 
         Assert.Multiple(
-            () => Assert.NotEqual(HttpStatusCode.TooManyRequests, firstUserInitial.StatusCode),
-            () => Assert.NotEqual(HttpStatusCode.TooManyRequests, secondUserInitial.StatusCode),
+            () => Assert.Equal(HttpStatusCode.NoContent, firstUserInitial.StatusCode),
+            () => Assert.Equal(HttpStatusCode.NoContent, secondUserInitial.StatusCode),
             () => Assert.Equal(HttpStatusCode.TooManyRequests, firstUserLimited.StatusCode),
             () => Assert.NotNull(firstUserLimited.Headers.RetryAfter),
             () => Assert.Equal("RateLimit.Exceeded", payload?.Error),
             () => Assert.False(string.IsNullOrWhiteSpace(payload?.TraceId)));
+        await transport.Received(2).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+        await transport.Received(1).SendAsync(Arg.Is<EmailMessage>(message =>
+            message.ToAddresses.Single() == first.Email && message.Subject == "Тестовое письмо FoodDiary"), Arg.Any<CancellationToken>());
+        await transport.Received(1).SendAsync(Arg.Is<EmailMessage>(message =>
+            message.ToAddresses.Single() == second.Email && message.Subject == "FoodDiary test email"), Arg.Any<CancellationToken>());
     }
 
     [RequiresDockerFact]

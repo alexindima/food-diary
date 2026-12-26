@@ -31,6 +31,9 @@ public sealed class UserGoalHistoryIntegrationTests(PostgresDatabaseFixture data
         ArgumentOutOfRangeException error = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             service.GetDashboardProfileAsync(user.Id, CancellationToken.None, from, to));
         Assert.Equal("to", error.ParamName);
+        ArgumentOutOfRangeException diaryError = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            service.GetDiaryGoalsAsync(user.Id, from, to));
+        Assert.Equal("to", diaryError.ParamName);
         Assert.StartsWith("Goal history requires an ordered calendar range of at most 367 days.", error.Message, StringComparison.Ordinal);
 
         user.Deactivate();
@@ -38,6 +41,7 @@ public sealed class UserGoalHistoryIntegrationTests(PostgresDatabaseFixture data
         context.ChangeTracker.Clear();
         ResultAssert.Failure(await service.GetDashboardProfileAsync(user.Id, CancellationToken.None, from, to),
             "Authentication.InvalidToken");
+        ResultAssert.Failure(await service.GetDiaryGoalsAsync(user.Id, from, to), "Authentication.InvalidToken");
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
@@ -117,6 +121,13 @@ public sealed class UserGoalHistoryIntegrationTests(PostgresDatabaseFixture data
             () => Assert.Equal(120, after.ProteinTarget),
             () => Assert.Equal(2400, after.EffectiveWaterGoal),
             () => Assert.Empty(context.ChangeTracker.Entries()));
+        UserDiaryGoalsModel diary = ResultAssert.Success(await service.GetDiaryGoalsAsync(user.Id,
+            new DateOnly(2026, 10, 29), new DateOnly(2026, 10, 31), CancellationToken.None));
+        Assert.Equal(3, diary.CalorieTargets.Count);
+        Assert.Equal(3000, diary.CalorieTargets[new DateOnly(2026, 10, 29)]);
+        Assert.Equal(2600, diary.CalorieTargets[new DateOnly(2026, 10, 30)]);
+        Assert.Equal(2400, diary.EffectiveWaterGoal);
+        Assert.Empty(context.ChangeTracker.Entries());
         UserHydrationProfileModel historicalWater = ResultAssert.Success(await service.GetHydrationProfileAsync(user.Id,
             CancellationToken.None, new DateOnly(2026, 10, 29)));
         Assert.Equal(2000, historicalWater.EffectiveWaterGoal);

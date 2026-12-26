@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Usda.Contracts.Common;
 using FluentValidation;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Common;
 using FoodDiary.Modules.Meals.Application.Services;
@@ -13,7 +12,6 @@ public static class DependencyInjection {
             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<IFavoriteMealSourceReadService, FavoriteMealSourceReadService>();
-        services.AddScoped<IUsdaMealNutritionReadService, MealProductNutritionReadService>();
         services.AddScoped<IMealNutritionService, MealNutritionService>();
         return services;
     }

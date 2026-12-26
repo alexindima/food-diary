@@ -175,7 +175,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
 
     private static WebPushNotificationSender CreateWebPushSender(User user, IWebPushSubscriptionReadRepository reader,
         IWebPushSubscriptionCleanup cleanup, IWebPushClientAdapter client) {
-        IUserNotificationProfileService profiles = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
         profiles.GetAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Task.FromResult(Result.Success(
             new UserNotificationProfileModel(user.Id, HasPassword: true, "en", PushNotificationsEnabled: true,
                 FastingPushNotificationsEnabled: true, SocialPushNotificationsEnabled: true, 1, 2))));

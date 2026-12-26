@@ -14,7 +14,7 @@ public sealed class EmailSenderTests {
     private const string EmailMeterName = "FoodDiary.Application.Email";
 
     [Fact]
-    public async Task SendEmailVerificationAsync_WhenTransportSucceeds_RecordsSuccessMetric() {
+    public async Task SendEmailVerificationAsync_WhenOutboxSucceeds_RecordsSuccessMetric() {
         long? count = null;
         string? outcome = null;
         string? template = null;
@@ -24,7 +24,7 @@ public sealed class EmailSenderTests {
             template = GetTagValue(tags, "fooddiary.email.template");
         });
 
-        EmailSender sender = CreateSender(CreateSuccessfulTransport(), CreateSuccessfulOutbox());
+        EmailSender sender = CreateSender(CreateSuccessfulOutbox());
 
         await sender.SendEmailVerificationAsync(
             new EmailVerificationMessage("user@example.com", User.Create("user@example.com", "hash").Id.Value.ToString(), "token", "en"),
@@ -46,7 +46,7 @@ public sealed class EmailSenderTests {
             errorType = GetTagValue(tags, "error.type");
         });
 
-        EmailSender sender = CreateSender(CreateSuccessfulTransport(), CreateThrowingOutbox(new InvalidOperationException("boom")));
+        EmailSender sender = CreateSender(CreateThrowingOutbox(new InvalidOperationException("boom")));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             sender.SendPasswordResetAsync(
@@ -60,10 +60,8 @@ public sealed class EmailSenderTests {
 
     [Fact]
     public async Task SendPasswordResetAsync_WithAllowedClientOrigin_UsesThatOriginInLink() {
-        IEmailTransport transport = CreateCapturingTransport(out Func<string> getBody);
-        IEmailOutbox outbox = CreateCapturingOutbox(out getBody);
+        IEmailOutbox outbox = CreateCapturingOutbox(out Func<string> getBody);
         EmailSender sender = CreateSender(
-            transport,
             outbox,
             new EmailOptions {
                 FromAddress = "noreply@example.com",
@@ -83,16 +81,14 @@ public sealed class EmailSenderTests {
 
     [Fact]
     public async Task SendEmailVerificationAsync_WithUntrustedClientOrigin_FallsBackToDefaultFrontendBaseUrl() {
-        IEmailTransport transport = CreateCapturingTransport(out Func<string> getBody);
-        IEmailOutbox outbox = CreateCapturingOutbox(out getBody);
+        IEmailOutbox outbox = CreateCapturingOutbox(out Func<string> getBody);
         EmailSender sender = CreateSender(
-            transport,
             outbox,
             new EmailOptions {
                 FromAddress = "noreply@example.com",
                 FromName = "FoodDiary",
                 FrontendBaseUrl = "https://fooddiary.club",
-                AllowedFrontendBaseUrls = ["https://fooddiary.club", "https://Ð´Ð½ÐµÐ²Ð½Ð¸ÐºÐµÐ´Ñ‹.Ñ€Ñ„"],
+                AllowedFrontendBaseUrls = ["https://fooddiary.club", "https://дневникеды.рф"],
                 VerificationPath = "/verify-email",
                 PasswordResetPath = "/reset-password",
             });
@@ -105,7 +101,7 @@ public sealed class EmailSenderTests {
         Assert.DoesNotContain("evil.example.com", getBody(), StringComparison.Ordinal);
     }
 
-    private static EmailSender CreateSender(IEmailTransport transport, IEmailOutbox outbox, EmailOptions? options = null) {
+    private static EmailSender CreateSender(IEmailOutbox outbox, EmailOptions? options = null) {
         return new EmailSender(
             options ?? new EmailOptions {
                 FromAddress = "noreply@example.com",
@@ -115,7 +111,6 @@ public sealed class EmailSenderTests {
                 PasswordResetPath = "/reset-password",
             },
             CreateTemplateSender(),
-            transport,
             outbox);
     }
 
@@ -127,24 +122,6 @@ public sealed class EmailSenderTests {
         return templateSender;
     }
 
-    private static IEmailTransport CreateSuccessfulTransport() {
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
-        transport
-            .SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        return transport;
-    }
-
-    private static IEmailTransport CreateCapturingTransport(out Func<string> getBody) {
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
-        string body = string.Empty;
-        transport
-            .SendAsync(Arg.Do<EmailMessage>(message => body = message.HtmlBody), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        getBody = () => body;
-        return transport;
-    }
-
     private static IEmailOutbox CreateCapturingOutbox(out Func<string> getBody) {
         IEmailOutbox outbox = Substitute.For<IEmailOutbox>();
         string body = string.Empty;
@@ -153,14 +130,6 @@ public sealed class EmailSenderTests {
             .Returns(Task.CompletedTask);
         getBody = () => body;
         return outbox;
-    }
-
-    private static IEmailTransport CreateThrowingTransport(Exception exception) {
-        IEmailTransport transport = Substitute.For<IEmailTransport>();
-        transport
-            .SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(exception));
-        return transport;
     }
 
     private static IEmailOutbox CreateSuccessfulOutbox() {

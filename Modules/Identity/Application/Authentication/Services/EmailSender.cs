@@ -10,7 +10,6 @@ namespace FoodDiary.Modules.Identity.Application.Authentication.Services;
 public sealed class EmailSender(
     EmailOptions options,
     ISender sender,
-    IEmailTransport emailTransport,
     IEmailOutbox emailOutbox) : IEmailSender {
     private const string EmailVerificationSubjectRu =
         "\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 email";
@@ -152,35 +151,6 @@ public sealed class EmailSender(
             ApplicationEmailTelemetry.RecordEmailDispatch(templateKey, locale, "success");
         } catch (Exception ex) {
             ApplicationEmailTelemetry.RecordEmailDispatch(templateKey, locale, "failure", ex.GetType().Name);
-            throw;
-        }
-    }
-
-    public async Task SendTestEmailAsync(TestEmailMessage message, CancellationToken cancellationToken) {
-        string locale = NormalizeLanguage(message.Language);
-        string subject = string.Equals(locale, "ru"
-            , StringComparison.Ordinal)
-            ? "\u0422\u0435\u0441\u0442\u043e\u0432\u043e\u0435 \u043f\u0438\u0441\u044c\u043c\u043e FoodDiary"
-            : "FoodDiary test email";
-        string intro = string.Equals(locale, "ru"
-            , StringComparison.Ordinal)
-            ? "\u042d\u0442\u043e \u0442\u0435\u0441\u0442\u043e\u0432\u043e\u0435 \u043f\u0438\u0441\u044c\u043c\u043e \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e \u0438\u0437 \u0432\u0430\u0448\u0435\u0433\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e FoodDiary \u0447\u0435\u0440\u0435\u0437 MailRelay."
-            : "This test email was sent from your local FoodDiary through MailRelay.";
-        string footer = string.Equals(locale, "ru"
-            , StringComparison.Ordinal)
-            ? "\u0415\u0441\u043b\u0438 \u043f\u0438\u0441\u044c\u043c\u043e \u0434\u043e\u0448\u043b\u043e, \u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439 \u043f\u0443\u0442\u044c \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442."
-            : "If this message arrived, the main email dispatch path is working.";
-
-        try {
-            await SendAsync(
-                message.ToEmail,
-                subject,
-                BuildTemplate(subject, intro, "FoodDiary", options.FrontendBaseUrl, footer, locale),
-                intro + Environment.NewLine + footer,
-                cancellationToken);
-            ApplicationEmailTelemetry.RecordEmailDispatch("dashboard_test_email", locale, "success");
-        } catch (Exception ex) {
-            ApplicationEmailTelemetry.RecordEmailDispatch("dashboard_test_email", locale, "failure", ex.GetType().Name);
             throw;
         }
     }
@@ -392,18 +362,6 @@ public sealed class EmailSender(
                   </body>
                 </html>
                 """;
-    }
-
-    private async Task SendAsync(string toEmail, string subject, string htmlBody, string textBody, CancellationToken cancellationToken) {
-        var message = new EmailMessage(
-            options.FromAddress,
-            options.FromName,
-            [toEmail],
-            subject,
-            htmlBody,
-            string.IsNullOrWhiteSpace(textBody) ? null : textBody, Purpose: "template_test");
-
-        await emailTransport.SendAsync(message, cancellationToken);
     }
 
     private async Task DispatchAsync(string toEmail, string subject, string htmlBody, string textBody, string purpose,

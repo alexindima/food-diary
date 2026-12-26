@@ -28,8 +28,6 @@ internal sealed class DashboardUserContextService(
     private static DashboardUserContextModel ToDashboardUserContextModel(UserDashboardProfileModel profile) =>
         new(
             profile.Id,
-            profile.Email,
-            profile.Language,
             profile.DashboardLayoutJson,
             profile.DesiredWeightKg,
             profile.DesiredWaistCm,

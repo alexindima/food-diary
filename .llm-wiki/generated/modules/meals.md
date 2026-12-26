@@ -16,8 +16,8 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Meals/Application/FoodDiary.Modules.Meals.Application.csproj`
-- Business-module dependencies: Ai, Favorites, Images, Products, RecentItems, Recipes, Usda, Users
-- Abstraction-contract dependencies: Ai, Favorites, Images, Products, RecentItems, Recipes, Usda, Users
+- Business-module dependencies: Ai, Favorites, Images, Products, RecentItems, Recipes, Users
+- Abstraction-contract dependencies: Ai, Favorites, Images, Products, RecentItems, Recipes, Users
 - Business-module consumers: Cycles, Dashboard, Export, Gamification, Statistics, Tdee, WeeklyCheckIn, WeeklyGoals
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -36,7 +36,6 @@ sources:
 | Meals | `RecentItems.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:7` |
 | Meals | `Recipes.Contracts` | `Modules/Meals/Application/Mappings/MealMappings.cs:4` |
 | Meals | `Recipes.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:15` |
-| Meals | `Usda.Contracts` | `Modules/Meals/Application/DependencyInjection.cs:1` |
 | Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:16` |
 | Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
 | Cycles | `Meals.Contracts` | `Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs:1` |
@@ -90,17 +89,17 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 47
+- Public contract files: 45
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 47
-- Interfaces: 15
+- Public contract types: 45
+- Interfaces: 13
 - DTO/read-model/projection types: 12
 - Enums: 5
-- Exported repository-shaped contracts: 7
+- Exported repository-shaped contracts: 6
 - Contracts referencing domain entities: 3
 - `IMealReadRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealReadRepository.cs`
 - `IMealRecognitionReceiptRepository` references `Meal`, `MealRecognitionReceipt` in `Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs`
@@ -116,8 +115,6 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `interface IMealDailyCalorieReadService`
 - `interface IMealItemDisplayReadService`
 - `interface IMealNutritionStatisticsReadService`
-- `interface IMealProductNutritionQuery`
-- `interface IMealProductNutritionReadRepository`
 - `interface IMealProjectionReadRepository`
 - `interface IMealReadRepository`
 - `interface IMealRecognitionOperationReader`
@@ -135,7 +132,9 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `record MealDailyCalories`
 - `record MealDaySummary`
 - `record MealItemDisplayReadModel`
-- ... 17 more type(s)
+- `record MealItemModel`
+- `record MealItemProjectionReadModel`
+- ... 15 more type(s)
 
 ## Focused Tests
 

@@ -9,7 +9,6 @@ using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotal;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationEntries;
-using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Testing;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
 using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistSummaries;
@@ -30,7 +29,6 @@ using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Commo
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
 using FoodDiary.Modules.Meals.Service.Contracts.Queries.GetMeals;
-using FoodDiary.Modules.Dashboard.Application.Commands.SendDashboardTestEmail;
 using FoodDiary.Modules.Dashboard.Application.Common;
 using FoodDiary.Modules.Dashboard.Application.Models;
 using FoodDiary.Modules.Dashboard.Application.Queries.GetDashboardSnapshot;
@@ -39,7 +37,6 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Mediator;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FoodDiary.Modules.Dashboard.Application.Tests;
 
@@ -91,18 +88,6 @@ public class DashboardFeatureTests {
         ValidationResult result = await validator.ValidateAsync(query);
 
         Assert.True(result.IsValid);
-    }
-
-    [Fact]
-    public async Task SendDashboardTestEmailCommandValidator_WithEmptyUserId_Fails() {
-        var validator = new SendDashboardTestEmailCommandValidator();
-
-        ValidationResult result = await validator.ValidateAsync(new SendDashboardTestEmailCommand(Guid.Empty));
-
-        Assert.False(result.IsValid);
-        Assert.Contains(
-            result.Errors,
-            error => string.Equals(error.ErrorCode, "Authentication.InvalidToken", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -408,80 +393,6 @@ public class DashboardFeatureTests {
     }
 
     [Fact]
-    public async Task SendDashboardTestEmail_WhenEmailSenderFails_ReturnsValidationFailure() {
-        var user = User.Create("dashboard-email@example.com", "hash");
-        var handler = new SendDashboardTestEmailCommandHandler(
-            CreateUserRepository(user),
-            CreateThrowingEmailSender(),
-            NullLogger<SendDashboardTestEmailCommandHandler>.Instance);
-
-        Result result = await handler.Handle(new SendDashboardTestEmailCommand(user.Id.Value), CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Validation.Invalid", result.Error.Code);
-        Assert.Contains("TestEmail", result.Error.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task SendDashboardTestEmail_WithEmptyUserId_ReturnsValidationFailure() {
-        IEmailSender emailSender = CreateEmailSender(out Func<TestEmailMessage?> getLastMessage);
-        var handler = new SendDashboardTestEmailCommandHandler(
-            CreateUserRepository(User.Create("dashboard-empty-email@example.com", "hash")),
-            emailSender,
-            NullLogger<SendDashboardTestEmailCommandHandler>.Instance);
-
-        Result result = await handler.Handle(new SendDashboardTestEmailCommand(Guid.Empty), CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Validation.Invalid", result.Error.Code);
-        Assert.Null(getLastMessage());
-    }
-
-    [Fact]
-    public async Task SendDashboardTestEmail_WithAccessibleUser_SendsToUserEmailAndLanguage() {
-        var user = User.Create("dashboard-email-ok@example.com", "hash");
-        user.SetLanguage("ru");
-        IEmailSender emailSender = CreateEmailSender(out Func<TestEmailMessage?> getLastMessage);
-        var handler = new SendDashboardTestEmailCommandHandler(
-            CreateUserRepository(user),
-            emailSender,
-            NullLogger<SendDashboardTestEmailCommandHandler>.Instance);
-
-        Result result = await handler.Handle(new SendDashboardTestEmailCommand(user.Id.Value), CancellationToken.None);
-
-        ResultAssert.Success(result);
-        TestEmailMessage message = Assert.IsType<TestEmailMessage>(getLastMessage());
-        Assert.Equal("dashboard-email-ok@example.com", message.ToEmail);
-        Assert.Equal("ru", message.Language);
-    }
-
-    [Fact]
-    public async Task SendDashboardTestEmail_TelegramOnlyAccountRequiresAddressWithoutSending() {
-        var user = User.CreateTelegram(123, "hash");
-        IEmailSender emailSender = CreateEmailSender(out Func<TestEmailMessage?> getLastMessage);
-        var handler = new SendDashboardTestEmailCommandHandler(CreateUserRepository(user), emailSender,
-            NullLogger<SendDashboardTestEmailCommandHandler>.Instance);
-        Result result = await handler.Handle(new SendDashboardTestEmailCommand(user.Id.Value), CancellationToken.None);
-        Assert.Equal("User.EmailRequired", result.Error.Code);
-        Assert.Null(getLastMessage());
-    }
-
-    [Fact]
-    public async Task SendDashboardTestEmail_WhenUserMissing_ReturnsInvalidToken() {
-        IEmailSender emailSender = CreateEmailSender(out Func<TestEmailMessage?> getLastMessage);
-        var handler = new SendDashboardTestEmailCommandHandler(
-            CreateUserRepository(user: null),
-            emailSender,
-            NullLogger<SendDashboardTestEmailCommandHandler>.Instance);
-
-        Result result = await handler.Handle(new SendDashboardTestEmailCommand(Guid.NewGuid()), CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal("Authentication.InvalidToken", result.Error.Code);
-        Assert.Null(getLastMessage());
-    }
-
-    [Fact]
     public async Task DashboardUserContextService_ProjectsAccessibleDashboardProfile() {
         var user = User.Create("dashboard-context@example.com", "hash");
         ICurrentUserAccessService accessService = Substitute.For<ICurrentUserAccessService>();
@@ -494,7 +405,7 @@ public class DashboardFeatureTests {
                 Arg.Do<UserId>(userId => capturedUserId = userId),
                 Arg.Do<CancellationToken>(cancellationToken => capturedCancellationToken = cancellationToken))
             .Returns(Task.FromResult(Result.Success(new UserDashboardProfileModel(
-                user.Id.Value, user.Email, user.Language, user.DashboardLayoutJson,
+                user.Id.Value, user.DashboardLayoutJson,
                 user.DesiredWeightKg, user.DesiredWaistCm, user.HydrationGoal, user.WaterGoal,
                 user.ProteinTarget, user.FatTarget, user.CarbTarget, user.FiberTarget,
                 new UserCalorieSchedule(
@@ -512,7 +423,7 @@ public class DashboardFeatureTests {
         Result<DashboardUserContextModel> result = await service.GetAccessibleDashboardUserAsync(user.Id, cts.Token);
 
         ResultAssert.Success(result);
-        Assert.Equal(user.Email, result.Value.Email);
+        Assert.Equal(user.Id.Value, result.Value.Id);
         Assert.Equal(user.Id, capturedUserId);
         Assert.Equal(cts.Token, capturedCancellationToken);
     }
@@ -533,24 +444,6 @@ public class DashboardFeatureTests {
         return builder;
     }
 
-    private static IEmailSender CreateEmailSender(out Func<TestEmailMessage?> getLastMessage) {
-        IEmailSender emailSender = Substitute.For<IEmailSender>();
-        TestEmailMessage? lastMessage = null;
-        emailSender
-            .SendTestEmailAsync(Arg.Do<TestEmailMessage>(message => lastMessage = message), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        getLastMessage = () => lastMessage;
-        return emailSender;
-    }
-
-    private static IEmailSender CreateThrowingEmailSender() {
-        IEmailSender emailSender = Substitute.For<IEmailSender>();
-        emailSender
-            .SendTestEmailAsync(Arg.Any<TestEmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new InvalidOperationException("send failed")));
-        return emailSender;
-    }
-
     private static IDashboardUserContextService CreateUserRepository(User? user) {
         IDashboardUserContextService repository = Substitute.For<IDashboardUserContextService>();
         repository
@@ -560,8 +453,6 @@ public class DashboardFeatureTests {
                 return Task.FromResult(user is not null && user.Id == id
                     ? Result.Success(new DashboardUserContextModel(
                         user.Id.Value,
-                        user.Email,
-                        user.Language,
                         user.DashboardLayoutJson,
                         user.DesiredWeightKg,
                         user.DesiredWaistCm,
@@ -710,8 +601,6 @@ public class DashboardFeatureTests {
     private static DashboardUserContextModel CreateDashboardUserContext(User user) =>
         new(
             user.Id.Value,
-            user.Email,
-            user.Language,
             user.DashboardLayoutJson,
             user.DesiredWeightKg,
             user.DesiredWaistCm,

@@ -12,7 +12,6 @@ using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.ReadMealFavo
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.ReadMealFavoriteStatus;
 using FoodDiary.Modules.Favorites.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
-using FoodDiary.Modules.Usda.Contracts.Models;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
@@ -407,12 +406,6 @@ public partial class MealsFeatureTests {
         public Task<IReadOnlyList<Meal>> GetWithItemsAndProductsAsync(
             UserId userId, DateTime date,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<UsdaMealProductNutritionReadModel>> GetProductNutritionReadModelsAsync(
-            UserId userId,
-            DateTime date,
-            int limit,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     [ExcludeFromCodeCoverage]
@@ -508,12 +501,6 @@ public partial class MealsFeatureTests {
         public Task<IReadOnlyList<Meal>> GetWithItemsAndProductsAsync(
             UserId userId, DateTime date,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<UsdaMealProductNutritionReadModel>> GetProductNutritionReadModelsAsync(
-            UserId userId,
-            DateTime date,
-            int limit,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     [ExcludeFromCodeCoverage]
@@ -608,12 +595,6 @@ public partial class MealsFeatureTests {
 
         public Task<IReadOnlyList<Meal>> GetWithItemsAndProductsAsync(
             UserId userId, DateTime date,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<UsdaMealProductNutritionReadModel>> GetProductNutritionReadModelsAsync(
-            UserId userId,
-            DateTime date,
-            int limit,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
@@ -718,12 +699,6 @@ public partial class MealsFeatureTests {
 
         public Task<IReadOnlyList<Meal>> GetWithItemsAndProductsAsync(
             UserId userId, DateTime date,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<UsdaMealProductNutritionReadModel>> GetProductNutritionReadModelsAsync(
-            UserId userId,
-            DateTime date,
-            int limit,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 

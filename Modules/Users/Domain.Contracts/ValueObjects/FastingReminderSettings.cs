@@ -1,6 +1,7 @@
 namespace FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 
 public sealed record FastingReminderSettings {
+    public const string InvalidOrderMessage = "Follow-up reminder hour must be greater than the first reminder hour.";
     public int FirstHours { get; }
     public int FollowUpHours { get; }
     public static FastingReminderSettings Default { get; } = new(12, 20);
@@ -23,10 +24,11 @@ public sealed record FastingReminderSettings {
         }
     }
 
+    public static bool IsOrdered(int firstHours, int followUpHours) => followUpHours > firstHours;
+
     internal static void EnsureOrder(int fastingCheckInReminderHours, int fastingCheckInFollowUpReminderHours) {
-        if (fastingCheckInFollowUpReminderHours <= fastingCheckInReminderHours) {
-            throw new ArgumentOutOfRangeException(nameof(fastingCheckInFollowUpReminderHours),
-                "Follow-up reminder hour must be greater than the first reminder hour.");
+        if (!IsOrdered(fastingCheckInReminderHours, fastingCheckInFollowUpReminderHours)) {
+            throw new ArgumentOutOfRangeException(nameof(fastingCheckInFollowUpReminderHours), InvalidOrderMessage);
         }
     }
 }

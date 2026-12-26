@@ -1,12 +1,10 @@
 using FoodDiary.Results;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
-using FoodDiary.Modules.Notifications.Application.Common;
 using FoodDiary.Modules.Notifications.Application.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Notifications.Application.Mappings;
-using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using System.Globalization;
@@ -29,30 +27,12 @@ public sealed class UpdateNotificationPreferencesCommandHandler(
             return CurrentUserAccessResolver.ToFailure<NotificationPreferencesModel>(userIdResult);
         }
 
-        UserId userId = userIdResult.Value;
-        Result<NotificationPreferencesModel> currentPreferencesResult =
-            await GetAsync(userId, cancellationToken);
-        if (currentPreferencesResult.IsFailure) {
-            return Result.Failure<NotificationPreferencesModel>(currentPreferencesResult.Error);
-        }
-
-        NotificationPreferencesModel currentPreferences = currentPreferencesResult.Value;
-        var delays = new FastingReminderDelayUpdate(
-            command.FastingCheckInReminderHours, command.FastingCheckInFollowUpReminderHours);
-        int firstReminder = delays.FirstHours ?? currentPreferences.FastingCheckInReminderHours;
-        int followUpReminder = delays.FollowUpHours ?? currentPreferences.FastingCheckInFollowUpReminderHours;
-        if (delays != default && followUpReminder <= firstReminder) {
-            return Result.Failure<NotificationPreferencesModel>(
-                Errors.Validation.Invalid(
-                    nameof(command.FastingCheckInFollowUpReminderHours),
-                    "Follow-up reminder hour must be greater than the first reminder hour."));
-        }
-
-        var update = new UserPreferenceUpdate(
-            ReminderDelays: delays,
+        var update = new UserNotificationPreferenceUpdate(
             PushNotificationsEnabled: command.PushNotificationsEnabled,
             FastingPushNotificationsEnabled: command.FastingPushNotificationsEnabled,
             SocialPushNotificationsEnabled: command.SocialPushNotificationsEnabled,
+            ReminderDelays: new FastingReminderDelayUpdate(
+                command.FastingCheckInReminderHours, command.FastingCheckInFollowUpReminderHours),
             PersonalReminders: new PersonalReminderUpdate(
                 command.MealReminderEnabled,
                 command.MealReminderMinuteOfDay,
@@ -60,17 +40,14 @@ public sealed class UpdateNotificationPreferencesCommandHandler(
                 command.WeightReminderMinuteOfDay,
                 command.WeightReminderIsoDayOfWeek));
 
-        Result<NotificationPreferencesUpdateResult> updateResult = await UpdateAsync(
-            userId,
-            update,
-            cancellationToken);
-
+        Result<UserNotificationProfileModel> updateResult = await userProfileService
+            .UpdatePreferencesAsync(userIdResult.Value, update, cancellationToken);
         if (updateResult.IsFailure) {
             return Result.Failure<NotificationPreferencesModel>(updateResult.Error);
         }
 
-        NotificationPreferencesUpdateResult updated = updateResult.Value;
-        NotificationPreferencesModel preferences = updated.Preferences;
+        UserNotificationProfileModel updated = updateResult.Value;
+        NotificationPreferencesModel preferences = NotificationPreferenceMappings.ToModel(updated);
         auditLogger.Log(
             "notifications.preferences.updated",
             updated.UserId,
@@ -79,25 +56,5 @@ public sealed class UpdateNotificationPreferencesCommandHandler(
             string.Create(CultureInfo.InvariantCulture, $"push={preferences.PushNotificationsEnabled};fasting={preferences.FastingPushNotificationsEnabled};social={preferences.SocialPushNotificationsEnabled};fastingReminder={preferences.FastingCheckInReminderHours};fastingReminderFollowUp={preferences.FastingCheckInFollowUpReminderHours}"));
 
         return Result.Success(preferences);
-    }
-    private async Task<Result<NotificationPreferencesModel>> GetAsync(UserId userId, CancellationToken cancellationToken = default) {
-        Result<UserNotificationProfileModel> result = await userProfileService.GetAsync(userId, cancellationToken);
-        if (result.IsFailure) {
-            return Result.Failure<NotificationPreferencesModel>(result.Error);
-        }
-
-        return Result.Success(NotificationPreferenceMappings.ToModel(result.Value));
-    }
-    private async Task<Result<NotificationPreferencesUpdateResult>> UpdateAsync(
-        UserId userId,
-        UserPreferenceUpdate update,
-        CancellationToken cancellationToken = default) {
-        Result<UserNotificationProfileModel> result = await userProfileService
-            .UpdatePreferencesAsync(userId, update, cancellationToken);
-        if (result.IsFailure) {
-            return Result.Failure<NotificationPreferencesUpdateResult>(result.Error);
-        }
-
-        return Result.Success(new NotificationPreferencesUpdateResult(result.Value.UserId, NotificationPreferenceMappings.ToModel(result.Value)));
     }
 }

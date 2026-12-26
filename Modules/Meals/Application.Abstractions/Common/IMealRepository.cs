@@ -4,5 +4,4 @@ public interface IMealRepository :
     IMealReadRepository,
     IMealProjectionReadRepository,
     IMealActivityReadRepository,
-    IMealProductNutritionReadRepository,
     IMealWriteRepository;

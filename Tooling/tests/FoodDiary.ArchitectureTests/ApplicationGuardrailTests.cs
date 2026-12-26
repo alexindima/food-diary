@@ -1276,7 +1276,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             Path.Combine(contractRoot, "IMealReadRepository.cs"),
             Path.Combine(contractRoot, "IMealProjectionReadRepository.cs"),
             Path.Combine(contractRoot, "IMealActivityReadRepository.cs"),
-            Path.Combine(contractRoot, "IMealProductNutritionReadRepository.cs"),
+            Path.Combine(root, "Modules", "Usda", "Contracts", "Common", "IUsdaMealNutritionReadService.cs"),
             Path.Combine(contractRoot, "IMealRepository.cs"),
         ];
 
@@ -1284,7 +1284,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             .. FindReferencesInFiles(root, contractFiles, "async Task<(IReadOnlyList<MealProjectionReadModel>"),
             .. FindReferencesInFiles(root, contractFiles, "async Task<IReadOnlyList<MealProjectionReadModel>>"),
             .. FindReferencesInFiles(root, contractFiles, "async Task<MealProjectionReadModel?>"),
-            .. FindReferencesInFiles(root, contractFiles, "async Task<IReadOnlyList<MealProductNutritionReadModel>>"),
+            .. FindReferencesInFiles(root, contractFiles, "async Task<IReadOnlyList<UsdaMealProductNutritionReadModel>>"),
             .. FindReferencesInFiles(root, contractFiles, "private static MealProjectionReadModel"),
             .. FindReferencesInFiles(root, contractFiles, "private static MealItemProjectionReadModel"),
             .. FindReferencesInFiles(root, contractFiles, "private static MealAiSessionProjectionReadModel"),

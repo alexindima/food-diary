@@ -195,18 +195,6 @@
       "reason": "Owner-supplied implementation of a consumer-owned capability; see source and module registration."
     },
     {
-      "contract": "IUsdaMealNutritionReadService",
-      "contractOwner": "Usda",
-      "provider": "Meals",
-      "implementation": "MealProductNutritionReadService",
-      "source": "Modules/Meals/Application/Services/MealProductNutritionReadService.cs",
-      "consumers": [
-        "Usda"
-      ],
-      "transaction": "read-only",
-      "reason": "Owner-supplied implementation of a consumer-owned capability; see source and module registration."
-    },
-    {
       "contract": "IUsdaProductLinkService",
       "contractOwner": "Usda",
       "provider": "Products",

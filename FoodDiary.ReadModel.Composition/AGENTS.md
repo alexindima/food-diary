@@ -48,6 +48,8 @@ Dietologist attention metrics implement the owner IAttentionSignalMetricsReadSer
 
 Dietologist composition directly registers IDietologistInvitationReadModelRepository, IRecommendationReadModelRepository and IRecommendationCommentReadModelRepository. Preserve client inner joins, optional dietologist left joins, status/owner predicates, limits and ordering. These ports return immutable DTOs only; combined owner repositories delegate their compatibility read-model methods to these ports.
 
+MealProductNutritionQuery implements the USDA-owned IUsdaMealNutritionReadService directly. Filter by meal owner, UTC day and product items before ordering by item ID and applying the requested limit. Keep unlinked products and non-gram units in the projection. USDA applies coverage rules and checks its daily limit.
+
 Meals source lookup implements IMealSourceSnapshotQuery for IDs derived from an already authorized meal graph. Return image URLs and immutable recipe name/image/serving/nutrition snapshots only. Empty ID collections perform no query. Preserve existing ID filtering and nullable totals; owner MealRepository retains snapshot precedence and legacy serving rules.
 
 Products overview implements IProductOverviewReadService with unchanged SQL paging, search escaping, owner/public visibility, private comment masking and correlated meal/recipe usage counts. Preserve food-quality calculation on immutable projected rows and register the port only in host composition.

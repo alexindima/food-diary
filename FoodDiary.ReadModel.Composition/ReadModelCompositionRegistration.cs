@@ -30,6 +30,7 @@ using FoodDiary.Modules.Dashboard.Application.Abstractions.Common;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteMeals.Common;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Usda.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.ReadModel.Composition.Admin;
@@ -70,7 +71,7 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IAdminImpersonationSessionQuery, AdminImpersonationSessionQuery>();
         services.AddScoped<IFeatureRolloutReader, FeatureRolloutReader>();
         services.AddScoped<IFavoriteMealQuery, FavoriteMealQuery>();
-        services.AddScoped<IMealProductNutritionQuery, MealProductNutritionQuery>();
+        services.AddScoped<IUsdaMealNutritionReadService, MealProductNutritionQuery>();
         services.AddScoped<IMealItemDisplayReadService, MealItemDisplayReadService>();
         services.AddScoped<IProductUsageQuery, ProductUsageQuery>();
         services.AddScoped<IProductUserPurgeRetentionReadService, ProductUserPurgeRetentionReadService>();

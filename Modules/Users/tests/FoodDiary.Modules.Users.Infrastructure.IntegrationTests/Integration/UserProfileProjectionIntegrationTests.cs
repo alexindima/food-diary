@@ -1,16 +1,25 @@
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
+using FoodDiary.Application.Contracts.Common.Abstractions.Events;
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
-using System.Data.Common;
-using FoodDiary.Modules.Users.Contracts.Models;
-using FoodDiary.Modules.Users.Domain.Entities;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
-using FoodDiary.Modules.Users.Domain.ValueObjects;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
+using FoodDiary.Modules.Users.Infrastructure.Persistence;
+using FoodDiary.Persistence.Runtime;
+using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Results;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using System.Data.Common;
 
 namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 
@@ -192,7 +201,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
             () => Assert.Equal(user.DesiredWeightKg, tdee.DesiredWeightKg),
             () => Assert.Equal(user.DailyCalorieTarget, tdee.DailyCalorieTarget),
             () => Assert.Equal(user.DailyCalorieTarget, weeklyCheckIn.DailyCalorieTarget),
-            () => Assert.Equal(user.Email, dashboard.Email),
+            () => Assert.Equal(user.Id.Value, dashboard.Id),
             () => Assert.Equal("Asia/Tbilisi", dashboard.TimeZoneId),
             () => Assert.Equal(2050, dashboard.GetCalorieTargetForDate(new DateOnly(2026, 9, 12))),
             () => Assert.Equal(user.DashboardLayoutJson, dashboard.DashboardLayoutJson),
@@ -217,11 +226,18 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Result<UserNotificationProfileModel> notifications = await service.GetAsync(userId, CancellationToken.None);
         Result<UserDashboardProfileModel> dashboard = await service.GetDashboardProfileAsync(userId, CancellationToken.None);
         Result<UserTdeeProfileModel> tdee = await service.GetTdeeProfileAsync(userId, CancellationToken.None);
+        var day = new DateOnly(2026, 3, 8);
+        Result<UserCalendarProfileModel> calendar = await service.GetCalendarProfileAsync(userId);
+        Result<UserDiaryGoalsModel> goals = await service.GetDiaryGoalsAsync(userId, day, day);
+        Result<UserEmailRecipientModel> recipient = await service.GetEmailRecipientAsync(userId, CancellationToken.None);
 
         Assert.Multiple(
             () => Assert.Equal("Authentication.InvalidToken", Failure(ai).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(notifications).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(dashboard).Code),
+            () => Assert.Equal("Authentication.InvalidToken", Failure(calendar).Code),
+            () => Assert.Equal("Authentication.InvalidToken", Failure(goals).Code),
+            () => Assert.Equal("Authentication.InvalidToken", Failure(recipient).Code),
             () => Assert.Equal("Authentication.InvalidToken", Failure(tdee).Code));
     }
 
@@ -248,7 +264,13 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Assert.Equal("en", notifications.Language);
         Assert.Equal(active.HasPassword, notifications.HasPassword);
         Assert.True(notifications.PushNotificationsEnabled);
+        var day = new DateOnly(2026, 3, 8);
+        Assert.Equal(2.5, Success(await service.GetDiaryGoalsAsync(active.Id, day, day)).EffectiveWaterGoal);
+        Assert.Equal("en", Success(await service.GetEmailRecipientAsync(active.Id, CancellationToken.None)).Language);
         foreach (User excluded in new[] { inactive, deleted }) {
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetCalendarProfileAsync(excluded.Id)).Code);
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetDiaryGoalsAsync(excluded.Id, day, day)).Code);
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetEmailRecipientAsync(excluded.Id, CancellationToken.None)).Code);
             Assert.Equal("Authentication.InvalidToken", (await service.EnsureCanAccessAsync(excluded.Id))?.Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetAsync(excluded.Id)).Code);
             Assert.True((await service.GetDashboardProfileAsync(excluded.Id)).IsFailure);
@@ -260,8 +282,99 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Assert.True(context.ChangeTracker.HasChanges());
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetCalendarProfileAsync(active.Id, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetDiaryGoalsAsync(active.Id, day, day, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetEmailRecipientAsync(active.Id, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetHydrationProfileAsync(active.Id, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(active.Id, cancelled.Token));
+    }
+
+    [RequiresDockerFact]
+    public async Task CalendarProfile_PreservesMissingAndInvalidPersistedZoneIds() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("diary-time-zone@example.com", "hash");
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var service = new UserProfileProjectionService(context.Users);
+
+        foreach (string? stored in new[] { null, "Unknown/Zone" }) {
+            await context.Set<UserPreferences>().Where(preferences => preferences.Id == user.Id)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(preferences => preferences.TimeZoneId, stored));
+            UserCalendarProfileModel calendar = Success(await service.GetCalendarProfileAsync(user.Id));
+            Assert.Equal(stored, calendar.TimeZoneId);
+        }
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
+    public async Task ProfileReaders_ShareScopedProjectionAndOnlyReadRequiredColumns() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("narrow-diary@example.com", "hash");
+        user.UpdatePreferences(new UserPreferenceUpdate(language: "ru"));
+        user.SetTimeZone("Asia/Kathmandu");
+        using (DomainTime.Override(new ProfileClock(new DateTime(2026, 3, 7, 12, 0, 0, DateTimeKind.Utc)))) {
+            user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2100, WaterGoal: 2300, CalorieCyclingEnabled: true, SundayCalories: 2400));
+        }
+        seed.Users.Add(user);
+        await seed.SaveChangesAsync();
+        var capture = new QueryCapture();
+        var services = new ServiceCollection();
+        services.AddPersistenceRuntime(new ConfigurationBuilder().Build());
+        services.AddSingleton(Substitute.For<IDomainEventPublisher>());
+        services.AddScoped<SharedPersistenceDbContext>(_ => new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(seed.Database.GetConnectionString()).AddInterceptors(capture).Options));
+        services.AddUsersModule();
+        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        IUserCalendarProfileReadService calendars = scope.ServiceProvider.GetRequiredService<IUserCalendarProfileReadService>();
+        IUserDiaryGoalsReadService goals = scope.ServiceProvider.GetRequiredService<IUserDiaryGoalsReadService>();
+        IUserEmailRecipientReader recipients = scope.ServiceProvider.GetRequiredService<IUserEmailRecipientReader>();
+        IUserDashboardProfileReadService dashboards = scope.ServiceProvider.GetRequiredService<IUserDashboardProfileReadService>();
+        Assert.Same(calendars, dashboards);
+        Assert.Same(calendars, goals);
+        Assert.Same(calendars, recipients);
+
+        UserCalendarProfileModel calendar = Success(await calendars.GetCalendarProfileAsync(user.Id, CancellationToken.None));
+        Assert.Equal(user.Id.Value, calendar.Id);
+        Assert.Equal("Asia/Kathmandu", calendar.TimeZoneId);
+        string calendarSql = Assert.Single(capture.Commands);
+        Assert.Contains("TimeZoneId", calendarSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("DailyCalorieTarget", calendarSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("Email", calendarSql, StringComparison.Ordinal);
+        capture.Commands.Clear();
+
+        var sunday = new DateOnly(2026, 3, 8);
+        UserDiaryGoalsModel diary = Success(await goals.GetDiaryGoalsAsync(user.Id, sunday, sunday.AddDays(1), CancellationToken.None));
+        Assert.Equal(2300, diary.EffectiveWaterGoal);
+        Assert.Equal(2400, diary.CalorieTargets[sunday]);
+        Assert.Equal(2100, diary.CalorieTargets[sunday.AddDays(1)]);
+        string goalSql = Assert.Single(capture.Commands);
+        Assert.Contains("DailyCalorieTarget", goalSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("ProteinTarget", goalSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("Email", goalSql, StringComparison.Ordinal);
+        capture.Commands.Clear();
+
+        UserEmailRecipientModel recipient = Success(await recipients.GetEmailRecipientAsync(user.Id, CancellationToken.None));
+        Assert.Equal(user.Email, recipient.Email);
+        Assert.Equal("ru", recipient.Language);
+        string emailSql = Assert.Single(capture.Commands);
+        Assert.Contains("Email", emailSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("DailyCalorieTarget", emailSql, StringComparison.Ordinal);
+        capture.Commands.Clear();
+
+        UserDashboardProfileModel dashboard = Success(await dashboards.GetDashboardProfileAsync(
+            user.Id, CancellationToken.None, sunday, sunday.AddDays(1)));
+        Assert.Equal(2400, dashboard.GetCalorieTargetForDate(sunday));
+        string dashboardSql = Assert.Single(capture.Commands);
+        Assert.Contains("DashboardLayout", dashboardSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("Email", dashboardSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("Language", dashboardSql, StringComparison.Ordinal);
+        foreach (string sql in new[] { calendarSql, goalSql, emailSql }) {
+            Assert.DoesNotContain("DashboardLayout", sql, StringComparison.Ordinal);
+            Assert.DoesNotContain("Password", sql, StringComparison.Ordinal);
+        }
+        Assert.Empty(scope.ServiceProvider.GetRequiredService<UsersDbContext>().ChangeTracker.Entries());
     }
 
     [RequiresDockerFact]

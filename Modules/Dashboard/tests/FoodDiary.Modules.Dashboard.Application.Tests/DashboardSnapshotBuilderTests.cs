@@ -682,8 +682,6 @@ public sealed class DashboardSnapshotBuilderTests {
     private static DashboardUserContextModel CreateDashboardUserContext(User user) =>
         new(
             user.Id.Value,
-            user.Email,
-            user.Language,
             user.DashboardLayoutJson,
             user.DesiredWeightKg,
             user.DesiredWaistCm,
@@ -977,8 +975,6 @@ public sealed class DashboardSnapshotBuilderTests {
     private static DashboardUserContextModel ToDashboardUserContext(User user) =>
         new(
             user.Id.Value,
-            user.Email,
-            user.Language,
             user.DashboardLayoutJson,
             user.DesiredWeightKg,
             user.DesiredWaistCm,

@@ -2,8 +2,9 @@ using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Notifications.Application.Commands.UpdateNotificationPreferences;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationPreferences;
+using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Application.Services;
 using FoodDiary.Modules.Users.Domain.Entities;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using FoodDiary.Modules.Notifications.Application.Models;
@@ -122,15 +123,7 @@ public partial class NotificationsFeatureTests {
         Error error = Errors.Validation.Invalid("Notifications", "Could not update preferences.");
         IUserNotificationProfileService preferencesService = Substitute.For<IUserNotificationProfileService>();
         preferencesService
-            .GetAsync(user.Id, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(Result.Success(new UserNotificationProfileModel(user.Id, HasPassword: true, Language: null,
-                PushNotificationsEnabled: false,
-                FastingPushNotificationsEnabled: true,
-                SocialPushNotificationsEnabled: false,
-                FastingCheckInReminderHours: 12,
-                FastingCheckInFollowUpReminderHours: 20))));
-        preferencesService
-            .UpdatePreferencesAsync(user.Id, Arg.Any<UserPreferenceUpdate>(), Arg.Any<CancellationToken>())
+            .UpdatePreferencesAsync(user.Id, Arg.Any<UserNotificationPreferenceUpdate>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(error)));
         RecordingAuditLogger auditLogger = new();
         var handler = new UpdateNotificationPreferencesCommandHandler(preferencesService, auditLogger, Substitute.For<ICurrentUserAccessService>());
@@ -145,15 +138,32 @@ public partial class NotificationsFeatureTests {
     }
 
     [Fact]
-    public async Task UpdateNotificationPreferences_WhenCurrentPreferencesFail_ReturnsFailureWithoutAuditLog() {
+    public async Task UpdateNotificationPreferences_WhenUserDisappearsAfterAccessCheck_DoesNotWriteOrAudit() {
+        User user = CreateUser();
+        IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
+        IUserWriteRepository writer = Substitute.For<IUserWriteRepository>();
+        var audit = new RecordingAuditLogger();
+        var handler = new UpdateNotificationPreferencesCommandHandler(
+            new UserNotificationProfileService(lookup, writer), audit, CreateNotificationUserAccessService(user));
+
+        Result<NotificationPreferencesModel> result = await handler.Handle(
+            new UpdateNotificationPreferencesCommand(user.Id.Value, PushNotificationsEnabled: true,
+                FastingPushNotificationsEnabled: null, SocialPushNotificationsEnabled: null,
+                FastingCheckInReminderHours: 20, FastingCheckInFollowUpReminderHours: null), CancellationToken.None);
+
+        ResultAssert.Failure(result, "Authentication.InvalidToken");
+        await lookup.Received(1).GetByIdAsync(user.Id, Arg.Any<CancellationToken>());
+        await writer.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
+        Assert.Equal(string.Empty, audit.Action);
+    }
+
+    [Fact]
+    public async Task UpdateNotificationPreferences_WhenAccessFails_DoesNotUpdateOrAudit() {
         var userId = UserId.New();
         Error error = AuthenticationErrors.InvalidToken;
         IUserNotificationProfileService preferencesService = Substitute.For<IUserNotificationProfileService>();
-        preferencesService
-            .GetAsync(userId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(error)));
         ICurrentUserAccessService accessService = Substitute.For<ICurrentUserAccessService>();
-        accessService.EnsureCanAccessAsync(userId, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Error?>(null));
+        accessService.EnsureCanAccessAsync(userId, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Error?>(error));
         RecordingAuditLogger auditLogger = new();
         var handler = new UpdateNotificationPreferencesCommandHandler(preferencesService, auditLogger, accessService);
 
@@ -164,12 +174,12 @@ public partial class NotificationsFeatureTests {
         ResultAssert.Failure(result);
         Assert.Equal(error, result.Error);
         Assert.Equal(string.Empty, auditLogger.Action);
-        await preferencesService.DidNotReceive().UpdatePreferencesAsync(Arg.Any<UserId>(), Arg.Any<UserPreferenceUpdate>(), Arg.Any<CancellationToken>());
+        await preferencesService.DidNotReceive().UpdatePreferencesAsync(Arg.Any<UserId>(), Arg.Any<UserNotificationPreferenceUpdate>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task GetNotificationPreferences_WhenProfileMissing_ReturnsAccessFailure() {
-        IUserNotificationProfileService userProfileService = Substitute.For<IUserNotificationProfileService>();
+        IUserNotificationProfileReadService userProfileService = Substitute.For<IUserNotificationProfileReadService>();
         userProfileService.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(AuthenticationErrors.InvalidToken)));
         var handler = new GetNotificationPreferencesQueryHandler(userProfileService, Substitute.For<ICurrentUserAccessService>());
@@ -182,7 +192,7 @@ public partial class NotificationsFeatureTests {
     public async Task GetNotificationPreferences_WithDeletedUser_ReturnsAccountDeleted() {
         User user = CreateUser(email: "deleted-notifications@example.com");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new GetNotificationPreferencesQueryHandler(CreateNotificationPreferencesService(user), CreateNotificationUserAccessService(user));
+        var handler = new GetNotificationPreferencesQueryHandler(CreateNotificationProfileService(user), CreateNotificationUserAccessService(user));
 
         Result<NotificationPreferencesModel> result = await handler.Handle(new GetNotificationPreferencesQuery(user.Id.Value), CancellationToken.None);
 
@@ -193,7 +203,7 @@ public partial class NotificationsFeatureTests {
     [Fact]
     public async Task GetNotificationPreferences_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new GetNotificationPreferencesQueryHandler(
-            CreateNotificationPreferencesService(CreateUser()),
+            CreateNotificationProfileService(CreateUser()),
             CreateNotificationUserAccessService(CreateUser()));
 
         Result<NotificationPreferencesModel> result = await handler.Handle(new GetNotificationPreferencesQuery(Guid.Empty), CancellationToken.None);

@@ -305,9 +305,6 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
 
         public Task SendAccountCreatedAsync(AccountCreatedMessage message, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
-
-        public Task SendTestEmailAsync(TestEmailMessage message, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
     }
 
     [ExcludeFromCodeCoverage]

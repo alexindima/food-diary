@@ -662,7 +662,7 @@ public sealed class WebPushNotificationSenderTests {
         new(subscriptionRepository, subscriptionRepository, new UserNotificationProfileAdapter(userRepository));
 
     [ExcludeFromCodeCoverage]
-    private sealed class UserNotificationProfileAdapter(IUserRepository repository) : IUserNotificationProfileService {
+    private sealed class UserNotificationProfileAdapter(IUserRepository repository) : IUserNotificationProfileReadService {
         public async Task<Result<UserNotificationProfileModel>> GetAsync(
             UserId userId,
             CancellationToken cancellationToken = default) {
@@ -673,12 +673,6 @@ public sealed class WebPushNotificationSenderTests {
 
             return Result.Success(ToNotificationProfile(user));
         }
-
-        public Task<Result<UserNotificationProfileModel>> UpdatePreferencesAsync(
-            UserId userId,
-            UserPreferenceUpdate update,
-            CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
     }
 
     private static UserNotificationProfileModel ToNotificationProfile(User user) =>
