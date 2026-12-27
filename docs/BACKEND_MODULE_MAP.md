@@ -282,6 +282,26 @@ The trial start in this evidence identifies the original trial even if no worker
 trial-only enrollment. Use a fresh scope per reservation. WeeklyCheckIn stores one report per trial or
 local Monday. A paid week sharing four whole local days links to the trial and cannot run separately.
 
+For a closed reservation, call `WeeklyAnalysisPreparation.PrepareAsync` in its own scope. It checks the
+original consent before reading and again under the owner lock before saving. Meals and historical daily
+goals share one repeatable read. Each period allows 100 meals and 400 source items, with names up to
+100 characters and units up to 32. Oversized current data or input over 32 KiB stops generation with
+`input_limit`. An oversized optional comparison is omitted in full. A provider adapter must still bound
+the final prompt and response tokens.
+
+A comparison requires a full local day, two different logged times, a known nutrient and a positive
+goal for that date. Four comparable dates support a metric and six support full coverage for that metric.
+The product tolerances are 10% for calories and protein, 15% for fat and carbs, and 20% for fiber.
+Weekly comparisons use at least four matching weekdays and differences from each day's own goal.
+Trial reports skip the previous week. Food repetition can support a limited review across four or more
+logged dates even with sparse goal coverage. Check `PreparedAnalysis.Input` before generation. Empty
+and insufficient diaries have no input and their coverage level distinguishes the two cases.
+
+Reports retain display facts, cutoff and a version of the dated input. The detailed diary stays in
+memory during preparation. `HasChangedAsync` lets the owner check for later edits without changing the
+report. A retry can reuse an unchanged input with its original cutoff. A changed input cannot replace
+the saved version.
+
 Withdrawal or account closure cancels pending work in the same database transaction. Hard account
 deletion cascades to coverage evidence and reports. Subscription expiry alone does not delete reports.
 Before pilot, agree on retention and export of results and coverage, deletion after withdrawal of health

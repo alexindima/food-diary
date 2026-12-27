@@ -19,6 +19,11 @@ internal sealed record WeeklyAnalysisPeriod {
     public DateTime StartUtc { get; }
     public DateTime EndUtc { get; }
 
+    public static WeeklyAnalysisPeriod? Restore(WeeklyNutritionAnalysis report) =>
+        LocalCalendar.TryResolve(report.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)
+            ? new WeeklyAnalysisPeriod(report.LocalStart, zone, report.StartUtc, report.EndUtc)
+            : null;
+
     public static WeeklyAnalysisPeriod? Week(DateOnly monday, string? zoneId) {
         if (monday.DayOfWeek != DayOfWeek.Monday) {
             throw new ArgumentException("Expected a local Monday.", nameof(monday));

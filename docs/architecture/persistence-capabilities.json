@@ -1609,7 +1609,7 @@
         "context:CreateModuleContext"
       ],
       "reason": "Creates the scoped WeeklyCheckIn context through the shared factory without taking ownership of the transaction.",
-      "technicalSourceSha256": "edd480e3fe515c7c7492488c29899caab8e31ceec6bd6fb7ce73f2677a2a685f"
+      "technicalSourceSha256": "bc2e1c500443f7cf417b4343b376be0443fc4c57b51d52d617a758488723319d"
     },
     "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalTransactionRunner.cs": {
       "module": "WeeklyGoals",

@@ -1,9 +1,19 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Meals.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.ValueObjects;
+using FoodDiary.Modules.Meals.Infrastructure;
+using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Entities;
+using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Infrastructure;
+using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 using FoodDiary.Modules.WeeklyCheckIn.Infrastructure;
@@ -166,6 +176,114 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.True(await CanProcessAsync(active, user, Assert.IsType<Guid>(result.WeekId)));
     }
 
+    [RequiresDockerFact]
+    public async Task Preparation_UsesOneSnapshotAndPreservesItAfterConcurrentEdits() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, Meal[] meals) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(8));
+        await using ServiceProvider provider = CreateServices(db, clock, beforeGoals: async token => {
+            using IDisposable change = DomainTime.Override(new Clock(Monday.AddDays(3)));
+            user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2500));
+            meals[6].ApplyNutrition(new MealNutritionUpdate(700, 20, 25, 40, 5, 0, IsAutoCalculated: false));
+            await db.SaveChangesAsync(token);
+        });
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        WeeklyAnalysisPreparation service = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisPreparation>();
+        PreparedAnalysis prepared = Assert.IsType<PreparedAnalysis>(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        AnalysisDay day = Assert.IsType<AnalysisInput>(prepared.Input).Days[3];
+        Assert.Equal(1000, day.Recorded?.Calories);
+        Assert.Equal(2000, day.Goal?.Calories);
+        Assert.True(await service.HasChangedAsync(user.Id, id, CancellationToken.None));
+        Assert.Null(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
+        Assert.Equal(prepared.DataVersion, saved.DataVersion);
+        Assert.DoesNotContain("meals", saved.FactsJson!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [RequiresDockerFact]
+    public async Task Preparation_EmptyDiaryStopsWithoutInputAndOnlyOwnerCanCheckForChanges() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        User user = Enroll();
+        User other = Enroll();
+        user.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
+        db.Users.AddRange(user, other);
+        await db.SaveChangesAsync();
+        var clock = new Clock(Monday.AddDays(8));
+        await using ServiceProvider provider = CreateServices(db, clock);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        WeeklyAnalysisPreparation service = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisPreparation>();
+        Assert.Null(await service.PrepareAsync(other.Id, id, CancellationToken.None));
+        PreparedAnalysis prepared = Assert.IsType<PreparedAnalysis>(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        Assert.Null(prepared.Input);
+        clock.Now = clock.Now.AddHours(1);
+        Assert.False(await service.HasChangedAsync(user.Id, id, CancellationToken.None));
+        Assert.Null(await service.HasChangedAsync(other.Id, id, CancellationToken.None));
+        Assert.Null(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
+        Assert.Equal(AnalysisStatus.InsufficientData, saved.Status);
+    }
+
+    [RequiresDockerFact]
+    public async Task Preparation_ReplayRetainsOriginalCutoffAndNoticesGoalOnlyEdit() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(8));
+        await using ServiceProvider provider = CreateServices(db, clock);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        WeeklyAnalysisPreparation service = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisPreparation>();
+        PreparedAnalysis first = Assert.IsType<PreparedAnalysis>(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        Assert.Equal(clock.Now, first.CutoffUtc);
+        clock.Now = clock.Now.AddHours(1);
+        PreparedAnalysis replay = Assert.IsType<PreparedAnalysis>(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        Assert.Equal(first.DataVersion, replay.DataVersion);
+        Assert.Equal(first.CutoffUtc, replay.CutoffUtc);
+        Assert.False(await service.HasChangedAsync(user.Id, id, CancellationToken.None));
+        using IDisposable change = DomainTime.Override(new Clock(Monday.AddDays(4)));
+        user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2300));
+        await db.SaveChangesAsync();
+        Assert.True(await service.HasChangedAsync(user.Id, id, CancellationToken.None));
+    }
+
+    [RequiresDockerFact]
+    public async Task Preparation_WithdrawalBetweenReadsPreventsRecordingAnySnapshot() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(8));
+        await using ServiceProvider provider = CreateServices(db, clock, beforeGoals: async token => {
+            const PrivacyConsentPurpose purpose = PrivacyConsentPurpose.WeeklyNutritionAnalysis;
+            user.RecordPrivacyConsent(purpose, granted: false, PrivacyNoticeVersions.ForPurpose(purpose), clock.Now);
+            await db.SaveChangesAsync(token);
+        });
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        WeeklyAnalysisPreparation service = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisPreparation>();
+        Assert.Null(await service.PrepareAsync(user.Id, id, CancellationToken.None));
+        WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
+        Assert.Equal(AnalysisStatus.Cancelled, saved.Status);
+        Assert.Null(saved.DataVersion);
+        Assert.Null(saved.FactsJson);
+    }
+
+    private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db) {
+        User user = Enroll();
+        user.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
+        using (DomainTime.Override(new Clock(Monday))) {
+            user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2000));
+        }
+        db.Users.Add(user);
+        Meal[] meals = [.. Enumerable.Range(0, 12).Select(i => Meal.Create(user.Id, Monday.AddDays(i / 2).AddHours(8 + (8 * (i % 2)))))];
+        foreach (Meal meal in meals) {
+            meal.ApplyNutrition(new MealNutritionUpdate(500, 20, 25, 40, 5, 0, IsAutoCalculated: false));
+        }
+        db.Meals.AddRange(meals);
+        await db.SaveChangesAsync();
+
+        return (user, meals);
+    }
+
     private static User Enroll() {
         var user = User.Create($"weekly-{Guid.NewGuid():N}@example.com", "hash");
         user.SetLanguage("ru");
@@ -180,16 +298,22 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     private static void Accept(User user, PrivacyConsentPurpose purpose, DateTime now) =>
         user.RecordPrivacyConsent(purpose, granted: true, PrivacyNoticeVersions.ForPurpose(purpose), now);
 
-    private static ServiceProvider CreateServices(FoodDiaryDbContext context, Clock clock, DateTime? enabled = null) {
+    private static ServiceProvider CreateServices(FoodDiaryDbContext context, Clock clock, DateTime? enabled = null,
+        Func<CancellationToken, Task>? beforeGoals = null) {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(clock);
         services.AddInfrastructure(new ConfigurationBuilder().AddInMemoryCollection(
             new Dictionary<string, string?>(StringComparer.Ordinal) {
                 ["ConnectionStrings:DefaultConnection"] = context.Database.GetConnectionString(),
             }).Build());
+        services.AddMealsPersistence();
         services.AddUsersPersistence().AddWeeklyAnalysisPersistence(new WeeklyAnalysisOptions {
             EnabledFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
         });
+        if (beforeGoals is not null) {
+            services.AddScoped<IUserDailyGoalsReadService>(provider =>
+                new InterleavingGoals(provider.GetRequiredService<UserProfileProjectionService>(), beforeGoals));
+        }
         services.Replace(ServiceDescriptor.Singleton(Substitute.For<IDomainEventPublisher>()));
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
@@ -202,6 +326,21 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     private static async Task<bool> CanProcessAsync(ServiceProvider provider, User user, Guid reportId) {
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisRegistry>().CanProcessAsync(user.Id, reportId, CancellationToken.None);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class InterleavingGoals(IUserDailyGoalsReadService inner, Func<CancellationToken, Task> edit)
+        : IUserDailyGoalsReadService {
+        private bool _edited;
+
+        public async Task<IReadOnlyDictionary<DateOnly, UserDailyGoals>> GetDailyGoalsAsync(UserId userId,
+            IReadOnlyCollection<DateOnly> dates, CancellationToken cancellationToken) {
+            if (!_edited) {
+                _edited = true;
+                await edit(cancellationToken);
+            }
+            return await inner.GetDailyGoalsAsync(userId, dates, cancellationToken);
+        }
     }
 
     [ExcludeFromCodeCoverage]

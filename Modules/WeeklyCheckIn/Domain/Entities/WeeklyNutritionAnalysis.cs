@@ -20,14 +20,14 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public DateTime? NextAttemptAtUtc { get; private set; }
     public int Attempt { get; private init; }
     public DateTime? LeaseUntilUtc { get; private set; }
-    public string? FailureCode { get; private init; }
-    public string? DataVersion { get; private init; }
+    public string? FailureCode { get; private set; }
+    public string? DataVersion { get; private set; }
     public string? PromptVersion { get; private init; }
     public string? SchemaVersion { get; private init; }
     public string? Model { get; private init; }
     public Guid? UsageId { get; private init; }
     public string? VerifiedResultJson { get; private init; }
-    public string? FactsJson { get; private init; }
+    public string? FactsJson { get; private set; }
     public DateTime? CompletedAtUtc { get; private init; }
     public DateTime? ViewedAtUtc { get; private init; }
 
@@ -76,6 +76,32 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public bool CanProcess(Guid? currentConsentId, DateTime nowUtc) =>
         ConsentId == currentConsentId && EndUtc <= nowUtc && Status is
             AnalysisStatus.Pending or AnalysisStatus.Processing or AnalysisStatus.RetryScheduled;
+
+    public void RecordSnapshot(string version, string displayFacts, bool sufficient, DateTime nowUtc) {
+        EnsureUnprepared(nowUtc);
+        string dataVersion = DomainGuard.RequiredText(version, 128, nameof(version));
+        ArgumentException.ThrowIfNullOrWhiteSpace(displayFacts);
+        DataVersion = dataVersion;
+        FactsJson = displayFacts;
+        if (!sufficient) {
+            Status = AnalysisStatus.InsufficientData;
+        }
+        SetModified(nowUtc);
+    }
+
+    public void RejectOversizedSnapshot(DateTime nowUtc) {
+        EnsureUnprepared(nowUtc);
+        Status = AnalysisStatus.Failed;
+        FailureCode = "input_limit";
+        SetModified(nowUtc);
+    }
+
+    private void EnsureUnprepared(DateTime nowUtc) {
+        DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc));
+        if (Status != AnalysisStatus.Pending || DataVersion is not null || EndUtc > nowUtc) {
+            throw new InvalidOperationException("Only a closed pending period can receive its first snapshot.");
+        }
+    }
 
     public void Cancel(DateTime nowUtc) {
         if (Status is not (AnalysisStatus.Pending or AnalysisStatus.Processing or AnalysisStatus.RetryScheduled)) {

@@ -15,6 +15,8 @@ public static class ModuleRegistration {
             .CreateModuleContext<WeeklyCheckInDbContext>(db => new WeeklyCheckInDbContext(db)));
         services.AddScoped<IWeeklyAnalysisStore, WeeklyAnalysisStore>();
         services.AddScoped<WeeklyAnalysisRegistry>();
+        services.AddScoped<AnalysisSnapshotBuilder>();
+        services.AddScoped<WeeklyAnalysisPreparation>();
         return services;
     }
 }
