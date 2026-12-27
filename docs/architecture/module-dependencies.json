@@ -154,9 +154,11 @@
       "Users"
     ],
     "WeeklyCheckIn": [
+      "Ai",
       "BodyMetrics",
       "Hydration",
       "Meals",
+      "Notifications",
       "Users"
     ],
     "WeeklyGoals": [
@@ -319,9 +321,11 @@
       "Users"
     ],
     "WeeklyCheckIn": [
+      "Ai",
       "BodyMetrics",
       "Hydration",
       "Meals",
+      "Notifications",
       "Users"
     ],
     "WeeklyGoals": [

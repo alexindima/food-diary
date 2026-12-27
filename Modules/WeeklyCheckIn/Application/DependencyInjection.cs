@@ -1,6 +1,7 @@
 using FluentValidation;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,7 @@ public static class DependencyInjection {
         services.AddScoped<WeeklyAnalysisScheduler>();
         services.AddScoped<WeeklyAnalysisProcessor>();
         services.AddScoped<WeeklyAnalysisDelivery>();
+        services.AddScoped<IWeeklyAnalysisPushEligibility>(provider => provider.GetRequiredService<WeeklyAnalysisDelivery>());
         services.AddScoped<AnalysisSnapshotBuilder>();
         services.AddScoped<WeeklyAnalysisPreparation>();
         services.AddScoped<IWeeklyReportSource, WeeklyReportSource>();

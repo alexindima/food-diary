@@ -485,6 +485,34 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     }
 
     [RequiresDockerFact]
+    public async Task Notification_RechecksOwnerOriginalConsentAndLocalWindowAfterTrialExpiry() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db, trial: true);
+        var clock = new Clock(Monday.AddDays(8));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: WeeklyClient());
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
+        Assert.True(await ProcessAsync(provider));
+
+        async Task<WeeklyAnalysisPushDecision> CheckAsync(Guid reportId) {
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IWeeklyAnalysisPushEligibility>()
+                .CheckAsync(user.Id, reportId, CancellationToken.None);
+        }
+
+        Assert.Equal(WeeklyAnalysisPushDecision.Defer(clock.Now.AddHours(9)), await CheckAsync(id));
+        clock.Now = clock.Now.AddHours(9);
+        Assert.Equal(WeeklyAnalysisPushDecision.Send, await CheckAsync(id));
+        Assert.Equal(WeeklyAnalysisPushDecision.Skip, await CheckAsync(Guid.NewGuid()));
+        clock.Now = clock.Now.AddHours(12);
+        Assert.Equal(WeeklyAnalysisPushDecision.Defer(clock.Now.AddHours(12)), await CheckAsync(id));
+        user.RecordPrivacyConsent(PrivacyConsentPurpose.WeeklyNutritionAnalysis, granted: false,
+            PrivacyNoticeVersions.WeeklyNutritionAnalysis, clock.Now);
+        await db.SaveChangesAsync();
+        clock.Now = clock.Now.AddHours(12);
+        Assert.Equal(WeeklyAnalysisPushDecision.Skip, await CheckAsync(id));
+    }
+
+    [RequiresDockerFact]
     public async Task Notification_PaidReportIsReadyBeforeNineButNoticeWaitsForLocalMorning() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         (User user, _) = await SeedDiaryAsync(db);
