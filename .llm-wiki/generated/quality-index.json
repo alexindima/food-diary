@@ -23946,11 +23946,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/privacy-consent.facade.ts",
-      "nonBlankLines": 252,
+      "nonBlankLines": 254,
       "decisionPoints": 46,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 74.04
+      "structuralRiskScore": 74.08
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/privacy-notice-version.ts",

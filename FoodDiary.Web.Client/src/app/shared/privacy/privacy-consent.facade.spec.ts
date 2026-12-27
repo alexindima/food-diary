@@ -87,6 +87,28 @@ describe('PrivacyConsentFacade initial load', () => {
     });
 });
 
+describe('Weekly nutrition analysis consent', () => {
+    it('uses the separate weekly notice and confirms the saved choice', async () => {
+        const state = { ...emptyState, weeklyAnalysisNoticeVersion: WEEKLY_ANALYSIS_NOTICE_VERSION };
+        users.getPrivacy.mockReturnValueOnce(of(state));
+        users.updatePrivacy.mockImplementationOnce(() => {
+            users.getPrivacy.mockReturnValue(of({ ...state, weeklyAnalysisAcceptedAtUtc: '2026-12-27T03:00:00Z' }));
+            return of(undefined);
+        });
+        expect(await service.chooseAsync(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true)).toBe(true);
+        expect(users.updatePrivacy).toHaveBeenCalledWith(
+            PrivacyConsentPurpose.WeeklyNutritionAnalysis,
+            true,
+            WEEKLY_ANALYSIS_NOTICE_VERSION,
+        );
+    });
+
+    it('does not substitute the ordinary AI notice for weekly analysis', async () => {
+        expect(await service.chooseAsync(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true)).toBe(false);
+        expect(users.updatePrivacy).not.toHaveBeenCalled();
+    });
+});
+
 describe('PrivacyConsentFacade', () => {
     it('shares one dialog and one recorded consent across simultaneous health actions', async () => {
         const first = service.ensureHealthConsentAsync(true);
@@ -101,22 +123,6 @@ describe('PrivacyConsentFacade', () => {
         users.getPrivacy.mockReturnValue(of({ ...emptyState, noticeVersion: 'future-notice' }));
         expect(await service.ensureHealthConsentAsync()).toBe(false);
         expect(dialogs.open).not.toHaveBeenCalled();
-        expect(users.updatePrivacy).not.toHaveBeenCalled();
-    });
-
-    it('uses the separate weekly notice and confirms the saved choice', async () => {
-        const state = { ...emptyState, weeklyAnalysisNoticeVersion: WEEKLY_ANALYSIS_NOTICE_VERSION };
-        users.getPrivacy.mockReturnValueOnce(of(state));
-        users.updatePrivacy.mockImplementationOnce(() => {
-            users.getPrivacy.mockReturnValue(of({ ...state, weeklyAnalysisAcceptedAtUtc: '2026-12-27T03:00:00Z' }));
-            return of(undefined);
-        });
-        expect(await service.chooseAsync(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true)).toBe(true);
-        expect(users.updatePrivacy).toHaveBeenCalledWith(4, true, WEEKLY_ANALYSIS_NOTICE_VERSION);
-    });
-
-    it('does not substitute the ordinary AI notice for weekly analysis', async () => {
-        expect(await service.chooseAsync(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true)).toBe(false);
         expect(users.updatePrivacy).not.toHaveBeenCalled();
     });
 

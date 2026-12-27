@@ -174,7 +174,9 @@ export class PrivacyConsentFacade {
     }
 
     private checkNotice(state: UserPrivacyState, weekly = false): boolean {
-        if (weekly ? state.weeklyAnalysisNoticeVersion === WEEKLY_ANALYSIS_NOTICE_VERSION : state.noticeVersion === PRIVACY_NOTICE_VERSION) {
+        if (
+            weekly ? state.weeklyAnalysisNoticeVersion === WEEKLY_ANALYSIS_NOTICE_VERSION : state.noticeVersion === PRIVACY_NOTICE_VERSION
+        ) {
             return true;
         }
         this.failedState.set(true);
