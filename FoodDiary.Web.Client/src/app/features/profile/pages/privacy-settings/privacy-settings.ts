@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiIconComponent, FdUiInlineAlertComponent } from 'fd-ui-kit';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
@@ -25,7 +26,6 @@ import { PrivacyMarketingSettingsComponent } from '../../components/privacy-mark
         TranslatePipe,
         FdUiCardComponent,
         FdUiIconComponent,
-        FdUiInlineAlertComponent,
         FdPageContainerDirective,
         PageBodyComponent,
         PageHeaderComponent,
@@ -45,11 +45,69 @@ import { PrivacyMarketingSettingsComponent } from '../../components/privacy-mark
 export class PrivacySettingsComponent {
     protected readonly privacy = inject(PrivacyConsentFacade);
     protected readonly cycle = inject(CyclePrivacyFacade);
+    private readonly toasts = inject(FdUiToastService);
+    private readonly translate = inject(TranslateService);
+    private readonly destroyRef = inject(DestroyRef);
     private readonly language = injectCurrentLanguage();
     public readonly section = input<string>();
     protected readonly policyPath = computed(() => localizedPublicPath('/privacy-policy', this.language() === 'ru' ? 'ru' : 'en'));
 
     public constructor() {
         void this.privacy.loadAsync();
+        this.watchLoadErrors();
+        effect(onCleanup => {
+            const reload = this.privacy.needsReload();
+            if (!reload && !this.privacy.actionFailed()) {
+                return;
+            }
+            this.language();
+            const toast = untracked(() =>
+                reload
+                    ? this.toasts.open(this.translate.instant('PRIVACY_CHOICES.RELOAD'), { appearance: 'warning', duration: 0 })
+                    : this.toasts.error(this.translate.instant('PRIVACY_CHOICES.ERROR')),
+            );
+            onCleanup(() => {
+                toast.dismiss();
+            });
+        });
+    }
+
+    private watchLoadErrors(): void {
+        let active: FdUiToastRef | undefined;
+        this.destroyRef.onDestroy(() => {
+            active?.dismiss();
+        });
+        effect(() => {
+            const privacyFailed = this.privacy.loadFailed();
+            const cycleFailed = this.cycle.failed();
+            if (!privacyFailed && !cycleFailed) {
+                untracked(() => active?.dismiss());
+                active = undefined;
+                return;
+            }
+            this.language();
+            const key = privacyFailed ? 'PRIVACY_CHOICES.LOAD_ERROR' : 'PRIVACY_CHOICES.CYCLE_LOAD_ERROR';
+            const toast = untracked(() =>
+                this.toasts.error(this.translate.instant(key), {
+                    key: 'privacy-settings-load',
+                    action: this.translate.instant('ERRORS.RETRY'),
+                }),
+            );
+            if (toast !== active) {
+                active = toast;
+                toast.onAction().subscribe(() => {
+                    this.retryFailedLoads();
+                });
+            }
+        });
+    }
+
+    private retryFailedLoads(): void {
+        if (this.privacy.loadFailed()) {
+            void this.privacy.loadAsync();
+        }
+        if (this.cycle.failed()) {
+            this.cycle.retry();
+        }
     }
 }

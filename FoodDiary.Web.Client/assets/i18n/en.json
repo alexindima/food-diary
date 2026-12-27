@@ -39,6 +39,7 @@
         "CYCLE_EXTENDED": "Extended export",
         "CYCLE_DOWNLOAD": "Download CSV",
         "CYCLE_HEALTH_REQUIRED": "To change cycle consent or download a CSV, give consent under “Diary and health”. You can still delete your cycle data without it.",
+        "LOAD_ERROR": "Could not load your privacy settings.",
         "CYCLE_LOAD_ERROR": "Could not load your cycle privacy settings.",
         "CYCLE_DELETE_SUCCESS": "Cycle data deleted",
         "CYCLE_SAVE_ERROR": "Could not change your consent. Please try again.",

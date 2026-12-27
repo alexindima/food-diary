@@ -7,8 +7,8 @@
     "outputs": 742,
     "apiCalls": 359,
     "templatesWithTranslations": 458,
-    "translationKeys": 2636,
-    "consumerEdges": 1714,
+    "translationKeys": 2634,
+    "consumerEdges": 1713,
     "consumedComponents": 434,
     "unconsumedComponents": 198
   },
@@ -31472,11 +31472,7 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
       "keys": [
-        "ERRORS.RETRY",
         "PRIVACY_CHOICES.CONSENTS",
-        "PRIVACY_CHOICES.CYCLE_LOAD_ERROR",
-        "PRIVACY_CHOICES.ERROR",
-        "PRIVACY_CHOICES.RELOAD",
         "PRIVACY_CHOICES.TITLE",
         "USER_MANAGE.PRIVACY_POLICY_LINK"
       ]
@@ -49256,22 +49252,6 @@
         "title"
       ],
       "outputsHandled": []
-    },
-    {
-      "component": "FdUiInlineAlertComponent",
-      "selector": "fd-ui-inline-alert",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
-      "consumerFeature": "profile",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 3,
-      "inputsUsed": [
-        "message",
-        "primaryActionLabel",
-        "severity"
-      ],
-      "outputsHandled": [
-        "primaryAction"
-      ]
     },
     {
       "component": "FdUiInlineAlertComponent",

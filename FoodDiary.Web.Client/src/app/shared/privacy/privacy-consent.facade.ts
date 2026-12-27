@@ -28,8 +28,11 @@ export class PrivacyConsentFacade {
     public readonly state = this.stateState.asReadonly();
     private readonly busyState = signal(false);
     public readonly busy = this.busyState.asReadonly();
-    private readonly failedState = signal(false);
-    public readonly failed = this.failedState.asReadonly();
+    private readonly loadFailedState = signal(false);
+    public readonly loadFailed = this.loadFailedState.asReadonly();
+    private readonly actionFailedState = signal(false);
+    public readonly actionFailed = this.actionFailedState.asReadonly();
+    public readonly failed = computed(() => this.loadFailed() || this.actionFailed());
     public readonly needsReload = computed(() => {
         const state = this.state();
         return state !== null && state.noticeVersion !== PRIVACY_NOTICE_VERSION;
@@ -67,7 +70,7 @@ export class PrivacyConsentFacade {
     public async downloadAsync(): Promise<void> {
         const session = this.sessionVersion;
         this.busyState.set(true);
-        this.failedState.set(false);
+        this.actionFailedState.set(false);
         try {
             const { ExportService } = await import('../api/export.service');
             if (session === this.sessionVersion) {
@@ -75,7 +78,7 @@ export class PrivacyConsentFacade {
             }
         } catch {
             if (session === this.sessionVersion) {
-                this.failedState.set(true);
+                this.actionFailedState.set(true);
             }
         } finally {
             if (session === this.sessionVersion) {
@@ -91,7 +94,8 @@ export class PrivacyConsentFacade {
         this.healthDialog = null;
         dialog?.close();
         this.stateState.set(null);
-        this.failedState.set(false);
+        this.loadFailedState.set(false);
+        this.actionFailedState.set(false);
         this.busyState.set(false);
         this.marketing.accountSyncFailed.set(false);
     }
@@ -109,11 +113,14 @@ export class PrivacyConsentFacade {
 
     public async loadAsync(): Promise<void> {
         const session = this.sessionVersion;
-        this.failedState.set(false);
+        this.loadFailedState.set(false);
+        this.actionFailedState.set(false);
         try {
             await this.readPrivacyAsync();
         } catch {
-            this.failCurrentSession(session);
+            if (session === this.sessionVersion) {
+                this.loadFailedState.set(true);
+            }
         }
     }
 
@@ -121,6 +128,7 @@ export class PrivacyConsentFacade {
         const session = this.sessionVersion;
         const state = await firstValueFrom(this.users.getPrivacy());
         if (session === this.sessionVersion) {
+            this.loadFailedState.set(false);
             this.stateState.set(state);
         }
         return state;
@@ -131,11 +139,13 @@ export class PrivacyConsentFacade {
         const userId = this.users.user()?.id;
         this.markPendingWithdrawal(purpose, granted, userId);
         this.busyState.set(true);
-        this.failedState.set(false);
+        this.actionFailedState.set(false);
         try {
             return await this.saveChoiceAsync(purpose, granted, session, userId);
         } catch {
-            this.failCurrentSession(session);
+            if (session === this.sessionVersion) {
+                this.actionFailedState.set(true);
+            }
             return false;
         } finally {
             if (session === this.sessionVersion) {
@@ -175,14 +185,8 @@ export class PrivacyConsentFacade {
         if (state.noticeVersion === PRIVACY_NOTICE_VERSION) {
             return true;
         }
-        this.failedState.set(true);
+        this.actionFailedState.set(true);
         return false;
-    }
-
-    private failCurrentSession(session: number): void {
-        if (session === this.sessionVersion) {
-            this.failedState.set(true);
-        }
     }
 
     public async ensureHealthConsentAsync(forceReview = false, data?: HealthConsentDialogData): Promise<boolean> {
@@ -203,7 +207,7 @@ export class PrivacyConsentFacade {
     private async checkHealthConsentAsync(forceReview: boolean, data?: HealthConsentDialogData): Promise<boolean> {
         const session = this.sessionVersion;
         try {
-            this.failedState.set(false);
+            this.actionFailedState.set(false);
             const state = await this.readPrivacyAsync();
             if (session !== this.sessionVersion) {
                 return false;
@@ -220,7 +224,7 @@ export class PrivacyConsentFacade {
             return await this.reviewHealthAsync(session, data);
         } catch {
             if (session === this.sessionVersion) {
-                this.failedState.set(true);
+                this.actionFailedState.set(true);
             }
             return false;
         }
