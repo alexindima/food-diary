@@ -11,7 +11,8 @@ public readonly record struct UserPreferenceUpdate(
     bool? SocialPushNotificationsEnabled = null,
     string? SurfaceStyle = null,
     string? MeasurementSystem = null,
-    PersonalReminderUpdate PersonalReminders = default) {
+    PersonalReminderUpdate PersonalReminders = default,
+    bool? WeeklyAnalysisPushEnabled = null) {
     public int? FastingCheckInReminderHours => ReminderDelays.FirstHours;
     public int? FastingCheckInFollowUpReminderHours => ReminderDelays.FollowUpHours;
 

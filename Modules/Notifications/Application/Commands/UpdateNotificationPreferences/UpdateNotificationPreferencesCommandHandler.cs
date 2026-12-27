@@ -38,7 +38,8 @@ public sealed class UpdateNotificationPreferencesCommandHandler(
                 command.MealReminderMinuteOfDay,
                 command.WeightReminderEnabled,
                 command.WeightReminderMinuteOfDay,
-                command.WeightReminderIsoDayOfWeek));
+                command.WeightReminderIsoDayOfWeek),
+            WeeklyAnalysisPushEnabled: command.WeeklyAnalysisPushEnabled);
 
         Result<UserNotificationProfileModel> updateResult = await userProfileService
             .UpdatePreferencesAsync(userIdResult.Value, update, cancellationToken);

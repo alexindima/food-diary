@@ -15,5 +15,6 @@ public sealed record UpdateNotificationPreferencesCommand(
     int? MealReminderMinuteOfDay = null,
     bool? WeightReminderEnabled = null,
     int? WeightReminderMinuteOfDay = null,
-    int? WeightReminderIsoDayOfWeek = null)
+    int? WeightReminderIsoDayOfWeek = null,
+    bool? WeeklyAnalysisPushEnabled = null)
     : ICommand<Result<NotificationPreferencesModel>>, IUserRequest;

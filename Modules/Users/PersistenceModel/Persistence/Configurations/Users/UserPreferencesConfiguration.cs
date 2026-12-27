@@ -19,6 +19,7 @@ internal sealed class UserPreferencesConfiguration : IEntityTypeConfiguration<Us
         builder.Property(state => state.SurfaceStyle).HasMaxLength(16).HasDefaultValue("normal").IsRequired();
         builder.Property(state => state.PushNotificationsEnabled).HasDefaultValue(value: false);
         builder.Property(state => state.FastingPushNotificationsEnabled).HasDefaultValue(value: true);
+        builder.Property(state => state.WeeklyAnalysisPushEnabled).HasDefaultValue(value: false);
         builder.Property(state => state.SocialPushNotificationsEnabled).HasDefaultValue(value: true);
         builder.Property(state => state.FastingCheckInReminderHours).HasDefaultValue(12);
         builder.Property(state => state.FastingCheckInFollowUpReminderHours).HasDefaultValue(20);

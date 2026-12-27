@@ -15,4 +15,5 @@ public sealed record UserNotificationProfileModel(
     int MealReminderMinuteOfDay = 1200,
     bool WeightReminderEnabled = false,
     int WeightReminderMinuteOfDay = 540,
-    int WeightReminderIsoDayOfWeek = 7);
+    int WeightReminderIsoDayOfWeek = 7,
+    bool WeeklyAnalysisPushEnabled = false);

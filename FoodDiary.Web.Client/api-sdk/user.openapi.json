@@ -5488,6 +5488,9 @@
                     "socialPushNotificationsEnabled": {
                         "type": "boolean"
                     },
+                    "weeklyAnalysisPushEnabled": {
+                        "type": "boolean"
+                    },
                     "weightReminderEnabled": {
                         "type": "boolean"
                     },
@@ -8750,6 +8753,10 @@
                         "nullable": true,
                         "type": "boolean"
                     },
+                    "weeklyAnalysisPushEnabled": {
+                        "nullable": true,
+                        "type": "boolean"
+                    },
                     "weightReminderEnabled": {
                         "nullable": true,
                         "type": "boolean"
@@ -10168,6 +10175,191 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisAdviceHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "description": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "suggestedFoods": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                    },
+                    "targetDays": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisComparisonHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "days": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "goal": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "metric": {
+                        "type": "string"
+                    },
+                    "recorded": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisHistoryHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "nextBefore": {
+                        "format": "date",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "selected": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "trial": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "trialLoggedDays": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "weeks": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisReportHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "comparableDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "comparisons": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisComparisonHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "diaryChanged": {
+                        "type": "boolean"
+                    },
+                    "focus": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "limited": {
+                        "type": "boolean"
+                    },
+                    "loggedDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "observations": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "period": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse"
+                            }
+                        ]
+                    },
+                    "recommendations": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "strengths": {
+                        "items": {
+                            "$ref": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "summary": {
+                        "nullable": true,
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "WeeklyAnalysisSummaryHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "endUtc": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "localEnd": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "localStart": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "startUtc": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "timeZoneId": {
+                        "type": "string"
+                    },
+                    "trial": {
+                        "type": "boolean"
+                    },
+                    "viewed": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
@@ -49702,6 +49894,311 @@
                             }
                         },
                         "description": "Too Many Requests"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["WeeklyCheckIn"]
+            }
+        },
+        "/api/v{version}/weekly-check-in/analyses": {
+            "get": {
+                "operationId": "getWeeklyAnalyses",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "WeekStart",
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Before",
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnalysisHistoryHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnalysisHistoryHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnalysisHistoryHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Too Many Requests"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["WeeklyCheckIn"]
+            }
+        },
+        "/api/v{version}/weekly-check-in/analyses/{reportId}": {
+            "get": {
+                "operationId": "getWeeklyAnalysis",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "reportId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnalysisReportHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnalysisReportHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WeeklyAnalysisReportHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Too Many Requests"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["WeeklyCheckIn"]
+            }
+        },
+        "/api/v{version}/weekly-check-in/analyses/{reportId}/viewed": {
+            "put": {
+                "operationId": "markWeeklyAnalysisViewed",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "reportId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
                     },
                     "500": {
                         "content": {

@@ -513,6 +513,7 @@
       "mealReminderMinuteOfDay",
       "pushNotificationsEnabled",
       "socialPushNotificationsEnabled",
+      "weeklyAnalysisPushEnabled",
       "weightReminderEnabled",
       "weightReminderIsoDayOfWeek",
       "weightReminderMinuteOfDay"

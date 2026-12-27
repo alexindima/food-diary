@@ -34,7 +34,8 @@ internal sealed class UserNotificationProfileService(
             PushNotificationsEnabled: update.PushNotificationsEnabled,
             FastingPushNotificationsEnabled: update.FastingPushNotificationsEnabled,
             SocialPushNotificationsEnabled: update.SocialPushNotificationsEnabled,
-            PersonalReminders: update.PersonalReminders));
+            PersonalReminders: update.PersonalReminders,
+            WeeklyAnalysisPushEnabled: update.WeeklyAnalysisPushEnabled));
         await userWriteRepository.UpdateAsync(user, cancellationToken);
         return Result.Success(ToModel(user));
     }
@@ -53,5 +54,6 @@ internal sealed class UserNotificationProfileService(
             user.Preferences.MealReminderMinuteOfDay,
             user.Preferences.WeightReminderEnabled,
             user.Preferences.WeightReminderMinuteOfDay,
-            user.Preferences.WeightReminderIsoDayOfWeek);
+            user.Preferences.WeightReminderIsoDayOfWeek,
+            user.Preferences.WeeklyAnalysisPushEnabled);
 }

@@ -184,6 +184,7 @@ internal sealed class UserContextService(
             user.Preferences.MealReminderMinuteOfDay,
             user.Preferences.WeightReminderEnabled,
             user.Preferences.WeightReminderMinuteOfDay,
-            user.Preferences.WeightReminderIsoDayOfWeek));
+            user.Preferences.WeightReminderIsoDayOfWeek,
+            user.Preferences.WeeklyAnalysisPushEnabled));
     }
 }

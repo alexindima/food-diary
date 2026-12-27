@@ -77,7 +77,8 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
             user.Preferences.MealReminderMinuteOfDay,
             user.Preferences.WeightReminderEnabled,
             user.Preferences.WeightReminderMinuteOfDay,
-            user.Preferences.WeightReminderIsoDayOfWeek), cancellationToken);
+            user.Preferences.WeightReminderIsoDayOfWeek,
+            user.Preferences.WeeklyAnalysisPushEnabled), cancellationToken);
     }
 
     public async Task<Result<UserAiProfileModel>> GetAiProfileAsync(UserId userId, CancellationToken cancellationToken = default) {

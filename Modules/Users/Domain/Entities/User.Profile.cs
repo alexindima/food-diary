@@ -230,6 +230,10 @@ public sealed partial class User {
             update.ReminderDelays,
             update.SurfaceStyle,
             update.MeasurementSystem);
+        if (update.WeeklyAnalysisPushEnabled is { } weekly && weekly != Preferences.WeeklyAnalysisPushEnabled) {
+            Preferences.WeeklyAnalysisPushEnabled = weekly;
+            preferencesChanged = true;
+        }
         Preferences.UpdatePersonalReminders(update.PersonalReminders, preferencesChanged);
     }
 

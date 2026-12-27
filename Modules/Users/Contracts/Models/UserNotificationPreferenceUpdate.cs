@@ -7,4 +7,5 @@ public sealed record UserNotificationPreferenceUpdate(
     bool? FastingPushNotificationsEnabled = null,
     bool? SocialPushNotificationsEnabled = null,
     FastingReminderDelayUpdate ReminderDelays = default,
-    PersonalReminderUpdate PersonalReminders = default);
+    PersonalReminderUpdate PersonalReminders = default,
+    bool? WeeklyAnalysisPushEnabled = null);

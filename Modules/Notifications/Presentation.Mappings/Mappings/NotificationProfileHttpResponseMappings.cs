@@ -16,7 +16,8 @@ public static class NotificationProfileHttpResponseMappings {
                     model.MealReminderMinuteOfDay,
                     model.WeightReminderEnabled,
                     model.WeightReminderMinuteOfDay,
-                    model.WeightReminderIsoDayOfWeek);
+                    model.WeightReminderIsoDayOfWeek,
+                    model.WeeklyAnalysisPushEnabled);
     }
 
     extension(ProfileWebPushSubscriptionModel subscription) {

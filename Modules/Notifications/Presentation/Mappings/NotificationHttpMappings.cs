@@ -45,7 +45,8 @@ public static class NotificationHttpMappings {
                     request.MealReminderMinuteOfDay,
                     request.WeightReminderEnabled,
                     request.WeightReminderMinuteOfDay,
-                    request.WeightReminderIsoDayOfWeek);
+                    request.WeightReminderIsoDayOfWeek,
+                    request.WeeklyAnalysisPushEnabled);
     }
 
     public static GetWebPushConfigurationQuery ToWebPushConfigurationQuery() => new();
@@ -103,7 +104,8 @@ public static class NotificationHttpMappings {
                     model.MealReminderMinuteOfDay,
                     model.WeightReminderEnabled,
                     model.WeightReminderMinuteOfDay,
-                    model.WeightReminderIsoDayOfWeek);
+                    model.WeightReminderIsoDayOfWeek,
+                    model.WeeklyAnalysisPushEnabled);
     }
 
     extension(WebPushSubscriptionModel subscription) {

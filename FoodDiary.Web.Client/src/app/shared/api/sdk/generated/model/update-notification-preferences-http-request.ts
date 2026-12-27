@@ -16,6 +16,7 @@ export interface UpdateNotificationPreferencesHttpRequest {
     mealReminderMinuteOfDay?: number | null;
     pushNotificationsEnabled?: boolean | null;
     socialPushNotificationsEnabled?: boolean | null;
+    weeklyAnalysisPushEnabled?: boolean | null;
     weightReminderEnabled?: boolean | null;
     weightReminderIsoDayOfWeek?: number | null;
     weightReminderMinuteOfDay?: number | null;

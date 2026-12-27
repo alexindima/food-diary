@@ -16,6 +16,7 @@ export interface NotificationPreferencesHttpResponse {
     mealReminderMinuteOfDay?: number;
     pushNotificationsEnabled?: boolean;
     socialPushNotificationsEnabled?: boolean;
+    weeklyAnalysisPushEnabled?: boolean;
     weightReminderEnabled?: boolean;
     weightReminderIsoDayOfWeek?: number;
     weightReminderMinuteOfDay?: number;

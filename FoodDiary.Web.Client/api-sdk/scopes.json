@@ -143,7 +143,10 @@
         "prefix": "/api/v{version}/weekly-check-in",
         "name": "WeeklyCheckIn",
         "operations": {
-            "GET /api/v{version}/weekly-check-in": "getWeeklyCheckIn"
+            "GET /api/v{version}/weekly-check-in": "getWeeklyCheckIn",
+            "GET /api/v{version}/weekly-check-in/analyses": "getWeeklyAnalyses",
+            "GET /api/v{version}/weekly-check-in/analyses/{reportId}": "getWeeklyAnalysis",
+            "PUT /api/v{version}/weekly-check-in/analyses/{reportId}/viewed": "markWeeklyAnalysisViewed"
         }
     },
     {

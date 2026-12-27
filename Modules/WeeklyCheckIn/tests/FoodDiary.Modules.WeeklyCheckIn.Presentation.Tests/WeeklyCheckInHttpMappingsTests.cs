@@ -10,6 +10,19 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Presentation.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class WeeklyCheckInHttpMappingsTests {
     [Fact]
+    public void ToHttpResponse_PreservesTheExactTrialAndHistoryCursor() {
+        var monday = new DateOnly(2026, 12, 7);
+        var start = new DateTime(2026, 12, 9, 11, 15, 0, DateTimeKind.Utc);
+        var trial = new AnalysisSummary(Guid.NewGuid(), Trial: true, "pending", monday.AddDays(2), monday.AddDays(9),
+            start, start.AddDays(7), "Asia/Tokyo", Viewed: false);
+        WeeklyAnalysisHistoryHttpResponse response = new AnalysisHistory(trial, trial, 8, [], monday).ToHttpResponse();
+        Assert.Equal(start.AddDays(7), response.Trial!.EndUtc);
+        Assert.Equal(trial.Id, response.Selected!.Id);
+        Assert.Equal(8, response.TrialLoggedDays);
+        Assert.Equal(monday, response.NextBefore);
+    }
+
+    [Fact]
     public void ToQuery_MapsUserIdAndWeekStart() {
         var userId = Guid.NewGuid();
         var weekStart = new DateOnly(2026, 4, 6);

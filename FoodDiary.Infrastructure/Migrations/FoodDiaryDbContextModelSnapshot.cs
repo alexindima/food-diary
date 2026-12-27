@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261227044152_StoreWeeklyAnalysisRights";
+        public override string LastMigrationId => "20261227170441_AddWeeklyAnalysisPushPreference";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5551,6 +5551,11 @@ namespace FoodDiary.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("text")
                         .HasDefaultValue("classic");
+
+                    b.Property<bool>("WeeklyAnalysisPushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime?>("WeightReminderChangedOnUtc")
                         .HasColumnType("timestamp with time zone");

@@ -11,6 +11,23 @@ namespace FoodDiary.Modules.Users.Application.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class UserNotificationProfileServiceTests {
     [Fact]
+    public async Task WeeklyPush_IsIndependentOfAnalysisConsentAndPreservedByOtherUpdates() {
+        var user = User.Create("settings@example.test", "hash");
+        IUserLookupRepository lookup = Substitute.For<IUserLookupRepository>();
+        lookup.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
+        var service = new UserNotificationProfileService(lookup, Substitute.For<IUserWriteRepository>());
+        Assert.False(user.Preferences.WeeklyAnalysisPushEnabled);
+        Result<UserNotificationProfileModel> result = await service.UpdatePreferencesAsync(user.Id,
+            new UserNotificationPreferenceUpdate(WeeklyAnalysisPushEnabled: true));
+        Assert.True(result.Value.WeeklyAnalysisPushEnabled);
+        Assert.Null(user.WeeklyAnalysisConsentId);
+        result = await service.UpdatePreferencesAsync(user.Id, new UserNotificationPreferenceUpdate(PushNotificationsEnabled: false));
+        Assert.True(result.Value.WeeklyAnalysisPushEnabled);
+        Assert.False(result.Value.PushNotificationsEnabled);
+        Assert.Null(user.WeeklyAnalysisConsentId);
+    }
+
+    [Fact]
     public async Task UpdatePreferencesAsync_PartialChangeLoadsOneUserAndPreservesUnrelatedPreferences() {
         var user = User.Create("preferences@example.test", "hash");
         user.UpdatePreferences(new UserPreferenceUpdate(new FastingReminderDelayUpdate(FollowUpHours: 36),

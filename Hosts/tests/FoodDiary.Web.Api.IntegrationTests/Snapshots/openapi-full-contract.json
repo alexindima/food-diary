@@ -23426,6 +23426,148 @@
       ]
     },
     {
+      "Path": "/api/v{version}/weekly-check-in/analyses",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/WeeklyAnalysisHistoryHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/WeeklyAnalysisHistoryHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/WeeklyAnalysisHistoryHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "Before",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date"
+            },
+            {
+              "Name": "WeekStart",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "/api/v{version}/weekly-check-in/analyses/{reportid}",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "401",
+            "404",
+            "429",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/WeeklyAnalysisReportHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/WeeklyAnalysisReportHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/WeeklyAnalysisReportHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "reportId",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "/api/v{version}/weekly-check-in/analyses/{reportid}/viewed",
+      "Operations": [
+        {
+          "Method": "put",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "204",
+            "401",
+            "403",
+            "404",
+            "500"
+          ],
+          "PathParameters": [
+            {
+              "Name": "reportId",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/weekly-goals",
       "Operations": [
         {
@@ -37785,6 +37927,12 @@
           "Nullable": false
         },
         {
+          "Name": "weeklyAnalysisPushEnabled",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "weightReminderEnabled",
           "Required": false,
           "Type": "boolean",
@@ -42684,6 +42832,12 @@
           "Nullable": true
         },
         {
+          "Name": "weeklyAnalysisPushEnabled",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": true
+        },
+        {
           "Name": "weightReminderEnabled",
           "Required": false,
           "Type": "boolean",
@@ -44686,6 +44840,248 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisAdviceHttpResponse",
+      "Properties": [
+        {
+          "Name": "description",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "suggestedFoods",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
+        },
+        {
+          "Name": "targetDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "title",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisComparisonHttpResponse",
+      "Properties": [
+        {
+          "Name": "days",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "goal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "metric",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "recorded",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisHistoryHttpResponse",
+      "Properties": [
+        {
+          "Name": "nextBefore",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": true
+        },
+        {
+          "Name": "selected",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "trial",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "trialLoggedDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
+          "Name": "weeks",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse"
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisReportHttpResponse",
+      "Properties": [
+        {
+          "Name": "comparableDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "comparisons",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisComparisonHttpResponse"
+        },
+        {
+          "Name": "diaryChanged",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "focus",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "limited",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "loggedDays",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "observations",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+        },
+        {
+          "Name": "period",
+          "Required": false,
+          "Reference": "#/components/schemas/WeeklyAnalysisSummaryHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "recommendations",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+        },
+        {
+          "Name": "strengths",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/WeeklyAnalysisAdviceHttpResponse"
+        },
+        {
+          "Name": "summary",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "WeeklyAnalysisSummaryHttpResponse",
+      "Properties": [
+        {
+          "Name": "endUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": false
+        },
+        {
+          "Name": "id",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        },
+        {
+          "Name": "localEnd",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "localStart",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "startUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": false
+        },
+        {
+          "Name": "status",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "timeZoneId",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "trial",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "viewed",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         }
       ]
     },

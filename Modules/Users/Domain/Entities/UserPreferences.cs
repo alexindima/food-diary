@@ -14,6 +14,7 @@ public sealed class UserPreferences : AggregateRoot<UserId> {
     public string SurfaceStyle { get; internal set; } = SurfaceStyleCode.Default.Value;
     public bool PushNotificationsEnabled { get; internal set; }
     public bool FastingPushNotificationsEnabled { get; internal set; }
+    public bool WeeklyAnalysisPushEnabled { get; internal set; }
     public bool SocialPushNotificationsEnabled { get; internal set; }
     public int FastingCheckInReminderHours { get; internal set; }
     public int FastingCheckInFollowUpReminderHours { get; internal set; }

@@ -19,8 +19,12 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
     [InlineData(true, true, 2, false)]
     [InlineData(true, true, 1, true)]
     [InlineData(true, true, 3, true)]
+    [InlineData(true, false, 1, false, true)]
+    [InlineData(false, true, 1, false, true)]
+    [InlineData(true, true, 0, false, true)]
+    [InlineData(true, true, 1, true, true)]
     public async Task AddAsync_PreservesFeedAndEnqueuesOnlyForEligibleDevices(
-        bool accountEnabled, bool categoryEnabled, int subscriptionState, bool expectedPush) {
+        bool accountEnabled, bool categoryEnabled, int subscriptionState, bool expectedPush, bool weekly = false) {
         var userId = UserId.New();
         var now = new DateTimeOffset(2026, 10, 27, 12, 0, 0, TimeSpan.Zero);
         using var cancellation = new CancellationTokenSource();
@@ -36,8 +40,8 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
         profiles.GetAsync(userId, cancellation.Token).Returns(Result.Success(new UserNotificationProfileModel(
             userId, HasPassword: true, Language: "en", PushNotificationsEnabled: accountEnabled,
-            FastingPushNotificationsEnabled: categoryEnabled, SocialPushNotificationsEnabled: true,
-            FastingCheckInReminderHours: 4, FastingCheckInFollowUpReminderHours: 8)));
+            FastingPushNotificationsEnabled: weekly || categoryEnabled, SocialPushNotificationsEnabled: true,
+            FastingCheckInReminderHours: 4, FastingCheckInFollowUpReminderHours: 8, WeeklyAnalysisPushEnabled: weekly && categoryEnabled)));
         var subscriptions = new List<WebPushSubscription>();
         if (subscriptionState is 1 or 3) {
             subscriptions.Add(WebPushSubscription.Create(userId, "https://push.example.com/active", "key", "auth", now.AddHours(1).UtcDateTime));
@@ -53,7 +57,7 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         provider.GetService(typeof(TimeProvider)).Returns(new FixedTimeProvider(now));
         NotificationWriter notificationWriter = ActivatorUtilities.CreateInstance<NotificationWriter>(provider);
 
-        await notificationWriter.AddAsync(new NotificationRequest(userId, NotificationTypes.FastingCompleted, "{}"),
+        await notificationWriter.AddAsync(new NotificationRequest(userId, weekly ? NotificationTypes.WeeklyNutritionAnalysisReady : NotificationTypes.FastingCompleted, "{}"),
             sendWebPush: true, cancellation.Token);
 
         Assert.Empty(writer.ReceivedCalls());

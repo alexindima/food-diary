@@ -10,4 +10,5 @@ public sealed record UpdateNotificationPreferencesHttpRequest(
     int? MealReminderMinuteOfDay = null,
     bool? WeightReminderEnabled = null,
     int? WeightReminderMinuteOfDay = null,
-    int? WeightReminderIsoDayOfWeek = null);
+    int? WeightReminderIsoDayOfWeek = null,
+    bool? WeeklyAnalysisPushEnabled = null);

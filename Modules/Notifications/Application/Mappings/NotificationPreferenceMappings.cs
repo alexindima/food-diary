@@ -15,6 +15,7 @@ internal static class NotificationPreferenceMappings {
             user.MealReminderMinuteOfDay,
             user.WeightReminderEnabled,
             user.WeightReminderMinuteOfDay,
-            user.WeightReminderIsoDayOfWeek);
+            user.WeightReminderIsoDayOfWeek,
+            user.WeeklyAnalysisPushEnabled);
 
 }

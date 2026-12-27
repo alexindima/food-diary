@@ -325,6 +325,31 @@ public sealed class PresentationPayloadContractIntegrationTests(
     }
 
     [RequiresDockerFact]
+    public async Task WeeklyAnalysis_EmptyHistoryAndIndependentPushPreferenceDoNotGrantConsent() {
+        HttpClient client = apiFactory.CreateClient();
+        string accessToken = await RegisterAndGetBrowserSessionAsync(client);
+        AuthenticationResponseCookies.ApplyBrowserSession(client, accessToken);
+        const string reports = "/api/v1/weekly-check-in/analyses";
+        HttpResponseMessage response = await client.GetAsync(reports + "?weekStart=2026-12-07");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var page = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(0, page.RootElement.GetProperty("weeks").GetArrayLength());
+        string missing = $"{reports}/{Guid.NewGuid():D}";
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(missing)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsync(missing + "/viewed", content: null)).StatusCode);
+
+        const string preferences = "/api/v1/notifications/preferences";
+        HttpResponseMessage saved = await client.PutAsJsonAsync(preferences, new { weeklyAnalysisPushEnabled = true });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        using var settings = JsonDocument.Parse(await client.GetStringAsync(preferences));
+        Assert.True(settings.RootElement.GetProperty("weeklyAnalysisPushEnabled").GetBoolean());
+        Assert.False(settings.RootElement.GetProperty("pushNotificationsEnabled").GetBoolean());
+        using var privacy = JsonDocument.Parse(await client.GetStringAsync("/api/v1/users/privacy"));
+        Assert.True(!privacy.RootElement.TryGetProperty("weeklyAnalysisAcceptedAtUtc", out JsonElement accepted) ||
+            accepted.ValueKind == JsonValueKind.Null);
+    }
+
+    [RequiresDockerFact]
     public async Task UserOverview_AfterRegister_MatchesNormalizedPayloadSnapshot() {
         HttpClient client = apiFactory.CreateClient();
         string accessToken = await RegisterAndGetBrowserSessionAsync(client);
