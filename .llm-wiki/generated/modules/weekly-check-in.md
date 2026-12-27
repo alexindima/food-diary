@@ -19,7 +19,7 @@ sources:
 - Business-module dependencies: BodyMetrics, Hydration, Meals, Users
 - Abstraction-contract dependencies: Ai, BodyMetrics, Hydration, Meals, Users
 - Business-module consumers: none observed
-- Host/adapter consumers: FoodDiary.Initializer, FoodDiary.Web.Api
+- Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
 ## Application Contract Imports
@@ -54,13 +54,13 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: WeeklyNutritionAnalysis
-- Public contract files: 1
-- Observed external consumer groups: 2
+- Public contract files: 2
+- Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 1
+- Public contract types: 2
 - Interfaces: 1
 - DTO/read-model/projection types: 0
 - Enums: 0
@@ -68,6 +68,7 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 - Contracts referencing domain entities: 1
 - `IWeeklyAnalysisStore` references `WeeklyNutritionAnalysis` in `Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs`
 - `interface IWeeklyAnalysisStore`
+- `record AnalysisClaim`
 
 ## Focused Tests
 

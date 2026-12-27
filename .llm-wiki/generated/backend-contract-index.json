@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1947,
+    "contracts": 1949,
     "ambiguousContracts": 36,
-    "consumerEdges": 20540,
-    "productionConsumerEdges": 11566,
-    "testConsumerEdges": 8974,
-    "consumedContracts": 1947,
+    "consumerEdges": 20570,
+    "productionConsumerEdges": 11590,
+    "testConsumerEdges": 8980,
+    "consumedContracts": 1949,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -2795,6 +2795,23 @@
       ],
       "definitionPaths": [
         "Modules/Ai/Contracts/Models/AiUsageUserSummary.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "AnalysisCandidate",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/AnalysisCandidate.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -32929,6 +32946,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "WeeklyReportOutcome",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "WeeklyReportRequest",
       "roles": [
         "Request"
@@ -44713,6 +44747,45 @@
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/AiUsageModelTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "AnalysisCandidate",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/AnalysisCandidate.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "AnalysisCandidate",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/AnalysisCandidate.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Infrastructure/Persistence/Users/UserAnalysisAccessService.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "AnalysisCandidate",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/AnalysisCandidate.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
+      "isTest": false,
+      "referenceCount": 3
     },
     {
       "contract": "AnalysisCoverage",
@@ -150760,6 +150833,19 @@
         "Modules/Notifications/Contracts/Common/INotificationWriter.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "INotificationWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/INotificationWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -151177,6 +151263,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Dietologist.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "INotificationWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/INotificationWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
     },
@@ -152543,7 +152642,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 7
     },
     {
       "contract": "IOpenAiFoodClient",
@@ -189396,6 +189495,19 @@
         "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserAnalysisAccess",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
       "isTest": false,
       "referenceCount": 1
@@ -189409,7 +189521,33 @@
         "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserAnalysisAccess",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserAnalysisAccess",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -203932,7 +204070,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Integrations/ProviderRegistrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 6
     },
     {
       "contract": "IWeeklyAnalysisClient",
@@ -203945,7 +204083,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 10
+    },
+    {
+      "contract": "IWeeklyAnalysisStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "IWeeklyAnalysisStore",
@@ -203969,7 +204120,46 @@
         "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -203998,6 +204188,19 @@
       "consumerPath": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "IWeeklyAnalysisStore",
@@ -204412,6 +204615,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyAnalysisService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyReportGenerator",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportGenerator.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -219257,6 +219473,19 @@
         "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "NotificationIntent",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Common/DietologistNotificationFactory.cs",
       "isTest": false,
       "referenceCount": 17
@@ -219376,7 +219605,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationIntentTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "NotificationIntent",
@@ -219388,6 +219617,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/SharedDeliveryContextsIntegrationTests.Reminders.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "NotificationIntent",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -219428,7 +219670,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Contracts/Common/NotificationIntent.cs",
       "isTest": false,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "NotificationPayloads",
@@ -219663,6 +219905,19 @@
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationsControllerTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "NotificationRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "NotificationRequest",
@@ -220063,6 +220318,19 @@
         "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "NotificationRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -220273,7 +220541,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Contracts/Common/NotificationIntent.cs",
       "isTest": false,
-      "referenceCount": 20
+      "referenceCount": 21
     },
     {
       "contract": "NotificationTypes",
@@ -220507,7 +220775,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationIntentTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "NotificationTypes",
@@ -265496,7 +265764,33 @@
         "Modules/Users/Contracts/Common/UserAnalysisAccess.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserAnalysisAccess",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserAnalysisAccess.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserAnalysisAccess",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/UserAnalysisAccess.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -271168,6 +271462,19 @@
       "consumerPath": "Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserProfileProjectionIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+      "isTest": false,
+      "referenceCount": 3
     },
     {
       "contract": "UserId",
@@ -282696,6 +283003,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Contracts/Common/AnalysisCandidate.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs",
       "isTest": false,
       "referenceCount": 7
@@ -283803,7 +284123,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Infrastructure/Persistence/Users/UserAnalysisAccessService.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 5
     },
     {
       "contract": "UserId",
@@ -284412,9 +284732,22 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application.Abstractions/AnalysisClaim.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 6
     },
     {
       "contract": "UserId",
@@ -284451,9 +284784,22 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
       "isTest": false,
-      "referenceCount": 5
+      "referenceCount": 6
     },
     {
       "contract": "UserId",
@@ -284467,6 +284813,19 @@
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
       "isTest": false,
       "referenceCount": 5
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "UserId",
@@ -284518,7 +284877,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
       "isTest": false,
-      "referenceCount": 6
+      "referenceCount": 16
     },
     {
       "contract": "UserId",
@@ -291707,7 +292066,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 10
     },
     {
       "contract": "UserId",
@@ -298875,7 +299234,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 7
     },
     {
       "contract": "WeeklyReportJob",
@@ -298914,7 +299273,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "WeeklyReportJob",
@@ -298928,6 +299287,71 @@
       "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/WeeklyAnalysisServiceTests.cs",
       "isTest": true,
       "referenceCount": 7
+    },
+    {
+      "contract": "WeeklyReportOutcome",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyAnalysisService.cs",
+      "isTest": false,
+      "referenceCount": 15
+    },
+    {
+      "contract": "WeeklyReportOutcome",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportGenerator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "WeeklyReportOutcome",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
+      "isTest": false,
+      "referenceCount": 5
+    },
+    {
+      "contract": "WeeklyReportOutcome",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/WeeklyAnalysisServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "WeeklyReportOutcome",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "WeeklyReportRequest",

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5523,
-    "symbols": 5507,
+    "sourceFiles": 5532,
+    "symbols": 5516,
     "interfaceImplementationLinks": 263,
     "dependencyInjectionRegistrations": 93,
     "kinds": {
-      "class": 2817,
+      "class": 2824,
       "enum": 89,
       "interface": 523,
-      "record": 1913,
+      "record": 1915,
       "record class": 5,
       "record struct": 150,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2455,
+      "Other": 2464,
       "Query": 344,
       "QueryHandler": 254,
       "ReadModelRepository": 33,
@@ -1091,7 +1091,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 56
+      "line": 58
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -1420,7 +1420,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "TelemetryPrivacyProcessor",
@@ -1479,6 +1479,13 @@
       "line": 3
     },
     {
+      "name": "WeeklyAnalysisJobRunner",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyAnalysisJobRunner.cs",
+      "line": 5
+    },
+    {
       "name": "WeeklyGoalReminderJob",
       "kind": "class",
       "role": "Other",
@@ -1491,6 +1498,27 @@
       "role": "Options",
       "path": "FoodDiary.JobManager/Services/WeeklyGoalReminderOptions.cs",
       "line": 3
+    },
+    {
+      "name": "WeeklyNutritionAnalysisNotificationJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+      "line": 8
+    },
+    {
+      "name": "WeeklyNutritionAnalysisProcessingJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisProcessingJob.cs",
+      "line": 7
+    },
+    {
+      "name": "WeeklyNutritionAnalysisSchedulerJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisSchedulerJob.cs",
+      "line": 6
     },
     {
       "name": "PresentationRoleNames",
@@ -31698,6 +31726,13 @@
       "line": 8
     },
     {
+      "name": "AnalysisCandidate",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/AnalysisCandidate.cs",
+      "line": 5
+    },
+    {
       "name": "AnalysisCoverage",
       "kind": "record",
       "role": "Other",
@@ -34197,6 +34232,13 @@
       "line": 5
     },
     {
+      "name": "AnalysisClaim",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/AnalysisClaim.cs",
+      "line": 5
+    },
+    {
       "name": "IWeeklyAnalysisStore",
       "kind": "interface",
       "role": "Other",
@@ -34337,6 +34379,13 @@
       "line": 12
     },
     {
+      "name": "WeeklyAnalysisDelivery",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "line": 8
+    },
+    {
       "name": "WeeklyAnalysisOptions",
       "kind": "class",
       "role": "Options",
@@ -34348,7 +34397,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPeriod.cs",
-      "line": 7
+      "line": 9
     },
     {
       "name": "WeeklyAnalysisPreparation",
@@ -34358,11 +34407,25 @@
       "line": 9
     },
     {
+      "name": "WeeklyAnalysisProcessor",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
+      "line": 8
+    },
+    {
       "name": "WeeklyAnalysisRegistry",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
       "line": 11
+    },
+    {
+      "name": "WeeklyAnalysisScheduler",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
+      "line": 7
     },
     {
       "name": "WeeklyCheckInCalculator",
@@ -34376,7 +34439,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "AnalysisAuthorization",
@@ -40498,7 +40561,7 @@
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 118
+      "line": 122
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -40526,7 +40589,7 @@
       "implementation": "JobExecutionStateTracker",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Services/JobManagerServiceCollectionExtensions.cs",
-      "line": 138
+      "line": 142
     },
     {
       "service": "IIdempotencyStore",
@@ -40988,7 +41051,7 @@
       "implementation": "WeeklyReportSource",
       "lifetime": "Scoped",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 14
+      "line": 17
     },
     {
       "service": "IWeeklyGoalPushEligibility",

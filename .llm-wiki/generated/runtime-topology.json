@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "ef2137556d787069ce0eab3a557408c69e9f768acc1df464ca96194b080333b8",
-    "sourceFileCount": 5524
+    "sourceFingerprint": "926ac5c7d66d7386533a847083ec2312476d70fb35537b3a5c53e7d2d67d736e",
+    "sourceFileCount": 5533
   },
   "summary": {
     "composeServices": 20,
     "hostedServices": 18,
     "httpClients": 30,
     "webhooks": 22,
-    "recurringJobRegistrations": 23,
+    "recurringJobRegistrations": 26,
     "networkPolicies": 62
   },
   "semantics": {
@@ -1406,6 +1406,30 @@
     },
     {
       "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.WeeklyAnalysisNotification",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.WeeklyAnalysisProcessing",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.WeeklyAnalysisScheduler",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
       "detail": "RecurringJobIds.WeeklyGoalReminders",
       "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
       "behaviorSignals": [],
@@ -1458,6 +1482,7 @@
       "path": "Modules/Ai/Infrastructure/AiProviderRegistration.cs",
       "securitySignals": [
         "connect-time-address-control",
+        "ip-address-policy",
         "proxy-disabled",
         "redirects-disabled",
         "timeout-policy"

@@ -3,7 +3,7 @@
   "summary": {
     "optionTypes": 76,
     "configurationFiles": 8,
-    "configurationKeys": 315,
+    "configurationKeys": 319,
     "environmentVariables": 188
   },
   "optionTypes": [
@@ -891,7 +891,10 @@
       "type": "WeeklyAnalysisOptions",
       "section": null,
       "properties": [
-        "EnabledFromUtc"
+        "EnabledFromUtc",
+        "NotificationEnabled",
+        "ProcessingEnabled",
+        "SchedulerEnabled"
       ],
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs"
     },
@@ -983,7 +986,11 @@
         "UserSessionCleanup:Cron",
         "UserSessionCleanup:Enabled",
         "UserSessionCleanup:MaxBatches",
-        "UserSessionCleanup:RetentionDays"
+        "UserSessionCleanup:RetentionDays",
+        "WeeklyNutritionAnalysis:EnabledFromUtc",
+        "WeeklyNutritionAnalysis:NotificationEnabled",
+        "WeeklyNutritionAnalysis:ProcessingEnabled",
+        "WeeklyNutritionAnalysis:SchedulerEnabled"
       ]
     },
     {

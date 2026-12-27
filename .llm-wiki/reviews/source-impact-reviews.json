@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "5733aa9c3cb8e58d61df3102f666825868aa3cb35af7f2ed7e34edc836403475",
-          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
+          "sha256": "ac9f6b22fb142245f90fa9e2369a0140cd74899ff91788a81f2e45b8ae2f87c3",
+          "reviewReason": "The existing JobManager host composes weekly analysis services and persistence. Application policy remains in WeeklyCheckIn and notification records remain owned by Notifications. The runtime and module placement rules still hold."
         }
       ],
-      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
-      "baseRef": "c98e249eb6",
-      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
-      "reviewedAtUtc": "2026-12-27T15:56:23.5483015Z"
+      "reason": "The existing JobManager host composes weekly analysis services and persistence. Application policy remains in WeeklyCheckIn and notification records remain owned by Notifications. The runtime and module placement rules still hold.",
+      "baseRef": "dc5de4af0f",
+      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
+      "reviewedAtUtc": "2026-12-27T16:46:21.8832665Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -213,14 +213,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "5733aa9c3cb8e58d61df3102f666825868aa3cb35af7f2ed7e34edc836403475",
-          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
+          "sha256": "ac9f6b22fb142245f90fa9e2369a0140cd74899ff91788a81f2e45b8ae2f87c3",
+          "reviewReason": "The JobManager references to WeeklyCheckIn application, infrastructure and Users identifiers increase the production edge count by three. The matrix check passed with no drift or unused allowances and the index interpretation is unchanged."
         }
       ],
-      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
-      "baseRef": "c98e249eb6",
-      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
-      "reviewedAtUtc": "2026-12-27T15:56:23.8295264Z"
+      "reason": "The JobManager references to WeeklyCheckIn application, infrastructure and Users identifiers increase the production edge count by three. The matrix check passed with no drift or unused allowances and the index interpretation is unchanged.",
+      "baseRef": "dc5de4af0f",
+      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
+      "reviewedAtUtc": "2026-12-27T16:46:21.2964762Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -449,58 +449,43 @@
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "f1dec54fbc4e7e63395900a082c020b4f80a79b28eb6bd34d5391130a4dbc184",
+      "pageSha256": "881a1de322f12d330eeacd1f6ac48d38e34d2bb7f57566677511d56932ea3e4e",
       "sources": [
         {
-          "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7d4f41daa219dfdcda9bf2c741779d9c057649a2784a9fcf05039e540640da65",
-          "reviewReason": "Only the input freshness fingerprint changed. The host, worker, provider and recurring job records remain identical for the MCP source changes."
-        },
-        {
-          "path": "docker-compose.yml",
-          "sha256": "b8cd816e2d0a20e874051a79437ec7fd52ca59549010ae7cc48d86cc53c50c95",
-          "reviewReason": "Production OAuth code exchange settings are provided by a root-only optional env file on the two API services. The existing browser contract, Google provider registration, deployment hosts and worker boundaries are unchanged. A synthetic Compose test confirmed that other services receive no Google secret."
-        },
-        {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-          "sha256": "ef8dea96de4261d2b008ebb4fc5d21ceaaf4408bb3d1d2735806b8ce0289f889",
-          "reviewReason": "Checked the generated edge from ReadModel.Composition to Notifications.Application.Abstractions against ProjectDependencyMatrixTests (zero violations), the matching repository catalog entry, PersonalReminderPreferences fields and the minute-based personal reminders registration. NotificationTestScheduler continues to schedule tests inside the API with the existing outbox. The architecture, topology, change policy and lookup procedures still apply."
+          "sha256": "63649506475a896dd7647500b2727a18c3b173863024e3bcee4af5092451cc4f",
+          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
         },
         {
-          "path": "Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs",
-          "sha256": "9313e9cd81bcb401e01679a1d7d4880e8329e8aab81f50ac0648a571bf5ff62d",
-          "reviewReason": "Billing still receives webhooks through the existing inbox, with reconciliation owned by Billing. The activation processor preserves conflicting observations. Automatic selection excludes their conflict marker until reconciliation. The new delivery analyzer appears as a static outbox candidate. Only EmailOutboxProcessor is the actual email dispatcher. The worker and provider topology, routing and transaction owner remain unchanged."
+          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+          "sha256": "1de227a1fb752a426ac8af6471f2392a6ba242def1bbfa369499f93a6b3c1fe7",
+          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
         },
         {
-          "path": "Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs",
-          "sha256": "231d675bf2d4190e17498ed0ea00daf31b467dce8fb6cc1cf20030313af2fa8d",
-          "reviewReason": "Verified the documented queued webhook transaction and lock path. The inbox handler also polls committed Stars refund markers separately and rechecks the agreement after cancellation. See the Stars runbook and RecoverStarsRefundCancellationCommandHandler when investigating that branch."
+          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisProcessingJob.cs",
+          "sha256": "02b0f443310410c2d248977f53311d907156b4a72633f1f0a3f986bbdad0b40c",
+          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
         },
         {
-          "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
-          "sha256": "6339b0b40f2c1262c753065a33074277726defe0dc3c7b7b1d203882230b66f1",
-          "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
+          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
+          "sha256": "26627e3dce01357afc5fda54c1b4091a14c6e9e3d3227904caba25a08c827755",
+          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
         },
         {
-          "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
-          "sha256": "9a8ee00c7fbb93683efdff65a2ba13b65023039629de5470cf0571c0e0837bba",
-          "reviewReason": "Billing still receives webhooks through the existing inbox, with reconciliation owned by Billing. The activation processor preserves conflicting observations. Automatic selection excludes their conflict marker until reconciliation. The new delivery analyzer appears as a static outbox candidate. Only EmailOutboxProcessor is the actual email dispatcher. The worker and provider topology, routing and transaction owner remain unchanged."
+          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
+          "sha256": "1da5592577eb6ccc212d3dbaa380ad3cfad8fd95a2a5e202021c621fb6e6d1a0",
+          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
         },
         {
-          "path": "Modules/Users/Application/Services/UserPremiumActivationService.cs",
-          "sha256": "c2b14eb04a9d88f4e839d20f10b09d48d48f2295373afa095c9bda68e2f088a8",
-          "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
-        },
-        {
-          "path": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.Billing.cs",
-          "sha256": "5f76e129a04339d4959a81064040fd6b2039778ac0acd0360bf5a7ecebe4f5a0",
-          "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
+          "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
+          "sha256": "bcc8d5f55d99afbcc7c52fb1f7edc3cf64a3b58417e32ad19b76fb2a4135c85e",
+          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
         }
       ],
-      "reason": "Only the input freshness fingerprint changed. The host, worker, provider and recurring job records remain identical for the MCP source changes.",
-      "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:24.6727916Z"
+      "reason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges.",
+      "baseRef": "dc5de4af0f",
+      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
+      "reviewedAtUtc": "2026-12-27T16:48:22.9713851Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -638,14 +623,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "5733aa9c3cb8e58d61df3102f666825868aa3cb35af7f2ed7e34edc836403475",
-          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
+          "sha256": "ac9f6b22fb142245f90fa9e2369a0140cd74899ff91788a81f2e45b8ae2f87c3",
+          "reviewReason": "Confirmed all three additional host project references against the production matrix and generated health index. The review commands, ownership model and drift checks are unchanged."
         }
       ],
-      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
-      "baseRef": "c98e249eb6",
-      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
-      "reviewedAtUtc": "2026-12-27T15:56:24.1587198Z"
+      "reason": "Confirmed all three additional host project references against the production matrix and generated health index. The review commands, ownership model and drift checks are unchanged.",
+      "baseRef": "dc5de4af0f",
+      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
+      "reviewedAtUtc": "2026-12-27T16:46:22.3249188Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

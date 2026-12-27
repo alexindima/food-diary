@@ -4,7 +4,7 @@
     "domainTypes": 327,
     "entities": 113,
     "valueObjects": 145,
-    "invariants": 882,
+    "invariants": 890,
     "persistenceMappings": 114,
     "indexes": 214,
     "relationships": 47
@@ -8106,73 +8106,129 @@
     },
     {
       "area": "FoodDiary",
+      "type": "DomainGuard.RequiredUtc",
+      "message": "DomainGuard.RequiredUtc(scheduled, nameof(scheduledAtUtc))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 57
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException.ThrowIfLessThan",
+      "message": "ArgumentOutOfRangeException.ThrowIfLessThan(scheduled, period.EndUtc, nameof(scheduledAtUtc))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 58
+    },
+    {
+      "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(grant.NoticeVersion, 64, nameof(grant)),",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 62
+      "line": 66
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(period.TimeZoneId, 100, nameof(period)),",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 65
+      "line": 69
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A report can only select its generation settings once at reservation.\")",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 78
+      "line": 82
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(prompt, 64, nameof(prompt))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 80
+      "line": 84
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(schema, 64, nameof(schema))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 81
+      "line": 85
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(model, 64, nameof(model))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 82
-    },
-    {
-      "area": "FoodDiary",
-      "type": "DomainGuard.RequiredText",
-      "message": "DomainGuard.RequiredText(version, 128, nameof(version))",
-      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 93
-    },
-    {
-      "area": "FoodDiary",
-      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
-      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(displayFacts)",
-      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 94
+      "line": 86
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredUtc",
       "message": "DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 111
+      "line": 102
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Report is not due.\")",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 105
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(result)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 132
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredUtc",
+      "message": "DomainGuard.RequiredUtc(notifyAtUtc, nameof(notifyAtUtc))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 133
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredText",
+      "message": "DomainGuard.RequiredText(code, 64, nameof(code))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 150
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredText",
+      "message": "DomainGuard.RequiredText(version, 128, nameof(version))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 160
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(displayFacts)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 161
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredUtc",
+      "message": "DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 180
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only a closed pending period can receive its first snapshot.\")",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 113
+      "line": 182
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"No notification is due.\")",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 188
     },
     {
       "area": "FoodDiary",
