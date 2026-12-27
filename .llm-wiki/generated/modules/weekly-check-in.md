@@ -26,11 +26,11 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| WeeklyCheckIn | `Ai.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:3` |
+| WeeklyCheckIn | `Ai.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs:2` |
 | WeeklyCheckIn | `BodyMetrics.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:6` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
-| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs:1` |
-| WeeklyCheckIn | `Notifications.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:4` |
+| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs:4` |
+| WeeklyCheckIn | `Notifications.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:9` |
 | WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
 | WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:5` |
 

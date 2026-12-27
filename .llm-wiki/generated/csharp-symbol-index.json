@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5584,
-    "symbols": 5569,
-    "interfaceImplementationLinks": 262,
-    "dependencyInjectionRegistrations": 91,
+    "sourceFiles": 5591,
+    "symbols": 5576,
+    "interfaceImplementationLinks": 261,
+    "dependencyInjectionRegistrations": 89,
     "kinds": {
-      "class": 2840,
+      "class": 2844,
       "enum": 89,
-      "interface": 524,
-      "record": 1948,
+      "interface": 522,
+      "record": 1953,
       "record class": 5,
       "record struct": 153,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 285,
-      "CommandHandler": 275,
+      "Command": 288,
+      "CommandHandler": 278,
       "Configuration": 118,
       "Controller": 126,
       "Entity": 128,
@@ -35,15 +35,15 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2502,
-      "Query": 348,
-      "QueryHandler": 257,
+      "Other": 2500,
+      "Query": 350,
+      "QueryHandler": 259,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
       "Request": 209,
       "Response": 313,
-      "Service": 203,
+      "Service": 202,
       "Validator": 242,
       "ValueObject": 186,
       "WriteRepository": 47
@@ -7086,6 +7086,13 @@
       "line": 5
     },
     {
+      "name": "IAiQuotaReleaseReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Common/IAiQuotaReleaseReader.cs",
+      "line": 3
+    },
+    {
       "name": "IAiQuotaRepository",
       "kind": "interface",
       "role": "Repository",
@@ -7268,6 +7275,13 @@
       "line": 9
     },
     {
+      "name": "GenerateWeeklyReportCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Ai/Application/Commands/GenerateWeeklyReport/GenerateWeeklyReportCommandHandler.cs",
+      "line": 18
+    },
+    {
       "name": "ParseFoodTextCommand",
       "kind": "record",
       "role": "Command",
@@ -7335,7 +7349,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/DependencyInjection.cs",
-      "line": 11
+      "line": 10
     },
     {
       "name": "GetAiPromptScenariosQueryHandler",
@@ -7401,6 +7415,13 @@
       "line": 5
     },
     {
+      "name": "GetWeeklyReportVersionQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Ai/Application/Queries/GetWeeklyReportVersion/GetWeeklyReportVersionQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "ListFoodRecognitionsQuery",
       "kind": "record",
       "role": "Query",
@@ -7420,6 +7441,13 @@
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/PreviewAiPrompt/PreviewAiPromptQueryHandler.cs",
       "line": 10
+    },
+    {
+      "name": "WasWeeklyReportReleasedQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Ai/Application/Queries/WasWeeklyReportReleased/WasWeeklyReportReleasedQueryHandler.cs",
+      "line": 8
     },
     {
       "name": "ImportRecipeCommand",
@@ -7506,13 +7534,6 @@
       "line": 13
     },
     {
-      "name": "WeeklyAnalysisService",
-      "kind": "class",
-      "role": "Service",
-      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyAnalysisService.cs",
-      "line": 15
-    },
-    {
       "name": "WeeklyDiaryContent",
       "kind": "class",
       "role": "Other",
@@ -7527,10 +7548,31 @@
       "line": 14
     },
     {
+      "name": "WeeklyReportIdentity",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportIdentity.cs",
+      "line": 8
+    },
+    {
       "name": "WeeklyReportValidation",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportValidation.cs",
+      "line": 8
+    },
+    {
+      "name": "GenerateWeeklyReportCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Ai/Contracts/Commands/GenerateWeeklyReport/GenerateWeeklyReportCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "PrepareWeeklyReportCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Ai/Contracts/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommand.cs",
       "line": 8
     },
     {
@@ -7539,6 +7581,13 @@
       "role": "Command",
       "path": "Modules/Ai/Contracts/Commands/ProcessNextFoodRecognition/ProcessNextFoodRecognitionCommand.cs",
       "line": 7
+    },
+    {
+      "name": "RenewWeeklyReportLeaseCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Ai/Contracts/Commands/RenewWeeklyReportLease/RenewWeeklyReportLeaseCommand.cs",
+      "line": 8
     },
     {
       "name": "TestAiPromptCommand",
@@ -7702,6 +7751,13 @@
       "line": 7
     },
     {
+      "name": "GetWeeklyReportVersionQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Ai/Contracts/Queries/GetWeeklyReportVersion/GetWeeklyReportVersionQuery.cs",
+      "line": 6
+    },
+    {
       "name": "PreviewAiPromptQuery",
       "kind": "record",
       "role": "Query",
@@ -7709,25 +7765,11 @@
       "line": 7
     },
     {
-      "name": "IWeeklyReportGenerator",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportGenerator.cs",
-      "line": 3
-    },
-    {
-      "name": "IWeeklyReportSource",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportSource.cs",
+      "name": "WasWeeklyReportReleasedQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Ai/Contracts/Queries/WasWeeklyReportReleased/WasWeeklyReportReleasedQuery.cs",
       "line": 5
-    },
-    {
-      "name": "IWeeklyReportVersions",
-      "kind": "interface",
-      "role": "Other",
-      "path": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportVersions.cs",
-      "line": 3
     },
     {
       "name": "WeeklyDay",
@@ -34477,11 +34519,25 @@
       "line": 12
     },
     {
+      "name": "PrepareWeeklyReportCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs",
+      "line": 12
+    },
+    {
+      "name": "RenewWeeklyReportLeaseCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/RenewWeeklyReportLease/RenewWeeklyReportLeaseCommandHandler.cs",
+      "line": 10
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 10
+      "line": 15
     },
     {
       "name": "AnalysisAdvice",
@@ -34628,7 +34684,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQueryHandler.cs",
-      "line": 14
+      "line": 13
     },
     {
       "name": "GetWeeklyCheckInQuery",
@@ -34726,14 +34782,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
-      "line": 8
+      "line": 11
     },
     {
       "name": "WeeklyAnalysisRegistry",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
-      "line": 11
+      "line": 13
     },
     {
       "name": "WeeklyAnalysisScheduler",
@@ -34748,13 +34804,6 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
       "line": 8
-    },
-    {
-      "name": "WeeklyReportSource",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
-      "line": 10
     },
     {
       "name": "AnalysisAuthorization",
@@ -34810,7 +34859,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "WeeklyCheckInDbContext",
@@ -40861,13 +40910,6 @@
       "implementation": "WeeklyGoalRepository",
       "implementationPath": "Modules/WeeklyGoals/Infrastructure/Persistence/WeeklyGoalRepository.cs",
       "confidence": "naming-convention"
-    },
-    {
-      "interface": "IWeeklyReportSource",
-      "interfacePath": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportSource.cs",
-      "implementation": "WeeklyReportSource",
-      "implementationPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
-      "confidence": "naming-convention"
     }
   ],
   "dependencyInjectionRegistrations": [
@@ -41002,14 +41044,7 @@
       "implementation": "OpenAiFoodService",
       "lifetime": "Scoped",
       "path": "Modules/Ai/Application/DependencyInjection.cs",
-      "line": 16
-    },
-    {
-      "service": "IWeeklyReportGenerator",
-      "implementation": "WeeklyAnalysisService",
-      "lifetime": "Scoped",
-      "path": "Modules/Ai/Application/DependencyInjection.cs",
-      "line": 19
+      "line": 15
     },
     {
       "service": "IUserSubscriptionActivation",
@@ -41395,13 +41430,6 @@
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
       "line": 23
-    },
-    {
-      "service": "IWeeklyReportSource",
-      "implementation": "WeeklyReportSource",
-      "lifetime": "Scoped",
-      "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 19
     },
     {
       "service": "IWeeklyGoalPushEligibility",

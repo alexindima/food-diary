@@ -3,7 +3,7 @@
   "summary": {
     "optionTypes": 76,
     "configurationFiles": 8,
-    "configurationKeys": 319,
+    "configurationKeys": 321,
     "environmentVariables": 188
   },
   "optionTypes": [
@@ -891,8 +891,10 @@
       "type": "WeeklyAnalysisOptions",
       "section": null,
       "properties": [
+        "AllEligibleUsers",
         "EnabledFromUtc",
         "NotificationEnabled",
+        "PilotUserIds",
         "ProcessingEnabled",
         "SchedulerEnabled"
       ],
@@ -987,8 +989,10 @@
         "UserSessionCleanup:Enabled",
         "UserSessionCleanup:MaxBatches",
         "UserSessionCleanup:RetentionDays",
+        "WeeklyNutritionAnalysis:AllEligibleUsers",
         "WeeklyNutritionAnalysis:EnabledFromUtc",
         "WeeklyNutritionAnalysis:NotificationEnabled",
+        "WeeklyNutritionAnalysis:PilotUserIds",
         "WeeklyNutritionAnalysis:ProcessingEnabled",
         "WeeklyNutritionAnalysis:SchedulerEnabled"
       ]

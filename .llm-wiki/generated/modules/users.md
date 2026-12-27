@@ -29,7 +29,7 @@ sources:
 | Users | `Images.Contracts` | `Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs:3` |
 | Admin | `Users.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:12` |
 | Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:18` |
-| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs:4` |
+| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateWeeklyReport/GenerateWeeklyReportCommandHandler.cs:11` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | AiPromptTemplates | `Users.Domain.Contracts` | `Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs:6` |
 | Billing | `Users.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:11` |

@@ -29,11 +29,11 @@ sources:
 | Ai | `AiPromptTemplates.Contracts` | `Modules/Ai/Application/Queries/GetAiPromptScenarios/GetAiPromptScenariosQueryHandler.cs:3` |
 | Ai | `Images.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:3` |
 | Ai | `Images.Service.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:11` |
-| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs:4` |
+| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateWeeklyReport/GenerateWeeklyReportCommandHandler.cs:11` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | Admin | `Ai.Contracts` | `Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommandHandler.cs:3` |
 | Meals | `Ai.Contracts` | `Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs:3` |
-| WeeklyCheckIn | `Ai.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:3` |
+| WeeklyCheckIn | `Ai.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs:2` |
 
 ## Source Areas
 
@@ -84,14 +84,14 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiQuotaPeriod, AiQuotaReservation
-- Public contract files: 33
+- Public contract files: 34
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 36
-- Interfaces: 11
+- Public contract types: 37
+- Interfaces: 12
 - DTO/read-model/projection types: 4
 - Enums: 1
 - Exported repository-shaped contracts: 2
@@ -110,6 +110,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `enum AiQuotaReservationStatus`
 - `interface IAiPromptPreviewRenderer`
 - `interface IAiQuotaBalanceQuery`
+- `interface IAiQuotaReleaseReader`
 - `interface IAiQuotaRepository`
 - `interface IAiUsageQuery`
 - `interface IFoodRecognitionJobReader`
@@ -125,8 +126,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `record AiQuotaUsage`
 - `record AiUsageTotals`
 - `record FoodRecognitionJobUpdate`
-- `record OpenAiFoodClientResponse`
-- ... 6 more type(s)
+- ... 7 more type(s)
 
 ## Focused Tests
 

@@ -46,6 +46,10 @@ infrastructure remain authoritative.
 JobManager registers three UTC Hangfire ticks. The `WeeklyNutritionAnalysis`
 configuration section controls them independently. Set `EnabledFromUtc` to the
 rollout instant before enabling generation. All three switches default to off.
+Configure the same scope on JobManager and Web.Api. An empty `PilotUserIds` list
+admits nobody unless `AllEligibleUsers` is explicitly enabled. The cohort
+restricts reservations, claims and delivery, while existing owner history remains
+readable. See the [rollout and recovery steps](../../docs/BACKEND_MODULE_MAP.md#weekly-analysis-rollout-and-recovery).
 
 - `SchedulerEnabled` scans earned periods every five minutes. Paid reports
   receive stable Monday slots between 06:00 and 09:00 in the saved time zone.
@@ -62,7 +66,9 @@ rollout instant before enabling generation. All three switches default to off.
   completion. A viewed report still gets a feed entry.
 
 The Web Push sender checks the owner, original consent, report and device
-preferences before each delivery. It defers quiet hours to 09:00 in the saved
+preferences before each delivery. With weekly notifications disabled or the
+owner outside the pilot, already queued weekly pushes defer for 15 minutes.
+It defers quiet hours to 09:00 in the saved
 report zone. The window closes at 21:00. Retries retain acknowledged device
 IDs and never schedule generation. Provider acceptance does not mark the
 report viewed. The authenticated weekly page resolves the exact report using
