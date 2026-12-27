@@ -105,7 +105,6 @@ function forecastEstimate({ overview, prediction }: HeroInput, hasRange: boolean
             caption: 'CYCLE_HERO.POSSIBLE_START',
             title: 'CYCLE_HERO.RANGE',
             hint: prediction !== null && prediction.completedCycleCount > 0 ? 'CYCLE_HERO.COUNT' : 'CYCLE_HERO.BY_HISTORY',
-            details: true,
         };
     }
     if (

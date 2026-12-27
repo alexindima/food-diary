@@ -69,8 +69,9 @@ describe('CycleHistoryCardComponent', () => {
         expect(root.querySelector('.history-row')).toBeNull();
         expect(root.querySelector('.legend:not([hidden])')).toBeNull();
         const actions = root.querySelectorAll('button');
-        expect(actions).toHaveLength(1);
-        requiredItem(actions, 0).click();
+        expect(actions).toHaveLength(2);
+        expect(requiredItem(actions, 0).textContent).toContain('CYCLE_INSIGHTS.ALL_DATES');
+        requiredItem(actions, 1).click();
         expect(add).toHaveBeenCalledOnce();
     });
 

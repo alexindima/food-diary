@@ -1,0 +1,97 @@
+@let view = item();
+@if (view.hasEnoughData) {
+    <table class="fd-data-table" [attr.aria-label]="'CYCLE_INSIGHTS.NUTRITION' | translate">
+        <thead>
+            <tr>
+                <th scope="col">{{ 'CYCLE_TRACKING.NUTRITION_DAILY_AVERAGE' | translate }}</th>
+                <th scope="col" class="fd-data-table__number">{{ 'CYCLE_TRACKING.NUTRITION_DURING' | translate }}</th>
+                <th scope="col" class="fd-data-table__number">{{ 'CYCLE_TRACKING.NUTRITION_OUTSIDE' | translate }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">
+                    <span class="fd-row fd-align-center fd-gap-xs">
+                        <fd-ui-icon class="calories" name="local_fire_department" size="sm" aria-hidden="true" />
+                        {{ 'CYCLE_TRACKING.NUTRITION_CALORIES' | translate }}
+                    </span>
+                </th>
+                <td class="fd-data-table__number">{{ view.bleedingCaloriesLabel }}</td>
+                <td class="fd-data-table__number">{{ view.nonBleedingCaloriesLabel }}</td>
+            </tr>
+            <tr>
+                <th scope="row">
+                    <span class="fd-row fd-align-center fd-gap-xs">
+                        <fd-ui-icon class="fiber" name="eco" size="sm" aria-hidden="true" />
+                        {{ 'CYCLE_TRACKING.NUTRITION_FIBER' | translate }}
+                    </span>
+                </th>
+                <td class="fd-data-table__number">{{ view.bleedingFiberLabel }}</td>
+                <td class="fd-data-table__number">{{ view.nonBleedingFiberLabel }}</td>
+            </tr>
+        </tbody>
+    </table>
+    @if (view.summary.averagePainImpactOnDaysWithMeals > 0) {
+        <div class="pain fd-row fd-align-center fd-justify-between fd-gap-sm fd-ui-body-sm">
+            <span>{{ 'CYCLE_TRACKING.NUTRITION_PAIN_WITH_MEALS' | translate }}</span>
+            <strong>{{ view.painImpactLabel }} / 10</strong>
+        </div>
+    }
+    <span class="fd-ui-caption fd-ui-text-muted">{{ 'CYCLE_TRACKING.NUTRITION_NON_CAUSALITY' | translate }}</span>
+} @else {
+    <div class="intro">
+        <img ngSrc="assets/images/privacy/cycle-calendar.svg" width="118" height="101" alt="" />
+        <div class="progress fd-stack fd-gap-xs">
+            <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+                <strong class="fd-ui-title-sm">{{ 'CYCLE_TRACKING.NUTRITION_COMPARABLE' | translate }}</strong>
+                <strong class="count fd-ui-body-sm">{{
+                    'CYCLE_TRACKING.NUTRITION_PROGRESS' | translate: { count: view.comparableCycles, total: steps.length }
+                }}</strong>
+            </div>
+            <div class="cycle-progress fd-row fd-gap-xxs" aria-hidden="true">
+                @for (step of steps; track step) {
+                    <span class="fd-ui-progress-track" [class.is-filled]="view.comparableCycles >= step"></span>
+                }
+            </div>
+        </div>
+        <span class="intro-copy fd-ui-body-sm fd-ui-text-muted">{{ 'CYCLE_TRACKING.NUTRITION_SUMMARY_LIMITED' | translate }}</span>
+    </div>
+    <div class="steps fd-stack fd-gap-sm">
+        <strong class="fd-ui-action-text">{{ 'CYCLE_TRACKING.NUTRITION_STEPS' | translate }}</strong>
+        <div class="fd-row fd-align-center fd-gap-sm fd-ui-body-sm">
+            <fd-ui-icon name="calendar_month" aria-hidden="true" />
+            <span>{{ 'CYCLE_TRACKING.NUTRITION_LOG_DATES' | translate }}</span>
+        </div>
+        <div class="fd-row fd-align-center fd-gap-sm fd-ui-body-sm">
+            <fd-ui-icon class="meals" name="restaurant" aria-hidden="true" />
+            <span>{{ 'CYCLE_TRACKING.NUTRITION_LOG_MEALS' | translate }}</span>
+        </div>
+    </div>
+}
+<div class="coverage fd-stack fd-gap-sm">
+    @if (view.completedCyclesAnalyzed > 0) {
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs fd-ui-caption-strong">
+            <span>{{ 'CYCLE_TRACKING.NUTRITION_CYCLE_COVERAGE' | translate }}</span>
+            <strong class="count">
+                {{ 'CYCLE_TRACKING.NUTRITION_PROGRESS' | translate: { count: view.comparableCycles, total: view.completedCyclesAnalyzed } }}
+            </strong>
+        </div>
+    }
+    @if (showDayCounts()) {
+        <div class="cycle-tracking__nutrition-metric fd-grid fd-gap-sm">
+            <span class="fd-ui-caption fd-ui-text-muted"
+                >{{ 'CYCLE_TRACKING.NUTRITION_LOGGED_DAYS' | translate }} <strong>{{ view.summary.loggedCycleDays }}</strong></span
+            >
+            <span class="fd-ui-caption fd-ui-text-muted"
+                >{{ 'CYCLE_TRACKING.NUTRITION_DAYS_WITH_MEALS' | translate }} <strong>{{ view.summary.daysWithMeals }}</strong></span
+            >
+            <span class="fd-ui-caption fd-ui-text-muted"
+                >{{ 'CYCLE_TRACKING.NUTRITION_BLEEDING_DAYS' | translate }} <strong>{{ view.summary.bleedingDays }}</strong></span
+            >
+        </div>
+    }
+    <div class="period fd-row fd-align-center fd-justify-between fd-gap-xs fd-ui-caption fd-ui-text-muted">
+        <span>{{ 'CYCLE_TRACKING.NUTRITION_SUMMARY_PERIOD' | translate: { from: view.dateFromLabel, to: view.dateToLabel } }}</span>
+        <span>{{ 'CYCLE_TRACKING.NUTRITION_PERIOD_LIMIT' | translate }}</span>
+    </div>
+</div>

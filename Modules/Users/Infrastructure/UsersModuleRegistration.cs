@@ -40,6 +40,7 @@ public static class UsersModuleRegistration {
         services.AddScoped<IUserCalendarProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDiaryGoalsReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserEmailRecipientReader>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
+        services.AddScoped<IUserConfirmationProfileReader>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDailyGoalsReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserDietologistProfileReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());
         services.AddScoped<IUserClientGoalsReadService>(static provider => provider.GetRequiredService<UserProfileProjectionService>());

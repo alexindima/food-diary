@@ -1,4 +1,4 @@
-<fd-ui-card [title]="'CYCLE_TRACKING.PREDICTION_CARD_TITLE' | translate">
+<div>
     @let prediction = predictionView();
     @if (prediction?.hasPredictionRanges) {
         <div class="cycle-tracking__prediction-primary">
@@ -48,7 +48,6 @@
         }
     } @else if (prediction) {
         <div class="cycle-tracking__empty-state fd-stack fd-gap-sm">
-            <fd-ui-icon class="cycle-tracking__empty-icon" name="progress_activity" aria-hidden="true" />
             <strong class="fd-ui-title-sm">{{ prediction.limitedReasonKey ?? '' | translate }}</strong>
             <p class="fd-ui-body-sm">
                 {{ `${prediction.limitedReasonKey}_BODY` | translate }}
@@ -61,9 +60,8 @@
         </div>
     } @else {
         <div class="cycle-tracking__empty-state fd-stack fd-gap-sm">
-            <fd-ui-icon class="cycle-tracking__empty-icon" name="progress_activity" aria-hidden="true" />
             <strong class="fd-ui-title-sm">{{ 'CYCLE_TRACKING.PREDICTIONS_LEARNING' | translate }}</strong>
             <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.PREDICTIONS_LEARNING_BODY' | translate }}</p>
         </div>
     }
-</fd-ui-card>
+</div>

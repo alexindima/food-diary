@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using FoodDiary.Modules.Export.Application.Abstractions.Common;
 using FoodDiary.Modules.Export.Infrastructure.Resources;
+using FoodDiary.Modules.Export.Infrastructure.Services;
 using FoodDiary.Modules.Export.Infrastructure.Services.DiaryPdf;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -20,6 +21,7 @@ public static class ModuleRegistration {
 
     public static IServiceCollection AddExportInfrastructure(this IServiceCollection services) {
         services.TryAddSingleton(TimeProvider.System);
+        services.AddCycleExportCodeDelivery();
         services.AddHttpClient<IDiaryPdfGenerator, DiaryPdfGenerator>(client => client.Timeout = TimeSpan.FromSeconds(5))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler {
                 AllowAutoRedirect = false,
@@ -30,6 +32,11 @@ public static class ModuleRegistration {
 
         return services;
     }
+
+    public static IServiceCollection AddCycleExportCodeStore(this IServiceCollection services, bool useRedis) =>
+        useRedis
+            ? services.AddSingleton<ICycleExportCodeStore, RedisCycleExportCodeStore>()
+            : services.AddSingleton<ICycleExportCodeStore, InMemoryCycleExportCodeStore>();
 
     internal static async ValueTask<Stream> ConnectToAllowedRemoteImageEndpointAsync(
         DnsEndPoint endpoint,

@@ -4,7 +4,6 @@
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
 
     fd-page-header[hidden],
-    &__export-error[hidden],
     &__unavailable fd-ui-button[hidden],
     &__setup-card[hidden] {
         display: none;
@@ -20,14 +19,8 @@
         margin-inline: auto;
     }
 
-    &__privacy {
-        width: fit-content;
-        min-height: var(--fd-size-control-touch);
-        color: var(--fd-color-primary-700);
-    }
-
     &__primary-grid {
-        --cycle-observations-height: 12.5rem;
+        --cycle-observations-height: calc(13.5rem + 2 * var(--cycle-touch-spacing, 0rem));
         --cycle-history-height: 15rem;
         --cycle-calendar-height: calc(var(--cycle-observations-height) + var(--cycle-history-height) + var(--fd-space-page-card-gap));
         display: grid;
@@ -39,7 +32,7 @@
         }
 
         @media (any-pointer: coarse) {
-            // Keep room for the larger touch targets in the history header and footer.
+            // Reserve room for touch actions in both cards, even with no entries.
             --cycle-touch-spacing: 1rem;
             --cycle-history-height: 16.5rem;
         }
@@ -78,23 +71,6 @@
         grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: var(--fd-space-2xs);
     }
-    &__exports {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-        gap: var(--fd-space-card-content-gap);
-    }
-
-    &__export-option {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: var(--fd-space-sm);
-        padding: var(--fd-space-sm);
-        border-radius: var(--fd-radius-md);
-        background: var(--fd-color-surface-muted);
-        color: var(--fd-color-text-muted);
-    }
     &__journal,
     &__side-column {
         gap: var(--fd-space-page-card-gap);
@@ -112,8 +88,7 @@
         background: var(--fd-bg-surface-raised);
     }
 
-    &__prediction-icon,
-    &__empty-icon {
+    &__prediction-icon {
         display: grid;
         place-items: center;
         width: var(--fd-size-control-touch);
@@ -142,9 +117,10 @@
 
     &__empty-state {
         align-items: center;
-        padding: var(--fd-space-section-state-padding);
+        padding-block: var(--fd-space-sm) var(--fd-space-xs);
         color: var(--fd-color-text-muted);
         text-align: center;
+        text-wrap: balance;
 
         p {
             max-width: 46ch;
@@ -202,13 +178,6 @@
         }
     }
 
-    &__episode {
-        padding: var(--fd-space-sm);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-md);
-        background: var(--fd-bg-surface-raised);
-    }
-
     &__grid {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 
@@ -237,21 +206,8 @@
         height: 100%;
     }
 
-    &__form {
-        margin-top: var(--fd-space-card-header-gap);
-    }
-
     &__form-row {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-    }
-
-    &__actions {
-        justify-content: flex-start;
-    }
-
-    &__section {
-        padding-top: var(--fd-space-card-header-gap);
-        border-top: var(--fd-border-muted);
     }
 
     &__section-title {
@@ -364,26 +320,6 @@
 
     &__care-prompt {
         margin: 0;
-    }
-
-    &__nutrition-summary {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-        margin-top: var(--fd-space-card-header-gap);
-    }
-
-    &__nutrition-note {
-        margin: var(--fd-space-card-header-gap) 0 0;
-        color: var(--fd-color-text);
-    }
-
-    &__nutrition-metric {
-        display: grid;
-        gap: var(--fd-space-2xs);
-        min-width: 0;
-        padding: var(--fd-space-sm);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-md);
-        background: var(--fd-bg-surface-raised);
     }
 
     &__empty,

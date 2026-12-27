@@ -25,7 +25,7 @@ type HistoryRow = {
     noteKey: string | null;
 };
 
-export type CycleHistoryPreview = { rows: HistoryRow[]; hasMarks: boolean; hasHistory: boolean };
+export type CycleHistoryPreview = { rows: HistoryRow[]; hasMarks: boolean };
 
 function orderedStarts(episodes: MenstrualEpisode[], today: number): Boundary[] {
     const starts = new Map<number, MenstrualEpisode>();
@@ -131,5 +131,5 @@ export function buildCycleHistory(cycle: CycleResponse, today: Date, locale: str
             noteKey: noteFor(interval),
         };
     });
-    return { rows, hasMarks: rows.some(row => row.markedCount > 0), hasHistory: starts.length > 0 };
+    return { rows, hasMarks: rows.some(row => row.markedCount > 0) };
 }

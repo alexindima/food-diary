@@ -6,7 +6,6 @@ import {
     effect,
     inject,
     linkedSignal,
-    signal,
     type TemplateRef,
     type Type,
     untracked,
@@ -15,21 +14,19 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormField } from '@angular/forms/signals';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
-import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
-import { FdUiInlineAlertComponent } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
 import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -73,17 +70,13 @@ import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
 import { CycleSetupComponent } from '../components/cycle-setup/cycle-setup';
 import { CycleDayEditorDialogComponent } from '../dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog';
-import { CycleExportDialogComponent, type CycleExportSelection } from '../dialogs/cycle-export-dialog/cycle-export-dialog';
-import { CycleJournalDialogComponent, type JournalTab } from '../dialogs/cycle-journal-dialog/cycle-journal-dialog';
+import { CycleJournalDialogComponent } from '../dialogs/cycle-journal-dialog/cycle-journal-dialog';
 import { CycleSettingsDialogComponent } from '../dialogs/cycle-settings-dialog/cycle-settings-dialog';
 import { CycleDayFacade } from '../lib/cycle-day.facade';
 import { CycleEpisodeFacade } from '../lib/cycle-episode.facade';
-import { CycleExportFacade } from '../lib/cycle-export.facade';
-import { defaultCycleExportRange } from '../lib/cycle-export-range';
 import { CycleFactorFacade } from '../lib/cycle-factor.facade';
 import { CycleSettingsFacade } from '../lib/cycle-settings.facade';
 import { CycleTrackingFacade } from '../lib/cycle-tracking.facade';
-import { toCycleDateKey } from '../lib/cycle-tracking.mapper';
 import { CycleTrackingStateFacade } from '../lib/cycle-tracking-state.facade';
 import { CycleCalendarCardComponent } from './cycle-calendar-card/cycle-calendar-card';
 import { CycleDaysCardComponent } from './cycle-days-card/cycle-days-card';
@@ -121,21 +114,18 @@ import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-to
         FormField,
         FdUiFormDirective,
         FdUiHintDirective,
-        FdUiDialogComponent,
+        FdUiDialogFooterDirective,
         FdUiEmptyStateComponent,
         CycleJournalDialogComponent,
         CyclePredictionCardComponent,
         CycleObservationsCardComponent,
         CycleEpisodeHistoryComponent,
-        FdUiCardComponent,
         FdUiButtonComponent,
         FdUiSelectComponent,
         FdUiTextareaComponent,
         FdUiDateInputComponent,
         CycleSetupComponent,
-        RouterLink,
         FdUiFormErrorComponent,
-        FdUiInlineAlertComponent,
         CycleCalendarCardComponent,
         CycleDaysCardComponent,
         CycleDayEditorDialogComponent,
@@ -145,15 +135,7 @@ import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-to
     ],
     templateUrl: './cycle-tracking-page.html',
     styleUrl: './cycle-tracking-page.scss',
-    providers: [
-        CycleTrackingFacade,
-        CycleTrackingStateFacade,
-        CycleSettingsFacade,
-        CycleDayFacade,
-        CycleFactorFacade,
-        CycleEpisodeFacade,
-        CycleExportFacade,
-    ],
+    providers: [CycleTrackingFacade, CycleTrackingStateFacade, CycleSettingsFacade, CycleDayFacade, CycleFactorFacade, CycleEpisodeFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleTrackingPageComponent {
@@ -173,10 +155,10 @@ export class CycleTrackingPageComponent {
     private readonly dayEditor = viewChild.required<TemplateRef<unknown>>('dayEditor');
     private readonly settingsDialog = viewChild.required<TemplateRef<unknown>>('settingsDialog');
     private readonly journalToasts = viewChild(CycleJournalDialogComponent, { read: FdUiToastService });
-    private readonly journalDialog = viewChild<TemplateRef<unknown>>('journalDialog');
+    private readonly historyDialog = viewChild<TemplateRef<unknown>>('historyDialog');
+    protected readonly factorsDialog = viewChild<TemplateRef<unknown>>('factorsDialog');
     private readonly periodDialog = viewChild<TemplateRef<unknown>>('periodDialog');
     private panel?: FdUiDialogRef;
-    protected readonly journalTab = signal<JournalTab>('days');
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
     private readonly cycleProfileId = computed(() => this.facade.cycle()?.id);
@@ -207,8 +189,6 @@ export class CycleTrackingPageComponent {
     protected readonly isSavingFactor = this.facade.isSavingFactor;
     protected readonly isProfileMutationPending = this.facade.isProfileMutationPending;
     protected readonly settingsPending = computed(() => this.isSavingSettings() || this.facade.isDayMutationPending());
-    protected readonly isExportingCycle = this.facade.isExportingCycle;
-    protected readonly exportError = this.facade.exportError;
     protected readonly periodStartError = this.facade.periodStartError;
     protected readonly confirmingPeriodStartDate = this.facade.confirmingPeriodStartDate;
     protected readonly dayClearError = this.facade.dayClearError;
@@ -478,17 +458,29 @@ export class CycleTrackingPageComponent {
         this.selectedDate.set(parseLocalDateInputValue(date));
     }
 
-    protected openJournal(tab: JournalTab): void {
-        this.journalTab.set(tab);
-        this.openPanel(this.journalDialog(), 'CYCLE_JOURNAL.TITLE', 'lg');
+    protected showHistory(): void {
+        if (this.panel !== undefined) {
+            const profileId = this.cycleProfileId();
+            this.panel
+                .afterClosed()
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(() => {
+                    if (this.cycleProfileId() === profileId) {
+                        this.openPanel(this.historyDialog(), 'CYCLE_TRACKING.EPISODE_HISTORY_TITLE');
+                    }
+                });
+            this.closePanel();
+            return;
+        }
+        this.openPanel(this.historyDialog(), 'CYCLE_TRACKING.EPISODE_HISTORY_TITLE');
     }
 
-    private openPanel(template: TemplateRef<unknown> | undefined, title: string, size: 'sm' | 'lg'): void {
+    protected openPanel(template: TemplateRef<unknown> | undefined, title: string, size: 'sm' | 'md' = 'md'): void {
         if (template === undefined || this.panel !== undefined) {
             return;
         }
         this.panel = this.dialogService.open(template, {
-            preset: size === 'sm' ? 'form' : 'list',
+            preset: size === 'sm' || template === this.factorsDialog() ? 'form' : 'list',
             size,
             ariaLabel: this.translateService.instant(title),
             viewContainerRef: this.viewContainerRef,
@@ -667,47 +659,15 @@ export class CycleTrackingPageComponent {
     }
 
     protected cancelFactorEdit(): void {
+        const editing = this.editingFactorId() !== null;
         this.facade.cancelFactorEdit();
+        if (!editing) {
+            this.closePanel();
+        }
     }
 
     protected endFactorToday(factorId: CycleFactorId): void {
         this.facade.endFactorToday(factorId);
-    }
-
-    protected exportCycle(): void {
-        this.openExportDialog(false);
-    }
-
-    protected exportSensitiveCycle(): void {
-        this.openExportDialog(true);
-    }
-
-    private openExportDialog(sensitive: boolean): void {
-        const cycle = this.cycle();
-        if (cycle === null || this.isExportingCycle()) {
-            return;
-        }
-        const today = formatDateInputValue(this.today());
-        this.openRouteDialog(CycleExportDialogComponent, {
-            preset: 'form',
-            data: { sensitive, today, ...defaultCycleExportRange(toCycleDateKey(cycle.trackingStartDate), today) },
-        })
-            .pipe(
-                filter(
-                    (selection): selection is CycleExportSelection =>
-                        selection !== null && typeof selection === 'object' && 'dateFrom' in selection,
-                ),
-            )
-            .subscribe(selection => {
-                if (this.cycleProfileId() !== cycle.id) {
-                    return;
-                }
-                if (selection.currentPassword === undefined) {
-                    this.facade.exportCycle(selection);
-                } else {
-                    this.facade.exportSensitiveCycle(selection.currentPassword, selection);
-                }
-            });
     }
 
     private openRouteDialog<T, D, R>(component: Type<T>, config: FdUiDialogConfig<D>): Observable<R | undefined> {

@@ -1,43 +1,59 @@
-<article class="cycle-tracking__day" [attr.aria-label]="item().dateLabel">
-    <div class="day__copy">
-        <div class="day__date">
-            <time [attr.datetime]="item().date">{{ item().dateLabel }}</time>
-            @if (!item().episodeOnly) {
-                <span
-                    class="day__badge fd-ui-caption"
-                    [class.fd-visually-hidden-focusable]="item().badgeLabelKey === 'CYCLE_TRACKING.BADGE_TRACKED'"
-                    >{{ item().badgeLabelKey | translate }}</span
-                >
-            }
-        </div>
-        @if (periodLabel(); as status) {
-            <span class="fd-ui-caption">{{ status | translate }}</span>
-        }
-        <fd-cycle-day-bleeding-summary [item]="item()" />
-        <fd-cycle-day-observations [item]="item()" />
-        @if (item().notes; as notes) {
-            <p class="day__notes">{{ notes }}</p>
-        }
-    </div>
-    <div class="day__actions">
-        <fd-ui-button
-            type="button"
-            size="sm"
-            fill="text"
-            [icon]="editIcon()"
-            [ariaLabel]="editLabel() | translate"
-            [disabled]="isRequestPending()"
-            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-            (click)="editDay.emit(item().date)"
-        />
+@let dateId = `journal-date-${item().date}`;
+@let summaryId = `journal-entry-${item().date}`;
+<article class="cycle-tracking__day fd-grid fd-align-center" [attr.aria-label]="item().dateLabel">
+    <fd-ui-button
+        class="day__edit"
+        type="button"
+        fill="text"
+        ariaHasPopup="dialog"
+        fullWidth
+        stretchContent
+        [ariaLabel]="editLabel() | translate"
+        [ariaDescribedBy]="`${dateId} ${summaryId}`"
+        [disabled]="isRequestPending()"
+        [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+        (click)="editDay.emit(item().date)"
+    >
+        <span class="day__entry fd-grid fd-align-center">
+            <time class="day__date fd-stack fd-align-center fd-ui-caption" [attr.datetime]="item().date">
+                <span class="fd-visually-hidden-focusable" [id]="dateId">{{ item().dateLabel }}</span>
+                <strong aria-hidden="true">{{ day() }}</strong>
+                <span aria-hidden="true">{{ weekday() }}</span>
+            </time>
+            <span [class]="`cycle-tile cycle-tile--${entry().tone}`">
+                <fd-ui-icon [name]="entry().icon" />
+            </span>
+            <span class="day__copy fd-stack fd-gap-xxs fd-ui-body-sm" [id]="summaryId">
+                <strong class="day__title">{{ entry().title | translate }}</strong>
+                @if (periodLabel() || item().confirmedPeriodLabel) {
+                    <span>
+                        @if (periodLabel(); as status) {
+                            {{ status | translate }}
+                        }
+                        {{ periodLabel() && item().confirmedPeriodLabel ? ' · ' : '' }}{{ item().confirmedPeriodLabel }}
+                    </span>
+                }
+                <fd-cycle-day-bleeding-summary [item]="item()" [spottingTitle]="entry().title === 'CYCLE_TRACKING.BADGE_SPOTTING'" />
+                <fd-cycle-day-observations [item]="item()" />
+                @if (item().notes; as notes) {
+                    <span class="day__notes">{{ notes }}</span>
+                }
+            </span>
+            <fd-ui-icon class="day__next" [name]="editIcon()" />
+        </span>
+    </fd-ui-button>
+    <div class="day__actions fd-row">
         @if (canConfirm()) {
             <fd-ui-button
                 type="button"
                 size="sm"
                 fill="text"
                 variant="secondary"
+                appearance="muted-icon"
                 icon="check_circle"
                 [ariaLabel]="'CYCLE_TRACKING.CONFIRM_PERIOD_START' | translate"
+                [fdUiHint]="'CYCLE_TRACKING.CONFIRM_PERIOD_START' | translate"
+                [ariaDescribedBy]="dateId"
                 [loading]="isConfirming()"
                 [disabled]="blockWrite()"
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
@@ -50,7 +66,11 @@
                 size="sm"
                 fill="text"
                 variant="danger"
+                appearance="muted-icon"
                 icon="delete"
+                ariaHasPopup="dialog"
+                [fdUiHint]="'CYCLE_TRACKING.CLEAR_DAY' | translate"
+                [ariaDescribedBy]="dateId"
                 [loading]="isClearing()"
                 [disabled]="blockWrite()"
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"

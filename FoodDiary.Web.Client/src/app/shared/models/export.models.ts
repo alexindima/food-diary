@@ -16,6 +16,15 @@ export type ExportCycleRequest = {
     timeZoneOffsetMinutes?: number;
 };
 
-export type ExportSensitiveCycleRequest = ExportCycleRequest & {
-    currentPassword: string;
+export type CycleExportCodeRequest = ExportCycleRequest & {
+    channel: 'email' | 'telegram';
 };
+
+export type CycleExportChallenge = {
+    challengeId: string;
+    expiresInSeconds: number;
+    resendAfterSeconds: number;
+};
+
+export type ExportSensitiveCycleRequest =
+    (ExportCycleRequest & { currentPassword: string }) | (CycleExportCodeRequest & { challengeId: string; confirmationCode: string });

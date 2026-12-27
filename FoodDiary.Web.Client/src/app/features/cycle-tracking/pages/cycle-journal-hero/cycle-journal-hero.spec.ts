@@ -129,11 +129,11 @@ describe('Cycle journal hero', () => {
         expect(host.textContent).toContain('24-й день цикла');
         expect(host.textContent).toContain('Начало · 3 декабря');
         expect(host.textContent).toContain('29 декабря – 2 января');
-        expect(button('details').textContent).toContain('Завершено циклов · 6');
-        const history = vi.fn();
-        fixture.componentInstance.historyRequested.subscribe(history);
-        button('details').click();
-        expect(history).toHaveBeenCalledOnce();
+        expect(host.textContent).toContain('Завершено циклов · 6');
+        const forecastRequested = vi.fn();
+        fixture.componentInstance.forecastRequested.subscribe(forecastRequested);
+        button('forecast-link').click();
+        expect(forecastRequested).toHaveBeenCalledOnce();
     });
 
     it('offers an optional first date without counting days from onboarding', () => {
@@ -163,7 +163,7 @@ describe('Cycle journal hero', () => {
         expect(host.textContent).toContain('Есть отметка за сегодня');
         const history = vi.fn();
         fixture.componentInstance.historyRequested.subscribe(history);
-        button('details').click();
+        button('history-link').click();
         expect(history).toHaveBeenCalledOnce();
     });
 

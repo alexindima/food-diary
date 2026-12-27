@@ -547,6 +547,7 @@
             "GET /api/v{version}/export/cycle": "getExportCycle",
             "GET /api/v{version}/export/personal-data": "getExportPersonalData",
             "POST /api/v{version}/export/cycle/sensitive": "postExportCycleSensitive",
+            "POST /api/v{version}/export/cycle/sensitive/code": "postExportCycleSensitiveCode",
             "GET /api/v{version}/export/diary": "getExportDiary"
         },
         "prefix": "/api/v{version}/export",

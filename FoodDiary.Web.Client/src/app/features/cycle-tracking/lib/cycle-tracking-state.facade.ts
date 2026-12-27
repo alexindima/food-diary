@@ -85,10 +85,6 @@ export class CycleTrackingStateFacade {
 
     public readonly isEpisodeBusy = computed(() => this.isEpisodeWritePending() || this.confirmingPeriodStartDate() !== null);
 
-    public readonly isExportingCycle = signal(false);
-
-    public readonly exportError = signal<string | null>(null);
-
     public readonly daySaveRevision = signal(0);
 
     public readonly dayError = signal<string | null>(null);

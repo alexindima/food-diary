@@ -1,3 +1,5 @@
+@use '../../components/cycle-tiles';
+
 :host {
     display: block;
     min-width: 0;
@@ -5,63 +7,91 @@
 }
 
 .cycle-tracking__day {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--fd-space-xs);
-    align-items: center;
-    padding-block: var(--fd-space-sm);
-    overflow-wrap: anywhere;
 }
 
-.day__copy {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xxs);
-    font-size: var(--fd-text-body-xs-size);
-    line-height: var(--fd-text-body-xs-line-height);
+.day__edit {
+    --fd-button-host-width: 100%;
+    --fd-button-text-padding-x: 0;
+    --fd-button-label-display: block;
+    --fd-button-white-space: normal;
+}
+
+.day__entry {
+    grid-template-columns: var(--fd-size-control-md) auto minmax(0, 1fr) auto;
+    gap: var(--fd-space-md);
+    padding-block: var(--fd-space-md);
+    text-align: start;
+    overflow-wrap: anywhere;
     color: var(--fd-color-text-muted);
+
+    .cycle-tile {
+        width: var(--fd-size-control-md-plus);
+    }
 }
 
 .day__date {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
-    color: var(--fd-color-text);
-    font-size: var(--fd-text-body-compact-size);
-    font-weight: var(--fd-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    gap: var(--fd-space-micro);
+
+    strong {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-title-md-size);
+        line-height: var(--fd-text-title-md-line-height);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    span::first-letter {
+        text-transform: uppercase;
+    }
 }
 
-.day__badge {
-    color: var(--fd-color-text-muted);
+.day__title {
+    color: var(--fd-color-text);
+    font-size: var(--fd-text-body-size);
+    line-height: var(--fd-text-body-line-height);
+    font-weight: var(--fd-font-weight-semibold);
 }
 
 .day__notes {
-    margin: 0;
     white-space: pre-wrap;
-}
-
-.day__actions {
-    --fd-button-width: var(--fd-size-control-compact);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    max-width: calc(3 * var(--fd-size-control-touch));
 }
 
 fd-cycle-day-care-prompts {
     grid-column: 1 / -1;
 }
 
-@container (max-width: 19rem) {
+@container (max-width: 30rem) {
+    .day__entry {
+        grid-template-columns: var(--fd-size-control-sm) auto minmax(0, 1fr) auto;
+        gap: var(--fd-space-xs);
+        padding-block: var(--fd-space-sm);
+
+        .cycle-tile {
+            width: var(--fd-size-control-compact);
+        }
+    }
+
+    .day__copy {
+        font-size: var(--fd-text-body-xs-size);
+        line-height: var(--fd-text-body-xs-line-height);
+    }
+
+    .day__title {
+        font-size: var(--fd-text-body-compact-size);
+    }
+
     .day__actions {
-        max-width: calc(2 * var(--fd-size-control-touch));
+        flex-direction: column;
     }
 }
 
-@media (any-pointer: coarse) {
-    .day__actions {
-        --fd-button-width: var(--fd-size-control-touch);
-        --fd-button-height-explicit: var(--fd-size-control-touch);
+@container (max-width: 19rem) {
+    .day__entry {
+        grid-template-columns: var(--fd-size-control-sm) minmax(0, 1fr) auto;
+
+        .cycle-tile {
+            display: none;
+        }
     }
 }

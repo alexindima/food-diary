@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1917,
+    "contracts": 1925,
     "ambiguousContracts": 35,
-    "consumerEdges": 20316,
-    "productionConsumerEdges": 11412,
-    "testConsumerEdges": 8904,
-    "consumedContracts": 1917,
+    "consumerEdges": 20376,
+    "productionConsumerEdges": 11455,
+    "testConsumerEdges": 8921,
+    "consumedContracts": 1925,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -4422,6 +4422,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "ConfirmCycleExportCommand",
+      "roles": [
+        "Command"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "ConfirmImageUploadCommand",
       "roles": [
         "Command"
@@ -5564,6 +5581,23 @@
       ],
       "definitionPaths": [
         "Modules/Cycles/Contracts/Common/CycleErrors.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "CycleExportCodeHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Responses/CycleExportCodeHttpResponse.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -14468,6 +14502,40 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "ICycleReadModelRepository",
       "roles": [
         "ReadModelRepository"
@@ -21170,6 +21238,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "IUserContentRetentionParticipant",
       "roles": [
         "Other"
@@ -27486,6 +27571,40 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "RequestCycleExportCodeCommand",
+      "roles": [
+        "Command"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "RequestCycleExportCodeHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "kinds": [
+        "class"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Requests/RequestCycleExportCodeHttpRequest.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "RequestEmailLoginCodeCommand",
       "roles": [
         "Command"
@@ -31270,6 +31389,23 @@
       ],
       "definitionPaths": [
         "Modules/Users/Contracts/Models/UserCommentAuthorModel.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "UserConfirmationProfile",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserConfirmationProfile.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -52589,6 +52725,45 @@
       "referenceCount": 2
     },
     {
+      "contract": "ConfirmCycleExportCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ConfirmCycleExportCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ConfirmCycleExportCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 5
+    },
+    {
       "contract": "ConfirmImageUploadCommand",
       "roles": [
         "Command"
@@ -59680,19 +59855,6 @@
         "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "CurrentUserAccessResolver",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
@@ -59709,6 +59871,19 @@
       "consumerPath": "Modules/Export/Application/Queries/ExportPersonalData/ExportPersonalDataQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "CurrentUserAccessResolver",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "CurrentUserAccessResolver",
@@ -61708,7 +61883,7 @@
         "Modules/Cycles/Contracts/Common/CycleErrors.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -61763,6 +61938,45 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RetiredDomainAssemblyTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "CycleExportCodeHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Responses/CycleExportCodeHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Controllers/ExportController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CycleExportCodeHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Responses/CycleExportCodeHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CycleExportCodeHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Responses/CycleExportCodeHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/CycleExportConfirmationApiTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "CycleFactorHttpResponse",
@@ -62332,9 +62546,9 @@
         "Modules/Cycles/Contracts/Models/CycleModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
+      "consumerPath": "Modules/Export/Application/Services/CycleCsvGenerator.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 8
     },
     {
       "contract": "CycleModel",
@@ -62345,9 +62559,9 @@
         "Modules/Cycles/Contracts/Models/CycleModel.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Export/Application/Services/CycleCsvGenerator.cs",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
       "isTest": false,
-      "referenceCount": 8
+      "referenceCount": 2
     },
     {
       "contract": "CycleModel",
@@ -62517,6 +62731,19 @@
       "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Presentation.Tests/DashboardHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "CycleModel",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Models/CycleModel.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "CycleModel",
@@ -83022,7 +83249,7 @@
         "Modules/Cycles/Contracts/Queries/GetCurrentCycle/GetCurrentCycleQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -83077,6 +83304,19 @@
       "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCalendarTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "GetCurrentCycleQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Cycles/Contracts/Queries/GetCurrentCycle/GetCurrentCycleQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "GetCurrentCycleQuery",
@@ -107658,6 +107898,32 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/Application/Commands/EndFasting/EndFastingCommand.cs",
       "isTest": false,
       "referenceCount": 1
@@ -110415,6 +110681,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Exercises/Application/Commands/UpdateExerciseEntry/UpdateExerciseEntryCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICommandHandler",
+      "roles": [
+        "CommandHandler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/ICommandHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -114041,6 +114333,32 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -114068,6 +114386,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Queries/ExportPersonalData/ExportPersonalDataQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -116082,6 +116426,19 @@
         "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ICurrentUserAccessService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -117073,6 +117430,162 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Infrastructure/CycleExportCodeDeliveryRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Infrastructure/Services/CycleExportCodeDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/CycleExportConfirmationApiTests.cs",
+      "isTest": true,
+      "referenceCount": 3
+    },
+    {
+      "contract": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ICycleExportCodeDelivery",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/CycleExportCodeDeliveryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 3
+    },
+    {
+      "contract": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Infrastructure/ModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Infrastructure/Services/CycleExportCodeStore.cs",
+      "isTest": false,
+      "referenceCount": 5
+    },
+    {
+      "contract": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RedisCycleExportCodeStoreIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 4
+    },
+    {
+      "contract": "ICycleExportCodeStore",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "ICycleReadModelRepository",
@@ -123869,6 +124382,19 @@
         "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailTransport.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Infrastructure/Services/CycleExportCodeDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IEmailTransport",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailTransport.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application/Commands/SendTestEmail/SendTestEmailCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -123989,6 +124515,19 @@
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Infrastructure.Tests/Integrations/BugAcknowledgementWorkerTests.cs",
       "isTest": true,
       "referenceCount": 3
+    },
+    {
+      "contract": "IEmailTransport",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Email.Contracts/Email/Common/IEmailTransport.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/CycleExportCodeDeliveryTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "IEmailTransport",
@@ -175848,6 +176387,32 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -175862,6 +176427,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -178750,6 +179341,19 @@
       "consumerPath": "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Presentation.Tests/ExercisesControllerTests.cs",
       "isTest": true,
       "referenceCount": 5
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "ISender",
@@ -189438,6 +190042,84 @@
       "referenceCount": 2
     },
     {
+      "contract": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserConfirmationProfileReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "IUserContentRetentionParticipant",
       "roles": [
         "Other"
@@ -195830,6 +196512,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Exercises/Application/Queries/GetExerciseEntries/GetExerciseEntriesQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IUserRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Messaging/IUserRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -202954,6 +203662,32 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/EmailTemplates/Application.Abstractions/Common/IEmailTemplateWriteRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWriteCapability",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWriteCapability",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -222805,6 +223539,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/CycleEpisodeConcurrencyTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "PrivacyNoticeVersions",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/Privacy/PrivacyNoticeVersions.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/CycleExportConfirmationApiTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -244210,6 +244957,71 @@
       "referenceCount": 1
     },
     {
+      "contract": "RequestCycleExportCodeCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "RequestCycleExportCodeCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RequestCycleExportCodeCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RequestCycleExportCodeHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Requests/RequestCycleExportCodeHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Controllers/ExportController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "RequestCycleExportCodeHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Requests/RequestCycleExportCodeHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "RequestEmailLoginCodeCommand",
       "roles": [
         "Command"
@@ -249537,6 +250349,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Presentation/Controllers/ExportController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "SensitiveCycleExportHttpRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Export/Presentation/Requests/SensitiveCycleExportHttpRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -265317,6 +266142,58 @@
       "referenceCount": 2
     },
     {
+      "contract": "UserConfirmationProfile",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserConfirmationProfile.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserConfirmationProfile",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserConfirmationProfile.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserConfirmationProfile",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserConfirmationProfile.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserConfirmationProfile",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Models/UserConfirmationProfile.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "UserDailyGoals",
       "roles": [
         "ValueObject"
@@ -272697,19 +273574,6 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 3
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs",
       "isTest": false,
       "referenceCount": 4
@@ -272726,6 +273590,19 @@
       "consumerPath": "Modules/Export/Application/Queries/ExportPersonalData/ExportPersonalDataQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/Application/Services/CycleExportSource.cs",
+      "isTest": false,
+      "referenceCount": 3
     },
     {
       "contract": "UserId",
@@ -280211,6 +281088,19 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Contracts/Common/IUserContentRetentionParticipant.cs",
       "isTest": false,
       "referenceCount": 4
@@ -281135,6 +282025,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Infrastructure/Persistence/Users/UserPrivacyStateReader.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -283906,6 +284809,19 @@
       "consumerPath": "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Domain.Tests/ExerciseTrackingInvariantTests.cs",
       "isTest": true,
       "referenceCount": 9
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true,
+      "referenceCount": 8
     },
     {
       "contract": "UserId",
@@ -297567,6 +298483,14 @@
       "isTest": true
     },
     {
+      "contract": "ConfirmCycleExportCommandHandler",
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs"
+      ],
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
+      "isTest": true
+    },
+    {
       "contract": "ConfirmImageUploadCommandHandler",
       "definitionPaths": [
         "Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs"
@@ -302548,6 +303472,14 @@
         "Modules/Billing/Application/Commands/ReplayFailedPaddleNotifications/ReplayFailedPaddleNotificationsCommandHandler.cs"
       ],
       "consumerPath": "Hosts/tests/FoodDiary.JobManager.Tests/BillingRecoveryJobsTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "RequestCycleExportCodeCommandHandler",
+      "definitionPaths": [
+        "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs"
+      ],
+      "consumerPath": "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs",
       "isTest": true
     },
     {

@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using FoodDiary.Presentation.Api.Controllers;
 using FoodDiary.Modules.Export.Presentation.Mappings;
 using FoodDiary.Modules.Export.Presentation.Requests;
+using FoodDiary.Modules.Export.Presentation.Responses;
 using FoodDiary.Presentation.Api.Security;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Presentation.Api.Policies;
@@ -57,19 +58,38 @@ public sealed class ExportController(ISender mediator) : AuthorizedController(me
         [FromQuery, Range(ExportRequestLimits.MinimumTimeZoneOffsetMinutes, ExportRequestLimits.MaximumTimeZoneOffsetMinutes)] int? timeZoneOffsetMinutes = null) =>
         HandleFile(ExportHttpMappings.ToCycleQuery(userId, dateFrom, dateTo, timeZoneOffsetMinutes));
 
+    [HttpPost("cycle/sensitive/code")]
+    [ProducesResponseType<CycleExportCodeHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]
+    [ProducesApiErrorResponse(StatusCodes.Status502BadGateway)]
+    [EnableRateLimiting(PresentationPolicyNames.SecretVerificationRateLimitPolicyName)]
+    [BlockImpersonatedAccess]
+    public Task<IActionResult> RequestCycleExportCode(
+        [FromCurrentUser] Guid userId,
+        [FromBody] RequestCycleExportCodeHttpRequest request) =>
+        HandleOk(ExportHttpMappings.ToRequestCodeCommand(userId, request), ExportHttpMappings.ToCodeResponse);
+
     [HttpPost("cycle/sensitive")]
     [ProducesFileResponse("text/csv")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]
     [EnableRateLimiting(PresentationPolicyNames.SecretVerificationRateLimitPolicyName)]
+    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [BlockImpersonatedAccess]
     public Task<IActionResult> ExportSensitiveCycle(
         [FromCurrentUser] Guid userId,
         [FromBody] SensitiveCycleExportHttpRequest request) =>
-        HandleFile(ExportHttpMappings.ToSensitiveCycleQuery(
-            userId,
-            request.DateFrom,
-            request.DateTo,
-            request.CurrentPassword,
-            request.TimeZoneOffsetMinutes));
+        request.ChallengeId is { } id && string.IsNullOrEmpty(request.CurrentPassword)
+            ? HandleFile(ExportHttpMappings.ToConfirmCommand(userId, id, request))
+            : HandleFile(ExportHttpMappings.ToSensitiveCycleQuery(
+                userId,
+                request.DateFrom,
+                request.DateTo,
+                request.CurrentPassword,
+                request.TimeZoneOffsetMinutes));
 }

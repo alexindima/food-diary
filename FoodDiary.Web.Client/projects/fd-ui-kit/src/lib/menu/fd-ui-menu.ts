@@ -57,6 +57,8 @@ export class FdUiMenuComponent {
     protected onKeydown(event: KeyboardEvent): void {
         if (event.key === 'Escape') {
             event.preventDefault();
+            // Detaching this overlay would otherwise send the same Escape to the parent dialog.
+            event.stopPropagation();
             this.close();
             return;
         }

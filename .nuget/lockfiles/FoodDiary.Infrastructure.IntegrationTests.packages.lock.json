@@ -1954,13 +1954,16 @@
       "fooddiary.modules.export.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "FoodDiary.Email.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Export.Application.Abstractions": "[1.0.0, )",
           "FoodDiary.Modules.Meals.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Meals.Domain.Contracts": "[1.0.0, )",
+          "Microsoft.AspNetCore.DataProtection": "[11.0.0, )",
           "Microsoft.Extensions.Http": "[11.0.0, )",
           "QuestPDF": "[2026.9.2, )",
           "SkiaSharp": "[4.158.0, )",
-          "SkiaSharp.NativeAssets.Linux.NoDependencies": "[4.158.0, )"
+          "SkiaSharp.NativeAssets.Linux.NoDependencies": "[4.158.0, )",
+          "StackExchange.Redis": "[3.4.35, )"
         }
       },
       "fooddiary.modules.fasting.application": {

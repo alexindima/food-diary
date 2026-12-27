@@ -1,34 +1,45 @@
-<fd-ui-dialog
-    size="sm"
-    [title]="(data.sensitive ? 'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' : 'CYCLE_TRACKING.EXPORT_CYCLE') | translate"
-    [dismissible]="false"
->
-    <form method="post" class="fd-stack fd-gap-md" [formRoot]="exportForm" (submit)="submit($event)">
-        @if (needsPassword()) {
-            <p class="fd-ui-body-sm">
-                {{ (canSetPassword() ? 'CYCLE_TRACKING.EXPORT_SET_PASSWORD' : 'CYCLE_TRACKING.EXPORT_VERIFY_EMAIL') | translate }}
-            </p>
-        } @else {
-            <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.EXPORT_RANGE_HINT' | translate }}</p>
-            <fd-ui-date-input [label]="'CYCLE_TRACKING.EXPORT_FROM' | translate" [formField]="exportForm.dateFrom" />
-            <fd-ui-date-input [label]="'CYCLE_TRACKING.EXPORT_TO' | translate" [formField]="exportForm.dateTo" />
-            <fd-ui-form-error [hidden]="rangeError() === null" [error]="rangeError()" />
-            @if (data.sensitive) {
-                <p class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.SENSITIVE_EXPORT_WARNING' | translate }}</p>
-                <fd-ui-input
-                    type="password"
-                    autocomplete="current-password"
-                    [label]="'CYCLE_TRACKING.SENSITIVE_EXPORT_PASSWORD' | translate"
-                    [error]="passwordError() | translate"
-                    [formField]="exportForm.currentPassword"
-                />
+<form method="post" [formRoot]="flow.exportForm" (submit)="flow.submit($event)">
+    <fd-ui-dialog-shell size="sm" [title]="title | translate" [dismissible]="false">
+        <fieldset class="cycle-export fd-stack fd-gap-md" [disabled]="flow.pending()">
+            @if (flow.blocked()) {
+                <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.EXPORT_CODE_SETUP' | translate }}</span>
+            } @else {
+                <span class="fd-ui-body-sm">{{ rangeHint() | translate }}</span>
+                <div class="cycle-export__dates fd-grid fd-gap-md">
+                    <fd-ui-date-input [label]="'CYCLE_TRACKING.EXPORT_FROM' | translate" [formField]="flow.exportForm.dateFrom" />
+                    <fd-ui-date-input [label]="'CYCLE_TRACKING.EXPORT_TO' | translate" [formField]="flow.exportForm.dateTo" />
+                </div>
+                <fd-ui-form-error [hidden]="flow.rangeError() === null" [error]="flow.rangeError()" />
+                @if (showContents()) {
+                    <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.SENSITIVE_EXPORT_WARNING' | translate }}</span>
+                }
+                @if (flow.password()) {
+                    <fd-ui-input
+                        type="password"
+                        autocomplete="current-password"
+                        [label]="'CYCLE_TRACKING.SENSITIVE_EXPORT_PASSWORD' | translate"
+                        [error]="flow.passwordError() | translate"
+                        [formField]="flow.exportForm.currentPassword"
+                    />
+                }
+                @if (flow.useCode()) {
+                    <fd-cycle-export-code-fields />
+                }
             }
-        }
-        <div fdUiDialogFooter class="fd-row fd-justify-end fd-gap-sm">
-            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="cancel()">{{
+        </fieldset>
+        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="flow.cancel()">{{
                 'COMMON.CANCEL' | translate
             }}</fd-ui-button>
-            <fd-ui-button type="submit" appearance="brand-action">{{ actionLabel() | translate }}</fd-ui-button>
+            <fd-ui-button
+                type="submit"
+                appearance="brand-action"
+                [loading]="flow.pending()"
+                [disabled]="flow.waiting()"
+                [disabledReason]="'CYCLE_TRACKING.EXPORT_CODE_WAIT' | translate: { seconds: flow.resendSeconds() }"
+            >
+                {{ flow.action() | translate: { seconds: flow.resendSeconds() } }}
+            </fd-ui-button>
         </div>
-    </form>
-</fd-ui-dialog>
+    </fd-ui-dialog-shell>
+</form>

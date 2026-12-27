@@ -14,6 +14,10 @@ import { Inject, Injectable, Optional } from '@angular/core';
 import { Observable } from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
+import { CycleExportCodeHttpResponse } from '../model/cycle-export-code-http-response';
+
+import { RequestCycleExportCodeHttpRequest } from '../model/request-cycle-export-code-http-request';
+
 import { SensitiveCycleExportHttpRequest } from '../model/sensitive-cycle-export-http-request';
 
 import { BaseService } from '../api.base.service';
@@ -46,6 +50,11 @@ export interface GetExportPersonalDataRequestParams {
 export interface PostExportCycleSensitiveRequestParams {
     version: string;
     sensitiveCycleExportHttpRequest?: SensitiveCycleExportHttpRequest;
+}
+
+export interface PostExportCycleSensitiveCodeRequestParams {
+    version: string;
+    requestCycleExportCodeHttpRequest?: RequestCycleExportCodeHttpRequest;
 }
 
 @Injectable()
@@ -452,6 +461,92 @@ export class ExportSdk extends BaseService {
             context: localVarHttpContext,
             body: sensitiveCycleExportHttpRequest,
             responseType: 'blob',
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint post /api/v{version}/export/cycle/sensitive/code
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public postExportCycleSensitiveCode(
+        requestParameters: PostExportCycleSensitiveCodeRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<CycleExportCodeHttpResponse>;
+    public postExportCycleSensitiveCode(
+        requestParameters: PostExportCycleSensitiveCodeRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<CycleExportCodeHttpResponse>>;
+    public postExportCycleSensitiveCode(
+        requestParameters: PostExportCycleSensitiveCodeRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<CycleExportCodeHttpResponse>>;
+    public postExportCycleSensitiveCode(
+        requestParameters: PostExportCycleSensitiveCodeRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling postExportCycleSensitiveCode.');
+        }
+        const requestCycleExportCodeHttpRequest = requestParameters?.requestCycleExportCodeHttpRequest;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/export/cycle/sensitive/code`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<CycleExportCodeHttpResponse>('post', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            body: requestCycleExportCodeHttpRequest,
+            responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
             observe: observe,

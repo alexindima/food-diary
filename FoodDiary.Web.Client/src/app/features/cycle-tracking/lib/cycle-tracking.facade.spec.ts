@@ -8,7 +8,6 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { requiredItem } from '../../../../testing/required-item';
-import { ExportService } from '../../../shared/api/export.service';
 import { UserService } from '../../../shared/api/user.service';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import {
@@ -29,7 +28,6 @@ import { CurrentLocalDayService } from '../../../shared/platform/current-local-d
 import { CyclesService } from '../api/cycles.service';
 import { CycleDayFacade } from './cycle-day.facade';
 import { CycleEpisodeFacade } from './cycle-episode.facade';
-import { CycleExportFacade } from './cycle-export.facade';
 import { CycleFactorFacade } from './cycle-factor.facade';
 import { CycleSettingsFacade } from './cycle-settings.facade';
 import { CycleTrackingFacade } from './cycle-tracking.facade';
@@ -57,10 +55,6 @@ let cyclesService: {
     updateSettings: ReturnType<typeof vi.fn<CyclesService['updateSettings']>>;
     updateConsent: ReturnType<typeof vi.fn<CyclesService['updateConsent']>>;
     updateMenstrualEpisode: ReturnType<typeof vi.fn<CyclesService['updateMenstrualEpisode']>>;
-};
-let exportService: {
-    exportCycle: ReturnType<typeof vi.fn<ExportService['exportCycle']>>;
-    exportSensitiveCycle: ReturnType<typeof vi.fn<ExportService['exportSensitiveCycle']>>;
 };
 
 const localDay = signal(new Date());
@@ -119,10 +113,6 @@ beforeEach(() => {
             }),
         ),
     };
-    exportService = {
-        exportCycle: vi.fn<ExportService['exportCycle']>().mockReturnValue(of(void 0)),
-        exportSensitiveCycle: vi.fn<ExportService['exportSensitiveCycle']>().mockReturnValue(of(void 0)),
-    };
 
     TestBed.configureTestingModule({
         providers: [
@@ -136,9 +126,7 @@ beforeEach(() => {
             CycleDayFacade,
             CycleFactorFacade,
             CycleEpisodeFacade,
-            CycleExportFacade,
             { provide: CyclesService, useValue: cyclesService },
-            { provide: ExportService, useValue: exportService },
         ],
     });
 
@@ -1696,67 +1684,6 @@ describe('CycleTrackingFacade menstrual episode success', () => {
 
         expect(cyclesService.deleteMenstrualEpisode).toHaveBeenCalledWith('cycle-1', 'episode-1');
         expect(facade.menstrualEpisodes()).toEqual([]);
-    });
-});
-
-describe('CycleTrackingFacade export', () => {
-    it('passes a selected historical range to the standard export', () => {
-        initializeFacade();
-        const range = { dateFrom: '2025-10-01', dateTo: '2026-01-01' };
-        facade.exportCycle(range);
-        expect(exportService.exportCycle).toHaveBeenCalledWith(expect.objectContaining(range));
-        expect(exportService.exportSensitiveCycle).not.toHaveBeenCalled();
-    });
-
-    it('passes the same selected range and password to the sensitive export', () => {
-        initializeFacade();
-        const range = { dateFrom: '2025-10-01', dateTo: '2026-01-01' };
-        facade.exportSensitiveCycle('test-password', range);
-        expect(exportService.exportSensitiveCycle).toHaveBeenCalledWith(
-            expect.objectContaining({ ...range, currentPassword: 'test-password' }),
-        );
-        expect(exportService.exportCycle).not.toHaveBeenCalled();
-    });
-
-    it('shows export failures and clears feedback when retrying', () => {
-        initializeFacade();
-        exportService.exportCycle.mockReturnValueOnce(throwError(() => new Error('offline')));
-
-        facade.exportCycle();
-
-        expect(facade.exportError()).toBe('CYCLE_TRACKING.EXPORT_FAILED');
-        expect(facade.isExportingCycle()).toBe(false);
-        facade.exportCycle();
-        expect(facade.exportError()).toBeNull();
-    });
-
-    it('shows private export feedback when password verification fails', () => {
-        initializeFacade();
-        exportService.exportSensitiveCycle.mockReturnValueOnce(throwError(() => new Error('invalid password')));
-
-        facade.exportSensitiveCycle('invalid-password');
-
-        expect(facade.exportError()).toBe('CYCLE_TRACKING.SENSITIVE_EXPORT_FAILED');
-        expect(facade.isExportingCycle()).toBe(false);
-        facade.exportSensitiveCycle('correct-password');
-        expect(facade.exportError()).toBeNull();
-    });
-
-    it('exports the current cycle from tracking start to today', () => {
-        initializeFacade();
-
-        facade.exportCycle();
-
-        const request = requiredItem(exportService.exportCycle.mock.calls, 0)[0];
-        expect(request.dateFrom).toBe('2026-04-01');
-        expect(typeof request.timeZoneOffsetMinutes).toBe('number');
-        expect(facade.isExportingCycle()).toBe(false);
-    });
-
-    it('skips export when current cycle is missing', () => {
-        facade.exportCycle();
-
-        expect(exportService.exportCycle).not.toHaveBeenCalled();
     });
 });
 

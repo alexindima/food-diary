@@ -26,13 +26,6 @@
     </fd-page-header>
 
     <fd-page-body>
-        <fd-ui-inline-alert
-            class="cycle-tracking__export-error"
-            role="alert"
-            severity="danger"
-            [hidden]="!exportError()"
-            [message]="exportError() | translate"
-        />
         @if (initialLoading()) {
             <fd-cycle-journal-skeleton />
         }
@@ -72,10 +65,11 @@
                     [pending]="isProfileMutationPending()"
                     [settingsPending]="settingsPending()"
                     (settingsRequested)="openSettings()"
+                    (forecastRequested)="openPanel(forecastDialog, 'CYCLE_TRACKING.PREDICTION_CARD_TITLE')"
                     (logDay)="logToday(renderedCycle.id)"
                     (startPeriod)="showPeriodEntry(renderedCycle.id, overview.dateKey)"
                     (endPeriod)="showPeriodEntry(renderedCycle.id, overview.dateKey, $event)"
-                    (historyRequested)="openJournal('periods')"
+                    (historyRequested)="showHistory()"
                 />
                 <div class="cycle-tracking__primary-grid">
                     <fd-cycle-calendar-card
@@ -96,15 +90,15 @@
                             [observationsView]="observationsView()"
                             [nutritionSummary]="nutritionSummary()"
                             (dateSelected)="openCalendarDay($event, renderedCycle.id)"
-                            (journalRequested)="openJournal('days')"
-                            (nutritionRequested)="openJournal('nutrition')"
+                            (journalRequested)="openPanel(journalDialog, 'CYCLE_JOURNAL.TITLE')"
+                            (nutritionRequested)="openPanel(nutritionDialog, 'CYCLE_INSIGHTS.NUTRITION')"
                         />
                         <fd-cycle-history-card
                             [cycle]="renderedCycle"
                             [today]="today()"
                             [locale]="appLocale()"
                             (addDates)="showPeriodEntry(renderedCycle.id, null)"
-                            (historyRequested)="openJournal('periods')"
+                            (historyRequested)="showHistory()"
                         />
                     </div>
                 </div>
@@ -112,177 +106,133 @@
 
             <ng-template #periodDialog>
                 @if (periodAction(); as action) {
-                    <fd-ui-dialog
-                        size="sm"
-                        [title]="(action.episode ? 'CYCLE_JOURNAL.END' : 'CYCLE_JOURNAL.START') | translate"
-                        [disableClose]="isProfileMutationPending()"
-                    >
-                        <fd-cycle-period-entry
-                            [action]="action"
-                            [today]="today()"
-                            [cycle]="renderedCycle"
-                            (saved)="finishPeriodEntry($event)"
-                            (cancelled)="closePanel()"
-                        />
-                    </fd-ui-dialog>
+                    <fd-cycle-period-entry
+                        [action]="action"
+                        [today]="today()"
+                        [cycle]="renderedCycle"
+                        (saved)="finishPeriodEntry($event)"
+                        (cancelled)="closePanel()"
+                    />
                 }
             </ng-template>
-
             <ng-template #journalDialog>
-                <fd-cycle-journal-dialog [(tab)]="journalTab">
-                    <fd-ui-inline-alert
-                        class="cycle-tracking__export-error"
-                        role="alert"
-                        severity="danger"
-                        [hidden]="!exportError()"
-                        [message]="exportError() | translate"
+                <fd-cycle-journal-dialog [title]="'CYCLE_JOURNAL.TITLE' | translate">
+                    <fd-cycle-days-card
+                        [locale]="appLocale()"
+                        [isLoading]="initialLoading()"
+                        [items]="dayItems()"
+                        [clearingDate]="clearingDayDate()"
+                        [clearError]="dayClearError()"
+                        [confirmingDate]="confirmingPeriodStartDate()"
+                        [isMutationPending]="isProfileMutationPending()"
+                        [confirmationError]="periodStartError()"
+                        (editDay)="editDay($event, renderedCycle.id)"
+                        (clearDay)="clearDay($event, renderedCycle.id)"
+                        (confirmPeriodStart)="confirmPeriodStart($event, renderedCycle.id)"
                     />
-                    <div [hidden]="journalTab() !== 'days'">
-                        <fd-cycle-days-card
-                            titleKey="CYCLE_TRACKING.RECENT_HISTORY"
-                            [isLoading]="initialLoading()"
-                            [items]="dayItems()"
-                            [clearingDate]="clearingDayDate()"
-                            [clearError]="dayClearError()"
-                            [confirmingDate]="confirmingPeriodStartDate()"
-                            [isMutationPending]="isProfileMutationPending()"
-                            [confirmationError]="periodStartError()"
-                            (editDay)="editDay($event, renderedCycle.id)"
-                            (clearDay)="clearDay($event, renderedCycle.id)"
-                            (confirmPeriodStart)="confirmPeriodStart($event, renderedCycle.id)"
-                        />
-                    </div>
-                    <div [hidden]="journalTab() !== 'periods'">
-                        <fd-cycle-episode-history
-                            [appLocale]="appLocale()"
-                            (deleteRequested)="deleteMenstrualEpisode($event, renderedCycle.id)"
-                        />
-                    </div>
-                    <div [hidden]="journalTab() !== 'forecast'">
-                        <fd-cycle-prediction-card
-                            [predictionView]="predictionView()"
-                            [revisionCount]="renderedCycle.predictionRevisions?.length ?? 0"
-                            (historyRequested)="journalTab.set('periods')"
-                        />
-                    </div>
-                    <div [hidden]="journalTab() !== 'factors'">
-                        <fd-ui-card
-                            class="cycle-tracking__card"
-                            data-tour-id="cycle-tracking-factors"
-                            [title]="'CYCLE_TRACKING.FACTORS_TITLE' | translate"
+                    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+                        <fd-ui-button
+                            type="button"
+                            appearance="brand-action"
+                            icon="add"
+                            ariaHasPopup="dialog"
+                            [disabled]="isProfileMutationPending()"
+                            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                            (click)="logToday(renderedCycle.id)"
                         >
-                            <form
-                                method="post"
-                                class="cycle-tracking__form fd-stack fd-gap-card-header"
-                                [formRoot]="factorForm"
-                                [attr.aria-busy]="isSavingFactor()"
-                                (submit)="submitFactor(renderedCycle.id)"
-                            >
-                                <fd-ui-select
-                                    [label]="'CYCLE_TRACKING.FACTOR_TYPE' | translate"
-                                    [options]="factorTypeOptions()"
-                                    [formField]="factorForm.type"
-                                />
-                                <div class="cycle-tracking__form-row fd-grid fd-gap-card-header">
-                                    <fd-ui-date-input
-                                        [label]="'CYCLE_TRACKING.FACTOR_START_DATE' | translate"
-                                        [formField]="factorForm.startDate"
-                                    />
-                                    <fd-ui-date-input
-                                        [label]="'CYCLE_TRACKING.FACTOR_END_DATE' | translate"
-                                        [clearAriaLabel]="'CYCLE_TRACKING.CLEAR_FACTOR_END_DATE' | translate"
-                                        [formField]="factorForm.endDate"
-                                        [earliestDate]="factorForm.startDate().value()"
-                                        [error]="factorEndDateError() | translate"
-                                    />
-                                </div>
-                                <fd-ui-textarea
-                                    [label]="'CYCLE_TRACKING.NOTES' | translate"
-                                    [placeholder]="'CYCLE_TRACKING.NOTES_PLACEHOLDER' | translate"
-                                    [formField]="factorForm.notes"
-                                    [error]="factorNotesError() | translate"
-                                />
-                                <fd-ui-form-error [error]="factorError()" />
-                                <div class="cycle-tracking__actions fd-ui-actions">
-                                    <fd-ui-button
-                                        type="submit"
-                                        [loading]="isSavingFactor()"
-                                        [disabled]="isProfileMutationPending()"
-                                        [disabledReason]="
-                                            isProfileMutationPending() ? ('CYCLE_TRACKING.REQUEST_PENDING' | translate) : null
-                                        "
-                                    >
-                                        {{
-                                            (editingFactorId() ? 'CYCLE_TRACKING.UPDATE_FACTOR' : 'CYCLE_TRACKING.SAVE_FACTOR') | translate
-                                        }}
-                                    </fd-ui-button>
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="text"
-                                        [hidden]="!editingFactorId()"
-                                        [disabled]="isSavingFactor()"
-                                        [disabledReason]="isSavingFactor() ? ('CYCLE_TRACKING.REQUEST_PENDING' | translate) : null"
-                                        (click)="cancelFactorEdit()"
-                                    >
-                                        {{ 'CYCLE_TRACKING.CANCEL_EDIT' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                            </form>
-                            <fd-cycle-factor-list
-                                [items]="factorItems()"
-                                [isSaving]="isProfileMutationPending()"
-                                (editFactor)="editFactor($event)"
-                                (endFactor)="endFactorToday($event)"
-                            />
-                        </fd-ui-card>
-                    </div>
-                    <div [hidden]="journalTab() !== 'nutrition'">
-                        <fd-cycle-nutrition-summary-card
-                            [isLoading]="isLoadingNutritionSummary()"
-                            [summary]="nutritionSummaryView()"
-                            [loadError]="nutritionError()"
-                            (retry)="retryNutritionSummary()"
-                        />
-                        <a
-                            class="cycle-tracking__privacy fd-row fd-align-center fd-gap-xs fd-ui-action-text"
-                            routerLink="/privacy-settings"
-                            [queryParams]="{ section: 'cycle' }"
-                        >
-                            {{ 'CYCLE_TRACKING.MANAGE_CONSENTS' | translate }}
-                        </a>
-                    </div>
-                    <div [hidden]="journalTab() !== 'export'">
-                        <div class="cycle-tracking__exports fd-ui-body-sm">
-                            <div class="cycle-tracking__export-option">
-                                <span>{{ 'CYCLE_JOURNAL.STANDARD_CSV' | translate }}</span>
-                                <fd-ui-button
-                                    size="sm"
-                                    variant="secondary"
-                                    fill="outline"
-                                    icon="download"
-                                    [loading]="isExportingCycle()"
-                                    [ariaLabel]="'CYCLE_TRACKING.EXPORT_CYCLE' | translate"
-                                    (click)="exportCycle()"
-                                    >{{ 'CYCLE_TRACKING.EXPORT_CYCLE' | translate }}</fd-ui-button
-                                >
-                            </div>
-                            <div class="cycle-tracking__export-option">
-                                <span>{{ 'CYCLE_JOURNAL.EXTENDED_CSV' | translate }}</span>
-                                <fd-ui-button
-                                    size="sm"
-                                    variant="secondary"
-                                    fill="outline"
-                                    icon="lock"
-                                    [loading]="isExportingCycle()"
-                                    [ariaLabel]="'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' | translate"
-                                    (click)="exportSensitiveCycle()"
-                                    >{{ 'CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE' | translate }}</fd-ui-button
-                                >
-                            </div>
-                        </div>
+                            {{ 'CYCLE_JOURNAL.ADD_ENTRY' | translate }}
+                        </fd-ui-button>
                     </div>
                 </fd-cycle-journal-dialog>
+            </ng-template>
+            <ng-template #historyDialog>
+                <fd-cycle-journal-dialog [title]="'CYCLE_TRACKING.EPISODE_HISTORY_TITLE' | translate">
+                    <fd-cycle-episode-history
+                        [appLocale]="appLocale()"
+                        (deleteRequested)="deleteMenstrualEpisode($event, renderedCycle.id)"
+                    />
+                </fd-cycle-journal-dialog>
+            </ng-template>
+            <ng-template #forecastDialog>
+                <fd-cycle-journal-dialog bodyScrollInset="edge" [title]="'CYCLE_TRACKING.PREDICTION_CARD_TITLE' | translate">
+                    <fd-cycle-prediction-card
+                        [predictionView]="predictionView()"
+                        [revisionCount]="renderedCycle.predictionRevisions?.length ?? 0"
+                        (historyRequested)="showHistory()"
+                    />
+                </fd-cycle-journal-dialog>
+            </ng-template>
+            <ng-template #nutritionDialog>
+                <fd-cycle-journal-dialog bodyScrollInset="edge" [title]="'CYCLE_INSIGHTS.NUTRITION' | translate">
+                    <fd-cycle-nutrition-summary-card
+                        [isLoading]="isLoadingNutritionSummary()"
+                        [summary]="nutritionSummaryView()"
+                        [loadError]="nutritionError()"
+                        (retry)="retryNutritionSummary()"
+                    />
+                </fd-cycle-journal-dialog>
+            </ng-template>
+            <ng-template #factorsDialog>
+                <form
+                    method="post"
+                    data-tour-id="cycle-tracking-factors"
+                    [formRoot]="factorForm"
+                    [attr.aria-busy]="isSavingFactor()"
+                    (submit)="submitFactor(renderedCycle.id)"
+                >
+                    <fd-cycle-journal-dialog [title]="'CYCLE_TRACKING.FACTORS_TITLE' | translate" [busy]="isSavingFactor()">
+                        <fd-ui-select
+                            [label]="'CYCLE_TRACKING.FACTOR_TYPE' | translate"
+                            [options]="factorTypeOptions()"
+                            [formField]="factorForm.type"
+                        />
+                        <div class="cycle-tracking__form-row fd-grid fd-gap-card-header">
+                            <fd-ui-date-input [label]="'CYCLE_TRACKING.FACTOR_START_DATE' | translate" [formField]="factorForm.startDate" />
+                            <fd-ui-date-input
+                                [label]="'CYCLE_TRACKING.FACTOR_END_DATE' | translate"
+                                [clearAriaLabel]="'CYCLE_TRACKING.CLEAR_FACTOR_END_DATE' | translate"
+                                [formField]="factorForm.endDate"
+                                [earliestDate]="factorForm.startDate().value()"
+                                [error]="factorEndDateError() | translate"
+                            />
+                        </div>
+                        <fd-ui-textarea
+                            [label]="'CYCLE_TRACKING.NOTES' | translate"
+                            [placeholder]="'CYCLE_TRACKING.NOTES_PLACEHOLDER' | translate"
+                            [formField]="factorForm.notes"
+                            [error]="factorNotesError() | translate"
+                        />
+                        <fd-ui-form-error [hidden]="factorError() === null" [error]="factorError()" />
+                        <fd-cycle-factor-list
+                            [hidden]="factorItems().length === 0"
+                            [items]="factorItems()"
+                            [isSaving]="isProfileMutationPending()"
+                            (editFactor)="editFactor($event)"
+                            (endFactor)="endFactorToday($event)"
+                        />
+                        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+                            <fd-ui-button
+                                type="button"
+                                variant="secondary"
+                                fill="outline"
+                                [disabled]="isSavingFactor()"
+                                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                                (click)="cancelFactorEdit()"
+                            >
+                                {{ (editingFactorId() ? 'CYCLE_TRACKING.CANCEL_EDIT' : 'COMMON.CANCEL') | translate }}
+                            </fd-ui-button>
+                            <fd-ui-button
+                                type="submit"
+                                appearance="brand-action"
+                                [loading]="isSavingFactor()"
+                                [disabled]="isProfileMutationPending()"
+                                [disabledReason]="isProfileMutationPending() ? ('CYCLE_TRACKING.REQUEST_PENDING' | translate) : null"
+                            >
+                                {{ (editingFactorId() ? 'CYCLE_TRACKING.UPDATE_FACTOR' : 'CYCLE_TRACKING.SAVE_FACTOR') | translate }}
+                            </fd-ui-button>
+                        </div>
+                    </fd-cycle-journal-dialog>
+                </form>
             </ng-template>
         }
     </fd-page-body>
@@ -313,5 +263,6 @@
         [isMutationPending]="isProfileMutationPending()"
         [error]="settingsError()"
         (closed)="closeSettings()"
+        (factorsRequested)="openPanel(factorsDialog(), 'CYCLE_TRACKING.FACTORS_TITLE')"
     />
 </ng-template>

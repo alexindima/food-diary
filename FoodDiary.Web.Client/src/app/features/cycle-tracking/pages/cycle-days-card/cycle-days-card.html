@@ -1,35 +1,34 @@
-<fd-ui-card class="days">
-    <header class="days__heading fd-row fd-justify-between fd-align-center fd-gap-xs">
-        <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
-            <fd-ui-icon name="menu_book" size="sm" aria-hidden="true" />
-            {{ titleKey() | translate }}
-        </h2>
-    </header>
-    <fd-ui-form-error [hidden]="clearError() === null" [error]="clearError()" />
-    <fd-ui-form-error [hidden]="confirmationError() === null" [error]="confirmationError()" />
-    @if (isLoading()) {
-        <div class="fd-stack fd-gap-md" role="status">
-            <span class="fd-visually-hidden-focusable">{{ 'CYCLE_TRACKING.LOADING' | translate }}</span>
-            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
-            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
-            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
-        </div>
-    } @else if (items().length === 0) {
-        <p class="days__empty fd-ui-body-sm fd-ui-text-muted">{{ 'CYCLE_TRACKING.NO_DAYS' | translate }}</p>
-    } @else {
-        <div class="days__list">
-            @for (item of items(); track item.date) {
-                <fd-cycle-day-item
-                    [item]="item"
-                    [isClearing]="clearingDate() === item.date"
-                    [isConfirming]="confirmingDate() === item.date"
-                    [isMutationPending]="isMutationPending()"
-                    [isRequestPending]="requestPending()"
-                    (editDay)="editDay.emit($event)"
-                    (clearDay)="clearDay.emit($event)"
-                    (confirmPeriodStart)="confirmPeriodStart.emit($event)"
-                />
+<fd-ui-form-error [hidden]="clearError() === null" [error]="clearError()" />
+<fd-ui-form-error [hidden]="confirmationError() === null" [error]="confirmationError()" />
+@if (isLoading() && items().length === 0) {
+    <div class="fd-stack fd-gap-md" role="status">
+        <span class="fd-visually-hidden-focusable">{{ 'CYCLE_TRACKING.LOADING' | translate }}</span>
+        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+    </div>
+} @else if (items().length === 0) {
+    <fd-ui-empty-state icon="menu_book" [message]="'CYCLE_TRACKING.NO_DAYS' | translate" />
+} @else {
+    <div class="days__list" [attr.aria-busy]="isLoading()">
+        @for (row of rows(); track row.item.date) {
+            @if (row.heading; as heading) {
+                <h3 class="days__month fd-row fd-gap-sm fd-ui-body-sm fd-ui-text-muted">
+                    <span>{{ heading }}</span>
+                </h3>
             }
-        </div>
-    }
-</fd-ui-card>
+            <fd-cycle-day-item
+                [item]="row.item"
+                [day]="row.day"
+                [weekday]="row.weekday"
+                [isClearing]="clearingDate() === row.item.date"
+                [isConfirming]="confirmingDate() === row.item.date"
+                [isMutationPending]="isMutationPending()"
+                [isRequestPending]="requestPending()"
+                (editDay)="editDay.emit($event)"
+                (clearDay)="clearDay.emit($event)"
+                (confirmPeriodStart)="confirmPeriodStart.emit($event)"
+            />
+        }
+    </div>
+}

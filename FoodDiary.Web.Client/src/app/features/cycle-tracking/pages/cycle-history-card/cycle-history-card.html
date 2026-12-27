@@ -4,20 +4,18 @@
             <fd-ui-icon name="history" size="sm" aria-hidden="true" />
             {{ 'CYCLE_INSIGHTS.HISTORY' | translate }}
         </h2>
-        @if (preview().hasHistory) {
-            <fd-ui-button
-                size="sm"
-                fill="text"
-                ariaHasPopup="dialog"
-                [ariaLabel]="'CYCLE_INSIGHTS.ALL_DATES' | translate"
-                (click)="historyRequested.emit()"
-            >
-                <span class="fd-inline-center fd-gap-xxs">
-                    {{ 'CYCLE_INSIGHTS.ALL_DATES' | translate }}
-                    <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
-                </span>
-            </fd-ui-button>
-        }
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            ariaHasPopup="dialog"
+            [ariaLabel]="'CYCLE_INSIGHTS.ALL_DATES' | translate"
+            (click)="historyRequested.emit()"
+        >
+            <span class="fd-inline-center fd-gap-xxs">
+                {{ 'CYCLE_INSIGHTS.ALL_DATES' | translate }}
+                <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
+            </span>
+        </fd-ui-button>
     </header>
     <div class="history-list fd-stack fd-gap-xs">
         @for (row of preview().rows; track row.start) {

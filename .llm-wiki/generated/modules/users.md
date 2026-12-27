@@ -49,8 +49,8 @@ sources:
 | EmailTemplates | `Users.Domain.Contracts` | `Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs:7` |
 | Exercises | `Users.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:8` |
 | Exercises | `Users.Domain.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:11` |
-| Export | `Users.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:7` |
-| Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:12` |
+| Export | `Users.Contracts` | `Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs:6` |
+| Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:14` |
 | Fasting | `Users.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:7` |
 | Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
 | Favorites | `Users.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:1` |
@@ -175,14 +175,14 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 150
+- Public contract files: 152
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 150
-- Interfaces: 60
+- Public contract types: 152
+- Interfaces: 61
 - DTO/read-model/projection types: 48
 - Enums: 3
 - Exported repository-shaped contracts: 10
@@ -224,7 +224,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCalendarProfileReadService`
 - `interface IUserCleanupService`
-- ... 120 more type(s)
+- ... 122 more type(s)
 
 ## Extraction Readiness
 

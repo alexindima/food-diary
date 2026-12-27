@@ -6,10 +6,17 @@ import { map, merge, type Observable, takeUntil } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { SessionEventsService } from '../auth/session-events.service';
-import type { ExportCycleRequest, ExportDiaryRequest, ExportSensitiveCycleRequest } from '../models/export.models';
+import type {
+    CycleExportChallenge,
+    CycleExportCodeRequest,
+    ExportCycleRequest,
+    ExportDiaryRequest,
+    ExportSensitiveCycleRequest,
+} from '../models/export.models';
 import { BrowserWindowService } from '../platform/browser-window.service';
 import { ExportSdk } from './sdk/generated/api/export.service';
 import { createSdkConnection } from './sdk/sdk-connection';
+import { requireSdkFields } from './sdk/sdk-response';
 
 @Service()
 export class ExportService {
@@ -57,6 +64,29 @@ export class ExportService {
                 httpHeaderAccept: 'text/csv',
             }),
             'cycle-tracking.csv',
+        );
+    }
+
+    public requestCycleExportCode(request: CycleExportCodeRequest): Observable<CycleExportChallenge> {
+        return this.sdk.client.postExportCycleSensitiveCode({ version: this.sdk.version, requestCycleExportCodeHttpRequest: request }).pipe(
+            map(response => {
+                const { challengeId, expiresInSeconds, resendAfterSeconds } = requireSdkFields(response, [
+                    'challengeId',
+                    'expiresInSeconds',
+                    'resendAfterSeconds',
+                ]);
+                if (
+                    challengeId.trim() === '' ||
+                    !Number.isSafeInteger(expiresInSeconds) ||
+                    expiresInSeconds <= 0 ||
+                    !Number.isSafeInteger(resendAfterSeconds) ||
+                    resendAfterSeconds < 0
+                ) {
+                    throw new Error('Invalid cycle export challenge');
+                }
+                return { challengeId, expiresInSeconds, resendAfterSeconds };
+            }),
+            takeUntil(merge(this.sessions.authenticated$, this.sessions.sessionEnded$, this.sessions.localSessionInvalidating$)),
         );
     }
 

@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3304,
-    "symbols": 1029,
+    "typescriptFiles": 3311,
+    "symbols": 1031,
     "routes": 120,
     "features": 47,
-    "specs": 1049,
+    "specs": 1052,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 615,
+      "Component": 617,
       "Directive": 24,
       "Facade": 97,
       "Other": 49,
@@ -621,6 +621,7 @@
         "CycleDaysCardComponent",
         "CycleEpisodeFacade",
         "CycleEpisodeHistoryComponent",
+        "CycleExportCodeFieldsComponent",
         "CycleExportDialogComponent",
         "CycleExportFacade",
         "CycleFactorFacade",
@@ -630,6 +631,7 @@
         "CycleJournalDialogComponent",
         "CycleJournalHeroComponent",
         "CycleJournalSkeletonComponent",
+        "CycleNutritionComparisonComponent",
         "CycleNutritionSummaryCardComponent",
         "CycleObservationsCardComponent",
         "CyclePeriodEntryComponent",
@@ -665,7 +667,9 @@
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-history-card/cycle-history-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.spec.ts",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-block/cycle-prediction-block.spec.ts",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page-lib/cycle-tracking-page.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.spec.ts"
@@ -4669,18 +4673,25 @@
       "line": 18
     },
     {
+      "name": "CycleExportCodeFieldsComponent",
+      "role": "Component",
+      "selector": "fd-cycle-export-code-fields",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-code-fields.ts",
+      "line": 19
+    },
+    {
       "name": "CycleExportDialogComponent",
       "role": "Component",
       "selector": "fd-cycle-export-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.ts",
-      "line": 37
+      "line": 34
     },
     {
       "name": "CycleJournalDialogComponent",
       "role": "Component",
       "selector": "fd-cycle-journal-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.ts",
-      "line": 28
+      "line": 17
     },
     {
       "name": "CycleSettingsDialogComponent",
@@ -4708,7 +4719,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-export.facade.ts",
-      "line": 9
+      "line": 21
     },
     {
       "name": "CycleFactorFacade",
@@ -4722,7 +4733,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-privacy.facade.ts",
-      "line": 30
+      "line": 26
     },
     {
       "name": "CycleSettingsFacade",
@@ -4743,7 +4754,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.facade.ts",
-      "line": 14
+      "line": 12
     },
     {
       "name": "CycleCalendarCardComponent",
@@ -4778,7 +4789,7 @@
       "role": "Component",
       "selector": "fd-cycle-day-item",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.ts",
-      "line": 23
+      "line": 27
     },
     {
       "name": "CycleDayObservationsComponent",
@@ -4792,14 +4803,14 @@
       "role": "Component",
       "selector": "fd-cycle-days-card",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.ts",
-      "line": 18
+      "line": 20
     },
     {
       "name": "CycleEpisodeHistoryComponent",
       "role": "Component",
       "selector": "fd-cycle-episode-history",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
-      "line": 29
+      "line": 39
     },
     {
       "name": "CycleFactorItemComponent",
@@ -4813,7 +4824,7 @@
       "role": "Component",
       "selector": "fd-cycle-factor-list",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-list/cycle-factor-list.ts",
-      "line": 15
+      "line": 14
     },
     {
       "name": "CycleHistoryCardComponent",
@@ -4837,11 +4848,18 @@
       "line": 14
     },
     {
+      "name": "CycleNutritionComparisonComponent",
+      "role": "Component",
+      "selector": "fd-cycle-nutrition-comparison",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-comparison.ts",
+      "line": 17
+    },
+    {
       "name": "CycleNutritionSummaryCardComponent",
       "role": "Component",
       "selector": "fd-cycle-nutrition-summary-card",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.ts",
-      "line": 15
+      "line": 27
     },
     {
       "name": "CycleObservationsCardComponent",
@@ -4855,7 +4873,7 @@
       "role": "Component",
       "selector": "fd-cycle-period-entry",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.ts",
-      "line": 26
+      "line": 36
     },
     {
       "name": "CyclePredictionBlockComponent",
@@ -4869,14 +4887,14 @@
       "role": "Component",
       "selector": "fd-cycle-prediction-card",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.ts",
-      "line": 17
+      "line": 16
     },
     {
       "name": "CycleTrackingPageComponent",
       "role": "Component",
       "selector": "fd-cycle-tracking-page",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "line": 159
+      "line": 141
     },
     {
       "name": "DashboardService",
@@ -8019,7 +8037,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/export.service.ts",
-      "line": 15
+      "line": 22
     },
     {
       "name": "FacebookAuthService",
@@ -8173,7 +8191,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/export.service.ts",
-      "line": 52
+      "line": 61
     },
     {
       "name": "FastingSdk",
@@ -9679,8 +9697,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4768,
-      "russianProperties": 4768,
+      "englishProperties": 4789,
+      "russianProperties": 4789,
       "countsMatch": true
     },
     {

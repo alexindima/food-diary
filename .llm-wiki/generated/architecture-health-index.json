@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1840,
+    "productionProjectEdges": 1841,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -2865,6 +2865,11 @@
           "name": "item",
           "type": "CycleDayViewModel",
           "required": true
+        },
+        {
+          "name": "spottingTitle",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -2971,6 +2976,16 @@
           "required": true
         },
         {
+          "name": "day",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "weekday",
+          "type": "string",
+          "required": true
+        },
+        {
           "name": "isClearing",
           "type": "",
           "required": false
@@ -3031,7 +3046,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.scss"
       ],
       "inputs": [
         {
@@ -3046,6 +3061,17 @@
           "type": "MenstrualEpisodeId"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "CycleExportCodeFieldsComponent",
+      "selector": "fd-cycle-export-code-fields",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-code-fields.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-code-fields.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -3125,17 +3151,22 @@
       ],
       "inputs": [
         {
-          "name": "tab",
-          "type": "JournalTab",
+          "name": "title",
+          "type": "string",
           "required": true
-        }
-      ],
-      "outputs": [
+        },
         {
-          "name": "tabChange",
-          "type": "JournalTab"
+          "name": "bodyScrollInset",
+          "type": "FdUiDialogBodyScrollInset",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "",
+          "required": false
         }
       ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -3152,73 +3183,22 @@
       "specPath": null
     },
     {
-      "class": "CycleNutritionSummaryCardComponent",
-      "selector": "fd-cycle-nutrition-summary-card",
+      "class": "CycleNutritionComparisonComponent",
+      "selector": "fd-cycle-nutrition-comparison",
       "feature": "cycle-tracking",
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.html",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-comparison.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-comparison.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-comparison.scss"
       ],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "summary",
-          "type": "CycleNutritionSummaryViewModel | null",
-          "required": true
-        },
-        {
-          "name": "loadError",
-          "type": "string | null",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "retry",
-          "type": ""
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "CyclePeriodEntryComponent",
-      "selector": "fd-cycle-period-entry",
-      "feature": "cycle-tracking",
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.html",
-      "stylePaths": [],
-      "inputs": [
-        {
-          "name": "action",
-          "type": "CyclePeriodAction",
-          "required": true
-        },
-        {
-          "name": "today",
-          "type": "Date",
-          "required": true
-        },
-        {
-          "name": "cycle",
-          "type": "CycleResponse",
+          "name": "item",
+          "type": "CycleNutritionSummaryViewModel",
           "required": true
         }
       ],
-      "outputs": [
-        {
-          "name": "saved",
-          "type": "string"
-        },
-        {
-          "name": "cancelled",
-          "type": ""
-        }
-      ],
+      "outputs": [],
       "specPath": null
     },
     {

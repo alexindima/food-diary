@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
+import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-shell';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
@@ -19,8 +21,16 @@ export type CyclePeriodAction = {
 
 @Component({
     selector: 'fd-cycle-period-entry',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiDateInputComponent, FdUiFormErrorComponent],
+    imports: [
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiDateInputComponent,
+        FdUiDialogFooterDirective,
+        FdUiDialogShellComponent,
+        FdUiFormErrorComponent,
+    ],
     templateUrl: './cycle-period-entry.html',
+    styleUrl: './cycle-period-entry.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CyclePeriodEntryComponent {
@@ -32,7 +42,7 @@ export class CyclePeriodEntryComponent {
     public readonly saved = output<string>();
     public readonly cancelled = output();
     protected readonly saving = signal(false);
-    protected readonly pending = this.facade.isProfileMutationPending;
+    protected readonly pending = computed(() => this.saving() || this.facade.isProfileMutationPending());
     protected readonly date = linkedSignal<string | Date | null>(() => this.action().date);
     protected readonly first = computed(() => {
         const { episode } = this.action();
@@ -84,11 +94,17 @@ export class CyclePeriodEntryComponent {
         );
     }
 
+    protected cancel(): void {
+        if (!this.pending()) {
+            this.cancelled.emit();
+        }
+    }
+
     protected async saveAsync(): Promise<void> {
         const action = this.action();
         const date = this.dateKey();
         this.failure.set(false);
-        if (date === null || this.blocked() || this.saving() || action.profileId !== this.cycle().id) {
+        if (date === null || this.blocked() || action.profileId !== this.cycle().id) {
             return;
         }
         this.saving.set(true);

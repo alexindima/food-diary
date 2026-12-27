@@ -23,16 +23,27 @@
             <span>{{ hero.hint | translate: hero.params }}</span>
         </div>
         <div class="cycle-hero__forecast">
-            @if (hero.forecast.caption === 'CYCLE_HERO.POSSIBLE_START') {
-                <span class="cycle-hero__forecast-long">{{ hero.forecast.caption | translate }}</span>
-                <span class="cycle-hero__forecast-short">{{ 'CYCLE_HERO.FORECAST' | translate }}</span>
-            } @else {
-                <span>{{ hero.forecast.caption | translate: hero.params }}</span>
-            }
-            <strong>{{ hero.forecast.title | translate: hero.params }}</strong>
+            <fd-ui-button
+                class="cycle-hero__details cycle-hero__forecast-link"
+                fill="text"
+                size="xs"
+                ariaHasPopup="dialog"
+                [ariaLabel]="'CYCLE_HERO.OPEN_FORECAST' | translate"
+                (click)="forecastRequested.emit()"
+            >
+                <span>{{ 'CYCLE_HERO.FORECAST' | translate }}</span>
+                <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
+            </fd-ui-button>
+            <strong>
+                @if (hero.forecast.caption === 'CYCLE_HERO.PERIOD') {
+                    {{ 'CYCLE_HERO.PERIOD' | translate }} ·
+                }
+                {{ hero.forecast.title | translate: hero.params }}
+            </strong>
             @if (hero.forecast.details) {
                 <fd-ui-button
-                    class="cycle-hero__details"
+                    class="cycle-hero__details cycle-hero__history-link"
+                    ariaHasPopup="dialog"
                     fill="text"
                     size="xs"
                     [ariaLabel]="`${(hero.forecast.hint | translate: hero.params)}. ${('CYCLE_HERO.DETAILS' | translate)}`"

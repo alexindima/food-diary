@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
@@ -103,6 +104,7 @@ beforeEach(() => {
     });
 
     fixture = TestBed.createComponent(CycleDaysCardComponent);
+    fixture.componentRef.setInput('locale', 'en-US');
 });
 
 describe('CycleDaysCardComponent', () => {
@@ -137,7 +139,76 @@ describe('CycleDaysCardComponent', () => {
         expect(getText()).toContain('CYCLE_TRACKING.CARE_HEAVY_FLOW');
         expect(getText()).toContain('felt tired');
     });
+});
 
+describe('Journal dates and descriptions', () => {
+    it('groups by calendar month and year without moving an offset timestamp to another day', () => {
+        const dates = ['2026-04-02', '2026-04-01T00:15:00+12:00', '2026-03-31', '2025-04-01'];
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput(
+            'items',
+            dates.map(date => ({ ...requiredItem(ITEMS, 0), date, dateLabel: date })),
+        );
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('fd-ui-card, h2')).toBeNull();
+        const months = (): string[] => Array.from(host.querySelectorAll('h3'), heading => heading.textContent.trim());
+        expect(months()).toEqual(['April 2026', 'March 2026', 'April 2025']);
+        const date = requiredItem(host.querySelectorAll('time'), 1);
+        expect(date.querySelector('strong')?.textContent).toBe('1');
+        expect(date.textContent).toContain('Wed');
+
+        fixture.componentRef.setInput('locale', 'ru-RU');
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(requiredItem(months(), 0)).toMatch(/апрель.*2026/iu);
+        expect(date.textContent).toMatch(/ср/iu);
+        expect(host.querySelectorAll('fd-cycle-day-item')).toHaveLength(dates.length);
+    });
+
+    it('keeps the date and all entry details available to the row action without repeating the period badge', () => {
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput(
+            'items',
+            ITEMS.map(item => ({ ...item, isPeriodStart: true, isPeriodStartConfirmed: true, confirmedPeriodLabel: 'Apr 2 - Apr 6' })),
+        );
+        fixture.detectChanges();
+        const edit = getEditButton();
+        expect(edit.textContent).toContain('CYCLE_JOURNAL.START');
+        expect(edit.textContent).not.toContain('CYCLE_TRACKING.BADGE_PERIOD');
+        expect(edit.textContent).toContain('Apr 2 - Apr 6');
+        expect(edit.textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
+        expect(edit.textContent).toContain('CYCLE_TRACKING.FLOW_MEDIUM');
+        expect(edit.textContent).toContain('CYCLE_TRACKING.PAIN_HISTORY');
+        const descriptions = edit.getAttribute('aria-describedby')?.split(' ') ?? [];
+        expect(descriptions).toHaveLength(2);
+        expect(document.getElementById(requiredItem(descriptions, 0))?.textContent).toBe('Apr 2, 2026');
+        expect(document.getElementById(requiredItem(descriptions, 1))?.textContent).toContain('felt tired');
+    });
+
+    it('names spotting once while retaining flow and pain details', () => {
+        const item = requiredItem(ITEMS, 0);
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput('items', [
+            {
+                ...item,
+                badgeLabelKey: 'CYCLE_TRACKING.BADGE_SPOTTING',
+                bleedingSummaryItems: item.bleedingSummaryItems.map(entry => ({
+                    ...entry,
+                    typeLabelKey: 'CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING',
+                })),
+            },
+        ]);
+        fixture.detectChanges();
+        expect(getText()).toContain('CYCLE_TRACKING.BADGE_SPOTTING');
+        expect(getText()).not.toContain('CYCLE_TRACKING.BLEEDING_TYPE_SPOTTING');
+        expect(getText()).toContain('CYCLE_TRACKING.FLOW_MEDIUM');
+        expect(getText()).toContain('CYCLE_TRACKING.PAIN_HISTORY');
+    });
+});
+
+describe('Journal row actions', () => {
     it('emits clear day when day delete action is clicked', () => {
         const clearDay = vi.fn();
         fixture.componentInstance.clearDay.subscribe(clearDay);
@@ -161,9 +232,7 @@ describe('CycleDaysCardComponent', () => {
 
         expect(editDay).toHaveBeenCalledWith('2026-04-02T00:00:00.000Z');
     });
-});
 
-describe('Journal row actions', () => {
     it('keeps the inferred start confirmation accessible and blocks overlapping writes', () => {
         const confirm = vi.fn();
         fixture.componentInstance.confirmPeriodStart.subscribe(confirm);

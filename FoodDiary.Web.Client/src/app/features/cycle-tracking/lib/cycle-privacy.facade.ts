@@ -14,13 +14,9 @@ import { CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS, CYCLE_CONSENT_PURPOSE_NUTRITIO
 import { injectProfileCalendarDay } from '../../../shared/platform/profile-calendar-day';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
 import { CyclesService } from '../api/cycles.service';
-import {
-    CycleExportDialogComponent,
-    type CycleExportDialogData,
-    type CycleExportSelection,
-} from '../dialogs/cycle-export-dialog/cycle-export-dialog';
+import { CycleExportDialogComponent } from '../dialogs/cycle-export-dialog/cycle-export-dialog';
 import type { CyclePrivacy } from '../models/cycle-privacy';
-import { requestCycleExport } from './cycle-export.workflow';
+import { type CycleExportDialogData, type CycleExportSelection, requestCycleExport } from './cycle-export.workflow';
 
 const EXPORT_WINDOW_DAYS = 30;
 
@@ -131,9 +127,10 @@ export class CyclePrivacyFacade {
         const start = new Date(end);
         start.setDate(start.getDate() - (EXPORT_WINDOW_DAYS - 1));
         const today = formatDateInputValue(end);
+        const canExport = (): boolean => this.profile()?.id === profile.id && this.healthAllowed();
         const dialog = this.dialogs.open<CycleExportDialogComponent, CycleExportDialogData, CycleExportSelection | null>(
             CycleExportDialogComponent,
-            { preset: 'form', data: { sensitive, today, dateFrom: formatDateInputValue(start), dateTo: today } },
+            { preset: 'form', data: { sensitive, today, dateFrom: formatDateInputValue(start), dateTo: today, canExport } },
         );
         const request = dialog.afterClosed().pipe(
             filter(
@@ -142,9 +139,8 @@ export class CyclePrivacyFacade {
                     selection !== undefined &&
                     selection.dateFrom !== '' &&
                     selection.dateTo !== '' &&
-                    (!sensitive || Boolean(selection.currentPassword?.trim())) &&
-                    this.profile()?.id === profile.id &&
-                    this.healthAllowed(),
+                    (!sensitive || (this.user()?.hasPassword === true && Boolean(selection.currentPassword?.trim()))) &&
+                    canExport(),
             ),
             switchMap(selection => requestCycleExport(this.exports, selection, sensitive ? selection.currentPassword : undefined)),
             finalize(() => {

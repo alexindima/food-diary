@@ -1,0 +1,39 @@
+@if (flow.chooseChannel()) {
+    <fd-ui-segmented-toggle
+        [fullWidth]="true"
+        [stackOnNarrow]="false"
+        [ariaLabel]="'CYCLE_TRACKING.EXPORT_CHANNEL' | translate"
+        [options]="options"
+        [(selectedValue)]="flow.channel"
+    />
+}
+<span class="fd-ui-body-sm fd-ui-text-muted" role="status">{{ flow.hint() | translate }}</span>
+@if (flow.awaitingCode()) {
+    <fd-ui-input
+        autocomplete="one-time-code"
+        inputMode="numeric"
+        [label]="'CYCLE_TRACKING.EXPORT_CODE' | translate"
+        [formField]="flow.codeForm.confirmationCode"
+    />
+    <div>
+        @if (flow.resendSeconds() > 0) {
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{
+                'CYCLE_TRACKING.EXPORT_CODE_WAIT' | translate: { seconds: flow.resendSeconds() }
+            }}</span>
+        } @else {
+            <fd-ui-button type="button" size="sm" fill="text" (click)="flow.sendCode()">{{
+                'CYCLE_TRACKING.EXPORT_CODE_RESEND' | translate
+            }}</fd-ui-button>
+        }
+    </div>
+}
+@if (flow.error(); as message) {
+    <fd-ui-form-error [error]="message" />
+    @if (flow.reconnect()) {
+        <div>
+            <fd-ui-button type="button" size="sm" fill="text" (click)="flow.openSecurity()">{{
+                'USER_MANAGE.SECURITY_SECTION' | translate
+            }}</fd-ui-button>
+        </div>
+    }
+}

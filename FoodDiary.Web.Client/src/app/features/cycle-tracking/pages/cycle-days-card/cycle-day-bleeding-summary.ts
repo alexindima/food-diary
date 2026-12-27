@@ -12,4 +12,5 @@ import type { CycleDayViewModel } from '../cycle-tracking-page-lib/cycle-trackin
 })
 export class CycleDayBleedingSummaryComponent {
     public readonly item = input.required<CycleDayViewModel>();
+    public readonly spottingTitle = input(false);
 }

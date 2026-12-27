@@ -1,0 +1,15 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.period-entry {
+    &__body {
+        padding-top: var(--fd-space-xs);
+    }
+
+    &__footer,
+    &__error {
+        width: 100%;
+    }
+}

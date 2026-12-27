@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5440,
-    "symbols": 5424,
-    "interfaceImplementationLinks": 256,
+    "sourceFiles": 5459,
+    "symbols": 5443,
+    "interfaceImplementationLinks": 258,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2782,
+      "class": 2791,
       "enum": 85,
-      "interface": 513,
-      "record": 1879,
+      "interface": 516,
+      "record": 1886,
       "record class": 5,
       "record struct": 150,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 282,
-      "CommandHandler": 272,
+      "Command": 284,
+      "CommandHandler": 274,
       "Configuration": 116,
       "Controller": 126,
       "Entity": 118,
@@ -35,15 +35,15 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2392,
+      "Other": 2404,
       "Query": 344,
       "QueryHandler": 254,
       "ReadModelRepository": 33,
       "ReadRepository": 40,
       "Repository": 113,
-      "Request": 207,
-      "Response": 304,
-      "Service": 202,
+      "Request": 208,
+      "Response": 305,
+      "Service": 203,
       "Validator": 242,
       "ValueObject": 186,
       "WriteRepository": 47
@@ -14737,6 +14737,20 @@
       "line": 3
     },
     {
+      "name": "ICycleExportCodeDelivery",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs",
+      "line": 5
+    },
+    {
+      "name": "ICycleExportCodeStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs",
+      "line": 5
+    },
+    {
       "name": "IDiaryPdfGenerator",
       "kind": "interface",
       "role": "Other",
@@ -14758,6 +14772,34 @@
       "line": 5
     },
     {
+      "name": "ConfirmCycleExportCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "ConfirmCycleExportCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "line": 11
+    },
+    {
+      "name": "RequestCycleExportCodeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "RequestCycleExportCodeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "line": 13
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
@@ -14769,6 +14811,13 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Export/Application/Internal/UtcDateNormalizer.cs",
+      "line": 3
+    },
+    {
+      "name": "CycleExportCodeModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Export/Application/Models/CycleExportCodeModel.cs",
       "line": 3
     },
     {
@@ -14811,7 +14860,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "line": 16
+      "line": 11
     },
     {
       "name": "ExportCycleQueryValidator",
@@ -14891,6 +14940,20 @@
       "line": 9
     },
     {
+      "name": "CycleExportConfirmation",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
+      "line": 9
+    },
+    {
+      "name": "CycleExportSource",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Export/Application/Services/CycleExportSource.cs",
+      "line": 15
+    },
+    {
       "name": "DiaryCsvGenerator",
       "kind": "class",
       "role": "Other",
@@ -14898,11 +14961,18 @@
       "line": 7
     },
     {
+      "name": "CycleExportCodeDeliveryRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Export/Infrastructure/CycleExportCodeDeliveryRegistration.cs",
+      "line": 7
+    },
+    {
       "name": "ModuleRegistration",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Export/Infrastructure/ModuleRegistration.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "DiaryPdfReportResourceTextProvider",
@@ -14910,6 +14980,20 @@
       "role": "Other",
       "path": "Modules/Export/Infrastructure/Resources/DiaryPdfReportResourceTextProvider.cs",
       "line": 7
+    },
+    {
+      "name": "CycleExportCodeDelivery",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Export/Infrastructure/Services/CycleExportCodeDelivery.cs",
+      "line": 11
+    },
+    {
+      "name": "CycleExportCodeStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Export/Infrastructure/Services/CycleExportCodeStore.cs",
+      "line": 8
     },
     {
       "name": "DiaryPdfGenerator",
@@ -15017,11 +15101,25 @@
       "line": 6
     },
     {
+      "name": "InMemoryCycleExportCodeStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Export/Infrastructure/Services/InMemoryCycleExportCodeStore.cs",
+      "line": 5
+    },
+    {
+      "name": "RedisCycleExportCodeStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Export/Infrastructure/Services/RedisCycleExportCodeStore.cs",
+      "line": 7
+    },
+    {
       "name": "ExportController",
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Export/Presentation/Controllers/ExportController.cs",
-      "line": 18
+      "line": 19
     },
     {
       "name": "ExportRequestLimits",
@@ -15042,7 +15140,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
-      "line": 8
+      "line": 12
+    },
+    {
+      "name": "RequestCycleExportCodeHttpRequest",
+      "kind": "class",
+      "role": "Request",
+      "path": "Modules/Export/Presentation/Requests/RequestCycleExportCodeHttpRequest.cs",
+      "line": 6
     },
     {
       "name": "SensitiveCycleExportHttpRequest",
@@ -15050,6 +15155,13 @@
       "role": "Request",
       "path": "Modules/Export/Presentation/Requests/SensitiveCycleExportHttpRequest.cs",
       "line": 7
+    },
+    {
+      "name": "CycleExportCodeHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Export/Presentation/Responses/CycleExportCodeHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "FastingErrors",
@@ -31523,6 +31635,13 @@
       "line": 6
     },
     {
+      "name": "IUserConfirmationProfileReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs",
+      "line": 7
+    },
+    {
       "name": "IUserContentRetentionParticipant",
       "kind": "interface",
       "role": "Other",
@@ -31940,6 +32059,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Users/Contracts/Models/UserCommentAuthorModel.cs",
+      "line": 3
+    },
+    {
+      "name": "UserConfirmationProfile",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Models/UserConfirmationProfile.cs",
       "line": 3
     },
     {
@@ -32879,6 +33005,13 @@
       "role": "Other",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserPrivacyStateReader.cs",
       "line": 9
+    },
+    {
+      "name": "UserProfileProjectionService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs",
+      "line": 8
     },
     {
       "name": "UserProfileProjectionService",
@@ -38294,6 +38427,20 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "ICycleExportCodeDelivery",
+      "interfacePath": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs",
+      "implementation": "CycleExportCodeDelivery",
+      "implementationPath": "Modules/Export/Infrastructure/Services/CycleExportCodeDelivery.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "ICycleExportCodeStore",
+      "interfacePath": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs",
+      "implementation": "CycleExportCodeStore",
+      "implementationPath": "Modules/Export/Infrastructure/Services/CycleExportCodeStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IDailyAdviceWriteRepository",
       "interfacePath": "Modules/DailyAdvices/Application.Abstractions/Common/IDailyAdviceWriteRepository.cs",
       "implementation": "DailyAdviceWriteRepository",
@@ -39924,7 +40071,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 246
+      "line": 245
     },
     {
       "service": "IPluginImageImporter",

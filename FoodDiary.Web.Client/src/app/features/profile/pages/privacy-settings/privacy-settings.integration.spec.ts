@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { provideLocationMocks } from '@angular/common/testing';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
@@ -17,6 +19,7 @@ import { type UserPrivacyState, UserService } from '../../../../shared/api/user.
 import { MARKETING_ATTRIBUTION_ENABLED } from '../../../../shared/marketing/marketing-attribution-enabled';
 import { MarketingConsentService } from '../../../../shared/marketing/marketing-consent.service';
 import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
+import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { PrivacyConsentPurpose } from '../../../../shared/privacy/privacy-consent-purpose';
 import { PRIVACY_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
 import { PrivacySettingsComponent } from './privacy-settings';
@@ -40,6 +43,11 @@ const CYCLE_PRIVACY = { method: 'GET', url: `${environment.apiUrls.cycles}/priva
 const CYCLE = { id: 'cycle-owner', nutritionInsightsConsentGranted: false, fertilitySignalsConsentGranted: true };
 const CYCLE_CARD = 'details[data-consent="cycle"]';
 const CYCLE_DATA = 'fd-privacy-cycle-data details';
+const CYCLE_EXPORT = 'fd-cycle-export-dialog';
+const CYCLE_EXPORT_PASSWORD = 'test-password';
+
+@Component({ template: 'Another page', changeDetection: ChangeDetectionStrategy.OnPush })
+class PrivacyExitComponent {}
 
 afterEach(() => {
     TestBed.inject(FdUiDialogService).closeAll();
@@ -52,10 +60,13 @@ type PrivacyFixture = {
     updatePrivacy: Mock<UserService['updatePrivacy']>;
     deleteCurrentUser: Mock<UserService['deleteCurrentUser']>;
     exportPersonalData: Mock<ExportService['exportPersonalData']>;
+    exportCycle: Mock<ExportService['exportCycle']>;
+    requestCycleExportCode: Mock<ExportService['requestCycleExportCode']>;
+    exportSensitiveCycle: Mock<ExportService['exportSensitiveCycle']>;
     onLogoutAsync: Mock<AuthService['onLogoutAsync']>;
 };
 
-function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true): PrivacyFixture {
+function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true, hasPassword = true): PrivacyFixture {
     vi.stubGlobal(
         'matchMedia',
         vi.fn(() => ({ matches: false })),
@@ -77,19 +88,36 @@ function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true): 
     });
     const deleteCurrentUser = vi.fn<UserService['deleteCurrentUser']>().mockReturnValue(of(true));
     const exportPersonalData = vi.fn<ExportService['exportPersonalData']>().mockReturnValue(of(undefined));
+    const exportCycle = vi.fn<ExportService['exportCycle']>().mockReturnValue(of(undefined));
+    const requestCycleExportCode = vi.fn<ExportService['requestCycleExportCode']>();
+    const exportSensitiveCycle = vi.fn<ExportService['exportSensitiveCycle']>().mockReturnValue(of(undefined));
     const onLogoutAsync = vi.fn<AuthService['onLogoutAsync']>().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
         providers: [
-            provideRouter([{ path: 'privacy-settings', component: PrivacySettingsComponent }], withComponentInputBinding()),
+            provideRouter(
+                [
+                    { path: 'privacy-settings', component: PrivacySettingsComponent },
+                    { path: 'other', component: PrivacyExitComponent },
+                ],
+                withComponentInputBinding(),
+            ),
+            // A dialog's deferred history.back() must not navigate the next routed test fixture.
+            provideLocationMocks(),
             provideHttpClient(),
             provideHttpClientTesting(),
             provideTranslateTesting(),
             {
                 provide: UserService,
-                useValue: { user: signal(hasCurrentUser ? { id: 'privacy-owner' } : null), getPrivacy, updatePrivacy, deleteCurrentUser },
+                useValue: {
+                    user: signal(hasCurrentUser ? { id: 'privacy-owner', hasPassword, hasTelegramIdentity: true } : null),
+                    getPrivacy,
+                    updatePrivacy,
+                    deleteCurrentUser,
+                },
             },
             { provide: AuthService, useValue: { onLogoutAsync, isAuthenticated: (): boolean => true } },
-            { provide: ExportService, useValue: { exportPersonalData } },
+            { provide: ExportService, useValue: { exportPersonalData, exportCycle, requestCycleExportCode, exportSensitiveCycle } },
+            { provide: CurrentLocalDayService, useValue: { today: signal(new Date('2026-10-02T12:00:00')) } },
             { provide: MARKETING_ATTRIBUTION_ENABLED, useValue: false },
             {
                 provide: MarketingConsentService,
@@ -98,7 +126,16 @@ function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true): 
             { provide: BrowserStorageService, useValue: { getItem: (): null => null } },
         ],
     });
-    return { getPrivacy, updatePrivacy, deleteCurrentUser, exportPersonalData, onLogoutAsync };
+    return {
+        getPrivacy,
+        updatePrivacy,
+        deleteCurrentUser,
+        exportPersonalData,
+        exportCycle,
+        requestCycleExportCode,
+        exportSensitiveCycle,
+        onLogoutAsync,
+    };
 }
 
 async function renderPrivacyAsync(cycle: typeof CYCLE | null = null): Promise<RouterTestingHarness> {
@@ -136,6 +173,30 @@ function expandConsent(page: HTMLElement, selector: string): HTMLElement {
     renderedSurface(row, 'summary').click();
     expect(row.hasAttribute('open')).toBe(true);
     return row;
+}
+
+function fillExportPassword(dialog: HTMLElement): HTMLInputElement {
+    const input = dialog.querySelector('input[type="password"]');
+    if (!(input instanceof HTMLInputElement)) {
+        throw new Error('Expected a password field for the sensitive cycle export');
+    }
+    input.value = CYCLE_EXPORT_PASSWORD;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return input;
+}
+
+async function submitCycleExportAsync(harness: RouterTestingHarness, download: HTMLElement, sensitive: boolean): Promise<void> {
+    download.click();
+    await redrawAsync(harness);
+    const dialog = renderedSurface(document, CYCLE_EXPORT);
+    if (sensitive) {
+        fillExportPassword(dialog);
+        await redrawAsync(harness);
+    }
+    const label = sensitive ? 'CYCLE_TRACKING.SENSITIVE_EXPORT_CONFIRM' : 'CYCLE_TRACKING.EXPORT_CYCLE';
+    renderedButton(renderedSurface(dialog, '.fd-ui-dialog__footer'), label).click();
+    await redrawAsync(harness);
+    expect(document.querySelector(CYCLE_EXPORT)).toBeNull();
 }
 
 async function chooseDeleteActionAsync(harness: RouterTestingHarness, label: string): Promise<void> {
@@ -358,30 +419,6 @@ describe('Routed cycle privacy', () => {
         expect(fertility.getAttribute('aria-checked')).toBe('true');
     });
 
-    it('opens the requested CSV dialog and keeps account deletion unavailable until the dialog closes', async () => {
-        const { exportPersonalData } = configurePrivacy();
-        const harness = await renderPrivacyAsync(CYCLE);
-        const account = renderedSurface(document, ACCOUNT_ACTIONS);
-        const data = expandConsent(account, CYCLE_DATA);
-        const remove = renderedButton(account, 'PRIVACY_CHOICES.DELETE_ACCOUNT');
-        for (const [action, title, passwords] of [
-            ['CYCLE_STANDARD', 'EXPORT_CYCLE', 0],
-            ['CYCLE_EXTENDED', 'SENSITIVE_EXPORT_TITLE', 1],
-        ] as const) {
-            const button = renderedSurface(data, `button[aria-label$="PRIVACY_CHOICES.${action}"]`);
-            button.click();
-            await redrawAsync(harness);
-            const dialog = renderedSurface(document, 'fd-cycle-export-dialog');
-            expect(dialog.textContent).toContain(`CYCLE_TRACKING.${title}`);
-            expect(dialog.querySelectorAll('input[type="password"]')).toHaveLength(passwords);
-            expect(remove.disabled).toBe(true);
-            renderedButton(dialog, 'COMMON.CANCEL').click();
-            await redrawAsync(harness);
-            expect(remove.disabled).toBe(false);
-        }
-        expect(exportPersonalData).not.toHaveBeenCalled();
-    });
-
     it('keeps cycle deletion available after health withdrawal without enabling exports or deleting the account', async () => {
         const { deleteCurrentUser } = configurePrivacy({ ...INITIAL_STATE, healthAcceptedAtUtc: null, healthDeclinedAtUtc: ACCEPTED_AT });
         const harness = await renderPrivacyAsync(CYCLE);
@@ -405,6 +442,118 @@ describe('Routed cycle privacy', () => {
         expect(page.querySelector(CYCLE_DATA)).toBeNull();
         expect(renderedButton(page, 'PRIVACY_CHOICES.DELETE_ACCOUNT').disabled).toBe(false);
         expect(deleteCurrentUser).not.toHaveBeenCalled();
+    });
+});
+
+describe('Routed cycle data exports', () => {
+    it('opens the requested CSV dialog and keeps account deletion unavailable until the dialog closes', async () => {
+        const { exportPersonalData, exportCycle, exportSensitiveCycle } = configurePrivacy();
+        const harness = await renderPrivacyAsync(CYCLE);
+        const account = renderedSurface(document, ACCOUNT_ACTIONS);
+        const data = expandConsent(account, CYCLE_DATA);
+        const remove = renderedButton(account, 'PRIVACY_CHOICES.DELETE_ACCOUNT');
+        for (const [action, title, passwords] of [
+            ['CYCLE_STANDARD', 'EXPORT_CYCLE', 0],
+            ['CYCLE_EXTENDED', 'SENSITIVE_EXPORT_TITLE', 1],
+        ] as const) {
+            renderedSurface(data, `button[aria-label$="PRIVACY_CHOICES.${action}"]`).click();
+            await redrawAsync(harness);
+            const dialog = renderedSurface(document, CYCLE_EXPORT);
+            expect(dialog.textContent).toContain(`CYCLE_TRACKING.${title}`);
+            expect(dialog.querySelectorAll('input[type="password"]')).toHaveLength(passwords);
+            expect(remove.disabled).toBe(true);
+            const footer = renderedSurface(dialog, 'form > fd-ui-dialog-shell .fd-ui-dialog__footer');
+            renderedButton(footer, 'COMMON.CANCEL').click();
+            await redrawAsync(harness);
+            expect(dialog.isConnected).toBe(false);
+            expect(remove.disabled).toBe(false);
+        }
+        expect(exportPersonalData).not.toHaveBeenCalled();
+        expect(exportCycle).not.toHaveBeenCalled();
+        expect(exportSensitiveCycle).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { action: 'CYCLE_STANDARD', error: 'EXPORT_FAILED', sensitive: false },
+        { action: 'CYCLE_EXTENDED', error: 'SENSITIVE_EXPORT_FAILED', sensitive: true },
+    ])('submits only the selected $action download and supports retry after failure', async ({ action, error, sensitive }) => {
+        const { exportCycle, exportSensitiveCycle, exportPersonalData } = configurePrivacy();
+        const pending = new Subject<void>();
+        const request = sensitive ? exportSensitiveCycle : exportCycle;
+        request.mockReturnValueOnce(pending);
+        const harness = await renderPrivacyAsync(CYCLE);
+        const account = renderedSurface(document, ACCOUNT_ACTIONS);
+        const data = expandConsent(account, CYCLE_DATA);
+        const download = renderedSurface(data, `button[aria-label$="PRIVACY_CHOICES.${action}"]`);
+        const range = { dateFrom: '2026-09-03', dateTo: '2026-10-02', timeZoneOffsetMinutes: -new Date().getTimezoneOffset() };
+        const payload = sensitive ? { ...range, currentPassword: CYCLE_EXPORT_PASSWORD } : range;
+
+        await submitCycleExportAsync(harness, download, sensitive);
+        expect(request).toHaveBeenCalledExactlyOnceWith(payload);
+        expect(data.querySelectorAll('.export button:disabled')).toHaveLength(2);
+        expect(renderedButton(account, 'PRIVACY_CHOICES.DELETE_ACCOUNT').disabled).toBe(true);
+        pending.error(new Error('Export unavailable'));
+        await redrawAsync(harness);
+        expect(TestBed.inject(FdUiToastService).toasts()).toContainEqual(expect.objectContaining({ message: `CYCLE_TRACKING.${error}` }));
+        await submitCycleExportAsync(harness, download, sensitive);
+        expect(request).toHaveBeenCalledTimes(2);
+        expect(request).toHaveBeenLastCalledWith(payload);
+        expect(sensitive ? exportCycle : exportSensitiveCycle).not.toHaveBeenCalled();
+        expect(exportPersonalData).not.toHaveBeenCalled();
+        expect(renderedButton(account, 'PRIVACY_CHOICES.DELETE_ACCOUNT').disabled).toBe(false);
+    });
+});
+
+describe('Routed cycle confirmation', () => {
+    it('keeps the passwordless Telegram flow open until the sensitive download succeeds', async () => {
+        const { requestCycleExportCode, exportSensitiveCycle, exportCycle } = configurePrivacy(INITIAL_STATE, true, false);
+        const challengeId = '54815bdd-c76e-4797-9d0a-af0edbbd90b1';
+        requestCycleExportCode.mockReturnValue(of({ challengeId, expiresInSeconds: 300, resendAfterSeconds: 60 }));
+        const harness = await renderPrivacyAsync(CYCLE);
+        const data = expandConsent(renderedSurface(document, ACCOUNT_ACTIONS), CYCLE_DATA);
+        renderedSurface(data, 'button[aria-label$="PRIVACY_CHOICES.CYCLE_EXTENDED"]').click();
+        await redrawAsync(harness);
+        const dialog = renderedSurface(document, CYCLE_EXPORT);
+        expect(dialog.querySelector('input[type="password"]')).toBeNull();
+        expect(requestCycleExportCode).not.toHaveBeenCalled();
+        renderedButton(dialog, 'CYCLE_TRACKING.EXPORT_CODE_SEND').click();
+        await redrawAsync(harness);
+        const request = {
+            channel: 'telegram',
+            dateFrom: '2026-09-03',
+            dateTo: '2026-10-02',
+            timeZoneOffsetMinutes: -new Date().getTimezoneOffset(),
+        };
+        expect(requestCycleExportCode).toHaveBeenCalledExactlyOnceWith(request);
+        const control = renderedSurface(dialog, 'input[autocomplete="one-time-code"]');
+        if (!(control instanceof HTMLInputElement)) {
+            throw new Error('Expected a confirmation code field');
+        }
+        control.value = '012345';
+        control.dispatchEvent(new Event('input', { bubbles: true }));
+        await redrawAsync(harness);
+        renderedButton(dialog, 'CYCLE_TRACKING.SENSITIVE_EXPORT_CONFIRM').click();
+        await redrawAsync(harness);
+        expect(exportSensitiveCycle).toHaveBeenCalledExactlyOnceWith({ ...request, challengeId, confirmationCode: '012345' });
+        expect(exportCycle).not.toHaveBeenCalled();
+        expect(document.querySelector(CYCLE_EXPORT)).toBeNull();
+    });
+
+    it('discards the open password form when leaving privacy without exporting cycle data', async () => {
+        const { exportCycle, exportSensitiveCycle } = configurePrivacy();
+        const harness = await renderPrivacyAsync(CYCLE);
+        const data = expandConsent(renderedSurface(document, ACCOUNT_ACTIONS), CYCLE_DATA);
+        renderedSurface(data, 'button[aria-label$="PRIVACY_CHOICES.CYCLE_EXTENDED"]').click();
+        await redrawAsync(harness);
+        const password = fillExportPassword(renderedSurface(document, CYCLE_EXPORT));
+        await redrawAsync(harness);
+        expect(password.value).toBe(CYCLE_EXPORT_PASSWORD);
+
+        await harness.navigateByUrl('/other', PrivacyExitComponent);
+        expect(password.isConnected).toBe(false);
+        expect(document.querySelector(CYCLE_EXPORT)).toBeNull();
+        expect(exportCycle).not.toHaveBeenCalled();
+        expect(exportSensitiveCycle).not.toHaveBeenCalled();
     });
 });
 

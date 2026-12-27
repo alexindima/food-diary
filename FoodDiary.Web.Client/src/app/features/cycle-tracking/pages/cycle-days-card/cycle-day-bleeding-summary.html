@@ -1,19 +1,17 @@
-@if (item().confirmedPeriodLabel; as period) {
-    <span>{{ 'CYCLE_TRACKING.CONFIRMED_PERIOD' | translate: { period } }}</span>
-}
-@if (item().bleedingSummaryItems.length > 0) {
-    <div class="fd-stack fd-gap-2xs">
-        @for (bleeding of item().bleedingSummaryItems; track bleeding.id) {
-            <span>
-                <strong>{{ bleeding.typeLabelKey | translate }}</strong>
-                @if (bleeding.flowLabelKey) {
-                    <span aria-hidden="true"> · </span>{{ bleeding.flowLabelKey | translate }}
-                }
-                @if (bleeding.painSeverityKey) {
-                    <span aria-hidden="true"> · </span>{{ 'CYCLE_TRACKING.PAIN_HISTORY' | translate }}:
-                    {{ bleeding.painSeverityKey | translate }}
-                }
-            </span>
-        }
-    </div>
+@let showType = !spottingTitle() || item().bleedingSummaryItems.length > 1;
+@for (bleeding of item().bleedingSummaryItems; track bleeding.id) {
+    @if (showType || bleeding.flowLabelKey || bleeding.painSeverityKey) {
+        <span>
+            @if (showType) {
+                {{ bleeding.typeLabelKey | translate }}
+            }
+            @if (bleeding.flowLabelKey) {
+                {{ showType ? ' · ' : '' }}{{ bleeding.flowLabelKey | translate }}
+            }
+            @if (bleeding.painSeverityKey) {
+                {{ showType || bleeding.flowLabelKey ? ', ' : '' }}{{ 'CYCLE_TRACKING.PAIN_HISTORY' | translate }} ·
+                {{ bleeding.painSeverityKey | translate }}
+            }
+        </span>
+    }
 }

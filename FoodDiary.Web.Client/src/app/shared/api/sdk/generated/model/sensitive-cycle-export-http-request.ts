@@ -9,6 +9,9 @@
  */
 
 export interface SensitiveCycleExportHttpRequest {
+    challengeId?: string | null;
+    channel?: string | null;
+    confirmationCode?: string | null;
     currentPassword?: string;
     dateFrom?: string;
     dateTo?: string;

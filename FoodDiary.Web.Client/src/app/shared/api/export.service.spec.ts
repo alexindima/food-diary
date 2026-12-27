@@ -148,6 +148,39 @@ describe('ExportService', () => {
 });
 
 describe('ExportService authenticated cycle archive', () => {
+    const range = { dateFrom: '2026-05-01', dateTo: '2026-05-14', timeZoneOffsetMinutes: 240 };
+    const challenge = { challengeId: 'a53fce2a-fa11-409e-9016-6a62d48ebdd5', expiresInSeconds: 300, resendAfterSeconds: 60 };
+
+    it.each(['email', 'telegram'] as const)('requests a %s code, then uses the challenge only in the download body', channel => {
+        const sent = vi.fn();
+        service.requestCycleExportCode({ ...range, channel }).subscribe(sent);
+        const send = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/cycle/sensitive/code` });
+        expect(send.request.body).toEqual({ ...range, channel });
+        send.flush(challenge);
+        expect(sent).toHaveBeenCalledExactlyOnceWith(challenge);
+        expect(createObjectUrlSpy).not.toHaveBeenCalled();
+
+        const confirmation = { ...range, channel, challengeId: challenge.challengeId, confirmationCode: '012345' };
+        service.exportSensitiveCycle(confirmation).subscribe();
+        const download = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/cycle/sensitive` });
+        expect(download.request.body).toEqual(confirmation);
+        expect(download.request.responseType).toBe('blob');
+        download.flush(new Blob(['cycle data'], { type: 'text/csv' }));
+        expect(clickedDownloadName).toBe('cycle-tracking-sensitive.csv');
+    });
+
+    it('rejects a missing challenge and cancels code requests when the session changes', () => {
+        const error = vi.fn();
+        service.requestCycleExportCode({ ...range, channel: 'email' }).subscribe({ error });
+        httpMock.expectOne(`${BASE_URL}/cycle/sensitive/code`).flush({ ...challenge, challengeId: '' });
+        expect(error).toHaveBeenCalledOnce();
+        service.requestCycleExportCode({ ...range, channel: 'telegram' }).subscribe();
+        const request = httpMock.expectOne(`${BASE_URL}/cycle/sensitive/code`);
+        TestBed.inject(SessionEventsService).notifyLocalSessionInvalidating();
+        expect(request.cancelled).toBe(true);
+        expect(createObjectUrlSpy).not.toHaveBeenCalled();
+    });
+
     it('posts the confirmed range and downloads the response using the sensitive archive fallback name', () => {
         const selection = {
             dateFrom: '2026-05-01T00:00:00.000Z',
@@ -171,7 +204,6 @@ describe('ExportService authenticated cycle archive', () => {
     });
 
     it('reports rejected confirmation without downloading and retries with the corrected password', () => {
-        const range = { dateFrom: '2026-05-01', dateTo: '2026-05-14' };
         const error = vi.fn();
         service.exportSensitiveCycle({ ...range, currentPassword: 'test-rejected' }).subscribe({ error });
         httpMock.expectOne(`${BASE_URL}/cycle/sensitive`).flush(new Blob(), {

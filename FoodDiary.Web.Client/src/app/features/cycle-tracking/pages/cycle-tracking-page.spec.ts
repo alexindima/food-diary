@@ -16,7 +16,6 @@ import { environment } from '../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../testing/async-testing';
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
-import { ExportService } from '../../../shared/api/export.service';
 import { UserService } from '../../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../shared/development/development-tools';
 import {
@@ -83,7 +82,6 @@ const JOURNAL_PANELS = {
     FACTORS: '[data-tour-id="cycle-tracking-factors"]',
     FORECAST: 'fd-cycle-prediction-card',
     NUTRITION: 'fd-cycle-nutrition-summary-card',
-    EXPORT: '.cycle-tracking__exports',
 } as const;
 const CYCLE_ROUTE = '/cycle-tracking';
 const OTHER_ROUTE = '/other';
@@ -104,8 +102,6 @@ const upsertFactor = vi.fn<CyclesService['upsertFactor']>();
 const updateMenstrualEpisode = vi.fn<CyclesService['updateMenstrualEpisode']>();
 const deleteMenstrualEpisode = vi.fn<CyclesService['deleteMenstrualEpisode']>();
 const confirmPeriodStart = vi.fn<CyclesService['confirmPeriodStart']>();
-const exportCycle = vi.fn<ExportService['exportCycle']>();
-const exportSensitiveCycle = vi.fn<ExportService['exportSensitiveCycle']>();
 const startTour = vi.fn<FdTourService['start']>();
 
 let fixture: ComponentFixture<CycleTrackingPageComponent>;
@@ -163,7 +159,6 @@ beforeEach(() => {
                     confirmPeriodStart,
                 },
             },
-            { provide: ExportService, useValue: { exportCycle, exportSensitiveCycle } },
         ],
     });
 });
@@ -500,31 +495,41 @@ describe('Cycle journal shortcuts', () => {
 });
 
 describe('Cycle diary history', () => {
-    it('displays only the selected journal panel and returns to days when the journal reopens', async () => {
+    it('opens only the requested dialog from its own entry point without journal tabs or duplicate exports', async () => {
         await renderAsync();
-        for (const selector of Object.values(JOURNAL_PANELS)) {
-            expect(document.querySelector(selector)).toBeNull();
+        for (const section of ['DAYS', 'PERIODS', 'FORECAST', 'FACTORS', 'NUTRITION'] as const) {
+            const current = showJournalPanel(page, section);
+            const mounted = Object.values(JOURNAL_PANELS)
+                .map(selector => document.querySelector(selector))
+                .filter(panel => panel !== null);
+            expect(mounted).toEqual([current]);
+            expect(document.querySelector('.cycle-journal__tabs')).toBeNull();
+            expect(document.querySelector('fd-cycle-journal-dialog')?.textContent).not.toContain('CYCLE_TRACKING.EXPORT_CYCLE');
+            closeJournal();
         }
-
-        const journal = openJournal(page);
-        for (const tab of ['DAYS', 'PERIODS', 'FORECAST', 'FACTORS', 'NUTRITION', 'EXPORT'] as const) {
-            const selected = showJournalPanel(page, tab);
-            const visible = Object.values(JOURNAL_PANELS)
-                .map(selector => requiredElement(journal, selector))
-                .filter(panel => panel.closest('[hidden]') === null);
-            expect(visible).toHaveLength(1);
-            expect(visible[0]).toBe(selected);
-            expect(journal.querySelectorAll('button[aria-pressed="true"]')).toHaveLength(1);
-        }
-        closeJournal();
-        const reopened = openJournal(page);
-        expect(button('CYCLE_JOURNAL.TAB_DAYS', reopened).getAttribute('aria-pressed')).toBe('true');
+        expect(openJournal(page).querySelector(JOURNAL_PANELS.DAYS)).toBeInstanceOf(HTMLElement);
     });
 
     it('links to nutrition preferences from the journal without granting consent', async () => {
+        getNutritionSummary.mockReturnValue(
+            of({
+                dateFrom: calendarDate(TRACKING_START),
+                dateTo: calendarDate(TODAY),
+                consentRequired: true,
+                loggedCycleDays: 0,
+                daysWithMeals: 0,
+                bleedingDays: 0,
+                averageCaloriesOnBleedingDays: 0,
+                averageCaloriesOnNonBleedingCycleDays: 0,
+                averageFiberOnBleedingDays: 0,
+                averageFiberOnNonBleedingCycleDays: 0,
+                averagePainImpactOnDaysWithMeals: 0,
+                hasEnoughNutritionData: false,
+            }),
+        );
         await renderAsync();
-        showJournalPanel(page, 'NUTRITION');
-        const link = requiredElementOfType(requiredElement(document.body, JOURNAL), 'a.cycle-tracking__privacy', HTMLAnchorElement);
+        const summary = showJournalPanel(page, 'NUTRITION');
+        const link = requiredElementOfType(summary, 'a', HTMLAnchorElement);
         expect(link.getAttribute('href')).toBe('/privacy-settings?section=cycle');
         expect(document.querySelector(SETTINGS_DIALOG)).toBeNull();
 
@@ -643,7 +648,7 @@ it('keeps an episode deletion confirmation on the profile that opened it', async
     expect(reload.observed).toBe(true);
 
     const history = openRoutedEpisodeHistory(harness);
-    click('CYCLE_TRACKING.DELETE_EPISODE', history);
+    click('CYCLE_TRACKING.DELETE_EPISODE', openEpisodeActions(history));
     harness.detectChanges();
     const oldDelete = button('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(document.body, CONFIRM_DIALOG));
     loadReplacementCycle(reload, replacement.profile, harness);
@@ -665,7 +670,7 @@ it('keeps an episode deletion confirmation on the profile that opened it', async
     const currentHistory = openRoutedEpisodeHistory(harness);
     const visibleError = currentHistory.querySelector('fd-ui-form-error:not([hidden])')?.textContent.trim() ?? null;
 
-    click('CYCLE_TRACKING.DELETE_EPISODE', currentHistory);
+    click('CYCLE_TRACKING.DELETE_EPISODE', openEpisodeActions(currentHistory));
     harness.detectChanges();
     click('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(document.body, CONFIRM_DIALOG));
     http.expectOne(episodeDeletionRequest(replacement.profile.id, replacement.episodeId)).flush({
@@ -864,52 +869,6 @@ function episodeDeletionRequest(profileId: CycleResponse['id'], episodeId: Menst
     return { method: 'DELETE', url: `${environment.apiUrls.cycles}/${profileId}/menstrual-episodes/${episodeId}` };
 }
 
-describe('Cycle exports', () => {
-    it('routes regular and password-protected exports separately and surfaces failures on the page', async () => {
-        const pending = new Subject<void>();
-        exportCycle.mockReturnValue(pending);
-        exportSensitiveCycle.mockReturnValue(of(void 0));
-        const range = { dateFrom: TRACKING_START, dateTo: TODAY, timeZoneOffsetMinutes: -new Date().getTimezoneOffset() };
-        await renderAsync();
-
-        const panel = showJournalPanel(page, 'EXPORT');
-        const journal = requiredElement(document.body, JOURNAL);
-        click('CYCLE_TRACKING.EXPORT_CYCLE', panel);
-        await stabilizeAsync();
-        const sensitiveExport = button('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', panel);
-        click('CYCLE_TRACKING.EXPORT_CYCLE', requiredElement(document.body, 'fd-cycle-export-dialog'));
-        expect(pending.observed).toBe(true);
-        expect(sensitiveExport.disabled).toBe(false);
-        sensitiveExport.click();
-        await stabilizeAsync();
-
-        expect(exportCycle).toHaveBeenCalledExactlyOnceWith(range);
-        expect(document.querySelector('fd-cycle-export-dialog')).toBeNull();
-        expect(sensitiveExport.disabled).toBe(true);
-        expect(exportSensitiveCycle).not.toHaveBeenCalled();
-
-        pending.error(API_ERROR);
-        await stabilizeAsync();
-        expect(journal.textContent).toContain('CYCLE_TRACKING.EXPORT_FAILED');
-        expect(sensitiveExport.disabled).toBe(false);
-
-        click('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', panel);
-        await stabilizeAsync();
-        const dialog = requiredElement(document.body, 'fd-cycle-export-dialog');
-        click('CYCLE_TRACKING.SENSITIVE_EXPORT_CONFIRM', dialog);
-        await stabilizeAsync();
-        expect(exportSensitiveCycle).not.toHaveBeenCalled();
-
-        input(requiredElementOfType(dialog, 'input[type="password"]', HTMLInputElement), 'test-password');
-        await stabilizeAsync();
-        click('CYCLE_TRACKING.SENSITIVE_EXPORT_CONFIRM', dialog);
-        await stabilizeAsync();
-        expect(exportSensitiveCycle).toHaveBeenCalledExactlyOnceWith({ ...range, currentPassword: 'test-password' });
-        expect(exportCycle).toHaveBeenCalledOnce();
-        expect(journal.textContent).not.toContain('CYCLE_TRACKING.EXPORT_FAILED');
-    });
-});
-
 describe('Cycle episode history', () => {
     it('switches from an ambiguous forecast to episode history and lets the user review, exclude and delete the episode', async () => {
         const episode = {
@@ -940,13 +899,13 @@ describe('Cycle episode history', () => {
         await renderAsync();
 
         const forecast = showJournalPanel(page, 'FORECAST');
-        const journal = requiredElement(document.body, JOURNAL);
-        const card = requiredElement(journal, JOURNAL_PANELS.PERIODS);
-        expect(card.closest('[hidden]')).not.toBeNull();
+        expect(document.querySelector(JOURNAL_PANELS.PERIODS)).toBeNull();
         click('CYCLE_TRACKING.CHECK_EPISODE_HISTORY', forecast);
         await stabilizeAsync();
-        expect(card.closest('[hidden]')).toBeNull();
-        expect(forecast.closest('[hidden]')).not.toBeNull();
+        const card = requiredElement(document.body, JOURNAL_PANELS.PERIODS);
+        expect(forecast.isConnected).toBe(false);
+        expect(card.textContent).toContain('CYCLE_TRACKING.EPISODE_OPEN_END');
+        expect(card.textContent).not.toContain('CYCLE_TRACKING.DELETE_EPISODE');
         click('CYCLE_TRACKING.EDIT_EPISODE', card);
         await stabilizeAsync();
         expect(card.querySelector('form')).not.toBeNull();
@@ -955,7 +914,7 @@ describe('Cycle episode history', () => {
         expect(card.querySelector('form')).toBeNull();
         expect(updateMenstrualEpisode).not.toHaveBeenCalled();
 
-        click('CYCLE_TRACKING.EXCLUDE_EPISODE', card);
+        click('CYCLE_TRACKING.EXCLUDE_EPISODE', openEpisodeActions(card));
         await stabilizeAsync();
         expect(updateMenstrualEpisode).toHaveBeenCalledExactlyOnceWith(CYCLE_ID, EPISODE_ID, {
             startDate: TRACKING_START,
@@ -963,9 +922,10 @@ describe('Cycle episode history', () => {
             excludedFromPredictions: true,
         });
         expect(card.textContent).toContain('CYCLE_TRACKING.EPISODE_EXCLUDED');
-        expect(button('CYCLE_TRACKING.INCLUDE_EPISODE', card).disabled).toBe(false);
+        const actions = openEpisodeActions(card);
+        expect(button('CYCLE_TRACKING.INCLUDE_EPISODE', actions).disabled).toBe(false);
 
-        click('CYCLE_TRACKING.DELETE_EPISODE', card);
+        click('CYCLE_TRACKING.DELETE_EPISODE', actions);
         await stabilizeAsync();
         click('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(document.body, 'fd-ui-confirm-dialog'));
         await stabilizeAsync();
@@ -1020,21 +980,6 @@ describe('Cycle route dialog ownership', () => {
         expect(updateMenstrualEpisode).not.toHaveBeenCalled();
     });
 
-    it('discards the open sensitive export form when the route changes', async () => {
-        const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        click('CYCLE_TRACKING.SENSITIVE_EXPORT_TITLE', showJournalPanel(cycleRouteHost(harness), 'EXPORT'));
-        harness.detectChanges();
-        const dialog = requiredElement(document.body, 'fd-cycle-export-dialog');
-        const password = requiredElementOfType(dialog, 'input[type="password"]', HTMLInputElement);
-        input(password, 'temporary-fixture-value');
-        harness.detectChanges();
-
-        await verifyRouteChangeClosesDialogAsync(harness, 'fd-cycle-export-dialog');
-        expect(password.isConnected).toBe(false);
-        expect(exportCycle).not.toHaveBeenCalled();
-        expect(exportSensitiveCycle).not.toHaveBeenCalled();
-    });
-
     it('dismisses day clearance during navigation before any diary write', async () => {
         getCurrent.mockReturnValue(of(cycleProfile({ dayNotes: [{ date: calendarDate(TODAY), notes: 'Saved entry' }] })));
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
@@ -1057,7 +1002,7 @@ describe('Cycle route dialog ownership', () => {
         };
         getCurrent.mockReturnValue(of(cycleProfile({ menstrualEpisodes: [episode] })));
         const harness = await RouterTestingHarness.create(CYCLE_ROUTE);
-        click('CYCLE_TRACKING.DELETE_EPISODE', openRoutedEpisodeHistory(harness));
+        click('CYCLE_TRACKING.DELETE_EPISODE', openEpisodeActions(openRoutedEpisodeHistory(harness)));
         harness.detectChanges();
 
         await verifyRouteChangeClosesDialogAsync(harness, CONFIRM_DIALOG);
@@ -1567,21 +1512,68 @@ function closeJournal(): void {
     expect(journal.isConnected).toBe(false);
 }
 
-function showJournalPanel(host: HTMLElement, tab: keyof typeof JOURNAL_PANELS): HTMLElement {
-    const journal = document.querySelector<HTMLElement>(JOURNAL) ?? openJournal(host);
-    const panel = requiredElement(journal, JOURNAL_PANELS[tab]);
-    const control = button(`CYCLE_JOURNAL.TAB_${tab}`, journal);
-    if (panel.closest('[hidden]') !== null) {
-        control.click();
+function showJournalPanel(host: HTMLElement, section: keyof typeof JOURNAL_PANELS): HTMLElement {
+    const selector = JOURNAL_PANELS[section];
+    const existing = document.querySelector<HTMLElement>(selector);
+    if (existing !== null) {
+        return existing;
+    }
+    if (document.querySelector(JOURNAL) !== null) {
+        closeJournal();
+    }
+    const settings = document.querySelector<HTMLElement>(SETTINGS_DIALOG);
+    if (settings !== null && section !== 'FACTORS') {
+        click('COMMON.CANCEL', settings);
         TestBed.tick();
     }
-    expect(control.getAttribute('aria-pressed')).toBe('true');
-    expect(panel.closest('[hidden]')).toBeNull();
-    return panel;
+    launchJournalPanel(host, section, settings);
+    TestBed.tick();
+    return requiredElement(document.body, selector);
+}
+
+function launchJournalPanel(host: HTMLElement, section: keyof typeof JOURNAL_PANELS, settings: HTMLElement | null): void {
+    switch (section) {
+        case 'DAYS': {
+            openJournal(host);
+            break;
+        }
+        case 'PERIODS': {
+            click('CYCLE_INSIGHTS.ALL_DATES', host);
+            break;
+        }
+        case 'FORECAST': {
+            click('CYCLE_HERO.OPEN_FORECAST', host);
+            break;
+        }
+        case 'NUTRITION': {
+            click('CYCLE_INSIGHTS.NUTRITION', host);
+            break;
+        }
+        case 'FACTORS': {
+            if (settings === null) {
+                click('CYCLE_TRACKING.SETTINGS_TITLE', host);
+                TestBed.tick();
+            }
+            click('CYCLE_TRACKING.FACTORS_TITLE', requiredElement(document.body, SETTINGS_DIALOG));
+            break;
+        }
+    }
 }
 
 function openRoutedEpisodeHistory(harness: RouterTestingHarness): HTMLElement {
     return showJournalPanel(cycleRouteHost(harness), 'PERIODS');
+}
+
+function episodeActionsButton(history: HTMLElement): HTMLButtonElement {
+    return requiredElementOfType(history, '.episode-more button', HTMLButtonElement);
+}
+
+function openEpisodeActions(history: HTMLElement): HTMLElement {
+    const trigger = episodeActionsButton(history);
+    expect(trigger.disabled).toBe(false);
+    trigger.click();
+    TestBed.tick();
+    return requiredElement(document.body, '[role="menu"]');
 }
 
 async function startPendingEpisodeActionAsync(
@@ -1592,7 +1584,7 @@ async function startPendingEpisodeActionAsync(
     const history = openRoutedEpisodeHistory(harness);
     if (action === 'delete') {
         deleteMenstrualEpisode.mockReturnValueOnce(pending);
-        click('CYCLE_TRACKING.DELETE_EPISODE', history);
+        click('CYCLE_TRACKING.DELETE_EPISODE', openEpisodeActions(history));
         harness.detectChanges();
         click('CYCLE_TRACKING.DELETE_EPISODE', requiredElement(document.body, CONFIRM_DIALOG));
     } else {
@@ -1602,7 +1594,7 @@ async function startPendingEpisodeActionAsync(
             harness.detectChanges();
             click('CYCLE_TRACKING.SAVE_EPISODE', history);
         } else {
-            click('CYCLE_TRACKING.EXCLUDE_EPISODE', history);
+            click('CYCLE_TRACKING.EXCLUDE_EPISODE', openEpisodeActions(history));
         }
     }
     await vi.waitFor(() => {
@@ -1634,7 +1626,7 @@ async function submitPendingFactorActionAsync(
 }
 
 async function beginRemovalRefreshAsync(harness: RouterTestingHarness): Promise<Subject<CycleResponse | null>> {
-    if (document.querySelector(JOURNAL) !== null) {
+    if (document.querySelector(JOURNAL) !== null && document.querySelector(JOURNAL_PANELS.FACTORS) === null) {
         closeJournal();
     }
     const refresh = new Subject<CycleResponse | null>();
@@ -1889,11 +1881,10 @@ describe('Cycle journal help', () => {
 
     it('starts the header tour without opening the journal or revealing private entries', async () => {
         await renderAsync();
-        expect(page.querySelector('.cycle-tracking__details')).toBeNull();
-        expect(page.textContent).not.toContain('CYCLE_TRACKING.PRIVATE_DATA_NOTE');
         click('CYCLE_TRACKING.TOUR.START_TOUR', page);
         await stabilizeAsync();
         expect(document.querySelector(JOURNAL)).toBeNull();
+        expect(document.querySelector(DAY_EDITOR)).toBeNull();
         expect(startTour).toHaveBeenCalledExactlyOnceWith(CYCLE_TRACKING_TOUR, { force: true });
     });
 });
@@ -3004,6 +2995,26 @@ describe('Cycle calendar while deleting a journal entry', () => {
 });
 
 describe('Cycle episode calendar dates', () => {
+    it('shows just one localized date for an episode that starts and ends on the same day', async () => {
+        const date = calendarDate('2026-08-16T00:00:00Z');
+        const episode = {
+            id: EPISODE_ID,
+            cycleProfileId: CYCLE_ID,
+            startDate: date,
+            endDate: date,
+            status: MENSTRUAL_EPISODE_STATUS_CONFIRMED,
+            excludedFromPredictions: false,
+        };
+        getCurrent.mockReturnValue(of(cycleProfile({ menstrualEpisodes: [episode] })));
+        await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
+        await renderAsync();
+        const history = showJournalPanel(page, 'PERIODS');
+        const label = requiredElement(history, '.cycle-tracking__episode strong');
+        const format = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        expect(label.textContent.trim()).toBe(format.format(new Date(date)));
+        expect(history.textContent).not.toContain('CYCLE_TRACKING.EPISODE_OPEN_END');
+    });
+
     it('shows the newest episode first and keeps both date ranges when the history language changes', async () => {
         const start = calendarDate(TRACKING_START);
         const end = calendarDate('2026-08-05');
@@ -3033,9 +3044,6 @@ describe('Cycle episode calendar dates', () => {
             ),
         );
         const translate = TestBed.inject(TranslateService);
-        const dateRange = { CYCLE_TRACKING: { EPISODE_DATE_RANGE: '{{ start }} — {{ end }}' } };
-        translate.setTranslation('en', dateRange);
-        translate.setTranslation('ru', dateRange);
         await firstValueFrom(translate.use('en'));
         await renderAsync();
         click('CYCLE_INSIGHTS.ALL_DATES', requiredElement(page, 'fd-cycle-history-card'));
@@ -3043,7 +3051,7 @@ describe('Cycle episode calendar dates', () => {
         const dialog = requiredElement(document.body, JOURNAL);
         const history = requiredElement(dialog, JOURNAL_PANELS.PERIODS);
         expect(history.closest('[hidden]')).toBeNull();
-        expect(requiredElement(dialog, JOURNAL_PANELS.DAYS).closest('[hidden]')).not.toBeNull();
+        expect(dialog.querySelector(JOURNAL_PANELS.DAYS)).toBeNull();
         const displayedRanges = Array.from(history.querySelectorAll('.cycle-tracking__episode strong'));
         expect(displayedRanges.map(range => range.textContent.trim())).toEqual([
             cycleEpisodeRange('en-US', laterStart, laterEnd),
@@ -3236,12 +3244,16 @@ describe('Cycle period confirmation and factor persistence', () => {
         const updatedNote = 'Edited factor note';
         input(draft, updatedNote);
 
-        const form = requiredElementOfType(card, 'form', HTMLFormElement);
+        if (!(card instanceof HTMLFormElement)) {
+            throw new Error('Expected a factor form');
+        }
+        const form = card;
         const submitted = vi.fn();
         form.addEventListener('submit', submitted);
         const save = button('CYCLE_TRACKING.UPDATE_FACTOR', card);
-        const row = showJournalEntry(host, sameProfilePeriodNote);
-        click('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
+        // The journal and factor editor now mount independently. Race the same operation
+        // against the live form without retaining a detached journal button.
+        harness.routeDebugElement?.injector.get(CycleTrackingFacade).confirmPeriodStart(episode.startDate);
         const confirmation = http.expectOne(periodRequest);
         expect(confirmation.request.body).toEqual({ date: episode.startDate });
         // Exercise an already queued submit in the same turn, before the pending state is rendered.
@@ -3276,20 +3288,18 @@ describe('Cycle period confirmation and factor persistence', () => {
         });
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         harness.detectChanges();
-        expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
         expect(requiredElementOfType(card, 'textarea', HTMLTextAreaElement).value).toBe(updatedNote);
+        expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
     });
 
     it('waits for the factor end before confirming the same period start', async () => {
         const { initial, factor, episode, factorRequest, periodRequest } = cyclePeriodAndFactorFixture();
         const { harness, host, http } = await mountCycleMutationsOverHttpAsync(initial);
-        const card = showJournalPanel(host, 'FACTORS');
-
-        click('CYCLE_TRACKING.END_FACTOR', card);
+        const row = showJournalEntry(host, sameProfilePeriodNote);
+        harness.routeDebugElement?.injector.get(CycleTrackingFacade).endFactorToday(factor.id);
         const end = http.expectOne(factorRequest);
         expect(end.request.body).toMatchObject({ factorId: factor.id, endDate: TODAY });
         harness.detectChanges();
-        const row = showJournalEntry(host, sameProfilePeriodNote);
         const confirm = button('CYCLE_TRACKING.CONFIRM_PERIOD_START', row);
         expect(confirm.disabled).toBe(true);
         confirm.click();
@@ -3321,7 +3331,7 @@ it('clears the episode editor when the user confirms deletion from the still-ren
     deleteMenstrualEpisode.mockImplementation((profileId, episodeId) => transport.deleteMenstrualEpisode(profileId, episodeId));
     const history = openRoutedEpisodeHistory(harness);
     const edit = button('CYCLE_TRACKING.EDIT_EPISODE', history);
-    const remove = button('CYCLE_TRACKING.DELETE_EPISODE', history);
+    const remove = button('CYCLE_TRACKING.DELETE_EPISODE', openEpisodeActions(history));
     const deleteRequest = episodeDeletionRequest(profile.id, episode.id);
     expect(edit.disabled).toBe(false);
     expect(remove.disabled).toBe(false);
@@ -3332,7 +3342,7 @@ it('clears the episode editor when the user confirms deletion from the still-ren
     remove.click();
     harness.detectChanges();
     expect(history.querySelector('form')).not.toBeNull();
-    expect(history.contains(remove)).toBe(false);
+    expect(remove.isConnected).toBe(false);
     http.expectNone(deleteRequest);
 
     const confirmation = requiredElement(document.body, CONFIRM_DIALOG);
@@ -3380,7 +3390,7 @@ it('keeps an episode date edit when another episode update starts before the sub
     const submitted = vi.fn();
     form.addEventListener('submit', submitted);
     const save = button('CYCLE_TRACKING.SAVE_EPISODE', form);
-    const exclude = button('CYCLE_TRACKING.EXCLUDE_EPISODE', history);
+    const exclude = button('CYCLE_TRACKING.EXCLUDE_EPISODE', openEpisodeActions(history));
     const editRequest = episodeUpdateRequest(profile.id, editedEpisode.id);
     expect(save.disabled).toBe(false);
     expect(exclude.disabled).toBe(false);
@@ -3413,8 +3423,9 @@ it('keeps an episode date edit when another episode update starts before the sub
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(history.querySelector('form')).toBeNull();
-        expect(button('CYCLE_TRACKING.INCLUDE_EPISODE', history).disabled).toBe(false);
     });
+    const earlierRow = requiredItem(history.querySelectorAll<HTMLElement>('.cycle-tracking__episode'), 1);
+    expect(button('CYCLE_TRACKING.INCLUDE_EPISODE', openEpisodeActions(earlierRow)).disabled).toBe(false);
 });
 
 describe('Cycle factor and episode write admission', () => {
@@ -3426,55 +3437,58 @@ describe('Cycle factor and episode write admission', () => {
         updateMenstrualEpisode.mockImplementation((profileId, episodeId, update) =>
             transport.updateMenstrualEpisode(profileId, episodeId, update),
         );
-        const history = openRoutedEpisodeHistory(harness);
-        const factors = showJournalPanel(host, 'FACTORS');
-        click('CYCLE_TRACKING.EDIT_FACTOR', factors);
-        harness.detectChanges();
-        const draft = requiredElementOfType(factors, 'textarea', HTMLTextAreaElement);
+        const facade = harness.routeDebugElement?.injector.get(CycleTrackingFacade);
+        if (facade === undefined) {
+            throw new Error('Expected a mounted cycle page');
+        }
+        facade.editFactor(factor.id);
         const edited = 'Keep the factor editor note';
-        input(draft, edited);
-        const saveFactor = button('CYCLE_TRACKING.UPDATE_FACTOR', factors);
-        const excludeEpisode = button('CYCLE_TRACKING.EXCLUDE_EPISODE', history);
-        const saves = {
-            factor: { control: saveFactor, request: factorRequest, body: { factorId: factor.id, notes: edited } },
-            episode: {
-                control: excludeEpisode,
-                request: episodeUpdateRequest(profile.id, episode.id),
-                body: { excludedFromPredictions: true },
-            },
-        };
-        const [firstSave, secondSave] = first === 'factor' ? [saves.factor, saves.episode] : [saves.episode, saves.factor];
+        facade.factorForm.notes().value.set(edited);
         const changedFactor = { factors: [{ ...factor, notes: edited }] };
         const changedEpisode = { menstrualEpisodes: [{ ...episode, excludedFromPredictions: true }] };
         const firstResult = { ...profile, ...(first === 'factor' ? changedFactor : changedEpisode) };
-
-        showJournalPanel(host, first === 'factor' ? 'FACTORS' : 'PERIODS');
-        firstSave.control.click();
+        const saves = {
+            factor: { request: factorRequest, body: { factorId: factor.id, notes: edited } },
+            episode: { request: episodeUpdateRequest(profile.id, episode.id), body: { excludedFromPredictions: true } },
+        };
+        const [firstSave, secondSave] = first === 'factor' ? [saves.factor, saves.episode] : [saves.episode, saves.factor];
+        // Keep the second dialog mounted while the other mutation is in flight.
+        const panel = showJournalPanel(host, first === 'factor' ? 'PERIODS' : 'FACTORS');
+        const control = first === 'factor' ? episodeActionsButton(panel) : button('CYCLE_TRACKING.UPDATE_FACTOR', panel);
+        if (first === 'factor') {
+            void facade.submitFactorAsync();
+        } else {
+            void facade.toggleMenstrualEpisodePredictionAsync(episode.id);
+        }
         const firstRequest = await vi.waitFor(() => http.expectOne(firstSave.request));
         expect(firstRequest.request.body).toMatchObject(firstSave.body);
         harness.detectChanges();
-        showJournalPanel(host, first === 'factor' ? 'PERIODS' : 'FACTORS');
-        expect(secondSave.control.disabled).toBe(true);
-        secondSave.control.click();
+        expect(control.disabled).toBe(true);
+        control.click();
+        expect(document.querySelector('[role="menu"]')).toBeNull();
         http.expectNone(secondSave.request);
-        expect(draft.value).toBe(edited);
-
+        expect(facade.factorForm.notes().value()).toBe(edited);
         firstRequest.flush(firstResult);
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(secondSave.control.disabled).toBe(false);
+            expect(control.disabled).toBe(false);
         });
-        secondSave.control.click();
+        if (first === 'factor') {
+            click('CYCLE_TRACKING.EXCLUDE_EPISODE', openEpisodeActions(panel));
+        } else {
+            control.click();
+        }
         const secondRequest = await vi.waitFor(() => http.expectOne(secondSave.request));
         expect(secondRequest.request.body).toMatchObject(secondSave.body);
         secondRequest.flush({ ...profile, ...changedFactor, ...changedEpisode });
 
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(history.textContent).toContain('CYCLE_TRACKING.EPISODE_EXCLUDED');
-            expect(button('CYCLE_TRACKING.EDIT_FACTOR', factors).disabled).toBe(false);
+            expect(facade.isProfileMutationPending()).toBe(false);
         });
-        showJournalPanel(host, 'FACTORS');
+        expect(openRoutedEpisodeHistory(harness).textContent).toContain('CYCLE_TRACKING.EPISODE_EXCLUDED');
+        const factors = showJournalPanel(host, 'FACTORS');
+        expect(button('CYCLE_TRACKING.EDIT_FACTOR', factors).disabled).toBe(false);
         click('CYCLE_TRACKING.EDIT_FACTOR', factors);
         harness.detectChanges();
         expect(requiredElementOfType(factors, 'textarea', HTMLTextAreaElement).value).toBe(edited);
@@ -4366,7 +4380,7 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
                 averagePainImpactOnDaysWithMeals: 6,
                 hasEnoughNutritionData: true,
             };
-            const card = showJournalPanel(host, 'NUTRITION');
+            let card = showJournalPanel(host, 'NUTRITION');
             const loggedDays = (): string | undefined => card.querySelector('.cycle-tracking__nutrition-metric strong')?.textContent.trim();
             if (phase === 'already rendered') {
                 summary.flush(privateSummary);
@@ -4391,7 +4405,8 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
             harness.detectChanges();
 
             expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
-            showJournalPanel(host, 'NUTRITION');
+            expect(card.isConnected).toBe(false);
+            card = showJournalPanel(host, 'NUTRITION');
             expect(card.textContent).not.toContain('CYCLE_TRACKING.LOADING');
             expect({ obsoleteReadWasCancelled, loggedDays: loggedDays() }).toEqual({
                 obsoleteReadWasCancelled: true,
@@ -4551,7 +4566,7 @@ describe('Cycle settings draft registration', () => {
 
 function cycleEpisodeRange(locale: string, start: string, end: string): string {
     const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-    return `${format.format(new Date(`${start}T00:00:00Z`))} — ${format.format(new Date(`${end}T00:00:00Z`))}`;
+    return format.formatRange(new Date(`${start}T00:00:00Z`), new Date(`${end}T00:00:00Z`));
 }
 
 function cycleConsent(id: string, purpose: CycleConsentPurpose): CycleConsent {

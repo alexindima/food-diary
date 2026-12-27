@@ -1,67 +1,38 @@
-<fd-ui-card class="cycle-tracking__card" [title]="'CYCLE_TRACKING.NUTRITION_SUMMARY_TITLE' | translate">
-    @if (isLoading()) {
-        <p class="cycle-tracking__empty fd-ui-body-sm">{{ 'CYCLE_TRACKING.LOADING' | translate }}</p>
-    } @else if (loadError(); as error) {
-        <fd-ui-inline-alert
-            role="alert"
-            severity="danger"
-            [message]="error | translate"
-            [primaryActionLabel]="'CYCLE_TRACKING.RETRY_LOAD' | translate"
-            (primaryAction)="retry.emit()"
-        />
-    } @else if (summary(); as item) {
-        <p class="cycle-tracking__nutrition-note fd-ui-body-sm">
-            {{ 'CYCLE_TRACKING.NUTRITION_SUMMARY_PERIOD' | translate: { from: item.dateFromLabel, to: item.dateToLabel } }}
-        </p>
-        @if (item.consentRequired) {
-            <p class="cycle-tracking__nutrition-note fd-ui-body-sm">{{ 'CYCLE_TRACKING.NUTRITION_CONSENT_REQUIRED' | translate }}</p>
-        } @else if (!item.hasEnoughData) {
-            <p class="cycle-tracking__nutrition-note fd-ui-body-sm">{{ 'CYCLE_TRACKING.NUTRITION_SUMMARY_LIMITED' | translate }}</p>
-        }
-
-        <p class="cycle-tracking__nutrition-note fd-ui-body-sm">
-            {{
-                'CYCLE_TRACKING.NUTRITION_CYCLE_COVERAGE'
-                    | translate: { completed: item.completedCyclesAnalyzed, comparable: item.comparableCycles }
-            }}
-        </p>
-
-        <div class="cycle-tracking__nutrition-summary fd-grid fd-gap-card-header">
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_LOGGED_DAYS' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.summary.loggedCycleDays }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_DAYS_WITH_MEALS' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.summary.daysWithMeals }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_BLEEDING_DAYS' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.summary.bleedingDays }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_BLEEDING_CALORIES' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.bleedingCaloriesLabel }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_NON_BLEEDING_CALORIES' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.nonBleedingCaloriesLabel }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_BLEEDING_FIBER' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.bleedingFiberLabel }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_NON_BLEEDING_FIBER' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.nonBleedingFiberLabel }}</strong>
-            </div>
-            <div class="cycle-tracking__nutrition-metric">
-                <span class="fd-ui-meta-text">{{ 'CYCLE_TRACKING.NUTRITION_PAIN_WITH_MEALS' | translate }}</span>
-                <strong class="fd-ui-title-sm">{{ item.painImpactLabel }}</strong>
-            </div>
+@if (isLoading()) {
+    <div class="fd-stack fd-gap-sm" role="status">
+        <span class="fd-visually-hidden-focusable">{{ 'CYCLE_TRACKING.LOADING' | translate }}</span>
+        <fd-skeleton width="60%" />
+        <fd-skeleton variant="rect" height="var(--fd-size-control-lg)" />
+        <fd-skeleton width="85%" />
+    </div>
+} @else if (loadError(); as error) {
+    <fd-ui-inline-alert
+        role="alert"
+        severity="danger"
+        [message]="error | translate"
+        [primaryActionLabel]="'CYCLE_TRACKING.RETRY_LOAD' | translate"
+        (primaryAction)="retry.emit()"
+    />
+} @else if (summary()?.consentRequired) {
+    <div class="consent fd-row fd-gap-md">
+        <img ngSrc="assets/images/privacy/shield.svg" width="80" height="68" alt="" />
+        <div class="fd-stack fd-gap-xs">
+            <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.NUTRITION_CONSENT_REQUIRED' | translate }}</span>
+            <a
+                class="fd-row fd-align-center fd-gap-xxs fd-ui-action-text"
+                routerLink="/privacy-settings"
+                [queryParams]="{ section: 'cycle' }"
+            >
+                {{ 'CYCLE_TRACKING.MANAGE_CONSENTS' | translate }}
+                <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
+            </a>
         </div>
-        <p class="cycle-tracking__nutrition-note fd-ui-caption">{{ 'CYCLE_TRACKING.NUTRITION_NON_CAUSALITY' | translate }}</p>
-    } @else {
-        <p class="cycle-tracking__empty fd-ui-body-sm">{{ 'CYCLE_TRACKING.NUTRITION_SUMMARY_EMPTY' | translate }}</p>
-    }
-</fd-ui-card>
+    </div>
+} @else if (summary(); as item) {
+    <fd-cycle-nutrition-comparison [item]="item" />
+} @else {
+    <div class="fd-row fd-align-center fd-gap-md">
+        <img ngSrc="assets/images/privacy/cycle-calendar.svg" width="70" height="60" alt="" />
+        <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.NUTRITION_SUMMARY_EMPTY' | translate }}</span>
+    </div>
+}

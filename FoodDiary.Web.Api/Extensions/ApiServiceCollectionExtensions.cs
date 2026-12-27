@@ -232,8 +232,7 @@ public static class ApiServiceCollectionExtensions {
                     throw new InvalidOperationException("ConnectionStrings:Redis is required outside Development.");
                 }
 
-                services.AddDistributedMemoryCache();
-                return services;
+                return services.AddDistributedMemoryCache().AddCycleExportCodeStore(useRedis: false);
             }
 
             var redisConnection = new Lazy<IConnectionMultiplexer>(() => ConnectionMultiplexer.Connect(redisConnectionString));
@@ -247,7 +246,7 @@ public static class ApiServiceCollectionExtensions {
             services.Replace(ServiceDescriptor.Singleton<IAdminSsoCodeStore, RedisAdminSsoCodeStore>());
             services.Replace(ServiceDescriptor.Singleton<IPasswordLoginThrottle, RedisPasswordLoginThrottle>());
 
-            return services;
+            return services.AddCycleExportCodeStore(useRedis: true);
         }
     }
 }

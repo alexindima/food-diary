@@ -89,9 +89,25 @@
                 ariaHasPopup="dialog"
                 [disabled]="pending()"
                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                [ariaLabel]="'CYCLE_INSIGHTS.NUTRITION' | translate"
                 (click)="nutritionRequested.emit()"
             >
                 {{ 'CYCLE_INSIGHTS.DETAILS' | translate }}
+            </fd-ui-button>
+        </div>
+    } @else {
+        <div class="fd-row fd-justify-end">
+            <fd-ui-button
+                size="xs"
+                fill="text"
+                ariaHasPopup="dialog"
+                [disabled]="pending()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                [ariaLabel]="'CYCLE_INSIGHTS.NUTRITION' | translate"
+                (click)="nutritionRequested.emit()"
+            >
+                {{ 'CYCLE_INSIGHTS.NUTRITION' | translate }}
+                <fd-ui-icon name="chevron_right" size="sm" aria-hidden="true" />
             </fd-ui-button>
         </div>
     }

@@ -1,0 +1,27 @@
+:host {
+    container-type: inline-size;
+    display: block;
+}
+
+.consent a {
+    width: fit-content;
+    min-height: var(--fd-size-control-touch);
+    color: var(--fd-color-primary-700);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+@container (max-width: 24rem) {
+    .consent {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+
+        a {
+            align-self: center;
+        }
+    }
+}

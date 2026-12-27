@@ -1,123 +1,139 @@
-<fd-ui-card
-    class="cycle-tracking__card"
-    data-tour-id="cycle-tracking-episode-history"
-    [title]="'CYCLE_TRACKING.EPISODE_HISTORY_TITLE' | translate"
->
+<div data-tour-id="cycle-tracking-episode-history">
     <fd-ui-form-error [hidden]="episodeError() === null" [error]="episodeError()" />
-    @if (menstrualEpisodes().length === 0) {
-        <p class="cycle-tracking__empty fd-ui-body-sm">
-            {{ 'CYCLE_TRACKING.EPISODE_HISTORY_EMPTY' | translate }}
-        </p>
-    } @else {
-        <div class="fd-stack fd-gap-card-header">
-            @for (episode of menstrualEpisodes(); track episode.id) {
-                <div class="cycle-tracking__section fd-stack fd-gap-card-header">
-                    @if (editingEpisodeId() === episode.id) {
-                        <form method="post" class="cycle-tracking__form fd-stack fd-gap-card-header" [formRoot]="episodeForm">
-                            <div class="cycle-tracking__form-row fd-grid fd-gap-card-header">
-                                <fd-ui-date-input
-                                    [label]="'CYCLE_TRACKING.EPISODE_START_DATE' | translate"
-                                    [formField]="episodeForm.startDate"
-                                />
-                                <fd-ui-date-input
-                                    [label]="'CYCLE_TRACKING.EPISODE_END_DATE' | translate"
-                                    [clearAriaLabel]="'CYCLE_TRACKING.CLEAR_EPISODE_END_DATE' | translate"
-                                    [formField]="episodeForm.endDate"
-                                    [error]="episodeEndDateError() | translate"
-                                />
-                            </div>
-                            <div class="cycle-tracking__actions fd-ui-actions">
-                                <fd-ui-button
-                                    type="submit"
-                                    [loading]="isSavingEpisode()"
-                                    [disabled]="isProfileMutationPending()"
-                                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+    <div class="episodes">
+        @for (episode of menstrualEpisodes(); track episode.id) {
+            <div class="episode">
+                @if (editingEpisodeId() === episode.id) {
+                    <form method="post" class="episode-form fd-stack fd-gap-card-header" [formRoot]="episodeForm">
+                        <div class="episode-form__dates fd-grid fd-gap-card-header">
+                            <fd-ui-date-input
+                                [label]="'CYCLE_TRACKING.EPISODE_START_DATE' | translate"
+                                [formField]="episodeForm.startDate"
+                            />
+                            <fd-ui-date-input
+                                [label]="'CYCLE_TRACKING.EPISODE_END_DATE' | translate"
+                                [clearAriaLabel]="'CYCLE_TRACKING.CLEAR_EPISODE_END_DATE' | translate"
+                                [formField]="episodeForm.endDate"
+                                [error]="episodeEndDateError() | translate"
+                            />
+                        </div>
+                        <div class="episode-form__actions fd-ui-actions fd-ui-actions--end">
+                            <fd-ui-button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                fill="outline"
+                                [disabled]="isEpisodeBusy()"
+                                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                                (click)="cancelMenstrualEpisodeEdit()"
+                            >
+                                {{ 'COMMON.CANCEL' | translate }}
+                            </fd-ui-button>
+                            <fd-ui-button
+                                type="submit"
+                                size="sm"
+                                appearance="brand-action"
+                                [loading]="isSavingEpisode()"
+                                [disabled]="isProfileMutationPending()"
+                                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                            >
+                                {{ 'CYCLE_TRACKING.SAVE_EPISODE' | translate }}
+                            </fd-ui-button>
+                        </div>
+                    </form>
+                } @else {
+                    @let dateId = `episode-dates-${episode.id}`;
+                    <div class="cycle-tracking__episode fd-grid fd-align-center">
+                        <span class="cycle-tile cycle-tile--rose" aria-hidden="true">
+                            <fd-ui-icon name="water_drop" />
+                        </span>
+                        <div class="episode__details fd-stack fd-gap-xxs">
+                            <strong class="fd-ui-action-text" [id]="dateId">{{ episode.dateLabel }}</strong>
+                            <div class="episode__meta fd-ui-body-sm fd-ui-text-muted">
+                                <span
+                                    class="episode__status fd-inline-center fd-gap-xxs"
+                                    [class.episode__status--confirmed]="episode.confirmed"
                                 >
-                                    {{ 'CYCLE_TRACKING.SAVE_EPISODE' | translate }}
-                                </fd-ui-button>
-                                <fd-ui-button
-                                    type="button"
-                                    variant="secondary"
-                                    fill="text"
-                                    [disabled]="isEpisodeBusy()"
-                                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                    (click)="cancelMenstrualEpisodeEdit()"
-                                >
-                                    {{ 'COMMON.CANCEL' | translate }}
-                                </fd-ui-button>
-                            </div>
-                        </form>
-                    } @else {
-                        <div class="cycle-tracking__episode fd-stack fd-gap-xs">
-                            <div class="fd-row fd-justify-between fd-gap-sm fd-align-center">
-                                <strong class="fd-ui-action-text">
+                                    <fd-ui-icon
+                                        size="sm"
+                                        aria-hidden="true"
+                                        [name]="episode.confirmed ? 'check_circle' : 'calendar_today'"
+                                    />
                                     {{
-                                        'CYCLE_TRACKING.EPISODE_DATE_RANGE'
-                                            | translate
-                                                : {
-                                                      start: episode.startLabel,
-                                                      end: episode.endLabel ?? ('CYCLE_TRACKING.EPISODE_OPEN_END' | translate),
-                                                  }
-                                    }}
-                                </strong>
-                                <span class="fd-ui-pill fd-ui-pill--compact fd-ui-pill--secondary fd-ui-meta-text">
-                                    {{
-                                        (episode.status === 1 ? 'CYCLE_TRACKING.EPISODE_CONFIRMED' : 'CYCLE_TRACKING.EPISODE_INFERRED')
+                                        (episode.confirmed ? 'CYCLE_TRACKING.EPISODE_CONFIRMED' : 'CYCLE_TRACKING.EPISODE_INFERRED')
                                             | translate
                                     }}
                                 </span>
+                                @for (note of episode.notes; track note) {
+                                    <span>{{ note | translate }}</span>
+                                }
                             </div>
-                            @if (episode.excludedFromPredictions) {
-                                <span class="fd-ui-body-sm">{{ 'CYCLE_TRACKING.EPISODE_EXCLUDED' | translate }}</span>
-                            }
-                            @if (episode.status === 1) {
-                                <div class="fd-ui-actions">
-                                    <fd-ui-button
-                                        type="button"
-                                        size="sm"
-                                        variant="secondary"
-                                        fill="text"
-                                        [disabled]="isEpisodeBusy()"
-                                        [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                        (click)="editMenstrualEpisode(episode.id)"
-                                    >
-                                        {{ 'CYCLE_TRACKING.EDIT_EPISODE' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button
-                                        type="button"
-                                        size="sm"
-                                        variant="secondary"
-                                        fill="text"
-                                        [loading]="excludingEpisodeId() === episode.id"
+                        </div>
+                        @if (episode.confirmed) {
+                            <div class="episode__tools fd-row fd-align-center fd-gap-xxs">
+                                <fd-ui-button
+                                    type="button"
+                                    size="sm"
+                                    appearance="muted-icon"
+                                    variant="secondary"
+                                    fill="text"
+                                    icon="edit"
+                                    [fdUiHint]="'CYCLE_TRACKING.EDIT_EPISODE' | translate"
+                                    [ariaLabel]="'CYCLE_TRACKING.EDIT_EPISODE' | translate"
+                                    [ariaDescribedBy]="dateId"
+                                    [disabled]="isEpisodeBusy()"
+                                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                                    (click)="editMenstrualEpisode(episode.id)"
+                                />
+                                <fd-ui-button
+                                    class="episode-more"
+                                    type="button"
+                                    size="sm"
+                                    appearance="muted-icon"
+                                    variant="secondary"
+                                    fill="text"
+                                    icon="more_horiz"
+                                    [ariaLabel]="'CYCLE_TRACKING.EPISODE_ACTIONS' | translate"
+                                    [ariaDescribedBy]="dateId"
+                                    [fdUiMenuTrigger]="actions"
+                                    [loading]="excludingEpisodeId() === episode.id || deletingEpisodeId() === episode.id"
+                                    [disabled]="isProfileMutationPending()"
+                                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                                />
+                                <fd-ui-menu #actions>
+                                    <fd-ui-menu-item
                                         [disabled]="isProfileMutationPending()"
                                         [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                        (click)="toggleMenstrualEpisodePrediction(episode.id)"
+                                        (itemClick)="toggleMenstrualEpisodePrediction(episode.id)"
                                     >
+                                        <fd-ui-icon
+                                            aria-hidden="true"
+                                            [name]="episode.excludedFromPredictions ? 'calendar_today' : 'event_busy'"
+                                        />
                                         {{
                                             (episode.excludedFromPredictions
                                                 ? 'CYCLE_TRACKING.INCLUDE_EPISODE'
                                                 : 'CYCLE_TRACKING.EXCLUDE_EPISODE'
                                             ) | translate
                                         }}
-                                    </fd-ui-button>
-                                    <fd-ui-button
-                                        type="button"
-                                        size="sm"
+                                    </fd-ui-menu-item>
+                                    <fd-ui-menu-item
                                         variant="danger"
-                                        fill="text"
-                                        [loading]="deletingEpisodeId() === episode.id"
                                         [disabled]="isProfileMutationPending()"
                                         [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                        (click)="deleteRequested.emit(episode.id)"
+                                        (itemClick)="deleteRequested.emit(episode.id)"
                                     >
+                                        <fd-ui-icon name="delete" aria-hidden="true" />
                                         {{ 'CYCLE_TRACKING.DELETE_EPISODE' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                            }
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-    }
-</fd-ui-card>
+                                    </fd-ui-menu-item>
+                                </fd-ui-menu>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        } @empty {
+            <fd-ui-empty-state icon="calendar_today" [message]="'CYCLE_TRACKING.EPISODE_HISTORY_EMPTY' | translate" />
+        }
+    </div>
+</div>

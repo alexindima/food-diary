@@ -2,11 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
+import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
+import { FdUiHintDirective } from 'fd-ui-kit/hint/fd-ui-hint.directive';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { FdUiMenuComponent } from 'fd-ui-kit/menu/fd-ui-menu';
+import { FdUiMenuItemComponent } from 'fd-ui-kit/menu/fd-ui-menu-item';
+import { FdUiMenuTriggerDirective } from 'fd-ui-kit/menu/fd-ui-menu-trigger.directive';
 
+import { MENSTRUAL_EPISODE_STATUS_CONFIRMED } from '../../../../shared/models/cycle.data';
 import type { MenstrualEpisodeId } from '../../../../shared/models/semantics/entity-id';
 import { CycleTrackingFacade } from '../../lib/cycle-tracking.facade';
 
@@ -14,17 +20,21 @@ import { CycleTrackingFacade } from '../../lib/cycle-tracking.facade';
     selector: 'fd-cycle-episode-history',
     imports: [
         TranslatePipe,
-        FdUiCardComponent,
         FormField,
         FdUiButtonComponent,
         FdUiFormDirective,
         FdUiDateInputComponent,
         FdUiFormErrorComponent,
+        FdUiEmptyStateComponent,
+        FdUiHintDirective,
+        FdUiIconComponent,
+        FdUiMenuComponent,
+        FdUiMenuItemComponent,
+        FdUiMenuTriggerDirective,
     ],
     templateUrl: './cycle-episode-history.html',
-    styleUrl: '../cycle-tracking-page.scss',
+    styleUrl: './cycle-episode-history.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { style: 'display: contents' },
 })
 export class CycleEpisodeHistoryComponent {
     private readonly facade = inject(CycleTrackingFacade);
@@ -53,16 +63,30 @@ export class CycleEpisodeHistoryComponent {
                 timeZone: 'UTC',
             }),
     );
-    protected readonly menstrualEpisodes = computed(() =>
-        this.facade.menstrualEpisodes().map(episode => ({
-            ...episode,
-            startLabel: this.episodeDateFormatter().format(new Date(episode.startDate)),
-            endLabel:
+    protected readonly menstrualEpisodes = computed(() => {
+        const formatter = this.episodeDateFormatter();
+        return this.facade.menstrualEpisodes().map(episode => {
+            const start = new Date(episode.startDate);
+            const end =
                 episode.endDate === null || episode.endDate === undefined || episode.endDate.length === 0
                     ? null
-                    : this.episodeDateFormatter().format(new Date(episode.endDate)),
-        })),
-    );
+                    : new Date(episode.endDate);
+            const notes: string[] = [];
+            if (end === null) {
+                notes.push('CYCLE_TRACKING.EPISODE_OPEN_END');
+            }
+            if (episode.excludedFromPredictions) {
+                notes.push('CYCLE_TRACKING.EPISODE_EXCLUDED');
+            }
+            return {
+                id: episode.id,
+                dateLabel: end === null ? formatter.format(start) : formatter.formatRange(start, end),
+                confirmed: episode.status === MENSTRUAL_EPISODE_STATUS_CONFIRMED,
+                excludedFromPredictions: episode.excludedFromPredictions,
+                notes,
+            };
+        });
+    });
 
     protected editMenstrualEpisode(episodeId: MenstrualEpisodeId): void {
         this.facade.editMenstrualEpisode(episodeId);

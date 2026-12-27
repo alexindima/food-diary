@@ -1,36 +1,8 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
 .cycle-journal {
     min-width: 0;
-    container-type: inline-size;
-
-    &__tabs {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: var(--fd-space-xxs);
-        border-bottom: var(--fd-border-default);
-        padding-bottom: var(--fd-space-sm);
-        --fd-button-font-size: var(--fd-text-caption-size);
-
-        .is-active {
-            --fd-button-ghost-background-default: var(--fd-bg-accent-soft);
-            --fd-button-ghost-background-hover: var(--fd-bg-accent-medium);
-        }
-    }
-}
-
-@container (max-width: 38rem) {
-    .cycle-journal__tabs {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@container (max-width: 18rem) {
-    .cycle-journal__tabs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (any-pointer: coarse) {
-    .cycle-journal__tabs {
-        --fd-button-height-explicit: var(--fd-size-control-touch);
-    }
 }

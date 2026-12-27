@@ -3,8 +3,6 @@ import { inject, Injectable } from '@angular/core';
 import type { CycleFactorId, CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
 import { CycleDayFacade } from './cycle-day.facade';
 import { CycleEpisodeFacade } from './cycle-episode.facade';
-import { CycleExportFacade } from './cycle-export.facade';
-import type { CycleExportRange } from './cycle-export-range';
 import { CycleFactorFacade } from './cycle-factor.facade';
 import { CycleSettingsFacade } from './cycle-settings.facade';
 import { CycleTrackingStateFacade } from './cycle-tracking-state.facade';
@@ -17,7 +15,6 @@ export class CycleTrackingFacade {
     private readonly day = inject(CycleDayFacade);
     private readonly factor = inject(CycleFactorFacade);
     private readonly episode = inject(CycleEpisodeFacade);
-    private readonly export = inject(CycleExportFacade);
     public readonly isLoading = this.state.isLoading;
     public readonly loadError = this.state.loadError;
     public readonly isSavingCycle = this.state.isSavingCycle;
@@ -32,8 +29,6 @@ export class CycleTrackingFacade {
     public readonly deletingEpisodeId = this.state.deletingEpisodeId;
     public readonly episodeError = this.state.episodeError;
     public readonly isEpisodeBusy = this.state.isEpisodeBusy;
-    public readonly isExportingCycle = this.state.isExportingCycle;
-    public readonly exportError = this.state.exportError;
     public readonly daySaveRevision = this.state.daySaveRevision;
     public readonly dayError = this.state.dayError;
     public readonly settingsSaveRevision = this.state.settingsSaveRevision;
@@ -122,12 +117,6 @@ export class CycleTrackingFacade {
     }
     public async deleteMenstrualEpisodeAsync(episodeId: MenstrualEpisodeId): Promise<void> {
         return this.episode.deleteMenstrualEpisodeAsync(episodeId);
-    }
-    public exportCycle(range?: CycleExportRange): void {
-        this.export.exportCycle(range);
-    }
-    public exportSensitiveCycle(currentPassword: string, range?: CycleExportRange): void {
-        this.export.exportSensitiveCycle(currentPassword, range);
     }
     public initialize(): void {
         const profileId = this.state.cycle()?.id;

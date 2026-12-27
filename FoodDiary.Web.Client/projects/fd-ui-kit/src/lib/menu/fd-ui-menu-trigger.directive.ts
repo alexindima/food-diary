@@ -99,6 +99,7 @@ export class FdUiMenuTriggerDirective {
             case 'Escape': {
                 if (this.overlayRef?.hasAttached() === true) {
                     event.preventDefault();
+                    event.stopPropagation();
                     this.close();
                 }
                 break;

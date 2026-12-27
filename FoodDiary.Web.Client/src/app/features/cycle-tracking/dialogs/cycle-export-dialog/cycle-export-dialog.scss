@@ -1,0 +1,14 @@
+.cycle-export {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &__dates {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    }
+
+    fd-ui-form-error[hidden] {
+        display: none;
+    }
+}

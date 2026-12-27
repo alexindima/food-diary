@@ -1,20 +1,9 @@
-<fd-ui-dialog size="lg" [title]="'CYCLE_JOURNAL.TITLE' | translate">
+<fd-ui-dialog-shell size="md" [title]="title()" [bodyScrollInset]="bodyScrollInset()" [disableClose]="busy()">
     <div class="cycle-journal fd-stack fd-gap-card-content">
-        <div class="cycle-journal__tabs" role="group" [attr.aria-label]="'CYCLE_JOURNAL.TITLE' | translate">
-            @for (section of tabs; track section.id) {
-                <fd-ui-button
-                    size="sm"
-                    fill="text"
-                    [fullWidth]="true"
-                    [class.is-active]="section.id === tab()"
-                    [ariaPressed]="section.id === tab()"
-                    (click)="tab.set(section.id)"
-                >
-                    {{ section.label | translate }}
-                </fd-ui-button>
-            }
-        </div>
         <ng-content />
     </div>
+    <ng-container ngProjectAs="[fdUiDialogFooter]">
+        <ng-content select="[fdUiDialogFooter]" />
+    </ng-container>
     <fd-ui-toast-host [closeLabel]="'COMMON.CLOSE_NOTIFICATION' | translate" />
-</fd-ui-dialog>
+</fd-ui-dialog-shell>

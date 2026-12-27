@@ -157,6 +157,16 @@ browser session. Both operations are anonymous and must stay outside response
 replay. After an ambiguous login, check the current session before requesting
 another code.
 
+`POST /api/v1/export/cycle/sensitive/code` issues one export challenge per
+authenticated passwordless owner. The server resolves the verified email or
+Telegram destination. Both channels share a 60-second cooldown and a rolling
+limit of five sends per hour. A replacement invalidates the previous proof.
+`POST /api/v1/export/cycle/sensitive` accepts the current password or consumes
+the matching six-digit proof once, with a five-minute lifetime and five attempts.
+The proof is scoped to the owner, cycle, date range, offset, channel, destination
+and account security version. Neither POST permits impersonation or response
+replay. If a download is interrupted after redemption, request a fresh code.
+
 Three routes need additional checks when a response is replayed.
 
 - Checkout stores its replay deadline alongside the cached response. A Telegram

@@ -131,6 +131,7 @@ public sealed partial class PresentationBoundaryIntegrationTests {
             ("/api/v{version}/export/diary", "get"),
             ("/api/v{version}/export/cycle", "get"),
             ("/api/v{version}/export/cycle/sensitive", "post"),
+            ("/api/v{version}/export/cycle/sensitive/code", "post"),
             ("/api/v{version}/dietologist/accept", "post"),
             ("/api/v{version}/dietologist/decline", "post"),
             ("/api/v{version}/billing/checkout-session", "post"),

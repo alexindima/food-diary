@@ -5,11 +5,11 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7928,
+    "productionFiles": 7951,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1124,
-    "criticalSymbolsWithTestReferences": 1064,
+    "criticalSymbols": 1126,
+    "criticalSymbolsWithTestReferences": 1066,
     "criticalSymbolsWithoutTestReferences": 60,
     "debtMarkers": 13
   },
@@ -695,14 +695,6 @@
       "structuralRiskScore": 120.08
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "nonBlankLines": 694,
-      "decisionPoints": 70,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 118.88
-    },
-    {
       "path": "FoodDiary.Web.Client/projects/fd-tour/src/lib/fd-tour-host.ts",
       "nonBlankLines": 497,
       "decisionPoints": 72,
@@ -757,6 +749,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 115.18
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
+      "nonBlankLines": 657,
+      "decisionPoints": 68,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 115.14
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiParallelSmoke.ps1",
@@ -6026,11 +6026,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "nonBlankLines": 240,
+      "nonBlankLines": 239,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.8
+      "structuralRiskScore": 7.78
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiTaskConfigurationExtensions.cs",
@@ -7458,11 +7458,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-trigger.directive.ts",
-      "nonBlankLines": 201,
+      "nonBlankLines": 202,
       "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.52
+      "structuralRiskScore": 35.54
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.stories.ts",
@@ -7482,11 +7482,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
-      "nonBlankLines": 95,
+      "nonBlankLines": 97,
       "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.9
+      "structuralRiskScore": 16.94
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/index.ts",
@@ -13041,28 +13041,36 @@
       "structuralRiskScore": 3.58
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.ts",
-      "nonBlankLines": 77,
-      "decisionPoints": 7,
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-code-fields.ts",
+      "nonBlankLines": 23,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.04
+      "structuralRiskScore": 0.46
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.ts",
-      "nonBlankLines": 28,
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-export-dialog/cycle-export-dialog.ts",
+      "nonBlankLines": 39,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.06
+      "structuralRiskScore": 2.28
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.ts",
+      "nonBlankLines": 20,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-settings-dialog/cycle-settings-dialog.ts",
-      "nonBlankLines": 64,
+      "nonBlankLines": 65,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.28
+      "structuralRiskScore": 4.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-day.facade.ts",
@@ -13098,27 +13106,27 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-export-range.ts",
-      "nonBlankLines": 37,
-      "decisionPoints": 10,
+      "nonBlankLines": 28,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.74
+      "structuralRiskScore": 11.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-export.facade.ts",
-      "nonBlankLines": 27,
-      "decisionPoints": 0,
+      "nonBlankLines": 200,
+      "decisionPoints": 42,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.54
+      "structuralRiskScore": 67
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-export.workflow.ts",
-      "nonBlankLines": 43,
-      "decisionPoints": 4,
+      "nonBlankLines": 53,
+      "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.86
+      "structuralRiskScore": 16.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-factor-status.utils.ts",
@@ -13146,11 +13154,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-privacy.facade.ts",
-      "nonBlankLines": 223,
-      "decisionPoints": 27,
+      "nonBlankLines": 219,
+      "decisionPoints": 28,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.96
+      "structuralRiskScore": 46.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-settings.facade.ts",
@@ -13162,11 +13170,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking-state.facade.ts",
-      "nonBlankLines": 203,
+      "nonBlankLines": 201,
       "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.56
+      "structuralRiskScore": 47.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.config.ts",
@@ -13178,11 +13186,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.facade.ts",
-      "nonBlankLines": 149,
+      "nonBlankLines": 138,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.98
+      "structuralRiskScore": 11.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.form-models.ts",
@@ -13234,19 +13242,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-bleeding-summary.ts",
-      "nonBlankLines": 13,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-item.ts",
-      "nonBlankLines": 43,
-      "decisionPoints": 3,
+      "nonBlankLines": 71,
+      "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.36
+      "structuralRiskScore": 16.42
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-day-observations.ts",
@@ -13258,19 +13266,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.ts",
-      "nonBlankLines": 29,
-      "decisionPoints": 1,
+      "nonBlankLines": 47,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.08
+      "structuralRiskScore": 3.94
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
-      "nonBlankLines": 72,
-      "decisionPoints": 4,
+      "nonBlankLines": 96,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.44
+      "structuralRiskScore": 10.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.ts",
@@ -13282,11 +13290,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-list/cycle-factor-list.ts",
-      "nonBlankLines": 18,
+      "nonBlankLines": 17,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.34
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-history-card/cycle-history-card.ts",
@@ -13306,19 +13314,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.model.ts",
-      "nonBlankLines": 156,
+      "nonBlankLines": 155,
       "decisionPoints": 32,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 51.12
+      "structuralRiskScore": 51.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.ts",
-      "nonBlankLines": 49,
+      "nonBlankLines": 50,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.48
+      "structuralRiskScore": 5.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.ts",
@@ -13329,12 +13337,20 @@
       "structuralRiskScore": 0.28
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-comparison.ts",
+      "nonBlankLines": 21,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.42
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.ts",
-      "nonBlankLines": 18,
+      "nonBlankLines": 30,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
@@ -13354,11 +13370,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.ts",
-      "nonBlankLines": 100,
-      "decisionPoints": 25,
+      "nonBlankLines": 115,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.5
+      "structuralRiskScore": 41.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-block/cycle-prediction-block.ts",
@@ -13370,11 +13386,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-prediction-card/cycle-prediction-card.ts",
-      "nonBlankLines": 19,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page-lib/cycle-tracking-page.config.ts",
@@ -13410,11 +13426,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "nonBlankLines": 694,
-      "decisionPoints": 70,
+      "nonBlankLines": 657,
+      "decisionPoints": 68,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 118.88
+      "structuralRiskScore": 115.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/api/dashboard-api.tokens.ts",
@@ -19274,11 +19290,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/export.service.ts",
-      "nonBlankLines": 108,
-      "decisionPoints": 10,
+      "nonBlankLines": 137,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.16
+      "structuralRiskScore": 25.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/facebook-auth.service.ts",
@@ -19522,11 +19538,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/export.service.ts",
-      "nonBlankLines": 408,
-      "decisionPoints": 25,
+      "nonBlankLines": 490,
+      "decisionPoints": 35,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 45.66
+      "structuralRiskScore": 62.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/fasting.service.ts",
@@ -20223,6 +20239,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.3
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/cycle-export-code-http-response.ts",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/cycle-factor-http-response.ts",
@@ -21042,11 +21066,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/models.ts",
-      "nonBlankLines": 307,
+      "nonBlankLines": 309,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.64
+      "structuralRiskScore": 7.68
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/notification-http-response.ts",
@@ -21457,6 +21481,14 @@
       "structuralRiskScore": 0.26
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/request-cycle-export-code-http-request.ts",
+      "nonBlankLines": 15,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.3
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/request-email-login-code-http-request.ts",
       "nonBlankLines": 13,
       "decisionPoints": 0,
@@ -21514,11 +21546,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/sensitive-cycle-export-http-request.ts",
-      "nonBlankLines": 15,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/set-attention-signal-state-http-request.ts",
@@ -23418,11 +23450,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/models/export.models.ts",
-      "nonBlankLines": 18,
+      "nonBlankLines": 25,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/models/fasting.data.ts",
@@ -37449,6 +37481,22 @@
       "structuralRiskScore": 0.16
     },
     {
+      "path": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeDelivery.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "Modules/Export/Application.Abstractions/Common/ICycleExportCodeStore.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
       "path": "Modules/Export/Application.Abstractions/Common/IDiaryPdfGenerator.cs",
       "nonBlankLines": 13,
       "decisionPoints": 0,
@@ -37481,6 +37529,38 @@
       "structuralRiskScore": 0.04
     },
     {
+      "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommand.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "nonBlankLines": 29,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.58
+    },
+    {
+      "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "nonBlankLines": 48,
+      "decisionPoints": 6,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.96
+    },
+    {
       "path": "Modules/Export/Application/DependencyInjection.cs",
       "nonBlankLines": 12,
       "decisionPoints": 0,
@@ -37495,6 +37575,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.68
+    },
+    {
+      "path": "Modules/Export/Application/Models/CycleExportCodeModel.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Export/Application/Models/CycleExportScope.cs",
@@ -37538,11 +37626,11 @@
     },
     {
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "nonBlankLines": 66,
-      "decisionPoints": 9,
+      "nonBlankLines": 36,
+      "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.82
+      "structuralRiskScore": 10.22
     },
     {
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryValidator.cs",
@@ -37633,6 +37721,22 @@
       "structuralRiskScore": 39.5
     },
     {
+      "path": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
+      "nonBlankLines": 35,
+      "decisionPoints": 6,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.7
+    },
+    {
+      "path": "Modules/Export/Application/Services/CycleExportSource.cs",
+      "nonBlankLines": 49,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.98
+    },
+    {
       "path": "Modules/Export/Application/Services/DiaryCsvGenerator.cs",
       "nonBlankLines": 55,
       "decisionPoints": 9,
@@ -37649,12 +37753,20 @@
       "structuralRiskScore": 0.04
     },
     {
+      "path": "Modules/Export/Infrastructure/CycleExportCodeDeliveryRegistration.cs",
+      "nonBlankLines": 17,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.34
+    },
+    {
       "path": "Modules/Export/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 62,
+      "nonBlankLines": 68,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.24
+      "structuralRiskScore": 4.36
     },
     {
       "path": "Modules/Export/Infrastructure/Resources/DiaryPdfReportResourceTextProvider.cs",
@@ -37663,6 +37775,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 4.44
+    },
+    {
+      "path": "Modules/Export/Infrastructure/Services/CycleExportCodeDelivery.cs",
+      "nonBlankLines": 81,
+      "decisionPoints": 22,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 34.62
+    },
+    {
+      "path": "Modules/Export/Infrastructure/Services/CycleExportCodeStore.cs",
+      "nonBlankLines": 59,
+      "decisionPoints": 10,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 16.18
     },
     {
       "path": "Modules/Export/Infrastructure/Services/DiaryPdf/DiaryPdfGenerator.ChartSvgGeometry.cs",
@@ -37785,12 +37913,28 @@
       "structuralRiskScore": 43
     },
     {
+      "path": "Modules/Export/Infrastructure/Services/InMemoryCycleExportCodeStore.cs",
+      "nonBlankLines": 33,
+      "decisionPoints": 6,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.66
+    },
+    {
+      "path": "Modules/Export/Infrastructure/Services/RedisCycleExportCodeStore.cs",
+      "nonBlankLines": 32,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.64
+    },
+    {
       "path": "Modules/Export/Presentation/Controllers/ExportController.cs",
-      "nonBlankLines": 70,
-      "decisionPoints": 0,
+      "nonBlankLines": 89,
+      "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.4
+      "structuralRiskScore": 5.28
     },
     {
       "path": "Modules/Export/Presentation/ExportRequestLimits.cs",
@@ -37810,19 +37954,35 @@
     },
     {
       "path": "Modules/Export/Presentation/Mappings/ExportHttpMappings.cs",
-      "nonBlankLines": 46,
+      "nonBlankLines": 58,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.16
+    },
+    {
+      "path": "Modules/Export/Presentation/Requests/RequestCycleExportCodeHttpRequest.cs",
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.92
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Export/Presentation/Requests/SensitiveCycleExportHttpRequest.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 31,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 12.62
+    },
+    {
+      "path": "Modules/Export/Presentation/Responses/CycleExportCodeHttpResponse.cs",
+      "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Fasting/Application.Abstractions/Common/FastingErrors.cs",
@@ -56729,6 +56889,14 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Users/Contracts/Common/IUserConfirmationProfileReader.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
       "path": "Modules/Users/Contracts/Common/IUserContentRetentionParticipant.cs",
       "nonBlankLines": 10,
       "decisionPoints": 0,
@@ -57207,6 +57375,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Users/Contracts/Models/UserConfirmationProfile.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Users/Contracts/Models/UserDashboardProfileModel.cs",
@@ -58297,6 +58473,14 @@
       "structuralRiskScore": 7.86
     },
     {
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs",
+      "nonBlankLines": 16,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.82
+    },
+    {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.EmailRecipient.cs",
       "nonBlankLines": 13,
       "decisionPoints": 1,
@@ -58386,11 +58570,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
-      "nonBlankLines": 95,
+      "nonBlankLines": 96,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.4
+      "structuralRiskScore": 3.42
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/BodyMetrics/WaistGoalConfiguration.cs",
@@ -64739,6 +64923,18 @@
       "coveredThrough": []
     },
     {
+      "name": "ConfirmCycleExportCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
+      "line": 11,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "ConfirmImageUploadCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs",
@@ -66486,6 +66682,18 @@
       "testReferenceCount": 1,
       "testReferences": [
         "Hosts/tests/FoodDiary.JobManager.Tests/BillingRecoveryJobsTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
+      "name": "RequestCycleExportCodeCommandHandler",
+      "role": "CommandHandler",
+      "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
+      "line": 13,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -68677,7 +68885,7 @@
       "name": "ExportController",
       "role": "Controller",
       "path": "Modules/Export/Presentation/Controllers/ExportController.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Presentation.Tests/ExportControllerTests.cs",
@@ -69773,7 +69981,7 @@
       "name": "ExportCycleQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "line": 16,
+      "line": 11,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs",

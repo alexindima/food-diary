@@ -64,7 +64,11 @@ it('preserves scoped commands, projected item navigation and trigger focus in a 
 
     dispatchKey(rename, 'ArrowDown');
     expect(document.activeElement).toBe(archive);
+    const onParentKeydown = vi.fn();
+    overlayRoot.addEventListener('keydown', onParentKeydown);
     dispatchKey(archive, 'Escape');
+    overlayRoot.removeEventListener('keydown', onParentKeydown);
+    expect(onParentKeydown).not.toHaveBeenCalled();
     await settleOverlayAsync(fixture);
     expect(overlayRoot.querySelector('[role="menu"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);

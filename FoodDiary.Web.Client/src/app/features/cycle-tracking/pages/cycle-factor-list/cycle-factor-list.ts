@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
 
 import type { CycleFactorId } from '../../../../shared/models/semantics/entity-id';
 import { CycleFactorItemComponent } from '../cycle-factor-item/cycle-factor-item';
@@ -7,7 +6,7 @@ import type { CycleFactorListItemViewModel } from '../cycle-tracking-page-lib/cy
 
 @Component({
     selector: 'fd-cycle-factor-list',
-    imports: [TranslatePipe, CycleFactorItemComponent],
+    imports: [CycleFactorItemComponent],
     templateUrl: './cycle-factor-list.html',
     styleUrl: '../cycle-tracking-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

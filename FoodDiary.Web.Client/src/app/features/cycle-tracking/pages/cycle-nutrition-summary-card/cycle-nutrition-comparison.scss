@@ -1,0 +1,113 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fd-space-card-content-gap);
+    container-type: inline-size;
+}
+
+.intro {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--fd-space-md);
+    row-gap: var(--fd-space-xs);
+
+    img {
+        grid-row: span 2;
+        width: clamp(4rem, 18cqi, 6.5rem);
+        height: auto;
+    }
+}
+
+.count {
+    color: var(--fd-color-primary-700);
+    white-space: nowrap;
+}
+
+.cycle-progress .fd-ui-progress-track {
+    --fd-progress-height: var(--fd-space-xs);
+    --fd-progress-track-background: color-mix(in srgb, var(--fd-color-primary) 14%, transparent);
+
+    &.is-filled {
+        --fd-progress-track-background: var(--fd-color-primary);
+    }
+}
+
+.steps,
+.coverage {
+    border-top: var(--fd-border-subtle);
+    padding-top: var(--fd-space-card-content-gap);
+}
+
+.steps fd-ui-icon {
+    width: var(--fd-size-control-sm);
+    height: var(--fd-size-control-sm);
+    border-radius: var(--fd-radius-md);
+    color: var(--fd-color-primary);
+    background: color-mix(in srgb, var(--fd-color-primary) 10%, transparent);
+
+    &.meals {
+        color: var(--fd-color-teal-700);
+        background: color-mix(in srgb, var(--fd-color-teal-500) 12%, transparent);
+    }
+}
+
+.calories {
+    color: var(--fd-color-orange-500);
+}
+
+.fiber {
+    color: var(--fd-color-teal-500);
+}
+
+.pain strong {
+    white-space: nowrap;
+}
+
+.cycle-tracking__nutrition-metric {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    span {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--fd-space-xxs);
+    }
+
+    strong {
+        color: var(--fd-color-text-strong);
+    }
+}
+
+.period {
+    flex-wrap: wrap;
+}
+
+@container (max-width: 21rem) {
+    th fd-ui-icon {
+        display: none;
+    }
+}
+
+@container (max-width: 28rem) {
+    .intro {
+        column-gap: var(--fd-space-xs);
+
+        img {
+            grid-row: auto;
+        }
+    }
+
+    .intro-copy {
+        grid-column: 1 / -1;
+    }
+
+    .cycle-tracking__nutrition-metric {
+        grid-template-columns: 1fr;
+        gap: var(--fd-space-xxs);
+
+        span {
+            flex-direction: row;
+        }
+    }
+}

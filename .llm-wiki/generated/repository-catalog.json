@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 123,
-    "endpoints": 417,
+    "endpoints": 418,
     "agentGuides": 303,
     "documentationPages": 263
   },
@@ -947,6 +947,8 @@
           "Modules/Dietologist/Domain/FoodDiary.Modules.Dietologist.Domain.csproj",
           "Modules/Dietologist/Presentation/FoodDiary.Modules.Dietologist.Presentation.csproj",
           "Modules/Exercises/Presentation/FoodDiary.Modules.Exercises.Presentation.csproj",
+          "Modules/Export/Application.Abstractions/FoodDiary.Modules.Export.Application.Abstractions.csproj",
+          "Modules/Export/Infrastructure/FoodDiary.Modules.Export.Infrastructure.csproj",
           "Modules/Export/Presentation/FoodDiary.Modules.Export.Presentation.csproj",
           "Modules/Fasting/Contracts/FoodDiary.Modules.Fasting.Contracts.csproj",
           "Modules/Fasting/Domain/FoodDiary.Modules.Fasting.Domain.csproj",
@@ -5243,9 +5245,14 @@
         "projectReferences": [
           "Modules/Export/Application.Abstractions/FoodDiary.Modules.Export.Application.Abstractions.csproj",
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
-          "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj"
+          "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Email.Contracts/FoodDiary.Email.Contracts.csproj"
         ],
         "packageReferences": [
+          {
+            "name": "Microsoft.AspNetCore.DataProtection",
+            "version": null
+          },
           {
             "name": "Microsoft.Extensions.Http",
             "version": null
@@ -5260,6 +5267,10 @@
           },
           {
             "name": "SkiaSharp.NativeAssets.Linux.NoDependencies",
+            "version": null
+          },
+          {
+            "name": "StackExchange.Redis",
             "version": null
           }
         ]
@@ -5301,6 +5312,7 @@
           "Modules/Cycles/Application/FoodDiary.Modules.Cycles.Application.csproj",
           "Modules/Cycles/Contracts/FoodDiary.Modules.Cycles.Contracts.csproj",
           "Modules/Cycles/Domain.Contracts/FoodDiary.Modules.Cycles.Domain.Contracts.csproj",
+          "Modules/Export/Application.Abstractions/FoodDiary.Modules.Export.Application.Abstractions.csproj",
           "Modules/Export/Application/FoodDiary.Modules.Export.Application.csproj",
           "Modules/Meals/Application/FoodDiary.Modules.Meals.Application.csproj",
           "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj",
@@ -5344,6 +5356,7 @@
         ],
         "isTestProject": true,
         "projectReferences": [
+          "Modules/Export/Application.Abstractions/FoodDiary.Modules.Export.Application.Abstractions.csproj",
           "Modules/Export/Infrastructure/FoodDiary.Modules.Export.Infrastructure.csproj",
           "Modules/Images/Domain/FoodDiary.Modules.Images.Domain.csproj",
           "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj",
@@ -5351,7 +5364,8 @@
           "Modules/Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj",
           "Modules/Products/Domain/FoodDiary.Modules.Products.Domain.csproj",
           "Modules/Recipes/Domain/FoodDiary.Modules.Recipes.Domain.csproj",
-          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj"
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Email.Contracts/FoodDiary.Email.Contracts.csproj"
         ],
         "packageReferences": [
           {
@@ -17458,22 +17472,27 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/export/personal-data",
-            "line": 19
+            "line": 20
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/export/diary",
-            "line": 28
+            "line": 29
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/export/cycle",
-            "line": 47
+            "line": 48
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/export/cycle/sensitive/code",
+            "line": 61
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/export/cycle/sensitive",
-            "line": 60
+            "line": 75
           }
         ]
       },

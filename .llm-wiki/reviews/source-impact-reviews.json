@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "9c5b85d3a87ae34171993896a363b6c0828d4aa208261848b16222c715e08d34",
-          "reviewReason": "Checked the generated user contract and CyclesSdk.getCyclesPrivacy. The new cycle consent flags use the existing user SDK scope, HttpClient and feature service described by this page. The admin and bot scopes stay unchanged."
+          "sha256": "b32695b7149b9694dc71a64c516cc6ad929d4c9ee8b73264e0536bf4f03a6904",
+          "reviewReason": "Regenerated user SDK keeps currentPassword as an optional string. Code-based exports omit the field and supply a channel, challenge and code. The SDK remains owned by the API generator."
         }
       ],
-      "reason": "Checked the generated user contract and CyclesSdk.getCyclesPrivacy. The new cycle consent flags use the existing user SDK scope, HttpClient and feature service described by this page. The admin and bot scopes stay unchanged.",
+      "reason": "Regenerated user SDK keeps currentPassword as an optional string. Code-based exports omit the field and supply a channel, challenge and code. The SDK remains owned by the API generator.",
       "baseRef": "HEAD",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T22:53:11.2358745Z"
+      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
+      "reviewedAtUtc": "2026-12-27T01:32:37.7486154Z"
     },
     {
       "pageId": "module.mail-services",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "dfd077a42a763e494b25f9efe1d0cf356f08638beb5a013fb1516bd0f70d375a",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
+          "reviewReason": "The export module owns code issuance and one-time verification. The user module exposes a narrow read projection and email uses the shared transport boundary. No aggregate ownership or host responsibilities changed."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:47.9730025Z"
+      "reason": "The export module owns code issuance and one-time verification. The user module exposes a narrow read projection and email uses the shared transport boundary. No aggregate ownership or host responsibilities changed.",
+      "baseRef": "HEAD",
+      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
+      "reviewedAtUtc": "2026-12-27T01:24:38.4708621Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -207,25 +207,20 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "98f2968b348e49426c552d4e2a1a18e1104112d44a7eb6934f26a0172d846861",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
-        },
-        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
           "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "dfd077a42a763e494b25f9efe1d0cf356f08638beb5a013fb1516bd0f70d375a",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
+          "reviewReason": "The export infrastructure uses the existing Email.Contracts port and corresponding test projects declare the direct references needed to test dispatch. Regenerated architecture health and checked the dependency matrix for those edges."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:52:54.5672517Z"
+      "reason": "The export infrastructure uses the existing Email.Contracts port and corresponding test projects declare the direct references needed to test dispatch. Regenerated architecture health and checked the dependency matrix for those edges.",
+      "baseRef": "HEAD",
+      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
+      "reviewedAtUtc": "2026-12-27T01:24:37.8178223Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -616,20 +611,25 @@
           "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
         },
         {
+          "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
+          "sha256": "4e404ca9d9cc1e58f1defb3fa1f3b23b5fc803eaf3c7c9b0a00d4cf5804eb680",
+          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
+        },
+        {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs",
-          "sha256": "20502791688ba2fe7e0cce48392920fc441d6ad4ff73cb66733e01338d5f2133",
-          "reviewReason": "Reviewed the added GET cycles/privacy and its CyclePrivacyHttpResponse in the full snapshot plus the expected route list in PresentationBoundaryIntegrationTests.OpenApi.cs. No existing route, header, payload or compatibility rule changed. The updated Swagger tests passed."
+          "sha256": "4ab5de8f2966ba9e7cf0301fa7e673ae839b19a674e520c1a694b61311398d25",
+          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "a91d2f0b73602e81ad7b9c09404a7045f3917db162492ab2e699e7f38709bb92",
-          "reviewReason": "Reviewed the added GET cycles/privacy and its CyclePrivacyHttpResponse in the full snapshot plus the expected route list in PresentationBoundaryIntegrationTests.OpenApi.cs. No existing route, header, payload or compatibility rule changed. The updated Swagger tests passed."
+          "sha256": "bf527bf8ad0630e57b98e0c588713ea9b228e5894046127d46b974998492231a",
+          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
         }
       ],
-      "reason": "Reviewed the added GET cycles/privacy and its CyclePrivacyHttpResponse in the full snapshot plus the expected route list in PresentationBoundaryIntegrationTests.OpenApi.cs. No existing route, header, payload or compatibility rule changed. The updated Swagger tests passed.",
+      "reason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T22:53:14.7884162Z"
+      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
+      "reviewedAtUtc": "2026-12-27T01:32:38.2899829Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -637,25 +637,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "98f2968b348e49426c552d4e2a1a18e1104112d44a7eb6934f26a0172d846861",
-          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
-        },
-        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
           "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "dfd077a42a763e494b25f9efe1d0cf356f08638beb5a013fb1516bd0f70d375a",
-          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
+          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
+          "reviewReason": "Verified explicit project references to email contracts and export testing dependencies with the extraction and project dependency tests. The review procedure and existing production module boundaries still apply."
         }
       ],
-      "reason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:07.2357571Z"
+      "reason": "Verified explicit project references to email contracts and export testing dependencies with the extraction and project dependency tests. The review procedure and existing production module boundaries still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
+      "reviewedAtUtc": "2026-12-27T01:24:40.5447334Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

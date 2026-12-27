@@ -26,11 +26,11 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Export | `Cycles.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:2` |
+| Export | `Cycles.Contracts` | `Modules/Export/Application/Services/CycleCsvGenerator.cs:3` |
 | Export | `Cycles.Domain.Contracts` | `Modules/Export/Application/Services/CycleCsvGenerator.cs:4` |
 | Export | `Meals.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:2` |
-| Export | `Users.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:7` |
-| Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs:12` |
+| Export | `Users.Contracts` | `Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs:6` |
+| Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:14` |
 
 ## Source Areas
 
@@ -48,6 +48,7 @@ Source: `Modules/Export/Presentation/Controllers/ExportController.cs`
 - `GET /api/v{version:apiVersion}/export/personal-data`
 - `GET /api/v{version:apiVersion}/export/diary`
 - `GET /api/v{version:apiVersion}/export/cycle`
+- `POST /api/v{version:apiVersion}/export/cycle/sensitive/code`
 - `POST /api/v{version:apiVersion}/export/cycle/sensitive`
 
 ### MailInboxExportController
@@ -63,19 +64,21 @@ Source: `Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/Mai
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: not yet enumerated
-- Public contract files: 5
+- Public contract files: 7
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 5
-- Interfaces: 2
+- Public contract types: 7
+- Interfaces: 4
 - DTO/read-model/projection types: 1
 - Enums: 0
-- Exported repository-shaped contracts: 0
+- Exported repository-shaped contracts: 1
 - Contracts referencing domain entities: 0
 - `class ExportInputLimits`
+- `interface ICycleExportCodeDelivery`
+- `interface ICycleExportCodeStore`
 - `interface IDiaryPdfGenerator`
 - `interface IDiaryPdfReportTextProvider`
 - `record DiaryPdfReportTexts`
@@ -85,20 +88,23 @@ Source: `Services/MailInbox/FoodDiary.MailInbox.Presentation/Features/Export/Mai
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 15 of 15 matching test files across 4 layers.
+Showing 18 of 18 matching test files across 4 layers.
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Authentication/SecretInputLimitValidatorTests.cs`
 - [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/ModuleRegistrationTests.cs`
 - [presentation] `Modules/Export/tests/FoodDiary.Modules.Export.Presentation.Tests/ExportControllerTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/ExportModuleExtractionTests.cs`
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CsvFieldEscaperTests.cs`
 - [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Resources/DiaryPdfReportResourceTextProviderTests.cs`
-- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs`
 - [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Resources/ResourceContractTests.cs`
+- [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/CycleExportCodeDeliveryTests.cs`
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs`
-- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfChartAxisTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/CycleExportCodeStoreTests.cs`
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportPeriodBoundaryTests.cs`
-- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfGeneratorTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfChartAxisTests.cs`
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportValidatorTests.cs`
+- [infrastructure] `Modules/Export/tests/FoodDiary.Modules.Export.Infrastructure.Tests/Services/DiaryPdfGeneratorTests.cs`
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/PersonalDataExportTests.cs`
 - [application] `Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/Time/UtcDateNormalizerTests.cs`
 

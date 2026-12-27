@@ -44,7 +44,7 @@ beforeEach(() => {
         providers: [
             CyclePrivacyFacade,
             { provide: CyclesService, useValue: cycles },
-            { provide: UserFacade, useValue: { user: signal({ timeZoneId: 'Europe/Moscow' }) } },
+            { provide: UserFacade, useValue: { user: signal({ timeZoneId: 'Europe/Moscow', hasPassword: true }) } },
             { provide: PrivacyConsentFacade, useValue: privacy },
             { provide: FdUiDialogService, useValue: { open } },
             { provide: FdUiToastService, useValue: toasts },

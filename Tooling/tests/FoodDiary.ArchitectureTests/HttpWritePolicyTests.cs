@@ -66,7 +66,7 @@ public sealed class HttpWritePolicyTests {
         ["BrowserSessionController"] = ["Restore"],
         ["DashboardController"] = ["SendTestEmail"],
         ["DietologistInvitationsController"] = ["Accept", "AcceptForCurrentUser", "Decline", "DeclineForCurrentUser"],
-        ["ExportController"] = ["ExportSensitiveCycle"],
+        ["ExportController"] = ["ExportSensitiveCycle", "RequestCycleExportCode"],
         ["FavoriteMealsController"] = ["Restore"],
         ["FoodRecognitionController"] = ["Start"],
         ["ImagesController"] = ["Confirm", "GetUploadUrl"],

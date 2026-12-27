@@ -1,4 +1,4 @@
-import { expect, type Page, type Route, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Route, test } from '@playwright/test';
 
 import type { CyclePredictionsHttpResponse } from '../../src/app/shared/api/sdk/generated/model/cycle-predictions-http-response';
 import type { CycleSymptomEntryHttpResponse } from '../../src/app/shared/api/sdk/generated/model/cycle-symptom-entry-http-response';
@@ -114,6 +114,29 @@ async function checkJournalLayoutAsync(page: Page, width: number): Promise<numbe
     return heights;
 }
 
+async function expectActionFooterAsync(dialog: Locator): Promise<void> {
+    const footer = dialog.locator('.fd-ui-dialog__footer');
+    await expect(footer).toBeVisible();
+    const buttons = footer.getByRole('button');
+    await expect(buttons.last()).toBeInViewport({ ratio: 1 });
+    const metrics = await footer.evaluate(element => {
+        const actions = [...element.querySelectorAll('button')].filter(button => button.getClientRects().length > 0);
+        const confirm = actions.at(-1);
+        if (confirm === undefined) {
+            throw new Error('Missing dialog action');
+        }
+        const style = getComputedStyle(element);
+        return {
+            border: Number.parseFloat(style.borderTopWidth),
+            inset: Math.abs(element.getBoundingClientRect().right - confirm.getBoundingClientRect().right),
+            overflow: element.scrollWidth - element.clientWidth,
+        };
+    });
+    expect(metrics.border).toBeGreaterThan(0);
+    expect(metrics.inset).toBeLessThanOrEqual(1);
+    expect(metrics.overflow).toBe(0);
+}
+
 test.use({ timezoneId: 'UTC' });
 
 test.beforeEach(async ({ page }) => {
@@ -216,6 +239,7 @@ test('saves wellbeing on the selected date and switches from dated entries to we
     await dialog.getByRole('button', { name: periodStart }).click();
     const period = page.getByRole('dialog', { name: periodStart });
     await expect(period.locator('fd-ui-date-input input')).toHaveValue('25.12.2026');
+    await expectActionFooterAsync(period);
     await period.getByRole('button', { name: 'Отмена' }).click();
     await expect(period).toHaveCount(0);
     await expect(painSeverity).toHaveAttribute('aria-pressed', 'true');
@@ -540,6 +564,118 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
         });
     });
 
+    test.describe(`cycle dialogs at ${width}px`, () => {
+        test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
+        test('opens cycle details directly and keeps form actions in the shared footer', async ({ page }, testInfo) => {
+            const errors: string[] = [];
+            page.on('pageerror', error => errors.push(error.name));
+            await page.route(currentCycleRoute, async route =>
+                route.fulfill(
+                    jsonFixture(contract, 'GET', route.request().url(), {
+                        ...profile,
+                        menstrualEpisodes: [episode('2026-08-16', '2026-08-16')],
+                    }),
+                ),
+            );
+            await page.goto('/cycle-tracking');
+            const hero = page.locator('fd-cycle-journal-hero');
+            await hero.getByRole('button', { name: 'Уточнить даты' }).click();
+            const period = page.locator('fd-cycle-period-entry');
+            await expectActionFooterAsync(period);
+            await page.screenshot({ path: testInfo.outputPath('cycle-period-footer.png') });
+            await period.getByRole('button', { name: 'Отмена' }).click();
+            await hero.getByRole('button', { name: logWellbeing }).click();
+            await expectActionFooterAsync(page.locator('fd-cycle-day-editor-dialog'));
+            await page.keyboard.press('Escape');
+
+            const observations = page.locator('fd-cycle-observations-card');
+            await observations.getByRole('button', { name: 'Журнал' }).click();
+            const dialog = page.locator('fd-cycle-journal-dialog');
+            await expect(dialog.locator('fd-cycle-days-card')).toBeVisible();
+            await expect(dialog.locator('fd-cycle-episode-history')).toHaveCount(0);
+            await expectActionFooterAsync(dialog);
+            await page.screenshot({ path: testInfo.outputPath('cycle-journal.png') });
+            await page.keyboard.press('Escape');
+            await page.getByRole('button', { name: 'Все даты' }).click();
+            await expect(dialog.locator('fd-cycle-episode-history')).toBeVisible();
+            await page.screenshot({ path: testInfo.outputPath('cycle-history.png') });
+            await page.keyboard.press('Escape');
+            await observations.getByRole('button', { name: 'Питание и цикл' }).click();
+            await expect(dialog.locator('fd-cycle-nutrition-summary-card')).toBeVisible();
+            await expect(dialog.locator('a')).toHaveCount(0);
+            await expect(dialog.locator('.fd-ui-dialog__footer')).toBeHidden();
+            await page.keyboard.press('Escape');
+            await hero.getByRole('button', { name: 'Настройки цикла' }).click();
+            const settings = page.locator('fd-cycle-settings-dialog');
+            await expectActionFooterAsync(settings);
+            await settings.getByRole('button', { name: 'Факторы цикла' }).click();
+            await expectActionFooterAsync(dialog);
+            await expect(dialog.locator('fd-cycle-factor-list')).toBeHidden();
+            await page.screenshot({ path: testInfo.outputPath('cycle-factors.png') });
+            await page.keyboard.press('Escape');
+            await expect(dialog).toHaveCount(0);
+            await expect(settings).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(settings).toHaveCount(0);
+            expect(errors).toEqual([]);
+        });
+    });
+
+    test.describe(`period history at ${width}px`, () => {
+        test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
+        test('shows compact date ranges and keeps secondary actions with their period', async ({ page }, testInfo) => {
+            const errors: string[] = [];
+            page.on('pageerror', error => errors.push(error.name));
+            const single = episode('2026-08-16', '2026-08-16');
+            const menstrualEpisodes = [
+                { ...episode('2026-12-20', '2026-12-20'), endDate: null },
+                { ...episode('2026-11-18', '2026-11-21'), excludedFromPredictions: true },
+                { ...episode('2026-09-30', '2026-10-03'), status: 0 },
+                single,
+            ];
+            await page.route(currentCycleRoute, async route =>
+                route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { ...profile, menstrualEpisodes })),
+            );
+            await page.goto('/cycle-tracking');
+            await page.getByRole('button', { name: 'Все даты' }).click();
+            const history = page.locator('fd-cycle-episode-history');
+            const rows = history.locator('.cycle-tracking__episode');
+            await expect(rows).toHaveCount(menstrualEpisodes.length);
+            await expect(rows.first()).toContainText('Окончание не указано');
+            const status = rows.last().locator('.episode__status');
+            expect(
+                await status.evaluate(element => element.clientHeight <= Number.parseFloat(getComputedStyle(element).lineHeight) + 1),
+            ).toBe(true);
+            await expect(rows.nth(1)).toContainText('Не участвует в прогнозах');
+            await expect(rows.nth(2).getByRole('button')).toHaveCount(0);
+            await expect(rows.last().locator('strong')).toHaveText('16 авг. 2026 г.');
+            await expect(rows.nth(1).locator('strong')).toHaveText(/18\s*–\s*21 нояб\. 2026 г\./u);
+            expect(await history.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+            await page.screenshot({ path: testInfo.outputPath('period-list.png') });
+            const more = rows.nth(1).getByRole('button', { name: 'Действия с записью' });
+            await more.click();
+            const menu = page.getByRole('menu');
+            await expect(menu.getByRole('menuitem', { name: 'Вернуть в прогнозы' })).toBeInViewport({ ratio: 1 });
+            await expect(menu.getByRole('menuitem', { name: 'Удалить подтверждение' })).toBeInViewport({ ratio: 1 });
+            await page.screenshot({ path: testInfo.outputPath('period-menu.png') });
+            await page.keyboard.press('Escape');
+            await expect(menu).toHaveCount(0);
+            await expect(more).toBeFocused();
+            await rows.last().getByRole('button', { name: 'Изменить даты' }).click();
+            await expect(history.locator('form input').first()).toHaveValue('16.08.2026');
+            const save = history.getByRole('button', { name: 'Сохранить даты' });
+            const cancel = history.getByRole('button', { name: 'Отмена' });
+            await expect(save).toBeInViewport({ ratio: 1 });
+            const cancelTop = await cancel.evaluate(element => element.getBoundingClientRect().top);
+            const saveTop = await save.evaluate(element => element.getBoundingClientRect().top);
+            expect(Math.abs(cancelTop - saveTop)).toBeLessThanOrEqual(1);
+            await page.screenshot({ path: testInfo.outputPath('period-edit.png') });
+            await cancel.click();
+            await expect(rows).toHaveCount(menstrualEpisodes.length);
+            expect(errors).toEqual([]);
+        });
+    });
+
     test.describe(`cycle calendar at ${width}px`, () => {
         test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
         test('keeps calendar, observations and history stable across days and months', async ({ page }) => {
@@ -571,7 +707,9 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
             await expect(editor.getByRole('button', { name: 'Тяга к еде', exact: true })).toHaveAttribute('aria-pressed', 'true');
             await page.keyboard.press('Escape');
             await expect(editor).toHaveCount(0);
-            await journal.getByRole('button', { name: 'Прогноз' }).click();
+            await page.keyboard.press('Escape');
+            await expect(journal).toHaveCount(0);
+            await page.getByRole('button', { name: 'Подробнее о прогнозе' }).click();
             await expect(journal.locator('fd-cycle-prediction-card')).toBeVisible();
             await expect(journal.locator('fd-cycle-days-card')).toBeHidden();
             await page.keyboard.press('Escape');

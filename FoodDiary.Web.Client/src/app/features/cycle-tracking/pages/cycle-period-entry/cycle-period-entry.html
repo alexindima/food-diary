@@ -1,33 +1,44 @@
-<div class="fd-stack fd-gap-card-content">
-    <fd-ui-date-input
-        [label]="'CYCLE_TRACKING.DAY_DATE' | translate"
-        [todayLabel]="'CYCLE_JOURNAL.TODAY' | translate"
-        [value]="date()"
-        [earliestDate]="first()"
-        [latestDate]="today()"
-        [disabled]="saving()"
-        (valueChange)="date.set($event)"
-    />
-    <div class="fd-ui-caption">{{ (action().episode ? 'CYCLE_JOURNAL.END_HINT' : 'CYCLE_JOURNAL.START_HINT') | translate }}</div>
-    <fd-ui-form-error [error]="error()" />
-    <div class="fd-ui-actions">
+<fd-ui-dialog-shell
+    size="sm"
+    [title]="(action().episode ? 'CYCLE_JOURNAL.END' : 'CYCLE_JOURNAL.START') | translate"
+    [disableClose]="pending()"
+>
+    <div class="period-entry__body fd-stack fd-gap-card-content">
+        <fd-ui-date-input
+            [label]="'CYCLE_TRACKING.DAY_DATE' | translate"
+            [todayLabel]="'CYCLE_JOURNAL.TODAY' | translate"
+            [value]="date()"
+            [earliestDate]="first()"
+            [latestDate]="today()"
+            [disabled]="pending()"
+            (valueChange)="date.set($event)"
+        />
+        <div class="fd-ui-caption fd-ui-text-muted">
+            {{ (action().episode ? 'CYCLE_JOURNAL.END_HINT' : 'CYCLE_JOURNAL.START_HINT') | translate }}
+        </div>
+    </div>
+
+    <div fdUiDialogFooter class="period-entry__footer fd-ui-actions fd-ui-actions--end">
+        <fd-ui-form-error class="period-entry__error" [hidden]="error() === null" [error]="error()" />
         <fd-ui-button
-            size="sm"
-            fill="text"
+            type="button"
             variant="secondary"
-            [disabled]="saving()"
+            fill="outline"
+            [disabled]="pending()"
             [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-            (click)="cancelled.emit()"
-            >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+            (click)="cancel()"
         >
+            {{ 'COMMON.CANCEL' | translate }}
+        </fd-ui-button>
         <fd-ui-button
-            size="sm"
+            type="button"
             appearance="brand-action"
             [loading]="saving()"
             [disabled]="blocked()"
             [disabledReason]="error() ?? (pending() ? 'CYCLE_TRACKING.REQUEST_PENDING' : 'CYCLE_JOURNAL.PICK_DATE') | translate"
             (click)="saveAsync()"
-            >{{ 'CYCLE_JOURNAL.CONFIRM' | translate }}</fd-ui-button
         >
+            {{ 'CYCLE_JOURNAL.CONFIRM' | translate }}
+        </fd-ui-button>
     </div>
-</div>
+</fd-ui-dialog-shell>

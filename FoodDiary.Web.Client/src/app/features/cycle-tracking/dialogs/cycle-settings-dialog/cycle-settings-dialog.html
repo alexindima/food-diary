@@ -6,6 +6,20 @@
             [reproductiveStateOptions]="reproductiveStateOptions()"
             [includeLuteal]="true"
         />
+        <div class="cycle-settings__factors">
+            <fd-ui-button
+                type="button"
+                size="sm"
+                fill="text"
+                icon="tune"
+                ariaHasPopup="dialog"
+                [disabled]="isSaving()"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                (click)="factorsRequested.emit()"
+            >
+                {{ 'CYCLE_TRACKING.FACTORS_TITLE' | translate }}
+            </fd-ui-button>
+        </div>
         <div fdUiDialogFooter class="cycle-settings__footer fd-ui-actions fd-ui-actions--end">
             <fd-ui-form-error class="cycle-settings__error" [hidden]="error() === null" [error]="error()" />
             <fd-ui-button

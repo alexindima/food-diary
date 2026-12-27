@@ -1,15 +1,27 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInlineAlertComponent } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
 
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import type { CycleNutritionSummaryViewModel } from '../cycle-tracking-page-lib/cycle-tracking-page.types';
+import { CycleNutritionComparisonComponent } from './cycle-nutrition-comparison';
 
 @Component({
     selector: 'fd-cycle-nutrition-summary-card',
-    imports: [TranslatePipe, FdUiCardComponent, FdUiInlineAlertComponent],
+    imports: [
+        TranslatePipe,
+        NgOptimizedImage,
+        RouterLink,
+        FdUiIconComponent,
+        FdUiInlineAlertComponent,
+        SkeletonComponent,
+        CycleNutritionComparisonComponent,
+    ],
     templateUrl: './cycle-nutrition-summary-card.html',
-    styleUrl: '../cycle-tracking-page.scss',
+    styleUrl: './cycle-nutrition-summary-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleNutritionSummaryCardComponent {

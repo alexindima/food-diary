@@ -38,6 +38,7 @@ export class CycleSettingsDialogComponent {
     public readonly isSaving = input.required<boolean>();
     public readonly isMutationPending = input(false);
     public readonly error = input<string | null>(null);
+    public readonly factorsRequested = output();
     public readonly closed = output();
 
     public constructor() {

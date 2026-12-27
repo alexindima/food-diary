@@ -2,13 +2,11 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { ExportService } from '../../../../shared/api/export.service';
 import { UserService } from '../../../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../../../shared/development/development-tools';
 import { CyclesService } from '../../api/cycles.service';
 import { CycleDayFacade } from '../../lib/cycle-day.facade';
 import { CycleEpisodeFacade } from '../../lib/cycle-episode.facade';
-import { CycleExportFacade } from '../../lib/cycle-export.facade';
 import { CycleFactorFacade } from '../../lib/cycle-factor.facade';
 import { CycleSettingsFacade } from '../../lib/cycle-settings.facade';
 import { CycleTrackingFacade } from '../../lib/cycle-tracking.facade';
@@ -37,9 +35,7 @@ beforeEach(() => {
             CycleDayFacade,
             CycleFactorFacade,
             CycleEpisodeFacade,
-            CycleExportFacade,
             { provide: CyclesService, useValue: {} },
-            { provide: ExportService, useValue: {} },
             {
                 provide: DEVELOPMENT_SCREENS,
                 useValue: {

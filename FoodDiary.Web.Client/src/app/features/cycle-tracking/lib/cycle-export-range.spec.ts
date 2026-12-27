@@ -1,19 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { cycleExportRangeError, defaultCycleExportRange } from './cycle-export-range';
+import { cycleExportRangeError } from './cycle-export-range';
 
 describe('cycle export range', () => {
-    it.each([
-        ['2026-09-16', '2026-09-16'],
-        ['2020-01-01', '2025-10-01'],
-        ['2026-10-03', '2026-10-02'],
-    ])('opens a valid recent range for tracking since %s', (trackingStart, dateFrom) => {
-        const today = '2026-10-02';
-        const range = defaultCycleExportRange(trackingStart, today);
-        expect(range).toEqual({ dateFrom, dateTo: today });
-        expect(cycleExportRangeError(range, today)).toBeNull();
-    });
-
     it.each([
         ['2025-10-01', '2026-10-02'],
         ['2024-02-29', '2025-03-01'],

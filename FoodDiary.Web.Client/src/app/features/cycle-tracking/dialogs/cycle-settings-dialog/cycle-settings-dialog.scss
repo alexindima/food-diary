@@ -5,6 +5,10 @@
 }
 
 .cycle-settings {
+    &__factors {
+        margin-block-start: var(--fd-space-sm);
+    }
+
     &__footer {
         width: 100%;
         flex-wrap: wrap;

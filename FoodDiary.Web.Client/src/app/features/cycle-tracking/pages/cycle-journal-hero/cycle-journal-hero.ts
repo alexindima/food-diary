@@ -28,6 +28,7 @@ export class CycleJournalHeroComponent {
     public readonly settingsRequested = output();
     public readonly startPeriod = output();
     public readonly endPeriod = output<MenstrualEpisode>();
+    public readonly forecastRequested = output();
     public readonly historyRequested = output();
 
     protected readonly view = computed(() =>

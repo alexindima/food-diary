@@ -6,15 +6,15 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2035,
-    "credential": 198,
-    "identity": 239,
-    "health": 962,
+    "candidateFields": 2039,
+    "credential": 199,
+    "identity": 241,
+    "health": 963,
     "financial": 211,
     "privateContent": 425,
-    "boundaryFiles": 275,
+    "boundaryFiles": 276,
     "potentialLoggingLeads": 9,
-    "externalTransferLeads": 3
+    "externalTransferLeads": 4
   },
   "fields": [
     {
@@ -975,6 +975,13 @@
       "type": "DateTime?",
       "path": "Modules/Users/Contracts/Models/UserAuthenticationPrincipalModel.cs",
       "line": 9
+    },
+    {
+      "category": "credential",
+      "name": "HasPassword",
+      "type": "bool",
+      "path": "Modules/Users/Contracts/Models/UserConfirmationProfile.cs",
+      "line": 4
     },
     {
       "category": "credential",
@@ -5441,6 +5448,13 @@
       "type": "string",
       "path": "Modules/Export/Application.Abstractions/Common/DiaryPdfReportTexts.cs",
       "line": 35
+    },
+    {
+      "category": "health",
+      "name": "Cycle",
+      "type": "CycleModel",
+      "path": "Modules/Export/Application/Services/CycleExportSource.cs",
+      "line": 15
     },
     {
       "category": "health",
@@ -10939,6 +10953,20 @@
     },
     {
       "category": "identity",
+      "name": "ConfirmedEmail",
+      "type": "string?",
+      "path": "Modules/Users/Contracts/Models/UserConfirmationProfile.cs",
+      "line": 5
+    },
+    {
+      "category": "identity",
+      "name": "TelegramUserId",
+      "type": "long?",
+      "path": "Modules/Users/Contracts/Models/UserConfirmationProfile.cs",
+      "line": 6
+    },
+    {
+      "category": "identity",
       "name": "Email",
       "type": "string?",
       "path": "Modules/Users/Contracts/Models/UserDietologistProfileModel.cs",
@@ -15151,6 +15179,13 @@
       "fieldCount": 1
     },
     {
+      "path": "Modules/Export/Application/Services/CycleExportSource.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "Modules/Export/Infrastructure/Services/DiaryPdf/DiaryPdfGenerator.ImageProcessing.cs",
       "categories": [
         "health"
@@ -16357,6 +16392,18 @@
     {
       "path": "Modules/Billing/Infrastructure/Providers/Billing/TelegramBillingMessageSender.cs",
       "line": 18,
+      "providerHost": "api.telegram.org",
+      "dataNames": [
+        "text"
+      ],
+      "categories": [
+        "privateContent"
+      ],
+      "evidence": "External HttpClient destination and sensitive method parameters occur in the same integration client. Verify the runtime data flow in source."
+    },
+    {
+      "path": "Modules/Export/Infrastructure/Services/CycleExportCodeDelivery.cs",
+      "line": 72,
       "providerHost": "api.telegram.org",
       "dataNames": [
         "text"
