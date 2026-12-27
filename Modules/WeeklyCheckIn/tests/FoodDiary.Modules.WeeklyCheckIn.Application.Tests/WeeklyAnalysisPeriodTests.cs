@@ -8,6 +8,20 @@ public sealed class WeeklyAnalysisPeriodTests {
     private static readonly DateOnly Monday = new(2026, 12, 28);
 
     [Fact]
+    public void RestartedSweepsBoundWorkAndRecoverEveryOldMonday() {
+        var start = new DateTime(2025, 1, 6, 0, 0, 0, DateTimeKind.Utc);
+        DateTime now = start.AddDays(364).AddHours(10);
+        var seen = new HashSet<DateOnly>();
+        for (int tick = 0; tick < 26; tick++) {
+            DateOnly[] weeks = [.. WeeklyAnalysisScheduler.Closures(start, now.AddMinutes(5 * tick))];
+            Assert.InRange(weeks.Length, 2, 4);
+            Assert.Equal(DateOnly.FromDateTime(now.AddDays(-7)), weeks[0]);
+            seen.UnionWith(weeks);
+        }
+        Assert.Equal(53, seen.Count);
+    }
+
+    [Fact]
     public void ReadinessUsesLocalDeadlinesAndKeepsFailuresInTheDenominator() {
         var morning = new DateTime(2027, 1, 4, 6, 0, 0, DateTimeKind.Utc);
         var row = new AnalysisMonitoringRow(AnalysisKind.Week, AnalysisStatus.Completed, Monday, "Europe/Moscow",

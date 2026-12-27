@@ -60,7 +60,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         CancellationToken token = CancellationToken.None;
         ServiceProvider Host(bool schedule, bool process, bool notify, params Guid[] owners) =>
             CreateServices(db, clock, weeklyClient: client, rollout: new WeeklyAnalysisOptions {
-                EnabledFromUtc = new DateTimeOffset(Monday), PilotUserIds = owners, SchedulerEnabled = schedule,
+                EnabledFromUtc = new DateTimeOffset(Monday), PilotFromUtc = owners.ToDictionary(id => id.ToString("D"), _ => new DateTimeOffset(Monday), StringComparer.OrdinalIgnoreCase), SchedulerEnabled = schedule,
                 ProcessingEnabled = process, NotificationEnabled = notify,
             });
 
@@ -180,6 +180,41 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.All(await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToListAsync(token), row => Assert.Null(row.VerifiedResultJson));
         Assert.Empty(await db.Notifications.ToListAsync(token));
         Assert.Empty(await db.NotificationWebPushOutbox.ToListAsync(token));
+    }
+
+    [RequiresDockerFact]
+    public async Task Scheduler_RespectsIndividualAdmissionAndSkipsOverloadedOwner() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        User busy = Enroll();
+        User late = Enroll();
+        User original = Enroll();
+        foreach (User user in new[] { busy, late, original }) {
+            user.SetManualPremiumGrant(Monday.AddDays(15), "Two weeks");
+            db.Users.Add(user);
+        }
+        await db.SaveChangesAsync();
+        DateTime close = Monday.AddDays(14);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "UserWeeklyAnalysisWindows"
+                ("UserId","ConsentId","FromUtc","UntilUtc","TimeZoneId","HasPremiumRole","ManualEndsAtUtc")
+            SELECT "UserId","ConsentId",{close} - n * interval '1 minute',
+                {close} - (n - 1) * interval '1 minute',"TimeZoneId",false,"ManualEndsAtUtc"
+            FROM "UserWeeklyAnalysisWindows", generate_series(1,129) AS n
+            WHERE "UserId" = {busy.Id.Value} AND "UntilUtc" IS NULL
+            """);
+        var clock = new Clock(close.AddHours(10));
+        await using ServiceProvider provider = CreateServices(db, clock, rollout: new WeeklyAnalysisOptions {
+            EnabledFromUtc = new DateTimeOffset(Monday), SchedulerEnabled = true,
+            AllEligibleUsers = true, AllEligibleFromUtc = new DateTimeOffset(Monday.AddDays(8)),
+            PilotFromUtc = { [original.Id.Value.ToString("D")] = new DateTimeOffset(Monday) },
+        });
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisScheduler>().RunAsync(CancellationToken.None);
+        WeeklyNutritionAnalysis[] reports = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToArrayAsync();
+        Assert.Equal(3, reports.Length);
+        Assert.Equal(Monday.AddDays(7), Assert.Single(reports, row => row.UserId == late.Id).StartUtc);
+        Assert.DoesNotContain(reports, row => row.UserId == busy.Id);
+        Assert.Equal(2, reports.Count(row => row.UserId == original.Id));
     }
 
     [RequiresDockerFact]
@@ -865,7 +900,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         services.AddNotificationsModule().AddNotificationsPersistence();
         services.AddAiPromptTemplatesModule().AddAiModule().AddAiProvider(new ConfigurationBuilder().Build());
         services.AddUsersPersistence().AddWeeklyAnalysisPersistence(rollout ?? new WeeklyAnalysisOptions {
-            AllEligibleUsers = true,
+            AllEligibleUsers = true, AllEligibleFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
             SchedulerEnabled = true,
             ProcessingEnabled = true,
             NotificationEnabled = true,

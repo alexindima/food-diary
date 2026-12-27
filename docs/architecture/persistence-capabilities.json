@@ -1588,7 +1588,7 @@
         "entity:UserPreferences"
       ],
       "reason": "Joins the caller transaction and locks one Users row with a parameterized identifier. Reads the current grant and bounded historical coverage without tracking or independent saves.",
-      "technicalSourceSha256": "ea0cde3a78875689d8815f438f0947371a99f220f8e7b099dba8f7136ee7faa2"
+      "technicalSourceSha256": "fd9c357bf92f337f50b37c26116dbcb5d9703cabcec8cb95d132ea9e886838e1"
     },
     "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs": {
       "module": "WeeklyCheckIn",
@@ -1604,7 +1604,7 @@
         "write:WeeklyNutritionAnalysis"
       ],
       "reason": "Enlists the owner context in the shared coordinator. Serializes queue admission with a transaction advisory lock and claims a single due row. Projects report kind for aggregate monitoring without reading diary content. Uses bounded work projections and locks the owner before transfer and publication. Commit and retries remain with the coordinator.",
-      "technicalSourceSha256": "295fb6caaea00f79106da349aed6329015b64f08aeb095b31b0b9d89729f556a"
+      "technicalSourceSha256": "8e4d30a49aeaca4d35fca788bcaf544dcdd6b7f8dc124286032aa43f78d5a696"
     },
     "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs": {
       "module": "WeeklyCheckIn",

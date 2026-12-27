@@ -99,7 +99,7 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
 
             List<WeeklyNutritionAnalysis> rows = await context.Reports.FromSql($"""
                 SELECT r.*, r.xmin FROM "WeeklyNutritionAnalyses" r
-                WHERE ({options.AllEligibleUsers} OR "UserId" = ANY({options.PilotUserIds}))
+                WHERE ({options.PublicAt(nowUtc)} OR "UserId" = ANY({options.PilotAt(nowUtc)}))
                   AND (("Status" = 'Pending' AND "ScheduledAtUtc" <= {nowUtc})
                     OR ("Status" = 'RetryScheduled' AND "NextAttemptAtUtc" <= {nowUtc}))
                 ORDER BY COALESCE("NextAttemptAtUtc", "ScheduledAtUtc"), "Id"
@@ -118,9 +118,9 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
         if (!options.NotificationEnabled || !options.IsEnabled(new DateTimeOffset(nowUtc))) {
             return [];
         }
-        UserId[] pilot = [.. options.PilotUserIds.Select(id => (UserId)id)];
+        UserId[] pilot = [.. options.PilotAt(nowUtc).Select(id => (UserId)id)];
         var rows = await context.Reports.AsNoTracking().Where(row =>
-                (options.AllEligibleUsers || Enumerable.Contains(pilot, row.UserId)) && row.Status == AnalysisStatus.Completed &&
+                (options.PublicAt(nowUtc) || Enumerable.Contains(pilot, row.UserId)) && row.Status == AnalysisStatus.Completed &&
                 row.NextAttemptAtUtc <= nowUtc && row.VerifiedResultJson != null &&
                 (afterUtc == null || row.NextAttemptAtUtc > afterUtc || (row.NextAttemptAtUtc == afterUtc && row.Id.CompareTo(afterId) > 0)))
             .OrderBy(row => row.NextAttemptAtUtc).ThenBy(row => row.Id)

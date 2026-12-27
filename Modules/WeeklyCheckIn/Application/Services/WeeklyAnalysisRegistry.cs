@@ -17,7 +17,7 @@ public sealed class WeeklyAnalysisRegistry(
     WeeklyAnalysisOptions options,
     ISender sender) {
     public async Task<AnalysisReservation> ReserveAsync(UserId owner, DateOnly? monday, CancellationToken cancellationToken) {
-        if (!options.SchedulerEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(owner.Value)) {
+        if (!options.SchedulerEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(owner.Value, clock.GetUtcNow().UtcDateTime)) {
             return AnalysisReservation.None;
         }
         WeeklyReportVersion version = await sender.Send(new GetWeeklyReportVersionQuery(), cancellationToken);
@@ -50,7 +50,7 @@ public sealed class WeeklyAnalysisRegistry(
             anchor.AddDays(-1), anchor.AddDays(1), token);
         foreach (AnalysisCoverage window in intervals) {
             var week = WeeklyAnalysisPeriod.Week(monday.Value, window.TimeZoneId ?? profile.TimeZoneId);
-            if (week is null || week.EndUtc > now || week.EndUtc <= options.EnabledFromUtc?.UtcDateTime || !week.CoveredAtClose(window.FromUtc, window.UntilUtc)) {
+            if (week is null || week.EndUtc > now || week.EndUtc <= options.Admission(owner.Value) || !week.CoveredAtClose(window.FromUtc, window.UntilUtc)) {
                 continue;
             }
 
@@ -74,7 +74,7 @@ public sealed class WeeklyAnalysisRegistry(
     private async Task<WeeklyNutritionAnalysis?> ReserveTrialAsync(
         UserAnalysisAccess profile, AnalysisAuthorization grant, WeeklyReportVersion version, DateTime now, CancellationToken token) {
         if (profile.TrialStartUtc is not { } start || profile.TrialEndUtc is not { } end ||
-            start > now || end <= start || end <= options.EnabledFromUtc?.UtcDateTime || profile.AcceptedAtUtc >= end) {
+            start > now || end <= start || end <= options.Admission(grant.UserId.Value) || profile.AcceptedAtUtc >= end) {
             return null;
         }
 
@@ -100,7 +100,7 @@ public sealed class WeeklyAnalysisRegistry(
 
     /// <summary>Recheck the stored grant immediately before transfer or publication without renewing ordinary AI access.</summary>
     public Task<bool> CanProcessAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) {
-        if (!options.ProcessingEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(owner.Value)) {
+        if (!options.ProcessingEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(owner.Value, clock.GetUtcNow().UtcDateTime)) {
             return Task.FromResult(false);
         }
         return store.ExecuteAsync(async token => {

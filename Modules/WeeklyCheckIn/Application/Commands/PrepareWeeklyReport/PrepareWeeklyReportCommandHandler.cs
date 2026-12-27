@@ -14,7 +14,7 @@ public sealed class PrepareWeeklyReportCommandHandler(WeeklyAnalysisPreparation 
     : IRequestHandler<PrepareWeeklyReportCommand, WeeklyReportJob?> {
     public async Task<WeeklyReportJob?> Handle(PrepareWeeklyReportCommand request, CancellationToken cancellationToken) {
         (Guid owner, Guid reportId, int attempt) = request;
-        if (!options.ProcessingEnabled || !options.Includes(owner)) {
+        if (!options.ProcessingEnabled || !options.Includes(owner, clock.GetUtcNow().UtcDateTime)) {
             return null;
         }
         PreparedAnalysis? prepared = await preparation.PrepareAsync((UserId)owner, reportId, attempt, cancellationToken);

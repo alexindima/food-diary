@@ -13,7 +13,7 @@ public sealed class RenewWeeklyReportLeaseCommandHandler(WeeklyAnalysisPreparati
         store.ExecuteAsync(token => RenewAsync(request, token), cancellationToken);
 
     private async Task<bool> RenewAsync(RenewWeeklyReportLeaseCommand job, CancellationToken cancellationToken) {
-        if (!options.ProcessingEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(job.Owner)) {
+        if (!options.ProcessingEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(job.Owner, clock.GetUtcNow().UtcDateTime)) {
             return false;
         }
         WeeklyNutritionAnalysis? report = await preparation.AuthorizedAsync((UserId)job.Owner, job.ReportId, cancellationToken);

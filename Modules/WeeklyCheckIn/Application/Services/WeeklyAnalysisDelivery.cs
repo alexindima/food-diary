@@ -13,7 +13,7 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
     private const int Evening = 21;
 
     private bool CanDeliver(UserId owner) =>
-        options.NotificationEnabled && options.IsEnabled(clock.GetUtcNow()) && options.Includes(owner.Value);
+        options.NotificationEnabled && options.IsEnabled(clock.GetUtcNow()) && options.Includes(owner.Value, clock.GetUtcNow().UtcDateTime);
 
     // Called in a fresh scope for each device. Release the owner transaction before transport.
     public Task<WeeklyAnalysisPushDecision> CheckAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) {

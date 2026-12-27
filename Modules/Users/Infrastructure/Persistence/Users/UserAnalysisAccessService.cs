@@ -61,7 +61,7 @@ internal sealed class UserAnalysisAccessService(UsersDbContext context, IModuleT
                 item.TrialStartUtc, item.HasPremiumRole, item.PremiumEndsAtUtc, item.ManualEndsAtUtc))
             .Take(maxChanges + 1).ToListAsync(cancellationToken);
         if (rows.Count > maxChanges) {
-            throw new InvalidOperationException("Too many analysis access changes in the requested interval.");
+            throw new AnalysisCoverageLimitException();
         }
         return rows;
     }
