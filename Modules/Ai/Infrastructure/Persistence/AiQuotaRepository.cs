@@ -1,6 +1,7 @@
 using FoodDiary.Persistence.PostgreSql;
 using FoodDiary.Modules.Ai.PersistenceModel;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 using FoodDiary.Modules.Ai.Domain.Entities;
 using FoodDiary.Modules.Ai.Infrastructure.Diagnostics;
 using Microsoft.EntityFrameworkCore;
@@ -138,7 +139,8 @@ public sealed class AiQuotaRepository(
             usage.Operation,
             usage.Model,
             usage.Tokens,
-            isTrial: reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc,
+            isTrial: reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc ||
+                reservation.PeriodStartUtc == AiQuotaReservationRequest.TrialReportKeyUtc,
             reservedAtUtc: reservation.CreatedOnUtc);
         context.AiUsages.Add(entry);
         if (usage.IsEstimated) {
@@ -208,7 +210,7 @@ public sealed class AiQuotaRepository(
             reservedAtUtc.Kind != DateTimeKind.Utc || reservedAtUtc > nowUtc ||
             request.PeriodStartUtc.Kind != DateTimeKind.Utc ||
             (request.TrialStartedAtUtc is { } trialStartedAt
-                ? request.PeriodStartUtc != AiQuotaReservationRequest.TrialPeriodKeyUtc ||
+                ? !ValidTrialBucket(request) ||
                     trialStartedAt.Kind != DateTimeKind.Utc || trialStartedAt > reservedAtUtc
                 : request.PeriodStartUtc.Day != 1 || request.PeriodStartUtc.Month != reservedAtUtc.Month ||
                     request.PeriodStartUtc.Year != reservedAtUtc.Year) ||
@@ -219,13 +221,23 @@ public sealed class AiQuotaRepository(
         }
     }
 
+    private static bool ValidTrialBucket(AiQuotaReservationRequest request) =>
+        request.Operation is WeeklyReportFormat.Operation
+            ? request.PeriodStartUtc == AiQuotaReservationRequest.TrialReportKeyUtc &&
+                request.InputTokenLimit <= WeeklyReportFormat.MaxInputTokens * WeeklyReportFormat.MaxAttempts &&
+                request.OutputTokenLimit <= WeeklyReportFormat.MaxOutputTokens * WeeklyReportFormat.MaxAttempts &&
+                request.InputTokens <= WeeklyReportFormat.MaxInputTokens && request.OutputTokens <= WeeklyReportFormat.MaxOutputTokens
+            : request.PeriodStartUtc == AiQuotaReservationRequest.TrialPeriodKeyUtc;
+
     private static async Task EnsurePeriodAsync(
         AiDbContext context,
         AiQuotaReservationRequest request,
         DateTime nowUtc,
         CancellationToken cancellationToken) {
         bool isTrial = request.TrialStartedAtUtc is not null;
-        DateTime usageStartUtc = request.TrialStartedAtUtc ?? request.PeriodStartUtc;
+        // No legacy usage can belong to the dedicated report budget. Its ledger is authoritative.
+        DateTime usageStartUtc = request.PeriodStartUtc == AiQuotaReservationRequest.TrialReportKeyUtc
+            ? nowUtc : request.TrialStartedAtUtc ?? request.PeriodStartUtc;
         DateTime usageEndUtc = isTrial ? nowUtc : request.PeriodStartUtc.AddMonths(1);
         await context.Database.ExecuteSqlAsync($"""
             INSERT INTO "AiQuotaPeriods"

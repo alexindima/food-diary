@@ -465,7 +465,7 @@
         "write:AiUsage"
       ],
       "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window. The validated UTC reservation instant dates reconciled usage even if the response arrives in a later month. Late counters replace only the matching owned estimated entry under the reservation lock. Lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
-      "technicalSourceSha256": "7a15ebd08f84c1e532c6999233e9cf1319c1e657aa4499626849d42535ed3ca3"
+      "technicalSourceSha256": "3864ca4d95158fcdee291a0bbbb3e315f6fb260c5969481bfda4f5cf518d09aa"
     },
     "Modules/Ai/Infrastructure/Persistence/AiUserDataPurgeParticipant.cs": {
       "module": "Ai",

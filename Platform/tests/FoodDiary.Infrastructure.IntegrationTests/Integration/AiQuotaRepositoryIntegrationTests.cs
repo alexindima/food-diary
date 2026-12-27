@@ -346,6 +346,34 @@ public sealed class AiQuotaRepositoryIntegrationTests(PostgresDatabaseFixture da
         Assert.Single(await context.AiUsages.Where(item => item.UserId == userId).ToListAsync());
     }
 
+    [RequiresDockerFact]
+    public async Task TrialReportBudget_IsolatedBoundedAndReconciledOnceAcrossRestart() {
+        (DbContextOptions<AiDbContext> options, UserId userId) = await CreateDatabaseAsync();
+        var now = new DateTime(2026, 8, 17, 12, 0, 0, DateTimeKind.Utc);
+        var clock = new MutableTimeProvider(now);
+        var ledger = new AiQuotaRepository(options, clock);
+        var request = new AiQuotaReservationRequest(RequestIdFor(91), userId, AiQuotaReservationRequest.TrialReportKeyUtc,
+            "weekly_nutrition_analysis", 5000, 1000, 5000, 1000, now.AddMinutes(15), now.AddDays(-7));
+        await Assert.ThrowsAsync<ArgumentException>(() => ledger.ReserveAsync(request with { Operation = "vision" }));
+        await Assert.ThrowsAsync<ArgumentException>(() => ledger.ReserveAsync(request with { InputTokenLimit = long.MaxValue }));
+        await Assert.ThrowsAsync<ArgumentException>(() => ledger.ReserveAsync(request with { PeriodStartUtc = AiQuotaReservationRequest.TrialPeriodKeyUtc }));
+        Assert.Equal(AiQuotaReservationStatus.Acquired, await ledger.ReserveAsync(request));
+        Assert.Equal(AiQuotaReservationStatus.InProgress, await ledger.ReserveAsync(request));
+        Assert.Equal(AiQuotaReservationStatus.QuotaExceeded, await ledger.ReserveAsync(request with { RequestId = RequestIdFor(92) }));
+        var usage = new AiQuotaUsage(request.Operation, "test", AiTokenUsage.FromCounts(3210, 610, 3820));
+        await ledger.ReconcileAsync(request.RequestId, usage);
+        var restarted = new AiQuotaRepository(options, clock);
+        await restarted.ReconcileAsync(request.RequestId, usage);
+        Assert.Equal(AiQuotaReservationStatus.Duplicate, await restarted.ReserveAsync(request));
+        Assert.Equal(AiQuotaReservationStatus.Acquired, await restarted.ReserveAsync(CreateRequest(
+            RequestIdFor(93), userId, 100, 20, 100, 20, now.AddMinutes(15))));
+        await using var db = new AiDbContext(options);
+        AiUsage saved = await db.AiUsages.SingleAsync(u => u.UserId == userId);
+        Assert.True(saved.IsTrial);
+        Assert.Equal(3210, saved.InputTokens);
+        Assert.Equal(610, saved.OutputTokens);
+    }
+
     private async Task<(DbContextOptions<AiDbContext> Options, UserId UserId)> CreateDatabaseAsync() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         string connectionString = context.Database.GetDbConnection().ConnectionString;

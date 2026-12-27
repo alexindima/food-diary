@@ -15,5 +15,7 @@ public sealed record AiQuotaReservationRequest(
     DateTime? TrialStartedAtUtc = null,
     DateTime? ReservedAtUtc = null) {
     // A user can start only one trial. This reserved key cannot be a monthly boundary.
+    // A separate lifetime wallet for the single earned report, including retries.
+    public static DateTime TrialReportKeyUtc { get; } = DateTime.UnixEpoch.AddDays(2);
     public static DateTime TrialPeriodKeyUtc { get; } = DateTime.UnixEpoch.AddDays(1);
 }

@@ -5,6 +5,8 @@ namespace FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 public static class WeeklyReportFormat {
     public const string Operation = AiPromptCatalog.WeeklyAnalysis;
     public const string Version = "weekly-v1";
+    public const int MaxAttempts = 5;
+    public const int MaxInputTokens = 5000;
     public const int MaxOutputTokens = 1000;
     public static IReadOnlyList<string> Categories { get; } = [
         "calories", "protein", "fat", "carbs", "fiber", "variety", "meal_distribution", "consistency", "logging",
