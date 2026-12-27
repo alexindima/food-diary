@@ -13,8 +13,15 @@ public sealed record NotificationIntent {
         IsLegacy = isLegacy;
     }
 
-    public static NotificationIntent WeeklyNutritionAnalysisReady(Guid reportId) =>
-        new(NotificationTypes.WeeklyNutritionAnalysisReady, NotificationPayloads.Empty(), reportId.ToString("D"));
+    public static NotificationIntent WeeklyNutritionAnalysisReady(Guid reportId, bool trial = false) {
+        if (reportId == Guid.Empty) {
+            throw new ArgumentException("Report identifier is required.", nameof(reportId));
+        }
+        string payload = trial
+            ? NotificationPayloadSerializer.Serialize(new WeeklyAnalysisNotificationPayload(Trial: true))
+            : NotificationPayloads.Empty();
+        return new NotificationIntent(NotificationTypes.WeeklyNutritionAnalysisReady, payload, reportId.ToString("D"));
+    }
 
     public static NotificationIntent TestNotification(string referenceId) => new(NotificationTypes.TestNotification, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent PasswordSetupSuggested(string referenceId) => new(NotificationTypes.PasswordSetupSuggested, NotificationPayloads.Empty(), referenceId);

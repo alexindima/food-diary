@@ -23,6 +23,9 @@ public static class NotificationTargetUrlResolver {
             NotificationTypes.ClientTaskDueSoon => "/recommendations",
             NotificationTypes.MealReminder => "/dashboard?intent=log-meal",
             NotificationTypes.WeightReminder => "/weight-history",
+            NotificationTypes.WeeklyNutritionAnalysisReady when
+                Guid.TryParseExact(referenceId, "D", out Guid reportId) && reportId != Guid.Empty =>
+                $"/weekly-check-in?analysisId={reportId:D}",
             NotificationTypes.WeeklyGoalReminder => "/weekly-check-in",
             NotificationTypes.ClientTaskChangedForDietologist when !string.IsNullOrWhiteSpace(referenceId) =>
                 $"/dietologist/clients/{referenceId}",

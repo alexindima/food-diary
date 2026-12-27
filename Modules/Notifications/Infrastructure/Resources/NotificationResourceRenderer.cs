@@ -29,12 +29,21 @@ public sealed class NotificationResourceRenderer : INotificationTextRenderer {
         }
 
         return type switch {
+            NotificationTypes.WeeklyNutritionAnalysisReady when
+                NotificationPayloadSerializer.TryDeserialize(payloadJson, out WeeklyAnalysisNotificationPayload? analysis) &&
+                analysis is { Trial: true } => RenderTrial(locale),
             NotificationTypes.NewRecommendation => RenderNewRecommendation(payloadJson, locale),
             NotificationTypes.DietologistInvitationReceived => RenderDietologistInvitationReceived(payloadJson, locale),
             NotificationTypes.DietologistInvitationAccepted => RenderDietologistInvitationDecision(NotificationTypes.DietologistInvitationAccepted, payloadJson, locale),
             NotificationTypes.DietologistInvitationDeclined => RenderDietologistInvitationDecision(NotificationTypes.DietologistInvitationDeclined, payloadJson, locale),
             _ => Render(type, locale),
         };
+    }
+
+    private static NotificationText RenderTrial(string? locale) {
+        CultureInfo culture = ResolveCulture(locale);
+        return new NotificationText(GetRequired("WeeklyNutritionAnalysisReady_TrialTitle", culture),
+            GetRequired("WeeklyNutritionAnalysisReady_TrialBody", culture));
     }
 
     private static CultureInfo ResolveCulture(string? locale) {

@@ -7,6 +7,19 @@ namespace FoodDiary.Modules.Notifications.Infrastructure.Tests.Resources;
 [ExcludeFromCodeCoverage]
 public sealed class NotificationResourceRendererTests {
     [Theory]
+    [InlineData("en", false, "Your weekly AI analysis is ready", "Open last week’s review to see your recommendations.")]
+    [InlineData("en", true, "Your first AI analysis is ready", "See your personalized report for the trial period.")]
+    [InlineData("ru-RU", false, "Ваш ИИ-анализ недели готов", "Откройте итоги прошлой недели и посмотрите рекомендации.")]
+    [InlineData("ru", true, "Ваш первый ИИ-анализ готов", "Посмотрите персональный разбор за пробный период.")]
+    public void WeeklyAnalysis_RendersGenericText(string locale, bool trial, string title, string body) {
+        var intent = NotificationIntent.WeeklyNutritionAnalysisReady(Guid.NewGuid(), trial);
+        var renderer = new NotificationResourceRenderer();
+        NotificationText text = renderer.RenderFromPayload(intent.Type, intent.PayloadJson, locale);
+        Assert.Equal(title, text.Title);
+        Assert.Equal(body, text.Body);
+    }
+
+    [Theory]
     [InlineData("en", "It works!", "Food Diary notifications are enabled.")]
     [InlineData("ru-RU", "Всё работает!", "Уведомления Food Diary подключены.")]
     public void RenderFromPayload_TestNotification_ConfirmsConnection(string locale, string title, string body) {

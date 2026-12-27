@@ -13,6 +13,10 @@ public sealed class NotificationIntentTests {
         Assert.Equal(NotificationTypes.WeeklyNutritionAnalysisReady, intent.Type);
         Assert.Equal(reportId.ToString("D"), intent.ReferenceId);
         Assert.Equal("{}", intent.PayloadJson);
+        Assert.Equal($"/weekly-check-in?analysisId={reportId:D}", NotificationTargetUrlResolver.Resolve(intent.Type, intent.ReferenceId));
+        Assert.Null(NotificationTargetUrlResolver.Resolve(intent.Type, $"{reportId:D}&redirect=/other"));
+        Assert.Null(NotificationTargetUrlResolver.Resolve(intent.Type, Guid.Empty.ToString("D")));
+        Assert.Throws<ArgumentException>(() => NotificationIntent.WeeklyNutritionAnalysisReady(Guid.Empty));
     }
 
     [Fact]

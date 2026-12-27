@@ -108,11 +108,17 @@
   <data name="FastingCheckInReminder_Body" xml:space="preserve">
     <value>Log a quick fasting check-in to track hunger, energy, mood, and symptoms.</value>
   </data>
+  <data name="WeeklyNutritionAnalysisReady_TrialTitle" xml:space="preserve">
+    <value>Your first AI analysis is ready</value>
+  </data>
+  <data name="WeeklyNutritionAnalysisReady_TrialBody" xml:space="preserve">
+    <value>See your personalized report for the trial period.</value>
+  </data>
   <data name="WeeklyNutritionAnalysisReady_Title" xml:space="preserve">
     <value>Your weekly AI analysis is ready</value>
   </data>
   <data name="WeeklyNutritionAnalysisReady_Body" xml:space="preserve">
-    <value>Open your weekly summary to read the report.</value>
+    <value>Open last week’s review to see your recommendations.</value>
   </data>
   <data name="WeeklyCheckIn_Title" xml:space="preserve">
     <value>Weekly review is ready</value>
