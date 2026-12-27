@@ -29,9 +29,13 @@ internal sealed class WeeklyReportRenderer(WeeklyDiary diary) {
         }
         object? focus = Action(root.GetProperty("weeklyFocus"));
         return focus is null ? null : JsonSerializer.Serialize(new {
-            status = root.GetProperty("status"), summary = Describe(main), evidenceIds = new[] { id },
-            strengths = strengths.Select(Observation), observations = observations.Select(Observation),
-            recommendations, weeklyFocus = focus,
+            status = root.GetProperty("status"),
+            summary = Describe(main),
+            evidenceIds = new[] { id },
+            strengths = strengths.Select(Observation),
+            observations = observations.Select(Observation),
+            recommendations,
+            weeklyFocus = focus,
         });
     }
 
@@ -42,7 +46,8 @@ internal sealed class WeeklyReportRenderer(WeeklyDiary diary) {
 
     private object Observation(string id) => new {
         title = _ru ? "По записям дневника" : "From your diary",
-        description = Describe(_facts[id]), evidenceIds = new[] { id },
+        description = Describe(_facts[id]),
+        evidenceIds = new[] { id },
     };
 
     private object? Action(JsonElement item) {
@@ -62,7 +67,9 @@ internal sealed class WeeklyReportRenderer(WeeklyDiary diary) {
             _ => null,
         };
         return title is null ? null : new {
-            title, description = Describe(fact), evidenceIds = new[] { id },
+            title,
+            description = Describe(fact),
+            evidenceIds = new[] { id },
             targetDays = item.TryGetProperty("targetDays", out JsonElement days) && days.ValueKind != JsonValueKind.Null ? days.GetInt32() : (int?)null,
         };
     }

@@ -18,7 +18,8 @@ public sealed class AnalysisPayloadTests {
         Assert.Contains(prepared.Evidence.Facts, f => string.Equals(f.Kind, "previous_week", StringComparison.Ordinal));
         Assert.DoesNotContain("Private", JsonSerializer.Serialize(prepared.Input), StringComparison.Ordinal);
         Assert.Equal(prepared.DataVersion, Prepare(original with {
-            CutoffUtc = DateTime.UnixEpoch.AddHours(3), Previous = Week("Other", offset: -7),
+            CutoffUtc = DateTime.UnixEpoch.AddHours(3),
+            Previous = Week("Other", offset: -7),
         }).DataVersion, StringComparer.Ordinal);
         Assert.NotEqual(prepared.DataVersion, Prepare(original with { Days = Week("Rice") }).DataVersion, StringComparer.Ordinal);
         AnalysisDay[] updated = [.. days];

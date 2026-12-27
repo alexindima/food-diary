@@ -183,6 +183,28 @@
       "reason": "WeeklyGoals verifies the current schedule and local date of an occurrence before each notification delivery attempt."
     },
     {
+      "contract": "IWeeklyAnalysisPushEligibility",
+      "contractOwner": "Notifications",
+      "provider": "WeeklyCheckIn",
+      "implementation": "WeeklyAnalysisDelivery",
+      "source": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "consumers": [],
+      "transaction": "read-only",
+      "reason": "Notifications resolves this port via GetRequiredService in a fresh scope per device, outside parameter discovery. WeeklyCheckIn locks access and checks consent and report state before releasing the transaction for push delivery."
+    },
+    {
+      "contract": "IWeeklyAnalysisOfferPolicy",
+      "contractOwner": "Users",
+      "provider": "WeeklyCheckIn",
+      "implementation": "WeeklyAnalysisOfferPolicy",
+      "source": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOfferPolicy.cs",
+      "consumers": [
+        "Users"
+      ],
+      "transaction": "read-only",
+      "reason": "The privacy query checks rollout dates and job settings before offering weekly reports and notifications."
+    },
+    {
       "contract": "IProfileNotificationReadService",
       "contractOwner": "Users",
       "provider": "Notifications",

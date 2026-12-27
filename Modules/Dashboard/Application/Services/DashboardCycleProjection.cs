@@ -39,7 +39,10 @@ internal static class DashboardCycleProjection {
             MenstrualEpisodes = [.. episodes.Where(item => item == previous ||
                 (item.StartDate.DayNumber < nextMonday && (item.EndDate ?? item.StartDate).DayNumber >= monday))],
             Predictions = cycle.Predictions is null ? null : cycle.Predictions with {
-                OvulationFrom = null, OvulationTo = null, PmsWindowStart = null, PmsWindowEnd = null,
+                OvulationFrom = null,
+                OvulationTo = null,
+                PmsWindowStart = null,
+                PmsWindowEnd = null,
             },
         };
     }

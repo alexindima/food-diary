@@ -1,34 +1,22 @@
 {
   "schemaVersion": 1,
-  "id": "remove-profile-username-and-allow-unset-activity-2026-12-24",
-  "baseCommit": "7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a",
-  "decision": "Remove the optional account username and leave activity unset for new profiles as requested before public use. The 11 removals cover username in profile writes, user and admin responses, and authorUsername in recipe comments. Telegram sign-in retains its provider field. Both user and admin responses allow a null activityLevel so the app can distinguish an unanswered question from a selection of Moderate.",
-  "clientRollout": "Update the API, web and admin applications, PWA and Telegram bot together with the Users migrations. Stop previous writers before dropping the column and allowing null activity. Refresh open clients. A schema rollback recreates the empty username column and assigns Moderate to profiles with no activity.",
+  "id": "coordinate-profile-and-statistics-contracts-2026-12-28",
+  "baseCommit": "e3f1feca402a24a907765754603b996cb4cf9988",
+  "decision": "Remove the optional account username and leave activity unset for new profiles as requested before public use. The 11 removals cover username in profile writes, user and admin responses, and authorUsername in recipe comments. Telegram sign-in retains its provider field. Both user and admin responses allow a null activityLevel so the app can distinguish an unanswered question from a selection of Moderate. The statistics summary also requires the daily breakdown in days. Existing consumers can ignore the additional response field.",
+  "clientRollout": "Update the API, web and admin applications, PWA and Telegram bot together with the Users migrations. Stop previous writers before dropping the column and allowing null activity. Refresh open clients. A schema rollback recreates the empty username column and assigns Moderate to profiles with no activity. Serve the statistics response with days before starting clients that require it. Roll those clients back before removing the field.",
   "snapshots": [
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
       "beforeSha256": "38ef8d4a701cbe7eedc804efe2d0443be7491e285bfe21e518716fa7ab7ac556",
-      "afterSha256": "308917e14e83201afa30cd12e304b3d65363257276151549158805b0db13e2c3"
+      "afterSha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381"
     },
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",
       "beforeSha256": "a62ffee1611b8131897b724a090a8c9297e01a1d56c9ea8c1ec995f857d2bb7d",
-      "afterSha256": "b1ec093e9d663a7d4168cf7f8a773b27cc568414f2470fb2501526f257ba68f8"
+      "afterSha256": "30079c8ac8a19082f461cdd7957a5e1ee8d690720762db0a6eb00b1a795a0dc9"
     }
   ],
   "acceptedChanges": [
-    {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs::AdminUserHttpResponse.activityLevel",
-      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
-      "dimension": "structural"
-    },
-    {
-      "kind": "changed-http-dto-property",
-      "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.activityLevel",
-      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
-      "dimension": "structural"
-    },
     {
       "kind": "removed-schema-property",
       "location": "AdminUserHttpResponse.username",
@@ -78,15 +66,33 @@
       "dimension": "structural"
     },
     {
+      "kind": "changed-http-dto-property",
+      "location": "Modules/Admin/Presentation/Responses/AdminUserHttpResponse.cs::AdminUserHttpResponse.activityLevel",
+      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
+      "dimension": "structural"
+    },
+    {
       "kind": "removed-http-dto-property",
       "location": "Modules/RecipeCommunity/Presentation/RecipeComments/Responses/RecipeCommentHttpResponse.cs::RecipeCommentHttpResponse.authorUsername",
       "description": "Serialized HTTP DTO property was removed.",
       "dimension": "structural"
     },
     {
+      "kind": "added-required-http-dto-property",
+      "location": "Modules/Statistics/Presentation/Responses/StatisticsSummaryHttpResponse.cs::StatisticsSummaryHttpResponse.days",
+      "description": "Required serialized HTTP DTO property was added.",
+      "dimension": "structural"
+    },
+    {
       "kind": "removed-http-dto-property",
       "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.username",
       "description": "Serialized HTTP DTO property was removed.",
+      "dimension": "structural"
+    },
+    {
+      "kind": "changed-http-dto-property",
+      "location": "Modules/Users/Presentation.Contracts/Responses/UserHttpResponse.cs::UserHttpResponse.activityLevel",
+      "description": "HTTP DTO property type changed from 'string' to 'string?'.",
       "dimension": "structural"
     },
     {

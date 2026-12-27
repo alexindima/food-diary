@@ -16,8 +16,11 @@ public sealed class WeeklyAnalysisPeriodTests {
         var pilot = UserId.New();
         var other = UserId.New();
         var options = new WeeklyAnalysisOptions {
-            EnabledFromUtc = DateTimeOffset.UnixEpoch, AllEligibleUsers = true, AllEligibleFromUtc = DateTimeOffset.MaxValue,
-            SchedulerEnabled = schedule, ProcessingEnabled = process,
+            EnabledFromUtc = DateTimeOffset.UnixEpoch,
+            AllEligibleUsers = true,
+            AllEligibleFromUtc = DateTimeOffset.MaxValue,
+            SchedulerEnabled = schedule,
+            ProcessingEnabled = process,
             PilotFromUtc = { [pilot.Value.ToString("D")] = DateTimeOffset.UnixEpoch },
         };
         var policy = new WeeklyAnalysisOfferPolicy(options, TimeProvider.System);

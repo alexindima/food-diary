@@ -104,7 +104,9 @@ public sealed class NotificationPreferencesIntegrationTests(TestAuthApiWebApplic
         HttpResponseMessage meals = await client.PutAsJsonAsync(url, new { mealReminderEnabled = true, mealReminderMinuteOfDay = 0 });
         meals.EnsureSuccessStatusCode();
         HttpResponseMessage weight = await client.PutAsJsonAsync(url, new {
-            weightReminderEnabled = true, weightReminderMinuteOfDay = 1439, weightReminderIsoDayOfWeek = 1,
+            weightReminderEnabled = true,
+            weightReminderMinuteOfDay = 1439,
+            weightReminderIsoDayOfWeek = 1,
         });
         weight.EnsureSuccessStatusCode();
         NotificationPreferencesPayload? updated = await weight.Content.ReadFromJsonAsync<NotificationPreferencesPayload>();

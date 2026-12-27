@@ -13,15 +13,22 @@ public static class WeeklyReportFormat {
         object fact = Text(12);
         var action = new { type = "string", @enum = new[] { "log", "portions", "compare", "variety", "maintain" } };
         object focus = Closed(new {
-            factId = fact, action, targetDays = new { type = new[] { "integer", "null" }, minimum = 1, maximum = 7 },
+            factId = fact,
+            action,
+            targetDays = new { type = new[] { "integer", "null" }, minimum = 1, maximum = 7 },
         });
         return new {
             format = new {
-                type = "json_schema", name = Operation, strict = true,
+                type = "json_schema",
+                name = Operation,
+                strict = true,
                 schema = Closed(new {
                     status = new { type = "string", @enum = new[] { "complete", "limited" } },
-                    summaryFactId = fact, strengths = ListOf(fact), observations = ListOf(fact),
-                    recommendations = ListOf(Closed(new { factId = fact, action })), weeklyFocus = focus,
+                    summaryFactId = fact,
+                    strengths = ListOf(fact),
+                    observations = ListOf(fact),
+                    recommendations = ListOf(Closed(new { factId = fact, action })),
+                    weeklyFocus = focus,
                 }),
             },
         };
@@ -30,7 +37,9 @@ public static class WeeklyReportFormat {
     private static object Text(int limit) => new { type = "string", minLength = 1, maxLength = limit };
     private static object ListOf(object items) => new { type = "array", maxItems = 3, items };
     private static object Closed(object properties) => new {
-        type = "object", properties, additionalProperties = false,
+        type = "object",
+        properties,
+        additionalProperties = false,
         required = properties.GetType().GetProperties().Select(property => property.Name).ToArray(),
     };
 }

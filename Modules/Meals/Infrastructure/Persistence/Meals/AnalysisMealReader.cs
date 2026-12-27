@@ -33,8 +33,15 @@ internal sealed class AnalysisMealReader(DbSet<Meal> meals, Func<CancellationTok
             .Where(m => m.UserId == owner && m.Date >= startUtc && m.Date < endUtc);
         var rows = await period.OrderBy(m => m.Date).ThenBy(m => m.Id).Take(MaxMeals + 1)
             .Select(m => new {
-                m.Id, m.Date, m.MealType, m.IsNutritionAutoCalculated, m.TotalCalories, m.TotalProteins,
-                m.TotalFats, m.TotalCarbs, m.TotalFiber,
+                m.Id,
+                m.Date,
+                m.MealType,
+                m.IsNutritionAutoCalculated,
+                m.TotalCalories,
+                m.TotalProteins,
+                m.TotalFats,
+                m.TotalCarbs,
+                m.TotalFiber,
             }).ToListAsync(token);
         if (rows.Count > MaxMeals) {
             return null;
@@ -45,7 +52,12 @@ internal sealed class AnalysisMealReader(DbSet<Meal> meals, Func<CancellationTok
 
         var saved = await period.SelectMany(m => m.Items).OrderBy(i => i.Id).Take(MaxFoods + 1)
             .Select(i => new {
-                i.MealId, i.SourceAiItemId, i.Amount, i.SnapshotName, i.SnapshotUnit, i.SnapshotUnknownNutrients,
+                i.MealId,
+                i.SourceAiItemId,
+                i.Amount,
+                i.SnapshotName,
+                i.SnapshotUnit,
+                i.SnapshotUnknownNutrients,
             }).ToListAsync(token);
         if (saved.Count > MaxFoods) {
             return null;

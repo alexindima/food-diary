@@ -15,7 +15,8 @@ public sealed class UserPrivacyControllerTests {
     public async Task Read_UsesTheAuthenticatedUserAndReturnsAllConsentTimestamps() {
         DateTime timestamp = new(2026, 11, 2, 12, 0, 0, DateTimeKind.Utc);
         var state = new UserPrivacyStateModel("current-notice", timestamp, timestamp.AddDays(1), timestamp.AddDays(2), timestamp.AddDays(3)) {
-            WeeklyAnalysisAvailable = true, WeeklyAnalysisPushAvailable = true,
+            WeeklyAnalysisAvailable = true,
+            WeeklyAnalysisPushAvailable = true,
         };
         CapturedSender sender = SubstituteSender.Capture(Result.Success(state));
         var controller = new UserPrivacyController(sender) {

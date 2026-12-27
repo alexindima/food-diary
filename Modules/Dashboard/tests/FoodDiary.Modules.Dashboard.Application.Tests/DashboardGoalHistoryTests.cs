@@ -131,7 +131,10 @@ public sealed class DashboardGoalHistoryTests {
             WednesdayCalories: null, ThursdayCalories: null, FridayCalories: 2500, SaturdayCalories: null, SundayCalories: null);
         var oldGoals = new UserDailyGoals(oldSchedule, 150, 75, 250, 25, missingOldWater ? null : 2000, HydrationGoal: null, StepGoal: null);
         UserDailyGoals newGoals = oldGoals with {
-            CalorieSchedule = newSchedule, ProteinTarget = 120, WaterGoal = 2500, ScaleMacrosWithCalories = scaleMacros,
+            CalorieSchedule = newSchedule,
+            ProteinTarget = 120,
+            WaterGoal = 2500,
+            ScaleMacrosWithCalories = scaleMacros,
         };
         var user = new DashboardUserContextModel(userId.Value, DashboardLayoutJson: null,
             DesiredWeightKg: null, DesiredWaistCm: null, HydrationGoal: null, 2500,

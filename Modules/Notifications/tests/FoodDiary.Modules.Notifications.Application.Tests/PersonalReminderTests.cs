@@ -35,7 +35,9 @@ public sealed class PersonalReminderTests {
     [Fact]
     public void Due_UsesLocalDayForMealsAndIsoWeekCalendarLabelsForWeight() {
         PersonalReminderSchedule schedule = Schedule("Asia/Kathmandu") with {
-            MealMinuteOfDay = 0, WeightMinuteOfDay = 0, WeightIsoDayOfWeek = 1,
+            MealMinuteOfDay = 0,
+            WeightMinuteOfDay = 0,
+            WeightIsoDayOfWeek = 1,
         };
         var now = new DateTime(2025, 12, 28, 18, 15, 0, DateTimeKind.Utc);
         var meal = PersonalReminderWindow.Due(schedule, NotificationTypes.MealReminder, now);

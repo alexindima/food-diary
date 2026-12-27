@@ -61,8 +61,11 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         CancellationToken token = CancellationToken.None;
         ServiceProvider Host(bool schedule, bool process, bool notify, params Guid[] owners) =>
             CreateServices(db, clock, weeklyClient: client, rollout: new WeeklyAnalysisOptions {
-                EnabledFromUtc = new DateTimeOffset(Monday), PilotFromUtc = owners.ToDictionary(id => id.ToString("D"), _ => new DateTimeOffset(Monday), StringComparer.OrdinalIgnoreCase), SchedulerEnabled = schedule,
-                ProcessingEnabled = process, NotificationEnabled = notify,
+                EnabledFromUtc = new DateTimeOffset(Monday),
+                PilotFromUtc = owners.ToDictionary(id => id.ToString("D"), _ => new DateTimeOffset(Monday), StringComparer.OrdinalIgnoreCase),
+                SchedulerEnabled = schedule,
+                ProcessingEnabled = process,
+                NotificationEnabled = notify,
             });
 
         Guid id;
@@ -205,8 +208,10 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             """);
         var clock = new Clock(close.AddHours(10));
         await using ServiceProvider provider = CreateServices(db, clock, rollout: new WeeklyAnalysisOptions {
-            EnabledFromUtc = new DateTimeOffset(Monday), SchedulerEnabled = true,
-            AllEligibleUsers = true, AllEligibleFromUtc = new DateTimeOffset(Monday.AddDays(8)),
+            EnabledFromUtc = new DateTimeOffset(Monday),
+            SchedulerEnabled = true,
+            AllEligibleUsers = true,
+            AllEligibleFromUtc = new DateTimeOffset(Monday.AddDays(8)),
             PilotFromUtc = { [original.Id.Value.ToString("D")] = new DateTimeOffset(Monday) },
         });
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
@@ -947,7 +952,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         services.AddNotificationsModule().AddNotificationsPersistence();
         services.AddAiPromptTemplatesModule().AddAiModule().AddAiProvider(new ConfigurationBuilder().Build());
         services.AddUsersPersistence().AddWeeklyAnalysisPersistence(rollout ?? new WeeklyAnalysisOptions {
-            AllEligibleUsers = true, AllEligibleFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
+            AllEligibleUsers = true,
+            AllEligibleFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
             SchedulerEnabled = true,
             ProcessingEnabled = true,
             NotificationEnabled = true,

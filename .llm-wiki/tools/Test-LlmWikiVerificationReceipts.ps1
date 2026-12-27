@@ -113,10 +113,10 @@ try {
         -CoverageScope 'application-contract' `
         -Format Json | Out-Null
     $plan = & (Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1') `
-        -ChangedPath 'Modules/Users/Contracts/Common/ICurrentUserAccessService.cs' `
+        -ChangedPath 'Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs' `
         -Format Json | ConvertFrom-Json
     $uncached = & (Join-Path $PSScriptRoot 'Get-LlmWikiTestPlan.ps1') `
-        -ChangedPath 'Modules/Users/Contracts/Common/ICurrentUserAccessService.cs' `
+        -ChangedPath 'Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs' `
         -SkipQueryCache -Format Json | ConvertFrom-Json
     if (($uncached.commands | ConvertTo-Json -Depth 20 -Compress) -cne ($plan.commands | ConvertTo-Json -Depth 20 -Compress)) {
         throw 'Skipping the response cache changed verification receipts or command status.'
@@ -147,7 +147,7 @@ try {
     $null = New-Item -ItemType Directory -Path $absoluteWorkspace -Force
     & (Join-Path $PSScriptRoot 'Manage-LlmWikiEvidence.ps1') init `
         -Path "$workspace/evidence.json" `
-        -ChangedPath 'Modules/Users/Contracts/Common/ICurrentUserAccessService.cs' | Out-Null
+        -ChangedPath 'Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs' | Out-Null
     $import = & (Join-Path $PSScriptRoot 'Import-LlmWikiEvidenceReceipts.ps1') `
         -WorkspacePath $workspace `
         -Format Json | ConvertFrom-Json

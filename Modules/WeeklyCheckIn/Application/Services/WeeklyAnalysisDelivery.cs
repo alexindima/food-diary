@@ -24,8 +24,10 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
         return store.ExecuteAsync(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(owner, token);
             WeeklyNutritionAnalysis? report = await store.FindAsync(owner, reportId, token);
-            if (report is not { Status: AnalysisStatus.Completed, VerifiedResultJson: not null, ViewedAtUtc: null,
-                    CompletedAtUtc: { } completed, } || !HasConsent(profile, report)) {
+            if (report is not {
+                Status: AnalysisStatus.Completed, VerifiedResultJson: not null, ViewedAtUtc: null,
+                CompletedAtUtc: { } completed,
+            } || !HasConsent(profile, report)) {
                 return WeeklyAnalysisPushDecision.Skip;
             }
 

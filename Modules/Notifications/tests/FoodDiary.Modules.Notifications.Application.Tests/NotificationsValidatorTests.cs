@@ -153,7 +153,9 @@ public sealed class NotificationsValidatorTests {
         result.ShouldHaveValidationErrorFor(item => item.WeightReminderIsoDayOfWeek);
 
         TestValidationResult<UpdateNotificationPreferencesCommand> valid = await validator.TestValidateAsync(command with {
-            MealReminderMinuteOfDay = 0, WeightReminderMinuteOfDay = 1439, WeightReminderIsoDayOfWeek = 7,
+            MealReminderMinuteOfDay = 0,
+            WeightReminderMinuteOfDay = 1439,
+            WeightReminderIsoDayOfWeek = 7,
         });
         valid.ShouldNotHaveAnyValidationErrors();
     }

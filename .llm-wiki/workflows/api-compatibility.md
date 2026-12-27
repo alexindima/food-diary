@@ -77,13 +77,17 @@ different baseline, either changed snapshot, changed identity, missing payload
 or stale change list cannot inherit the acceptance; malformed records fail closed.
 Synthetic comparisons never load a repository release decision.
 
-The transition from `7e80f77974b8ac268bc0cf5ec4b056d4e4e3625a` removes the
+The transition from `e3f1feca402a24a907765754603b996cb4cf9988` removes the
 optional account username from profile writes, user and admin responses, and
 recipe comment authors. The manifest covers four OpenAPI properties, four
 corresponding HTTP DTO properties and three payload keys. Telegram sign-in
-keeps the provider-supplied username. The other two changes allow a null
+keeps the provider-supplied username. Two more changes allow a null
 `activityLevel` in user and admin responses. The web, admin and bot SDKs
 preserve that distinction until the user selects an activity level.
+
+The fourteenth change adds the required `days` collection to the statistics
+summary response. Serve it before upgrading readers that require daily data.
+Roll back those readers before reverting the server.
 
 Update the API, web client, PWA, admin client and Telegram bot together. Stop
 old writers before applying the Users migrations. Refresh installed clients

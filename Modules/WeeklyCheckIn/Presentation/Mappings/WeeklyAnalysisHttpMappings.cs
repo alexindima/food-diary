@@ -1,9 +1,23 @@
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.DeleteWeeklyAnalysis;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.MarkWeeklyAnalysisViewed;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalysis;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
+using FoodDiary.Modules.WeeklyCheckIn.Presentation.Requests;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Responses;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Presentation.Mappings;
 
 public static class WeeklyAnalysisHttpMappings {
+    public static GetWeeklyAnalysesQuery ToQuery(this GetWeeklyAnalysesHttpQuery query, Guid userId) =>
+        new(userId, query.WeekStart, query.Before);
+
+    public static GetWeeklyAnalysisQuery ToReportQuery(Guid userId, Guid reportId) => new(userId, reportId);
+
+    public static MarkWeeklyAnalysisViewedCommand ToMarkViewedCommand(Guid userId, Guid reportId) => new(userId, reportId);
+
+    public static DeleteWeeklyAnalysisCommand ToDeleteCommand(Guid userId, Guid reportId) => new(userId, reportId);
+
     public static WeeklyAnalysisHistoryHttpResponse ToHttpResponse(this AnalysisHistory page) =>
         new(page.Selected?.ToHttpResponse(), page.Trial?.ToHttpResponse(), page.TrialLoggedDays,
             [.. page.Weeks.Select(ToHttpResponse)], page.NextBefore);
