@@ -6,6 +6,16 @@ namespace FoodDiary.Modules.Notifications.Application.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class NotificationIntentTests {
     [Fact]
+    public void WeeklyAnalysis_UsesOnlyTheReportIdentifier() {
+        var reportId = Guid.NewGuid();
+        var intent = NotificationIntent.WeeklyNutritionAnalysisReady(reportId);
+        Assert.True(NotificationTypes.IsKnown(intent.Type));
+        Assert.Equal(NotificationTypes.WeeklyNutritionAnalysisReady, intent.Type);
+        Assert.Equal(reportId.ToString("D"), intent.ReferenceId);
+        Assert.Equal("{}", intent.PayloadJson);
+    }
+
+    [Fact]
     public void RecommendationCommentTarget_RoundTripsCompositeAndRetainsGuidFormatting() {
         const string client = "{02D9A7E0-F873-4775-8D84-D5B92F40EF07}";
         const string recommendation = "9796B9AFC6654F9B87F0CFEC3DD97647";

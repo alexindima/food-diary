@@ -11,6 +11,7 @@ public static class DependencyInjection {
         services.AddScoped<WeeklyAnalysisRegistry>();
         services.AddScoped<WeeklyAnalysisScheduler>();
         services.AddScoped<WeeklyAnalysisProcessor>();
+        services.AddScoped<WeeklyAnalysisDelivery>();
         services.AddScoped<AnalysisSnapshotBuilder>();
         services.AddScoped<WeeklyAnalysisPreparation>();
         services.AddScoped<IWeeklyReportSource, WeeklyReportSource>();

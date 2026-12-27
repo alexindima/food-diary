@@ -18,6 +18,7 @@ public static class NotificationTypes {
     public const string EatingWindowStarted = "EatingWindowStarted";
     public const string FastingWindowStarted = "FastingWindowStarted";
     public const string FastingCheckInReminder = "FastingCheckInReminder";
+    public const string WeeklyNutritionAnalysisReady = "WeeklyNutritionAnalysisReady";
     public const string WeeklyCheckIn = "WeeklyCheckIn";
     public const string WeeklyGoalReminder = "WeeklyGoalReminder";
     public const string MealReminder = "MealReminder";
@@ -41,6 +42,6 @@ public static class NotificationTypes {
         NewClientTask or ClientTaskChangedForDietologist or ClientTaskCancelled or ClientTaskDueSoon or
         PasswordSetupSuggested or DietologistInvitationReceived or DietologistInvitationAccepted or
         DietologistInvitationDeclined or NewComment or FastingCompleted or EatingWindowStarted or
-        FastingWindowStarted or FastingCheckInReminder or WeeklyCheckIn or WeeklyGoalReminder or
+        FastingWindowStarted or FastingCheckInReminder or WeeklyCheckIn or WeeklyNutritionAnalysisReady or WeeklyGoalReminder or
         MealReminder or WeightReminder or Hydration or GoalReached or Lesson or MealPlan or Achievement;
 }

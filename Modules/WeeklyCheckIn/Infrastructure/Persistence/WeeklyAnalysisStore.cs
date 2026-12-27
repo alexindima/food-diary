@@ -70,5 +70,15 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
             return new AnalysisClaim(report.UserId, report.Id, report.Attempt);
         }, cancellationToken);
 
+    public async Task<IReadOnlyList<(UserId Owner, Guid ReportId, DateTime Due)>> NotificationsDueAsync(
+        DateTime nowUtc, DateTime? afterUtc, Guid afterId, CancellationToken cancellationToken) {
+        var rows = await context.Reports.AsNoTracking().Where(row => row.Status == AnalysisStatus.Completed &&
+                row.NextAttemptAtUtc <= nowUtc && row.VerifiedResultJson != null &&
+                (afterUtc == null || row.NextAttemptAtUtc > afterUtc || (row.NextAttemptAtUtc == afterUtc && row.Id.CompareTo(afterId) > 0)))
+            .OrderBy(row => row.NextAttemptAtUtc).ThenBy(row => row.Id)
+            .Select(row => new { row.UserId, row.Id, row.NextAttemptAtUtc }).Take(100).ToListAsync(cancellationToken);
+        return rows.Select(row => (row.UserId, row.Id, row.NextAttemptAtUtc!.Value)).ToArray();
+    }
+
     public void Add(WeeklyNutritionAnalysis report) => context.Reports.Add(report);
 }

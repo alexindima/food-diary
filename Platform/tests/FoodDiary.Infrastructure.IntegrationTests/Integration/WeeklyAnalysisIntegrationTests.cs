@@ -9,6 +9,9 @@ using FoodDiary.Modules.AiPromptTemplates.Infrastructure;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Infrastructure;
+using FoodDiary.Modules.Notifications.Application;
+using FoodDiary.Modules.Notifications.Contracts.Common;
+using FoodDiary.Modules.Notifications.Infrastructure;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -411,6 +414,43 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default);
     }
 
+    [RequiresDockerFact]
+    public async Task Notification_RollbackAndRacingDeliveriesPublishOnceWithoutRegeneration() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db, trial: true);
+        var clock = new Clock(Monday.AddDays(8));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
+        Assert.True(await ProcessAsync(provider));
+        await using AsyncServiceScope reader = provider.CreateAsyncScope();
+        WeeklyAnalysisDelivery delivery = reader.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
+        Assert.Equal(id, Assert.Single(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None)).ReportId);
+        Assert.Empty(await delivery.DueAsync(clock.Now, id, CancellationToken.None));
+
+        async Task<bool> DeliverAsync(bool crash) {
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
+            return await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>().DeliverAsync(user.Id, id,
+                async (owner, report, token) => {
+                    var intent = NotificationIntent.WeeklyNutritionAnalysisReady(report);
+                    await writer.AddAsync(new NotificationRequest(owner, intent), sendWebPush: false, token);
+                    if (crash) {
+                        throw new IOException("Simulated failure before commit.");
+                    }
+                }, CancellationToken.None);
+        }
+
+        await Assert.ThrowsAsync<IOException>(() => DeliverAsync(crash: true));
+        Assert.Empty(await db.Notifications.AsNoTracking().ToListAsync());
+        bool[] published = await Task.WhenAll(DeliverAsync(crash: false), DeliverAsync(crash: false));
+        Assert.Single(published, value => value);
+        Assert.Empty(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None));
+        Assert.Equal(id.ToString("D"), (await db.Notifications.AsNoTracking().SingleAsync()).ReferenceId);
+        Assert.False(await ProcessAsync(provider));
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+    }
+
     private static IWeeklyAnalysisClient WeeklyClient() {
         IWeeklyAnalysisClient client = Substitute.For<IWeeklyAnalysisClient>();
         client.WeeklyModel.Returns("test-model");
@@ -487,6 +527,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
                 ["ConnectionStrings:DefaultConnection"] = context.Database.GetConnectionString(),
             }).Build());
         services.AddMealsPersistence();
+        services.AddNotificationsModule().AddNotificationsPersistence();
         services.AddAiPromptTemplatesModule().AddAiModule().AddAiProvider(new ConfigurationBuilder().Build());
         services.AddUsersPersistence().AddWeeklyAnalysisPersistence(new WeeklyAnalysisOptions {
             EnabledFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),

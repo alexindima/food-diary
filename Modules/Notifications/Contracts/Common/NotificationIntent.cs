@@ -13,6 +13,9 @@ public sealed record NotificationIntent {
         IsLegacy = isLegacy;
     }
 
+    public static NotificationIntent WeeklyNutritionAnalysisReady(Guid reportId) =>
+        new(NotificationTypes.WeeklyNutritionAnalysisReady, NotificationPayloads.Empty(), reportId.ToString("D"));
+
     public static NotificationIntent TestNotification(string referenceId) => new(NotificationTypes.TestNotification, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent PasswordSetupSuggested(string referenceId) => new(NotificationTypes.PasswordSetupSuggested, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent NewRecommendation(NewRecommendationNotificationPayload payload, string? referenceId = null) =>

@@ -183,6 +183,14 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
         }
     }
 
+    public void CloseNotification(DateTime nowUtc) {
+        if (Status != AnalysisStatus.Completed || NextAttemptAtUtc is null || NextAttemptAtUtc > nowUtc) {
+            throw new InvalidOperationException("No notification is due.");
+        }
+        NextAttemptAtUtc = null;
+        SetModified(nowUtc);
+    }
+
     public void Cancel(DateTime nowUtc) {
         if (Status is not (AnalysisStatus.Pending or AnalysisStatus.Processing or AnalysisStatus.RetryScheduled)) {
             return;

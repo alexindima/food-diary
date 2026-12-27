@@ -96,6 +96,12 @@
   <data name="FastingCheckInReminder_Body" xml:space="preserve">
     <value>Сделайте короткую отметку самочувствия во время голодания: голод, энергия, настроение и симптомы.</value>
   </data>
+  <data name="WeeklyNutritionAnalysisReady_Title" xml:space="preserve">
+    <value>ИИ-анализ недели готов</value>
+  </data>
+  <data name="WeeklyNutritionAnalysisReady_Body" xml:space="preserve">
+    <value>Откройте итоги недели, чтобы прочитать отчёт.</value>
+  </data>
   <data name="WeeklyCheckIn_Title" xml:space="preserve">
     <value>Еженедельный обзор готов</value>
   </data>
