@@ -1,5 +1,7 @@
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Application.Abstractions.RecipeImport;
+using FoodDiary.Modules.Ai.Application.Services.WeeklyAnalysis;
+using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Options;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Services.Recipes;
@@ -58,6 +60,9 @@ public static class AiProviderRegistration {
             .Validate(OpenAiOptions.HasValidMaxOutputTokens,
                 "OpenAi:MaxOutputTokens must be between 1 and 32768.")
             .ValidateOnStart();
+        services.AddScoped<WeeklyPromptResolver>();
+        services.AddScoped<IWeeklyReportVersions>(provider => provider.GetRequiredService<WeeklyPromptResolver>());
+        services.AddScoped<IWeeklyReportGenerator, WeeklyAnalysisService>();
         services.AddHttpClient<IOpenAiFoodClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60))
         .AddTypedClient<IWeeklyAnalysisClient, OpenAiFoodClient>()
         .AddResilienceHandler("openai-circuit-breaker", builder => {

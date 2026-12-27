@@ -50,14 +50,16 @@ public sealed partial class OpenAiFoodClient : IWeeklyAnalysisClient {
         return result;
     }
 
-    private static async Task<WeeklyProviderResponse> ReadWeeklyAsync(HttpResponseMessage response, bool count, CancellationToken token) {
+    private async Task<WeeklyProviderResponse> ReadWeeklyAsync(HttpResponseMessage response, bool count, CancellationToken token) {
         if (!response.IsSuccessStatusCode) {
+            RetryConditionHeaderValue? hint = response.Headers.RetryAfter;
+            TimeSpan? wait = hint?.Delta ?? (hint?.Date - _timeProvider.GetUtcNow());
             return new WeeklyProviderResponse(response.StatusCode switch {
                 HttpStatusCode.TooManyRequests => "rate_limited",
                 HttpStatusCode.RequestTimeout => "timeout",
                 >= HttpStatusCode.InternalServerError => "provider_error",
                 _ => "rejected",
-            });
+            }, RetryAfter: wait > TimeSpan.Zero ? wait : null);
         }
 
         string body = await BoundedHttpContentReader.ReadAsStringAsync(response.Content, 128 * 1024,

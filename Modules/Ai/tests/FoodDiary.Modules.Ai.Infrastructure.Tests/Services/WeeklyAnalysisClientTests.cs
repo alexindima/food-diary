@@ -43,6 +43,7 @@ public sealed class WeeklyAnalysisClientTests {
         using var http = new HttpClient(handler);
         WeeklyProviderResponse result = await Create(http).SendWeeklyAsync("System", "Diary", CancellationToken.None);
         Assert.Equal(error, result.Failure);
+        Assert.Equal(TimeSpan.FromMinutes(2), result.RetryAfter);
         Assert.Null(result.Output);
         Assert.Single(handler.Bodies);
     }
@@ -60,7 +61,9 @@ public sealed class WeeklyAnalysisClientTests {
                 {"status":"completed","output":[{"content":[{"type":"output_text","text":"{}"}]}],
                  "usage":{"input_tokens":4120,"output_tokens":610}}
                 """;
-            return new HttpResponseMessage(status) { Content = new StringContent(content) };
+            var response = new HttpResponseMessage(status) { Content = new StringContent(content) };
+            response.Headers.RetryAfter = new(TimeSpan.FromMinutes(2));
+            return response;
         }
     }
 }
