@@ -36,6 +36,8 @@ NOTIFICATION_TITLES = {
     "fd-ai-errors": "Ошибки операций ИИ превысили 5% за 15 минут",
     "fd-ai-blocked": "Провайдер ИИ отклонил доступ или исчерпан баланс",
     "fd-ai-readiness": "К 09:15 не готово более 5% недельных отчётов",
+    "fd-ai-stale": "Устарели данные планировщика недельных отчётов",
+    "fd-ai-coverage": "Превышен лимит истории доступа к недельным отчётам",
     "fd-ai-queue": "Растёт время ожидания недельных отчётов",
     "fd-api-user-errors": "Ошибки пользовательского API превышают 2%",
     "fd-api-user-slow": "p95 чтения пользовательского API превышает 1500 мс",
@@ -188,6 +190,12 @@ def ai_rules():
         alert("fd-ai-blocked", "AI provider access or balance", blocked, 0, "0m", "critical", service="ai"),
         alert("fd-ai-readiness", "AI weekly reports late", late, 0.05, "0m", service="ai"),
         alert("fd-ai-queue", "AI weekly backlog growing", growing, 0, "10m", service="ai"),
+        alert("fd-ai-stale", "AI weekly snapshot stale",
+              'time() - max(fooddiary_ai_weekly_sampled_seconds and (fooddiary_ai_weekly_enabled == 1))',
+              1200, "5m", service="ai"),
+        alert("fd-ai-coverage", "AI weekly access history limit",
+              'sum(increase(fooddiary_ai_weekly_events_total{event="coverage_limit"}[30m]))',
+              0, "0m", service="ai"),
     ]
 
 
@@ -416,15 +424,17 @@ def generate():
     weekly = [
         panel("Eligibility and exclusions · last 48 hours", 'max by(state)(fooddiary_ai_weekly_reports{state=~"entitled|scheduled|unassessed|insufficient|linked|cancelled|unknown_zone"})'),
         panel("Queue, retries and processing", 'max by(state)(fooddiary_ai_weekly_reports{state=~"queued|processing|retry"})'),
-        panel("Oldest unfinished report since scheduled time", 'max(fooddiary_ai_weekly_oldest_seconds)', "s"),
+        panel("Oldest outstanding report since last due time", 'max(fooddiary_ai_weekly_oldest_seconds)', "s"),
         panel("Report transitions", 'sum by(event)(increase(fooddiary_ai_weekly_events_total[1h]))'),
         panel("Premium ready at local deadline", [
             f'max(fooddiary_ai_weekly_reports{{state="ready_{cutoff}"}}) / max(fooddiary_ai_weekly_reports{{state="due_{cutoff}"}})'
-            for cutoff in ("0900", "0915")], "percentunit", description="A = 09:00, B = 09:15. Only closed local cohorts with sufficient data."),
+            for cutoff in ("0900", "0915")], "percentunit", description="A = 09:00, B = 09:15. All closed cohorts including pending assessments, excluding confirmed insufficient diaries."),
         panel("Eligible and ready counts", 'max by(state)(fooddiary_ai_weekly_reports{state=~"ready_.*|due_.*"})'),
         panel("Trial end to publication · mean", 'sum(increase(fooddiary_ai_weekly_trial_delay_seconds_sum[24h])) / sum(increase(fooddiary_ai_weekly_trial_delay_seconds_count[24h]))', "s"),
         panel("Push delivery and skips", 'sum by(outcome)(increase(fooddiary_ai_weekly_push_total[1h]))'),
         panel("Published, failed and opened · last 48 hours", 'max by(state)(fooddiary_ai_weekly_reports{state=~"published|failed|viewed"})'),
+        panel("Readiness among assessed eligible diaries at 09:15", 'max(fooddiary_ai_weekly_reports{state="ready_0915"}) / max(fooddiary_ai_weekly_reports{state="assessed_0915"})', "percentunit"),
+        panel("Share assessed at the 09:15 deadline cohort", 'max(fooddiary_ai_weekly_reports{state="assessed_0915"}) / max(fooddiary_ai_weekly_reports{state="due_0915"})', "percentunit"),
         panel("Monitoring snapshot age", 'time() - max(fooddiary_ai_weekly_sampled_seconds)', "s"),
     ]
     board = dashboard("fooddiary-ai-operations", "FoodDiary — AI Monitoring", ai_panels, variables)

@@ -19,9 +19,9 @@ class AiMonitoringTests(unittest.TestCase):
         provisioned = yaml.safe_load((ROOT / "grafana/fooddiary-operational-alerting.yml").read_text(encoding="utf-8"))
         rules = [rule for rule in provisioned["groups"][0]["rules"] if rule["uid"].startswith("fd-ai-")]
         self.assertEqual(rules, ai_rules())
-        self.assertEqual(len(rules), 6)
+        self.assertEqual(len(rules), 8)
         self.assertNotRegex(json.dumps([board, rules]).lower(), "user_id|report_id|operation_id|request_id|subscription_id|endpoint")
-        self.assertEqual([r["for"] for r in rules], ["0m", "15m", "0m", "0m", "0m", "10m"])
+        self.assertEqual([r["for"] for r in rules], ["0m", "15m", "0m", "0m", "0m", "10m", "5m", "0m"])
 
     def test_prometheus_fixture_matches_grafana(self):
         expected = yaml.safe_load((ROOT / "prometheus/fooddiary-ai-tests.yml").read_text(encoding="utf-8"))
@@ -64,9 +64,13 @@ def fixtures():
             'fooddiary_ai_weekly_reports{state="due_0915"}': "0 20 20 20+0x25",
             'fooddiary_ai_weekly_reports{state="ready_0915"}': "0 19 18 18+0x25",
             "fooddiary_ai_weekly_sampled_seconds": "0+0x28",
+            "fooddiary_ai_weekly_enabled": "1+0x25 0+0x2",
+            'fooddiary_ai_weekly_events_total{event="coverage_limit"}': "0+0x10 1+0x16",
             "fooddiary_ai_weekly_oldest_seconds": "0+60x18 0+0x9",
         }, [("readiness", "0m", 0), ("readiness", "1m", 0), ("readiness", "2m", 1),
-            ("readiness", "22m", 0), ("queue", "17m", 1), ("queue", "22m", 0)]),
+            ("readiness", "22m", 0), ("queue", "17m", 1), ("queue", "22m", 0),
+            ("stale", "18m", 0), ("stale", "22m", 1), ("stale", "27m", 0),
+            ("coverage", "5m", 0), ("coverage", "15m", 1)]),
     ]}
 
 

@@ -152,6 +152,10 @@ tests:
     values: 0 19 18 18+0x25
   - series: fooddiary_ai_weekly_sampled_seconds
     values: 0+0x28
+  - series: fooddiary_ai_weekly_enabled
+    values: 1+0x25 0+0x2
+  - series: fooddiary_ai_weekly_events_total{event="coverage_limit"}
+    values: 0+0x10 1+0x16
   - series: fooddiary_ai_weekly_oldest_seconds
     values: 0+60x18 0+0x9
   promql_expr_test:
@@ -213,3 +217,33 @@ tests:
     exp_samples:
     - labels: '{}'
       value: 0
+  - expr: ((time() - max(fooddiary_ai_weekly_sampled_seconds and (fooddiary_ai_weekly_enabled
+      == 1))) > bool 1200) or vector(0)
+    eval_time: 18m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((time() - max(fooddiary_ai_weekly_sampled_seconds and (fooddiary_ai_weekly_enabled
+      == 1))) > bool 1200) or vector(0)
+    eval_time: 22m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: ((time() - max(fooddiary_ai_weekly_sampled_seconds and (fooddiary_ai_weekly_enabled
+      == 1))) > bool 1200) or vector(0)
+    eval_time: 27m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((sum(increase(fooddiary_ai_weekly_events_total{event="coverage_limit"}[30m])))
+      > bool 0) or vector(0)
+    eval_time: 5m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((sum(increase(fooddiary_ai_weekly_events_total{event="coverage_limit"}[30m])))
+      > bool 0) or vector(0)
+    eval_time: 15m
+    exp_samples:
+    - labels: '{}'
+      value: 1

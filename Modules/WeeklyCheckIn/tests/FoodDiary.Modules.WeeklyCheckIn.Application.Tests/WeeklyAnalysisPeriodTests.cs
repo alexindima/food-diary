@@ -38,15 +38,20 @@ public sealed class WeeklyAnalysisPeriodTests {
         Assert.Equal(0, before.Counts.Single(x => Equals(x.Tags[0].Value, "due_0915")).Value);
         WeeklyAnalysisMetrics.Snapshot after = WeeklyAnalysisMetrics.Calculate(rows, morning.AddMinutes(18));
         Dictionary<string, long> counts = after.Counts.ToDictionary(x => (string)x.Tags[0].Value!, x => x.Value, StringComparer.Ordinal);
-        Assert.Equal(5, counts["due_0900"]);
+        Assert.Equal(6, counts["due_0900"]);
+        Assert.Equal(5, counts["assessed_0900"]);
         Assert.Equal(1, counts["ready_0900"]);
-        Assert.Equal(5, counts["due_0915"]);
+        Assert.Equal(6, counts["due_0915"]);
+        Assert.Equal(5, counts["assessed_0915"]);
         Assert.Equal(2, counts["ready_0915"]);
         Assert.Equal(1, counts["failed"]);
         Assert.Equal(1, counts["unassessed"]);
         Assert.Equal(1, counts["queued"]);
         Assert.Equal(1, counts["retry"]);
         Assert.Equal(TimeSpan.FromMinutes(138).TotalSeconds, after.Oldest);
+        AnalysisMonitoringRow delayed = pending with { Status = AnalysisStatus.RetryScheduled, Retry = morning.AddHours(1) };
+        Assert.Equal(0, WeeklyAnalysisMetrics.Calculate([delayed], morning).Oldest);
+        Assert.Equal(60, WeeklyAnalysisMetrics.Calculate([delayed], morning.AddMinutes(61)).Oldest);
     }
 
     [Theory]

@@ -627,7 +627,7 @@
       }
     },
     {
-      "title": "Oldest unfinished report since scheduled time",
+      "title": "Oldest outstanding report since last due time",
       "type": "timeseries",
       "description": "",
       "datasource": {
@@ -697,7 +697,7 @@
     {
       "title": "Premium ready at local deadline",
       "type": "timeseries",
-      "description": "A = 09:00, B = 09:15. Only closed local cohorts with sufficient data.",
+      "description": "A = 09:00, B = 09:15. All closed cohorts including pending assessments, excluding confirmed insufficient diaries.",
       "datasource": {
         "type": "prometheus",
         "uid": "cfhlwwx2t4w00a"
@@ -869,6 +869,74 @@
       }
     },
     {
+      "title": "Readiness among assessed eligible diaries at 09:15",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max(fooddiary_ai_weekly_reports{state=\"ready_0915\"}) / max(fooddiary_ai_weekly_reports{state=\"assessed_0915\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 26,
+      "gridPos": {
+        "x": 12,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Share assessed at the 09:15 deadline cohort",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max(fooddiary_ai_weekly_reports{state=\"assessed_0915\"}) / max(fooddiary_ai_weekly_reports{state=\"due_0915\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 27,
+      "gridPos": {
+        "x": 0,
+        "y": 105,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
       "title": "Monitoring snapshot age",
       "type": "timeseries",
       "description": "",
@@ -894,10 +962,10 @@
           "placement": "bottom"
         }
       },
-      "id": 26,
+      "id": 28,
       "gridPos": {
         "x": 12,
-        "y": 97,
+        "y": 105,
         "w": 12,
         "h": 8
       }

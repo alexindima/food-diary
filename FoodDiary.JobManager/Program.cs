@@ -102,8 +102,9 @@ public partial class Program {
             .AddWearablesProvider(builder.Configuration);
         builder.Services.AddDataProtection();
         builder.Services.AddNotificationResources();
-        builder.Services.AddWeeklyAnalysisPersistence(
-            builder.Configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions());
+        WeeklyAnalysisOptions weekly = builder.Configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions();
+        WeeklyAnalysisScheduler.Monitor(weekly);
+        builder.Services.AddWeeklyAnalysisPersistence(weekly);
         builder.Services.AddJobManagerServices(builder.Configuration);
         builder.Services.AddJobManagerOpenTelemetry(builder.Configuration);
 

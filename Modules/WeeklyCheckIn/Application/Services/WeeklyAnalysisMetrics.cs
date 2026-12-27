@@ -10,8 +10,13 @@ internal static class WeeklyAnalysisMetrics {
     private static readonly Counter<long> Events = Meter.CreateCounter<long>("fooddiary.ai.weekly.events");
     private static readonly Histogram<double> TrialDelay = Meter.CreateHistogram<double>("fooddiary.ai.weekly.trial.delay", "s");
     private static Snapshot? Latest;
+    private static WeeklyAnalysisOptions? Schedule;
+
+    public static void Monitor(WeeklyAnalysisOptions options) => Volatile.Write(ref Schedule, options);
 
     static WeeklyAnalysisMetrics() {
+        Meter.CreateObservableGauge("fooddiary.ai.weekly.enabled", () =>
+            Volatile.Read(ref Schedule) is { SchedulerEnabled: true } options && options.IsEnabled(TimeProvider.System.GetUtcNow()) ? 1 : 0);
         Meter.CreateObservableGauge<long>("fooddiary.ai.weekly.reports", () => Volatile.Read(ref Latest)?.Counts ?? []);
         Meter.CreateObservableGauge("fooddiary.ai.weekly.oldest", () => Volatile.Read(ref Latest)?.Oldest ?? 0, "s");
         Meter.CreateObservableGauge("fooddiary.ai.weekly.sampled", () => Volatile.Read(ref Latest)?.Timestamp ?? 0, "s");
@@ -58,7 +63,7 @@ internal static class WeeklyAnalysisMetrics {
             ["entitled"] = 0, ["scheduled"] = 0, ["queued"] = 0, ["processing"] = 0, ["retry"] = 0,
             ["failed"] = 0, ["published"] = 0, ["viewed"] = 0, ["insufficient"] = 0, ["linked"] = 0,
             ["cancelled"] = 0, ["unassessed"] = 0, ["due_0900"] = 0, ["ready_0900"] = 0,
-            ["due_0915"] = 0, ["ready_0915"] = 0, ["unknown_zone"] = 0,
+            ["assessed_0900"] = 0, ["assessed_0915"] = 0, ["due_0915"] = 0, ["ready_0915"] = 0, ["unknown_zone"] = 0,
         };
         double oldest = 0;
         DateTime since = now.AddHours(-48);
@@ -72,7 +77,7 @@ internal static class WeeklyAnalysisMetrics {
                 if (row.Status == AnalysisStatus.RetryScheduled) {
                     counts["retry"]++;
                 }
-                oldest = Math.Max(oldest, (now - row.Scheduled).TotalSeconds);
+                oldest = Math.Max(oldest, (now - (row.Retry ?? row.Scheduled)).TotalSeconds);
             }
             if (row.End < since || row.End > now) {
                 continue;
@@ -92,9 +97,9 @@ internal static class WeeklyAnalysisMetrics {
                 if (row.Scheduled <= now) {
                     counts["unassessed"]++;
                 }
-                continue;
+            } else {
+                counts["scheduled"]++;
             }
-            counts["scheduled"]++;
             if (row.Kind == AnalysisKind.Trial) {
                 continue;
             }
@@ -111,6 +116,9 @@ internal static class WeeklyAnalysisMetrics {
                     return;
                 }
                 counts["due_" + label]++;
+                if (row.Prepared) {
+                    counts["assessed_" + label]++;
+                }
                 if (row.Completed <= deadline) {
                     counts["ready_" + label]++;
                 }

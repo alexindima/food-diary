@@ -316,7 +316,12 @@ compare schema, authorization, timeout and server failures. For `fd-ai-readiness
 (over 5% late at 09:15 local time) or `fd-ai-queue` (oldest work over 15 minutes
 and increasing for ten minutes), check scheduler freshness, Hangfire workers,
 expired leases and provider availability. Stale samples stop readiness and
-backlog alerts after 20 minutes. Check the independent job heartbeat first.
+backlog alerts after 20 minutes. With scheduling enabled, fd-ai-stale checks the latest
+sample across workers. If all workers disappear, check the independent job heartbeat.
+Readiness includes unassessed overdue rights until confirmed insufficient. Compare the
+assessed share with readiness among eligible assessed diaries. Deferred retries age from
+the next attempt. Investigate fd-ai-coverage as a bounded history rejection. Affected
+owners are retried on later scans without stopping other owners.
 Review the pilot thresholds after observing normal traffic.
 
 Regenerate the board and rules with `python build_config.py`, then regenerate

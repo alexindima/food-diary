@@ -3091,3 +3091,130 @@ groups:
       notification_title: Растёт время ожидания недельных отчётов
       summary: Растёт время ожидания недельных отчётов
       runbook: infra/observability/README.md
+  - uid: fd-ai-stale
+    title: AI weekly snapshot stale
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cfhlwwx2t4w00a
+      relativeTimeRange:
+        from: 900
+        to: 0
+      model:
+        datasource:
+          type: prometheus
+          uid: cfhlwwx2t4w00a
+        expr: time() - max(fooddiary_ai_weekly_sampled_seconds and (fooddiary_ai_weekly_enabled
+          == 1))
+        instant: true
+        range: false
+        refId: A
+        editorMode: code
+        queryType: instant
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: reduce
+        expression: A
+        reducer: last
+        refId: B
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: threshold
+        expression: B
+        refId: C
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 1200
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    isPaused: false
+    labels:
+      severity: warning
+      service: ai
+    annotations:
+      notification_title: Устарели данные планировщика недельных отчётов
+      summary: Устарели данные планировщика недельных отчётов
+      runbook: infra/observability/README.md
+  - uid: fd-ai-coverage
+    title: AI weekly access history limit
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cfhlwwx2t4w00a
+      relativeTimeRange:
+        from: 900
+        to: 0
+      model:
+        datasource:
+          type: prometheus
+          uid: cfhlwwx2t4w00a
+        expr: sum(increase(fooddiary_ai_weekly_events_total{event="coverage_limit"}[30m]))
+        instant: true
+        range: false
+        refId: A
+        editorMode: code
+        queryType: instant
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: reduce
+        expression: A
+        reducer: last
+        refId: B
+    - refId: C
+      datasourceUid: __expr__
+      relativeTimeRange:
+        from: 0
+        to: 0
+      model:
+        type: threshold
+        expression: B
+        refId: C
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: OK
+    execErrState: Error
+    for: 0m
+    isPaused: false
+    labels:
+      severity: warning
+      service: ai
+    annotations:
+      notification_title: Превышен лимит истории доступа к недельным отчётам
+      summary: Превышен лимит истории доступа к недельным отчётам
+      runbook: infra/observability/README.md

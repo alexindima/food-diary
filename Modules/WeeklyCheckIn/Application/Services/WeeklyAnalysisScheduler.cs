@@ -7,6 +7,8 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 public sealed class WeeklyAnalysisScheduler(
     WeeklyAnalysisOptions options, TimeProvider clock, IUserAnalysisAccess access,
     IWeeklyAnalysisStore store, WeeklyAnalysisRegistry registry, IWeeklyAnalysisReader reader) {
+    public static void Monitor(WeeklyAnalysisOptions schedule) => WeeklyAnalysisMetrics.Monitor(schedule);
+
     public async Task RunAsync(CancellationToken cancellationToken) {
         DateTime now = clock.GetUtcNow().UtcDateTime;
         if (!options.SchedulerEnabled || options.EnabledFromUtc is not { } rollout || rollout.UtcDateTime > now) {
