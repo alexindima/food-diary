@@ -35,6 +35,8 @@ sources:
 ## Source Areas
 
 - `Modules/WeeklyCheckIn/Application`
+- `Modules/WeeklyCheckIn/Application.Abstractions`
+- `Modules/WeeklyCheckIn/PersistenceModel`
 - `Modules/WeeklyCheckIn/Presentation`
 
 ## HTTP Surface
@@ -47,32 +49,34 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 
 ## Boundary Health
 
-- Role: read-composer
+- Role: aggregate-owner
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
-- Declared owned entities: not yet enumerated
-- Public contract files: 0
+- Declared owned entities: WeeklyNutritionAnalysis
+- Public contract files: 1
 - Observed external consumer groups: 2
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 0
-- Interfaces: 0
+- Public contract types: 1
+- Interfaces: 1
 - DTO/read-model/projection types: 0
 - Enums: 0
-- Exported repository-shaped contracts: 0
-- Contracts referencing domain entities: 0
-- No public declaration was found in the mapped abstraction areas.
+- Exported repository-shaped contracts: 1
+- Contracts referencing domain entities: 1
+- `IWeeklyAnalysisStore` references `WeeklyNutritionAnalysis` in `Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs`
+- `interface IWeeklyAnalysisStore`
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 7 of 7 matching test files across 3 layers.
+Showing 8 of 8 matching test files across 3 layers.
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/InvalidCalendarZoneTests.cs`
 - [presentation] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Presentation.Tests/WeeklyCheckInHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/WeeklyCheckInModuleExtractionTests.cs`
+- [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisPeriodTests.cs`
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs`
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.DatedProfile.cs`
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.PeriodBounds.cs`

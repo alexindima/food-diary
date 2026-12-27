@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "optionTypes": 75,
+    "optionTypes": 76,
     "configurationFiles": 8,
     "configurationKeys": 315,
     "environmentVariables": 188
@@ -886,6 +886,14 @@
         "Subject"
       ],
       "path": "Modules/Notifications/Infrastructure/Options/WebPushOptions.cs"
+    },
+    {
+      "type": "WeeklyAnalysisOptions",
+      "section": null,
+      "properties": [
+        "EnabledFromUtc"
+      ],
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs"
     },
     {
       "type": "WeeklyGoalReminderOptions",

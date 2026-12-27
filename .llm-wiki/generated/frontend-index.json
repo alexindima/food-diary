@@ -8466,7 +8466,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 61
+      "line": 63
     },
     {
       "name": "AuthCookieSessionService",
@@ -9706,8 +9706,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4799,
-      "russianProperties": 4799,
+      "englishProperties": 4803,
+      "russianProperties": 4803,
       "countsMatch": true
     },
     {

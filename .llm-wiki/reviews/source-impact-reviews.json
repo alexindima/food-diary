@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "c34e2770bbb8a4da7cce1f403a8bcd333da287acc2190658cb6139f8e9fcb0ff",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:42.259567Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:18.3324958Z"
     },
     {
       "pageId": "module.frontend",
@@ -74,8 +74,8 @@
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "d144b4e134340de92f2253b5240a548d7041131f4a3a80193901c6cca608601b",
-          "reviewReason": "Compared generated user, admin and Telegram contracts with the profile mapper. measurementSystem is optional on profile updates and present in the shared user response. SDK ownership, generation commands and routes are unchanged."
+          "sha256": "be0d4a4c33c69b84e378ad67db2bd0ba3282c5203614b7ae9c971c0ec4513c65",
+          "reviewReason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "b32695b7149b9694dc71a64c516cc6ad929d4c9ee8b73264e0536bf4f03a6904",
-          "reviewReason": "Regenerated user SDK keeps currentPassword as an optional string. Code-based exports omit the field and supply a channel, challenge and code. The SDK remains owned by the API generator."
+          "sha256": "39a7ab4e905e76a5e891736a30612881a25f6fa16ad6741ce4ed17cf3d43a3f0",
+          "reviewReason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply."
         }
       ],
-      "reason": "Regenerated user SDK keeps currentPassword as an optional string. Code-based exports omit the field and supply a channel, challenge and code. The SDK remains owned by the API generator.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:32:37.7486154Z"
+      "reason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:17.8009081Z"
     },
     {
       "pageId": "module.mail-services",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "c34e2770bbb8a4da7cce1f403a8bcd333da287acc2190658cb6139f8e9fcb0ff",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:43.9497618Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:18.5784429Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -131,13 +131,13 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
-          "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
+          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
+          "sha256": "c34e2770bbb8a4da7cce1f403a8bcd333da287acc2190658cb6139f8e9fcb0ff",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:45.4456125Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:18.8295165Z"
     },
     {
       "pageId": "system.architecture",
@@ -172,8 +172,8 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
+          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -182,8 +182,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "c34e2770bbb8a4da7cce1f403a8bcd333da287acc2190658cb6139f8e9fcb0ff",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
-          "reviewReason": "The export module owns code issuance and one-time verification. The user module exposes a narrow read projection and email uses the shared transport boundary. No aggregate ownership or host responsibilities changed."
+          "sha256": "e502a4fb730792ed4e2efcd5e1ab36d5c4abb4ae4d3daf9bcdc65ae6d61c935b",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         }
       ],
-      "reason": "The export module owns code issuance and one-time verification. The user module exposes a narrow read projection and email uses the shared transport boundary. No aggregate ownership or host responsibilities changed.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:24:38.4708621Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:19.0647646Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -213,14 +213,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
-          "reviewReason": "The export infrastructure uses the existing Email.Contracts port and corresponding test projects declare the direct references needed to test dispatch. Regenerated architecture health and checked the dependency matrix for those edges."
+          "sha256": "e502a4fb730792ed4e2efcd5e1ab36d5c4abb4ae4d3daf9bcdc65ae6d61c935b",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         }
       ],
-      "reason": "The export infrastructure uses the existing Email.Contracts port and corresponding test projects declare the direct references needed to test dispatch. Regenerated architecture health and checked the dependency matrix for those edges.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:24:37.8178223Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:19.3265661Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -427,8 +427,8 @@
         },
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
-          "reviewReason": "Verified module ownership and host topology against the updated backend map, composition roots and shared persistence model. The existing service and workflow guidance still applies to prompt storage and billing delivery."
+          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -441,10 +441,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:30.624258Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:19.5709279Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "bf527bf8ad0630e57b98e0c588713ea9b228e5894046127d46b974998492231a",
-          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
+          "sha256": "a3c4a5062d4e9307b7f2e011bdb3d38503e43ac6f34f39752ba257a91cb0a5b7",
+          "reviewReason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply."
         }
       ],
-      "reason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:32:38.2899829Z"
+      "reason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:18.1408133Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -633,19 +633,19 @@
       "sources": [
         {
           "path": "docs/architecture/backend-modules.json",
-          "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
-          "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
+          "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
-          "reviewReason": "Verified explicit project references to email contracts and export testing dependencies with the extraction and project dependency tests. The review procedure and existing production module boundaries still apply."
+          "sha256": "e502a4fb730792ed4e2efcd5e1ab36d5c4abb4ae4d3daf9bcdc65ae6d61c935b",
+          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
         }
       ],
-      "reason": "Verified explicit project references to email contracts and export testing dependencies with the extraction and project dependency tests. The review procedure and existing production module boundaries still apply.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:24:40.5447334Z"
+      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
+      "baseRef": "7a5e63bfa0",
+      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
+      "reviewedAtUtc": "2026-12-27T05:09:19.8310153Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

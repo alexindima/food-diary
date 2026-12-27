@@ -13,7 +13,7 @@
     "docs/**/*.md"
   ],
   "summary": {
-    "dotnetProjects": 490,
+    "dotnetProjects": 494,
     "testProjects": 170,
     "frontendProjects": 5,
     "applicationModules": 0,
@@ -146,6 +146,8 @@
           "Modules/Users/PersistenceModel/FoodDiary.Modules.Users.PersistenceModel.csproj",
           "Modules/Wearables/Domain/FoodDiary.Modules.Wearables.Domain.csproj",
           "Modules/Wearables/PersistenceModel/FoodDiary.Modules.Wearables.PersistenceModel.csproj",
+          "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj",
+          "Modules/WeeklyCheckIn/PersistenceModel/FoodDiary.Modules.WeeklyCheckIn.PersistenceModel.csproj",
           "Modules/WeeklyGoals/Domain/FoodDiary.Modules.WeeklyGoals.Domain.csproj",
           "Modules/WeeklyGoals/PersistenceModel/FoodDiary.Modules.WeeklyGoals.PersistenceModel.csproj",
           "Shared/FoodDiary.Audit.PersistenceModel/FoodDiary.Audit.PersistenceModel.csproj",
@@ -656,6 +658,7 @@
           "Modules/Wearables/Infrastructure/FoodDiary.Modules.Wearables.Infrastructure.csproj",
           "Modules/Wearables/Presentation/FoodDiary.Modules.Wearables.Presentation.csproj",
           "Modules/WeeklyCheckIn/Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj",
+          "Modules/WeeklyCheckIn/Infrastructure/FoodDiary.Modules.WeeklyCheckIn.Infrastructure.csproj",
           "Modules/WeeklyCheckIn/Presentation/FoodDiary.Modules.WeeklyCheckIn.Presentation.csproj",
           "Modules/WeeklyGoals/Infrastructure/FoodDiary.Modules.WeeklyGoals.Infrastructure.csproj",
           "Modules/WeeklyGoals/Presentation/FoodDiary.Modules.WeeklyGoals.Presentation.csproj",
@@ -12890,6 +12893,23 @@
         ]
       },
       {
+        "name": "FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions",
+        "assemblyName": "FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions",
+        "path": "Modules/WeeklyCheckIn/Application.Abstractions/FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj",
+          "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
         "name": "FoodDiary.Modules.WeeklyCheckIn.Application",
         "assemblyName": "FoodDiary.Modules.WeeklyCheckIn.Application",
         "path": "Modules/WeeklyCheckIn/Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj",
@@ -12905,6 +12925,8 @@
           "Modules/Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj",
           "Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Modules/WeeklyCheckIn/Application.Abstractions/FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions.csproj",
+          "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
           "Shared/FoodDiary.Mediator/FoodDiary.Mediator.csproj"
         ],
@@ -12915,6 +12937,76 @@
           },
           {
             "name": "FluentValidation.DependencyInjectionExtensions",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.WeeklyCheckIn.Domain",
+        "assemblyName": "FoodDiary.Modules.WeeklyCheckIn.Domain",
+        "path": "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Shared/FoodDiary.Domain.Primitives/FoodDiary.Domain.Primitives.csproj"
+        ],
+        "packageReferences": []
+      },
+      {
+        "name": "FoodDiary.Modules.WeeklyCheckIn.Infrastructure",
+        "assemblyName": "FoodDiary.Modules.WeeklyCheckIn.Infrastructure",
+        "path": "Modules/WeeklyCheckIn/Infrastructure/FoodDiary.Modules.WeeklyCheckIn.Infrastructure.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Modules/WeeklyCheckIn/Application.Abstractions/FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions.csproj",
+          "Modules/WeeklyCheckIn/Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj",
+          "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj",
+          "Modules/WeeklyCheckIn/PersistenceModel/FoodDiary.Modules.WeeklyCheckIn.PersistenceModel.csproj",
+          "Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Npgsql.EntityFrameworkCore.PostgreSQL",
+            "version": null
+          }
+        ]
+      },
+      {
+        "name": "FoodDiary.Modules.WeeklyCheckIn.PersistenceModel",
+        "assemblyName": "FoodDiary.Modules.WeeklyCheckIn.PersistenceModel",
+        "path": "Modules/WeeklyCheckIn/PersistenceModel/FoodDiary.Modules.WeeklyCheckIn.PersistenceModel.csproj",
+        "sdk": "Microsoft.NET.Sdk",
+        "outputType": "Library",
+        "targetFrameworks": [
+          "net11.0"
+        ],
+        "isTestProject": false,
+        "projectReferences": [
+          "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
+          "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj"
+        ],
+        "packageReferences": [
+          {
+            "name": "Microsoft.EntityFrameworkCore",
+            "version": null
+          },
+          {
+            "name": "Microsoft.EntityFrameworkCore.Relational",
             "version": null
           }
         ]
@@ -13497,6 +13589,9 @@
           "Modules/Users/Infrastructure/FoodDiary.Modules.Users.Infrastructure.csproj",
           "Modules/Wearables/Application.Abstractions/FoodDiary.Modules.Wearables.Application.Abstractions.csproj",
           "Modules/Wearables/Infrastructure/FoodDiary.Modules.Wearables.Infrastructure.csproj",
+          "Modules/WeeklyCheckIn/Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj",
+          "Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj",
+          "Modules/WeeklyCheckIn/Infrastructure/FoodDiary.Modules.WeeklyCheckIn.Infrastructure.csproj",
           "Modules/WeeklyGoals/Application/FoodDiary.Modules.WeeklyGoals.Application.csproj",
           "Modules/WeeklyGoals/Domain/FoodDiary.Modules.WeeklyGoals.Domain.csproj",
           "Modules/WeeklyGoals/Infrastructure/FoodDiary.Modules.WeeklyGoals.Infrastructure.csproj",

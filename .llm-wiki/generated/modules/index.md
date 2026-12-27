@@ -53,5 +53,5 @@ are reported separately; `none observed` never means proven isolation.
 | [Usda](usda.md) | reference-data-owner | 1 | 2 | 1 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Users](users.md) | aggregate-owner | 0 | 1 | 32 | 3 | project-reference-matrix-and-module-boundary-tests |
 | [Wearables](wearables.md) | aggregate-owner | 1 | 1 | 0 | 3 | assembly-isolated |
-| [WeeklyCheckIn](weekly-check-in.md) | read-composer | 4 | 4 | 0 | 2 | project-reference-matrix |
+| [WeeklyCheckIn](weekly-check-in.md) | aggregate-owner | 4 | 4 | 0 | 2 | project-reference-matrix |
 | [WeeklyGoals](weekly-goals.md) | aggregate-owner | 3 | 3 | 0 | 3 | project-reference-matrix |

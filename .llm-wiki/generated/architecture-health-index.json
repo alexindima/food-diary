@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1841,
+    "productionProjectEdges": 1859,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -166,7 +166,7 @@
       "fanIn": 0,
       "fanOut": 4,
       "level": "informational",
-      "role": "read-composer"
+      "role": "aggregate-owner"
     },
     {
       "module": "DailyAdvices",

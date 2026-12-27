@@ -175,14 +175,14 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 152
+- Public contract files: 155
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 152
-- Interfaces: 61
+- Public contract types: 155
+- Interfaces: 62
 - DTO/read-model/projection types: 48
 - Enums: 3
 - Exported repository-shaped contracts: 10
@@ -217,14 +217,14 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserAdminReadModelRepository`
 - `interface IUserAdminReadRepository`
 - `interface IUserAiProfileReadService`
+- `interface IUserAnalysisAccess`
 - `interface IUserAuthenticationIdentityService`
 - `interface IUserAuthenticationRegistrationService`
 - `interface IUserBillingProfileReadModelRepository`
 - `interface IUserBodyMetricHistoryReadService`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCalendarProfileReadService`
-- `interface IUserCleanupService`
-- ... 122 more type(s)
+- ... 125 more type(s)
 
 ## Extraction Readiness
 
@@ -244,7 +244,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 121 matching test files across 6 layers.
+Showing 30 of 122 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`

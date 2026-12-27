@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7952,
+    "productionFiles": 7975,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1126,
@@ -3609,6 +3609,14 @@
       "structuralRiskScore": 0.32
     },
     {
+      "path": "FoodDiary.Infrastructure/Persistence/Composition/WeeklyCheckInCrossModuleRelationships.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
       "path": "FoodDiary.Infrastructure/Persistence/Composition/WeeklyGoalsCrossModuleRelationships.cs",
       "nonBlankLines": 12,
       "decisionPoints": 0,
@@ -3730,11 +3738,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "nonBlankLines": 115,
+      "nonBlankLines": 118,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.3
+      "structuralRiskScore": 2.36
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContextFactory.cs",
@@ -5570,11 +5578,11 @@
     },
     {
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/UserPrivacyHttpResponse.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.4
     },
     {
       "path": "FoodDiary.Telegram.Bot/BotInputParser.cs",
@@ -6026,11 +6034,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "nonBlankLines": 239,
-      "decisionPoints": 2,
+      "nonBlankLines": 243,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.78
+      "structuralRiskScore": 9.36
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiTaskConfigurationExtensions.cs",
@@ -22122,11 +22130,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/user-privacy-http-response.ts",
-      "nonBlankLines": 16,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/verify-email-http-request.ts",
@@ -22450,11 +22458,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "nonBlankLines": 366,
-      "decisionPoints": 22,
+      "nonBlankLines": 370,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 40.32
+      "structuralRiskScore": 43.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth-cookie-session.service.ts",
@@ -23930,27 +23938,27 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/privacy-consent-purpose.ts",
-      "nonBlankLines": 6,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/privacy-consent.facade.ts",
-      "nonBlankLines": 247,
-      "decisionPoints": 45,
+      "nonBlankLines": 252,
+      "decisionPoints": 46,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 72.44
+      "structuralRiskScore": 74.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/privacy-notice-version.ts",
-      "nonBlankLines": 1,
+      "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.02
+      "structuralRiskScore": 0.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/realtime/reconnect-policy.ts",
@@ -56082,11 +56090,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdatePrivacyConsent/UpdatePrivacyConsentCommandHandler.cs",
-      "nonBlankLines": 26,
-      "decisionPoints": 7,
+      "nonBlankLines": 37,
+      "decisionPoints": 12,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.02
+      "structuralRiskScore": 20.74
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommand.cs",
@@ -56745,6 +56753,14 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Users/Contracts/Common/AnalysisCoverage.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
       "path": "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs",
       "nonBlankLines": 32,
       "decisionPoints": 1,
@@ -56834,6 +56850,14 @@
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserAiProfileReadService.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
+      "path": "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
@@ -57217,6 +57241,14 @@
       "structuralRiskScore": 0.22
     },
     {
+      "path": "Modules/Users/Contracts/Common/UserAnalysisAccess.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
       "path": "Modules/Users/Contracts/Common/UserAuthenticationErrors.cs",
       "nonBlankLines": 56,
       "decisionPoints": 1,
@@ -57570,11 +57602,11 @@
     },
     {
       "path": "Modules/Users/Contracts/Models/UserPrivacyStateModel.cs",
-      "nonBlankLines": 2,
+      "nonBlankLines": 3,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
+      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/Users/Contracts/Models/UserRegistrationModel.cs",
@@ -57746,11 +57778,11 @@
     },
     {
       "path": "Modules/Users/Domain.Contracts/Enums/PrivacyConsentPurpose.cs",
-      "nonBlankLines": 6,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Users/Domain.Contracts/Enums/RoleNames.cs",
@@ -57762,11 +57794,11 @@
     },
     {
       "path": "Modules/Users/Domain.Contracts/Privacy/PrivacyNoticeVersions.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/DesiredWaistCm.cs",
@@ -57962,27 +57994,27 @@
     },
     {
       "path": "Modules/Users/Domain/Entities/User.Lifecycle.cs",
-      "nonBlankLines": 58,
+      "nonBlankLines": 60,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.66
+      "structuralRiskScore": 11.7
     },
     {
       "path": "Modules/Users/Domain/Entities/User.Privacy.cs",
-      "nonBlankLines": 41,
-      "decisionPoints": 10,
+      "nonBlankLines": 64,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.82
+      "structuralRiskScore": 32.78
     },
     {
       "path": "Modules/Users/Domain/Entities/User.Profile.cs",
-      "nonBlankLines": 399,
+      "nonBlankLines": 400,
       "decisionPoints": 69,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 111.48
+      "structuralRiskScore": 111.5
     },
     {
       "path": "Modules/Users/Domain/Entities/User.Tdee.cs",
@@ -58441,6 +58473,14 @@
       "structuralRiskScore": 33.6
     },
     {
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserAnalysisAccessService.cs",
+      "nonBlankLines": 43,
+      "decisionPoints": 19,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 29.36
+    },
+    {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserBodyMetricHistoryReadService.cs",
       "nonBlankLines": 84,
       "decisionPoints": 10,
@@ -58474,11 +58514,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserPrivacyStateReader.cs",
-      "nonBlankLines": 18,
+      "nonBlankLines": 20,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.86
+      "structuralRiskScore": 7.9
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs",
@@ -58570,19 +58610,19 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/UsersDbContext.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 18,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.36
     },
     {
       "path": "Modules/Users/Infrastructure/UsersModuleRegistration.cs",
-      "nonBlankLines": 96,
+      "nonBlankLines": 97,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.42
+      "structuralRiskScore": 3.44
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/BodyMetrics/WaistGoalConfiguration.cs",
@@ -58626,11 +58666,11 @@
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserConfiguration.cs",
-      "nonBlankLines": 146,
+      "nonBlankLines": 148,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.92
+      "structuralRiskScore": 2.96
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserGoalRevisionConfiguration.cs",
@@ -58679,6 +58719,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.5
+    },
+    {
+      "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/WeeklyAnalysisWindow.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.3
+    },
+    {
+      "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/WeeklyAnalysisWindowConfiguration.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.3
     },
     {
       "path": "Modules/Users/PersistenceModel/Persistence/Entities/TelegramPremiumTrialRedemption.cs",
@@ -58738,11 +58794,11 @@
     },
     {
       "path": "Modules/Users/Presentation.Contracts/Responses/UserPrivacyHttpResponse.cs",
-      "nonBlankLines": 2,
+      "nonBlankLines": 3,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
+      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/Users/Presentation.Contracts/Responses/WaistGoalHistoryHttpResponse.cs",
@@ -58938,11 +58994,11 @@
     },
     {
       "path": "Modules/Users/Presentation/Mappings/UserPrivacyHttpMappings.cs",
-      "nonBlankLines": 13,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Users/Presentation/Requests/ChangePasswordHttpRequest.cs",
@@ -59593,6 +59649,14 @@
       "structuralRiskScore": 0.16
     },
     {
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
       "path": "Modules/WeeklyCheckIn/Application/AssemblyInfo.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -59649,12 +59713,132 @@
       "structuralRiskScore": 21.1
     },
     {
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisReservation.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.62
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPeriod.cs",
+      "nonBlankLines": 53,
+      "decisionPoints": 14,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 22.06
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
+      "nonBlankLines": 103,
+      "decisionPoints": 29,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 45.56
+    },
+    {
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
       "nonBlankLines": 113,
       "decisionPoints": 19,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 30.76
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisAuthorization.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisBasis.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisKind.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisPeriod.cs",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisStatus.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "nonBlankLines": 82,
+      "decisionPoints": 15,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 24.14
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs",
+      "nonBlankLines": 18,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.36
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
+      "nonBlankLines": 23,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 7.96
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyCheckInDbContext.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/Configurations/WeeklyNutritionAnalysisConfiguration.cs",
+      "nonBlankLines": 40,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.8
+    },
+    {
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/WeeklyCheckInPersistenceModelRegistration.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",

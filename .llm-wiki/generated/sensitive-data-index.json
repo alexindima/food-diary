@@ -6,12 +6,12 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2039,
+    "candidateFields": 2040,
     "credential": 199,
     "identity": 241,
     "health": 963,
     "financial": 211,
-    "privateContent": 425,
+    "privateContent": 426,
     "boundaryFiles": 276,
     "potentialLoggingLeads": 9,
     "externalTransferLeads": 4
@@ -14289,6 +14289,13 @@
       "type": "Guid?",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
       "line": 108
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptVersion",
+      "type": "string?",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 25
     }
   ],
   "boundaryFiles": [
