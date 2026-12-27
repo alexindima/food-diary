@@ -29,7 +29,19 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public string? VerifiedResultJson { get; private set; }
     public string? FactsJson { get; private set; }
     public DateTime? CompletedAtUtc { get; private set; }
-    public DateTime? ViewedAtUtc { get; private init; }
+    public DateTime? ViewedAtUtc { get; private set; }
+
+    public bool MarkViewed(DateTime nowUtc) {
+        DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc));
+        if (Status != AnalysisStatus.Completed || VerifiedResultJson is null) {
+            return false;
+        }
+        if (ViewedAtUtc is null) {
+            ViewedAtUtc = nowUtc;
+            SetModified(nowUtc);
+        }
+        return true;
+    }
 
     private WeeklyNutritionAnalysis() { }
 

@@ -30,6 +30,14 @@ internal static class AnalysisPayload {
     public static string DisplayFacts(PreparedAnalysis prepared) =>
         JsonSerializer.Serialize(new { prepared.CutoffUtc, prepared.Evidence }, Options);
 
+    public static AnalysisEvidence? Evidence(string? displayFacts) {
+        if (displayFacts is null) {
+            return null;
+        }
+        using var document = JsonDocument.Parse(displayFacts);
+        return document.RootElement.GetProperty("evidence").Deserialize<AnalysisEvidence>(Options);
+    }
+
     public static DateTime Cutoff(string displayFacts) {
         using var document = JsonDocument.Parse(displayFacts);
         return document.RootElement.GetProperty("cutoffUtc").GetDateTime();

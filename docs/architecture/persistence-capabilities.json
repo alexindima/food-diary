@@ -1603,7 +1603,7 @@
         "write:WeeklyNutritionAnalysis"
       ],
       "reason": "Enlists the owner context in the shared coordinator. Serializes queue admission with a transaction advisory lock and claims a single due row. Uses bounded work projections and locks the owner before transfer and publication. Commit and retries remain with the coordinator.",
-      "technicalSourceSha256": "7cb122dc439304ed01bdddd473e7ab2321337c55f753dafc49d1576bc967458f"
+      "technicalSourceSha256": "683e98158f1a687d09c4e21cda5ac92809aa1741be0787d701a574323dac8e65"
     },
     "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs": {
       "module": "WeeklyCheckIn",

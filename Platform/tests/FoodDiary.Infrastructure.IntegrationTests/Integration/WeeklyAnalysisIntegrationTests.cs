@@ -22,7 +22,10 @@ using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Infrastructure;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.MarkWeeklyAnalysisViewed;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalysis;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 using FoodDiary.Modules.WeeklyCheckIn.Infrastructure;
@@ -496,6 +499,78 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Empty(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None));
         clock.Now = clock.Now.AddTicks(10);
         Assert.Equal(id, Assert.Single(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None)).ReportId);
+    }
+
+    [RequiresDockerFact]
+    public async Task OwnerRead_ExpiredTrialIsPrivateAndChangingDiaryOnlyMarksOriginalAsStale() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User owner, _) = await SeedDiaryAsync(db, trial: true);
+        User other = Enroll();
+        db.Users.Add(other);
+        await db.SaveChangesAsync();
+        var clock = new Clock(Monday.AddDays(8));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, owner, Week)).TrialId);
+        Assert.True(await ProcessAsync(provider));
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
+        GetWeeklyAnalysisQueryHandler read = ActivatorUtilities.CreateInstance<GetWeeklyAnalysisQueryHandler>(scope.ServiceProvider, access);
+        GetWeeklyAnalysesQueryHandler history = ActivatorUtilities.CreateInstance<GetWeeklyAnalysesQueryHandler>(scope.ServiceProvider, access);
+        MarkWeeklyAnalysisViewedCommandHandler view = ActivatorUtilities.CreateInstance<MarkWeeklyAnalysisViewedCommandHandler>(scope.ServiceProvider, access);
+        CancellationToken token = CancellationToken.None;
+        AnalysisHistory page = (await history.Handle(new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null), token)).Value;
+        Assert.Equal(id, page.Trial!.Id);
+        Assert.Equal(6, page.TrialLoggedDays);
+        Assert.Empty(page.Weeks);
+        Assert.False(page.Trial.Viewed);
+        Assert.True((await read.Handle(new GetWeeklyAnalysisQuery(other.Id.Value, id), token)).IsFailure);
+        Assert.True((await view.Handle(new MarkWeeklyAnalysisViewedCommand(other.Id.Value, id), token)).IsFailure);
+        var request = new GetWeeklyAnalysisQuery(owner.Id.Value, id);
+        AnalysisReport first = (await read.Handle(request, token)).Value;
+        Assert.False(first.DiaryChanged);
+        Assert.False(first.Period.Viewed);
+        Assert.NotEmpty(first.Comparisons);
+        Assert.NotNull(first.Focus);
+
+        var mark = new MarkWeeklyAnalysisViewedCommand(owner.Id.Value, id);
+        DateTime viewed = clock.Now;
+        Assert.True((await view.Handle(mark, token)).IsSuccess);
+        clock.Now = clock.Now.AddDays(2);
+        Assert.True((await view.Handle(mark, token)).IsSuccess);
+        Assert.Equal(viewed, (await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(token)).ViewedAtUtc);
+        using IDisposable change = DomainTime.Override(new Clock(Monday.AddDays(4)));
+        owner.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2300));
+        await db.SaveChangesAsync(token);
+        AnalysisReport changed = (await read.Handle(request, token)).Value;
+        Assert.True(changed.DiaryChanged);
+        Assert.True(changed.Period.Viewed);
+        Assert.Equal(first.Summary, changed.Summary);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+    }
+
+    [RequiresDockerFact]
+    public async Task OwnerRead_HistoryIsBoundedAndSelectedWeekIsIndependentOfCursor() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        User owner = Enroll();
+        owner.SetManualPremiumGrant(Monday.AddDays(84), "History");
+        db.Users.Add(owner);
+        await db.SaveChangesAsync();
+        var clock = new Clock(Monday.AddDays(85));
+        await using ServiceProvider provider = CreateServices(db, clock, Monday);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisScheduler>().RunAsync(CancellationToken.None);
+        GetWeeklyAnalysesQueryHandler history = ActivatorUtilities.CreateInstance<GetWeeklyAnalysesQueryHandler>(
+            scope.ServiceProvider, Substitute.For<ICurrentUserAccessService>());
+        var request = new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null);
+        AnalysisHistory first = (await history.Handle(request, CancellationToken.None)).Value;
+        Assert.Equal(10, first.Weeks.Count);
+        Assert.Equal(Week, first.Selected!.LocalStart);
+        Assert.NotNull(first.NextBefore);
+        AnalysisHistory second = (await history.Handle(request with { Before = first.NextBefore }, CancellationToken.None)).Value;
+        Assert.Equal(2, second.Weeks.Count);
+        Assert.Null(second.NextBefore);
+        Assert.Equal(12, first.Weeks.Concat(second.Weeks).Select(item => item.Id).Distinct().Count());
     }
 
     private static IWeeklyAnalysisClient WeeklyClient() {

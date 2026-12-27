@@ -7,7 +7,33 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.Modules.WeeklyCheckIn.Infrastructure.Persistence;
 
 internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModuleTransactionCoordinator coordinator)
-    : IWeeklyAnalysisStore {
+    : IWeeklyAnalysisStore, IWeeklyAnalysisReader {
+    private IQueryable<WeeklyNutritionAnalysis> Visible(UserId owner) =>
+        context.Reports.AsNoTracking()
+            .Where(row => row.UserId == owner && row.Status != AnalysisStatus.Cancelled);
+
+    private static IQueryable<AnalysisReadRow> Project(IQueryable<WeeklyNutritionAnalysis> rows, bool detail = false) =>
+        rows.Select(row => new AnalysisReadRow(row.Id, row.Basis == AnalysisBasis.Trial, row.Status, row.LocalStart,
+                row.StartUtc, row.EndUtc, row.TimeZoneId, row.ViewedAtUtc, row.TrialReportId, detail ? row.DataVersion : null,
+                row.Language, detail || row.Basis == AnalysisBasis.Trial ? row.FactsJson : null,
+                detail && row.Status == AnalysisStatus.Completed ? row.VerifiedResultJson : null));
+
+    public Task<AnalysisReadRow?> FindReportAsync(UserId owner, Guid id, CancellationToken cancellationToken) =>
+        Project(Visible(owner).Where(row => row.Id == id), detail: true).SingleOrDefaultAsync(cancellationToken);
+
+    public Task<AnalysisReadRow?> ForWeekAsync(UserId owner, DateOnly monday, CancellationToken cancellationToken) =>
+        Project(Visible(owner).Where(row => row.Basis != AnalysisBasis.Trial && row.LocalStart == monday)).SingleOrDefaultAsync(cancellationToken);
+
+    public Task<AnalysisReadRow?> LatestTrialAsync(UserId owner, CancellationToken cancellationToken) =>
+        Project(Visible(owner).Where(row => row.Basis == AnalysisBasis.Trial).OrderByDescending(row => row.StartUtc).ThenBy(row => row.Id))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AnalysisReadRow>> HistoryAsync(
+        UserId owner, DateOnly? before, CancellationToken cancellationToken) =>
+        await Project(Visible(owner).Where(row => row.Basis != AnalysisBasis.Trial && row.Status != AnalysisStatus.LinkedToTrial &&
+                (before == null || row.LocalStart < before))
+            .OrderByDescending(row => row.LocalStart).ThenBy(row => row.Id).Take(11)).ToListAsync(cancellationToken);
+
     public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken) =>
         coordinator.ExecuteAsync(async (transaction, token) => {
             await context.Database.UseTransactionAsync(transaction, token);

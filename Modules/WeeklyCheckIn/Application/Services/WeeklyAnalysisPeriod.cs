@@ -21,6 +21,10 @@ internal sealed record WeeklyAnalysisPeriod {
     public DateTime StartUtc { get; }
     public DateTime EndUtc { get; }
 
+    public static WeeklyAnalysisPeriod? Restore(DateOnly localStart, string zoneId, DateTime start, DateTime end) =>
+        LocalCalendar.TryResolve(zoneId, offsetMinutes: null, out TimeZoneInfo zone)
+            ? new WeeklyAnalysisPeriod(localStart, zone, start, end) : null;
+
     public static WeeklyAnalysisPeriod? Restore(WeeklyNutritionAnalysis report) =>
         LocalCalendar.TryResolve(report.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)
             ? new WeeklyAnalysisPeriod(report.LocalStart, zone, report.StartUtc, report.EndUtc)
