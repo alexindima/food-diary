@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:10.5306948Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "reviewedAtUtc": "2026-12-26T23:21:42.2595670Z"
     },
     {
       "pageId": "module.frontend",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:12.8649815Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "reviewedAtUtc": "2026-12-26T23:21:43.9497618Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -136,8 +136,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
-          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
+          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
+          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:14.8329032Z"
+      "reason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types.",
+      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "reviewedAtUtc": "2026-12-26T23:21:45.4456125Z"
     },
     {
       "pageId": "system.architecture",
@@ -182,8 +182,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "8b9d9496cb7197607c1a990cc952ef6dcb4ac805206185ca6606c772b3d01b1a",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "ea9c8f4f7c2203c076cca2ff9aa84f31a02430e62fcbb0fc4a39d2eaad652f74",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "dfd077a42a763e494b25f9efe1d0cf356f08638beb5a013fb1516bd0f70d375a",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:18.5129774Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
+      "reviewedAtUtc": "2026-12-26T23:21:47.9730025Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -207,20 +207,25 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "98f2968b348e49426c552d4e2a1a18e1104112d44a7eb6934f26a0172d846861",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+        },
+        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
           "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "ea9c8f4f7c2203c076cca2ff9aa84f31a02430e62fcbb0fc4a39d2eaad652f74",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "dfd077a42a763e494b25f9efe1d0cf356f08638beb5a013fb1516bd0f70d375a",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:16.7452558Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:52:54.5672517Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -229,19 +234,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "e820e3b73e4a223341f2acb8d99458428a016a6a720b612dd241f999ae97ab67",
-          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
+          "sha256": "c8c07c972635e38b7e12a6ffa00fc4b6b3d7de880d203233fddf1319a2c908f0",
+          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "6d4d41bffe8034376869a13d003eff41e10724896e2157e4d65fa8ae81791ab5",
-          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
+          "sha256": "b1d58a14b2c30ab5259af77747e8df89a94edc3b19e34c8865b1ed270f993c63",
+          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
         }
       ],
-      "reason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:21.7923623Z"
+      "reason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:52:57.6311579Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -391,19 +396,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "6d4d41bffe8034376869a13d003eff41e10724896e2157e4d65fa8ae81791ab5",
-          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
+          "sha256": "b1d58a14b2c30ab5259af77747e8df89a94edc3b19e34c8865b1ed270f993c63",
+          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1c4f8c05c85f7d927d95256dfa7c22bbe2567dbebabe0abcb9c6e9114c0a4d09",
-          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
+          "sha256": "bac95baab5a5a20af5c087bf1a5a714f4953029f4099096eae82612cae5ffe27",
+          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
         }
       ],
-      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
-      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
-      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
-      "reviewedAtUtc": "2026-12-26T22:47:50.2721386Z"
+      "reason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:52:59.5338679Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -458,8 +463,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "e83da1692d3b261901f8ddfc0a561e413766984e8e9699ca1b5b0afb899f5811",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "cc5ab32f1aafa490e2bd621bba57c600a11caf423174327b190e54d1adda85b7",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         },
         {
           "path": "docker-compose.yml",
@@ -502,10 +507,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:24.7387809Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:01.1463807Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -514,14 +519,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "84a4d3951a8acd9d4357bece1ea3ec63e3b8bbf8e1bb3373d5c95f8cf692cee8",
-          "reviewReason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay."
+          "sha256": "32becd31280279bfe63126f1ad873b3bf155891d498c2084e5b5a0d8f9186714",
+          "reviewReason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields."
         }
       ],
-      "reason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:26.4825609Z"
+      "reason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:03.7648055Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -632,20 +637,25 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "98f2968b348e49426c552d4e2a1a18e1104112d44a7eb6934f26a0172d846861",
+          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
+        },
+        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
           "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "ea9c8f4f7c2203c076cca2ff9aa84f31a02430e62fcbb0fc4a39d2eaad652f74",
-          "reviewReason": "Module tests cover private access, missing rows, canceled queries, serving and measurement conflicts, ordered labels, and rollback. The matrix removes obsolete direct test dependencies."
+          "sha256": "dfd077a42a763e494b25f9efe1d0cf356f08638beb5a013fb1516bd0f70d375a",
+          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
         }
       ],
-      "reason": "Module tests cover private access, missing rows, canceled queries, serving and measurement conflicts, ordered labels, and rollback. The matrix removes obsolete direct test dependencies.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:27.8070075Z"
+      "reason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:07.2357571Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -895,14 +905,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/learning-promotions.json",
-          "sha256": "973b4deb823c3f350ff9b00d81d218b8696f96e03dfdba8d1637d2ffcb9eac09",
-          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
+          "sha256": "ba6f6325e44c2ff2be6ac4dcd4820b2a27aa13ff0a1ba8b23e6eca88e3e316ed",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         }
       ],
-      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
-      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
-      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
-      "reviewedAtUtc": "2026-12-26T22:47:51.6158980Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:13.3835571Z"
     },
     {
       "pageId": "workflow-controlled-repair-loop",
@@ -1316,14 +1326,14 @@
       "sources": [
         {
           "path": ".llm-wiki/knowledge/instruction-outcomes.json",
-          "sha256": "e3293e2bd7b55e8f9ceb59a341d80f13b298a214312e207ccafb2c8fb90f5ad7",
-          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
+          "sha256": "bfd6780370e326ba79ea626ea2c3c42b4029826a6d4101b8ed10d5fa8e61cc89",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         }
       ],
-      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
-      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
-      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
-      "reviewedAtUtc": "2026-12-26T22:47:52.7532914Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:15.4444699Z"
     },
     {
       "pageId": "workflow-integration-scan",
@@ -1358,8 +1368,8 @@
         },
         {
           "path": ".llm-wiki/knowledge/eval-promotions.json",
-          "sha256": "1c1ca7a1f09d7137e7f225c915f574c50700e5f7dc5ddd1830d210e112420cba",
-          "reviewReason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed."
+          "sha256": "b28526b7227b21d1f1fe515c9d7743b51ab6f7e000b15420e1758cbdb65d0c01",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         },
         {
           "path": ".llm-wiki/tools/Complete-LlmWikiTaskWorkspace.ps1",
@@ -1382,10 +1392,10 @@
           "reviewReason": "Reviewed changed evidence, review, CLI and test contracts. Canonicalization preserves real requirement/source/check drift detection and original payload integrity. Recovery validates original logs/command/checkout/fingerprints under an exclusive lease and preserves actual failure codes. UTF-8 and additive progress diagnostics do not promote silence or wrapper success into passing evidence; focused behavior, lease, canonical mapping and execution-result regressions passed."
         }
       ],
-      "reason": "Rebuilt the quality index against the combined tree. Its 7900 production files include the master cycle work and the reviewed module refactor, using unchanged scoring and test-reference rules. The three task completion ledgers only append observations for narrow-module-reads. No promotion decision, instruction policy, evaluation selection or workflow has changed.",
-      "baseRef": "5982d2602d3d78d77503e63238d0792ffdfbf200",
-      "gitHead": "2a1bc96d2311cad260489dc5e9a188d0f2cfc77b",
-      "reviewedAtUtc": "2026-12-26T22:47:53.9036898Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:17.0726326Z"
     },
     {
       "pageId": "workflow-model-routing",
@@ -1514,8 +1524,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "84a4d3951a8acd9d4357bece1ea3ec63e3b8bbf8e1bb3373d5c95f8cf692cee8",
-          "reviewReason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay."
+          "sha256": "32becd31280279bfe63126f1ad873b3bf155891d498c2084e5b5a0d8f9186714",
+          "reviewReason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1528,10 +1538,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "SQL selection is limited to owner or public data. Role access and relationship checks precede target reads. Completion checks job and owner before meals can persist or replay.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:30.8303844Z"
+      "reason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:18.6724910Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1737,8 +1747,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "e83da1692d3b261901f8ddfc0a561e413766984e8e9699ca1b5b0afb899f5811",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "cc5ab32f1aafa490e2bd621bba57c600a11caf423174327b190e54d1adda85b7",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1751,10 +1761,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:34.7748209Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:22.2594904Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2030,8 +2040,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "84a4d3951a8acd9d4357bece1ea3ec63e3b8bbf8e1bb3373d5c95f8cf692cee8",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "32becd31280279bfe63126f1ad873b3bf155891d498c2084e5b5a0d8f9186714",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         },
         {
           "path": "AGENTS.md",
@@ -2039,10 +2049,10 @@
           "reviewReason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:29.2936580Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:09.3332100Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2129,14 +2139,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "1f47c6caba7f6d33725085428b8dd8c2ef455b3ded7bfedb50e126ea2862e59e",
-          "reviewReason": "The module map, capability inventory and generated sources match the owner readers and their consumers."
+          "sha256": "9cdca3eeb024632ec40236122e3e3822ad089e53dacc044cc64e9017355b18ae",
+          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
         }
       ],
-      "reason": "The module map, capability inventory and generated sources match the owner readers and their consumers.",
-      "baseRef": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "gitHead": "3b56b204aa1ea84ea77c3f310e87d9f52fd180ba",
-      "reviewedAtUtc": "2026-12-26T21:32:32.6690722Z"
+      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
+      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
+      "reviewedAtUtc": "2026-12-27T00:53:20.5157509Z"
     },
     {
       "pageId": "workflow.review-diff",

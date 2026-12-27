@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Admin.PersistenceModel;
 using FoodDiary.Modules.Marketing.Domain.Entities.Tracking;
 using FoodDiary.Modules.WeeklyGoals.Domain.Entities;
 using FoodDiary.Modules.Wearables.Domain.Entities;
@@ -37,6 +38,8 @@ namespace FoodDiary.Infrastructure.Persistence;
 public sealed partial class FoodDiaryDbContext : ICompositionReadContext {
     IQueryable<AdminImpersonationSession> ICompositionReadContext.AdminImpersonationSessions => AdminImpersonationSessions.AsNoTracking();
     IQueryable<AdminMcpQaAccount> ICompositionReadContext.AdminMcpQaAccounts => Set<AdminMcpQaAccount>().AsNoTracking();
+    private DbSet<DiaryFeedbackReceipt> DiaryFeedbackReceipts => Set<DiaryFeedbackReceipt>();
+    IQueryable<DiaryFeedbackReceipt> ICompositionReadContext.DiaryFeedbackReceipts => DiaryFeedbackReceipts.AsNoTracking();
     IQueryable<FeatureTester> ICompositionReadContext.FeatureTesters => Set<FeatureTester>().AsNoTracking();
     IQueryable<FeatureRollout> ICompositionReadContext.FeatureRollouts => Set<FeatureRollout>().AsNoTracking();
     IQueryable<AiUsage> ICompositionReadContext.AiUsages => AiUsages.AsNoTracking();

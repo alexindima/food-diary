@@ -16,58 +16,62 @@ public sealed class AdminUserDiaryActivityReader(ICompositionReadContext context
             .SingleOrDefaultAsync(cancellationToken)
         ?? new AdminUserDiaryActivity(0, 0, LastMealAddedAtUtc: null);
 
-    public async Task<IReadOnlyList<UserId>> GetFeedbackCandidateIdsAsync(
-        DateTime registeredSinceUtc,
-        DateTime inactiveThroughUtc,
-        int minimumActiveDays,
-        CancellationToken cancellationToken) {
+    public async Task<AdminDiaryFeedbackAccount?> FindFeedbackAccountAsync(
+        string email, DateTime nowUtc, CancellationToken cancellationToken) {
+        string normalized = email.Trim().ToLowerInvariant();
+        IQueryable<User> accounts = context.Users.AsNoTracking().Where(user =>
+            user.Id != SystemContentOwner.Id && user.DeletedAt == null && user.Email == normalized);
+        IQueryable<User> expired = AdminUserPremiumAccessReader.WithExpiredTrialWithoutSubscription(context, accounts, nowUtc);
+        IQueryable<Meal> meals = context.Meals.AsNoTracking().Where(meal => accounts.Any(user => user.Id == meal.UserId));
+        IQueryable<AdminDiaryFeedbackAccount> query =
+            from user in accounts
+            join activity in SummarizeActivity(meals) on user.Id equals activity.UserId into summaries
+            from summary in summaries.DefaultIfEmpty()
+            select new AdminDiaryFeedbackAccount(user.Id, user.Email, user.Preferences.Language,
+                user.IsActive && user.IsEmailConfirmed && !string.IsNullOrWhiteSpace(user.Email) &&
+                    !context.AdminMcpQaAccounts.AsNoTracking().Any(qa => qa.UserId == user.Id),
+                user.PremiumTrialEndsAtUtc, user.Activity == null ? null : user.Activity.LastActiveAtUtc,
+                new AdminUserDiaryActivity((int?)summary!.MealCount ?? 0, (int?)summary.ActiveDayCount ?? 0,
+                    (DateTime?)summary.LastMealAddedAtUtc),
+                context.DiaryFeedbackReceipts.AsNoTracking().Any(receipt => receipt.UserId == user.Id), expired.AsNoTracking().Any(account => account.Id == user.Id));
+        return await query.SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<AdminDiaryFeedbackAccount>> GetFeedbackCandidatesAsync(
+        AdminDiaryFeedbackCriteria criteria, int limit, CancellationToken cancellationToken) {
+        IQueryable<User> accounts = AdminUserPremiumAccessReader.WithExpiredTrialWithoutSubscription(
+            context, context.Users.AsNoTracking(), criteria.NowUtc);
+        IQueryable<AdminDiaryFeedbackAccount> candidates =
+            from user in accounts
+            join activity in QualifiedActivity(context, criteria) on user.Id equals activity.UserId
+            where !context.AdminMcpQaAccounts.AsNoTracking().Any(qa => qa.UserId == user.Id) &&
+                  !context.DiaryFeedbackReceipts.AsNoTracking().Any(receipt => receipt.UserId == user.Id)
+            orderby user.PremiumTrialEndsAtUtc descending, user.Id
+            select new AdminDiaryFeedbackAccount(user.Id, user.Email, user.Preferences.Language,
+                IsContactable: true, user.PremiumTrialEndsAtUtc, user.Activity == null ? null : user.Activity.LastActiveAtUtc,
+                new AdminUserDiaryActivity(activity.MealCount, activity.ActiveDayCount, activity.LastMealAddedAtUtc),
+                AlreadyRequested: false, ExpiredTrialWithoutSubscription: true);
+        return await candidates.Take(limit).ToListAsync(cancellationToken);
+    }
+
+    internal static IQueryable<User> WithFeedbackActivity(
+        ICompositionReadContext context, IQueryable<User> users, AdminDiaryFeedbackCriteria criteria) =>
+        from user in users
+        join activity in QualifiedActivity(context, criteria) on user.Id equals activity.UserId
+        select user;
+
+    private static IQueryable<DiaryActivityByUser> QualifiedActivity(
+        ICompositionReadContext context, AdminDiaryFeedbackCriteria criteria) {
         IQueryable<User> accounts = context.Users.AsNoTracking().Where(user =>
             user.Id != SystemContentOwner.Id && user.IsActive && user.DeletedAt == null &&
             user.IsEmailConfirmed && !string.IsNullOrWhiteSpace(user.Email) &&
-            user.CreatedOnUtc >= registeredSinceUtc && user.CreatedOnUtc <= inactiveThroughUtc &&
-            (user.Activity == null || user.Activity.LastActiveAtUtc <= inactiveThroughUtc));
+            user.CreatedOnUtc >= criteria.RegisteredSinceUtc && user.CreatedOnUtc <= criteria.InactiveThroughUtc &&
+            (user.Activity == null || user.Activity.LastActiveAtUtc <= criteria.InactiveThroughUtc));
         IQueryable<Meal> meals = from meal in context.Meals.AsNoTracking()
                                  join account in accounts on meal.UserId equals account.Id
                                  select meal;
-
-        return await SummarizeActivity(meals)
-            .Where(activity => activity.ActiveDayCount >= minimumActiveDays &&
-                activity.LastMealAddedAtUtc <= inactiveThroughUtc)
-            .Select(activity => activity.UserId)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<AdminDiaryFeedbackAccount?> GetFeedbackAccountAsync(UserId userId, CancellationToken cancellationToken) =>
-        await ProjectFeedbackAccounts(context.Users.AsNoTracking().Where(user => user.Id == userId && user.DeletedAt == null))
-            .SingleOrDefaultAsync(cancellationToken);
-
-    public async Task<IReadOnlyList<AdminDiaryFeedbackAccount>> GetContactableFeedbackAccountsAsync(
-        IReadOnlyList<UserId> candidateIds, int limit, CancellationToken cancellationToken) {
-        IQueryable<User> candidates = ContactableAccounts().AsNoTracking().Where(user => candidateIds.Contains(user.Id));
-        return await ProjectFeedbackAccounts(candidates.OrderByDescending(user => user.PremiumTrialEndsAtUtc)
-            .ThenBy(user => user.Id).Take(limit)).ToListAsync(cancellationToken);
-    }
-
-    private IQueryable<User> ContactableAccounts() =>
-        context.Users.AsNoTracking().Where(user => user.Id != SystemContentOwner.Id && user.IsActive &&
-            user.DeletedAt == null && user.IsEmailConfirmed && !string.IsNullOrWhiteSpace(user.Email) &&
-            !context.AdminMcpQaAccounts.AsNoTracking().Any(qaAccount => qaAccount.UserId == user.Id));
-
-    private IQueryable<AdminDiaryFeedbackAccount> ProjectFeedbackAccounts(IQueryable<User> accounts) {
-        IQueryable<User> contactable = ContactableAccounts().AsNoTracking();
-        IQueryable<Meal> meals = from meal in context.Meals.AsNoTracking()
-                                 join user in accounts on meal.UserId equals user.Id
-                                 select meal;
-        return from user in accounts
-               join activity in SummarizeActivity(meals) on user.Id equals activity.UserId into summaries
-               from summary in summaries.DefaultIfEmpty()
-               orderby user.PremiumTrialEndsAtUtc descending, user.Id
-               select new AdminDiaryFeedbackAccount(user.Id, user.Email, user.Preferences.Language,
-                   contactable.Any(contact => contact.Id == user.Id),
-                   user.PremiumTrialEndsAtUtc,
-                   user.Activity == null ? null : user.Activity.LastActiveAtUtc,
-                   new AdminUserDiaryActivity((int?)summary!.MealCount ?? 0, (int?)summary.ActiveDayCount ?? 0,
-                       (DateTime?)summary.LastMealAddedAtUtc));
+        return SummarizeActivity(meals).Where(activity =>
+            activity.ActiveDayCount >= criteria.MinimumActiveDays && activity.LastMealAddedAtUtc <= criteria.InactiveThroughUtc);
     }
 
     private static IQueryable<DiaryActivityByUser> SummarizeActivity(IQueryable<Meal> meals) =>

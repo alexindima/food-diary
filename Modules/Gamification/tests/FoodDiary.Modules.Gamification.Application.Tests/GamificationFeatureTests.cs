@@ -1,3 +1,4 @@
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Meals.Application.Queries.ReadDistinctMealDates;
 using FoodDiary.Modules.Meals.Application.Queries.ReadTotalMealCount;
 using FoodDiary.Testing;
@@ -134,8 +135,10 @@ public partial class GamificationFeatureTests {
         Assert.InRange(result.Value.WeeklyAdherence, 0.14, 0.15);
     }
 
-    [Fact]
-    public async Task GetGamificationQueryHandler_WhenProfileFails_ReturnsFailure() {
+    [Theory]
+    [InlineData(null)]
+    [InlineData("FoodDiary/Unknown")]
+    public async Task GetGamificationQueryHandler_WhenProfileFails_ReturnsProfileErrorBeforeCalendarError(string? zone) {
         var userId = UserId.New();
         IUserGamificationProfileReadService userProfileService = Substitute.For<IUserGamificationProfileReadService>();
         userProfileService
@@ -146,10 +149,10 @@ public partial class GamificationFeatureTests {
             CreateStatisticsReadService(),
             userProfileService);
 
-        Result<GamificationModel> result = await service.Handle(new GetGamificationQuery(userId.Value), CancellationToken.None);
+        Result<GamificationModel> result = await service.Handle(new GetGamificationQuery(userId.Value, zone), CancellationToken.None);
 
-        ResultAssert.Failure(result);
-        Assert.Equal("Authentication.InvalidToken", result.Error.Code);
+        Assert.Single(userProfileService.ReceivedCalls());
+        ResultAssert.Failure(result, "Authentication.InvalidToken");
     }
 
     [Fact]
@@ -204,10 +207,12 @@ public partial class GamificationFeatureTests {
         user.UpdateGoals(dailyCalorieTarget: 2000);
         IMealRepository repository = CreateMealRepository([Today], 1);
         IMealNutritionStatisticsReadService statistics = CreateStatisticsReadService([CreateStatisticsBucket(Today, 2000)]);
-        GetGamificationQueryHandler handler = CreateGamificationHandler(repository, statistics, CreateGamificationProfileReadService(user));
+        IAchievementMetricReader metrics = Substitute.For<IAchievementMetricReader>();
+        GetGamificationQueryHandler handler = CreateGamificationHandler(repository, statistics, CreateGamificationProfileReadService(user), metrics: metrics);
 
         GamificationModel model = ResultAssert.Success(await handler.Handle(new GetGamificationQuery(user.Id.Value, zone), CancellationToken.None));
 
+        Assert.Empty(metrics.ReceivedCalls());
         DateTime dayEnd = Today.AddDays(1).AddTicks(-1);
         await repository.Received(1).GetDistinctMealDatesAsync(user.Id, DateTime.UnixEpoch, dayEnd, Arg.Any<CancellationToken>(), TimeZoneInfo.Utc);
         await statistics.Received(1).GetStatisticsAsync(user.Id, Today.AddDays(-6), dayEnd, 1, Arg.Any<CancellationToken>(), TimeZoneInfo.Utc);
@@ -251,12 +256,16 @@ public partial class GamificationFeatureTests {
         IUserGamificationProfileReadService userProfileService, ICurrentUserAccessService? access = null,
         IAchievementBadgeReader? badges = null, IAchievementMetricReader? metrics = null) =>
         new(
-            RequestTestSender.Create(new ReadMealCountQueryHandler(mealRepository), new ReadDistinctMealDatesQueryHandler(mealRepository), new ReadTotalMealCountQueryHandler(mealRepository)),
+            CreateMealActivitySender(mealRepository),
             statisticsReadService,
             userProfileService,
             badges ?? CreateBadgeReader(),
             metrics ?? Substitute.For<IAchievementMetricReader>(),
             new StubDateTimeProvider(), access ?? Substitute.For<ICurrentUserAccessService>());
+
+    private static ISender CreateMealActivitySender(IMealActivityReadRepository repository) =>
+        RequestTestSender.Create(new ReadMealCountQueryHandler(repository), new ReadDistinctMealDatesQueryHandler(repository),
+            new ReadTotalMealCountQueryHandler(repository));
 
     private static IAchievementBadgeReader CreateBadgeReader() {
         IAchievementBadgeReader service = Substitute.For<IAchievementBadgeReader>();

@@ -28,9 +28,9 @@ sources:
 | --- | --- | --- |
 | Dietologist | `EmailTemplates.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:2` |
 | Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:10` |
-| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:6` |
-| Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
-| Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/GetDietologistClientDashboardQueryHandler.cs:7` |
+| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs:8` |
+| Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs:5` |
+| Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:2` |
 
 ## Source Areas
 
@@ -127,15 +127,15 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 37
+- Public contract files: 38
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 37
+- Public contract types: 38
 - Interfaces: 25
-- DTO/read-model/projection types: 10
+- DTO/read-model/projection types: 11
 - Enums: 0
 - Exported repository-shaped contracts: 22
 - Contracts referencing domain entities: 10
@@ -179,13 +179,13 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record AttentionSignalMetricsReadModel`
 - `record AttentionSignalWeightPointReadModel`
 - `record ClientTaskReadModel`
-- ... 7 more type(s)
+- ... 8 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 66 matching test files across 6 layers.
+Showing 30 of 67 matching test files across 6 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DietologistInvitationCurrentUserFlowTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskIdTests.cs`

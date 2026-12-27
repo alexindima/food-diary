@@ -402,10 +402,10 @@
       "module": "Admin",
       "capabilities": [
         "context:Database",
-        "context:DiaryFeedbackReceipts"
+        "entity:DiaryFeedbackReceipt"
       ],
-      "reason": "The adapter checks its owned receipt table for a single recipient or a bounded cohort of IDs. The batch read projects only recipient IDs without tracking. The parameterized conflict-safe insert still runs inside the same caller transaction as the email outbox, so competing confirmations cannot queue a second email.",
-      "technicalSourceSha256": "dc14b3c5156a348f4b39e2e6ef36f1da6d722490644e64558d52827058c933c7"
+      "reason": "The adapter checks its owned receipt table for a single recipient. The composed shortlist excludes existing receipts in SQL. The parameterized conflict-safe insert still runs inside the same caller transaction as the email outbox, so competing confirmations cannot queue a second email.",
+      "technicalSourceSha256": "58f5c688b19092cf67073426688411b7f57f618ed7e48d3f20795a272322abd8"
     },
     "Modules/Admin/Infrastructure/Persistence/AdminUserDataPurgeParticipant.cs": {
       "module": "Admin",
@@ -678,7 +678,7 @@
         "write:DietologistInvitation"
       ],
       "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation responses, revocations and permission updates per client. Creation expires stale offers before replacing them in the same transaction.",
-      "technicalSourceSha256": "24881a85d35c8c03f01ab68839cb75428e11f59124da6fb3661b5f9905763b8b"
+      "technicalSourceSha256": "6b315fa41097ca305a7a62c1dcbe10afcdc98190cdb54ecbb75324fe5a238e8d"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -1425,12 +1425,9 @@
     "Modules/Users/Infrastructure/Persistence/Users/UserAdministrationReadRepository.cs": {
       "module": "Users",
       "capabilities": [
-        "call:User.GetRoleNames",
         "entity:Role",
         "entity:User",
         "entity:UserActivity",
-        "entity:UserNutritionProfile",
-        "entity:UserPreferences",
         "entity:UserRole",
         "tracked:User",
         "tracked:UserRole"
@@ -1654,12 +1651,20 @@
       "module": "ReadModelComposition",
       "capabilities": [
         "entity:AdminMcpQaAccount",
+        "entity:DiaryFeedbackReceipt",
         "entity:Meal",
         "entity:User",
         "entity:UserActivity",
         "entity:UserPreferences"
       ],
-      "reason": "ADR 0038. Admin-only no-tracking activity totals and last entry creation time. The scoped MCP projection reads contact and trial status for one exact account or a bounded set of already screened IDs. It excludes QA accounts before limiting the shortlist and returns scalar metadata without meal contents, credentials, or tracked entities."
+      "reason": "ADR 0038. Admin-only no-tracking activity totals and last entry creation time. The scoped MCP projection reads contact and trial status for one exact account or a bounded shortlist. It applies activity, trial, subscription, QA and receipt predicates before the limit and returns scalar metadata without meal contents, credentials, or tracked entities."
+    },
+    "FoodDiary.ReadModel.Composition/Admin/AdminUserPageReader.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:User"
+      ],
+      "reason": "ADR 0038. The Admin list filters accounts before ordering and paging. Users owns search and column selection. Count, rows and page-only Premium state run as no-tracking reads in one bounded snapshot."
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs": {
       "module": "ReadModelComposition",

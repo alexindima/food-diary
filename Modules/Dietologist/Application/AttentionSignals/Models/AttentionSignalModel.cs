@@ -1,4 +1,4 @@
-namespace FoodDiary.Modules.Dietologist.Application.Models;
+namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 
 public sealed record AttentionSignalModel(
     string Id,

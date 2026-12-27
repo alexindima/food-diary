@@ -1,8 +1,8 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Modules.Dietologist.Application.Models;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Results;
 
-namespace FoodDiary.Modules.Dietologist.Application.Queries.GetAttentionSignals;
+namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.GetAttentionSignals;
 
 public sealed record GetAttentionSignalsQuery(
     Guid? UserId,

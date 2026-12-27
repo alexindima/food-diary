@@ -413,6 +413,24 @@ public partial class DietologistFeatureTests {
             Task.FromResult(_invitations.FirstOrDefault(
                 i => i.ClientUserId == clientUserId && i.Status == DietologistInvitationStatus.Accepted));
 
+        public Task<DietologistDashboardInvitationReadModel?> GetActiveDashboardInvitationAsync(
+            UserId clientUserId,
+            UserId dietologistUserId,
+            CancellationToken cancellationToken = default) {
+            DietologistInvitation? invitation = _invitations.SingleOrDefault(i =>
+                i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId &&
+                i.Status == DietologistInvitationStatus.Accepted);
+            return Task.FromResult(invitation is null ? null : new DietologistDashboardInvitationReadModel(
+                invitation.Id.Value,
+                invitation.ShareMeals,
+                invitation.ShareStatistics,
+                invitation.ShareWeight,
+                invitation.ShareWaist,
+                invitation.ShareGoals,
+                invitation.ShareHydration,
+                invitation.ShareFasting));
+        }
+
         public Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
             UserId clientUserId, UserId dietologistUserId, CancellationToken ct = default) =>
             Task.FromResult(ToReadModel(_invitations.FirstOrDefault(
@@ -956,13 +974,15 @@ DietologistLastName: null,
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class RecordingDashboardSnapshotBuilder(DashboardSnapshotModel snapshot) : IDashboardSnapshotBuilder {
+    private sealed class RecordingDashboardSnapshotBuilder(
+        DashboardSnapshotModel snapshot, Action? onBuilt = null) : IDashboardSnapshotBuilder {
         public DashboardSnapshotRequest? LastRequest { get; private set; }
 
         public Task<Result<DashboardSnapshotModel>> BuildAsync(
             DashboardSnapshotRequest request,
             CancellationToken cancellationToken = default) {
             LastRequest = request;
+            onBuilt?.Invoke();
             return Task.FromResult(Result.Success(snapshot));
         }
     }

@@ -2,7 +2,6 @@ using FoodDiary.Infrastructure.IntegrationTests.Integration;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Domain.Entities;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.ReadModel.Composition.Admin;
 
@@ -59,19 +58,22 @@ public sealed class AdminUserDiaryActivityIntegrationTests(PostgresDatabaseFixtu
         var reader = new AdminUserDiaryActivityReader(context);
         AdminUserDiaryActivity activity = await reader.GetAsync(qualifying.Id, CancellationToken.None);
         AdminUserDiaryActivity emptyActivity = await reader.GetAsync(empty.Id, CancellationToken.None);
-        IReadOnlyList<UserId> candidates = await reader.GetFeedbackCandidateIdsAsync(registeredSince, inactiveThrough, 2, CancellationToken.None);
+        var criteria = new AdminDiaryFeedbackCriteria(nowUtc, registeredSince, inactiveThrough, MinimumActiveDays: 2);
+        IReadOnlyList<AdminDiaryFeedbackAccount> candidates = await reader.GetFeedbackCandidatesAsync(criteria, limit: 10, CancellationToken.None);
 
         Assert.Multiple(
             () => Assert.Equal(new AdminUserDiaryActivity(3, 2, inactiveThrough), activity),
             () => Assert.Equal(new AdminUserDiaryActivity(0, 0, LastMealAddedAtUtc: null), emptyActivity),
             () => Assert.Equal(2, candidates.Count),
-            () => Assert.Contains(qualifying.Id, candidates),
-            () => Assert.Contains(unknownActivity.Id, candidates),
+            () => Assert.Contains(candidates, account => account.UserId == qualifying.Id && account.DiaryActivity == activity &&
+                account.LastActiveAtUtc == inactiveThrough && account.IsContactable && !account.AlreadyRequested && account.ExpiredTrialWithoutSubscription),
+            () => Assert.Contains(candidates, account => account.UserId == unknownActivity.Id && account.LastActiveAtUtc == null),
             () => Assert.Empty(context.ChangeTracker.Entries()));
 
         User AddAccount(DateTime registeredAtUtc, bool confirmed = true) {
             var user = User.Create($"diary-activity-{Guid.NewGuid():N}@example.com", "hash");
             user.SetEmailConfirmed(confirmed);
+            user.StartPremiumTrial(registeredAtUtc, TimeSpan.FromDays(7));
             context.Users.Add(user);
             context.Entry(user).Property(account => account.CreatedOnUtc).CurrentValue = registeredAtUtc;
             return user;

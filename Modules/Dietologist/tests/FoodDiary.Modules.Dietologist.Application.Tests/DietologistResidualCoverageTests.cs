@@ -1,5 +1,6 @@
-using FoodDiary.Application.Contracts.Common.Models;
 using System.Reflection;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
+using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FluentValidation.TestHelper;
@@ -10,7 +11,7 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Commands.BulkCreateRecommendations;
 using FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationComment;
 using FoodDiary.Modules.Dietologist.Application.Models;
-using FoodDiary.Modules.Dietologist.Application.Queries.GetAttentionSignals;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Policies;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetRecommendationComments;
 using FoodDiary.Modules.Dietologist.Application.Services;
 using FoodDiary.Modules.Users.Application.Common;
@@ -27,13 +28,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Tests;
 public sealed class DietologistResidualCoverageTests {
     [Fact]
     public void AttentionSignalSeverityOrdering_UnknownSeverityHasLowestPriority() {
-        MethodInfo method = typeof(GetAttentionSignalsQueryHandler).GetMethod(
-            "SeverityOrder",
-            BindingFlags.NonPublic | BindingFlags.Static)!;
-
-        object? result = method.Invoke(null, ["Unknown"]);
-
-        Assert.Equal(0, result);
+        Assert.Equal(0, AttentionSignalPolicy.SeverityOrder("Unknown"));
     }
 
     [Fact]

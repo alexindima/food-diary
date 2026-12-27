@@ -250,15 +250,15 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 91
+- Public contract files: 95
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 91
-- Interfaces: 18
-- DTO/read-model/projection types: 28
+- Public contract types: 95
+- Interfaces: 19
+- DTO/read-model/projection types: 29
 - Enums: 3
 - Exported repository-shaped contracts: 5
 - Contracts referencing domain entities: 3
@@ -284,6 +284,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `interface IAdminMcpQaAccountRepository`
 - `interface IAdminRetentionReader`
 - `interface IAdminUserDiaryActivityReader`
+- `interface IAdminUserPageReader`
 - `interface IAdminUserPremiumAccessReader`
 - `interface IAdminUserRoleAuditQuery`
 - `interface IAdminUserRoleAuditRepository`
@@ -294,14 +295,13 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `record AdminBillingCancellationReadModel`
 - `record AdminBillingCancellationReasonReadModel`
 - `record AdminBillingCancellationReportReadModel`
-- `record AdminBillingListFilter`
-- ... 61 more type(s)
+- ... 65 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 77 matching test files across 7 layers.
+Showing 30 of 80 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptRevisionIntegrationTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminAchievementDefinitionHandlerTests.cs`

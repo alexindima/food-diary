@@ -16,6 +16,27 @@ namespace FoodDiary.Modules.Gamification.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class ReconcileAchievementsCommandHandlerTests {
+    [Fact]
+    public async Task MissingProfile_CompletesWithoutReadingMetricsOrGrantingBadges() {
+        var userId = UserId.New();
+        ISender activity = Substitute.For<ISender>();
+        IAchievementMetricReader metrics = Substitute.For<IAchievementMetricReader>();
+        IAchievementAwardService awards = Substitute.For<IAchievementAwardService>();
+        IUserGamificationProfileReadService profiles = Substitute.For<IUserGamificationProfileReadService>();
+        profiles.GetGamificationProfileAsync(userId, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<UserGamificationProfileModel>(new Error("Profile.Missing", "Account retired.")));
+        var clock = new StubTimeProvider();
+        ISender handler = RequestTestSender.Create(new ReconcileAchievementsCommandHandler(activity, metrics, awards, profiles, clock));
+
+        DateTime? next = await handler.Send(new ReconcileAchievementsCommand(userId, clock.GetUtcNow().UtcDateTime));
+
+        Assert.Multiple(
+            () => Assert.Null(next),
+            () => Assert.Empty(activity.ReceivedCalls()),
+            () => Assert.Empty(metrics.ReceivedCalls()),
+            () => Assert.Empty(awards.ReceivedCalls()));
+    }
+
     [Theory]
     [InlineData("Asia/Tbilisi", "Asia/Tbilisi", 20, 0)]
     [InlineData("Asia/Kathmandu", "Asia/Kathmandu", 18, 15)]

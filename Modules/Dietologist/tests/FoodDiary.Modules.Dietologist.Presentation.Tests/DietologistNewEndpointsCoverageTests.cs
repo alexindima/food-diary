@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyRecommendations;
 using FoodDiary.Presentation.Api.Tests;
 using FoodDiary.Presentation.Api.Requests;
@@ -12,10 +13,10 @@ using FoodDiary.Modules.Dietologist.Application.Commands.CreateClientTask;
 using FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationComment;
 using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands.CreateRecommendationTemplate;
 using FoodDiary.Modules.Dietologist.Application.Commands.MarkRecommendationRead;
-using FoodDiary.Modules.Dietologist.Application.Commands.SetAttentionSignalState;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState;
 using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands.UpdateRecommendationTemplate;
 using FoodDiary.Modules.Dietologist.Application.Models;
-using FoodDiary.Modules.Dietologist.Application.Queries.GetAttentionSignals;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.GetAttentionSignals;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientTasksForDietologist;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTasks;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetRecommendationComments;

@@ -2,6 +2,7 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Domain.Contracts;
+using FoodDiary.Modules.Billing.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -30,33 +31,21 @@ public sealed class AdminUserPremiumAccessReader(ICompositionReadContext context
         return await snapshots.ToDictionaryAsync(snapshot => snapshot.Id, snapshot => snapshot.Access, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<UserId>> GetExpiredTrialWithoutSubscriptionIdsAsync(
-        DateTime nowUtc, IReadOnlyList<UserId>? includedUserIds, CancellationToken cancellationToken) {
-        IQueryable<User> accounts = context.Users.AsNoTracking().Where(user => user.PremiumTrialEndsAtUtc <= nowUtc);
-        if (includedUserIds is not null) {
-            accounts = accounts.Where(user => includedUserIds.Contains(user.Id));
-        }
-
-        var snapshots =
-            from user in accounts
-            join subscription in context.BillingSubscriptions.AsNoTracking() on user.Id equals subscription.UserId into subscriptions
-            from subscription in subscriptions.DefaultIfEmpty()
-            select new {
-                user.Id,
-                Provider = subscription == null ? null : subscription.Provider,
-                Status = subscription == null ? null : subscription.Status,
-                EndsAt = subscription == null ? (DateTime?)null : subscription.CurrentPeriodEndUtc,
-                HasBillingRole = subscription != null && subscription.PremiumRoleManagedByBilling &&
-                    (user.PremiumAccessEndsAtUtc == null || user.PremiumAccessEndsAtUtc > nowUtc) &&
-                    user.UserRoles.Any(membership => membership.Role.Name == RoleNames.Premium),
-            };
-
-        var matched = new List<UserId>();
-        await foreach (var snapshot in snapshots.AsAsyncEnumerable().WithCancellation(cancellationToken)) {
-            if (!snapshot.HasBillingRole && !BillingPremiumAccessPolicy.GrantsPremiumAccess(snapshot.Status, snapshot.EndsAt, nowUtc, snapshot.Provider)) {
-                matched.Add(snapshot.Id);
-            }
-        }
-        return matched;
+    internal static IQueryable<User> WithExpiredTrialWithoutSubscription(
+        ICompositionReadContext context, IQueryable<User> users, DateTime nowUtc) {
+        IQueryable<BillingSubscription> subscriptions = context.BillingSubscriptions.AsNoTracking();
+        string stars = BillingProviderNames.TelegramStars.ToLowerInvariant();
+        return users.AsNoTracking().Where(user => user.PremiumTrialEndsAtUtc <= nowUtc &&
+            !subscriptions.Where(subscription => subscription.UserId == user.Id)
+                .Select(subscription => new BillingPremiumAccessFacts {
+#pragma warning disable MA0011 // The SQL provider translates only the parameterless lower-case operation.
+                    Status = subscription.Status.Trim().ToLower(),
+                    IsTelegramStars = subscription.Provider.ToLower() == stars,
+#pragma warning restore MA0011
+                    HasCurrentPeriod = subscription.CurrentPeriodEndUtc > nowUtc,
+                }).Any(BillingPremiumAccessPolicy.GrantsAccess) &&
+            !(subscriptions.Any(subscription => subscription.UserId == user.Id && subscription.PremiumRoleManagedByBilling) &&
+              (user.PremiumAccessEndsAtUtc == null || user.PremiumAccessEndsAtUtc > nowUtc) &&
+              user.UserRoles.Any(membership => membership.Role.Name == RoleNames.Premium)));
     }
 }

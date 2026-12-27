@@ -37,13 +37,13 @@ public sealed class GetDietologistClientDashboardQueryHandler(
             return UserIdParser.ToFailure<DashboardSnapshotModel>(clientResult);
         }
 
-        Result<DietologistPermissionsReadModel> permissionsResult = await accessService.GetPermissionsAsync(
+        Result<DietologistDashboardAccess> accessResult = await accessService.GetAccessAsync(
             dietologistResult.Value, clientResult.Value, cancellationToken);
-        if (permissionsResult.IsFailure) {
-            return Result.Failure<DashboardSnapshotModel>(permissionsResult.Error);
+        if (accessResult.IsFailure) {
+            return Result.Failure<DashboardSnapshotModel>(accessResult.Error);
         }
 
-        DietologistPermissionsReadModel permissions = permissionsResult.Value;
+        DietologistDashboardAccess access = accessResult.Value;
         Result<DashboardSnapshotModel> dashboardResult = await snapshotBuilder.BuildAsync(
             new DashboardSnapshotRequest(
                 query.ClientUserId,
@@ -54,12 +54,12 @@ public sealed class GetDietologistClientDashboardQueryHandler(
                 query.Page,
                 query.PageSize,
                 new DashboardSnapshotSections(
-                    permissions.ShareStatistics,
-                    permissions.ShareMeals,
-                    permissions.ShareWeight,
-                    permissions.ShareWaist,
-                    permissions.ShareHydration,
-                    permissions.ShareFasting,
+                    access.Statistics,
+                    access.Meals,
+                    access.Weight,
+                    access.Waist,
+                    access.Hydration,
+                    access.Fasting,
                     IncludeAdvice: false,
                     IncludeLayout: false,
                     IncludeExercise: false,
@@ -71,11 +71,18 @@ public sealed class GetDietologistClientDashboardQueryHandler(
             return dashboardResult;
         }
 
+        // Recheck after BuildAsync has left its repeatable-read snapshot.
+        Result current = await accessService.EnsureCurrentAsync(
+            dietologistResult.Value, clientResult.Value, access, cancellationToken);
+        if (current.IsFailure) {
+            return Result.Failure<DashboardSnapshotModel>(current.Error);
+        }
+
         await RecordRequiredAccessAuditAsync(
             dietologistResult.Value,
             query.ClientUserId,
             cancellationToken);
-        return Result.Success(ApplyPermissions(dashboardResult.Value, permissions));
+        return Result.Success(DietologistDashboardProjection.Create(dashboardResult.Value, access));
     }
 
     private async Task RecordRequiredAccessAuditAsync(
@@ -91,60 +98,5 @@ public sealed class GetDietologistClientDashboardQueryHandler(
             metadata: null,
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-    }
-
-    private static DashboardSnapshotModel ApplyPermissions(
-        DashboardSnapshotModel dashboard,
-        DietologistPermissionsReadModel permissions) =>
-        dashboard with {
-            DailyGoal = permissions.ShareStatistics && permissions.ShareGoals ? dashboard.DailyGoal : 0,
-            WeeklyCalorieGoal = permissions.ShareStatistics && permissions.ShareGoals ? dashboard.WeeklyCalorieGoal : 0,
-            Statistics = permissions.ShareStatistics
-                ? dashboard.Statistics with {
-                    ProteinGoal = permissions.ShareGoals ? dashboard.Statistics.ProteinGoal : null,
-                    FatGoal = permissions.ShareGoals ? dashboard.Statistics.FatGoal : null,
-                    CarbGoal = permissions.ShareGoals ? dashboard.Statistics.CarbGoal : null,
-                    FiberGoal = permissions.ShareGoals ? dashboard.Statistics.FiberGoal : null,
-                }
-                : new DashboardStatisticsModel(
-                    TotalCalories: 0,
-                    AverageProteins: 0,
-                    AverageFats: 0,
-                    AverageCarbs: 0,
-                    AverageFiber: 0,
-                    ProteinGoal: null,
-                    FatGoal: null,
-                    CarbGoal: null,
-                    FiberGoal: null),
-            WeeklyCalories = FilterWeeklyCalories(dashboard.WeeklyCalories, permissions),
-            Weight = permissions.ShareWeight
-                ? dashboard.Weight with { DesiredWeightKg = permissions.ShareGoals ? dashboard.Weight.DesiredWeightKg : null }
-                : new DashboardWeightModel(Latest: null, Previous: null, DesiredWeightKg: null),
-            Waist = permissions.ShareWaist
-                ? dashboard.Waist with { DesiredWaistCm = permissions.ShareGoals ? dashboard.Waist.DesiredWaistCm : null }
-                : new DashboardWaistModel(Latest: null, Previous: null, DesiredWaistCm: null),
-            Meals = permissions.ShareMeals ? dashboard.Meals : new DashboardMealsModel([], 0),
-            Hydration = permissions.ShareHydration && dashboard.Hydration is not null
-                ? dashboard.Hydration with { GoalMl = permissions.ShareGoals ? dashboard.Hydration.GoalMl : null }
-                : null,
-            Advice = null,
-            HydrationHistory = permissions.ShareHydration ? dashboard.HydrationHistory : null,
-            CurrentFastingSession = permissions.ShareFasting ? dashboard.CurrentFastingSession : null,
-            WeightTrend = permissions.ShareWeight ? dashboard.WeightTrend : [],
-            WaistTrend = permissions.ShareWaist ? dashboard.WaistTrend : [],
-            DashboardLayout = null,
-            CaloriesBurned = 0,
-            TdeeInsight = null,
-            CurrentCycle = null,
-        };
-
-    private static IReadOnlyList<DailyCaloriesModel> FilterWeeklyCalories(
-        IReadOnlyList<DailyCaloriesModel> days, DietologistPermissionsReadModel permissions) {
-        if (!permissions.ShareStatistics) {
-            return [];
-        }
-
-        return permissions.ShareGoals ? days : [.. days.Select(day =>
-            new DailyCaloriesModel(day.Date, day.Calories, day.Proteins, day.Fats, day.Carbs, day.Fiber))];
     }
 }

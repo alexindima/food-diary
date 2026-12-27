@@ -1,15 +1,16 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
-using FoodDiary.Modules.Users.Contracts.Common;
-using System.Globalization;
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
-using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Policies;
 using FoodDiary.Modules.Dietologist.Application.Common;
+using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
-namespace FoodDiary.Modules.Dietologist.Application.Commands.SetAttentionSignalState;
+namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState;
 
 public sealed class SetAttentionSignalStateCommandHandler(
     IDietologistInvitationReadModelRepository invitationRepository,
@@ -45,23 +46,13 @@ public sealed class SetAttentionSignalStateCommandHandler(
             return Result.Failure(accessResult.Error);
         }
 
-        bool snooze = string.Equals(command.Action, "Snooze", StringComparison.OrdinalIgnoreCase);
-        DateTime? snoozedUntilUtc = command.SnoozedUntilUtc?.ToUniversalTime();
-        if (snooze && snoozedUntilUtc <= timeProvider.GetUtcNow().UtcDateTime) {
-            return Result.Failure(Errors.Validation.Invalid(
-                nameof(command.SnoozedUntilUtc),
-                "Snooze end must be in the future."));
+        Result<AttentionSignalState> state = AttentionSignalStatePolicy.Decide(command, timeProvider.GetUtcNow().UtcDateTime);
+        if (state.IsFailure) {
+            return Result.Failure(state.Error);
         }
 
-        string? metadata = snoozedUntilUtc?.ToString("O", CultureInfo.InvariantCulture);
-        await auditWriter.AddAsync(
-            dietologistIdResult.Value,
-            clientId.Value,
-            snooze ? "dietologist.attention.snoozed" : "dietologist.attention.acknowledged",
-            "AttentionSignal",
-            command.SignalId,
-            metadata,
-            cancellationToken);
+        await AttentionSignalAudit.RecordAsync(
+            auditWriter, dietologistIdResult.Value, clientId, command.SignalId, state.Value, cancellationToken);
         return Result.Success();
     }
 }

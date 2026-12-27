@@ -107,6 +107,12 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
         return await GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Accepted, asTracking, cancellationToken);
     }
 
+    public Task<DietologistDashboardInvitationReadModel?> GetActiveDashboardInvitationAsync(
+        UserId clientUserId,
+        UserId dietologistUserId,
+        CancellationToken cancellationToken = default) =>
+        readModels.GetActiveDashboardInvitationAsync(clientUserId, dietologistUserId, cancellationToken);
+
     public Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
         UserId clientUserId,
         UserId dietologistUserId,

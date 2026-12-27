@@ -495,7 +495,13 @@ public partial class DietologistFeatureTests {
         var invRepo = new InMemoryInvitationRepository();
         invRepo.Seed(invitation);
 
-        var snapshotBuilder = new RecordingDashboardSnapshotBuilder(CreateDashboardSnapshot());
+        DashboardSnapshotModel snapshot = CreateDashboardSnapshot() with {
+            Hydration = new HydrationDailyModel(DateTime.UtcNow, 250, 2500),
+            HydrationHistory = new DashboardHydrationHistoryModel([], HasMore: true),
+            CaloriesBurned = 300,
+            CycleHidden = true,
+        };
+        var snapshotBuilder = new RecordingDashboardSnapshotBuilder(snapshot);
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(dietologistId, "diet@example.com"));
         GetDietologistClientDashboardQueryHandler handler = CreateGetClientDashboardHandler(invRepo, snapshotBuilder, userRepo);
@@ -511,11 +517,14 @@ public partial class DietologistFeatureTests {
         Assert.Equal(0, result.Value.Statistics.TotalCalories);
         Assert.Null(result.Value.Weight.Latest);
         Assert.Null(result.Value.Hydration);
+        Assert.Null(result.Value.HydrationHistory);
+        Assert.Equal(0, result.Value.CaloriesBurned);
+        Assert.False(result.Value.CycleHidden);
         DashboardSnapshotRequest request = Assert.IsType<DashboardSnapshotRequest>(snapshotBuilder.LastRequest);
-        Assert.NotNull(request.Sections);
-        Assert.True(request.Sections.IncludeMeals);
-        Assert.False(request.Sections.IncludeStatistics);
-        Assert.False(request.Sections.IncludeWeight);
+        Assert.Equal(new DashboardSnapshotSections(
+            IncludeStatistics: false, IncludeMeals: true, IncludeWeight: false, IncludeWaist: false,
+            IncludeHydration: false, IncludeFasting: false, IncludeAdvice: false, IncludeLayout: false,
+            IncludeExercise: false, IncludeTdee: false, IncludeCycle: false), request.Sections);
         Assert.Equal(dateTo, request.DateTo?.Date);
     }
 
