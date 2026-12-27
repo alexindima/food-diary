@@ -10,7 +10,7 @@ import type { ProductHttpResponse } from '../../src/app/shared/api/sdk/generated
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
 import type { WeeklyAnalysisSummaryHttpResponse } from '../../src/app/shared/api/sdk/generated/model/weekly-analysis-summary-http-response';
 import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
-import { installNotificationHubAsync, installVerificationHubAsync } from '../support/auth-flow-fixtures';
+import { installClientAuthApiAsync, installNotificationHubAsync, installVerificationHubAsync } from '../support/auth-flow-fixtures';
 import {
     createBillingOverview,
     createClientApiResponse,
@@ -326,6 +326,60 @@ async function mockWeeklyReportAsync(page: Page): Promise<{ views: number; monda
     });
     return state;
 }
+
+test('weekly AI link survives sign-in and opens the precise trial period', async ({ page }) => {
+    const id = '00000000-0000-4000-8000-000000000731';
+    const target = `/weekly-check-in?analysisId=${id}`;
+    const auth = await installClientAuthApiAsync(page, createUser());
+    await page.route('**/api/v1/auth/login', async route => {
+        auth.authenticated = true;
+        await route.fulfill(jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: ['User'], user: auth.user }));
+    });
+    await page.route('**/api/v1/weekly-**', async route => {
+        const request = route.request();
+        await route.fulfill(createClientApiResponse(fixtureContract, request.method(), new URL(request.url()).pathname));
+    });
+    const base = `**/api/v1/weekly-check-in/analyses/${id}`;
+    await page.route(base, async route =>
+        route.fulfill(
+            jsonResponse({
+                period: {
+                    id,
+                    trial: true,
+                    status: 'ready',
+                    viewed: true,
+                    localStart: '2026-03-11',
+                    localEnd: '2026-03-18',
+                    startUtc: '2026-03-11T13:45:00Z',
+                    endUtc: '2026-03-18T13:45:00Z',
+                    timeZoneId: 'UTC',
+                },
+                diaryChanged: false,
+                summary: 'Trial report from notification',
+                strengths: [],
+                recommendations: [],
+                observations: [],
+                loggedDays: 8,
+                comparableDays: 5,
+                limited: false,
+                comparisons: [],
+            }),
+        ),
+    );
+    await page.goto(target);
+    await expect(page).toHaveURL(url => url.searchParams.get('returnUrl') === target);
+    await page.getByLabel('Email', { exact: true }).fill('weekly@example.test');
+    await page.getByTestId('password-entry').click();
+    await page.getByLabel('Password', { exact: true }).fill('SyntheticPassword123!');
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
+    await expect(page).toHaveURL(target);
+    const report = page.locator('fd-analysis-report article');
+    await expect(report).toContainText('Trial report from notification');
+    await expect(report).toContainText('Mar 11, 2026');
+    await expect(report).toContainText('Mar 18, 2026');
+    await page.reload();
+    await expect(report).toContainText('Trial report from notification');
+});
 
 test.describe('weekly AI', () => {
     for (const language of ['ru', 'en'] as const) {

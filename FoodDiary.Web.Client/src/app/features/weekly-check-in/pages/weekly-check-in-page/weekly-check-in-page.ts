@@ -126,7 +126,7 @@ export class WeeklyCheckInPageComponent {
         this.selectedWeek.set(date);
         void this.router?.navigate([], {
             relativeTo: this.route,
-            queryParams: { weekStart: formatDateInputValue(date) },
+            queryParams: { weekStart: formatDateInputValue(date), analysisId: null },
             queryParamsHandling: 'merge',
             replaceUrl: true,
         });

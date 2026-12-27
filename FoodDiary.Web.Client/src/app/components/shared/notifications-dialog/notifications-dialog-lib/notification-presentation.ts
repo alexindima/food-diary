@@ -70,6 +70,7 @@ const PRESENTATIONS: Readonly<Record<KnownNotificationCode, NotificationPresenta
     FastingWindowStarted: GENERIC_PRESENTATION,
     FastingCheckInReminder: GENERIC_PRESENTATION,
     WeeklyCheckIn: GENERIC_PRESENTATION,
+    WeeklyNutritionAnalysisReady: { ...GENERIC_PRESENTATION, hasAccentIcon: true, icon: 'auto_awesome' },
     WeeklyGoalReminder: GENERIC_PRESENTATION,
     MealReminder: { ...GENERIC_PRESENTATION, hasAccentIcon: true, icon: 'restaurant' },
     WeightReminder: { ...GENERIC_PRESENTATION, hasAccentIcon: true, icon: 'monitor_weight' },

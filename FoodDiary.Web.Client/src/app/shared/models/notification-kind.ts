@@ -17,6 +17,7 @@ const KNOWN_NOTIFICATION_CODES = [
     'FastingWindowStarted',
     'FastingCheckInReminder',
     'WeeklyCheckIn',
+    'WeeklyNutritionAnalysisReady',
     'WeeklyGoalReminder',
     'MealReminder',
     'WeightReminder',

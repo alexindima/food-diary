@@ -1,15 +1,16 @@
+@if (vm.linkProblem()) {
+    <p role="status">{{ 'WEEKLY_CHECK_IN.ANALYSIS.UNAVAILABLE_LINK' | translate }}</p>
+}
+<fd-analysis-report />
 @if (vm.history.error()) {
     <fd-ui-button variant="secondary" (click)="vm.history.reload()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.RETRY' | translate }}</fd-ui-button>
 } @else if (vm.data(); as records) {
-    @if (!vm.past() && records.selected?.status === 'ready' && !records.selected?.trial) {
+    @if (vm.previousReady()) {
         <fd-ui-button variant="secondary" icon="auto_awesome" [fullWidth]="true" (click)="select(vm.lookup())">{{
             'WEEKLY_CHECK_IN.ANALYSIS.PREVIOUS' | translate
         }}</fd-ui-button>
     }
-    @if (records.trial) {
-        <fd-analysis-trial />
-    }
-    <fd-analysis-report />
+    <fd-analysis-trial />
     @if (records.weeks.length) {
         <fd-analysis-history (chooseWeek)="select($event)" />
     }

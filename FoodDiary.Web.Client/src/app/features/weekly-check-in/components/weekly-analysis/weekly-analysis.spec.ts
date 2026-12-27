@@ -1,6 +1,7 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
+import { BehaviorSubject, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -41,6 +42,8 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
     fixture: ComponentFixture<WeeklyAnalysisComponent>;
     host: HTMLElement;
     week: WritableSignal<CalendarDate>;
+    route: BehaviorSubject<ParamMap>;
+    selectedWeek: WritableSignal<Date>;
     api: {
         history: Mock<() => Observable<AnalysisHistory>>;
         report: Mock<() => Observable<AnalysisReport>>;
@@ -49,12 +52,15 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
 } {
     const api = { history: vi.fn(() => of(history)), report: vi.fn(() => of(report)), markViewed: vi.fn(() => of(undefined)) };
     const week = signal(calendarDate(period.localStart));
+    const selectedWeek = signal(new Date('2026-03-23T00:00:00'));
+    const route = new BehaviorSubject(convertToParamMap({}));
     TestBed.configureTestingModule({
         imports: [WeeklyAnalysisComponent],
         providers: [
             provideTranslateTesting(),
             WeeklyAnalysisFacade,
-            { provide: WeeklyCheckInFacade, useValue: { selectedWeekStartIso: week, isSelectedWeekPast: signal(true) } },
+            { provide: ActivatedRoute, useValue: { queryParamMap: route } },
+            { provide: WeeklyCheckInFacade, useValue: { selectedWeek, selectedWeekStartIso: week, isSelectedWeekPast: signal(true) } },
             { provide: WeeklyAnalysisService, useValue: api },
         ],
     });
@@ -63,8 +69,52 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
     if (!(host instanceof HTMLElement)) {
         throw new Error('Expected a rendered weekly analysis component');
     }
-    return { fixture, api, host, week };
+    return { fixture, api, host, week, route, selectedWeek };
 }
+describe('Weekly report links', () => {
+    const id = '00000000-0000-4000-8000-000000000721';
+    it.each([true, false])('uses the exact linked report outside the history page, trial=%s', async trial => {
+        const { api, host, fixture, route, selectedWeek } = setup(analysisHistoryFromSdk({ weeks: [] }));
+        route.next(convertToParamMap({ analysisId: id }));
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: { ...period, id, trial } })));
+        await fixture.whenStable();
+        expect(api.report).toHaveBeenCalledExactlyOnceWith(id);
+        expect(api.markViewed).toHaveBeenCalledExactlyOnceWith(id);
+        expect(host.textContent).toContain('One focus');
+        expect(selectedWeek()).toEqual(new Date(trial ? '2026-03-23T00:00:00' : '2026-03-16T00:00:00'));
+    });
+    it('never substitutes another ready report for a deleted, foreign or malformed ID', async () => {
+        const { api, host, fixture, route } = setup();
+        route.next(convertToParamMap({ analysisId: id }));
+        api.report.mockReturnValueOnce(throwError(() => new Error('404')));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('UNAVAILABLE_LINK');
+        route.next(convertToParamMap({ analysisId: '../another' }));
+        await fixture.whenStable();
+        expect(api.report).toHaveBeenCalledTimes(1);
+        expect(host.querySelector('footer')).toBeNull();
+        expect(api.markViewed).not.toHaveBeenCalled();
+    });
+    it('ignores the old ID when another notification opens on the same route', async () => {
+        const { fixture, api, route, host } = setup();
+        const pending = new Subject<AnalysisReport>();
+        api.report.mockReturnValueOnce(pending);
+        route.next(convertToParamMap({ analysisId: id }));
+        fixture.detectChanges();
+        await vi.waitFor(() => {
+            expect(api.report).toHaveBeenCalledWith(id);
+        });
+        const next = '00000000-0000-4000-8000-000000000722';
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, summary: 'Later', period: { ...period, id: next } })));
+        route.next(convertToParamMap({ analysisId: next }));
+        fixture.detectChanges();
+        pending.next(analysisReportFromSdk({ ...report, period: { ...period, id } }));
+        pending.complete();
+        await fixture.whenStable();
+        expect(host.textContent).toContain('Later');
+        expect(api.markViewed).toHaveBeenCalledExactlyOnceWith(next);
+    });
+});
 describe('Weekly analysis', () => {
     it('renders text, app facts, changes, only populated sections and the disclaimer before marking viewed', async () => {
         const { fixture, api, host } = setup();

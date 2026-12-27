@@ -3524,6 +3524,7 @@
     },
     "WEEKLY_CHECK_IN": {
         "ANALYSIS": {
+            "UNAVAILABLE_LINK": "This report is unavailable. You can choose another week.",
             "TITLE": "AI nutrition analysis",
             "PREVIOUS": "Last week’s AI analysis is ready",
             "TRIAL": "Trial period",

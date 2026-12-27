@@ -1,9 +1,11 @@
-import { afterRenderEffect, computed, DestroyRef, inject, Injectable, linkedSignal } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, EMPTY } from 'rxjs';
+import { afterRenderEffect, computed, DestroyRef, effect, inject, Injectable, linkedSignal } from '@angular/core';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, EMPTY, map, of } from 'rxjs';
 
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
+import { entityId } from '../../../shared/models/semantics/entity-id';
 import { WeeklyAnalysisService } from '../api/weekly-analysis.service';
 import { WeeklyCheckInFacade } from './weekly-check-in.facade';
 
@@ -22,6 +24,18 @@ export class WeeklyAnalysisFacade {
     private readonly checkIn = inject(WeeklyCheckInFacade);
     private readonly service = inject(WeeklyAnalysisService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly route = inject(ActivatedRoute, { optional: true });
+    private readonly router = inject(Router, { optional: true });
+    private readonly requested = toSignal(this.route?.queryParamMap.pipe(map(params => params.get('analysisId'))) ?? of(null), {
+        initialValue: null,
+    });
+    public readonly linked = computed(() => this.requested() !== null);
+    private readonly linkId = computed(() => {
+        const id = this.requested();
+        return id !== null && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu.test(id)
+            ? entityId<'weekly-analysis'>(id.toLowerCase())
+            : undefined;
+    });
     public readonly week = this.checkIn.selectedWeekStartIso;
     public readonly past = this.checkIn.isSelectedWeekPast;
 
@@ -31,6 +45,10 @@ export class WeeklyAnalysisFacade {
         stream: ({ params }) => this.service.history(params),
     });
     public readonly data = computed(() => (this.history.hasValue() ? this.history.value() : undefined));
+    public readonly previousReady = computed(() => {
+        const selected = this.data()?.selected;
+        return !this.linked() && !this.past() && selected?.status === 'ready' && !selected.trial;
+    });
     public readonly before = linkedSignal({ source: this.week, computation: (): CalendarDate | undefined => undefined });
     public readonly older = rxResource({
         params: () => (this.before() === undefined ? undefined : { week: this.lookup(), before: this.before() }),
@@ -40,7 +58,7 @@ export class WeeklyAnalysisFacade {
     public readonly trialOpen = linkedSignal(
         () => this.past() && this.data()?.selected?.trial === true && this.data()?.selected?.status === 'ready',
     );
-    public readonly active = computed(() => {
+    private readonly selection = computed(() => {
         if (this.trialOpen()) {
             return this.data()?.trial;
         }
@@ -48,9 +66,15 @@ export class WeeklyAnalysisFacade {
         return this.past() && selected?.trial !== true ? selected : null;
     });
     public readonly details = rxResource({
-        params: () => (this.active()?.status === 'ready' ? this.active()?.id : undefined),
+        params: () => (this.linked() ? this.linkId() : this.selection()?.status === 'ready' ? this.selection()?.id : undefined),
         stream: ({ params }) => this.service.report(params),
     });
+    private readonly linkedPeriod = computed(() => {
+        const period = this.details.hasValue() ? this.details.value().period : null;
+        return period?.id === this.linkId() ? period : null;
+    });
+    public readonly active = computed(() => (this.linked() ? this.linkedPeriod() : this.selection()));
+    public readonly linkProblem = computed(() => this.linked() && !this.details.isLoading() && this.linkedPeriod() === null);
     public readonly report = computed(() => {
         const report = this.details.hasValue() ? this.details.value() : undefined;
         return report?.period.status === 'ready' && report.period.id === this.active()?.id ? report : null;
@@ -67,7 +91,28 @@ export class WeeklyAnalysisFacade {
                   { key: 'FOCUS', items: report.focus === null ? [] : [report.focus] },
               ].filter(section => section.items.length > 0);
     });
+    public toggleTrial(): void {
+        this.trialOpen.set(this.active()?.trial !== true);
+        if (this.linked()) {
+            void this.router?.navigate([], {
+                relativeTo: this.route,
+                queryParams: { analysisId: null, weekStart: this.week() },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
+        }
+    }
+
     public constructor() {
+        effect(() => {
+            const period = this.linkedPeriod();
+            if (period !== null && !period.trial) {
+                const start = parseLocalDateInputValue(period.localStart);
+                if (start !== null) {
+                    this.checkIn.selectedWeek.set(start);
+                }
+            }
+        });
         afterRenderEffect(() => {
             const period = this.report()?.period;
             if (period !== undefined && !period.viewed) {

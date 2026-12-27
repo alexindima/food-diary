@@ -14,8 +14,8 @@
             <progress max="100" [value]="trialProgress()" [attr.aria-label]="'WEEKLY_CHECK_IN.ANALYSIS.PROGRESS' | translate"></progress>
             <strong>{{ `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${trial.status}` | translate }}</strong>
             @if (trial.status === 'ready') {
-                <fd-ui-button variant="secondary" (click)="vm.trialOpen.set(!vm.trialOpen())">{{
-                    key + (vm.trialOpen() ? 'CLOSE' : 'OPEN') | translate
+                <fd-ui-button variant="secondary" (click)="vm.toggleTrial()">{{
+                    key + (vm.active()?.trial ? 'CLOSE' : 'OPEN') | translate
                 }}</fd-ui-button>
             }
         </section>
