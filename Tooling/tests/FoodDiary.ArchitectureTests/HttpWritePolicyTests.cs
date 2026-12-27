@@ -111,7 +111,7 @@ public sealed class HttpWritePolicyTests {
         "AdminRecipeModerationController.PublishRules", "AdminUserPasswordController.SetPassword",
         "AdminUserPremiumGrantController.SetUserPremiumGrant", "MenstrualEpisodesController.ConfirmPeriodStart",
         "ClientTasksController.ChangeStatus", "DietologistClientTasksController.CancelTask",
-        "RecommendationsController.MarkAsRead",
+        "RecommendationsController.MarkAsRead", "WeeklyCheckInController.MarkViewed",
         "NotificationsController.MarkAsRead", "NotificationsController.MarkAllAsRead",
         "UsersPasswordController.ChangePassword", "UsersPasswordController.SetPassword",
     ];
