@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -11,15 +12,17 @@ public sealed class WeeklyAnalysisRegistry(
     IWeeklyAnalysisStore store,
     IUserAnalysisAccess access,
     TimeProvider clock,
-    WeeklyAnalysisOptions options) {
-    public Task<AnalysisReservation> ReserveAsync(UserId owner, DateOnly? monday, CancellationToken cancellationToken) {
+    WeeklyAnalysisOptions options,
+    IWeeklyReportVersions versions) {
+    public async Task<AnalysisReservation> ReserveAsync(UserId owner, DateOnly? monday, CancellationToken cancellationToken) {
         if (!options.IsEnabled(clock.GetUtcNow())) {
-            return Task.FromResult(AnalysisReservation.None);
+            return AnalysisReservation.None;
         }
-        return store.ExecuteAsync(token => ReserveLockedAsync(owner, monday, token), cancellationToken);
+        WeeklyReportVersion version = await versions.CurrentAsync(cancellationToken);
+        return await store.ExecuteAsync(token => ReserveLockedAsync(owner, monday, version, token), cancellationToken);
     }
 
-    private async Task<AnalysisReservation> ReserveLockedAsync(UserId owner, DateOnly? monday, CancellationToken token) {
+    private async Task<AnalysisReservation> ReserveLockedAsync(UserId owner, DateOnly? monday, WeeklyReportVersion version, CancellationToken token) {
         UserAnalysisAccess? profile = await access.LockAsync(owner, token);
         if (profile is null) {
             return AnalysisReservation.None;
@@ -28,7 +31,7 @@ public sealed class WeeklyAnalysisRegistry(
         DateTime now = clock.GetUtcNow().UtcDateTime;
         string language = LanguageCode.FromPreferred(profile.Language).Value;
         var grant = new AnalysisAuthorization(owner, profile.ConsentId, profile.NoticeVersion, language, AnalysisBasis.Trial);
-        WeeklyNutritionAnalysis? trial = await ReserveTrialAsync(profile, grant, now, token);
+        WeeklyNutritionAnalysis? trial = await ReserveTrialAsync(profile, grant, version, now, token);
         if (monday is null) {
             return new AnalysisReservation(trial?.Id, WeekId: null);
         }
@@ -59,6 +62,7 @@ public sealed class WeeklyAnalysisRegistry(
             }
             WeeklyNutritionAnalysis? linked = trial is not null && week.IsCoveredByTrial(trial.StartUtc, trial.EndUtc) ? trial : null;
             var report = WeeklyNutritionAnalysis.Reserve(grant with { Basis = basis }, week.ToPeriod(), now, linked);
+            report.PinGeneration(version.Prompt, version.Schema, version.Model);
             store.Add(report);
             return new AnalysisReservation(trial?.Id, report.Id);
         }
@@ -66,7 +70,7 @@ public sealed class WeeklyAnalysisRegistry(
     }
 
     private async Task<WeeklyNutritionAnalysis?> ReserveTrialAsync(
-        UserAnalysisAccess profile, AnalysisAuthorization grant, DateTime now, CancellationToken token) {
+        UserAnalysisAccess profile, AnalysisAuthorization grant, WeeklyReportVersion version, DateTime now, CancellationToken token) {
         if (profile.TrialStartUtc is not { } start || profile.TrialEndUtc is not { } end ||
             start > now || end <= start || end <= options.EnabledFromUtc?.UtcDateTime || profile.AcceptedAtUtc >= end) {
             return null;
@@ -87,6 +91,7 @@ public sealed class WeeklyAnalysisRegistry(
             return null;
         }
         var report = WeeklyNutritionAnalysis.Reserve(grant, trial.ToPeriod(), now);
+        report.PinGeneration(version.Prompt, version.Schema, version.Model);
         store.Add(report);
         return report;
     }

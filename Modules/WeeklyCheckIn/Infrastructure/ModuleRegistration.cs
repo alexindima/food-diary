@@ -1,3 +1,4 @@
+using FoodDiary.Modules.WeeklyCheckIn.Application;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Infrastructure.Persistence;
@@ -14,9 +15,6 @@ public static class ModuleRegistration {
         services.AddScoped(provider => provider.GetRequiredService<IModuleContextFactory>()
             .CreateModuleContext<WeeklyCheckInDbContext>(db => new WeeklyCheckInDbContext(db)));
         services.AddScoped<IWeeklyAnalysisStore, WeeklyAnalysisStore>();
-        services.AddScoped<WeeklyAnalysisRegistry>();
-        services.AddScoped<AnalysisSnapshotBuilder>();
-        services.AddScoped<WeeklyAnalysisPreparation>();
-        return services;
+        return services.AddWeeklyAnalysisPreparation();
     }
 }

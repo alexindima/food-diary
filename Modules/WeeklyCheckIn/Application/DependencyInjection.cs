@@ -1,10 +1,20 @@
 using FluentValidation;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application;
 
 public static class DependencyInjection {
+    public static IServiceCollection AddWeeklyAnalysisPreparation(this IServiceCollection services) {
+        services.AddScoped<WeeklyAnalysisRegistry>();
+        services.AddScoped<AnalysisSnapshotBuilder>();
+        services.AddScoped<WeeklyAnalysisPreparation>();
+        services.AddScoped<IWeeklyReportSource, WeeklyReportSource>();
+        return services;
+    }
+
     public static IServiceCollection AddWeeklyCheckInModule(this IServiceCollection services) {
         services.AddFoodDiaryMediator(configuration =>
             configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));

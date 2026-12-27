@@ -22,9 +22,9 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public DateTime? LeaseUntilUtc { get; private set; }
     public string? FailureCode { get; private set; }
     public string? DataVersion { get; private set; }
-    public string? PromptVersion { get; private init; }
-    public string? SchemaVersion { get; private init; }
-    public string? Model { get; private init; }
+    public string? PromptVersion { get; private set; }
+    public string? SchemaVersion { get; private set; }
+    public string? Model { get; private set; }
     public Guid? UsageId { get; private init; }
     public string? VerifiedResultJson { get; private init; }
     public string? FactsJson { get; private set; }
@@ -71,6 +71,17 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
         };
         report.SetCreated(nowUtc);
         return report;
+    }
+
+    public void PinGeneration(string prompt, string schema, string model) {
+        if (PromptVersion is not null || DataVersion is not null || Status is not (AnalysisStatus.Pending or AnalysisStatus.LinkedToTrial)) {
+            throw new InvalidOperationException("A report can only select its generation settings once at reservation.");
+        }
+        string selectedPrompt = DomainGuard.RequiredText(prompt, 64, nameof(prompt));
+        string selectedSchema = DomainGuard.RequiredText(schema, 64, nameof(schema));
+        Model = DomainGuard.RequiredText(model, 64, nameof(model));
+        PromptVersion = selectedPrompt;
+        SchemaVersion = selectedSchema;
     }
 
     public bool CanProcess(Guid? currentConsentId, DateTime nowUtc) =>

@@ -1,6 +1,11 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
+using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
+using FoodDiary.Modules.Ai.Domain.ValueObjects;
+using FoodDiary.Modules.Ai.Infrastructure;
+using FoodDiary.Modules.AiPromptTemplates.Infrastructure;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Infrastructure;
@@ -267,9 +272,56 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Null(saved.FactsJson);
     }
 
-    private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db) {
+    [RequiresDockerFact]
+    public async Task Generation_OnlyTheOriginalTrialCanSpendAfterExpiryAndReplayCannotRedispatch() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db, trial: true);
+        User other = Enroll();
+        db.Users.Add(other);
+        await db.SaveChangesAsync();
+        var clock = new Clock(Monday.AddHours(3));
+        IWeeklyAnalysisClient client = Substitute.For<IWeeklyAnalysisClient>();
+        client.WeeklyModel.Returns("test-model");
+        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse(InputTokens: 3700));
+        const string reply = """
+            {"status":"complete","summary":"В записях есть наблюдения о калориях.","evidenceIds":["f1"],
+            "strengths":[],"observations":[],"recommendations":[],
+            "weeklyFocus":{"category":"logging","title":"Продолжать вести дневник","targetDays":null,"evidenceIds":["f1"]}}
+            """;
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse(Output: reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
+        WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
+        Assert.Equal(64, saved.PromptVersion!.Length);
+        Assert.Equal("weekly-v1", saved.SchemaVersion);
+        Assert.Equal("test-model", saved.Model);
+        Assert.Null((await GenerateAsync(provider, user, id)).VerifiedJson);
+        clock.Now = Monday.AddDays(8);
+        Assert.Null((await GenerateAsync(provider, other, id)).VerifiedJson);
+        Assert.Equal(reply, (await GenerateAsync(provider, user, id)).VerifiedJson);
+        Assert.Equal("duplicate", (await GenerateAsync(provider, user, id)).Failure);
+        await client.Received(1).CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await client.Received(1).SendWeeklyAsync(Arg.Is<string>(s => s.StartsWith("You are", StringComparison.Ordinal)),
+            Arg.Is<string>(s => s.Contains("\"locale\":\"ru\"", StringComparison.Ordinal) &&
+                s.Contains("\"period\":\"trial\"", StringComparison.Ordinal)), Arg.Any<CancellationToken>());
+        Assert.Single(await db.AiQuotaReservations.Where(r => r.UserId == user.Id.Value).ToListAsync());
+    }
+
+    private static async Task<WeeklyReportOutcome> GenerateAsync(ServiceProvider provider, User owner, Guid id) {
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IWeeklyReportGenerator>()
+            .GenerateAsync(owner.Id.Value, id, CancellationToken.None);
+    }
+
+    private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db, bool trial = false) {
         User user = Enroll();
-        user.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
+        if (trial) {
+            user.StartPremiumTrial(Monday, TimeSpan.FromDays(7));
+        } else {
+            user.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
+        }
         using (DomainTime.Override(new Clock(Monday))) {
             user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2000));
         }
@@ -299,7 +351,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         user.RecordPrivacyConsent(purpose, granted: true, PrivacyNoticeVersions.ForPurpose(purpose), now);
 
     private static ServiceProvider CreateServices(FoodDiaryDbContext context, Clock clock, DateTime? enabled = null,
-        Func<CancellationToken, Task>? beforeGoals = null) {
+        Func<CancellationToken, Task>? beforeGoals = null, IWeeklyAnalysisClient? weeklyClient = null) {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(clock);
         services.AddInfrastructure(new ConfigurationBuilder().AddInMemoryCollection(
@@ -307,9 +359,13 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
                 ["ConnectionStrings:DefaultConnection"] = context.Database.GetConnectionString(),
             }).Build());
         services.AddMealsPersistence();
+        services.AddAiPromptTemplatesModule().AddAiModule().AddAiProvider(new ConfigurationBuilder().Build());
         services.AddUsersPersistence().AddWeeklyAnalysisPersistence(new WeeklyAnalysisOptions {
             EnabledFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
         });
+        if (weeklyClient is not null) {
+            services.Replace(ServiceDescriptor.Singleton(weeklyClient));
+        }
         if (beforeGoals is not null) {
             services.AddScoped<IUserDailyGoalsReadService>(provider =>
                 new InterleavingGoals(provider.GetRequiredService<UserProfileProjectionService>(), beforeGoals));

@@ -63,7 +63,7 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
         return snapshot is null ? null : AnalysisPayload.Prepare(snapshot, report.Language, trial);
     }
 
-    private Task<WeeklyNutritionAnalysis?> LoadAsync(UserId owner, Guid id, CancellationToken token) =>
+    internal Task<WeeklyNutritionAnalysis?> LoadAsync(UserId owner, Guid id, CancellationToken token) =>
         store.ExecuteAsync(inner => AuthorizedAsync(owner, id, inner), token);
 
     private async Task<WeeklyNutritionAnalysis?> AuthorizedAsync(UserId owner, Guid id, CancellationToken token) {
