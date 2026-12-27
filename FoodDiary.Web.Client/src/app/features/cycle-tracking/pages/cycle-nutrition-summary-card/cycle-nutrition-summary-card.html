@@ -13,7 +13,7 @@
         [primaryActionLabel]="'CYCLE_TRACKING.RETRY_LOAD' | translate"
         (primaryAction)="retry.emit()"
     />
-} @else if (summary()?.consentRequired) {
+} @else if (consentRevoked() || summary()?.consentRequired) {
     <div class="consent fd-row fd-gap-md">
         <img ngSrc="assets/images/privacy/shield.svg" width="80" height="68" alt="" />
         <div class="fd-stack fd-gap-xs">

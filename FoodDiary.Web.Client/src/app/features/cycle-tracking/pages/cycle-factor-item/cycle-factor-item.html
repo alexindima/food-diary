@@ -1,38 +1,48 @@
-<div class="cycle-tracking__factor-item">
-    <div class="cycle-tracking__factor-copy fd-stack fd-gap-2xs">
-        <span class="fd-ui-title-sm">{{ factor().labelKey | translate }}</span>
-        <span class="fd-ui-body-sm">{{ factor().dateRangeLabel }}</span>
+@let descriptionId = `factor-details-${factor().id}`;
+<div class="factor-item fd-grid fd-align-center fd-gap-sm">
+    <div class="factor-item__details fd-stack fd-gap-xs" [id]="descriptionId">
+        <strong class="fd-ui-action-text">{{ factor().labelKey | translate }}</strong>
+        <div class="factor-item__meta fd-row fd-align-center fd-gap-xs">
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ factor().dateRangeLabel }}</span>
+            <span
+                class="fd-ui-pill fd-ui-pill--compact fd-ui-caption-strong"
+                [class.factor-item__active]="factor().isActive"
+                [class.fd-ui-pill--muted]="!factor().isActive"
+            >
+                {{ factor().statusLabelKey | translate }}
+            </span>
+        </div>
     </div>
-    <div class="cycle-tracking__factor-actions fd-row fd-gap-xs fd-align-center">
-        <span
-            class="cycle-tracking__factor-status fd-ui-pill fd-ui-pill--compact fd-ui-meta-text"
-            [class.cycle-tracking__factor-status--ended]="!factor().isActive"
-        >
-            {{ factor().statusLabelKey | translate }}
-        </span>
-        <fd-ui-button
-            type="button"
-            size="sm"
-            fill="text"
-            variant="secondary"
-            icon="edit"
-            [disabled]="isSaving()"
-            [disabledReason]="isSaving() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-            [ariaLabel]="'CYCLE_TRACKING.EDIT_FACTOR' | translate"
-            (click)="editFactor.emit(factor().id)"
-        />
+    <div class="fd-row fd-align-center fd-gap-xxs">
         @if (factor().canEndToday) {
             <fd-ui-button
                 type="button"
                 size="sm"
+                appearance="muted-icon"
                 fill="text"
                 variant="secondary"
                 icon="event_busy"
                 [disabled]="isSaving()"
-                [disabledReason]="isSaving() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
+                [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                [fdUiHint]="'CYCLE_TRACKING.END_FACTOR' | translate"
                 [ariaLabel]="'CYCLE_TRACKING.END_FACTOR' | translate"
+                [ariaDescribedBy]="descriptionId"
                 (click)="endFactor.emit(factor().id)"
             />
         }
+        <fd-ui-button
+            type="button"
+            size="sm"
+            appearance="muted-icon"
+            fill="text"
+            variant="secondary"
+            icon="edit"
+            [disabled]="isSaving()"
+            [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+            [fdUiHint]="'CYCLE_TRACKING.EDIT_FACTOR' | translate"
+            [ariaLabel]="'CYCLE_TRACKING.EDIT_FACTOR' | translate"
+            [ariaDescribedBy]="descriptionId"
+            (click)="editFactor.emit(factor().id)"
+        />
     </div>
 </div>

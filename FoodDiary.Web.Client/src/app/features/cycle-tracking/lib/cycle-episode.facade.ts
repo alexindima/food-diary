@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, required, validate } from '@angular/forms/signals';
 import { firstValueFrom, type Observable, Subject, takeUntil } from 'rxjs';
@@ -19,9 +19,18 @@ export class CycleEpisodeFacade {
     private readonly state = inject(CycleTrackingStateFacade);
     private readonly profileChanged = new Subject<void>();
     private activeEpisodeAction: symbol | null = null;
+    private readonly originalEpisode = signal<MenstrualEpisodeFormModel | null>(null);
     public readonly episodeModel = signal<MenstrualEpisodeFormModel>({
         startDate: null,
         endDate: null,
+    });
+    public readonly hasUnsavedEpisodeChanges = computed(() => {
+        const original = this.originalEpisode();
+        const current = this.episodeModel();
+        return (
+            original !== null &&
+            (optionalEpisodeDate(current.startDate) !== original.startDate || optionalEpisodeDate(current.endDate) !== original.endDate)
+        );
     });
 
     private readonly submitEpisodeFormAsync = async (): Promise<void> => {
@@ -59,10 +68,12 @@ export class CycleEpisodeFacade {
         }
 
         this.state.episodeError.set(null);
-        this.episodeModel.set({
+        const original = {
             startDate: calendarDate(toCycleDateKey(episode.startDate)),
-            endDate: episode.endDate === undefined || episode.endDate === null ? null : calendarDate(toCycleDateKey(episode.endDate)),
-        });
+            endDate: optionalEpisodeDate(episode.endDate),
+        };
+        this.originalEpisode.set(original);
+        this.episodeModel.set(original);
         this.state.editingEpisodeId.set(episodeId);
     }
 
@@ -83,6 +94,7 @@ export class CycleEpisodeFacade {
 
     private resetMenstrualEpisodeEdit(): void {
         this.state.editingEpisodeId.set(null);
+        this.originalEpisode.set(null);
         this.episodeModel.set({ startDate: null, endDate: null });
     }
 
@@ -113,7 +125,7 @@ export class CycleEpisodeFacade {
                 this.trackEpisodeResponse(
                     this.cyclesService.updateMenstrualEpisode(currentCycle.id, episodeId, {
                         startDate: calendarDate(toCycleDateKey(formValue.startDate)),
-                        endDate: episodeEndDate(formValue.endDate),
+                        endDate: optionalEpisodeDate(formValue.endDate),
                     }),
                 ),
                 { defaultValue: null },
@@ -147,11 +159,7 @@ export class CycleEpisodeFacade {
                           excludedFromPredictions: episode.excludedFromPredictions,
                       });
             const cycle = await firstValueFrom(this.trackEpisodeResponse(request), { defaultValue: null });
-            if (!this.applyEpisodeResponse(cycle, action)) {
-                return false;
-            }
-            this.state.refreshNutritionSummary();
-            return true;
+            return this.applyEpisodeResponse(cycle, action);
         } catch {
             return false;
         } finally {
@@ -185,7 +193,7 @@ export class CycleEpisodeFacade {
                 this.trackEpisodeResponse(
                     this.cyclesService.updateMenstrualEpisode(currentCycle.id, episodeId, {
                         startDate: calendarDate(toCycleDateKey(episode.startDate)),
-                        endDate: episodeEndDate(episode.endDate),
+                        endDate: optionalEpisodeDate(episode.endDate),
                         excludedFromPredictions: !episode.excludedFromPredictions,
                     }),
                 ),
@@ -252,7 +260,7 @@ export class CycleEpisodeFacade {
         if (cycle === null || !this.isCurrentEpisodeAction(cycle.id, action)) {
             return false;
         }
-        this.state.acceptProfileWrite(cycle);
+        this.state.acceptEpisodeWrite(cycle);
         return true;
     }
 
@@ -267,6 +275,6 @@ export class CycleEpisodeFacade {
     }
 }
 
-function episodeEndDate(value: string | null | undefined): CalendarDate | null {
+function optionalEpisodeDate(value: string | null | undefined): CalendarDate | null {
     return value === null || value === undefined || value.length === 0 ? null : calendarDate(toCycleDateKey(value));
 }

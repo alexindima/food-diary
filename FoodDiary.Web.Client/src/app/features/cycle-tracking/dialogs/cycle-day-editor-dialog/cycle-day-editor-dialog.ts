@@ -21,6 +21,7 @@ import {
     type OvulationTestResult,
 } from '../../../../shared/models/cycle.data';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { CYCLE_SYMPTOM_FIELDS, type CycleSymptomField } from '../../lib/cycle-tracking.config';
 import type { CycleDayFormModel } from '../../lib/cycle-tracking.facade';
 import { CycleDayChoicesComponent } from './cycle-day-choices';
@@ -29,6 +30,15 @@ import { CycleDayFertilityFieldsComponent } from './cycle-day-fertility-fields';
 const SYMPTOM_SEVERITY_MILD = 3;
 const SYMPTOM_SEVERITY_MODERATE = 6;
 const SYMPTOM_SEVERITY_SEVERE = 9;
+const COMPACT_SYMPTOM_LABELS: Partial<Record<CycleSymptomField['key'], string>> = {
+    mood: 'CYCLE_TRACKING.SYMPTOM_MOOD_SHORT',
+    energy: 'CYCLE_JOURNAL.FATIGUE',
+    sleepQuality: 'CYCLE_TRACKING.SYMPTOM_SLEEP_SHORT',
+    appetite: 'CYCLE_TRACKING.SYMPTOM_APPETITE_SHORT',
+    skin: 'CYCLE_TRACKING.SYMPTOM_SKIN_SHORT',
+    stool: 'CYCLE_TRACKING.SYMPTOM_STOOL_SHORT',
+    libido: 'CYCLE_TRACKING.SYMPTOM_LIBIDO_SHORT',
+};
 
 @Component({
     selector: 'fd-cycle-day-editor-dialog',
@@ -51,6 +61,7 @@ const SYMPTOM_SEVERITY_SEVERE = 9;
 })
 export class CycleDayEditorDialogComponent {
     protected readonly today = inject(CurrentLocalDayService).today;
+    protected readonly isMobile = inject(ViewportService).isMobile;
 
     public readonly dayForm = input.required<FieldTree<CycleDayFormModel>>();
     public readonly isSaving = input.required<boolean>();
@@ -76,6 +87,7 @@ export class CycleDayEditorDialogComponent {
     protected readonly symptomFields = computed(() =>
         CYCLE_SYMPTOM_FIELDS.map(field => ({
             ...field,
+            compactLabelKey: this.isMobile() ? COMPACT_SYMPTOM_LABELS[field.key] : undefined,
             selected: this.isSymptomSelected(field.key),
         })),
     );

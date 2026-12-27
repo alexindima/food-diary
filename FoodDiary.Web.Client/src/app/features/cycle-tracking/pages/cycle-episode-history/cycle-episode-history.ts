@@ -40,6 +40,7 @@ export class CycleEpisodeHistoryComponent {
     private readonly facade = inject(CycleTrackingFacade);
     public readonly appLocale = input.required<string>();
     public readonly deleteRequested = output<MenstrualEpisodeId>();
+    public readonly editorRequested = output<MenstrualEpisodeId | null>();
     protected readonly isProfileMutationPending = this.facade.isProfileMutationPending;
     protected readonly isSavingEpisode = this.facade.isSavingEpisode;
     protected readonly isEpisodeBusy = this.facade.isEpisodeBusy;
@@ -87,14 +88,6 @@ export class CycleEpisodeHistoryComponent {
             };
         });
     });
-
-    protected editMenstrualEpisode(episodeId: MenstrualEpisodeId): void {
-        this.facade.editMenstrualEpisode(episodeId);
-    }
-
-    protected cancelMenstrualEpisodeEdit(): void {
-        this.facade.cancelMenstrualEpisodeEdit();
-    }
 
     protected toggleMenstrualEpisodePrediction(episodeId: MenstrualEpisodeId): void {
         void this.facade.toggleMenstrualEpisodePredictionAsync(episodeId);

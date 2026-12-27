@@ -189,7 +189,8 @@ describe('Cycle journal hero', () => {
         const { host, button } = render({ menstrualEpisodes: [episode('2026-04-01')] });
         expect(host.textContent).toContain('Последнее отмеченное начало');
         expect(host.textContent).not.toContain('день цикла');
-        expect(button('period').textContent).toContain('Уточнить даты');
+        expect(button('period').textContent).toContain('Отметить начало');
+        expect(host.textContent).toContain('История месячных');
     });
 
     it('keeps wellbeing available without showing cycle days or start dates when periods are not tracked', () => {

@@ -469,7 +469,9 @@ describe('Cycle journal shortcuts', () => {
         });
         expect(upsertDay).not.toHaveBeenCalled();
     });
+});
 
+describe('Cycle wellbeing changes', () => {
     it('asks about intensity only after a symptom is selected and does not write on cancel', async () => {
         await renderAsync();
         click('CYCLE_HERO.WELLBEING', requiredElement(page, 'fd-cycle-journal-hero'));
@@ -488,6 +490,9 @@ describe('Cycle journal shortcuts', () => {
         await stabilizeAsync();
         expect(button('CYCLE_TRACKING.SYMPTOM_IMPACT_6', severity).getAttribute('aria-pressed')).toBe('true');
         click('COMMON.CLOSE', header);
+        await stabilizeAsync();
+        expect(editor.isConnected).toBe(true);
+        click('UNSAVED_CHANGES.DISCARD', requiredElement(document.body, CONFIRM_DIALOG));
         await stabilizeAsync();
         expect(editor.isConnected).toBe(false);
         expect(upsertDay).not.toHaveBeenCalled();
@@ -1050,8 +1055,12 @@ describe('Cycle factors', () => {
         input(notes, 'Abandoned draft');
         click('CYCLE_TRACKING.CANCEL_EDIT', card);
         await stabilizeAsync();
+        expect(notes.value).toBe('Abandoned draft');
+        click('UNSAVED_CHANGES.DISCARD', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
         expect(upsertFactor).not.toHaveBeenCalled();
-        expect(notes.value).toBe('');
+        expect(card.querySelector('textarea')).toBeNull();
+        expect(button('CYCLE_TRACKING.ADD_FACTOR', card).disabled).toBe(false);
 
         click('CYCLE_TRACKING.END_FACTOR', card);
         await stabilizeAsync();
@@ -1110,7 +1119,7 @@ describe('Rendered Cycle Factor controls during profile replacement', () => {
 
         reload.next(replacement);
         reload.complete();
-        expect(oldEdit.isConnected).toBe(true);
+        expect(oldEdit.isConnected).toBe(false);
         expect(oldEdit.disabled).toBe(false);
         expect(oldUpdate.isConnected).toBe(true);
         expect(oldUpdate.disabled).toBe(false);
@@ -1121,10 +1130,10 @@ describe('Rendered Cycle Factor controls during profile replacement', () => {
 
         expect(oldCard.isConnected).toBe(false);
         const card = showJournalPanel(host, 'FACTORS');
-        const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
-        expect(notes.value).toBe('');
+        expect(card.querySelector('textarea')).toBeNull();
         click('CYCLE_TRACKING.EDIT_FACTOR', card);
         harness.detectChanges();
+        const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
         expect(notes.value).toBe(replacementFactor.notes);
         const newNotes = 'Edited replacement factor';
         input(notes, newNotes);
@@ -1135,7 +1144,8 @@ describe('Rendered Cycle Factor controls during profile replacement', () => {
         saved.flush({ ...replacement, factors: [{ ...replacementFactor, notes: newNotes }] });
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(notes.value).toBe('');
+        expect(card.querySelector('textarea')).toBeNull();
+        expect(button('CYCLE_TRACKING.ADD_FACTOR', card).disabled).toBe(false);
         http.verify();
     });
 });
@@ -1190,6 +1200,8 @@ describe('Cycle factor draft during profile replacement', () => {
         expect(oldCard.isConnected).toBe(false);
         expect(showJournalEntry(host, replacementNote).textContent).toContain(replacementNote);
         const card = showJournalPanel(host, 'FACTORS');
+        click('CYCLE_TRACKING.ADD_FACTOR', card);
+        harness.detectChanges();
         const notes = requiredElementOfType(card, 'textarea', HTMLTextAreaElement);
         const save = requiredElementOfType(card, 'button[type="submit"]', HTMLButtonElement);
         const draftAfterRetry = { notes: notes.value, action: save.textContent.trim() };
@@ -1235,7 +1247,7 @@ describe('Active Cycle factor saves during Retry', () => {
         save.complete();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(button('CYCLE_TRACKING.SAVE_FACTOR', card).disabled).toBe(false);
+            expect(button('CYCLE_TRACKING.ADD_FACTOR', card).disabled).toBe(false);
         });
         expect(upsertFactor).toHaveBeenCalledOnce();
     });
@@ -1626,9 +1638,9 @@ async function submitPendingFactorActionAsync(
 }
 
 async function beginRemovalRefreshAsync(harness: RouterTestingHarness): Promise<Subject<CycleResponse | null>> {
-    if (document.querySelector(JOURNAL) !== null && document.querySelector(JOURNAL_PANELS.FACTORS) === null) {
-        closeJournal();
-    }
+    const journal = requiredElement(document.body, 'fd-cycle-journal-dialog');
+    // A pending mutation locks user dismissal, but must not lock disposal on profile removal.
+    expect(requiredElementOfType(journal, '.fd-ui-dialog__close-button', HTMLButtonElement).disabled).toBe(true);
     const refresh = new Subject<CycleResponse | null>();
     getCurrent.mockReturnValueOnce(refresh);
     harness.routeDebugElement?.injector.get(CycleTrackingFacade).initialize();
@@ -3264,11 +3276,10 @@ describe('Cycle period confirmation and factor persistence', () => {
         await harness.fixture.whenStable();
         harness.detectChanges();
         showJournalPanel(host, 'FACTORS');
-        const end = button('CYCLE_TRACKING.END_FACTOR', card);
         expect(save.disabled).toBe(true);
-        expect(end.disabled).toBe(true);
+        expect(card.querySelector('fd-cycle-factor-list')).toBeNull();
         save.click();
-        end.click();
+        harness.routeDebugElement?.injector.get(CycleTrackingFacade).endFactorToday(factor.id);
         expect(submitted).toHaveBeenCalledOnce();
         http.expectNone(factorRequest);
         expect(draft.value).toBe(updatedNote);
@@ -4408,6 +4419,8 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
             expect(card.isConnected).toBe(false);
             card = showJournalPanel(host, 'NUTRITION');
             expect(card.textContent).not.toContain('CYCLE_TRACKING.LOADING');
+            expect(card.textContent).toContain('CYCLE_TRACKING.NUTRITION_CONSENT_REQUIRED');
+            expect(card.textContent).toContain('CYCLE_TRACKING.MANAGE_CONSENTS');
             expect({ obsoleteReadWasCancelled, loggedDays: loggedDays() }).toEqual({
                 obsoleteReadWasCancelled: true,
                 loggedDays: undefined,

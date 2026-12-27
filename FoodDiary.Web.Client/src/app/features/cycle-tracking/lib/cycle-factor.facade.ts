@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, required, submit, validate } from '@angular/forms/signals';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
@@ -26,12 +26,26 @@ export class CycleFactorFacade {
 
     private readonly state = inject(CycleTrackingStateFacade);
     private readonly profileChanged = new Subject<void>();
-    public readonly factorModel = signal<CycleFactorFormModel>({
-        type: CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
-        startDate: formatDateInputValue(this.state.today()),
-        endDate: null,
-        notes: null,
+    private readonly creatingFactor = signal(false);
+    private readonly initialFactor = signal(this.emptyFactor());
+    public readonly factorModel = signal(this.initialFactor());
+    public readonly hasUnsavedFactorChanges = computed(() => {
+        const original = this.initialFactor();
+        const draft = this.factorModel();
+        return (
+            draft.type !== original.type ||
+            draft.startDate !== original.startDate ||
+            (draft.endDate ?? '') !== (original.endDate ?? '') ||
+            toOptionalCycleText(draft.notes) !== toOptionalCycleText(original.notes)
+        );
     });
+    public readonly isFactorEditorVisible = computed(
+        () =>
+            this.state.factors().length === 0 ||
+            this.creatingFactor() ||
+            this.state.editingFactorId() !== null ||
+            this.hasUnsavedFactorChanges(),
+    );
 
     public readonly factorForm = form(this.factorModel, path => {
         disabled(path, { when: () => this.state.isSavingFactor() });
@@ -104,6 +118,14 @@ export class CycleFactorFacade {
         };
     }
 
+    public addFactor(): void {
+        if (this.state.isProfileMutationPending()) {
+            return;
+        }
+        this.cancelFactorEdit();
+        this.creatingFactor.set(true);
+    }
+
     public editFactor(factorId: CycleFactorId): void {
         if (this.state.isSavingFactor()) {
             return;
@@ -114,13 +136,15 @@ export class CycleFactorFacade {
         }
 
         this.state.factorError.set(null);
-        this.factorForm().reset({
-            type: factor.type,
-            startDate: calendarDate(toCycleDateKey(factor.startDate)),
-            endDate: factor.endDate === null || factor.endDate === undefined ? null : calendarDate(toCycleDateKey(factor.endDate)),
-            notes: factor.notes ?? null,
-        });
-        this.state.editingFactorId.set(factorId);
+        this.resetFactorForm(
+            {
+                type: factor.type,
+                startDate: calendarDate(toCycleDateKey(factor.startDate)),
+                endDate: factor.endDate === null || factor.endDate === undefined ? null : calendarDate(toCycleDateKey(factor.endDate)),
+                notes: factor.notes ?? null,
+            },
+            factorId,
+        );
     }
 
     public cancelFactorEdit(): void {
@@ -141,14 +165,20 @@ export class CycleFactorFacade {
         return profile !== null && profile.id === this.state.cycle()?.id;
     }
 
-    private resetFactorForm(): void {
-        this.state.editingFactorId.set(null);
-        this.factorForm().reset({
+    private emptyFactor(): CycleFactorFormModel {
+        return {
             type: CYCLE_FACTOR_TYPE_HORMONAL_CONTRACEPTION,
             startDate: formatDateInputValue(this.state.today()),
             endDate: null,
             notes: null,
-        });
+        };
+    }
+
+    private resetFactorForm(model = this.emptyFactor(), factorId: CycleFactorId | null = null): void {
+        this.creatingFactor.set(false);
+        this.state.editingFactorId.set(factorId);
+        this.initialFactor.set(model);
+        this.factorForm().reset(model);
     }
 
     public endFactorToday(factorId: CycleFactorId): void {

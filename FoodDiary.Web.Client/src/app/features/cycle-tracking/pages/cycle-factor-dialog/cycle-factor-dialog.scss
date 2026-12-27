@@ -1,0 +1,8 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.factor-dialog__dates {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}

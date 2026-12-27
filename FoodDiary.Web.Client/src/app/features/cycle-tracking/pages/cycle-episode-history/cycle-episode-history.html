@@ -25,7 +25,7 @@
                                 fill="outline"
                                 [disabled]="isEpisodeBusy()"
                                 [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                (click)="cancelMenstrualEpisodeEdit()"
+                                (click)="editorRequested.emit(null)"
                             >
                                 {{ 'COMMON.CANCEL' | translate }}
                             </fd-ui-button>
@@ -83,9 +83,10 @@
                                     [ariaDescribedBy]="dateId"
                                     [disabled]="isEpisodeBusy()"
                                     [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                    (click)="editMenstrualEpisode(episode.id)"
+                                    (click)="editorRequested.emit(episode.id)"
                                 />
                                 <fd-ui-button
+                                    #more
                                     class="episode-more"
                                     type="button"
                                     size="sm"
@@ -121,7 +122,7 @@
                                         variant="danger"
                                         [disabled]="isProfileMutationPending()"
                                         [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
-                                        (itemClick)="deleteRequested.emit(episode.id)"
+                                        (itemClick)="more.focus(); deleteRequested.emit(episode.id)"
                                     >
                                         <fd-ui-icon name="delete" aria-hidden="true" />
                                         {{ 'CYCLE_TRACKING.DELETE_EPISODE' | translate }}

@@ -262,15 +262,22 @@ export class CycleDayFacade {
         this.draftOrigin = this.dayModel();
     }
 
+    public hasUnsavedDayChanges(): boolean {
+        if (this.draftOrigin === null) {
+            return false;
+        }
+        const original: Readonly<Record<string, unknown>> = this.draftOrigin;
+        // The date selects a draft. Cleared text controls can return either null or an empty string.
+        return Object.entries(this.dayModel()).some(([key, value]) => key !== 'date' && (original[key] ?? '') !== (value ?? ''));
+    }
+
     public requestDayChange(date: string | null): ((confirmed: boolean) => void) | null {
         const origin = this.draftOrigin;
         if (origin === null || date === null || date.length === 0 || date === origin.date || this.state.editingDayDate() !== null) {
             return null;
         }
 
-        const initial: Readonly<Record<string, unknown>> = origin;
-        const hasChanges = Object.entries(this.dayModel()).some(([key, value]) => key !== 'date' && initial[key] !== value);
-        if (!hasChanges) {
+        if (!this.hasUnsavedDayChanges()) {
             this.editDay(date);
             return null;
         }
@@ -430,7 +437,7 @@ export class CycleDayFacade {
             )
             .subscribe({
                 next: cycle => {
-                    this.state.acceptProfileWrite(cycle);
+                    this.state.acceptEpisodeWrite(cycle);
                 },
                 error: () => {
                     this.state.periodStartError.set('CYCLE_TRACKING.CONFIRM_PERIOD_START_FAILED');

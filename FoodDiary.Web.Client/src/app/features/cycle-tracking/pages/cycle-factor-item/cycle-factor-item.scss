@@ -1,0 +1,16 @@
+.factor-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    &__details {
+        overflow-wrap: anywhere;
+    }
+
+    &__meta {
+        flex-wrap: wrap;
+    }
+
+    &__active {
+        --fd-pill-bg: var(--fd-bg-status-success);
+        --fd-pill-border: var(--fd-color-border-status-success);
+    }
+}

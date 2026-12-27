@@ -215,50 +215,6 @@
         color: var(--fd-color-text-strong);
     }
 
-    &__factor-list {
-        margin-top: var(--fd-space-card-header-gap);
-    }
-
-    &__factor-item {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--fd-space-sm);
-        min-width: 0;
-        padding: var(--fd-space-surface-padding);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-md);
-        background: var(--fd-bg-surface-raised);
-
-        > :where(:not(template)) {
-            min-width: 0;
-        }
-    }
-
-    &__factor-copy {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    &__factor-actions {
-        flex: 0 0 auto;
-        flex-wrap: nowrap;
-    }
-
-    &__factor-status {
-        flex: 0 0 auto;
-        --fd-pill-bg: var(--fd-bg-category-teal);
-        --fd-pill-border: transparent;
-        --fd-pill-color: var(--fd-color-teal-700);
-
-        &--ended {
-            --fd-pill-bg: var(--fd-bg-muted-tint);
-            --fd-pill-color: var(--fd-color-slate-600);
-        }
-    }
-
     &__summary,
     &__predictions {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));

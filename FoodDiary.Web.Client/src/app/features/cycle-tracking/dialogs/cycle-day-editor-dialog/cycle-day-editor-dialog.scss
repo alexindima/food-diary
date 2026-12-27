@@ -45,6 +45,15 @@
         flex-wrap: wrap;
     }
 
+    &__symptom-picker--compact {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.875rem), 1fr));
+        align-items: stretch;
+        --fd-button-gap: var(--fd-space-micro);
+        --fd-button-font-size: var(--fd-text-body-xs-size);
+        overflow-wrap: anywhere;
+    }
+
     &__severity {
         display: flex;
         flex-wrap: wrap;

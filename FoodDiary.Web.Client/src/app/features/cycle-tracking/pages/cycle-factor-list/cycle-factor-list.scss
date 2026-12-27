@@ -1,0 +1,11 @@
+.factor-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li + li {
+        border-top: var(--fd-border-muted);
+        margin-top: var(--fd-space-md);
+        padding-top: var(--fd-space-md);
+    }
+}

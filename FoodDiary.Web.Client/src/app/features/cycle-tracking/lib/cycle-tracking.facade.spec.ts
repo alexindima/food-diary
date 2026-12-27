@@ -1568,7 +1568,109 @@ describe('CycleTrackingFacade ending factors', () => {
     });
 });
 
-describe('CycleTrackingFacade menstrual episodes', () => {
+describe('CycleTrackingFacade nutrition after menstrual episode changes', () => {
+    const profile = withNutritionConsent(createCycleResponse());
+    const episode = requiredItem(profile.menstrualEpisodes, 0);
+
+    beforeEach(() => {
+        cyclesService.getCurrent.mockReturnValue(of(profile));
+        initializeFacade();
+        cyclesService.getNutritionSummary.mockClear();
+    });
+
+    it('refreshes nutrition when confirming the start from a day entry', () => {
+        cyclesService.confirmPeriodStart.mockReturnValueOnce(of(profile));
+        facade.confirmPeriodStart('2026-04-01');
+        TestBed.tick();
+        expect(cyclesService.getNutritionSummary).toHaveBeenCalledOnce();
+    });
+
+    it('refreshes nutrition once for each recorded boundary', async () => {
+        const episodes = TestBed.inject(CycleEpisodeFacade);
+        const open = { ...episode, endDate: null };
+        cyclesService.confirmPeriodStart.mockReturnValueOnce(of({ ...profile, menstrualEpisodes: [open] }));
+        cyclesService.updateMenstrualEpisode.mockReturnValueOnce(of(profile));
+
+        expect(await episodes.recordPeriodBoundaryAsync(profile.id, '2026-04-01', null)).toBe(true);
+        TestBed.tick();
+        expect(cyclesService.getNutritionSummary).toHaveBeenCalledOnce();
+        expect(await episodes.recordPeriodBoundaryAsync(profile.id, '2026-04-05', open)).toBe(true);
+        TestBed.tick();
+        expect(cyclesService.getNutritionSummary).toHaveBeenCalledTimes(2);
+    });
+
+    it('hides the old comparison only after a date edit succeeds and applies the refreshed summary', async () => {
+        const original = facade.nutritionSummary();
+        const refresh = new Subject<CycleNutritionSummary>();
+        const updated = { ...episode, endDate: calendarDate('2026-04-06') };
+        cyclesService.updateMenstrualEpisode
+            .mockReturnValueOnce(throwError(() => new Error('unavailable')))
+            .mockReturnValueOnce(of({ ...profile, menstrualEpisodes: [updated] }));
+        cyclesService.getNutritionSummary.mockReturnValueOnce(refresh);
+        facade.editMenstrualEpisode(episode.id);
+        facade.episodeForm.endDate().value.set(updated.endDate);
+        await submit(facade.episodeForm);
+        TestBed.tick();
+        expect(cyclesService.getNutritionSummary).not.toHaveBeenCalled();
+        expect(facade.nutritionSummary()).toBe(original);
+
+        await submit(facade.episodeForm);
+        TestBed.tick();
+        expect(cyclesService.getNutritionSummary).toHaveBeenCalledOnce();
+        expect(facade.isLoadingNutritionSummary()).toBe(true);
+        expect(facade.nutritionSummary()).toBeNull();
+        const latest = { ...createNutritionSummary(), bleedingDays: 3 };
+        refresh.next(latest);
+        refresh.complete();
+        expect(facade.nutritionSummary()).toBe(latest);
+    });
+
+    it('supersedes the comparison for an excluded episode when the confirmation is deleted', async () => {
+        const pending = new Subject<CycleNutritionSummary>();
+        const latest = { ...createNutritionSummary(), hasEnoughNutritionData: false };
+        cyclesService.getNutritionSummary.mockReturnValueOnce(pending).mockReturnValueOnce(of(latest));
+        cyclesService.updateMenstrualEpisode.mockReturnValueOnce(
+            of({ ...profile, menstrualEpisodes: [{ ...episode, excludedFromPredictions: true }] }),
+        );
+        cyclesService.deleteMenstrualEpisode.mockReturnValueOnce(of({ ...profile, menstrualEpisodes: [] }));
+        await facade.toggleMenstrualEpisodePredictionAsync(episode.id);
+        TestBed.tick();
+        expect(pending.observed).toBe(true);
+        await facade.deleteMenstrualEpisodeAsync(episode.id);
+        TestBed.tick();
+        expect(pending.observed).toBe(false);
+        pending.next(createNutritionSummary());
+        expect(facade.nutritionSummary()).toBe(latest);
+    });
+
+    it('drops the old comparison without requesting another if the response revokes consent', async () => {
+        const consents = profile.consents?.filter(consent => consent.purpose !== CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
+        cyclesService.deleteMenstrualEpisode.mockReturnValueOnce(of({ ...profile, consents, menstrualEpisodes: [] }));
+        await facade.deleteMenstrualEpisodeAsync(episode.id);
+        TestBed.tick();
+        expect(cyclesService.getNutritionSummary).not.toHaveBeenCalled();
+        expect(facade.isLoadingNutritionSummary()).toBe(false);
+        expect(facade.nutritionSummary()).toBeNull();
+    });
+});
+
+describe('CycleTrackingFacade menstrual episode drafts', () => {
+    it('compares the draft with the calendar dates at opening and forgets it on cancellation', () => {
+        initializeFacade();
+        const episodes = TestBed.inject(CycleEpisodeFacade);
+        const episode = requiredItem(facade.menstrualEpisodes(), 0);
+        facade.editMenstrualEpisode(episode.id);
+        expect(episodes.hasUnsavedEpisodeChanges()).toBe(false);
+        facade.episodeForm.endDate().value.set(null);
+        expect(episodes.hasUnsavedEpisodeChanges()).toBe(true);
+        facade.episodeForm.endDate().value.set(episode.endDate ?? null);
+        expect(episodes.hasUnsavedEpisodeChanges()).toBe(false);
+        facade.episodeForm.startDate().value.set(null);
+        expect(episodes.hasUnsavedEpisodeChanges()).toBe(true);
+        facade.cancelMenstrualEpisodeEdit();
+        expect(episodes.hasUnsavedEpisodeChanges()).toBe(false);
+    });
+
     it('handles a failed date save without discarding the draft or persisted episode', async () => {
         initializeFacade();
         facade.editMenstrualEpisode(entityId<'menstrual-episode'>('episode-1'));
@@ -1584,11 +1686,15 @@ describe('CycleTrackingFacade menstrual episodes', () => {
         expect(facade.cycle()).toEqual(original);
         expect(facade.isSavingEpisode()).toBe(false);
         expect(facade.episodeError()).toBe('CYCLE_TRACKING.EPISODE_SAVE_FAILED');
+        expect(TestBed.inject(CycleEpisodeFacade).hasUnsavedEpisodeChanges()).toBe(true);
         await submit(facade.episodeForm);
         expect(facade.episodeError()).toBeNull();
         expect(facade.editingEpisodeId()).toBeNull();
+        expect(TestBed.inject(CycleEpisodeFacade).hasUnsavedEpisodeChanges()).toBe(false);
     });
+});
 
+describe('CycleTrackingFacade menstrual episodes', () => {
     it('handles a failed prediction toggle without changing the episode', async () => {
         initializeFacade();
         const original = facade.cycle();

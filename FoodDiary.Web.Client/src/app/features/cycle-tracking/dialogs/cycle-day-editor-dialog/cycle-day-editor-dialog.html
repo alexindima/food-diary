@@ -1,5 +1,5 @@
 <form method="post" class="cycle-day-editor" [formRoot]="dayForm()" [attr.aria-busy]="isSaving()">
-    <fd-ui-dialog-shell size="lg" [title]="'CYCLE_TRACKING.LOG_DAY_TITLE' | translate" [disableClose]="isSaving()">
+    <fd-ui-dialog-shell size="lg" bodyScrollInset="edge" [title]="'CYCLE_TRACKING.LOG_DAY_TITLE' | translate" [disableClose]="isSaving()">
         <fieldset class="cycle-day-editor__body fd-stack fd-gap-card-content" [disabled]="isSaving()">
             <div class="cycle-day-editor__date fd-row fd-align-center fd-gap-xs">
                 <fd-ui-date-input
@@ -31,21 +31,25 @@
                 <div
                     class="cycle-day-editor__symptom-picker fd-row fd-gap-xs"
                     role="group"
+                    [class.cycle-day-editor__symptom-picker--compact]="isMobile()"
                     [attr.aria-label]="'CYCLE_TRACKING.SYMPTOMS_TITLE' | translate"
                 >
                     @for (field of symptomFields(); track field.key) {
+                        @let label = field.compactLabelKey ?? field.labelKey | translate;
                         <fd-ui-button
                             type="button"
                             appearance="chip"
                             size="sm"
                             fill="outline"
-                            iconSize="sm"
+                            [iconSize]="isMobile() ? 'xs' : 'sm'"
+                            [fullWidth]="isMobile()"
+                            [ariaLabel]="field.compactLabelKey ? `${label} (${(field.labelKey | translate)})` : undefined"
                             [variant]="field.selected ? 'primary' : 'secondary'"
                             [icon]="field.selected ? 'check' : undefined"
                             [ariaPressed]="field.selected"
                             (click)="toggleSymptom(field.key)"
                         >
-                            {{ field.labelKey | translate }}
+                            {{ label }}
                         </fd-ui-button>
                     }
                 </div>

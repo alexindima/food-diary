@@ -151,6 +151,117 @@ test.beforeEach(async ({ page }) => {
     await page.route(nutritionSummaryRoute, async route => route.fulfill({ status: 204 }));
 });
 
+test('closing unchanged history releases the editor for the last day of the period', async ({ page }) => {
+    const openPeriod = { ...episode('2026-12-24', '2026-12-24'), endDate: null };
+    await page.route(currentCycleRoute, async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { ...profile, menstrualEpisodes: [openPeriod] })),
+    );
+    await page.goto('/cycle-tracking');
+    await page.getByRole('button', { name: 'Все даты' }).click();
+    await page.getByRole('button', { name: 'Изменить даты' }).click();
+    await expect(page.locator('.episode-form')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('fd-cycle-episode-history')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Последний день месячных' }).click();
+    await expect(page.getByRole('button', { name: 'Сохранить дату' })).toBeEnabled();
+});
+
+test('protects changed wellbeing notes and dismisses a reverted draft without a prompt', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: compactWidth, height: 640 });
+    await page.goto('/cycle-tracking');
+    await page.getByRole('button', { name: logWellbeing }).click();
+    const editor = page.locator('fd-cycle-day-editor-dialog');
+    const notes = editor.locator('textarea');
+    await notes.fill('Заметка');
+    await page.keyboard.press('Escape');
+    const confirm = page.locator('fd-ui-confirm-dialog');
+    await expect(confirm).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('cycle-discard.png') });
+    await confirm.getByRole('button', { name: 'Вернуться' }).click();
+    await expect(notes).toHaveValue('Заметка');
+    await notes.clear();
+    await page.keyboard.press('Escape');
+    await expect(editor).toHaveCount(0);
+});
+
+test('keeps changes to period dates until the user agrees to edit another row', async ({ page }) => {
+    const menstrualEpisodes = [episode('2026-12-20', '2026-12-23'), episode('2026-11-20', '2026-11-23')];
+    await page.route(currentCycleRoute, async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { ...profile, menstrualEpisodes })),
+    );
+    await page.goto('/cycle-tracking');
+    await page.getByRole('button', { name: 'Все даты' }).click();
+    const rows = page.locator('fd-cycle-episode-history .episode');
+    const edit = { name: 'Изменить даты' };
+    await rows.first().getByRole('button', edit).click();
+    await rows.first().getByRole('button', { name: 'Очистить дату окончания менструации' }).click();
+    await rows.last().getByRole('button', edit).click();
+    const confirm = page.locator('fd-ui-confirm-dialog');
+    await confirm.getByRole('button', { name: 'Вернуться' }).click();
+    await expect(rows.first().locator('input').last()).toHaveValue('');
+    await rows.last().getByRole('button', edit).click();
+    await confirm.getByRole('button', { name: 'Не сохранять' }).click();
+    await expect(rows.last().locator('input').first()).toHaveValue('20.11.2026');
+});
+
+test('shows the refreshed nutrition comparison immediately after correcting period dates', async ({ page }) => {
+    const recent = episode('2026-12-19', '2026-12-21');
+    const data = {
+        ...profile,
+        consents: [{ purpose: 2, isActive: true, id: fixtureUuid('nutrition-consent'), grantedAtUtc: profile.trackingStartDate }],
+        menstrualEpisodes: [recent, episode('2026-11-20', '2026-11-24')],
+    };
+    let saved = false;
+    let reads = 0;
+    await page.route(currentCycleRoute, async route => route.fulfill(jsonFixture(contract, 'GET', route.request().url(), data)));
+    await page.route(nutritionSummaryRoute, async route => {
+        reads++;
+        await route.fulfill(
+            jsonFixture(contract, 'GET', route.request().url(), {
+                dateFrom: profile.trackingStartDate,
+                dateTo: '2026-12-26T00:00:00Z',
+                loggedCycleDays: 12,
+                daysWithMeals: 11,
+                bleedingDays: 8,
+                averageCaloriesOnBleedingDays: 0,
+                averageCaloriesOnNonBleedingCycleDays: 0,
+                averageFiberOnBleedingDays: 0,
+                averageFiberOnNonBleedingCycleDays: 0,
+                averagePainImpactOnDaysWithMeals: 0,
+                hasEnoughNutritionData: false,
+                consentRequired: false,
+                completedCyclesAnalyzed: 1,
+                comparableCycles: saved ? 0 : 1,
+            }),
+        );
+    });
+    await page.route('**/api/v1/cycles/*/menstrual-episodes/*', async route => {
+        saved = true;
+        await route.fulfill(
+            jsonFixture(contract, 'PUT', route.request().url(), {
+                ...data,
+                menstrualEpisodes: [{ ...recent, endDate: null }, episode('2026-11-20', '2026-11-24')],
+            }),
+        );
+    });
+    await page.goto('/cycle-tracking');
+    const nutrition = page.getByRole('button', { name: 'Питание и цикл' });
+    const summary = page.locator('fd-cycle-nutrition-summary-card');
+    await nutrition.click();
+    await expect(summary).toContainText('1 из 3');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Все даты' }).click();
+    await page.getByRole('button', { name: 'Изменить даты' }).first().click();
+    const form = page.locator('.episode-form');
+    await form.getByRole('button', { name: 'Очистить дату окончания менструации' }).click();
+    await form.getByRole('button', { name: 'Сохранить даты' }).click();
+    await expect(form).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await nutrition.click();
+    await expect(summary).toContainText('0 из 3');
+    expect(reads).toBe(2);
+});
+
 test('cycle symptom severity uses the same controls as bleeding type', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: desktopWidth, height: 900 });
     await page.goto('/cycle-tracking');
@@ -564,6 +675,53 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
         });
     });
 
+    test.describe(`cycle factors at ${width}px`, () => {
+        test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
+        test('lists active factors first and lets users return to a changed factor draft', async ({ page }, testInfo) => {
+            const factors = [
+                {
+                    id: fixtureUuid('past-factor'),
+                    cycleProfileId,
+                    type: 3,
+                    startDate: '2026-09-05T00:00:00Z',
+                    endDate: '2026-12-10T00:00:00Z',
+                },
+                { id: fixtureUuid('active-factor'), cycleProfileId, type: 2, startDate: '2026-12-14T00:00:00Z', endDate: null },
+            ];
+            await page.route(currentCycleRoute, async route =>
+                route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { ...profile, factors })),
+            );
+            await page.goto('/cycle-tracking');
+            await page.getByRole('button', { name: 'Настройки цикла' }).click();
+            const settings = page.locator('fd-cycle-settings-dialog');
+            await settings.getByRole('button', { name: 'Факторы цикла' }).click();
+            const dialog = page.locator('fd-cycle-factors-dialog');
+            const items = dialog.locator('fd-cycle-factor-item');
+            await expect(items.first()).toContainText('Активен');
+            await expect(items.last()).toContainText('Завершён');
+            await expect(dialog.locator('textarea')).toHaveCount(0);
+            await expectActionFooterAsync(dialog);
+            await page.screenshot({ path: testInfo.outputPath('cycle-factors-list.png') });
+            await items.first().getByRole('button', { name: 'Редактировать фактор' }).click();
+            await expect(items).toHaveCount(0);
+            await dialog.locator('textarea').fill('Черновик');
+            await dialog.locator('.fd-ui-dialog__close-button').click();
+            const confirm = page.locator('fd-ui-confirm-dialog');
+            await confirm.getByRole('button', { name: 'Вернуться' }).click();
+            await expect(dialog.locator('textarea')).toHaveValue('Черновик');
+            await dialog.getByRole('button', { name: 'Отмена' }).click();
+            await confirm.getByRole('button', { name: 'Не сохранять' }).click();
+            await expect(items).toHaveCount(factors.length);
+            await dialog.getByRole('button', { name: 'Добавить фактор' }).click();
+            await expect(dialog.locator('textarea')).toHaveValue('');
+            await dialog.getByRole('button', { name: 'Отмена' }).click();
+            await expect(items).toHaveCount(factors.length);
+            await page.keyboard.press('Escape');
+            await expect(dialog).toHaveCount(0);
+            await expect(settings).toBeVisible();
+        });
+    });
+
     test.describe(`cycle dialogs at ${width}px`, () => {
         test.use({ viewport: { width, height: 900 }, hasTouch: width !== desktopWidth });
         test('opens cycle details directly and keeps form actions in the shared footer', async ({ page }, testInfo) => {
@@ -579,7 +737,7 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
             );
             await page.goto('/cycle-tracking');
             const hero = page.locator('fd-cycle-journal-hero');
-            await hero.getByRole('button', { name: 'Уточнить даты' }).click();
+            await hero.getByRole('button', { name: 'Отметить начало' }).click();
             const period = page.locator('fd-cycle-period-entry');
             await expectActionFooterAsync(period);
             await page.screenshot({ path: testInfo.outputPath('cycle-period-footer.png') });
@@ -656,9 +814,12 @@ for (const width of [desktopWidth, mobileWidth, compactWidth]) {
             await more.click();
             const menu = page.getByRole('menu');
             await expect(menu.getByRole('menuitem', { name: 'Вернуть в прогнозы' })).toBeInViewport({ ratio: 1 });
-            await expect(menu.getByRole('menuitem', { name: 'Удалить подтверждение' })).toBeInViewport({ ratio: 1 });
+            await expect(menu.getByRole('menuitem', { name: 'Снять подтверждение' })).toBeInViewport({ ratio: 1 });
             await page.screenshot({ path: testInfo.outputPath('period-menu.png') });
-            await page.keyboard.press('Escape');
+            await menu.getByRole('menuitem', { name: 'Снять подтверждение' }).click();
+            const confirm = page.locator('fd-ui-confirm-dialog');
+            await expect(confirm).toContainText('18 ноября 2026');
+            await confirm.getByRole('button', { name: 'Отмена' }).click();
             await expect(menu).toHaveCount(0);
             await expect(more).toBeFocused();
             await rows.last().getByRole('button', { name: 'Изменить даты' }).click();

@@ -139,6 +139,10 @@ export class CycleTrackingStateFacade {
     );
 
     public readonly fertilityConsentGranted = computed(() => this.hasActiveConsent(this.cycle(), CYCLE_CONSENT_PURPOSE_FERTILITY_SIGNALS));
+    public readonly nutritionConsentRevoked = computed(() => {
+        const consents = this.cycle()?.consents?.filter(item => item.purpose === CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS);
+        return consents !== undefined && consents.length > 0 && !consents.some(item => item.isActive);
+    });
 
     public constructor() {
         rxResource({
@@ -171,6 +175,15 @@ export class CycleTrackingStateFacade {
     public acceptProfileWrite(cycle: CycleResponse): void {
         this.profileWriteRevision += 1;
         this.publishProfileSnapshot(cycle);
+    }
+
+    public acceptEpisodeWrite(cycle: CycleResponse): void {
+        this.acceptProfileWrite(cycle);
+        if (this.hasActiveConsent(cycle, CYCLE_CONSENT_PURPOSE_NUTRITION_INSIGHTS)) {
+            // The previous summary used different cycle boundaries and is no longer valid.
+            this.nutritionLoad.reset();
+            this.refreshNutritionSummary();
+        }
     }
 
     public publishProfileSnapshot(cycle: CycleResponse | null): void {

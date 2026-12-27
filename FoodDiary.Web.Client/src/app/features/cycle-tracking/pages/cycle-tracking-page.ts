@@ -13,22 +13,17 @@ import {
     ViewContainerRef,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormField } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
-import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
-import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
-import { FdUiSelectComponent, type FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
-import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
+import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { filter, finalize, type Observable } from 'rxjs';
 
@@ -63,7 +58,7 @@ import {
     OVULATION_TEST_RESULT_UNKNOWN,
     type OvulationTestResult,
 } from '../../../shared/models/cycle.data';
-import type { CycleFactorId, CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
+import type { CycleProfileId, MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { ViewportService } from '../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
@@ -81,7 +76,7 @@ import { CycleTrackingStateFacade } from '../lib/cycle-tracking-state.facade';
 import { CycleCalendarCardComponent } from './cycle-calendar-card/cycle-calendar-card';
 import { CycleDaysCardComponent } from './cycle-days-card/cycle-days-card';
 import { CycleEpisodeHistoryComponent } from './cycle-episode-history/cycle-episode-history';
-import { CycleFactorListComponent } from './cycle-factor-list/cycle-factor-list';
+import { CycleFactorsDialogComponent } from './cycle-factor-dialog/cycle-factor-dialog';
 import { CycleHistoryCardComponent } from './cycle-history-card/cycle-history-card';
 import { CycleJournalHeroComponent } from './cycle-journal-hero/cycle-journal-hero';
 import { CycleJournalSkeletonComponent } from './cycle-journal-skeleton/cycle-journal-skeleton';
@@ -111,8 +106,6 @@ import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-to
         CycleJournalHeroComponent,
         CyclePeriodEntryComponent,
         FdPageContainerDirective,
-        FormField,
-        FdUiFormDirective,
         FdUiHintDirective,
         FdUiDialogFooterDirective,
         FdUiEmptyStateComponent,
@@ -121,16 +114,12 @@ import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-to
         CycleObservationsCardComponent,
         CycleEpisodeHistoryComponent,
         FdUiButtonComponent,
-        FdUiSelectComponent,
-        FdUiTextareaComponent,
-        FdUiDateInputComponent,
         CycleSetupComponent,
-        FdUiFormErrorComponent,
         CycleCalendarCardComponent,
         CycleDaysCardComponent,
         CycleDayEditorDialogComponent,
         CycleSettingsDialogComponent,
-        CycleFactorListComponent,
+        CycleFactorsDialogComponent,
         CycleNutritionSummaryCardComponent,
     ],
     templateUrl: './cycle-tracking-page.html',
@@ -154,11 +143,14 @@ export class CycleTrackingPageComponent {
     private readonly calendarProviders = [{ provide: CurrentLocalDayService, useValue: { today: this.today } }];
     private readonly dayEditor = viewChild.required<TemplateRef<unknown>>('dayEditor');
     private readonly settingsDialog = viewChild.required<TemplateRef<unknown>>('settingsDialog');
-    private readonly journalToasts = viewChild(CycleJournalDialogComponent, { read: FdUiToastService });
+    private readonly panelToasts = viewChild(CycleJournalDialogComponent, { read: FdUiToastService });
+    private readonly factorsView = viewChild(CycleFactorsDialogComponent);
+    private readonly journalToasts = computed(() => this.panelToasts() ?? this.factorsView()?.journalToasts());
     private readonly historyDialog = viewChild<TemplateRef<unknown>>('historyDialog');
     protected readonly factorsDialog = viewChild<TemplateRef<unknown>>('factorsDialog');
     private readonly periodDialog = viewChild<TemplateRef<unknown>>('periodDialog');
     private panel?: FdUiDialogRef;
+    private discardDialog?: FdUiDialogRef<FdUiConfirmDialogComponent>;
     private readonly languageChange = toSignal(this.translateService.onLangChange);
     private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
     private readonly cycleProfileId = computed(() => this.facade.cycle()?.id);
@@ -187,6 +179,8 @@ export class CycleTrackingPageComponent {
     protected readonly isSavingDay = this.facade.isSavingDay;
     protected readonly dayError = this.facade.dayError;
     protected readonly isSavingFactor = this.facade.isSavingFactor;
+    protected readonly isEpisodeBusy = this.facade.isEpisodeBusy;
+    protected readonly nutritionConsentRevoked = this.facade.nutritionConsentRevoked;
     protected readonly isProfileMutationPending = this.facade.isProfileMutationPending;
     protected readonly settingsPending = computed(() => this.isSavingSettings() || this.facade.isDayMutationPending());
     protected readonly periodStartError = this.facade.periodStartError;
@@ -194,7 +188,6 @@ export class CycleTrackingPageComponent {
     protected readonly dayClearError = this.facade.dayClearError;
     protected readonly clearingDayDate = this.facade.clearingDayDate;
     protected readonly editingDayDate = this.facade.editingDayDate;
-    protected readonly editingFactorId = this.facade.editingFactorId;
     protected readonly isLoadingNutritionSummary = this.facade.isLoadingNutritionSummary;
     protected readonly cycle = this.facade.cycle;
     protected readonly nutritionSummary = this.facade.nutritionSummary;
@@ -203,17 +196,6 @@ export class CycleTrackingPageComponent {
     protected readonly settingsForm = this.facade.settingsForm;
     protected readonly dayForm = this.facade.dayForm;
     protected readonly factorForm = this.facade.factorForm;
-    protected readonly factorError = this.facade.factorError;
-    protected readonly factorNotesError = computed(() => {
-        const field = this.factorForm.notes();
-        return field.touched() && field.errors().some(error => error.kind === 'notesTooLong')
-            ? 'CYCLE_TRACKING.FACTOR_NOTES_TOO_LONG'
-            : null;
-    });
-    protected readonly factorEndDateError = computed(() => {
-        const field = this.factorForm.endDate();
-        return field.touched() && field.errors().some(error => error.kind === 'dateOrder') ? 'CYCLE_TRACKING.FACTOR_DATE_ORDER' : null;
-    });
     protected readonly episodeForm = this.facade.episodeForm;
     protected readonly predictions = this.facade.predictions;
     protected readonly bleedingEntries = this.facade.bleedingEntries;
@@ -338,6 +320,7 @@ export class CycleTrackingPageComponent {
         effect(onCleanup => {
             this.cycleProfileId();
             onCleanup(() => {
+                this.discardDialog?.close();
                 this.closePanel();
             });
         });
@@ -479,20 +462,53 @@ export class CycleTrackingPageComponent {
         if (template === undefined || this.panel !== undefined) {
             return;
         }
+        const profileId = this.cycleProfileId();
+        const history = template === this.historyDialog();
+        const factors = template === this.factorsDialog();
         this.panel = this.dialogService.open(template, {
-            preset: size === 'sm' || template === this.factorsDialog() ? 'form' : 'list',
+            preset: size === 'sm' || factors ? 'form' : 'list',
             size,
             ariaLabel: this.translateService.instant(title),
             viewContainerRef: this.viewContainerRef,
             providers: this.calendarProviders,
+            closePredicate: history || factors ? this.draftClosePredicate(profileId, history) : undefined,
         });
         this.panel
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
+                if (this.cycleProfileId() === profileId) {
+                    if (history) {
+                        this.facade.cancelMenstrualEpisodeEdit();
+                    } else if (factors) {
+                        this.facade.cancelFactorEdit();
+                    }
+                }
                 this.panel = undefined;
                 this.periodAction.set(null);
             });
+    }
+
+    private draftClosePredicate(profileId: CycleProfileId | undefined, history: boolean): () => boolean {
+        const pending = history ? this.isEpisodeBusy : this.isSavingFactor;
+        const hasChanges = history ? this.facade.hasUnsavedEpisodeChanges : this.facade.hasUnsavedFactorChanges;
+        let discardApproved = false;
+        return () => {
+            if (this.destroyRef.destroyed || this.cycleProfileId() !== profileId) {
+                return true;
+            }
+            if (pending()) {
+                return false;
+            }
+            if (discardApproved || !hasChanges()) {
+                return true;
+            }
+            this.confirmDiscard(() => {
+                discardApproved = true;
+                this.closePanel();
+            });
+            return false;
+        };
     }
 
     protected closePanel(): void {
@@ -541,7 +557,26 @@ export class CycleTrackingPageComponent {
         });
     }
 
-    protected closeDayEditor(): void {
+    protected requestDayClose(): void {
+        if (this.canDismissDay()) {
+            this.closeDayEditor();
+        }
+    }
+
+    private canDismissDay(): boolean {
+        if (this.facade.isDayMutationPending()) {
+            return false;
+        }
+        if (this.facade.hasUnsavedDayChanges()) {
+            this.confirmDiscard(() => {
+                this.closeDayEditor();
+            });
+            return false;
+        }
+        return true;
+    }
+
+    private closeDayEditor(): void {
         if (this.facade.isDayMutationPending()) {
             return;
         }
@@ -562,7 +597,7 @@ export class CycleTrackingPageComponent {
             viewContainerRef: this.viewContainerRef,
             providers: this.calendarProviders,
             // A mutation can start before the dialog shell renders its dismissal lock.
-            closePredicate: () => disposing || (editor === 'day' ? !this.facade.isDayMutationPending() : !this.isSavingSettings()),
+            closePredicate: () => disposing || (editor === 'day' ? this.canDismissDay() : !this.isSavingSettings()),
         });
         const subscription = dialog.afterClosed().subscribe(() => {
             if (editor === 'day') {
@@ -631,10 +666,15 @@ export class CycleTrackingPageComponent {
     }
 
     protected deleteMenstrualEpisode(episodeId: MenstrualEpisodeId, renderedProfileId: CycleProfileId): void {
+        const episode = this.facade.menstrualEpisodes().find(item => item.id === episodeId);
+        if (episode === undefined || this.cycleProfileId() !== renderedProfileId) {
+            return;
+        }
+        const date = new Intl.DateTimeFormat(this.appLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(episode.startDate));
         this.openRouteDialog(FdUiConfirmDialogComponent, {
             size: 'sm',
             data: {
-                title: this.translateService.instant('CYCLE_TRACKING.DELETE_EPISODE_TITLE'),
+                title: this.translateService.instant('CYCLE_TRACKING.DELETE_EPISODE_TITLE', { date }),
                 message: this.translateService.instant('CYCLE_TRACKING.DELETE_EPISODE_MESSAGE'),
                 confirmLabel: this.translateService.instant('CYCLE_TRACKING.DELETE_EPISODE'),
                 danger: true,
@@ -648,26 +688,64 @@ export class CycleTrackingPageComponent {
             });
     }
 
-    protected submitFactor(renderedProfileId: CycleProfileId): void {
-        if (this.cycle()?.id === renderedProfileId) {
-            void this.facade.submitFactorAsync();
-        }
-    }
-
-    protected editFactor(factorId: CycleFactorId): void {
-        this.facade.editFactor(factorId);
-    }
-
     protected cancelFactorEdit(): void {
-        const editing = this.editingFactorId() !== null;
-        this.facade.cancelFactorEdit();
-        if (!editing) {
+        if (this.isSavingFactor()) {
+            return;
+        }
+        if (this.factors().length === 0) {
             this.closePanel();
+            return;
+        }
+        this.guardDraft(this.facade.hasUnsavedFactorChanges(), () => {
+            this.facade.cancelFactorEdit();
+        });
+    }
+
+    protected changeEpisodeEditor(episodeId: MenstrualEpisodeId | null): void {
+        if (this.facade.isEpisodeBusy()) {
+            return;
+        }
+        this.guardDraft(this.facade.hasUnsavedEpisodeChanges(), () => {
+            if (episodeId === null) {
+                this.facade.cancelMenstrualEpisodeEdit();
+            } else {
+                this.facade.editMenstrualEpisode(episodeId);
+            }
+        });
+    }
+
+    private guardDraft(changed: boolean, proceed: () => void): void {
+        if (changed) {
+            this.confirmDiscard(proceed);
+        } else {
+            proceed();
         }
     }
 
-    protected endFactorToday(factorId: CycleFactorId): void {
-        this.facade.endFactorToday(factorId);
+    private confirmDiscard(discard: () => void): void {
+        if (this.discardDialog !== undefined) {
+            return;
+        }
+        const profileId = this.cycleProfileId();
+        this.discardDialog = this.dialogService.open(FdUiConfirmDialogComponent, {
+            size: 'sm',
+            data: {
+                title: this.translateService.instant('CYCLE_TRACKING.DISCARD_TITLE'),
+                message: this.translateService.instant('CYCLE_TRACKING.DISCARD_MESSAGE'),
+                cancelLabel: this.translateService.instant('CYCLE_TRACKING.KEEP_EDITING'),
+                confirmLabel: this.translateService.instant('UNSAVED_CHANGES.DISCARD'),
+                danger: true,
+            },
+        });
+        this.discardDialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(confirmed => {
+                this.discardDialog = undefined;
+                if (confirmed === true && this.cycleProfileId() === profileId) {
+                    discard();
+                }
+            });
     }
 
     private openRouteDialog<T, D, R>(component: Type<T>, config: FdUiDialogConfig<D>): Observable<R | undefined> {

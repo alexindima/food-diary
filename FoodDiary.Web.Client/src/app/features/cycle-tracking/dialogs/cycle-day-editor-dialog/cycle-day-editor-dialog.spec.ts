@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { type Signal, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { BLEEDING_TYPE_BLEEDING, BLEEDING_TYPE_SPOTTING, CYCLE_FLOW_HEAVY, CYCLE_FLOW_LIGHT } from '../../../../shared/models/cycle.data';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { CYCLE_SYMPTOM_FIELDS } from '../../lib/cycle-tracking.config';
 import type { CycleDayFormModel } from '../../lib/cycle-tracking.facade';
 import { CycleDayEditorDialogComponent } from './cycle-day-editor-dialog';
@@ -90,10 +91,10 @@ describe('cycle day editor calendar bounds', () => {
     });
 });
 
-function createEditor(): ComponentFixture<CycleDayEditorDialogComponent> {
+function createEditor(isMobile: Signal<boolean> = signal(false)): ComponentFixture<CycleDayEditorDialogComponent> {
     TestBed.configureTestingModule({
         imports: [CycleDayEditorDialogComponent],
-        providers: [provideTranslateTesting()],
+        providers: [provideTranslateTesting(), { provide: ViewportService, useValue: { isMobile } }],
     });
     const fixture = TestBed.createComponent(CycleDayEditorDialogComponent);
     const dayForm = TestBed.runInInjectionContext(() => form(signal({ ...INITIAL_DAY })));
@@ -103,6 +104,25 @@ function createEditor(): ComponentFixture<CycleDayEditorDialogComponent> {
     fixture.detectChanges();
     return fixture;
 }
+
+describe('cycle day editor mobile layout', () => {
+    it('keeps all symptoms accessible and the selected intensity intact when switching layouts', () => {
+        const isMobile = signal(true);
+        const fixture = createEditor(isMobile);
+        expect(document.querySelectorAll(`${PICKER} button`)).toHaveLength(CYCLE_SYMPTOM_FIELDS.length);
+        const appetite = choice(PICKER, 'SYMPTOM_APPETITE_SHORT');
+        expect(appetite.getAttribute('aria-label')).toBe('CYCLE_TRACKING.SYMPTOM_APPETITE_SHORT (CYCLE_TRACKING.SYMPTOM_APPETITE)');
+        appetite.click();
+        fixture.detectChanges();
+        expect(document.querySelector(`${SEVERITIES} [data-symptom="appetite"] span`)?.textContent).toBe('CYCLE_TRACKING.SYMPTOM_APPETITE');
+        choice(SEVERITIES, 'SYMPTOM_IMPACT_9').click();
+        isMobile.set(false);
+        fixture.detectChanges();
+        expect(appetite.textContent).not.toContain('SHORT');
+        expect(appetite.getAttribute('aria-pressed')).toBe('true');
+        expect(choice(SEVERITIES, 'SYMPTOM_IMPACT_9').getAttribute('aria-pressed')).toBe('true');
+    });
+});
 
 describe('CycleDayEditorDialogComponent', () => {
     let fixture: ComponentFixture<CycleDayEditorDialogComponent>;
@@ -193,7 +213,7 @@ describe('CycleDayEditorDialogComponent', () => {
 beforeEach(() =>
     vi.stubGlobal(
         'matchMedia',
-        vi.fn(() => ({ matches: false })),
+        vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })),
     ),
 );
 afterEach(() => vi.unstubAllGlobals());

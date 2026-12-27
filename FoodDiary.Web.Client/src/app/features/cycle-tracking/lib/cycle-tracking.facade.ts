@@ -55,6 +55,9 @@ export class CycleTrackingFacade {
     public readonly dayForm = this.day.dayForm;
     public readonly factorModel = this.factor.factorModel;
     public readonly factorForm = this.factor.factorForm;
+    public readonly hasUnsavedFactorChanges = this.factor.hasUnsavedFactorChanges;
+    public readonly nutritionConsentRevoked = this.state.nutritionConsentRevoked;
+    public readonly hasUnsavedEpisodeChanges = this.episode.hasUnsavedEpisodeChanges;
     public readonly episodeModel = this.episode.episodeModel;
     public readonly episodeForm = this.episode.episodeForm;
     public readonly predictions = this.state.predictions;
@@ -75,6 +78,9 @@ export class CycleTrackingFacade {
     }
     public beginDayEntry(profileId: CycleProfileId): void {
         this.day.beginDayEntry(profileId);
+    }
+    public hasUnsavedDayChanges(): boolean {
+        return this.day.hasUnsavedDayChanges();
     }
     public requestDayChange(date: string | null): ((confirmed: boolean) => void) | null {
         return this.day.requestDayChange(date);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import type { CycleFactorId } from '../../../../shared/models/semantics/entity-id';
 import { CycleFactorItemComponent } from '../cycle-factor-item/cycle-factor-item';
@@ -8,7 +8,7 @@ import type { CycleFactorListItemViewModel } from '../cycle-tracking-page-lib/cy
     selector: 'fd-cycle-factor-list',
     imports: [CycleFactorItemComponent],
     templateUrl: './cycle-factor-list.html',
-    styleUrl: '../cycle-tracking-page.scss',
+    styleUrl: './cycle-factor-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleFactorListComponent {
@@ -16,4 +16,5 @@ export class CycleFactorListComponent {
     public readonly isSaving = input(false);
     public readonly editFactor = output<CycleFactorId>();
     public readonly endFactor = output<CycleFactorId>();
+    protected readonly orderedItems = computed(() => [...this.items()].sort((a, b) => Number(b.isActive) - Number(a.isActive)));
 }

@@ -1,0 +1,68 @@
+<form method="post" data-tour-id="cycle-tracking-factors" [formRoot]="factorForm" [attr.aria-busy]="isSaving()" (submit)="submitFactor()">
+    <fd-cycle-journal-dialog bodyScrollInset="edge" [title]="title() | translate" [busy]="isSaving()">
+        @if (editorVisible()) {
+            <fd-ui-select [label]="'CYCLE_TRACKING.FACTOR_TYPE' | translate" [options]="options()" [formField]="factorForm.type" />
+            <div class="factor-dialog__dates fd-grid fd-gap-card-header">
+                <fd-ui-date-input [label]="'CYCLE_TRACKING.FACTOR_START_DATE' | translate" [formField]="factorForm.startDate" />
+                <fd-ui-date-input
+                    [label]="'CYCLE_TRACKING.FACTOR_END_DATE' | translate"
+                    [clearAriaLabel]="'CYCLE_TRACKING.CLEAR_FACTOR_END_DATE' | translate"
+                    [formField]="factorForm.endDate"
+                    [earliestDate]="factorForm.startDate().value()"
+                    [error]="endDateError() | translate"
+                />
+            </div>
+            <fd-ui-textarea
+                [label]="'CYCLE_TRACKING.NOTES' | translate"
+                [placeholder]="'CYCLE_TRACKING.NOTES_PLACEHOLDER' | translate"
+                [formField]="factorForm.notes"
+                [error]="notesError() | translate"
+            />
+        } @else {
+            <fd-cycle-factor-list
+                [items]="items()"
+                [isSaving]="isBusy()"
+                (editFactor)="actions()?.editFactor($event)"
+                (endFactor)="actions()?.endFactorToday($event)"
+            />
+        }
+        @if (factorError(); as error) {
+            <fd-ui-form-error [error]="error" />
+        }
+        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+            @if (editorVisible()) {
+                <fd-ui-button
+                    type="button"
+                    variant="secondary"
+                    fill="outline"
+                    [disabled]="isSaving()"
+                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                    (click)="currentProfile() && cancelRequested.emit()"
+                >
+                    {{ (editingFactorId() ? 'CYCLE_TRACKING.CANCEL_EDIT' : 'COMMON.CANCEL') | translate }}
+                </fd-ui-button>
+                <fd-ui-button
+                    type="submit"
+                    appearance="brand-action"
+                    [loading]="isSaving()"
+                    [disabled]="isBusy()"
+                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                >
+                    {{ (editingFactorId() ? 'CYCLE_TRACKING.UPDATE_FACTOR' : 'CYCLE_TRACKING.SAVE_FACTOR') | translate }}
+                </fd-ui-button>
+            } @else {
+                <fd-ui-button
+                    #addButton
+                    type="button"
+                    appearance="brand-action"
+                    icon="add"
+                    [disabled]="isBusy()"
+                    [disabledReason]="'CYCLE_TRACKING.REQUEST_PENDING' | translate"
+                    (click)="actions()?.addFactor()"
+                >
+                    {{ 'CYCLE_TRACKING.ADD_FACTOR' | translate }}
+                </fd-ui-button>
+            }
+        </div>
+    </fd-cycle-journal-dialog>
+</form>

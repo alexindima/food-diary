@@ -1,10 +1,12 @@
-<div class="cycle-tracking__factor-list fd-stack fd-gap-xs">
-    @for (factor of items(); track factor.id) {
-        <fd-cycle-factor-item
-            [factor]="factor"
-            [isSaving]="isSaving()"
-            (editFactor)="editFactor.emit($event)"
-            (endFactor)="endFactor.emit($event)"
-        />
+<ul class="factor-list">
+    @for (factor of orderedItems(); track factor.id) {
+        <li>
+            <fd-cycle-factor-item
+                [factor]="factor"
+                [isSaving]="isSaving()"
+                (editFactor)="editFactor.emit($event)"
+                (endFactor)="endFactor.emit($event)"
+            />
+        </li>
     }
-</div>
+</ul>

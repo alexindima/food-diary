@@ -27,6 +27,7 @@ import { CycleNutritionComparisonComponent } from './cycle-nutrition-comparison'
 export class CycleNutritionSummaryCardComponent {
     public readonly isLoading = input.required<boolean>();
     public readonly summary = input.required<CycleNutritionSummaryViewModel | null>();
+    public readonly consentRevoked = input(false);
     public readonly loadError = input<string | null>(null);
     public readonly retry = output();
 }

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 629,
+    "components": 630,
     "componentsWithoutDirectSpecs": 204,
-    "inputs": 2296,
-    "outputs": 728,
+    "inputs": 2300,
+    "outputs": 730,
     "apiCalls": 361,
-    "templatesWithTranslations": 455,
-    "translationKeys": 2644,
-    "consumerEdges": 1705,
-    "consumedComponents": 431,
+    "templatesWithTranslations": 456,
+    "translationKeys": 2645,
+    "consumerEdges": 1708,
+    "consumedComponents": 432,
     "unconsumedComponents": 197
   },
   "components": [
@@ -3451,6 +3451,10 @@
         {
           "name": "deleteRequested",
           "type": "MenstrualEpisodeId"
+        },
+        {
+          "name": "editorRequested",
+          "type": "MenstrualEpisodeId | null"
         }
       ],
       "specPath": null
@@ -3486,7 +3490,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.scss"
       ],
       "inputs": [
         {
@@ -3519,7 +3523,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-list/cycle-factor-list.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-list/cycle-factor-list.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.scss"
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-list/cycle-factor-list.scss"
       ],
       "inputs": [
         {
@@ -3544,6 +3548,40 @@
         }
       ],
       "specPath": null
+    },
+    {
+      "class": "CycleFactorsDialogComponent",
+      "selector": "fd-cycle-factors-dialog",
+      "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "profileId",
+          "type": "CycleProfileId",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "CycleFactorListItemViewModel[]",
+          "required": true
+        },
+        {
+          "name": "options",
+          "type": "Array<FdUiSelectOption<CycleFactorType>>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cancelRequested",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.spec.ts"
     },
     {
       "class": "CycleHistoryCardComponent",
@@ -3737,6 +3775,11 @@
           "name": "summary",
           "type": "CycleNutritionSummaryViewModel | null",
           "required": true
+        },
+        {
+          "name": "consentRevoked",
+          "type": "",
+          "required": false
         },
         {
           "name": "loadError",
@@ -29192,11 +29235,25 @@
     },
     {
       "feature": "cycle-tracking",
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
+      "keys": [
+        "CYCLE_TRACKING.ADD_FACTOR",
+        "CYCLE_TRACKING.CLEAR_FACTOR_END_DATE",
+        "CYCLE_TRACKING.FACTOR_END_DATE",
+        "CYCLE_TRACKING.FACTOR_START_DATE",
+        "CYCLE_TRACKING.FACTOR_TYPE",
+        "CYCLE_TRACKING.NOTES",
+        "CYCLE_TRACKING.NOTES_PLACEHOLDER",
+        "CYCLE_TRACKING.REQUEST_PENDING"
+      ]
+    },
+    {
+      "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.html",
       "keys": [
         "CYCLE_TRACKING.EDIT_FACTOR",
         "CYCLE_TRACKING.END_FACTOR",
-        "DISABLED_HINTS.OPERATION_BUSY"
+        "CYCLE_TRACKING.REQUEST_PENDING"
       ]
     },
     {
@@ -29322,15 +29379,8 @@
         "CYCLE_INSIGHTS.NUTRITION",
         "CYCLE_JOURNAL.ADD_ENTRY",
         "CYCLE_JOURNAL.TITLE",
-        "CYCLE_TRACKING.CLEAR_FACTOR_END_DATE",
         "CYCLE_TRACKING.EPISODE_HISTORY_TITLE",
-        "CYCLE_TRACKING.FACTORS_TITLE",
-        "CYCLE_TRACKING.FACTOR_END_DATE",
-        "CYCLE_TRACKING.FACTOR_START_DATE",
-        "CYCLE_TRACKING.FACTOR_TYPE",
         "CYCLE_TRACKING.JOURNAL_UNAVAILABLE",
-        "CYCLE_TRACKING.NOTES",
-        "CYCLE_TRACKING.NOTES_PLACEHOLDER",
         "CYCLE_TRACKING.PREDICTION_CARD_TITLE",
         "CYCLE_TRACKING.REQUEST_PENDING",
         "CYCLE_TRACKING.RETRY_LOAD",
@@ -35511,7 +35561,8 @@
         "appLocale"
       ],
       "outputsHandled": [
-        "deleteRequested"
+        "deleteRequested",
+        "editorRequested"
       ]
     },
     {
@@ -35545,7 +35596,7 @@
       "selector": "fd-cycle-factor-list",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-list/cycle-factor-list.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "isSaving",
@@ -35554,6 +35605,22 @@
       "outputsHandled": [
         "editFactor",
         "endFactor"
+      ]
+    },
+    {
+      "component": "CycleFactorsDialogComponent",
+      "selector": "fd-cycle-factors-dialog",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "items",
+        "options",
+        "profileId"
+      ],
+      "outputsHandled": [
+        "cancelRequested"
       ]
     },
     {
@@ -35578,8 +35645,22 @@
       "selector": "fd-cycle-journal-dialog",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "bodyScrollInset",
+        "busy",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "CycleJournalDialogComponent",
+      "selector": "fd-cycle-journal-dialog",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
         "bodyScrollInset",
         "busy",
@@ -35642,6 +35723,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "consentRevoked",
         "isLoading",
         "loadError",
         "summary"
@@ -39721,10 +39803,12 @@
       "inputsUsed": [
         "appearance",
         "ariaHasPopup",
+        "ariaLabel",
         "ariaPressed",
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "icon",
         "iconSize",
         "loading",
@@ -39852,9 +39936,30 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "appearance",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-item/cycle-factor-item.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
+        "ariaDescribedBy",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -39960,7 +40065,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 6,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "ariaHasPopup",
@@ -39969,7 +40074,6 @@
         "disabledReason",
         "fill",
         "icon",
-        "loading",
         "type",
         "variant"
       ],
@@ -44698,6 +44802,21 @@
       "selector": "fd-ui-date-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "clearAriaLabel",
+        "earliestDate",
+        "error",
+        "label"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDateInputComponent",
+      "selector": "fd-ui-date-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -44711,21 +44830,6 @@
       "outputsHandled": [
         "valueChange"
       ]
-    },
-    {
-      "component": "FdUiDateInputComponent",
-      "selector": "fd-ui-date-input",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
-      "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "clearAriaLabel",
-        "earliestDate",
-        "error",
-        "label"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "FdUiDateInputComponent",
@@ -45701,6 +45805,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "disableClose",
         "size",
         "title"
@@ -46440,7 +46545,7 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "error"
@@ -46452,7 +46557,7 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.html",
       "occurrences": 1,
       "inputsUsed": [
         "error"
@@ -52548,7 +52653,7 @@
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "label",
@@ -53486,7 +53591,7 @@
       "selector": "fd-ui-textarea",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "error",
