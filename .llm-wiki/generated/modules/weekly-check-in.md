@@ -30,8 +30,8 @@ sources:
 | WeeklyCheckIn | `BodyMetrics.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:6` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
 | WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs:1` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:13` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:3` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
 
 ## Source Areas
 
@@ -47,6 +47,9 @@ sources:
 Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs`
 
 - `GET /api/v{version:apiVersion}/weekly-check-in`
+- `GET /api/v{version:apiVersion}/weekly-check-in/analyses`
+- `GET /api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}`
+- `PUT /api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}/viewed`
 
 ## Boundary Health
 
@@ -54,21 +57,24 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: WeeklyNutritionAnalysis
-- Public contract files: 2
+- Public contract files: 4
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 2
-- Interfaces: 1
+- Public contract types: 4
+- Interfaces: 2
 - DTO/read-model/projection types: 0
 - Enums: 0
 - Exported repository-shaped contracts: 1
-- Contracts referencing domain entities: 1
+- Contracts referencing domain entities: 2
+- `AnalysisReadRow` references `AnalysisStatus` in `Modules/WeeklyCheckIn/Application.Abstractions/AnalysisReadRow.cs`
 - `IWeeklyAnalysisStore` references `WeeklyNutritionAnalysis` in `Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs`
+- `interface IWeeklyAnalysisReader`
 - `interface IWeeklyAnalysisStore`
 - `record AnalysisClaim`
+- `record AnalysisReadRow`
 
 ## Focused Tests
 

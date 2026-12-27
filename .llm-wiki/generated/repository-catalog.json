@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 123,
-    "endpoints": 418,
+    "endpoints": 421,
     "agentGuides": 303,
     "documentationPages": 265
   },
@@ -19101,7 +19101,22 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weekly-check-in",
-            "line": 18
+            "line": 22
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/weekly-check-in/analyses",
+            "line": 29
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}",
+            "line": 36
+          },
+          {
+            "verb": "PUT",
+            "route": "/api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}/viewed",
+            "line": 43
           }
         ]
       },

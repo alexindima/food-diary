@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "39a7ab4e905e76a5e891736a30612881a25f6fa16ad6741ce4ed17cf3d43a3f0",
-          "reviewReason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply."
+          "sha256": "6d7696b2a675ae3ff5ec99e0d4b7a15dc10721e71decb4997891213114cd9de6",
+          "reviewReason": "The weekly history and report operations, viewed PUT and optional notification category are exposed through the regenerated user SDK. The page directs callers to that exact paths collection. No replayable create or admin client rules changed."
         }
       ],
-      "reason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply.",
-      "baseRef": "7a5e63bfa0",
-      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
-      "reviewedAtUtc": "2026-12-27T05:09:17.8009081Z"
+      "reason": "The weekly history and report operations, viewed PUT and optional notification category are exposed through the regenerated user SDK. The page directs callers to that exact paths collection. No replayable create or admin client rules changed.",
+      "baseRef": "d15c0a343b",
+      "gitHead": "252a98c6490995af3ce9d32cf1eb6823617cfb12",
+      "reviewedAtUtc": "2026-12-27T17:29:26.1578423Z"
     },
     {
       "pageId": "module.mail-services",
@@ -478,14 +478,14 @@
         },
         {
           "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
-          "sha256": "bcc8d5f55d99afbcc7c52fb1f7edc3cf64a3b58417e32ad19b76fb2a4135c85e",
-          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
+          "sha256": "c3451229cb4dae79ae43c768a41dc4fc8bc42f4f04ee883135991a1c2aa17c19",
+          "reviewReason": "WeeklyAnalysisStore adds owner-scoped projections for history and report details. The viewed flag suppresses pending notices. The JobManager tick schedule, default switches, admission and settlement described in this page remain unchanged."
         }
       ],
-      "reason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges.",
-      "baseRef": "dc5de4af0f",
-      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
-      "reviewedAtUtc": "2026-12-27T16:48:22.9713851Z"
+      "reason": "WeeklyAnalysisStore adds owner-scoped projections for history and report details. The viewed flag suppresses pending notices. The JobManager tick schedule, default switches, admission and settlement described in this page remain unchanged.",
+      "baseRef": "d15c0a343b",
+      "gitHead": "252a98c6490995af3ce9d32cf1eb6823617cfb12",
+      "reviewedAtUtc": "2026-12-27T17:29:26.5399577Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -602,14 +602,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "a3c4a5062d4e9307b7f2e011bdb3d38503e43ac6f34f39752ba257a91cb0a5b7",
-          "reviewReason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply."
+          "sha256": "5c7a8a105f4f2ffd90b9275e348c631239aea6bb61a1a04f7bbb3ebe22b64442",
+          "reviewReason": "The snapshot adds owner weekly analysis reads, an idempotent viewed PUT and a push preference. The API snapshot and user SDK are regenerated together. Existing baseline comparison instructions and the compatibility review process still apply."
         }
       ],
-      "reason": "The optional weeklyAnalysisAcceptedAtUtc and weeklyAnalysisNoticeVersion privacy response fields and expanded purpose range are additive. Re-exported the host contract, regenerated the web and Telegram models and ran API and client privacy tests. Existing client ownership and snapshot verification instructions still apply.",
-      "baseRef": "7a5e63bfa0",
-      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
-      "reviewedAtUtc": "2026-12-27T05:09:18.1408133Z"
+      "reason": "The snapshot adds owner weekly analysis reads, an idempotent viewed PUT and a push preference. The API snapshot and user SDK are regenerated together. Existing baseline comparison instructions and the compatibility review process still apply.",
+      "baseRef": "d15c0a343b",
+      "gitHead": "252a98c6490995af3ce9d32cf1eb6823617cfb12",
+      "reviewedAtUtc": "2026-12-27T17:29:26.9763528Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

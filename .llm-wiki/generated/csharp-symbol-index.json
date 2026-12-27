@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5532,
-    "symbols": 5516,
+    "sourceFiles": 5552,
+    "symbols": 5536,
     "interfaceImplementationLinks": 263,
     "dependencyInjectionRegistrations": 93,
     "kinds": {
-      "class": 2824,
+      "class": 2828,
       "enum": 89,
-      "interface": 523,
-      "record": 1915,
+      "interface": 524,
+      "record": 1930,
       "record class": 5,
       "record struct": 150,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 284,
-      "CommandHandler": 274,
+      "Command": 285,
+      "CommandHandler": 275,
       "Configuration": 118,
       "Controller": 126,
       "Entity": 124,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2464,
-      "Query": 344,
-      "QueryHandler": 254,
+      "Other": 2472,
+      "Query": 347,
+      "QueryHandler": 256,
       "ReadModelRepository": 33,
       "ReadRepository": 40,
       "Repository": 113,
       "Request": 209,
-      "Response": 306,
+      "Response": 311,
       "Service": 205,
       "Validator": 242,
       "ValueObject": 186,
@@ -34239,6 +34239,20 @@
       "line": 5
     },
     {
+      "name": "AnalysisReadRow",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/AnalysisReadRow.cs",
+      "line": 5
+    },
+    {
+      "name": "IWeeklyAnalysisReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisReader.cs",
+      "line": 5
+    },
+    {
       "name": "IWeeklyAnalysisStore",
       "kind": "interface",
       "role": "Other",
@@ -34246,11 +34260,39 @@
       "line": 7
     },
     {
+      "name": "MarkWeeklyAnalysisViewedCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "MarkWeeklyAnalysisViewedCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs",
+      "line": 11
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
       "line": 9
+    },
+    {
+      "name": "AnalysisAdvice",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisAdvice.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisComparison",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisComparison.cs",
+      "line": 3
     },
     {
       "name": "AnalysisCoverageLevel",
@@ -34288,6 +34330,13 @@
       "line": 5
     },
     {
+      "name": "AnalysisHistory",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisHistory.cs",
+      "line": 3
+    },
+    {
       "name": "AnalysisInput",
       "kind": "record",
       "role": "Other",
@@ -34302,11 +34351,25 @@
       "line": 3
     },
     {
+      "name": "AnalysisReport",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisReport.cs",
+      "line": 3
+    },
+    {
       "name": "AnalysisSnapshot",
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSnapshot.cs",
       "line": 4
+    },
+    {
+      "name": "AnalysisSummary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSummary.cs",
+      "line": 8
     },
     {
       "name": "PreparedAnalysis",
@@ -34335,6 +34398,34 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Models/WeekTrendModel.cs",
       "line": 3
+    },
+    {
+      "name": "GetWeeklyAnalysesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetWeeklyAnalysesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "line": 16
+    },
+    {
+      "name": "GetWeeklyAnalysisQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetWeeklyAnalysisQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQueryHandler.cs",
+      "line": 14
     },
     {
       "name": "GetWeeklyCheckInQuery",
@@ -34523,13 +34614,20 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
-      "line": 17
+      "line": 21
     },
     {
       "name": "WeeklyCheckInPresentationServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Presentation/Extensions/WeeklyCheckInPresentationServiceCollectionExtensions.cs",
+      "line": 6
+    },
+    {
+      "name": "WeeklyAnalysisHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
       "line": 6
     },
     {
@@ -34540,11 +34638,53 @@
       "line": 8
     },
     {
+      "name": "GetWeeklyAnalysesHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyAnalysesHttpQuery.cs",
+      "line": 5
+    },
+    {
       "name": "GetWeeklyCheckInHttpQuery",
       "kind": "record",
       "role": "Query",
       "path": "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyCheckInHttpQuery.cs",
       "line": 5
+    },
+    {
+      "name": "WeeklyAnalysisAdviceHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisAdviceHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisComparisonHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisComparisonHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisHistoryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisHistoryHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisReportHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisReportHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisSummaryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisSummaryHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "WeeklyCheckInHttpResponse",
