@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Meals.Infrastructure.Persistence;
@@ -22,6 +23,9 @@ public static class MealsModuleRegistration {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, MealsUserDataPurgeParticipant>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ITelegramDiaryContentTransfer, MealsDiaryContentTransfer>());
         services.AddScoped<IMealDailyCalorieReadService, MealDailyCalorieReadService>();
+        services.AddScoped<IAnalysisMealReader>(static provider => new AnalysisMealReader(
+            provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider),
+            provider.GetRequiredService<IReadSnapshotExecutor>()));
         services.AddScoped<IMealNutritionStatisticsReadService>(static provider => new MealNutritionStatisticsReadService(
             provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IMealRepository>(static provider => new MealRepository(
