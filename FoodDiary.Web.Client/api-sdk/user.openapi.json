@@ -9900,9 +9900,15 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "weeklyAnalysisAvailable": {
+                        "type": "boolean"
+                    },
                     "weeklyAnalysisNoticeVersion": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "weeklyAnalysisPushAvailable": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"

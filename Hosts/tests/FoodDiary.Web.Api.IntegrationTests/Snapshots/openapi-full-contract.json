@@ -44522,10 +44522,22 @@
           "Nullable": true
         },
         {
+          "Name": "weeklyAnalysisAvailable",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "weeklyAnalysisNoticeVersion",
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "weeklyAnalysisPushAvailable",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         }
       ]
     },

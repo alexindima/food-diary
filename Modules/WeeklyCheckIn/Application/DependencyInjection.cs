@@ -1,4 +1,5 @@
 using FluentValidation;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
 using FoodDiary.Modules.Ai.Contracts.Commands.RenewWeeklyReportLease;
@@ -14,6 +15,7 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application;
 
 public static class DependencyInjection {
     public static IServiceCollection AddWeeklyAnalysisPreparation(this IServiceCollection services) {
+        services.AddScoped<IWeeklyAnalysisOfferPolicy, WeeklyAnalysisOfferPolicy>();
         services.AddScoped<WeeklyAnalysisRegistry>();
         services.AddScoped<WeeklyAnalysisScheduler>();
         services.AddScoped<WeeklyAnalysisProcessor>();

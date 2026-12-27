@@ -33,6 +33,27 @@ public sealed class PrivacyConsentHandlerTests {
         await reader.Received(1).GetAsync(id, cancellation.Token);
     }
 
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public async Task Read_InvitationUsesResolvedOwnerAndRequiresRolloutForPush(bool enabled, bool notify, bool push) {
+        var owner = UserId.New();
+        ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
+        IUserPrivacyStateReader reader = Substitute.For<IUserPrivacyStateReader>();
+        IWeeklyAnalysisOfferPolicy offers = Substitute.For<IWeeklyAnalysisOfferPolicy>();
+        offers.IsAvailable(owner).Returns(enabled);
+        offers.NotificationsEnabled.Returns(notify);
+        reader.GetAsync(owner, CancellationToken.None).Returns(new UserPrivacyStateModel(PrivacyNoticeVersions.Current,
+            DateTime.UtcNow, AiAcceptedAtUtc: null, MarketingAcceptedAtUtc: null));
+        Result<UserPrivacyStateModel> result = await new GetUserPrivacyQueryHandler(access, reader, offers)
+            .Handle(new GetUserPrivacyQuery(owner.Value), CancellationToken.None);
+        UserPrivacyStateModel state = ResultAssert.Success(result);
+        Assert.Equal(enabled, state.WeeklyAnalysisAvailable);
+        Assert.Equal(push, state.WeeklyAnalysisPushAvailable);
+        Assert.Null(state.WeeklyAnalysisAcceptedAtUtc);
+    }
+
     [Fact]
     public async Task Read_WhenAccessIsDenied_DoesNotReadPrivateState() {
         var id = UserId.New();

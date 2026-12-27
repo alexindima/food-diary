@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
@@ -6,6 +7,23 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Tests;
 
 public sealed class WeeklyAnalysisPeriodTests {
     private static readonly DateOnly Monday = new(2026, 12, 28);
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void InvitationRequiresAdmissionAndActiveReportJobs(bool schedule, bool process, bool available) {
+        var pilot = UserId.New();
+        var other = UserId.New();
+        var options = new WeeklyAnalysisOptions {
+            EnabledFromUtc = DateTimeOffset.UnixEpoch, AllEligibleUsers = true, AllEligibleFromUtc = DateTimeOffset.MaxValue,
+            SchedulerEnabled = schedule, ProcessingEnabled = process,
+            PilotFromUtc = { [pilot.Value.ToString("D")] = DateTimeOffset.UnixEpoch },
+        };
+        var policy = new WeeklyAnalysisOfferPolicy(options, TimeProvider.System);
+        Assert.Equal(available, policy.IsAvailable(pilot));
+        Assert.False(policy.IsAvailable(other));
+    }
 
     [Fact]
     public void RestartedSweepsBoundWorkAndRecoverEveryOldMonday() {

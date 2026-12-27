@@ -15,5 +15,7 @@ export interface UserPrivacyHttpResponse {
     marketingAcceptedAtUtc?: string | null;
     noticeVersion?: string;
     weeklyAnalysisAcceptedAtUtc?: string | null;
+    weeklyAnalysisAvailable?: boolean;
     weeklyAnalysisNoticeVersion?: string | null;
+    weeklyAnalysisPushAvailable?: boolean;
 }
