@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3323,
-    "symbols": 1035,
+    "typescriptFiles": 3324,
+    "symbols": 1036,
     "routes": 120,
     "features": 47,
     "specs": 1054,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 621,
+      "Component": 622,
       "Directive": 24,
       "Facade": 97,
       "Other": 49,
@@ -1703,7 +1703,8 @@
         "StatisticsOverviewCardComponent",
         "StatisticsPeriodComponent",
         "StatisticsService",
-        "StatisticsTrendControlsComponent"
+        "StatisticsTrendControlsComponent",
+        "StatisticsTrendSelectionComponent"
       ],
       "routes": [
         ""
@@ -7664,7 +7665,7 @@
       "role": "Component",
       "selector": "fd-statistics-diet-stability-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.ts",
-      "line": 17
+      "line": 36
     },
     {
       "name": "StatisticsBreakdownComponent",
@@ -7685,7 +7686,7 @@
       "role": "Component",
       "selector": "fd-statistics-nutrition-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.ts",
-      "line": 27
+      "line": 29
     },
     {
       "name": "StatisticsTrendControlsComponent",
@@ -7695,11 +7696,18 @@
       "line": 17
     },
     {
+      "name": "StatisticsTrendSelectionComponent",
+      "role": "Component",
+      "selector": "fd-statistics-trend-selection",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.ts",
+      "line": 24
+    },
+    {
       "name": "StatisticsOverviewCardComponent",
       "role": "Component",
       "selector": "fd-statistics-overview-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.ts",
-      "line": 17
+      "line": 38
     },
     {
       "name": "StatisticsPeriodComponent",
@@ -7713,14 +7721,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics.facade.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "StatisticsComponent",
       "role": "Component",
       "selector": "fd-statistics",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.ts",
-      "line": 67
+      "line": 68
     },
     {
       "name": "UsdaService",
@@ -9730,8 +9738,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4890,
-      "russianProperties": 4890,
+      "englishProperties": 4898,
+      "russianProperties": 4898,
       "countsMatch": true
     },
     {

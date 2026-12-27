@@ -2,6 +2,7 @@ import { effect, inject, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import type { StatisticsFacade } from './statistics.facade';
+import type { CustomPeriod } from './statistics-custom-period';
 import {
     readStatisticsRouteQuery,
     type StatisticsRouteParams,
@@ -22,6 +23,14 @@ function readSelection(facade: StatisticsRouteOwner): StatisticsRouteQuery {
         nutritionTab: facade.selectedNutritionTab(),
         customRange: custom,
     };
+}
+
+function samePeriod(current: CustomPeriod | null, next: CustomPeriod): boolean {
+    return (
+        current?.start.getTime() === next.start.getTime() &&
+        current.end.getTime() === next.end.getTime() &&
+        current.stepDays === next.stepDays
+    );
 }
 
 export function connectStatisticsRouteState(facade: StatisticsRouteOwner, readParams: () => StatisticsRouteParams): void {
@@ -55,7 +64,8 @@ export function connectStatisticsRouteState(facade: StatisticsRouteOwner, readPa
             facade.selectedRange.set(query.range);
             facade.periodOffset.set(query.periodOffset ?? 0);
             facade.selectedNutritionTab.set(query.nutritionTab);
-            if (query.customRange !== null) {
+            // Replacing the applied period also resets the open date editor's draft.
+            if (query.customRange !== null && !samePeriod(facade.customRangeModel().range, query.customRange)) {
                 facade.customRangeModel.set({ range: query.customRange });
             }
             write(query, true);

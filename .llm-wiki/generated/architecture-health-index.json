@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 207,
+    "componentsWithoutDirectSpecs": 208,
     "criticalSymbolsWithoutTestReferences": 60,
     "explicitDebtMarkers": 13
   },
@@ -8567,6 +8567,35 @@
         {
           "name": "back",
           "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "StatisticsTrendSelectionComponent",
+      "selector": "fd-statistics-trend-selection",
+      "feature": "statistics",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.scss"
+      ],
+      "inputs": [
+        {
+          "name": "data",
+          "type": "StatisticsReport",
+          "required": true
+        },
+        {
+          "name": "tone",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selectBucket",
+          "type": "number"
         }
       ],
       "specPath": null

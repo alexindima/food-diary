@@ -96,6 +96,56 @@ describe('StatisticsNutritionTrendCardComponent', () => {
     });
 });
 
+describe('Statistics trend selection', () => {
+    it('moves in bucket order, including empty dates, and respects the boundary', () => {
+        const { root, component } = setup({ buckets: [day, empty] });
+        const select = vi.fn<(value: number) => void>();
+        component.selectBucket.subscribe(select);
+        const arrows = root.querySelectorAll<HTMLButtonElement>('fd-statistics-trend-selection button');
+        expect(arrows).toHaveLength(2);
+        expect(arrows[0]?.disabled).toBe(true);
+        arrows[1]?.click();
+        expect(select).toHaveBeenCalledWith(1);
+    });
+
+    it('matches the previous day to the full report even after drilling into a week', () => {
+        const reportLength = 90;
+        const { root } = setup({
+            drilled: true,
+            compare: true,
+            overall: { ...day, days: reportLength, start: addCalendarDays(day.end, 1 - reportLength) },
+        });
+        const earlier = addCalendarDays(day.start, -reportLength);
+        const header = root.querySelector('.selection__reference');
+        expect(header?.textContent).toContain(String(earlier.getDate()));
+        expect(header?.textContent).toMatch(/Sep|сент/iu);
+        expect(root.querySelector('.selection__delta strong')?.textContent).toContain('+50');
+    });
+
+    it('keeps an explicit zero reference, while a missing comparison stays empty', () => {
+        const selected = { ...day, previous: empty.values, goals: { ...day.goals, calories: 0 } };
+        const { root, fixture } = setup({ selected });
+        const reference = root.querySelector('.selection__reference strong');
+        expect(reference?.textContent).toContain('0 GENERAL.UNITS.KCAL');
+        fixture.componentRef.setInput('data', statisticsReportFixture({ compare: true, selected }));
+        fixture.detectChanges();
+        expect(reference?.textContent).toContain('STATISTICS.TREND.EMPTY');
+        expect(root.querySelector('.selection__delta strong')?.textContent.trim()).toBe('—');
+    });
+
+    it('shows three gram readings in line mode and hides daily arrows for an average', () => {
+        const { root } = setup({ mean: true, mode: 'line', metric: 'macros' });
+        const readings = root.querySelectorAll('.selection__grams strong');
+        expect([...readings].map(item => item.querySelector('span:last-child')?.textContent.trim())).toEqual([
+            '110 GENERAL.UNITS.G',
+            '60 GENERAL.UNITS.G',
+            '230 GENERAL.UNITS.G',
+        ]);
+        expect(root.querySelector('.selection__macros')?.textContent).toContain('GENERAL.UNITS.G');
+        expect(root.querySelectorAll('fd-statistics-trend-selection fd-ui-button[hidden]')).toHaveLength(2);
+    });
+});
+
 describe('Statistics calorie targets', () => {
     it('shows a zero calorie target even when all other targets are missing', () => {
         const zero = statisticsBucketFixture({ goals: { ...day.goals, calories: 0 } });
@@ -143,7 +193,9 @@ describe('Statistics data for the shared trend chart', () => {
         expect(requiredItem(chart.categories(), 1).ariaLabel).toContain('NUTRITION_TREND.NO_GOAL');
         expect(chart.connectReferenceGaps()).toBe(true);
     });
+});
 
+describe('Statistics trend date labels', () => {
     it('labels each day and marks a new month in a dense range', () => {
         const buckets = Array.from({ length: MONTH_DAYS }, (_, index) => {
             const start = addCalendarDays(day.start, index);
@@ -153,9 +205,19 @@ describe('Statistics data for the shared trend chart', () => {
         const { categories, dense } = trendCategories(report, 'ru', key => key);
         expect(dense).toBe(true);
         expect(categories.filter(item => item.label !== '')).toHaveLength(MONTH_DAYS);
-        expect(categories.map(item => item.label)).toEqual(expect.arrayContaining(['22', '31', '01.01', '2', '21']));
+        expect(categories.map(item => item.label)).toEqual(expect.arrayContaining(['22.12', '31', '01.01', '2', '21.01']));
         expect(requiredItem(categories, 1).highlighted).toBe(true);
         expect(requiredItem(categories, 1).ariaLabel).toContain('23 дек. 2026');
+    });
+
+    it('distinguishes both Decembers at the ends of a rolling year', () => {
+        const buckets = ['2025-12-27', '2026-01-01', '2026-12-01'].map(date => {
+            const start = new Date(`${date}T00:00:00`);
+            return { ...day, start, end: start };
+        });
+        const report = statisticsReportFixture({ grain: 'month', buckets });
+        const { categories } = trendCategories(report, 'en', key => key);
+        expect(categories.map(item => item.label)).toEqual(['Dec ’25', 'Jan', 'Dec ’26']);
     });
 
     it('supplies compact start dates for all fortnight buckets, including partial ones', () => {

@@ -1,14 +1,17 @@
 <fd-ui-card>
     @if (loading()) {
-        <fd-skeleton width="36%" height="var(--fd-text-card-title-size)" />
+        <div class="nutrients__header">
+            <fd-skeleton height="var(--fd-text-card-title-size)" />
+            <fd-skeleton height="var(--fd-text-helper-size)" />
+        </div>
         <div class="nutrients">
             @for (nutrient of nutrients; track nutrient.key) {
                 <div class="nutrients__item">
                     <div class="nutrients__reading">
-                        <fd-skeleton width="44%" height="var(--fd-text-body-nano-size)" />
-                        <fd-skeleton width="48%" height="var(--fd-text-body-nano-size)" />
+                        <fd-skeleton height="var(--fd-text-body-nano-size)" />
+                        <fd-skeleton height="var(--fd-text-body-nano-size)" />
                     </div>
-                    <fd-skeleton height="var(--fd-space-xs)" />
+                    <fd-skeleton height="var(--fd-size-progress-height-md)" />
                     <fd-skeleton width="65%" height="var(--fd-text-helper-size)" />
                 </div>
             }
@@ -28,18 +31,24 @@
                         <span class="fd-row fd-align-center fd-gap-xxs"
                             ><fd-ui-icon size="sm" [name]="row.icon" />{{ row.title | translate }}</span
                         >
+                        <strong class="nutrients__percent">{{ row.meter.percent }}</strong>
+                    </div>
+                    <div
+                        class="nutrients__track"
+                        aria-hidden="true"
+                        [class.nutrients__track--missing]="row.meter.percent === null"
+                        [class.nutrients__track--over]="row.meter.over"
+                    >
+                        <span [style.width.%]="row.meter.fill"></span>
+                    </div>
+                    <div class="nutrients__amount">
                         <span
                             ><strong>{{ row.value }}</strong> / {{ row.goal }} {{ unit }}</span
                         >
+                        @if (row.change !== null) {
+                            <span class="nutrients__delta">{{ row.comparison | translate: { delta: row.change, unit } }}</span>
+                        }
                     </div>
-                    <div class="nutrients__track" aria-hidden="true" [class.nutrients__track--missing]="row.progress === null">
-                        <span [style.width.%]="row.progress ?? 0"></span>
-                    </div>
-                    @if (row.change !== null) {
-                        <span class="nutrients__delta">
-                            {{ row.comparison | translate: { delta: row.change, unit } }}
-                        </span>
-                    }
                 </div>
             }
         </div>

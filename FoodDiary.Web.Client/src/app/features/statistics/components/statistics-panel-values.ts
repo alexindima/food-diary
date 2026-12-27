@@ -1,5 +1,7 @@
 import { getLocalizedNumberFormatter } from '../../../shared/i18n/localized-number-formatter';
-import type { DailyMetric, StatisticsMetric } from '../models/statistics-report';
+import { resolveAppLocale } from '../../../shared/lib/locale.constants';
+import { addCalendarDays } from '../lib/statistics-data-mapper';
+import type { DailyMetric, StatisticsMetric, StatisticsReport } from '../models/statistics-report';
 
 export const PERCENT = 100;
 export const NUTRIENTS = [
@@ -50,4 +52,23 @@ export function comparisonLabel(delta: string | null): string {
         return 'STATISTICS.PANELS.NO_COMPARISON';
     }
     return delta === '0' ? 'STATISTICS.PANELS.UNCHANGED' : 'STATISTICS.PANELS.CHANGE';
+}
+
+export function selectionDates(
+    { selected, overall, compare }: StatisticsReport,
+    language: string,
+): { current: string; previous: string | null } {
+    // Drilling into a week keeps the comparison aligned with the original report.
+    const { start, end } = selected;
+    const priorStart = compare ? addCalendarDays(start, -overall.days) : null;
+    const sameYear = (priorStart ?? start).getFullYear() === overall.end.getFullYear();
+    const format = new Intl.DateTimeFormat(resolveAppLocale(language), {
+        day: 'numeric',
+        month: 'short',
+        year: sameYear ? undefined : 'numeric',
+    });
+    return {
+        current: format.formatRange(start, end),
+        previous: priorStart === null ? null : format.formatRange(priorStart, addCalendarDays(end, -overall.days)),
+    };
 }

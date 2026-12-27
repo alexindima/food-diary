@@ -1,0 +1,58 @@
+@let report = data();
+@let index = report.selectedIndex;
+<fd-ui-button
+    size="sm"
+    appearance="plain-icon"
+    fill="text"
+    icon="chevron_left"
+    [hidden]="report.mean"
+    [ariaLabel]="'STATISTICS.PANELS.BACK' | translate"
+    [disabled]="index === 0"
+    [disabledReason]="'STATISTICS.PANELS.START' | translate"
+    (click)="selectBucket.emit(index - 1)"
+/>
+<div class="selection" aria-live="polite" aria-atomic="true" [class.selection--line]="report.mode === 'line'">
+    @if (macros(); as nutrients) {
+        <div class="selection__macros">
+            <span>{{ dates().current }}</span>
+            <div class="selection__grams">
+                @for (item of nutrients; track item.label) {
+                    <strong>
+                        <i aria-hidden="true" [attr.data-series]="item.key" [style.background-color]="item.color"></i>
+                        <span class="fd-visually-hidden-focusable">{{ item.label | translate }}</span>
+                        <span>{{ item.grams }} {{ 'GENERAL.UNITS.G' | translate }}</span>
+                    </strong>
+                }
+            </div>
+        </div>
+    } @else {
+        @let info = reading();
+        @let unit = info.unit | translate;
+        <div class="selection__current">
+            <span><i aria-hidden="true" [hidden]="!report.compare" [style.background-color]="tone()"></i>{{ dates().current }}</span>
+            <strong>{{ info.value === null ? ('STATISTICS.TREND.EMPTY' | translate) : `${info.value} ${unit}` }}</strong>
+        </div>
+        <div class="selection__reference">
+            <span>
+                <i aria-hidden="true" [hidden]="!report.compare"></i>
+                {{ dates().previous ?? ('STATISTICS.TREND.GOAL' | translate) }}
+            </span>
+            <strong>{{ info.reference === null ? (info.missing | translate) : `${info.reference} ${unit}` }}</strong>
+        </div>
+        <div class="selection__delta">
+            <span>{{ (report.compare ? 'STATISTICS.TREND.DIFFERENCE' : 'STATISTICS.TREND.VS_TARGET') | translate }}</span>
+            <strong>{{ info.difference === null ? '—' : `${info.difference} ${unit}` }}</strong>
+        </div>
+    }
+</div>
+<fd-ui-button
+    size="sm"
+    appearance="plain-icon"
+    fill="text"
+    icon="chevron_right"
+    [hidden]="report.mean"
+    [ariaLabel]="'STATISTICS.PANELS.NEXT' | translate"
+    [disabled]="index >= report.buckets.length - 1"
+    [disabledReason]="'STATISTICS.PANELS.END' | translate"
+    (click)="selectBucket.emit(index + 1)"
+/>

@@ -7,7 +7,7 @@ import { SkeletonComponent } from '../../../../components/shared/skeleton/skelet
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { capitalizeFirstLetter } from '../../../../shared/lib/text-display.utils';
 import type { StatisticsReport } from '../../models/statistics-report';
-import { metricUnit, panelChange, panelMetric, panelNumber } from '../statistics-panel-values';
+import { metricUnit, panelChange, panelMetric, panelNumber, selectionDates } from '../statistics-panel-values';
 import { StatisticsBreakdownComponent } from './statistics-breakdown';
 
 @Component({
@@ -60,6 +60,7 @@ export class StatisticsMealStructureCardComponent {
             unit: metricUnit(metric),
             value: panelNumber(value, this.language(), metric),
             label: compare ? 'STATISTICS.PANELS.PREVIOUS' : 'STATISTICS.PANELS.GOAL',
+            previousPeriodLabel: compare ? selectionDates(report, this.language()).previous : null,
             missing: compare ? 'STATISTICS.PANELS.NO_PREVIOUS' : 'NUTRITION_TREND.NO_GOAL',
             reference: reference === null ? null : panelNumber(reference, this.language(), metric),
             change: panelChange(value, reference, this.language(), metric),

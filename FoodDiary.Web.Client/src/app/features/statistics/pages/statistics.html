@@ -38,13 +38,6 @@
     </fd-page-header>
 
     <fd-page-body>
-        <fd-ui-inline-alert
-            role="alert"
-            severity="danger"
-            [hidden]="!facade.exportError()"
-            [message]="'STATISTICS.EXPORT_FAILED' | translate"
-        />
-
         <div class="layout">
             <div class="compact-period"><ng-container *ngTemplateOutlet="navigator" /></div>
             <fd-statistics-period data-tour-id="statistics-period" [(editing)]="editing" />
@@ -100,7 +93,12 @@
 </ng-template>
 <ng-template #cards let-loading>
     <div class="layout">
-        <fd-statistics-overview-card [loading]="loading" [data]="facade.report()" />
+        <fd-statistics-overview-card
+            [loading]="loading"
+            [data]="facade.report()"
+            [comparisonLoading]="facade.comparisonLoading()"
+            [comparisonFailed]="facade.comparisonFailed()"
+        />
         <div class="trends">
             <fd-statistics-nutrition-trend-card
                 [loading]="loading"

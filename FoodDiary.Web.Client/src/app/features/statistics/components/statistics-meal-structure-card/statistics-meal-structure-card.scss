@@ -63,6 +63,9 @@ fd-ui-card {
             font-weight: var(--fd-font-weight-semibold);
         }
     }
+    &__previous-date {
+        margin-inline-start: auto;
+    }
     &__value {
         align-items: baseline;
         strong {

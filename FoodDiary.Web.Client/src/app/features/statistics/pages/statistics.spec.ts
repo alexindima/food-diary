@@ -94,6 +94,26 @@ describe('Statistics page', () => {
 });
 
 describe('Statistics custom date navigation', () => {
+    it('preserves a draft across metric changes but replaces it when navigating to different dates', async () => {
+        const { getSummary } = setup();
+        const harness = await RouterTestingHarness.create(initial);
+        const host = harness.routeNativeElement;
+        element(host, 'fd-statistics-period [role="radio"][value="custom"]').click();
+        harness.detectChanges();
+        enterEndDate(harness, '01/10/2025');
+        const endDate = (): string => (element(host, '.dates fd-ui-date-input:nth-child(2) input') as HTMLInputElement).value;
+
+        await harness.navigateByUrl(`${initial}&nutritionTab=protein`);
+        expect(harness.routeDebugElement?.injector.get(StatisticsFacade).report().metric).toBe('protein');
+        expect(endDate()).toBe('01/10/2025');
+        expect(TestBed.inject(Router).url).toContain('dateTo=2025-01-09');
+        expect(getSummary).toHaveBeenCalledTimes(2);
+
+        await harness.navigateByUrl('/statistics?range=custom&dateFrom=2025-01-03&dateTo=2025-01-08&nutritionTab=protein');
+        expect(endDate()).toBe('01/08/2025');
+        expect(getSummary.mock.calls[2]?.[0].bodyDateTo).toBe('2025-01-08');
+    });
+
     it('keeps visible dates and the full navigation step through URL changes and back navigation', async () => {
         setup();
         TestBed.overrideProvider(CurrentLocalDayService, { useValue: { today: signal(new Date('2025-01-12T00:00:00')) } });

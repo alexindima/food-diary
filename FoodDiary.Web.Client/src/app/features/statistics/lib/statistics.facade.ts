@@ -1,6 +1,7 @@
 import { computed, DestroyRef, effect, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, map, tap } from 'rxjs';
 
 import { ExportService } from '../../../shared/api/export.service';
@@ -44,6 +45,7 @@ export class StatisticsFacade {
     private readonly statisticsService = inject(StatisticsService);
     private readonly exportService = inject(ExportService);
     private readonly translateService = inject(TranslateService);
+    private readonly toasts = inject(FdUiToastService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly storage = inject(BrowserStorageService);
     private readonly userProfile = inject(UserService).user;
@@ -70,7 +72,6 @@ export class StatisticsFacade {
     public readonly hasStatisticsResponse = this.statisticsRequest.hasData;
     public readonly hasLoadError = computed(() => this.statisticsRequest.error() !== null);
     public readonly exportingFormat = signal<ExportFormat | null>(null);
-    public readonly exportError = signal(false);
     public readonly chartStatisticsData = computed(() => {
         const response = this.statisticsRequest.data();
         return response !== null ? mapStatistics(response.summary.nutrition) : null;
@@ -118,6 +119,10 @@ export class StatisticsFacade {
         const previous = this.previous.hasValue() ? this.previous.value() : null;
         return previous !== null && previous.id === this.statisticsRequest.data()?.id ? previous.summary : null;
     });
+    public readonly comparisonFailed = computed(
+        () => !this.isLoading() && this.periodValidationError() === null && this.previous.status() === 'error',
+    );
+    public readonly comparisonLoading = this.previous.isLoading;
     private readonly days = computed(() => {
         const range = this.displayedRange();
         return buildStatisticsDays(
@@ -180,6 +185,11 @@ export class StatisticsFacade {
     public initialize(): void {
         this.initialized.set(true);
     }
+    public retryComparison(): void {
+        if (this.comparisonFailed()) {
+            this.previous.reload();
+        }
+    }
     public changeRange(value: StatisticsRange): void {
         this.periodOffset.set(0);
         this.selectedRange.set(value);
@@ -232,7 +242,6 @@ export class StatisticsFacade {
             return;
         }
 
-        this.exportError.set(false);
         this.exportingFormat.set(format);
         this.exportService
             .exportDiary(
@@ -252,7 +261,7 @@ export class StatisticsFacade {
             )
             .subscribe({
                 error: () => {
-                    this.exportError.set(true);
+                    this.toasts.error(this.translateService.instant('STATISTICS.EXPORT_FAILED'));
                 },
             });
     }

@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import {
     FdUiHintDirective,
@@ -12,6 +12,7 @@ import {
 } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
 import { ErrorStateComponent } from '../../../components/shared/error-state/error-state';
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
@@ -68,6 +69,8 @@ export class StatisticsComponent {
     protected readonly facade = inject(StatisticsFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
+    private readonly toasts = inject(FdUiToastService);
+    private readonly translate = inject(TranslateService);
 
     public readonly range = input(null, { transform: firstStatisticsQueryValue });
     public readonly periodOffset = input(null, { transform: firstStatisticsQueryValue });
@@ -86,6 +89,24 @@ export class StatisticsComponent {
             dateTo: this.dateTo(),
             stepDays: this.stepDays(),
         }));
+        effect(onCleanup => {
+            if (!this.facade.comparisonFailed()) {
+                return;
+            }
+            this.language();
+            const toast = untracked(() =>
+                this.toasts.error(this.translate.instant('STATISTICS.COMPARISON_FAILED'), {
+                    action: this.translate.instant('ERRORS.RETRY'),
+                }),
+            );
+            const action = toast.onAction().subscribe(() => {
+                this.facade.retryComparison();
+            });
+            onCleanup(() => {
+                action.unsubscribe();
+                toast.dismiss();
+            });
+        });
     }
 
     protected readonly editing = signal(false);

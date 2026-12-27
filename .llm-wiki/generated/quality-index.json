@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7977,
+    "productionFiles": 7978,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1127,
@@ -18418,11 +18418,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.ts",
-      "nonBlankLines": 40,
-      "decisionPoints": 2,
+      "nonBlankLines": 57,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.8
+      "structuralRiskScore": 13.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-breakdown.ts",
@@ -18434,19 +18434,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-meal-structure-card.ts",
-      "nonBlankLines": 65,
+      "nonBlankLines": 66,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.8
+      "structuralRiskScore": 2.82
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.ts",
-      "nonBlankLines": 69,
+      "nonBlankLines": 71,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.38
+      "structuralRiskScore": 10.42
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.ts",
@@ -18458,27 +18458,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-data.ts",
-      "nonBlankLines": 113,
-      "decisionPoints": 20,
+      "nonBlankLines": 122,
+      "decisionPoints": 28,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.26
+      "structuralRiskScore": 44.44
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.ts",
+      "nonBlankLines": 54,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 4.08
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.ts",
-      "nonBlankLines": 36,
-      "decisionPoints": 0,
+      "nonBlankLines": 70,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.72
+      "structuralRiskScore": 5.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-panel-values.ts",
-      "nonBlankLines": 46,
-      "decisionPoints": 7,
+      "nonBlankLines": 66,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.42
+      "structuralRiskScore": 13.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-period/statistics-period.ts",
@@ -18522,11 +18530,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-report.mapper.ts",
-      "nonBlankLines": 285,
-      "decisionPoints": 52,
+      "nonBlankLines": 286,
+      "decisionPoints": 51,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 83.7
+      "structuralRiskScore": 82.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-route-query.ts",
@@ -18538,11 +18546,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-route-state.ts",
-      "nonBlankLines": 67,
-      "decisionPoints": 8,
+      "nonBlankLines": 76,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.34
+      "structuralRiskScore": 18.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-statistics.mapper.ts",
@@ -18562,11 +18570,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics.facade.ts",
-      "nonBlankLines": 280,
-      "decisionPoints": 27,
+      "nonBlankLines": 289,
+      "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 46.1
+      "structuralRiskScore": 50.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/models/statistics-report.ts",
@@ -18594,11 +18602,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.ts",
-      "nonBlankLines": 105,
-      "decisionPoints": 0,
+      "nonBlankLines": 126,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.1
+      "structuralRiskScore": 4.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/statistics.routes.ts",

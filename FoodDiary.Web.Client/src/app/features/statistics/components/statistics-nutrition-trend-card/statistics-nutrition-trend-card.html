@@ -5,6 +5,7 @@
         </div>
         <fd-skeleton variant="rect" height="var(--trend-filter-height)" />
         <div class="legend"><fd-skeleton width="70%" /></div>
+        <fd-skeleton class="selection-placeholder" variant="rect" height="var(--trend-selection-height)" />
         <fd-skeleton variant="rect" height="var(--trend-plot-height)" />
         <div class="summaries">
             <div><fd-skeleton width="60%" /><fd-skeleton width="30%" /></div>
@@ -46,6 +47,7 @@
                 (checkedChange)="compareChange.emit($event)"
             />
         </div>
+        <fd-statistics-trend-selection [data]="data()" [tone]="series()[0]?.color" (selectBucket)="selectBucket.emit($event)" />
         <fd-ui-trend-chart
             [title]="'STATISTICS.TREND.TITLE' | translate"
             [mode]="data().mode"

@@ -53,12 +53,13 @@ function goal(value: number | null | undefined, allowZero = false): number | nul
 function dailyGoals(detail: StatisticsDay | undefined, profile: User | null): StatisticsValues {
     // A missing historical target is different from a legacy response without any history.
     if (detail !== undefined) {
+        // Only a scheduled zero survives in the calorie history. Its scaled macros can also be zero.
+        const scheduledZero = detail.calorieGoal === 0;
         return {
-            // Reports use null for a cleared base goal and retain a scheduled zero.
             calories: goal(detail.calorieGoal, true),
-            protein: goal(detail.proteinGoal),
-            fat: goal(detail.fatGoal),
-            carbs: goal(detail.carbGoal),
+            protein: goal(detail.proteinGoal, scheduledZero),
+            fat: goal(detail.fatGoal, scheduledZero),
+            carbs: goal(detail.carbGoal, scheduledZero),
             fiber: goal(detail.fiberGoal),
             water: goal(detail.waterGoalMl),
         };

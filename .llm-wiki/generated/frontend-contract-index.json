@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 633,
-    "componentsWithoutDirectSpecs": 207,
-    "inputs": 2311,
-    "outputs": 742,
+    "components": 634,
+    "componentsWithoutDirectSpecs": 208,
+    "inputs": 2315,
+    "outputs": 743,
     "apiCalls": 359,
-    "templatesWithTranslations": 458,
-    "translationKeys": 2634,
-    "consumerEdges": 1713,
-    "consumedComponents": 434,
+    "templatesWithTranslations": 459,
+    "translationKeys": 2633,
+    "consumerEdges": 1715,
+    "consumedComponents": 435,
     "unconsumedComponents": 198
   },
   "components": [
@@ -22773,6 +22773,16 @@
           "name": "loading",
           "type": "",
           "required": false
+        },
+        {
+          "name": "comparisonLoading",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "comparisonFailed",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -22830,6 +22840,35 @@
         {
           "name": "back",
           "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "StatisticsTrendSelectionComponent",
+      "selector": "fd-statistics-trend-selection",
+      "feature": "statistics",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.scss"
+      ],
+      "inputs": [
+        {
+          "name": "data",
+          "type": "StatisticsReport",
+          "required": true
+        },
+        {
+          "name": "tone",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selectBucket",
+          "type": "number"
         }
       ],
       "specPath": null
@@ -33322,13 +33361,26 @@
     },
     {
       "feature": "statistics",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "STATISTICS.PANELS.BACK",
+        "STATISTICS.PANELS.END",
+        "STATISTICS.PANELS.NEXT",
+        "STATISTICS.PANELS.START",
+        "STATISTICS.TREND.EMPTY",
+        "STATISTICS.TREND.GOAL"
+      ]
+    },
+    {
+      "feature": "statistics",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.html",
       "keys": [
         "STATISTICS.PANELS.AVERAGE_TARGET",
         "STATISTICS.PANELS.COVERAGE",
-        "STATISTICS.PANELS.DAILY",
         "STATISTICS.PANELS.OF_DAYS",
-        "STATISTICS.PANELS.RECORDED"
+        "STATISTICS.PANELS.RECORDED",
+        "STATISTICS.TREND.COMPARE"
       ]
     },
     {
@@ -33351,7 +33403,6 @@
         "STATISTICS.DATES.NEXT",
         "STATISTICS.DATES.PREVIOUS",
         "STATISTICS.EXPORT_CSV",
-        "STATISTICS.EXPORT_FAILED",
         "STATISTICS.EXPORT_MENU_LABEL",
         "STATISTICS.EXPORT_PDF",
         "STATISTICS.LOADING",
@@ -43036,6 +43087,24 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "statistics",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-period/statistics-period.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -49333,7 +49402,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [
         "message",
         "severity"
@@ -58610,7 +58679,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.html",
-      "occurrences": 5,
+      "occurrences": 6,
       "inputsUsed": [
         "height",
         "width"
@@ -58636,7 +58705,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.html",
-      "occurrences": 9,
+      "occurrences": 10,
       "inputsUsed": [
         "height",
         "variant",
@@ -58739,6 +58808,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
       "occurrences": 1,
       "inputsUsed": [
+        "comparisonFailed",
+        "comparisonLoading",
         "data",
         "loading"
       ],
@@ -58772,6 +58843,21 @@
         "back",
         "metricChange",
         "modeChange"
+      ]
+    },
+    {
+      "component": "StatisticsTrendSelectionComponent",
+      "selector": "fd-statistics-trend-selection",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.ts",
+      "consumerFeature": "statistics",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "data",
+        "tone"
+      ],
+      "outputsHandled": [
+        "selectBucket"
       ]
     },
     {

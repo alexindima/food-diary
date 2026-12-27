@@ -4,7 +4,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { expect, it, vi } from 'vitest';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { assert, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
@@ -80,16 +81,60 @@ it('loads measurements and calendar goals with the current report even when comp
     harness.detectChanges();
     const prev = request(http);
     expect(prev.request.params.get('bodyDateFrom')).toBe('2025-10-23');
+    const overview = harness.routeNativeElement?.querySelector('fd-statistics-overview-card');
+    assert.exists(overview);
+    expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_LOADING');
     prev.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Offline' });
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(harness.routeNativeElement?.querySelector('[data-measure="weight"]')?.textContent).toContain('74.2');
+        expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_UNAVAILABLE');
     });
+    expect(harness.routeNativeElement?.querySelector('[data-measure="weight"]')?.textContent).toContain('74.2');
     const facade = harness.routeDebugElement?.injector.get(StatisticsFacade);
-    expect(facade?.report().buckets.map(bucket => bucket.values.calories)).toEqual([0, null]);
-    expect(facade?.report().buckets[0]?.goals.calories).toBe(CALORIE_GOAL);
-    expect(facade?.measures().water).toEqual([WATER_ML, null]);
-    expect(facade?.report().comparisonAvailable).toBe(false);
+    assert.isDefined(facade);
+    expect(facade.report().buckets.map(bucket => bucket.values.calories)).toEqual([0, null]);
+    expect(facade.report().buckets[0]?.goals.calories).toBe(CALORIE_GOAL);
+    expect(facade.measures().water).toEqual([WATER_ML, null]);
+    expect(facade.report().comparisonAvailable).toBe(false);
+    const toasts = TestBed.inject(FdUiToastService);
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    expect(toast).toMatchObject({ message: 'STATISTICS.COMPARISON_FAILED', action: 'ERRORS.RETRY', duration: 0 });
+    toasts.triggerAction(toast.id);
+    harness.detectChanges();
+    const retried = request(http);
+    expect(retried.request.urlWithParams).toBe(prev.request.urlWithParams);
+    expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_LOADING');
+    retried.flush(EMPTY);
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(overview.textContent).toContain('STATISTICS.PANELS.NO_COMPARISON');
+    });
+    expect(facade.report().comparisonAvailable).toBe(true);
+    expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
+    http.verify();
+});
+it('dismisses a failed comparison on period change and prevents a stale retry', async () => {
+    const http = configureReportHttp();
+    const harness = await RouterTestingHarness.create(REPORT_ROUTE);
+    request(http).flush(summary);
+    harness.detectChanges();
+    request(http).flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Offline' });
+    const toasts = TestBed.inject(FdUiToastService);
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(toasts.toasts()).toHaveLength(1);
+    });
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    await harness.navigateByUrl('/statistics?range=week');
+    expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
+    toasts.triggerAction(toast.id);
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
     http.verify();
 });
 it('keeps last measurements during refresh and removes them on an empty response', async () => {

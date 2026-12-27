@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -62,8 +62,10 @@ describe('Statistics meal detail references', () => {
         const selected = { ...day, previous: { ...day.previous, calories: null } };
         const { root, fixture } = setup({ compare: true, selected });
         const comparison = root.querySelector('.detail__comparison');
-        expect(comparison?.textContent.trim()).toBe('STATISTICS.PANELS.NO_PREVIOUS');
-        expect(comparison?.querySelectorAll('strong')).toHaveLength(0);
+        assert.exists(comparison);
+        expect(comparison.querySelector('span')?.textContent.trim()).toBe('STATISTICS.PANELS.NO_PREVIOUS');
+        expect(comparison.querySelector('.detail__previous-date')?.textContent).toBe('Dec 21');
+        expect(comparison.querySelectorAll('strong')).toHaveLength(0);
 
         fixture.componentRef.setInput(
             'data',
@@ -73,13 +75,14 @@ describe('Statistics meal detail references', () => {
             }),
         );
         fixture.detectChanges();
-        expect(comparison?.textContent).toContain('STATISTICS.PANELS.PREVIOUS 0 kcal');
-        expect(comparison?.querySelector('strong')?.textContent).toContain('+1,900 kcal');
+        expect(comparison.textContent).toContain('STATISTICS.PANELS.PREVIOUS 0 kcal');
+        expect(comparison.querySelector('strong')?.textContent).toContain('+1,900 kcal');
 
         fixture.componentRef.setInput('data', statisticsReportFixture({ selected }));
         fixture.detectChanges();
-        expect(comparison?.textContent).toContain('STATISTICS.PANELS.GOAL');
-        expect(comparison?.textContent).toContain('−100 kcal');
+        expect(comparison.textContent).toContain('STATISTICS.PANELS.GOAL');
+        expect(comparison.querySelector('.detail__previous-date')?.hasAttribute('hidden')).toBe(true);
+        expect(comparison.textContent).toContain('−100 kcal');
     });
     it('switches the reference to previous and distributes shares across water time bands', () => {
         const water = { early: 100, morning: 500, noon: 400, afternoon: 500, evening: 400 };

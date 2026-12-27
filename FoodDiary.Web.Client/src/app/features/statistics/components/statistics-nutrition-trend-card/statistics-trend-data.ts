@@ -6,6 +6,7 @@ import type { DailyMetric, StatisticsBucket, StatisticsReport } from '../../mode
 import { MACRO_NUTRIENTS, metricLabel, metricUnit, NUTRIENTS, panelMetric, panelNumber } from '../statistics-panel-values';
 
 const WEEK = 7;
+const SHORT_YEAR_DIGITS = 2;
 const COLORS: Record<DailyMetric, string> = {
     calories: 'var(--fd-color-primary-500)',
     protein: NUTRIENTS[0].color,
@@ -97,12 +98,20 @@ export function trendCategories(
     const locale = resolveAppLocale(language);
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
     const tick = new Intl.DateTimeFormat(locale, grain === 'month' ? { month: 'short' } : { day: '2-digit', month: '2-digit' });
+    const first = buckets[0]?.start ?? report.overall.start;
+    const last = buckets.at(-1)?.start ?? report.overall.end;
+    const spansYears = first.getFullYear() !== last.getFullYear();
+    const spansMonths = spansYears || first.getMonth() !== last.getMonth();
     const weekday = dense ? null : new Intl.DateTimeFormat(locale, { weekday: 'short' });
     const label = (start: Date, index: number): string => {
         if (weekday !== null) {
             return `${capitalizeFirstLetter(weekday.format(start))}\n${start.getDate()}`;
         }
-        if (daily && (index === 0 || start.getDate() !== 1)) {
+        const edge = index === 0 || index === buckets.length - 1;
+        if (grain === 'month' && spansYears && edge) {
+            return `${tick.format(start)} ’${String(start.getFullYear()).slice(-SHORT_YEAR_DIGITS)}`;
+        }
+        if (daily && !(spansMonths && (edge || start.getDate() === 1))) {
             return String(start.getDate());
         }
         return tick.format(start);

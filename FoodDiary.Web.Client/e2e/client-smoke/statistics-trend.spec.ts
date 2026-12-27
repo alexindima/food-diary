@@ -58,6 +58,23 @@ async function gapOffsetAsync(chart: Locator): Promise<number> {
     });
 }
 
+async function verifyTrendNavigationAsync(panel: Locator, comparison: Locator, width: number): Promise<void> {
+    const selection = panel.locator('fd-statistics-trend-selection');
+    await expect(selection).toBeVisible({ visible: width === mobile });
+    const navigation = width === mobile ? selection : panel.page().locator('.detail__header');
+    const columns = panel.locator('.trend__column');
+    await expect(selection.locator('.selection__reference')).toContainText(/No entries|Нет записей/u);
+    await expect(selection.locator('.selection__delta strong')).toHaveText('—');
+    await columns.first().click();
+    await expect(navigation.locator('button').first()).toBeDisabled();
+    await expect(selection.locator('.selection__reference strong')).toHaveText(/200 (?:g|г)/u);
+    await navigation.locator('button').last().press('Enter');
+    await expect(columns.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(selection.locator('.selection__reference strong')).toHaveText(/100 (?:g|г)/u);
+    await expect(comparison.locator('strong')).toHaveText(/\+50 (?:g|г)/u);
+    await expect(selection.locator('.selection__delta strong')).toHaveText(/\+50 (?:g|г)/u);
+}
+
 test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' });
 
 test('statistics compares periods with aligned bars or a separate line and keeps gaps in the previous period', async ({ page }) => {
@@ -104,10 +121,14 @@ test('statistics compares periods with aligned bars or a separate line and keeps
     await expect(panel.getByRole('checkbox')).toBeChecked();
     await gap.click();
     const comparison = page.locator('.detail__comparison');
-    await expect(comparison).toHaveText(/^(?:Previously — no entries|Ранее — нет записей)$/u);
+    await expect(comparison).toContainText(/Previously — no entries|Ранее — нет записей/u);
+    await expect(comparison.locator('.detail__previous-date')).toContainText(/Nov|нояб/iu);
     await expect(comparison.locator('strong')).toHaveCount(0);
+    await expect(page.locator('.overview__item').last()).toContainText(/Nov|нояб/iu);
     for (const width of viewports) {
         await page.setViewportSize({ width, height: viewportHeight });
+        await verifyTrendNavigationAsync(panel, comparison, width);
+        await gap.click();
         await modes.first().click();
         await expect(bars).toHaveCount(week.length - 1);
         await expect(gap.locator('.trend__comparison-bar')).toBeHidden();
@@ -158,6 +179,63 @@ test('statistics keeps an explicit zero on the baseline and includes it in the a
     await expect(page.locator('.detail__comparison')).toContainText(/(?:Goal|Цель) 0 (?:kcal|ккал)/u);
     await expect(day).toHaveAttribute('aria-label', /(?:Goal|Цель) 0 (?:kcal|ккал)/u);
     await expect(chart.locator('.trend__targets path[stroke]')).toHaveAttribute('d', /V100H/u);
+    await expect(page.locator('.selection__reference strong')).toHaveText(/0 (?:kcal|ккал)/u);
+});
+
+test('statistics hatches just the share above a nutrient goal and keeps the comparison readable', async ({ page }) => {
+    const session = await installClientAuthApiAsync(page);
+    session.authenticated = true;
+    const path = '/api/v1/statistics/summary';
+    const proteinGoal = 120;
+    const days = summary.days.map(day => ({ ...day, proteinGoal }));
+    const response = jsonFixture(contract, 'GET', path, { ...summary, days });
+    await page.route(
+        url => url.pathname === path,
+        async route => route.fulfill(response),
+    );
+    await page.goto('/statistics?range=custom&dateFrom=2025-12-01&dateTo=2025-12-07&nutritionTab=protein');
+    const item = page.locator('.report [data-nutrient="protein"]');
+    await expect(item.locator('.nutrients__percent')).toHaveText('125%');
+    await expect(page.locator('.overview__item').nth(1).locator('.overview__note')).toContainText(/\+30 (?:g|г)/u);
+    for (const width of viewports) {
+        await page.setViewportSize({ width, height: viewportHeight });
+        const track = item.locator('.nutrients__track--over');
+        await expect(track).toBeVisible();
+        const fraction = await track.evaluate(
+            node => (node.firstElementChild?.getBoundingClientRect().width ?? 0) / node.getBoundingClientRect().width,
+        );
+        expect(fraction).toBeCloseTo(proteinGoal / protein);
+        expect(await item.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    }
+});
+
+test('a narrow monthly chart identifies both months and uses dots for missing days in either mode', async ({ page }) => {
+    const session = await installClientAuthApiAsync(page);
+    session.authenticated = true;
+    const path = '/api/v1/statistics/summary';
+    const response = jsonFixture(contract, 'GET', path, summary);
+    await page.route(
+        url => url.pathname === path,
+        async route => route.fulfill(response),
+    );
+    await page.setViewportSize({ width: mobile, height: viewportHeight });
+    await page.goto('/statistics?range=custom&dateFrom=2025-11-27&dateTo=2025-12-27&nutritionTab=protein');
+    const chart = page.locator('.report fd-ui-trend-chart');
+    const dates = chart.locator('.trend__date');
+    await expect(dates.first()).toHaveText(/27\.11|11\/27/u);
+    await expect(dates.last()).toHaveText(/27\.12|12\/27/u);
+    const missing = chart.locator('.trend__column--missing').first();
+    for (const mode of ['first', 'last'] as const) {
+        await page.locator('.trend-modes button')[mode]().click();
+        await expect(dates.first()).toBeVisible();
+        await expect(dates.last()).toBeVisible();
+        const marker = await missing.locator('.trend__value').boundingBox();
+        expect(marker?.width).toBeGreaterThan(0);
+        expect(marker?.width).toBe(marker?.height);
+        await missing.press('Enter');
+        await expect(missing).toHaveAttribute('aria-pressed', 'true');
+        await expect(missing).toHaveAttribute('aria-label', /No entries|Нет записей/iu);
+    }
 });
 
 test('statistics shows the planned target over empty fortnights and fits dates to the chart width', async ({ page }) => {

@@ -50,28 +50,36 @@
                 @let unit = info.unit | translate;
                 @let span = data().overall;
                 <div class="overview__item">
-                    <span>{{ 'STATISTICS.PANELS.DAILY' | translate: { metric: info.title | translate } }}</span>
+                    <span>{{ info.label | translate: { metric: info.metric | translate } }}</span>
                     <strong
-                        >{{ info.value }} <small>{{ unit }}</small></strong
+                        >{{ info.value }} <small [hidden]="span.tracked === 0">{{ unit }}</small></strong
                     >
-                    <span class="overview__note">{{ info.comparison | translate: { delta: info.change, unit } }}</span>
+                    <span class="overview__note">{{ info.valueNote | translate: { count: span.tracked, total: span.days } }}</span>
                 </div>
                 <div class="overview__item">
                     <span>{{ 'STATISTICS.PANELS.AVERAGE_TARGET' | translate }}</span>
                     <strong
-                        >{{ info.goal }} <small>{{ unit }}</small></strong
+                        >{{ info.goal }} <small [hidden]="info.goalMissing">{{ unit }}</small></strong
                     >
-                    <span class="overview__note">{{
-                        (span.tracked === 0 ? 'STATISTICS.PANELS.PERIOD_PLAN' : 'STATISTICS.PANELS.RECORDED_ONLY') | translate
-                    }}</span>
+                    <span class="overview__note">{{ info.goalNote | translate: { delta: info.delta, unit } }}</span>
                 </div>
-                <div class="overview__item">
-                    <span>{{ 'STATISTICS.PANELS.RECORDED' | translate }}</span>
-                    <strong
-                        >{{ span.tracked }} <small>{{ 'STATISTICS.PANELS.OF_DAYS' | translate: { total: span.days } }}</small></strong
-                    >
-                    <span class="overview__note">{{ 'STATISTICS.PANELS.COVERAGE' | translate: { percent: info.coverage } }}</span>
-                </div>
+                @if (info.previous; as previous) {
+                    <div class="overview__item">
+                        <span>{{ 'STATISTICS.TREND.COMPARE' | translate }}</span>
+                        <strong
+                            >{{ previous.value }} <small>{{ unit }}</small></strong
+                        >
+                        <span class="overview__note">{{ previous.dates }}</span>
+                    </div>
+                } @else {
+                    <div class="overview__item">
+                        <span>{{ 'STATISTICS.PANELS.RECORDED' | translate }}</span>
+                        <strong
+                            >{{ span.tracked }} <small>{{ 'STATISTICS.PANELS.OF_DAYS' | translate: { total: span.days } }}</small></strong
+                        >
+                        <span class="overview__note">{{ 'STATISTICS.PANELS.COVERAGE' | translate: { percent: info.coverage } }}</span>
+                    </div>
+                }
             }
         </div>
     </div>

@@ -11,6 +11,7 @@ fd-ui-card {
     --fd-card-content-justify: flex-start;
     --fd-space-card-content-gap: var(--fd-space-md);
     --trend-plot-height: 15rem;
+    --trend-selection-height: calc(var(--fd-size-control-touch) + 2 * var(--fd-space-xs));
     --trend-filter-height: var(--fd-size-control-sm);
     height: 100%;
     color: var(--fd-color-text-muted);
@@ -21,6 +22,13 @@ fd-ui-trend-chart {
     --fd-trend-chart-height: 100%;
     flex: 1 0 var(--trend-plot-height);
     min-height: var(--trend-plot-height);
+}
+
+@container statistics-page (width > 55rem) {
+    fd-statistics-trend-selection,
+    .selection-placeholder {
+        display: none;
+    }
 }
 
 .legend,

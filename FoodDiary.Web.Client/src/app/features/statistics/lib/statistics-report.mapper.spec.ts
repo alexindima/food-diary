@@ -87,6 +87,32 @@ describe('Historical calorie targets', () => {
         expect(result.buckets.map(bucket => bucket.goals.calories)).toEqual(targets);
         expect(result.overall.goals).toMatchObject({ calories: average, fiber: null });
     });
+
+    it('includes scaled zero gram targets in the average on logged days with a scheduled zero', () => {
+        const summary = journal([meal.calories, meal.calories]);
+        summary.days = summary.days?.map((day, index) =>
+            index === 0 ? day : { ...day, calorieGoal: 0, proteinGoal: 0, fatGoal: 0, carbGoal: 0, fiberGoal: 0, waterGoalMl: 0 },
+        );
+        const days = buildStatisticsDays({ start, end: addCalendarDays(start, 1) }, summary, null, null);
+        const result = buildStatisticsReport({
+            days,
+            selection: INITIAL_SELECTION,
+            metric: 'protein',
+            mode: 'line',
+            compare: false,
+            comparisonAvailable: false,
+        });
+        expect(result.selected.goals).toEqual({ calories: 0, protein: 0, fat: 0, carbs: 0, fiber: null, water: null });
+        expect(result.overall.goals).toMatchObject({ protein: 55, fat: 30, carbs: 115 });
+    });
+
+    it('preserves missing and fixed gram targets on an empty day even when calories are scheduled at zero', () => {
+        const summary = journal([null]);
+        summary.days = summary.days?.map(day => ({ ...day, calorieGoal: 0, proteinGoal: null, fatGoal: 0 }));
+        const [day] = buildStatisticsDays({ start, end: start }, summary, null, null);
+        expect(day?.today.goals).toMatchObject({ calories: 0, protein: null, fat: 0, carbs: 230 });
+        expect(day?.today.values.protein).toBeNull();
+    });
 });
 
 describe('Daily statistics projections', () => {

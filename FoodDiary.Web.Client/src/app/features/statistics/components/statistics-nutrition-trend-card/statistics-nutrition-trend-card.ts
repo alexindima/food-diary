@@ -9,6 +9,7 @@ import type { StatisticsMetric, StatisticsMode, StatisticsReport } from '../../m
 import { metricUnit, panelMetric, panelNumber } from '../statistics-panel-values';
 import { StatisticsTrendControlsComponent } from './statistics-trend-controls';
 import { trendCategories, trendGoals, trendSeries } from './statistics-trend-data';
+import { StatisticsTrendSelectionComponent } from './statistics-trend-selection';
 
 @Component({
     selector: 'fd-statistics-nutrition-trend-card',
@@ -18,6 +19,7 @@ import { trendCategories, trendGoals, trendSeries } from './statistics-trend-dat
         FdUiCheckboxComponent,
         SkeletonComponent,
         StatisticsTrendControlsComponent,
+        StatisticsTrendSelectionComponent,
         FdUiTrendChartComponent,
     ],
     templateUrl: './statistics-nutrition-trend-card.html',

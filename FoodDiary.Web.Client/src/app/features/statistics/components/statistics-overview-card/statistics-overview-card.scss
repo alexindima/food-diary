@@ -60,6 +60,9 @@
 .overview__note {
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
+    &::first-letter {
+        text-transform: uppercase;
+    }
 }
 @container (width <= 812px) {
     .overview__items {
@@ -98,17 +101,23 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
+            max-width: 76%;
+            row-gap: var(--fd-space-micro);
+            column-gap: var(--fd-space-xs);
             padding: 0;
             border: 0;
             strong {
                 font-size: var(--fd-text-body-xs-size);
+                line-height: var(--fd-text-body-xs-line-height);
             }
-            .overview__note,
-            :where(fd-skeleton):last-child {
-                display: none;
+            .overview__note {
+                flex-basis: 100%;
             }
-            fd-skeleton {
-                flex-basis: 30%;
+            :where(fd-skeleton) {
+                flex-basis: 42%;
+                &:last-child {
+                    flex-basis: 100%;
+                }
             }
         }
     }

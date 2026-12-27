@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,7 +45,14 @@ beforeEach(() => {
                     },
                 },
             },
-            { provide: TranslateService, useValue: { getCurrentLang: (): string => 'en', getFallbackLang: (): string => 'en' } },
+            {
+                provide: TranslateService,
+                useValue: {
+                    getCurrentLang: (): string => 'en',
+                    getFallbackLang: (): string => 'en',
+                    instant: (key: string): string => key,
+                },
+            },
         ],
     });
     facade = TestBed.inject(StatisticsFacade);
@@ -240,7 +248,7 @@ describe('StatisticsFacade export', () => {
         expect(facade.exportingFormat()).toBe('pdf');
     });
 
-    it('reports HTTP export failure and resets it only when a new retry is accepted', () => {
+    it('reports HTTP export failure in a temporary toast and accepts a fresh export', () => {
         facade.initialize();
         TestBed.tick();
         const failedExport = new Subject<void>();
@@ -249,17 +257,18 @@ describe('StatisticsFacade export', () => {
 
         facade.exportDiary('csv');
         failedExport.error(new HttpErrorResponse({ status: 422, statusText: 'Unprocessable Entity' }));
-        expect(facade.exportError()).toBe(true);
+        const toasts = TestBed.inject(FdUiToastService);
+        expect(toasts.toasts()).toMatchObject([{ message: 'STATISTICS.EXPORT_FAILED', appearance: 'negative' }]);
+        expect(toasts.toasts()[0]?.duration).toBeGreaterThan(0);
         expect(facade.exportingFormat()).toBeNull();
 
         facade.exportDiary('pdf');
-        expect(facade.exportError()).toBe(false);
         expect(facade.exportingFormat()).toBe('pdf');
         facade.exportDiary('csv');
         expect(exportService.exportDiary).toHaveBeenCalledTimes(2);
         retriedExport.next();
         retriedExport.complete();
         expect(facade.exportingFormat()).toBeNull();
-        expect(facade.exportError()).toBe(false);
+        expect(toasts.toasts()).toHaveLength(1);
     });
 });

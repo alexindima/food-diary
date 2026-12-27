@@ -1,0 +1,112 @@
+:host {
+    display: flex;
+    align-items: center;
+    min-height: var(--trend-selection-height);
+    padding: var(--fd-space-xs) var(--fd-space-xxs);
+    background: var(--fd-bg-brand-tint);
+    border-radius: var(--fd-radius-md);
+    color: var(--fd-color-text-muted);
+    container-type: inline-size;
+}
+
+[hidden] {
+    display: none;
+}
+
+.selection {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    line-height: 1.35;
+
+    > div {
+        display: grid;
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        min-width: 0;
+        gap: var(--fd-space-xxs);
+        align-content: start;
+        overflow-wrap: anywhere;
+    }
+
+    span,
+    strong {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-xxs);
+    }
+
+    strong {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-body-xs-size);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+
+    i {
+        flex: none;
+        width: var(--fd-space-xs);
+        height: var(--fd-space-xs);
+        border-radius: 25%;
+        background: var(--fd-color-text-muted);
+    }
+
+    &__reference i {
+        background: color-mix(in srgb, var(--fd-color-text-muted) 24%, var(--fd-bg-surface));
+        box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--fd-color-text-muted) 52%, transparent);
+    }
+
+    &--line i {
+        border-radius: var(--fd-radius-pill);
+        &[data-series='fat'] {
+            border-radius: 0;
+            rotate: 45deg;
+        }
+        &[data-series='carbs'] {
+            border-radius: 0;
+        }
+    }
+
+    &__current strong {
+        color: var(--fd-color-primary-700);
+    }
+
+    &__macros {
+        justify-items: center;
+    }
+
+    &__grams {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--fd-space-xxs) var(--fd-space-md);
+        strong {
+            white-space: nowrap;
+        }
+    }
+}
+
+@container (width < 280px) {
+    .selection__grams strong {
+        font-size: var(--fd-text-helper-size);
+        gap: var(--fd-space-micro);
+    }
+}
+
+@container (width < 410px) {
+    .selection .selection__delta {
+        display: none;
+    }
+
+    .selection strong {
+        font-size: var(--fd-text-body-nano-size);
+    }
+
+    .selection__grams {
+        column-gap: var(--fd-space-xs);
+    }
+}
