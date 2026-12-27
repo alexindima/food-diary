@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace FoodDiary.Modules.AiPromptTemplates.Contracts.Prompts;
 
 public static partial class AiPromptCatalog {
-    public static IReadOnlyList<string> Keys { get; } = ["vision", "text-parse", "nutrition", "product-label"];
+    public static IReadOnlyList<string> Keys { get; } = ["vision", "text-parse", "nutrition", "product-label", WeeklyAnalysis];
 
     public static IReadOnlyList<string> Locales { get; } = ["en", "ru"];
 
@@ -18,6 +18,7 @@ public static partial class AiPromptCatalog {
             "Use notes to explain unreadable or conflicting fields and any unit conversion. If photos show different products, return null values and explain. ";
 
     public static string? GetDefault(string key) => key.ToLowerInvariant() switch {
+        WeeklyAnalysis => WeeklyPrompt,
         "product-label" => ProductLabelPrompt,
         "vision" => "Analyze the food photo and return only JSON with list of items. Each item must include nameEn, nameLocal, amount, unit, confidence (0-1). Use grams (g) when possible. {{languageHint}}",
         "text-parse" => "Parse the following food description into structured items: \"{{userText}}\". Return only JSON with list of items. Each item must include nameEn, nameLocal, amount, unit, confidence (0-1). Use grams (g) when possible. Estimate typical portion sizes for items without explicit amounts. {{languageHint}}",

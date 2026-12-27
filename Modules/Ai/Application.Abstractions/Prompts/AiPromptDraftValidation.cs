@@ -6,6 +6,7 @@ namespace FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 public static class AiPromptDraftValidation {
     public static bool IsValid(AiPromptDraft draft, bool requireImage) =>
         AiPromptCatalog.Locales.Contains(draft.Locale, StringComparer.Ordinal) && AiPromptCatalog.IsValid(draft.Key, draft.PromptText)
+        && (draft.Key is not AiPromptCatalog.WeeklyAnalysis || !requireImage)
         && draft.Text?.Length is not > 2048
         && (!string.Equals(draft.Key, "text-parse", StringComparison.Ordinal) || !string.IsNullOrWhiteSpace(draft.Text))
         && (draft.Key is not ("vision" or "product-label") || !requireImage || (draft.ImageAssetId is { } id && id != Guid.Empty))

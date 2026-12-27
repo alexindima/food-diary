@@ -17,6 +17,10 @@ public sealed class UpsertAiPromptCommandHandler(IAiPromptTemplateWriteRepositor
             return Result.Failure<AiPromptTemplateReadModel>(
                 Errors.Validation.Invalid(nameof(request.Locale), "Locale must be one of the supported codes."));
         }
+        if (key is AiPromptCatalog.WeeklyAnalysis && language.Value is not "en") {
+            return Result.Failure<AiPromptTemplateReadModel>(Errors.Validation.Invalid(nameof(request.Locale),
+                "The weekly analysis uses one English template for all report languages."));
+        }
         if (request.IsActive && AiPromptCatalog.Keys.Contains(key, StringComparer.Ordinal) && !AiPromptCatalog.IsValid(key, request.PromptText)) {
             return Result.Failure<AiPromptTemplateReadModel>(Errors.Validation.Invalid(nameof(request.PromptText),
                 "Use supported variables and include {{userText}} for text parsing."));

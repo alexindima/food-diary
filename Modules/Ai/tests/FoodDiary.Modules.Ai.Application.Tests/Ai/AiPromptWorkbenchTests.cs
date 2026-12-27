@@ -19,6 +19,17 @@ namespace FoodDiary.Modules.Ai.Application.Tests.Ai;
 [ExcludeFromCodeCoverage]
 public sealed class AiPromptWorkbenchTests {
     [Fact]
+    public async Task WeeklyPreview_CannotDispatchAProviderTest() {
+        IOpenAiFoodService service = Substitute.For<IOpenAiFoodService>();
+        IImageAssetContentService images = Substitute.For<IImageAssetContentService>();
+        var draft = new AiPromptDraft(AiPromptCatalog.WeeklyAnalysis, "en", AiPromptCatalog.WeeklyPrompt, Text: null, Guid.NewGuid(), Items: null);
+        var handler = new TestAiPromptCommandHandler(service, images);
+        Assert.True((await handler.Handle(new TestAiPromptCommand(Guid.NewGuid(), "test", draft), CancellationToken.None)).IsFailure);
+        Assert.Empty(service.ReceivedCalls());
+        Assert.Empty(images.ReceivedCalls());
+    }
+
+    [Fact]
     public async Task Test_InvalidDraft_DoesNotCallProviders() {
         IOpenAiFoodService service = Substitute.For<IOpenAiFoodService>();
         IImageAssetContentService images = Substitute.For<IImageAssetContentService>();
@@ -83,7 +94,8 @@ public sealed class AiPromptWorkbenchTests {
         sender.Send(new GetAiPromptScenarioTemplatesQuery(), Arg.Any<CancellationToken>()).Returns(Array.Empty<AiPromptTemplateReadModel>());
         var handler = new GetAiPromptScenariosQueryHandler(sender, Substitute.For<IAiPromptPreviewRenderer>());
         IReadOnlyList<AiPromptScenarioModel> scenarios = await handler.Handle(new GetAiPromptScenariosQuery(), CancellationToken.None);
-        Assert.Equal(8, scenarios.Count);
+        Assert.Equal(9, scenarios.Count);
+        Assert.Equal("en", Assert.Single(scenarios, s => s.Key is AiPromptCatalog.WeeklyAnalysis).Locale);
         Assert.All(scenarios, item => {
             Assert.Equal("built-in", item.Source);
             Assert.Equal(AiPromptCatalog.GetDefault(item.Key), item.PromptText);

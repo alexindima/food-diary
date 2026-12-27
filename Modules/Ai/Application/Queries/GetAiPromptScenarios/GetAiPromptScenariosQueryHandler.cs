@@ -12,7 +12,8 @@ public sealed class GetAiPromptScenariosQueryHandler(ISender sender, IAiPromptPr
     : IRequestHandler<GetAiPromptScenariosQuery, IReadOnlyList<AiPromptScenarioModel>> {
     public async Task<IReadOnlyList<AiPromptScenarioModel>> Handle(GetAiPromptScenariosQuery request, CancellationToken cancellationToken) {
         IReadOnlyList<AiPromptTemplateReadModel> templates = await sender.Send(new GetAiPromptScenarioTemplatesQuery(), cancellationToken);
-        return AiPromptCatalog.Keys.SelectMany(key => AiPromptCatalog.Locales.Select(locale => {
+        return AiPromptCatalog.Keys.SelectMany(key => AiPromptCatalog.Locales
+            .Where(locale => key is not AiPromptCatalog.WeeklyAnalysis || locale is "en").Select(locale => {
             AiPromptTemplateReadModel? template = templates.FirstOrDefault(item => string.Equals(item.Key, key, StringComparison.Ordinal) && string.Equals(item.Locale, locale, StringComparison.Ordinal));
             AiPromptTemplateReadModel? english = string.Equals(locale, "en", StringComparison.Ordinal) ? null
                 : templates.FirstOrDefault(item => string.Equals(item.Key, key, StringComparison.Ordinal) && string.Equals(item.Locale, "en", StringComparison.Ordinal) && item.IsActive);

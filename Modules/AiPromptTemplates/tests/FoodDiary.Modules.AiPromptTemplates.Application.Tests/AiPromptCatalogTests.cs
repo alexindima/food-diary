@@ -9,6 +9,17 @@ namespace FoodDiary.Modules.AiPromptTemplates.Application.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class AiPromptCatalogTests {
     [Fact]
+    public async Task WeeklyPrompt_UsesOneEnglishTemplateAndSeparateReportLocale() {
+        string? prompt = AiPromptCatalog.GetDefault(AiPromptCatalog.WeeklyAnalysis);
+        Assert.Contains("specified by locale", prompt, StringComparison.Ordinal);
+        Assert.True(AiPromptCatalog.IsValid(AiPromptCatalog.WeeklyAnalysis, prompt!));
+        IAiPromptTemplateWriteRepository repository = Substitute.For<IAiPromptTemplateWriteRepository>();
+        ResultAssert.Failure(await new UpsertAiPromptCommandHandler(repository).Handle(
+            new UpsertAiPromptCommand(AiPromptCatalog.WeeklyAnalysis, "ru", "Other", IsActive: true), CancellationToken.None));
+        Assert.Empty(repository.ReceivedCalls());
+    }
+
+    [Fact]
     public void Catalog_UnknownScenarioHasNoVariables() => Assert.Empty(AiPromptCatalog.GetVariables("unknown"));
 
     [Theory]

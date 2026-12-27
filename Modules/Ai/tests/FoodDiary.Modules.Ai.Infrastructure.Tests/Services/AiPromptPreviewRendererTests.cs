@@ -6,6 +6,26 @@ namespace FoodDiary.Modules.Ai.Infrastructure.Tests.Services;
 
 [ExcludeFromCodeCoverage]
 public sealed class AiPromptPreviewRendererTests {
+    [Theory]
+    [InlineData("ru")]
+    [InlineData("en")]
+    public void WeeklyPreview_UsesSyntheticDataAndClosedSchema(string locale) {
+        var renderer = new AiPromptPreviewRenderer();
+        const string key = "weekly_nutrition_analysis";
+        using var format = JsonDocument.Parse(renderer.GetResponseFormatJson(key));
+        Assert.True(format.RootElement["strict"].GetBoolean());
+        JsonElement schema = format.RootElement["schema"];
+        Assert.False(schema["additionalProperties"].GetBoolean());
+        Assert.Equal(7, schema["required"].GetArrayLength());
+        Assert.False(schema["properties"]["recommendations"]["items"]["additionalProperties"].GetBoolean());
+        string preview = renderer.Render(new AiPromptDraft(key, locale, "Review", "private", Guid.NewGuid(), Items: null));
+        Assert.StartsWith("Review", preview, StringComparison.Ordinal);
+        Assert.DoesNotContain("private", preview, StringComparison.Ordinal);
+        using var sample = JsonDocument.Parse(preview.Split("Review", StringSplitOptions.None)[1]);
+        Assert.Equal(locale, sample.RootElement["locale"].GetString());
+        Assert.Contains("Кефир", preview, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ProductLabelPreview_UsesSeparateSchemaAndResolvesDraftWithoutImageBytes() {
         var renderer = new AiPromptPreviewRenderer();
