@@ -73,6 +73,7 @@ type ShoppingListFacadeMock = {
     discardDeletedDraft: ReturnType<typeof vi.fn>;
     reloadConflict: ReturnType<typeof vi.fn>;
     retrySave: ReturnType<typeof vi.fn>;
+    saveBeforeLeaveAsync: ReturnType<typeof vi.fn>;
     items: ReturnType<typeof signal<ShoppingListItem[]>>;
     list: ReturnType<typeof signal<ShoppingList | null>>;
     listName: ReturnType<typeof signal<string>>;
@@ -112,6 +113,7 @@ async function setupShoppingListPageAsync(initialUnsaved = false): Promise<Shopp
         discardDeletedDraft: vi.fn(),
         reloadConflict: vi.fn(),
         retrySave: vi.fn(),
+        saveBeforeLeaveAsync: vi.fn().mockResolvedValue(true),
         isCreating: signal(false),
         lists: signal(SHOPPING_LISTS),
         initialPage: signal(null),
@@ -320,6 +322,76 @@ describe('ShoppingListPageComponent quick entry and quantities', () => {
             category: item.category,
             note: item.note,
         });
+    });
+});
+
+function enterInlineAmount(fixture: ComponentFixture<ShoppingListPageComponent>, amount: number): HTMLInputElement {
+    const host = fixture.nativeElement as HTMLElement;
+    const edit = host.querySelector('.shopping-list__item-quantity button');
+    assert.instanceOf(edit, HTMLButtonElement);
+    edit.click();
+    fixture.detectChanges();
+    const input = host.querySelector('fd-shopping-amount-editor input');
+    assert.instanceOf(input, HTMLInputElement);
+    input.value = String(amount);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    return input;
+}
+
+describe('ShoppingListPageComponent inline quantity before leaving a list', () => {
+    it.each([false, true])('commits the amount before switching lists on mobile=%s', async mobile => {
+        const { fixture, facade, dialogService, isMobile } = await setupShoppingListPageAsync();
+        isMobile.set(mobile);
+        fixture.detectChanges();
+        enterInlineAmount(fixture, EDITED_EGG_QUANTITY);
+
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of({ id: SECOND_LIST_ID }), close: vi.fn() });
+        const host = fixture.nativeElement as HTMLElement;
+        const target = host.querySelector(mobile ? '.shopping-list__picker button' : '.shopping-list__list-tab:last-child button');
+        assert.instanceOf(target, HTMLButtonElement);
+        target.click();
+
+        expect(facade.editItem).toHaveBeenCalledExactlyOnceWith(
+            SHOPPING_LIST_ITEM.id,
+            expect.objectContaining({ amount: EDITED_EGG_QUANTITY }),
+        );
+        expect(facade.selectList).toHaveBeenCalledExactlyOnceWith(SECOND_LIST_ID);
+        expect(facade.editItem).toHaveBeenCalledBefore(facade.selectList);
+    });
+
+    it('commits before requesting a new list', async () => {
+        const { fixture, component, facade } = await setupShoppingListPageAsync();
+        enterInlineAmount(fixture, EDITED_EGG_QUANTITY);
+        component['createNewList']('Weekend');
+        expect(facade.createNewList).toHaveBeenCalledExactlyOnceWith('Weekend');
+        expect(facade.editItem).toHaveBeenCalledBefore(facade.createNewList);
+    });
+
+    it('protects the unsaved amount on unload and commits before the route guard flushes the list', async () => {
+        const { fixture, component, facade } = await setupShoppingListPageAsync();
+        enterInlineAmount(fixture, EDITED_EGG_QUANTITY);
+        const unload = fixture.debugElement.query(By.directive(FdUiPreventUnloadDirective)).injector.get(FdUiPreventUnloadDirective);
+        expect(unload.fdUiPreventUnload()).toBe(true);
+        facade.saveBeforeLeaveAsync.mockResolvedValueOnce(false);
+        expect(await component.saveBeforeLeaveAsync()).toBe(false);
+        expect(facade.saveBeforeLeaveAsync).toHaveBeenCalledOnce();
+        expect(facade.editItem).toHaveBeenCalledBefore(facade.saveBeforeLeaveAsync);
+    });
+
+    it('keeps an invalid amount in the editor while blocking selection, creation and departure', async () => {
+        const { fixture, facade, component } = await setupShoppingListPageAsync();
+        const input = enterInlineAmount(fixture, 0);
+        component['selectList'](entityId<'shopping-list'>(SECOND_LIST_ID));
+        component['createNewList']();
+        expect(await component.saveBeforeLeaveAsync()).toBe(false);
+        fixture.detectChanges();
+        expect(input.isConnected).toBe(true);
+        expect(input.value).toBe('0');
+        expect(facade.editItem).not.toHaveBeenCalled();
+        expect(facade.selectList).not.toHaveBeenCalled();
+        expect(facade.createNewList).not.toHaveBeenCalled();
+        expect(facade.saveBeforeLeaveAsync).not.toHaveBeenCalled();
     });
 });
 

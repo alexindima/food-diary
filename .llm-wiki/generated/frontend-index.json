@@ -7626,7 +7626,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "line": 39
+      "line": 46
     },
     {
       "name": "ShoppingAmountEditorComponent",
@@ -9755,8 +9755,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4918,
-      "russianProperties": 4918,
+      "englishProperties": 4922,
+      "russianProperties": 4922,
       "countsMatch": true
     },
     {

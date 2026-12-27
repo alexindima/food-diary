@@ -16,6 +16,17 @@
         align-items: start;
     }
 
+    &__details-summary {
+        margin-top: var(--fd-space-xs);
+        &[hidden] {
+            display: none;
+        }
+        > span {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+    }
+
     &__quick-add-input,
     &__item-body,
     &__add-details > fd-ui-input,
@@ -156,7 +167,8 @@
             gap: var(--fd-space-xxs);
         }
 
-        &__quick-add-button {
+        &__quick-add-button,
+        &__clear-details {
             --fd-button-width: var(--fd-size-control-md);
             --fd-button-padding-x: 0;
             --fd-button-gap: 0;

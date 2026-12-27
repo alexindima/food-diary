@@ -7,7 +7,7 @@
     "outputs": 746,
     "apiCalls": 359,
     "templatesWithTranslations": 460,
-    "translationKeys": 2641,
+    "translationKeys": 2642,
     "consumerEdges": 1724,
     "consumedComponents": 437,
     "unconsumedComponents": 198
@@ -33336,6 +33336,7 @@
         "SHOPPING_LIST.ADD_ITEM_UNIT",
         "SHOPPING_LIST.ADD_ITEM_UNIT_PLACEHOLDER",
         "SHOPPING_LIST.AMOUNT_ERROR",
+        "SHOPPING_LIST.CLEAR_DETAILS",
         "SHOPPING_LIST.EDIT_AMOUNT",
         "SHOPPING_LIST.EDIT_ITEM",
         "SHOPPING_LIST.EMPTY_COPY",
@@ -43100,10 +43101,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
-      "occurrences": 6,
+      "occurrences": 7,
       "inputsUsed": [
         "appearance",
         "ariaControls",
+        "ariaDescribedBy",
         "ariaExpanded",
         "ariaLabel",
         "disabled",
@@ -44528,9 +44530,7 @@
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.html",
       "occurrences": 1,
-      "inputsUsed": [
-        "density"
-      ],
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {

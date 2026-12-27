@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, viewChild } from '@angular/core';
 import { form, FormField, validate } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiFocusWhenDirective } from 'fd-ui-kit';
@@ -30,6 +30,7 @@ export class ShoppingAmountEditorComponent {
     public readonly cancelEdit = output();
 
     private readonly draft = linkedSignal(() => ({ amount: this.amount() }));
+    private readonly amountInput = viewChild.required(FdUiInputComponent);
     protected readonly fields = form(this.draft, path => {
         validate(path.amount, ({ value }) => (isShoppingListAmountValid(value()) ? undefined : { kind: 'amount' }));
     });
@@ -45,6 +46,11 @@ export class ShoppingAmountEditorComponent {
     });
     protected readonly previous = computed(() => this.adjacentAmount(-1));
     protected readonly next = computed(() => this.adjacentAmount(1));
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- The panel restores focus when validation blocks navigation.
+    public focus(): void {
+        this.amountInput().focus();
+    }
 
     protected adjust(value: number | null): void {
         if (value !== null) {

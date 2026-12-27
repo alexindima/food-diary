@@ -34,7 +34,7 @@ import type { ShoppingListItem } from '../../../../shared/models/shopping-list.d
 import { groupShoppingItems } from '../../lib/shopping-list-departments';
 import type { ShoppingListItemFormModel, ShoppingListItemViewModel } from '../../lib/shopping-list-form.types';
 import { SHOPPING_ITEM_CATEGORY_LIMIT, SHOPPING_ITEM_NAME_LIMIT, SHOPPING_ITEM_NOTE_LIMIT } from '../../lib/shopping-list-input.constants';
-import { buildShoppingListItemViewModels, buildShoppingListUnitOptions } from '../../lib/shopping-list-item.mapper';
+import { buildShoppingListItemViewModels, buildShoppingListUnitOptions, formatShoppingAmount } from '../../lib/shopping-list-item.mapper';
 import { ShoppingAmountEditorComponent } from './shopping-amount-editor';
 
 const CHECKED_SETTLE_MS = 300;
@@ -75,6 +75,11 @@ export class ShoppingListItemsPanelComponent {
     private readonly addItemInput = viewChild.required<FdUiInputComponent>('addItemInput');
     private readonly purchasedToggle = viewChild<FdUiButtonComponent>('purchasedToggle');
     private readonly amountEditor = viewChild(ShoppingAmountEditorComponent);
+    // eslint-disable-next-line local/prefer-protected-template-members -- The page checks this before closing a tab.
+    public readonly hasDraftAmount = computed(() => {
+        const editor = this.amountEditor();
+        return editor !== undefined && editor.draftAmount() !== editor.amount();
+    });
     protected readonly editingInvalid = computed(() => {
         const editor = this.amountEditor();
         return editor !== undefined && editor.draftAmount() === undefined;
@@ -83,17 +88,39 @@ export class ShoppingListItemsPanelComponent {
     private readonly listId = computed(() => this.items()[0]?.shoppingListId);
     protected readonly purchasedOpen = linkedSignal({ source: this.listId, computation: () => false });
     private readonly lastChecked = linkedSignal({ source: this.listId, computation: (): ShoppingListItemId | null => null });
-    protected readonly undoItem = computed(() => this.purchasedItems().find(item => item.id === this.lastChecked()));
+    protected readonly undoItem = computed(() => this.purchasedItems().find(item => (item.clientId ?? item.id) === this.lastChecked()));
     protected readonly editingId = linkedSignal({ source: this.listId, computation: (): ShoppingListItemId | null => null });
     private readonly settlingIds = signal<ReadonlySet<ShoppingListItemId>>(new Set());
     private readonly settleTimers = new Map<ShoppingListItemId, ReturnType<typeof setTimeout>>();
     protected readonly pendingItems = computed(() =>
-        this.itemViewModels().filter(item => !item.isChecked || this.settlingIds().has(item.id)),
+        this.itemViewModels().filter(item => !item.isChecked || this.settlingIds().has(item.clientId ?? item.id)),
     );
     protected readonly purchasedItems = computed(() =>
-        this.itemViewModels().filter(item => item.isChecked && !this.settlingIds().has(item.id)),
+        this.itemViewModels().filter(item => item.isChecked && !this.settlingIds().has(item.clientId ?? item.id)),
     );
     protected readonly areDetailsVisible = signal(false);
+    protected readonly detailsSummary = computed(() => {
+        if (this.areDetailsVisible()) {
+            return '';
+        }
+        const { amount, unit, category, note } = this.itemForm()().value();
+        const language = this.activeLang();
+        const translate = (key: string): string => this.translateService.instant(key);
+        const parts: string[] = [];
+        if (amount !== null) {
+            const quantity = formatShoppingAmount(amount, unit, translate, language);
+            parts.push(unit === null ? `${translate('SHOPPING_LIST.ADD_ITEM_AMOUNT')} ${quantity}` : quantity);
+        } else if (unit !== null) {
+            parts.push(`${translate('SHOPPING_LIST.ADD_ITEM_UNIT')} ${translate(`GENERAL.UNITS.${unit}`)}`);
+        }
+        if (category !== null && category.trim().length > 0) {
+            parts.push(category.trim());
+        }
+        if (note !== null && note.trim().length > 0) {
+            parts.push(translate('SHOPPING_LIST.ADD_ITEM_NOTE'));
+        }
+        return parts.join(' · ');
+    });
 
     public readonly itemForm = input.required<FieldTree<ShoppingListItemFormModel>>();
     public readonly items = input.required<readonly ShoppingListItem[]>();
@@ -128,28 +155,30 @@ export class ShoppingListItemsPanelComponent {
         });
     }
 
-    protected toggleChecked(itemId: ShoppingListItemId, checked: boolean): void {
+    protected toggleChecked(item: ShoppingListItemViewModel, checked: boolean): void {
         this.commitDraftAmount();
-        this.lastChecked.set(checked ? itemId : null);
-        clearTimeout(this.settleTimers.get(itemId));
+        const key = item.clientId ?? item.id;
+        this.lastChecked.set(checked ? key : null);
+        clearTimeout(this.settleTimers.get(key));
         if (checked) {
-            this.settlingIds.update(ids => new Set([...ids, itemId]));
+            this.settlingIds.update(ids => new Set([...ids, key]));
             const timer = setTimeout(() => {
-                this.focusMovedItem(itemId);
-                this.finishSettling(itemId);
+                const current = this.itemViewModels().find(row => (row.clientId ?? row.id) === key);
+                this.focusMovedItem(current?.id ?? item.id);
+                this.finishSettling(key);
             }, CHECKED_SETTLE_MS);
-            this.settleTimers.set(itemId, timer);
+            this.settleTimers.set(key, timer);
         } else {
-            this.focusMovedItem(itemId);
-            this.finishSettling(itemId);
+            this.focusMovedItem(item.id);
+            this.finishSettling(key);
         }
-        this.itemCheckedChange.emit({ itemId, checked });
+        this.itemCheckedChange.emit({ itemId: item.id, checked });
     }
 
     protected undoPurchase(): void {
         const item = this.undoItem();
         if (item !== undefined) {
-            this.toggleChecked(item.id, false);
+            this.toggleChecked(item, false);
             afterNextRender(
                 () => {
                     this.focusCheckbox(item.id);
@@ -177,13 +206,18 @@ export class ShoppingListItemsPanelComponent {
     }
 
     // Moving a row destroys its editor. Save a valid draft before changing the group or focused item.
-    private commitDraftAmount(): boolean {
+    // eslint-disable-next-line local/prefer-protected-template-members -- The page commits the editor before navigation via viewChild.
+    public commitDraftAmount(): boolean {
         const id = this.editingId();
         if (id === null) {
             return true;
         }
         const amount = this.amountEditor()?.draftAmount();
-        if (amount === undefined || this.isWorkspaceBusy()) {
+        if (amount === undefined) {
+            this.amountEditor()?.focus();
+            return false;
+        }
+        if (this.isWorkspaceBusy()) {
             return false;
         }
         const item = this.itemViewModels().find(entry => entry.id === id);
@@ -248,6 +282,15 @@ export class ShoppingListItemsPanelComponent {
 
     protected toggleDetails(): void {
         this.areDetailsVisible.update(value => !value);
+    }
+
+    protected clearDetails(): void {
+        const fields = this.itemForm();
+        fields.amount().reset(null);
+        fields.unit().reset(null);
+        fields.category().reset(null);
+        fields.note().reset(null);
+        this.addItemInput().focus();
     }
 
     protected onItemFormSubmit(event: SubmitEvent): void {

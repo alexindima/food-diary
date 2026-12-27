@@ -122,7 +122,7 @@
     >
 }
 <div class="shopping-list__grid" [class.shopping-list__grid--mobile]="isMobile()">
-    <fd-ui-card class="shopping-list__rail" density="relaxed" [hidden]="isMobile()">
+    <fd-ui-card class="shopping-list__rail" [hidden]="isMobile()">
         <nav class="shopping-list__list-navigation" [attr.aria-label]="'SHOPPING_LIST.LISTS_LABEL' | translate">
             <h2 class="fd-ui-card-title">{{ 'SHOPPING_LIST.MY_LISTS' | translate }}</h2>
             <div class="shopping-list__list-tabs">
@@ -168,16 +168,16 @@
             >
                 {{ 'SHOPPING_LIST.ALL_LISTS' | translate }}
             </fd-ui-button>
-            <fd-ui-menu #allListsMenu="fdUiMenu">
-                <fd-shopping-list-browser
-                    [lists]="lists()"
-                    [initialPage]="initialPage()"
-                    [selectedId]="selectedListId()"
-                    (listSelected)="selectList($event); allListsMenu.closed.emit()"
-                    (createRequested)="allListsMenu.closed.emit(); createList.emit($event)"
-                />
-            </fd-ui-menu>
         </nav>
     </fd-ui-card>
     <ng-content />
 </div>
+<fd-ui-menu #allListsMenu="fdUiMenu">
+    <fd-shopping-list-browser
+        [lists]="lists()"
+        [initialPage]="initialPage()"
+        [selectedId]="selectedListId()"
+        (listSelected)="selectList($event); allListsMenu.closed.emit()"
+        (createRequested)="allListsMenu.closed.emit(); createList.emit($event)"
+    />
+</fd-ui-menu>

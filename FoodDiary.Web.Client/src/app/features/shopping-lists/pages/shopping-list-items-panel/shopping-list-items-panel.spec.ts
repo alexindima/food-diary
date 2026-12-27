@@ -7,6 +7,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItem } from '../../../../shared/models/shopping-list.data';
 import type { ShoppingListItemFormModel } from '../../lib/shopping-list-form.types';
@@ -143,6 +144,63 @@ describe('ShoppingListItemsPanelComponent', () => {
         expect(element.querySelector<HTMLInputElement>('.shopping-list__quick-add-input input')?.placeholder).toBe(
             'SHOPPING_LIST.ADD_ITEM_NAME_PLACEHOLDER',
         );
+    });
+});
+
+describe('ShoppingListItemsPanelComponent quick-add details', () => {
+    it('shows active collapsed details and clears only the options without submitting the item', async () => {
+        const { fixture, component } = await setupItemsPanelAsync([]);
+        const host = fixture.nativeElement as HTMLElement;
+        const summary = host.querySelector<HTMLElement>('.shopping-list__details-summary');
+        if (summary === null) {
+            throw new Error('Missing quick-add summary');
+        }
+        const toggle = buttonIn('.shopping-list__details-button button', host);
+        const submit = buttonIn('.shopping-list__quick-add-button button', host);
+        const add = vi.fn();
+        component.itemAdd.subscribe(add);
+        expect(summary.hidden).toBe(true);
+        toggle.click();
+        fixture.detectChanges();
+        const draft = { name: 'Milk 1.5 l', amount: 2, unit: MeasurementUnit.PCS, category: 'Dairy', note: 'Buy chilled' };
+        component.itemForm()().value.set(draft);
+        fixture.detectChanges();
+        expect(summary.hidden).toBe(true);
+        toggle.click();
+        fixture.detectChanges();
+        expect(component.itemForm()().value()).toEqual(draft);
+        expect(summary.hidden).toBe(false);
+        expect(submit.getAttribute('aria-describedby')).toContain('shopping-item-summary');
+        expect(summary.textContent).toContain('2');
+        expect(summary.textContent).toContain('PCS');
+        expect(summary.textContent).toContain('Dairy');
+        expect(summary.textContent).toContain('SHOPPING_LIST.ADD_ITEM_NOTE');
+        expect(summary.textContent).not.toContain(draft.note);
+        buttonIn('.shopping-list__clear-details button', host).click();
+        fixture.detectChanges();
+        expect(component.itemForm()().value()).toEqual({ name: draft.name, amount: null, unit: null, category: null, note: null });
+        expect(summary.hidden).toBe(true);
+        expect(submit.getAttribute('aria-describedby') ?? '').not.toContain('shopping-item-summary');
+        expect(document.activeElement).toBe(host.querySelector('.shopping-list__quick-add-input input'));
+        expect(add).not.toHaveBeenCalled();
+    });
+
+    it('identifies amount-only and unit-only overrides when a draft is restored', async () => {
+        const { fixture, component } = await setupItemsPanelAsync([]);
+        const fields = component.itemForm();
+        const fractionalAmount = 2.5;
+        fields.amount().value.set(fractionalAmount);
+        const translate = TestBed.inject(TranslateService);
+        translate.use('ru');
+        fixture.detectChanges();
+        expect(component['detailsSummary']()).toContain('2,5');
+        translate.use('en');
+        fixture.detectChanges();
+        expect(component['detailsSummary']()).toContain('2.5');
+        fields.amount().value.set(null);
+        fields.unit().value.set(MeasurementUnit.ML);
+        fixture.detectChanges();
+        expect(component['detailsSummary']()).toContain('ML');
     });
 });
 

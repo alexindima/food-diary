@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { NEVER, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -79,6 +79,23 @@ describe('ShoppingListFacade navigation and consolidation', () => {
 });
 
 describe('ShoppingListFacade loading and selection', () => {
+    it('refreshes a known list name and totals from its detail response without moving it in the directory', () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        const id = entityId<'shopping-list'>('travel');
+        const other = { id, name: 'Travel', createdAt: list.createdAt, itemsCount: 1, remainingCount: 1 };
+        const overview = makeOverview([{ id: list.id, name: list.name, createdAt: list.createdAt, itemsCount: 0 }, other]);
+        shoppingListService.getOverview.mockReturnValueOnce(of({ ...overview, selectedList: list }));
+        shoppingListService.getById.mockReturnValueOnce(of({ ...list, id, name: 'Weekend trip' }));
+        facade.initialize();
+        TestBed.tick();
+        facade.selectList(id);
+        TestBed.tick();
+        const updated = { ...other, name: 'Weekend trip', itemsCount: 0, remainingCount: 0 };
+        expect(facade.lists()[1]).toMatchObject(updated);
+        expect(facade.navigationLists()[1]).toMatchObject(updated);
+        expect(facade.initialPage()?.items[1]).toMatchObject(updated);
+    });
+
     it('does not duplicate an in-flight detail request', () => {
         const { facade, shoppingListService } = setupShoppingListFacade();
         facade.initialize();
@@ -450,7 +467,7 @@ describe('ShoppingListFacade item persistence and errors', () => {
             revision: 'b'.repeat(REVISION_LENGTH),
             items: [{ ...draft, id: entityId<'shopping-list-item'>('saved-item') }],
         });
-        expect(facade.items()[0]).toMatchObject({ id: 'saved-item', isChecked: true });
+        expect(facade.items()[0]).toMatchObject({ id: 'saved-item', clientId: draft.id, isChecked: true });
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
         expect(shoppingListService.update).toHaveBeenLastCalledWith(
             'list-1',
@@ -680,9 +697,117 @@ describe('ShoppingListFacade removing lists and items', () => {
     });
 });
 
+function setupRemoval(): ShoppingListFacadeContext & {
+    toast: FdUiToastRef;
+    dismiss: ReturnType<typeof vi.fn>;
+    items: ShoppingList['items'];
+} {
+    const context = setupShoppingListFacade();
+    const { list, facade, toastService } = context;
+    const dismiss = vi.fn();
+    const toast = new FdUiToastRef(dismiss);
+    toastService.open.mockReturnValue(toast);
+    const items = ['Milk', 'Bread', 'Eggs'].map((name, index) => ({
+        id: entityId<'shopping-list-item'>(name),
+        shoppingListId: list.id,
+        name,
+        sortOrder: index + 1,
+        isChecked: index === 0,
+        sources: [{ id: 'src', sourceType: 'Recipe', recipeId: 'recipe', label: 'Breakfast', amount: 1 }],
+    }));
+    list.items = items;
+    facade.initialize();
+    TestBed.tick();
+    return { ...context, toast, dismiss, items };
+}
+
+describe('ShoppingListFacade undo removal', () => {
+    it('groups consecutive removals and restores original positions, sources and purchase state without a write', () => {
+        const { facade, shoppingListService, items, toastService, toast } = setupRemoval();
+        facade.removeItem(requiredItem(items, 0).id);
+        facade.removeItem(requiredItem(items, 1).id);
+        expect(toastService.open).toHaveBeenLastCalledWith(
+            'SHOPPING_LIST.ITEMS_REMOVED',
+            expect.objectContaining({ action: 'SHOPPING_LIST.UNDO_REMOVE' }),
+        );
+        expect(facade.items()).toHaveLength(1);
+        expect(facade.hasUnsavedChanges()).toBe(true);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        toast.notifyAction();
+        toast.notifyDismiss(true);
+        expect(facade.items()).toEqual(items);
+        expect(facade.hasUnsavedChanges()).toBe(false);
+        expect(shoppingListService.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps newer purchases when restoring a deleted row', () => {
+        const { facade, list, shoppingListService, items, toast } = setupRemoval();
+        facade.removeItem(requiredItem(items, 1).id);
+        facade.toggleItemChecked(requiredItem(items, 2).id, true);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update).not.toHaveBeenCalled();
+        toast.notifyAction();
+        toast.notifyDismiss(true);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update).toHaveBeenCalledExactlyOnceWith(
+            list.id,
+            expect.objectContaining({
+                items: [
+                    expect.objectContaining({ name: 'Milk' }),
+                    expect.objectContaining({ name: 'Bread' }),
+                    expect.objectContaining({ name: 'Eggs', isChecked: true }),
+                ],
+            }),
+        );
+    });
+
+    it('restores the assigned ID if the new item was removed during its first save', () => {
+        const { facade, list, shoppingListService, toast } = setupRemoval();
+        const save = new Subject<ShoppingList>();
+        shoppingListService.update.mockReturnValueOnce(save);
+        addMilk(facade);
+        const added = requiredItem(facade.items(), list.items.length);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        facade.removeItem(added.id);
+        const id = entityId<'shopping-list-item'>('assigned-milk');
+        save.next({ ...list, revision: 'c'.repeat(REVISION_LENGTH), items: [...list.items, { ...added, id }] });
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update).toHaveBeenCalledOnce();
+        toast.notifyAction();
+        toast.notifyDismiss(true);
+        expect(facade.items().at(-1)).toMatchObject({ id, clientId: added.id });
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update.mock.lastCall).toMatchObject([
+            list.id,
+            { items: [...list.items.map(item => ({ id: item.id })), { id }] },
+        ]);
+    });
+
+    it('saves before switching lists and ignores a late undo from the old list', () => {
+        const { facade, list, items, shoppingListService, toast, dismiss } = setupRemoval();
+        const otherId = entityId<'shopping-list'>('another');
+        const save = new Subject<ShoppingList>();
+        shoppingListService.update.mockReturnValueOnce(save);
+        shoppingListService.getById.mockReturnValueOnce(of({ ...list, id: otherId, items: [] }));
+        facade.removeItem(requiredItem(items, 0).id);
+        facade.selectList(otherId);
+        expect(dismiss).toHaveBeenCalledOnce();
+        expect(shoppingListService.getById).not.toHaveBeenCalled();
+        save.next({ ...list, items: facade.items() });
+        TestBed.tick();
+        toast.notifyAction();
+        toast.notifyDismiss(true);
+        expect(facade.selectedListId()).toBe(otherId);
+        expect(facade.items()).toEqual([]);
+        expect(shoppingListService.update).toHaveBeenCalledOnce();
+    });
+});
+
 describe('ShoppingListFacade item editing and deletion', () => {
     it('retains a physical aisle when the category is unchanged, and saves the final edit after removal', () => {
-        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        const { facade, list, shoppingListService, toastService } = setupShoppingListFacade();
+        const toast = new FdUiToastRef(vi.fn());
+        toastService.open.mockReturnValue(toast);
         const milk = {
             id: entityId<'shopping-list-item'>('milk'),
             shoppingListId: list.id,
@@ -706,6 +831,8 @@ describe('ShoppingListFacade item editing and deletion', () => {
         facade.removeItem(milk.id);
 
         vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update).not.toHaveBeenCalled();
+        toast.notifyDismiss(false);
         expect(shoppingListService.update).toHaveBeenCalledOnce();
         expect(shoppingListService.update.mock.lastCall).toMatchObject([
             list.id,

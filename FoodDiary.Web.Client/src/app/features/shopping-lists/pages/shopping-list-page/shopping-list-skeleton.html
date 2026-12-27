@@ -7,7 +7,7 @@
         </div>
     </div>
     <div class="shopping-list__grid" [class.shopping-list__grid--mobile]="isMobile()">
-        <fd-ui-card density="relaxed" class="shopping-list__rail" [hidden]="isMobile()">
+        <fd-ui-card class="shopping-list__rail" [hidden]="isMobile()">
             <fd-skeleton width="60%" />
             @for (width of ['85%', '75%', '65%']; track width) {
                 <div class="shopping-list__placeholder">

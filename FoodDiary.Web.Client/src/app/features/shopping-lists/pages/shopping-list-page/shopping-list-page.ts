@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, type Type, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
@@ -70,6 +70,8 @@ export class ShoppingListPageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly approvedDepartureId = signal<number | undefined>(undefined);
+    private readonly itemsPanel = viewChild(ShoppingListItemsPanelComponent);
+    protected readonly hasUnsavedChanges = computed(() => this.facade.hasUnsavedChanges() || this.itemsPanel()?.hasDraftAmount() === true);
 
     protected readonly isDeparting = computed(() => {
         const approvedId = this.approvedDepartureId();
@@ -129,6 +131,9 @@ export class ShoppingListPageComponent {
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Router canDeactivate contract is called outside the component.
     public async saveBeforeLeaveAsync(): Promise<boolean> {
+        if (!this.commitDraftAmount()) {
+            return false;
+        }
         const navigationId = this.router.currentNavigation()?.id;
         const canLeave = await this.facade.saveBeforeLeaveAsync();
         if (canLeave) {
@@ -158,8 +163,15 @@ export class ShoppingListPageComponent {
             });
     }
 
+    // Commit to the current list before the facade decides whether it needs to wait for an autosave.
+    private commitDraftAmount(): boolean {
+        return this.itemsPanel()?.commitDraftAmount() ?? true;
+    }
+
     protected selectList(id: ShoppingListId): void {
-        this.facade.selectList(id);
+        if (this.commitDraftAmount()) {
+            this.facade.selectList(id);
+        }
     }
 
     protected addItem(): void {
@@ -375,7 +387,9 @@ export class ShoppingListPageComponent {
     }
 
     protected createNewList(name?: string | void): void {
-        this.facade.createNewList(name);
+        if (this.commitDraftAmount()) {
+            this.facade.createNewList(name);
+        }
     }
 
     protected retrySave(): void {
@@ -404,7 +418,7 @@ export class ShoppingListPageComponent {
 
     protected resolveConflict(): void {
         if (this.deletedListId() !== null) {
-            if (!this.isResolving()) {
+            if (!this.isResolving() && this.commitDraftAmount()) {
                 this.facade.saveDraftAsCopy();
             }
             return;

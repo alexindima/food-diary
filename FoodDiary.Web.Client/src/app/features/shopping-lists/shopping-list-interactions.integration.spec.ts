@@ -8,7 +8,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { filter, firstValueFrom, isObservable, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, assert, describe, expect, it, type Mock, vi } from 'vitest';
 
@@ -88,7 +88,7 @@ async function renderShoppingAsync(
             ]),
             { provide: ShoppingListService, useValue: api },
             { provide: ViewportService, useValue: { isMobile: signal(mobile) } },
-            { provide: FdUiToastService, useValue: { error: toastError } },
+            { provide: FdUiToastService, useValue: { error: toastError, open: (): FdUiToastRef => new FdUiToastRef(vi.fn()) } },
         ],
     });
     const translate = TestBed.inject(TranslateService);
@@ -2714,6 +2714,37 @@ function shoppingListWithAddedItem(list: ShoppingList, id: string, name: string,
         ],
     };
 }
+
+describe('Shopping purchase during autosave', () => {
+    it('can undo a purchase made before the new item received its server ID, even after a second save', async () => {
+        const { harness, api } = await renderShoppingAsync();
+        const initialWrite = new Subject<ShoppingList>();
+        const saved = shoppingListWithAddedItem(GROCERIES, 'server-beans', CREATED_SHOPPING_ITEM_NAME, SAVED_REVISION);
+        const checked = {
+            ...saved,
+            revision: 'c'.repeat(REVISION_LENGTH),
+            items: saved.items.map(item => ({ ...item, isChecked: item.name === CREATED_SHOPPING_ITEM_NAME })),
+        };
+        api.update.mockReturnValueOnce(initialWrite).mockReturnValueOnce(of(checked)).mockReturnValueOnce(of(saved));
+        addNativeItem(harness, CREATED_SHOPPING_ITEM_NAME);
+        await waitForShoppingAutosaveAsync(harness, api.update, 1);
+        const host = page(harness);
+        requiredInput(host, '.shopping-list__item[data-row-id^="temp-"] input[type="checkbox"]').click();
+        harness.detectChanges();
+        initialWrite.next(saved);
+        initialWrite.complete();
+        await waitForShoppingAutosaveAsync(harness, api.update, 2);
+        const undo = requiredElement(host, '.shopping-list__undo');
+        expect(undo.hidden).toBe(false);
+        nativeButton(undo, 'SHOPPING_LIST.UNDO_CHECK_LABEL').click();
+        harness.detectChanges();
+        await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
+        expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, {
+            expectedRevision: checked.revision,
+            items: [expect.objectContaining({ id: RED_APPLES.id }), expect.objectContaining({ id: 'server-beans', isChecked: false })],
+        });
+    });
+});
 
 describe('Shopping new item editor identity', () => {
     it('waits for the new item to receive a permanent ID before opening and saving its editor', async () => {

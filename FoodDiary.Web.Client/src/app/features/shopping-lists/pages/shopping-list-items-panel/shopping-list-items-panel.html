@@ -1,5 +1,6 @@
 <div class="shopping-list__panel fd-stack fd-gap-card-content">
     <form method="post" class="shopping-list__add-form" [formRoot]="itemForm()" (submit)="onItemFormSubmit($event)">
+        @let summary = detailsSummary();
         <div class="shopping-list__quick-add-row">
             <fd-ui-input
                 #addItemInput
@@ -35,7 +36,23 @@
                 icon="add"
                 [fdUiHint]="'SHOPPING_LIST.ADD_ITEM_BUTTON' | translate"
                 [ariaLabel]="'SHOPPING_LIST.ADD_ITEM_BUTTON' | translate"
+                [ariaDescribedBy]="summary ? 'shopping-item-summary' : null"
                 ><span class="shopping-list__button-label">{{ 'SHOPPING_LIST.ADD_ITEM_BUTTON' | translate }}</span></fd-ui-button
+            >
+        </div>
+        <div class="shopping-list__details-summary fd-row fd-gap-xs" [hidden]="!summary">
+            <span id="shopping-item-summary" class="fd-ui-body-sm fd-ui-text-muted" aria-live="polite">{{ summary }}</span>
+            <fd-ui-button
+                type="button"
+                class="shopping-list__clear-details"
+                variant="ghost"
+                fill="text"
+                size="sm"
+                icon="close"
+                [ariaLabel]="'SHOPPING_LIST.CLEAR_DETAILS' | translate"
+                [fdUiHint]="'SHOPPING_LIST.CLEAR_DETAILS' | translate"
+                (click)="clearDetails()"
+                >{{ 'SHOPPING_LIST.CLEAR_DETAILS' | translate }}</fd-ui-button
             >
         </div>
         @if (areDetailsVisible()) {
@@ -142,7 +159,7 @@
                         [attr.data-item-id]="item.id"
                         [checked]="item.isChecked"
                         [disabled]="editingId() === item.id && editingInvalid()"
-                        (checkedChange)="toggleChecked(item.id, $event)"
+                        (checkedChange)="toggleChecked(item, $event)"
                     >
                         <span class="shopping-list__details fd-stack">
                             <span class="shopping-list__item-name">{{ item.name }}</span>
