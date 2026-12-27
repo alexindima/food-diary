@@ -207,20 +207,25 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "e485594602763c4fbb6a34b727b6c7132d658bcdc2011beb15a03cc80e9a6866",
+          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
+        },
+        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "34e7cb5f21006345523d4a07fd995a4ef5a7b216c0e0310d96ec23ae7a6153eb",
-          "reviewReason": "The merged matrix includes user access and weekly analysis. The graph tests check cycles and the refreshed architecture index covers current references. The separate pre-existing AI export guard remains unresolved."
+          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "462cddcba0b13b2265df3d4de31dcf25e8e18bbd0967f2d15dda4b283a76adaf",
-          "reviewReason": "The merged matrix includes user access and weekly analysis. The graph tests check cycles and the refreshed architecture index covers current references. The separate pre-existing AI export guard remains unresolved."
+          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
         }
       ],
-      "reason": "The merged matrix includes user access and weekly analysis. The graph tests check cycles and the refreshed architecture index covers current references. The separate pre-existing AI export guard remains unresolved.",
-      "baseRef": "4de60d86b0",
-      "gitHead": "ae14417a506f0d524a5719672e1ac92921b093d7",
-      "reviewedAtUtc": "2026-12-27T19:53:23.3274938Z"
+      "reason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:34.4944476Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -229,19 +234,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "03c1f6c27793c6b54d171cf3f8f0b879938fc2b20eb949309c1554c51a0bb470",
-          "reviewReason": "The two additional test edges come from contract reader fixtures. The count and ordering changed while production edges, declaration ownership, and schema remain intact."
+          "sha256": "3176717671f86c71b68ee3186d7e77a13520865973d80451fb28f1b6f8fdfc1b",
+          "reviewReason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "04dade843d187d40e050468cb219892d31af77d0f9c0fff77c442b0212b84f9a",
-          "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
+          "sha256": "06762501dfa670149b3b8173d2838d69ea883de015b5d644833b02ccd700ba9e",
+          "reviewReason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules."
         }
       ],
-      "reason": "The two additional test edges come from contract reader fixtures. The count and ordering changed while production edges, declaration ownership, and schema remain intact.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:47.5102179Z"
+      "reason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:36.3019744Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -250,14 +255,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "54348b2437b8919f9f464c36c77e8f534c239ae0a16a98af183c9e463422666d",
-          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
+          "sha256": "cf292b686af0f749eca4174d5829a0f289bd5a4768d1cb69057659db2c4b2440",
+          "reviewReason": "The index still inventories option properties, configuration keys and environment declarations. WeeklyNutritionAnalysis adds rollout and job switches to those existing categories. The lookup guidance remains valid."
         }
       ],
-      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:09.0724973Z"
+      "reason": "The index still inventories option properties, configuration keys and environment declarations. WeeklyNutritionAnalysis adds rollout and job switches to those existing categories. The lookup guidance remains valid.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:36.8459733Z"
     },
     {
       "pageId": "system.csharp-symbol-index",
@@ -292,14 +297,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "18831056d7c6df15a7873d0631c4feaf0858e7b5809a779a1193ae80f9c1a758",
-          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
+          "sha256": "77d88662896bf24e7beb9ff610fc82c91f94d9234cf69e6b4e79b01945b05032",
+          "reviewReason": "Domain types, explicit invariants and persistence mappings retain their existing fields. Weekly review storage and consent use the existing EF mapping and guard lookup procedure."
         }
       ],
-      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
-      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T02:53:19.3282814Z"
+      "reason": "Domain types, explicit invariants and persistence mappings retain their existing fields. Weekly review storage and consent use the existing EF mapping and guard lookup procedure.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:37.3986826Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -308,8 +313,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "f04e649d0d4dc0ed65f3dfc07ecbee88744e0fd8175a78f4e8af0e986aacde4f",
-          "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
+          "sha256": "ba2247f395b6bbae3b2478c483dc72b3f491c7b3817ba09a4807cd350b61b817",
+          "reviewReason": "The new weekly review card has a selector, active input and neighboring spec in the existing component projection. Translation usage, API calls and selector consumer edges have the same structure."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -317,10 +322,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:21.8980843Z"
+      "reason": "The new weekly review card has a selector, active input and neighboring spec in the existing component projection. Translation usage, API calls and selector consumer edges have the same structure.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:38.1275636Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -391,19 +396,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "04dade843d187d40e050468cb219892d31af77d0f9c0fff77c442b0212b84f9a",
-          "reviewReason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references."
+          "sha256": "06762501dfa670149b3b8173d2838d69ea883de015b5d644833b02ccd700ba9e",
+          "reviewReason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "82415fe4e4f171e1ed8e219b3571b3bc6d45e6b35f76e8fcfd4148c1ec24f759",
-          "reviewReason": "Regeneration updates complexity and test reference data for the MCP changes. The documented risk filters and distinctions between tests and product files remain applicable."
+          "sha256": "cf76a8f389dbd0adfc754a4c33d887a33bae085b6040c59bc5140df4b377e7cb",
+          "reviewReason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage."
         }
       ],
-      "reason": "Regeneration updates complexity and test reference data for the MCP changes. The documented risk filters and distinctions between tests and product files remain applicable.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:41.6764041Z"
+      "reason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:39.1838184Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -514,14 +519,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "20299d08709b0f8685ad9f943ce924aa56f9ede3bcfcc9a50bc250dceb6af6f1",
-          "reviewReason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced."
+          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
+          "reviewReason": "Candidate fields still cover credentials, identity, health, financial and private content. Boundary files, logging leads and external transfers remain separate review inputs without runtime payloads."
         }
       ],
-      "reason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:29.0178994Z"
+      "reason": "Candidate fields still cover credentials, identity, health, financial and private content. Boundary files, logging leads and external transfers remain separate review inputs without runtime payloads.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:39.5720423Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -637,20 +642,25 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "e485594602763c4fbb6a34b727b6c7132d658bcdc2011beb15a03cc80e9a6866",
+          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
+        },
+        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "Merged access and weekly references remain in the executable project matrix and module manifest. Existing project and module guardrails are unchanged."
+          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "462cddcba0b13b2265df3d4de31dcf25e8e18bbd0967f2d15dda4b283a76adaf",
-          "reviewReason": "Merged access and weekly references remain in the executable project matrix and module manifest. Existing project and module guardrails are unchanged."
+          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
         }
       ],
-      "reason": "Merged access and weekly references remain in the executable project matrix and module manifest. Existing project and module guardrails are unchanged.",
-      "baseRef": "4de60d86b0",
-      "gitHead": "ae14417a506f0d524a5719672e1ac92921b093d7",
-      "reviewedAtUtc": "2026-12-27T19:53:28.9983086Z"
+      "reason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:39.9264659Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -984,14 +994,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/configuration-index.json",
-          "sha256": "54348b2437b8919f9f464c36c77e8f534c239ae0a16a98af183c9e463422666d",
-          "reviewReason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply."
+          "sha256": "cf292b686af0f749eca4174d5829a0f289bd5a4768d1cb69057659db2c4b2440",
+          "reviewReason": "Weekly generation and notification controls are indexed as configuration. Their rollout still requires separate configuration, activation and rollback checks. The option and deployment inventory did not change structure."
         }
       ],
-      "reason": "Browser session guidance now describes the Google origin and server secret for the existing API host. Login keeps the current account-linking rules and session transport. The indexed deployment and runtime workflows continue to apply.",
-      "baseRef": "HEAD",
-      "gitHead": "ecb626665acdfd743417d389ef973da88c82ac59",
-      "reviewedAtUtc": "2026-12-21T12:15:13.8413971Z"
+      "reason": "Weekly generation and notification controls are indexed as configuration. Their rollout still requires separate configuration, activation and rollback checks. The option and deployment inventory did not change structure.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:40.9237128Z"
     },
     {
       "pageId": "workflow-developer-experience",
@@ -1021,8 +1031,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "18831056d7c6df15a7873d0631c4feaf0858e7b5809a779a1193ae80f9c1a758",
-          "reviewReason": "Checked direct references, the dependency graph and read-only SQL inventory. Verified authorization, domain limits, registration and PostgreSQL query counts in shipped consumers."
+          "sha256": "77d88662896bf24e7beb9ff610fc82c91f94d9234cf69e6b4e79b01945b05032",
+          "reviewReason": "Current mappings and invariants still support tracing user consent and weekly report storage from domain mutations to EF persistence. No change to the domain projection review sequence is required."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1030,10 +1040,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Checked direct references, the dependency graph and read-only SQL inventory. Verified authorization, domain limits, registration and PostgreSQL query counts in shipped consumers.",
-      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T02:53:31.0063959Z"
+      "reason": "Current mappings and invariants still support tracing user consent and weekly report storage from domain mutations to EF persistence. No change to the domain projection review sequence is required.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:41.2999375Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1528,9 +1538,14 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
+          "path": ".llm-wiki/generated/sensitive-data-index.json",
+          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
+          "reviewReason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
-          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+          "reviewReason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1538,10 +1553,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
-      "reviewedAtUtc": "2026-12-27T18:32:21.3188680Z"
+      "reason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:41.6741836Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1747,8 +1762,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "809fc9c895effd1f806c0fbb355be0afebf3e7e8ee87df7d735e6328eb8ac735",
-          "reviewReason": "The generated runtime topology has a fresh dependency fingerprint with no new services, ownership transitions or deployment dependencies."
+          "sha256": "960e80f7a3df94311991d15b2cb5f0949d86c739080eebba54539eaf4123b593",
+          "reviewReason": "WeeklyAnalysisScheduler, WeeklyAnalysisProcessing and WeeklyAnalysisNotification appear as recurring registrations in the new topology. The existing workflow still covers worker ownership and runtime activation separately."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1761,10 +1776,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The generated runtime topology has a fresh dependency fingerprint with no new services, ownership transitions or deployment dependencies.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:44.2865836Z"
+      "reason": "WeeklyAnalysisScheduler, WeeklyAnalysisProcessing and WeeklyAnalysisNotification appear as recurring registrations in the new topology. The existing workflow still covers worker ownership and runtime activation separately.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:42.0368308Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2040,19 +2055,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "20299d08709b0f8685ad9f943ce924aa56f9ede3bcfcc9a50bc250dceb6af6f1",
-          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
+          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
+          "reviewReason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here."
         },
         {
           "path": "AGENTS.md",
           "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
-          "reviewReason": "The checkout selection advice does not change change classifications, architecture obligations, or the canonical ranking tests."
+          "reviewReason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here."
         }
       ],
-      "reason": "The checkout selection advice does not change change classifications, architecture obligations, or the canonical ranking tests.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:46.3853598Z"
+      "reason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here.",
+      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
+      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
+      "reviewedAtUtc": "2026-12-27T22:36:40.5047584Z"
     },
     {
       "pageId": "workflow.evals",
