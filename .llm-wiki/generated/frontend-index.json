@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3350,
-    "symbols": 1046,
+    "typescriptFiles": 3355,
+    "symbols": 1050,
     "routes": 120,
     "features": 47,
-    "specs": 1058,
+    "specs": 1059,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 630,
+      "Component": 632,
       "Directive": 24,
-      "Facade": 98,
+      "Facade": 99,
       "Other": 49,
       "Pipe": 8,
-      "Service": 236
+      "Service": 237
     }
   },
   "features": [
@@ -4318,7 +4318,7 @@
       "role": "Component",
       "selector": "fd-premium-required-dialog",
       "path": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.ts",
-      "line": 30
+      "line": 31
     },
     {
       "name": "ProductCardComponent",
@@ -4389,6 +4389,27 @@
       "selector": "fd-waist-summary-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.ts",
       "line": 19
+    },
+    {
+      "name": "WeeklyAnalysisOfferDialogComponent",
+      "role": "Component",
+      "selector": "fd-weekly-analysis-offer-dialog",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.ts",
+      "line": 14
+    },
+    {
+      "name": "WeeklyAnalysisOfferFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.facade.ts",
+      "line": 17
+    },
+    {
+      "name": "WeeklyAnalysisOfferComponent",
+      "role": "Component",
+      "selector": "fd-weekly-analysis-offer",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.ts",
+      "line": 17
     },
     {
       "name": "WeightSummaryCardComponent",
@@ -5319,7 +5340,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 124
+      "line": 126
     },
     {
       "name": "DietologistService",
@@ -6404,7 +6425,7 @@
       "role": "Component",
       "selector": "fd-premium-access-page",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "line": 62
+      "line": 63
     },
     {
       "name": "FavoriteProductService",
@@ -8581,7 +8602,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 63
+      "line": 65
     },
     {
       "name": "AuthCookieSessionService",
@@ -9030,6 +9051,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/privacy-consent.facade.ts",
       "line": 19
+    },
+    {
+      "name": "WeeklyAnalysisInvitationService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/privacy/weekly-analysis-invitation.service.ts",
+      "line": 22
     },
     {
       "name": "AppUpdateService",
@@ -9821,8 +9849,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4981,
-      "russianProperties": 4981,
+      "englishProperties": 5004,
+      "russianProperties": 5004,
       "countsMatch": true
     },
     {

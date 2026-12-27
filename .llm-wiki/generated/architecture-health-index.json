@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 3,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 120,
+    "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 215,
+    "componentsWithoutDirectSpecs": 216,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1741,6 +1741,14 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.spec.ts"
+    },
+    {
+      "class": "WeeklyAnalysisOfferDialogComponent",
+      "selector": "fd-weekly-analysis-offer-dialog",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
+      "specPath": null
     },
     {
       "class": "WeightSummaryCardComponent",
@@ -8439,6 +8447,17 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "WeeklyAnalysisOfferDialogComponent",
+      "selector": "fd-weekly-analysis-offer-dialog",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {

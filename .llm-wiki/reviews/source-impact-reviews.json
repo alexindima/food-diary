@@ -74,8 +74,8 @@
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "be0d4a4c33c69b84e378ad67db2bd0ba3282c5203614b7ae9c971c0ec4513c65",
-          "reviewReason": "Verified the generated user SDK includes the weekly history, report, deletion and viewed operations alongside the notification overview and statistics options. The adapter still owns date and status mapping. No client generation workflow changed."
+          "sha256": "c50e703eda2e05876c13afe4394b124807399134d900042f15aa397d1821bfa8",
+          "reviewReason": "Both user and bot SDK exports add optional weeklyAnalysisAvailable and weeklyAnalysisPushAvailable to the existing privacy response. The regenerated clients pass sdk:check and sdk:bot:check. UserService maps missing flags to false using the existing HTTP pipeline. SDK ownership and generation instructions still match the source."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "48683baf0f477777251ca44508447cca841950abf4fad2b7f3e73b5c2929b4bc",
-          "reviewReason": "The user SDK adds only optional allowUnlinkedProducts on CreateShoppingListHttpRequest. Repeat sets it on the same replayable create payload, preserving request identity and existing API adapter boundaries. SDK generation and sdk:check passed."
+          "sha256": "2978560d6bf0af9d07701c422ffd6045ae0ee8f75bde2605b9d0797b836a50c1",
+          "reviewReason": "Both user and bot SDK exports add optional weeklyAnalysisAvailable and weeklyAnalysisPushAvailable to the existing privacy response. The regenerated clients pass sdk:check and sdk:bot:check. UserService maps missing flags to false using the existing HTTP pipeline. SDK ownership and generation instructions still match the source."
         }
       ],
-      "reason": "The user SDK adds only optional allowUnlinkedProducts on CreateShoppingListHttpRequest. Repeat sets it on the same replayable create payload, preserving request identity and existing API adapter boundaries. SDK generation and sdk:check passed.",
-      "baseRef": "HEAD",
-      "gitHead": "d30dd2827de23e02f034397e68338d2fc8560096",
-      "reviewedAtUtc": "2026-12-27T21:51:57.1557592Z"
+      "reason": "Both user and bot SDK exports add optional weeklyAnalysisAvailable and weeklyAnalysisPushAvailable to the existing privacy response. The regenerated clients pass sdk:check and sdk:bot:check. UserService maps missing flags to false using the existing HTTP pipeline. SDK ownership and generation instructions still match the source.",
+      "baseRef": "00380e648f",
+      "gitHead": "1fceb7def1ae75fa00b23e1f276be1451859ed64",
+      "reviewedAtUtc": "2026-12-27T22:31:30.5043080Z"
     },
     {
       "pageId": "module.mail-services",
@@ -622,14 +622,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "952c37e433919bf7d05f72bc9a009a7bdc5e2bbac36c50e21b0106ea30a5ed1d",
-          "reviewReason": "The full snapshot adds one optional boolean allowUnlinkedProducts to CreateShoppingListHttpRequest. Omission preserves strict product validation and the default serialized request. HTTP integration coverage verifies ordinary rejection and explicit repeat fallback, with no changed headers, routes or response shapes."
+          "sha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381",
+          "reviewReason": "The full OpenAPI snapshot adds two optional booleans to UserPrivacyHttpResponse. The comparison against 00380e648f reports four additive schema and DTO entries and zero breaking or restrictive changes. The existing API compatibility checks and baseline policy still apply."
         }
       ],
-      "reason": "The full snapshot adds one optional boolean allowUnlinkedProducts to CreateShoppingListHttpRequest. Omission preserves strict product validation and the default serialized request. HTTP integration coverage verifies ordinary rejection and explicit repeat fallback, with no changed headers, routes or response shapes.",
-      "baseRef": "HEAD",
-      "gitHead": "d30dd2827de23e02f034397e68338d2fc8560096",
-      "reviewedAtUtc": "2026-12-27T21:51:58.9223929Z"
+      "reason": "The full OpenAPI snapshot adds two optional booleans to UserPrivacyHttpResponse. The comparison against 00380e648f reports four additive schema and DTO entries and zero breaking or restrictive changes. The existing API compatibility checks and baseline policy still apply.",
+      "baseRef": "00380e648f",
+      "gitHead": "1fceb7def1ae75fa00b23e1f276be1451859ed64",
+      "reviewedAtUtc": "2026-12-27T22:31:31.2555553Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

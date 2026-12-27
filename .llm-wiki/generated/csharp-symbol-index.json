@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5610,
-    "symbols": 5595,
-    "interfaceImplementationLinks": 261,
-    "dependencyInjectionRegistrations": 89,
+    "sourceFiles": 5612,
+    "symbols": 5597,
+    "interfaceImplementationLinks": 262,
+    "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2852,
+      "class": 2853,
       "enum": 89,
-      "interface": 522,
+      "interface": 523,
       "record": 1961,
       "record class": 5,
       "record struct": 156,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2509,
+      "Other": 2511,
       "Query": 353,
       "QueryHandler": 262,
       "ReadModelRepository": 33,
@@ -32447,6 +32447,13 @@
       "line": 7
     },
     {
+      "name": "IWeeklyAnalysisOfferPolicy",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IWeeklyAnalysisOfferPolicy.cs",
+      "line": 6
+    },
+    {
       "name": "PersonalDataArchiveLimitException",
       "kind": "class",
       "role": "Other",
@@ -34663,7 +34670,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "AnalysisAdvice",
@@ -34881,6 +34888,13 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisMetrics.cs",
       "line": 25
+    },
+    {
+      "name": "WeeklyAnalysisOfferPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOfferPolicy.cs",
+      "line": 6
     },
     {
       "name": "WeeklyAnalysisOptions",
@@ -41024,6 +41038,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IWeeklyAnalysisOfferPolicy",
+      "interfacePath": "Modules/Users/Contracts/Common/IWeeklyAnalysisOfferPolicy.cs",
+      "implementation": "WeeklyAnalysisOfferPolicy",
+      "implementationPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOfferPolicy.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IWeeklyAnalysisStore",
       "interfacePath": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs",
       "implementation": "WeeklyAnalysisStore",
@@ -41563,6 +41584,13 @@
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
       "line": 23
+    },
+    {
+      "service": "IWeeklyAnalysisOfferPolicy",
+      "implementation": "WeeklyAnalysisOfferPolicy",
+      "lifetime": "Scoped",
+      "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
+      "line": 18
     },
     {
       "service": "IWeeklyGoalPushEligibility",
