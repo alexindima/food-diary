@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using MsOptions = Microsoft.Extensions.Options.Options;
 using FoodDiary.Infrastructure.Persistence;
@@ -27,6 +28,19 @@ public sealed class NotificationWebPushOutboxTests {
     [InlineData("quiet", 2)]
     public async Task WeeklyAnalysis_RechecksEveryDeviceAndRetainsReceiptsAcrossRestarts(string change, int expected) {
         await using FoodDiaryDbContext context = CreateContext();
+        var outcomes = new List<string>();
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, meter) => {
+            if (instrument.Name is "fooddiary.ai.weekly.push") {
+                meter.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((_, _, tags, _) => {
+            Assert.Equal(1, tags.Length);
+            Assert.Equal("outcome", tags[0].Key);
+            outcomes.Add((string)tags[0].Value!);
+        });
+        listener.Start();
         var user = User.Create("weekly@example.com", "hash");
         var reportId = Guid.NewGuid();
         var notification = Notification.Create(user.Id, NotificationTypes.WeeklyNutritionAnalysisReady, "{}", reportId.ToString("D"));
@@ -86,6 +100,8 @@ public sealed class NotificationWebPushOutboxTests {
         Assert.Equal(1, await Restart().ProcessDueAsync(1));
         Assert.Equal(0, await Restart().ProcessDueAsync(1));
         Assert.False((await context.Notifications.AsNoTracking().SingleAsync()).IsRead);
+        Assert.Equal(expected, outcomes.Count(value => value is "accepted"));
+        Assert.Equal(change is "quiet", outcomes.Contains("deferred", StringComparer.Ordinal));
         await client.ReceivedWithAnyArgs(expected).SendNotificationAsync(default!, default!, default!, default);
         await client.Received(1).SendNotificationAsync(Arg.Is<PushSubscription>(s => string.Equals(s.Endpoint, devices[0].Endpoint, StringComparison.Ordinal)),
             Arg.Is<string>(text => text.Contains("/weekly-check-in?analysisId=" + reportId.ToString("D"), StringComparison.Ordinal)),

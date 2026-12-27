@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using System.Data.Common;
 using System.Net;
 using FoodDiary.Modules.Notifications.Infrastructure.Options;
@@ -24,6 +25,15 @@ public sealed class WebPushNotificationSender(
     ILogger<WebPushNotificationSender> logger,
     IServiceScopeFactory? scopes = null)
     : IWebPushNotificationSender, IWebPushConfigurationProvider {
+    private static readonly Meter AiMeter = new("FoodDiary.Application.Ai");
+    private static readonly Counter<long> WeeklyPush = AiMeter.CreateCounter<long>("fooddiary.ai.weekly.push");
+
+    private static void RecordWeekly(Notification notification, string outcome) {
+        if (notification.Type is NotificationTypes.WeeklyNutritionAnalysisReady) {
+            WeeklyPush.Add(1, new KeyValuePair<string, object?>("outcome", outcome));
+        }
+    }
+
     private const int MaximumConcurrentDeliveries = 4;
     private static readonly TimeSpan DefaultDeliveryDeadline = TimeSpan.FromSeconds(35);
     private readonly WebPushOptions _options = optionsAccessor.Value;
@@ -55,6 +65,7 @@ public sealed class WebPushNotificationSender(
         // than one batch of active devices. Leave the excess unfinished until the next attempt.
         subscriptions = [.. subscriptions.Where(subscription => !completedSubscriptionIds.Contains(subscription.Id))];
         if (subscriptions.Count == 0) {
+            RecordWeekly(notification, "skip_no_audience");
             return WebPushDeliveryOutcome.Skipped;
         }
 
@@ -85,9 +96,8 @@ public sealed class WebPushNotificationSender(
         }
 
         logger.LogDebug(
-            "Processed web push notification {NotificationId} for user {UserId}. Delivered={DeliveredCount}, Expired={ExpiredCount}, Attempted={AttemptedCount}.",
+            "Processed web push notification {NotificationId}. Delivered={DeliveredCount}, Expired={ExpiredCount}, Attempted={AttemptedCount}.",
             notification.Id.Value,
-            notification.UserId.Value,
             deliveredSubscriptions.Count,
             invalidSubscriptions.Count,
             Math.Min(subscriptions.Count, WebPushDeliveryLimits.MaximumSubscriptionsPerUser));
@@ -101,6 +111,7 @@ public sealed class WebPushNotificationSender(
         Notification notification, IReadOnlyList<WebPushDeliverySubscription> subscriptions,
         ConcurrentBag<Guid> delivered, ConcurrentBag<WebPushDeliverySubscription> invalid, CancellationToken token) {
         if (!Guid.TryParseExact(notification.ReferenceId, "D", out Guid reportId) || reportId == Guid.Empty) {
+            RecordWeekly(notification, "skip_invalid");
             return WeeklyAnalysisPushDecision.Skip;
         }
         ArgumentNullException.ThrowIfNull(scopes);
@@ -113,12 +124,14 @@ public sealed class WebPushNotificationSender(
                     .CheckAsync(notification.UserId, reportId, token);
             }
             if (!decision.Allowed) {
+                RecordWeekly(notification, decision.DeferredUntilUtc.HasValue ? "deferred" : "skip_ineligible");
                 return decision;
             }
             IReadOnlyList<WebPushDeliverySubscription> active = await deliveryAudienceService.GetActiveAudienceAsync(
                 notification.UserId, notification.Type, timeProvider.GetUtcNow().UtcDateTime, token);
             WebPushDeliverySubscription? current = active.SingleOrDefault(subscription => subscription.Id == candidate.Id);
             if (current is null) {
+                RecordWeekly(notification, "skip_subscription");
                 if (active.Count == 0) {
                     return WeeklyAnalysisPushDecision.Skip;
                 }
@@ -179,34 +192,33 @@ public sealed class WebPushNotificationSender(
                             vapidDetails,
                             deliveryCancellationToken);
                         deliveredSubscriptions.Add(subscription.Id);
+                        RecordWeekly(notification, "accepted");
                     } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
                         throw;
                     } catch (OperationCanceledException) when (deadline.IsCancellationRequested) {
+                        RecordWeekly(notification, "timeout");
                     } catch (WebPushException ex) when (IsExpiredSubscription(ex)) {
                         invalidSubscriptions.Add(subscription);
-                        logger.LogInformation(
-                            "Removing expired web push subscription {SubscriptionId} for user {UserId}.",
-                            subscription.Id,
-                            notification.UserId.Value);
+                        RecordWeekly(notification, "expired");
+                        logger.LogInformation("Removing expired web push subscription for notification {NotificationId}.", notification.Id.Value);
                     } catch (Exception ex) {
                         int? httpStatusCode = ex switch {
                             WebPushException pushException => (int)pushException.StatusCode,
                             HttpRequestException { StatusCode: { } statusCode } => (int)statusCode,
                             _ => null,
                         };
+                        RecordWeekly(notification, "failed");
                         logger.LogWarning(
-                            "Failed to send web push notification {NotificationId} to subscription {SubscriptionId} ({ErrorType}). HttpStatusCode={HttpStatusCode}.",
+                            "Failed to send web push notification {NotificationId} ({ErrorType}). HttpStatusCode={HttpStatusCode}.",
                             notification.Id.Value,
-                            subscription.Id,
                             ex.GetType().Name,
                             httpStatusCode);
                     }
                 });
         } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested) {
             logger.LogWarning(
-                "Web push delivery deadline expired for notification {NotificationId} and user {UserId}.",
-                notification.Id.Value,
-                notification.UserId.Value);
+                "Web push delivery deadline expired for notification {NotificationId}.",
+                notification.Id.Value);
         }
     }
 
