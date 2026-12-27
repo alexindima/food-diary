@@ -22,6 +22,9 @@ public sealed class ProviderRegistrationTests {
         Assert.Same(services, services.AddAiProvider(configuration));
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using IServiceScope scope = provider.CreateScope();
+        IWeeklyAnalysisClient weekly = scope.ServiceProvider.GetRequiredService<IWeeklyAnalysisClient>();
+        Assert.IsType<OpenAiFoodClient>(weekly);
+        Assert.Equal(new OpenAiOptions().TextModel, weekly.WeeklyModel);
         IOpenAiFoodClient client = scope.ServiceProvider.GetRequiredService<IOpenAiFoodClient>();
 
         Assert.Multiple(
