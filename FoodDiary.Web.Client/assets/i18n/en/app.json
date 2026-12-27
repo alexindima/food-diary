@@ -1143,9 +1143,35 @@
         "VOICE_ERROR_GENERIC": "Voice recognition failed. Try again or enter your meal as text.",
         "TEXT_NUTRITION_ERROR": "Failed to calculate nutrition for the recognized items. Please try again."
     },
+    "WEEKLY_OFFER": {
+        "TITLE": "Weekly AI review",
+        "PREMIUM": "Every Monday, see how last week’s entries compare with your goals and choose one thing to focus on next.",
+        "TRIAL": "Get one review of your seven-day trial. It will appear in Weekly insights after the trial ends and stay available without a subscription.",
+        "REQUIREMENTS": "Log meals on at least 4 days. A review needs a goal comparison or a recurring food.",
+        "REVIEW": "Set up review",
+        "LATER": "Not now",
+        "ENABLED": "AI review enabled",
+        "PUSH": "Get a push when your report is ready? This also turns on push for your account. Your other category choices stay the same.",
+        "MANAGE": "You can change your choice in Privacy and manage push in notification settings.",
+        "FAILED": "Could not save your consent. Please try again.",
+        "PUSH_FAILED": "Could not set up push. Your review is still enabled. Retry or set up notifications later.",
+        "DONE": "Done",
+        "ACTION": {
+            "health": "Review health data consent",
+            "ai": "Review AI consent",
+            "weekly": "Allow weekly reviews",
+            "push": "Enable push"
+        },
+        "OUTCOME": {
+            "analysis": "Find your report in Weekly insights when it’s ready. Push is optional.",
+            "subscribed": "We’ll notify you in the app and by push when your report is ready.",
+            "unsupported": "Your report will appear in Weekly insights. Push is unavailable on this device.",
+            "blocked": "Push permission wasn’t granted. You’ll still get an in-app notification."
+        }
+    },
     "WEEKLY_ANALYSIS_CONSENT": {
         "TITLE": "Weekly AI nutrition analysis",
-        "TEXT": "AI reviews are available to pilot participants with Premium or a trial. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
+        "TEXT": "AI reviews are rolling out to Premium and trial users. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
         "ACCEPT": "Enable automatic analysis"
     },
     "AI_CONSENT": {

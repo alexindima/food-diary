@@ -97,6 +97,9 @@
                 <ng-container [ngTemplateOutlet]="content" />
             }
             <ng-template #content>
+                @defer (when canOfferWeeklyReview()) {
+                    <fd-weekly-analysis-offer [active]="canOfferWeeklyReview()" />
+                }
                 @if (showQuickAdd() && isInitialLoading()) {
                     <fd-dashboard-quick-add-skeleton data-skeleton="quick-add" />
                 } @else if (showQuickAdd()) {

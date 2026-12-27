@@ -27,6 +27,7 @@ import type { AiInputBarResult } from '../../../components/shared/ai-input-bar/a
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { PageSkeletonComponent } from '../../../components/shared/page-skeleton/page-skeleton';
+import { WeeklyAnalysisOfferComponent } from '../../../components/shared/weekly-analysis-offer/weekly-analysis-offer';
 import { NavigationService } from '../../../services/navigation.service';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service';
@@ -96,6 +97,7 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         FdUiDatePickerButtonComponent,
         FdUiLoaderComponent,
         DashboardPasskeyPromotionComponent,
+        WeeklyAnalysisOfferComponent,
         DashboardQuickAddComponent,
         DashboardSetupCardComponent,
         DashboardEditHintComponent,
@@ -183,6 +185,17 @@ export class DashboardComponent {
     protected readonly isInitialLoading = computed(() => this.isLoading() && !this.hasSnapshot());
     private readonly loadingBlocks = computed(() => this.layout.loadingBlocks(this.userFacade.user()?.dashboardLayout ?? null));
     protected readonly hasSnapshot = this.facade.hasSnapshot;
+    protected readonly canOfferWeeklyReview = computed(
+        () =>
+            this.hasSnapshot() &&
+            !this.isLoading() &&
+            this.userFacade.user() !== null &&
+            this.loadError() === null &&
+            !(this.showQuickAdd() && this.canOfferPasskey()) &&
+            !this.needsInitialSetup() &&
+            !this.layout.isEditingLayout() &&
+            this.tourService.activeTour() === null,
+    );
     protected readonly canOfferPasskey = computed(
         () =>
             this.passkeyCandidate() !== null &&

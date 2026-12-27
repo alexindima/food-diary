@@ -29,6 +29,7 @@ export class SubscriptionPlanService {
     });
 
     private readonly plan = computed<Plan>(() => (this.auth.isPremium() ? (this.status.value() ?? 'premium') : 'free'));
+    public readonly isTrial = computed(() => this.plan() === 'trial');
     public readonly sidebarLabelKey = computed(() => PLAN_KEYS[this.plan()]);
     public readonly profileLabelKey = computed(() => (this.plan() === 'free' ? 'USER_MANAGE.SETTINGS.FREE' : this.sidebarLabelKey()));
 }

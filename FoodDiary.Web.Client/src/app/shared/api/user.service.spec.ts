@@ -365,6 +365,7 @@ function overviewForUser(user: User): UserProfileOverview {
             weightReminderMinuteOfDay: 540,
             weightReminderIsoDayOfWeek: 7,
             fastingPushNotificationsEnabled: false,
+            weeklyAnalysisPushEnabled: false,
             socialPushNotificationsEnabled: true,
             fastingCheckInReminderHours: FASTING_CHECK_IN_REMINDER_HOURS,
             fastingCheckInFollowUpReminderHours: FASTING_CHECK_IN_FOLLOW_UP_REMINDER_HOURS,
@@ -685,6 +686,7 @@ describe('UserService overview state', () => {
                 weightReminderMinuteOfDay: 540,
                 weightReminderIsoDayOfWeek: 7,
                 fastingPushNotificationsEnabled: false,
+                weeklyAnalysisPushEnabled: false,
                 socialPushNotificationsEnabled: true,
                 fastingCheckInReminderHours: FASTING_CHECK_IN_REMINDER_HOURS,
                 fastingCheckInFollowUpReminderHours: FASTING_CHECK_IN_FOLLOW_UP_REMINDER_HOURS,
@@ -726,6 +728,8 @@ describe('UserService privacy', () => {
             marketingAcceptedAtUtc: '2026-11-02T02:00:00Z',
             weeklyAnalysisAcceptedAtUtc: '2026-12-27T03:00:00Z',
             weeklyAnalysisNoticeVersion: 'weekly-nutrition-2026-12-27',
+            weeklyAnalysisAvailable: true,
+            weeklyAnalysisPushAvailable: true,
         };
         const next = vi.fn();
         service.getPrivacy().subscribe(next);
@@ -747,6 +751,8 @@ describe('UserService privacy', () => {
             marketingAcceptedAtUtc: null,
             weeklyAnalysisAcceptedAtUtc: null,
             weeklyAnalysisNoticeVersion: null,
+            weeklyAnalysisAvailable: false,
+            weeklyAnalysisPushAvailable: false,
         });
     });
 

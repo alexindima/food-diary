@@ -5,7 +5,7 @@
         "WEEKLY_GOALS": "Nutrition goals",
         "WEEKLY_OPTIONAL": "Your regular weekly summary is still available without consent.",
         "WEEKLY_REQUIRES": "Allow health data processing and AI recognition first.",
-        "WEEKLY_DETAILS": "AI reviews are available to pilot participants with Premium or a trial. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
+        "WEEKLY_DETAILS": "AI reviews are rolling out to Premium and trial users. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
         "WEEKLY_WARNING": "You can withdraw consent here at any time. New requests will stop. Data already sent cannot be recalled.",
         "WITHDRAW_WEEKLY": "Turn off weekly analysis?",
         "WEEKLY_CONFIRM": "Allow diary analysis",

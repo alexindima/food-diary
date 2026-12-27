@@ -18,6 +18,7 @@ import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-lang
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import type { BillingOverview, BillingPlan, BillingProvider } from '../../../../shared/models/billing.models';
+import { WeeklyAnalysisInvitationService } from '../../../../shared/privacy/weekly-analysis-invitation.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
@@ -68,6 +69,7 @@ export class PremiumAccessPageComponent {
     private readonly paddleCheckoutService = inject(PaddleCheckoutService);
     protected readonly pricing = inject(PremiumPlanPricingFacade);
     private readonly authService = inject(AuthService);
+    private readonly invitations = inject(WeeklyAnalysisInvitationService);
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
     private readonly route = inject(ActivatedRoute);
@@ -213,6 +215,7 @@ export class PremiumAccessPageComponent {
         }
 
         this.errorMessageKey.set(null);
+        const owner = this.invitations.account();
         this.trialLoading.set(true);
 
         try {
@@ -226,6 +229,9 @@ export class PremiumAccessPageComponent {
                 return;
             }
             this.toastService.success(this.translateService.instant('PREMIUM_PAGE.BANNERS.TRIAL_STARTED_MESSAGE'));
+            if (overview.premiumTrialActive) {
+                this.invitations.afterTrial(owner);
+            }
         } catch (error) {
             this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_TRIAL'));
         } finally {

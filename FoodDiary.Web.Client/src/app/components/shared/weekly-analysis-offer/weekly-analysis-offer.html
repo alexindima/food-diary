@@ -1,0 +1,17 @@
+@if (visible(); as owner) {
+    <fd-ui-card>
+        <section class="fd-stack fd-gap-sm" aria-labelledby="weekly-offer-title">
+            <div class="fd-inline-center fd-gap-sm">
+                <fd-ui-icon name="auto_awesome" />
+                <h2 class="fd-ui-card-title" id="weekly-offer-title">{{ 'WEEKLY_OFFER.TITLE' | translate }}</h2>
+            </div>
+            <p class="fd-ui-body">{{ (trial() ? 'WEEKLY_OFFER.TRIAL' : 'WEEKLY_OFFER.PREMIUM') | translate }}</p>
+            <div class="fd-row fd-wrap fd-gap-sm">
+                <fd-ui-button (click)="offers.openAsync(trial())">{{ 'WEEKLY_OFFER.REVIEW' | translate }}</fd-ui-button>
+                <fd-ui-button variant="secondary" fill="ghost" (click)="offers.dismiss(owner)">{{
+                    'WEEKLY_OFFER.LATER' | translate
+                }}</fd-ui-button>
+            </div>
+        </section>
+    </fd-ui-card>
+}

@@ -54,6 +54,8 @@ export type UserPrivacyState = {
     marketingAcceptedAtUtc: string | null;
     weeklyAnalysisAcceptedAtUtc?: string | null;
     weeklyAnalysisNoticeVersion?: string | null;
+    weeklyAnalysisAvailable?: boolean;
+    weeklyAnalysisPushAvailable?: boolean;
 };
 
 type UserRead = { session: number; revision: number };
@@ -87,21 +89,25 @@ export class UserService {
         });
     }
 
-    public getPrivacy(): Observable<UserPrivacyState> {
-        return this.sdk.client.getUsersPrivacy({ version: this.sdk.version }).pipe(
-            map(response => {
-                const value = requireSdkFields(response, ['noticeVersion']);
-                return {
-                    noticeVersion: value.noticeVersion,
-                    healthAcceptedAtUtc: value.healthAcceptedAtUtc ?? null,
-                    healthDeclinedAtUtc: value.healthDeclinedAtUtc ?? null,
-                    aiAcceptedAtUtc: value.aiAcceptedAtUtc ?? null,
-                    marketingAcceptedAtUtc: value.marketingAcceptedAtUtc ?? null,
-                    weeklyAnalysisAcceptedAtUtc: value.weeklyAnalysisAcceptedAtUtc ?? null,
-                    weeklyAnalysisNoticeVersion: value.weeklyAnalysisNoticeVersion ?? null,
-                };
-            }),
-        );
+    public getPrivacy(silent = false): Observable<UserPrivacyState> {
+        return this.sdk.client
+            .getUsersPrivacy({ version: this.sdk.version }, 'body', false, silent ? { context: this.silentLoadingContext } : undefined)
+            .pipe(
+                map(response => {
+                    const value = requireSdkFields(response, ['noticeVersion']);
+                    return {
+                        noticeVersion: value.noticeVersion,
+                        healthAcceptedAtUtc: value.healthAcceptedAtUtc ?? null,
+                        healthDeclinedAtUtc: value.healthDeclinedAtUtc ?? null,
+                        aiAcceptedAtUtc: value.aiAcceptedAtUtc ?? null,
+                        marketingAcceptedAtUtc: value.marketingAcceptedAtUtc ?? null,
+                        weeklyAnalysisAcceptedAtUtc: value.weeklyAnalysisAcceptedAtUtc ?? null,
+                        weeklyAnalysisNoticeVersion: value.weeklyAnalysisNoticeVersion ?? null,
+                        weeklyAnalysisAvailable: value.weeklyAnalysisAvailable ?? false,
+                        weeklyAnalysisPushAvailable: value.weeklyAnalysisPushAvailable ?? false,
+                    };
+                }),
+            );
     }
 
     public updatePrivacy(purpose: PrivacyConsentPurposeValue, granted: boolean, noticeVersion: string): Observable<void> {

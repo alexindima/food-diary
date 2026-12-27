@@ -10,6 +10,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { catchError, firstValueFrom, of } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
+import { WeeklyAnalysisInvitationService } from '../../../shared/privacy/weekly-analysis-invitation.service';
 import { PREMIUM_TRIAL_ACTIONS } from './premium-trial-actions';
 
 export type PremiumRequiredDialogData = {
@@ -30,6 +31,7 @@ export type PremiumRequiredDialogData = {
 export class PremiumRequiredDialogComponent {
     private readonly dialogRef = inject(FdUiDialogRef<PremiumRequiredDialogComponent, boolean>);
     private readonly trial = inject(PREMIUM_TRIAL_ACTIONS, { optional: true });
+    private readonly invitations = this.trial === null ? null : inject(WeeklyAnalysisInvitationService);
     private readonly auth = this.trial === null ? null : inject(AuthService);
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
@@ -48,6 +50,7 @@ export class PremiumRequiredDialogComponent {
             return;
         }
 
+        const owner = this.invitations?.account();
         this.trialLoading.set(true);
         this.trialError.set(null);
         this.dialogRef.disableClose = true;
@@ -57,6 +60,7 @@ export class PremiumRequiredDialogComponent {
             if (await firstValueFrom(this.auth.refreshSession())) {
                 this.toast.success(this.translate.instant('PREMIUM_PAGE.BANNERS.TRIAL_STARTED_MESSAGE'));
                 this.dialogRef.close(false);
+                this.invitations?.afterTrial(owner);
                 return;
             }
             this.trialError.set('PREMIUM_PAGE.ERROR_ACCESS_REFRESH');

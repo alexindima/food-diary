@@ -8,8 +8,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { findDialogAction } from '../../../../testing/dialog-actions';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { AuthService } from '../../../services/auth.service';
+import { WeeklyAnalysisInvitationService } from '../../../shared/privacy/weekly-analysis-invitation.service';
 import { PremiumRequiredDialogComponent, type PremiumRequiredDialogData } from './premium-required-dialog';
 import { PREMIUM_TRIAL_ACTIONS } from './premium-trial-actions';
+
+const afterTrial = vi.fn();
 
 function createComponent(
     data: PremiumRequiredDialogData | null = {},
@@ -24,6 +27,7 @@ function createComponent(
     const start = vi.fn<() => Observable<unknown>>(() => of(undefined));
     const refreshSession = vi.fn<AuthService['refreshSession']>(() => of(true));
 
+    afterTrial.mockClear();
     TestBed.configureTestingModule({
         imports: [PremiumRequiredDialogComponent],
         providers: [
@@ -37,6 +41,7 @@ function createComponent(
                     start,
                 },
             },
+            { provide: WeeklyAnalysisInvitationService, useValue: { account: (): string => 'owner', afterTrial } },
             { provide: AuthService, useValue: { refreshSession } },
             { provide: FdUiToastService, useValue: { success: vi.fn() } },
         ],
@@ -92,6 +97,7 @@ describe('PremiumRequiredDialogComponent', () => {
 
         expect(start).toHaveBeenCalledOnce();
         expect(refreshSession).toHaveBeenCalledOnce();
+        expect(afterTrial).toHaveBeenCalledExactlyOnceWith('owner');
         expect(dialogRef.close).toHaveBeenCalledWith(false);
     });
 
@@ -106,6 +112,7 @@ describe('PremiumRequiredDialogComponent', () => {
         expect(host.querySelector('[role="alert"]')?.textContent).toContain('PREMIUM_PAGE.ERROR_TRIAL');
         expect(refreshSession).not.toHaveBeenCalled();
         expect(dialogRef.close).not.toHaveBeenCalled();
+        expect(afterTrial).not.toHaveBeenCalled();
     });
 });
 
@@ -154,6 +161,7 @@ describe('Premium trial access recovery', () => {
 
             expect(dialogRef.disableClose).toBe(false);
             expect(dialogRef.close).not.toHaveBeenCalled();
+            expect(afterTrial).not.toHaveBeenCalled();
             expect(host.textContent).not.toContain('PREMIUM_PAGE.OVERVIEW.START_TRIAL_ACTION');
             findDialogAction(host, 'AI.PREMIUM_DIALOG.CANCEL').click();
             expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(false);

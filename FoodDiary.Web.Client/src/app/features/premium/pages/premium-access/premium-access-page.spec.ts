@@ -18,6 +18,7 @@ import type {
     CheckoutSessionResponse,
     PortalSessionResponse,
 } from '../../../../shared/models/billing.models';
+import { WeeklyAnalysisInvitationService } from '../../../../shared/privacy/weekly-analysis-invitation.service';
 import { PaddleCheckoutService } from '../../lib/paddle-checkout.service';
 import { PremiumBillingFacade } from '../../lib/premium-billing.facade';
 import { PremiumPlanPricingFacade } from '../../lib/premium-plan-pricing.facade';
@@ -404,6 +405,7 @@ describe('PremiumAccessPageComponent overview and portal', () => {
         expect(component['overview']()).toEqual(trialOverview);
         expect(component['trialLoading']()).toBe(false);
         expect(toastService.success).toHaveBeenCalledWith('PREMIUM_PAGE.BANNERS.TRIAL_STARTED_MESSAGE');
+        expect(afterTrial).toHaveBeenCalledExactlyOnceWith('owner');
     });
 
     it('does not start a second premium trial while trial request is loading', async () => {
@@ -712,7 +714,10 @@ describe('PremiumAccessPageComponent Paddle transaction failures and SSR', () =>
     });
 });
 
+const afterTrial = vi.fn();
+
 function resetMocks(): void {
+    afterTrial.mockClear();
     miniApp = false;
     openInvoice = vi.fn().mockResolvedValue('cancelled');
     currentLanguage = 'en';
@@ -784,6 +789,7 @@ function getPremiumAccessPageProviders(platformId: 'browser' | 'server'): unknow
                 openTransactionCheckoutAsync: paddleOpen,
             },
         },
+        { provide: WeeklyAnalysisInvitationService, useValue: { account: (): string => 'owner', afterTrial } },
         { provide: AuthService, useValue: authService },
         { provide: FdUiToastService, useValue: toastService },
         { provide: TranslateService, useValue: createTranslateServiceStub() },
