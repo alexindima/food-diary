@@ -360,6 +360,20 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
     };
     const initial = read();
     assert.equal(initial.length, 7);
+    // The fixture inventory excludes tooling. A ranking edit invalidates the
+    // publication without rewriting every search document. A renderer edit must
+    // invalidate the physical rows even with identical input documents.
+    const publication = run('build');
+    writeFileSync(resolve(tools, 'code-graph.mjs'), '\n// ranking revision\n', { flag: 'a' });
+    const rankingEdit = run('build');
+    assert.notEqual(rankingEdit.graphDependencyFingerprint, publication.graphDependencyFingerprint);
+    assert.equal(rankingEdit.contextSearch.refreshed, false);
+    assert.equal(rankingEdit.contextSearch.fingerprint, publication.contextSearch.fingerprint);
+    writeFileSync(resolve(tools, 'code-graph-context-projection.mjs'), '\n// renderer revision\n', { flag: 'a' });
+    const rendererEdit = run('build');
+    assert.equal(rendererEdit.contextSearch.mode, 'full');
+    assert.equal(rendererEdit.contextSearch.writtenRecords, initial.length);
+    assert.deepEqual(read(), initial);
     assert.equal(initial[0].search_key, null);
     assert.equal(initial[0].title, 'numeric:0');
     assert.notEqual(initial[1].search_key, initial[2].search_key);

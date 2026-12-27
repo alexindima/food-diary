@@ -75,6 +75,32 @@ export async function joinGraphTasks(...tasks) {
   return results.map(result => result.value);
 }
 
+// Give external parsers time to start while Markdown is read. Catalogue
+// staging only writes its own tables. Source rows stay unchanged until every
+// task finishes, so Roslyn can still resolve names from the previous graph.
+export async function prepareGraphProjections({ documentation, csharp, typescript, stageCatalogs, overlap }) {
+  if (!overlap) {
+    const [docs, roslyn] = await joinGraphTasks(documentation, csharp);
+    const scripts = await typescript();
+    stageCatalogs();
+    return [docs, roslyn, scripts];
+  }
+  // Synchronous SQLite work can otherwise prevent Node from flushing a
+  // large pipe. Empty batches and launch failures also release the wait.
+  const cs = Promise.withResolvers();
+  const ts = Promise.withResolvers();
+  const parse = async (extract, sent) => {
+    try { return await extract(sent.resolve); }
+    finally { sent.resolve(); }
+  };
+  return joinGraphTasks(async () => {
+    const docs = await documentation();
+    await Promise.all([cs.promise, ts.promise]);
+    stageCatalogs();
+    return docs;
+  }, () => parse(csharp, cs), () => parse(typescript, ts));
+}
+
 // Git replaces the index on each write. Only speculate about tracked names
 // for an ordinary checkout, and discard them if the index changed during status.
 export async function prefetchTrackedPaths(root, list, env = process.env) {

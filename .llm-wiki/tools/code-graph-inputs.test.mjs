@@ -118,6 +118,53 @@ test('graph tasks start immediately and a synchronous failure drains pending che
   await checked;
 });
 
+test('catalogues overlap incremental parsers and retain the same results as bounded serial builds', async () => {
+  for (const overlap of [true, false]) {
+    const events = [];
+    const task = name => async sent => {
+      events.push(name);
+      if (sent) {
+        await new Promise(resolve => setImmediate(resolve));
+        events.push(name + '-sent');
+        sent();
+      }
+      await new Promise(resolve => setImmediate(resolve));
+      events.push(name + '-done');
+      return name;
+    };
+    const result = await inputs.prepareGraphProjections({
+      documentation: task('docs'), csharp: task('cs'), typescript: task('ts'),
+      stageCatalogs: () => events.push('catalogs'), overlap,
+    });
+    assert.deepEqual(result, ['docs', 'cs', 'ts']);
+    assert.deepEqual(events, overlap
+      ? ['docs', 'cs', 'ts', 'docs-done', 'cs-sent', 'ts-sent', 'catalogs', 'cs-done', 'ts-done']
+      : ['docs', 'cs', 'docs-done', 'cs-done', 'ts', 'ts-done', 'catalogs']);
+  }
+});
+
+test('an overlapping parser failure drains siblings before the writer rolls back staged catalogues', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec('CREATE TABLE catalog(value TEXT)');
+    let observed;
+    await assert.rejects(inputs.prepareGraphProjections({
+      documentation: async () => [],
+      stageCatalogs: () => db.exec("BEGIN IMMEDIATE; INSERT INTO catalog VALUES ('pending')"),
+      csharp: async () => { throw new Error('parser failure'); },
+      typescript: async sent => {
+        sent();
+        await new Promise(resolve => setImmediate(resolve));
+        observed = db.prepare('SELECT value FROM catalog').get()?.value;
+      },
+      overlap: true,
+    }), /parser failure/);
+    assert.equal(observed, 'pending');
+    db.exec('ROLLBACK');
+    assert.equal(db.prepare('SELECT value FROM catalog').get(), undefined);
+  } finally { db.close(); }
+});
+
 test('a rolled-back graph build may retry once only after the snapshot stabilizes', async () => {
   assert.equal(typeof inputs.buildStableSnapshot, 'function');
   const signal = new AbortController().signal;

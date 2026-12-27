@@ -1,5 +1,10 @@
-import { createHash } from 'node:crypto';
-import { inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
+import { createHash, hash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { basename, extname, resolve } from 'node:path';
+import { contextDocumentCount } from './code-graph-batch.mjs';
+import { frontendResourceTerms } from './code-graph-inputs.mjs';
+import { contextPathOwnership } from './code-graph-path-layout.mjs';
+import { createProjectOwnershipResolver, inspectProjectionCompleteness } from './code-graph-maintenance.mjs';
 
 // A prefetch belongs to a single writer attempt and connection. Verify its
 // version inside BEGIN IMMEDIATE. SQLite's data_version detects commits from
@@ -204,4 +209,182 @@ export function replaceContextSearchRecords(database, records, { fingerprint, en
     .run('context_search_record_cache', JSON.stringify({ schemaVersion: 2, fingerprint, environmentFingerprint,
       records: fingerprints, layoutHash: layoutHash(fingerprint, environmentFingerprint, fingerprints) }));
   return { mode: incremental ? 'incremental' : 'full', writtenRecords, deletedRecords };
+}
+
+const sha256 = text => hash('sha256', text);
+
+export function expandSearchText(value) {
+  const text = String(value ?? '');
+  const expanded = text
+    .replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2')
+    .replace(/[_./\\-]+/g, ' ');
+  return expanded === text ? text : `${text} ${expanded}`;
+}
+
+function contextSearchFeatures(path, recordType, resolveOwner) {
+  const normalized = String(path ?? '').replaceAll('\\', '/');
+  const lower = normalized.toLowerCase();
+  const fileName = basename(lower);
+  const extension = extname(lower);
+  const isTest = /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$|(^|\/)test_\w+\.py$/i.test(normalized);
+  const project = resolveOwner(normalized);
+  const { layer, module } = project && project.layer !== 'unknown' ? project : contextPathOwnership(normalized);
+  const rolePatterns = [
+    ['handler', /handler\.[^.]+$/], ['validator', /validator(?:tests?)?\.[^.]+$/],
+    ['repository', /repository(?:tests?)?\.[^.]+$/], ['controller', /controller(?:tests?)?\.[^.]+$/],
+    ['service', /service(?:tests?)?\.[^.]+$/], ['processor', /processor(?:tests?)?\.[^.]+$/],
+    ['provider', /provider(?:tests?)?\.[^.]+$/], ['mapper', /mapper(?:tests?)?\.[^.]+$/],
+    ['component', /component(?:\.spec)?\.[^.]+$/], ['facade', /facade(?:\.spec)?\.[^.]+$/],
+    ['interceptor', /interceptor(?:\.spec)?\.[^.]+$/], ['guard', /guard(?:\.spec)?\.[^.]+$/],
+    ['test', /tests?\.[^.]+$|\.spec\.[^.]+$/], ['tool', /^.*\.(?:ps1|mjs)$/],
+  ];
+  const role = rolePatterns.find(([, pattern]) => pattern.test(fileName))?.[0]
+    ?? (recordType === 'wiki-page' ? 'workflow' : recordType === 'agent-guide' ? 'guidance' : 'other');
+  return { layer, module, role, isTest: isTest ? 1 : 0, extension };
+}
+
+export function readContextCatalog(database, includeBodies) {
+  // A stable search key already covers the payload. For an unchanged catalog,
+  // transfer those bodies from SQLite only if placement needs to rewrite them.
+  const query = database.prepare(`
+    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind,
+      CASE WHEN ? OR search_key IS NULL OR search_key = '' THEN payload_json END payloadJson
+    FROM query_documents ORDER BY category, record_key, path
+  `);
+  // Avoid constructing tens of thousands of keyed objects in the SQLite binding.
+  query.setReturnArrays?.(true);
+  const records = [], catalogKeys = [];
+  for (const row of query.all(Number(includeBodies))) {
+    let item = row;
+    if (Array.isArray(row)) {
+      const [category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson] = row;
+      item = { category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson };
+    }
+    records.push({ kind: 'query-document', source: item, fingerprint: catalogFingerprint(item) });
+    if (item.searchKey) catalogKeys.push(item.recordKey);
+  }
+  return { records, catalogKeys };
+}
+
+function catalogFingerprint(item) {
+  if (!item.searchKey) return sha256(JSON.stringify(['query-document', item.category, item.recordKey, item.path,
+    item.sourcePath, item.recordKind, sha256(item.payloadJson)]));
+  // refreshQueryLayer already hashed the stable fields. Duplicate occurrences
+  // need their own fingerprints even when their payloads are byte-identical.
+  return /^@catalog:([a-f0-9]{64}):0$/.exec(item.searchKey)?.[1] ?? sha256(item.searchKey);
+}
+
+export function refreshContextSearch(database, { repositoryRoot, contextSearchSchemaVersion, parserVersion,
+  documentation, catalogChanged, prefetched, ownershipProjects }) {
+  const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
+  const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
+  const catalog = prefetched ? prefetched(catalogChanged) : readContextCatalog(database, catalogChanged);
+  // Only the renderer and its dependencies invalidate every FTS row. The full
+  // writer and ranker still participate in the published graph fingerprint.
+  const environmentFingerprint = sha256(JSON.stringify({
+    schema: contextSearchSchemaVersion,
+    parserVersion,
+    ownershipImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-maintenance.mjs'), 'utf8')),
+    pathImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-path-layout.mjs'), 'utf8')),
+    projectionImplementation: sha256(readFileSync(import.meta.filename, 'utf8')),
+    resourceImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-inputs.mjs'), 'utf8')),
+  }));
+  const records = [
+    ...files.map(file => ({ kind: 'code', source: file,
+      fingerprint: sha256(JSON.stringify(['code', file.path, file.language, file.contentHash])) })),
+    ...catalog.records,
+    ...documentation.map(item => ({ kind: 'documentation', source: item,
+      fingerprint: sha256(JSON.stringify(['documentation', item.path, item.contentHash])) })),
+  ];
+  // A new or moved project only invalidates the rows whose effective owner
+  // changes. Losing a known owner also restores the path-based fallback.
+  for (const record of records) {
+    const owner = resolveOwner(record.source.path || record.source.sourcePath);
+    if (owner && owner.layer !== 'unknown') {
+      record.fingerprint = sha256(JSON.stringify([record.fingerprint, owner.module, owner.layer]));
+    }
+  }
+  // A renumbering or project inventory change still changes the public snapshot.
+  const fingerprint = sha256(JSON.stringify({ environmentFingerprint, ownershipProjects, records: records.map(record => record.fingerprint),
+    catalogKeys: catalog.catalogKeys }));
+  const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
+  if (metadata === fingerprint) {
+    const existing = contextRowRange(database);
+    if (hasDenseContextProjection(database, existing, records.length)) {
+      return { refreshed: false, documents: existing.count, fingerprint };
+    }
+    const repair = repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint },
+      (path, recordType) => contextSearchFeatures(path, recordType, resolveOwner));
+    if (repair) return { refreshed: true, documents: existing.count, fingerprint, ...repair };
+  }
+
+  const sourceReader = createContextSourceReader(database);
+  const readBody = database.prepare('SELECT payload_json FROM query_documents WHERE search_key = ?');
+
+  const insertIdentity = database.prepare('INSERT INTO context_search_identity(rowid, path, title) VALUES (?, ?, ?)');
+  const insert = database.prepare(`
+    INSERT INTO context_search(rowid, record_type, record_key, path, source_path, category, title, body)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertFeatures = database.prepare(`
+    INSERT INTO context_search_features(context_rowid, record_type, path, layer, module, role, is_test, extension)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertContextRecord = (rowId, recordType, recordKey, path, sourcePath, category, title, body) => {
+    insert.run(rowId, recordType, recordKey, path, sourcePath, category, title, body);
+    insertIdentity.run(rowId, path, title);
+    const features = contextSearchFeatures(path, recordType, resolveOwner);
+    insertFeatures.run(rowId, recordType, path, features.layer, features.module,
+      features.role, features.isTest, features.extension);
+  };
+  const replacement = replaceContextSearchRecords(database, records, { fingerprint, environmentFingerprint }, (record, rowId) => {
+    if (record.kind === 'code') {
+      const file = record.source;
+      const readSource = () => readFileSync(resolve(repositoryRoot, file.path), 'utf8');
+      const sourceBody = ['scss', 'localization'].includes(file.language)
+        ? frontendResourceTerms(file.language, readSource())
+        : ['powershell', 'json', 'yaml', 'configuration'].includes(file.language)
+          ? readSource() : sourceReader.tokens(file.id).join(' ');
+      const synopsis = file.language === 'powershell'
+        ? sourceBody.match(/\.SYNOPSIS\s*\r?\n([\s\S]*?)(?=\r?\n\s*\.[A-Z]|#>)/i)?.[1]?.trim() ?? '' : '';
+      insertContextRecord(
+        rowId,
+        'code',
+        file.path,
+        file.path,
+        file.path,
+        file.language,
+        expandSearchText(sourceReader.symbols(file.id).join(' ') + (synopsis ? `\n${synopsis}` : '')),
+        expandSearchText(sourceBody));
+    } else if (record.kind === 'query-document') {
+      const item = record.source;
+      insertContextRecord(
+        rowId,
+        'query-document',
+        item.searchKey ?? item.recordKey,
+        item.path || item.sourcePath,
+        item.sourcePath,
+        item.category,
+        // Preserve BM25 token counts without matching arbitrary catalogue positions.
+        expandSearchText(item.searchKey ? item.recordKey.replace(/:\d+$/, ':0') : item.recordKey),
+        expandSearchText(item.payloadJson ?? readBody.get(item.searchKey).payload_json));
+    } else {
+      const item = record.source;
+      const recordType = /(^|\/)AGENTS\.md$/i.test(item.path)
+        ? 'agent-guide'
+        : item.path.startsWith('.llm-wiki/') ? 'wiki-page' : 'documentation';
+      const title = item.text.match(/^#{1,3}\s+(.+)$/m)?.[1] ?? item.path;
+      insertContextRecord(rowId, recordType, item.path, item.path, item.path, recordType, expandSearchText(title), expandSearchText(item.text));
+    }
+  });
+  database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
+    .run('context_search_fingerprint', fingerprint);
+  database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
+    .run('context_search_updated_at_utc', new Date().toISOString());
+  return {
+    refreshed: true,
+    documents: contextDocumentCount(database),
+    fingerprint,
+    ...replacement,
+  };
 }

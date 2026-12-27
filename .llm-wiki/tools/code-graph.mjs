@@ -10,14 +10,14 @@ import { contextDocumentCount, searchContextBatch } from './code-graph-batch.mjs
 import { captureIndexSources, refreshStandaloneIndexes, queryStandaloneIndex, querySecurityEvidence } from './code-graph-index-query.mjs';
 import { englishMorphologicalVariants } from './code-graph-query-terms.mjs';
 import { findIdentityCandidates } from './code-graph-identity.mjs';
-import { createContextSourceReader, prefetchContextCatalog, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
+import { expandSearchText, prefetchContextCatalog, readContextCatalog, refreshContextSearch, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, csharpExtractionRequest, frontendResourceKind, frontendResourceTerms, inventoryThreads, joinGraphTasks, prefetchTrackedPaths } from './code-graph-inputs.mjs';
-import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
+import { buildStableSnapshot, collectGraphInputs, csharpExtractionRequest, frontendResourceKind, inventoryThreads, joinGraphTasks, prefetchTrackedPaths, prepareGraphProjections } from './code-graph-inputs.mjs';
+import { discoverProjectOwnership, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
-import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, contextPathOwnership, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
+import { applicationRoleIdentity, completeFileIdentityMatches, compoundModuleMention, exactFileIdentity, directIdentifierTermMatchesMinimum, fullyNamedRole, hyphenatedIdentifierTerms, implicitImplementationIntent, isModuleEntryPointQuery, rankingModuleIdentity, rankingPathIdentities, testIdentityWeights } from './code-graph-path-layout.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const defaultDatabasePath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
@@ -127,22 +127,23 @@ function isProcessAlive(pid) {
   }
 }
 
-async function extractCSharp(database, candidates) {
+async function extractCSharp(database, candidates, inputSent) {
   if (candidates.length === 0) return new Map();
   const roslynDll = await resolveRoslynRuntime(repositoryRoot, { signal: graphCancellation.signal });
   const request = csharpExtractionRequest(database, candidates, path => existsSync(resolve(repositoryRoot, path)));
   const { records, mode } = await extractWithRoslyn(roslynDll, repositoryRoot, request,
-    { primary: databasePath === defaultDatabasePath, signal: graphCancellation.signal });
+    { primary: databasePath === defaultDatabasePath, signal: graphCancellation.signal, inputSent });
   roslynMode = mode;
   return new Map(records.map((result) => [result.path, { language: 'csharp', ...result, projectReferences: [] }]));
 }
 
-async function extractTypeScript(candidates) {
+async function extractTypeScript(candidates, inputSent) {
   const paths = candidates.map((item) => item.path);
   if (paths.length === 0) return new Map();
   const output = await runGraphProcess(process.execPath, [typescriptExtractor], {
     cwd: repositoryRoot,
     input: JSON.stringify({ paths }),
+    inputSent,
     encoding: 'utf8',
     maxBuffer: 128 * 1024 * 1024,
     signal: graphCancellation.signal,
@@ -1087,41 +1088,11 @@ function compiledContext(database, options) {
   };
 }
 
-function expandSearchText(value) {
-  const text = String(value ?? '');
-  const expanded = text
-    .replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2')
-    .replace(/[_./\\-]+/g, ' ');
-  return expanded === text ? text : `${text} ${expanded}`;
-}
-
 function contextDocumentPaths(paths) {
   return paths.filter((path) =>
     /(^|\/)AGENTS\.md$/i.test(path)
     || /^\.llm-wiki\/.+\.md$/i.test(path)
     || /^docs\/.+\.md$/i.test(path));
-}
-
-function contextSearchFeatures(path, recordType, resolveOwner) {
-  const normalized = String(path ?? '').replaceAll('\\', '/');
-  const lower = normalized.toLowerCase();
-  const fileName = basename(lower);
-  const extension = extname(lower);
-  const isTest = /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)|\.(?:spec|test)\.(?:ts|js|mjs|cjs)$|(^|\/)test_\w+\.py$/i.test(normalized);
-  const project = resolveOwner(normalized);
-  const { layer, module } = project && project.layer !== 'unknown' ? project : contextPathOwnership(normalized);
-  const rolePatterns = [
-    ['handler', /handler\.[^.]+$/], ['validator', /validator(?:tests?)?\.[^.]+$/],
-    ['repository', /repository(?:tests?)?\.[^.]+$/], ['controller', /controller(?:tests?)?\.[^.]+$/],
-    ['service', /service(?:tests?)?\.[^.]+$/], ['processor', /processor(?:tests?)?\.[^.]+$/],
-    ['provider', /provider(?:tests?)?\.[^.]+$/], ['mapper', /mapper(?:tests?)?\.[^.]+$/],
-    ['component', /component(?:\.spec)?\.[^.]+$/], ['facade', /facade(?:\.spec)?\.[^.]+$/],
-    ['interceptor', /interceptor(?:\.spec)?\.[^.]+$/], ['guard', /guard(?:\.spec)?\.[^.]+$/],
-    ['test', /tests?\.[^.]+$|\.spec\.[^.]+$/], ['tool', /^.*\.(?:ps1|mjs)$/],
-  ];
-  const role = rolePatterns.find(([, pattern]) => pattern.test(fileName))?.[0]
-    ?? (recordType === 'wiki-page' ? 'workflow' : recordType === 'agent-guide' ? 'guidance' : 'other');
-  return { layer, module, role, isTest: isTest ? 1 : 0, extension };
 }
 
 async function readContextDocumentation() {
@@ -1132,150 +1103,6 @@ async function readContextDocumentation() {
     previousFiles: new Map(), dirtyPaths: new Set(),
   });
   return candidates;
-}
-
-function readContextCatalog(database, includeBodies) {
-  // A stable search key already covers the payload. For an unchanged catalog,
-  // transfer those bodies from SQLite only if placement needs to rewrite them.
-  const query = database.prepare(`
-    SELECT category, record_key recordKey, search_key searchKey, path, source_path sourcePath, record_kind recordKind,
-      CASE WHEN ? OR search_key IS NULL OR search_key = '' THEN payload_json END payloadJson
-    FROM query_documents ORDER BY category, record_key, path
-  `);
-  // Avoid constructing tens of thousands of keyed objects in the SQLite binding.
-  query.setReturnArrays?.(true);
-  const records = [], catalogKeys = [];
-  for (const row of query.all(Number(includeBodies))) {
-    let item = row;
-    if (Array.isArray(row)) {
-      const [category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson] = row;
-      item = { category, recordKey, searchKey, path, sourcePath, recordKind, payloadJson };
-    }
-    records.push({ kind: 'query-document', source: item, fingerprint: catalogFingerprint(item) });
-    if (item.searchKey) catalogKeys.push(item.recordKey);
-  }
-  return { records, catalogKeys };
-}
-
-function catalogFingerprint(item) {
-  if (!item.searchKey) return sha256(JSON.stringify(['query-document', item.category, item.recordKey, item.path,
-    item.sourcePath, item.recordKind, sha256(item.payloadJson)]));
-  // refreshQueryLayer already hashed the stable fields. Duplicate occurrences
-  // need their own fingerprints even when their payloads are byte-identical.
-  return /^@catalog:([a-f0-9]{64}):0$/.exec(item.searchKey)?.[1] ?? sha256(item.searchKey);
-}
-
-function refreshContextSearch(database, documentation, catalogChanged, prefetched, ownershipProjects) {
-  const resolveOwner = createProjectOwnershipResolver(ownershipProjects);
-  const files = database.prepare('SELECT id, path, language, content_hash contentHash FROM files ORDER BY path').all();
-  const catalog = prefetched ? prefetched(catalogChanged) : readContextCatalog(database, catalogChanged);
-  const environmentFingerprint = sha256(JSON.stringify({
-    schema: contextSearchSchemaVersion,
-    parserVersion,
-    writerImplementation: sha256(readFileSync(import.meta.filename, 'utf8')),
-    ownershipImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-maintenance.mjs'), 'utf8')),
-    pathImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-path-layout.mjs'), 'utf8')),
-    projectionImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-context-projection.mjs'), 'utf8')),
-    resourceImplementation: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-inputs.mjs'), 'utf8')),
-  }));
-  const records = [
-    ...files.map(file => ({ kind: 'code', source: file,
-      fingerprint: sha256(JSON.stringify(['code', file.path, file.language, file.contentHash])) })),
-    ...catalog.records,
-    ...documentation.map(item => ({ kind: 'documentation', source: item,
-      fingerprint: sha256(JSON.stringify(['documentation', item.path, item.contentHash])) })),
-  ];
-  // A new or moved project only invalidates the rows whose effective owner
-  // changes. Losing a known owner also restores the path-based fallback.
-  for (const record of records) {
-    const owner = resolveOwner(record.source.path || record.source.sourcePath);
-    if (owner && owner.layer !== 'unknown') {
-      record.fingerprint = sha256(JSON.stringify([record.fingerprint, owner.module, owner.layer]));
-    }
-  }
-  // A renumbering or project inventory change still changes the public snapshot.
-  const fingerprint = sha256(JSON.stringify({ environmentFingerprint, ownershipProjects, records: records.map(record => record.fingerprint),
-    catalogKeys: catalog.catalogKeys }));
-  const metadata = database.prepare("SELECT value FROM metadata WHERE key='context_search_fingerprint'").get()?.value;
-  if (metadata === fingerprint) {
-    const existing = contextRowRange(database);
-    if (hasDenseContextProjection(database, existing, records.length)) {
-      return { refreshed: false, documents: existing.count, fingerprint };
-    }
-    const repair = repairMissingContextMirrors(database, records, { fingerprint, environmentFingerprint },
-      (path, recordType) => contextSearchFeatures(path, recordType, resolveOwner));
-    if (repair) return { refreshed: true, documents: existing.count, fingerprint, ...repair };
-  }
-
-  const sourceReader = createContextSourceReader(database);
-  const readBody = database.prepare('SELECT payload_json FROM query_documents WHERE search_key = ?');
-
-  const insertIdentity = database.prepare('INSERT INTO context_search_identity(rowid, path, title) VALUES (?, ?, ?)');
-  const insert = database.prepare(`
-    INSERT INTO context_search(rowid, record_type, record_key, path, source_path, category, title, body)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const insertFeatures = database.prepare(`
-    INSERT INTO context_search_features(context_rowid, record_type, path, layer, module, role, is_test, extension)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const insertContextRecord = (rowId, recordType, recordKey, path, sourcePath, category, title, body) => {
-    insert.run(rowId, recordType, recordKey, path, sourcePath, category, title, body);
-    insertIdentity.run(rowId, path, title);
-    const features = contextSearchFeatures(path, recordType, resolveOwner);
-    insertFeatures.run(rowId, recordType, path, features.layer, features.module,
-      features.role, features.isTest, features.extension);
-  };
-  const replacement = replaceContextSearchRecords(database, records, { fingerprint, environmentFingerprint }, (record, rowId) => {
-    if (record.kind === 'code') {
-      const file = record.source;
-      const readSource = () => readFileSync(resolve(repositoryRoot, file.path), 'utf8');
-      const sourceBody = ['scss', 'localization'].includes(file.language)
-        ? frontendResourceTerms(file.language, readSource())
-        : ['powershell', 'json', 'yaml', 'configuration'].includes(file.language)
-          ? readSource() : sourceReader.tokens(file.id).join(' ');
-      const synopsis = file.language === 'powershell'
-        ? sourceBody.match(/\.SYNOPSIS\s*\r?\n([\s\S]*?)(?=\r?\n\s*\.[A-Z]|#>)/i)?.[1]?.trim() ?? '' : '';
-      insertContextRecord(
-        rowId,
-        'code',
-        file.path,
-        file.path,
-        file.path,
-        file.language,
-        expandSearchText(sourceReader.symbols(file.id).join(' ') + (synopsis ? `\n${synopsis}` : '')),
-        expandSearchText(sourceBody));
-    } else if (record.kind === 'query-document') {
-      const item = record.source;
-      insertContextRecord(
-        rowId,
-        'query-document',
-        item.searchKey ?? item.recordKey,
-        item.path || item.sourcePath,
-        item.sourcePath,
-        item.category,
-        // Preserve BM25 token counts without matching arbitrary catalogue positions.
-        expandSearchText(item.searchKey ? item.recordKey.replace(/:\d+$/, ':0') : item.recordKey),
-        expandSearchText(item.payloadJson ?? readBody.get(item.searchKey).payload_json));
-    } else {
-      const item = record.source;
-      const recordType = /(^|\/)AGENTS\.md$/i.test(item.path)
-        ? 'agent-guide'
-        : item.path.startsWith('.llm-wiki/') ? 'wiki-page' : 'documentation';
-      const title = item.text.match(/^#{1,3}\s+(.+)$/m)?.[1] ?? item.path;
-      insertContextRecord(rowId, recordType, item.path, item.path, item.path, recordType, expandSearchText(title), expandSearchText(item.text));
-    }
-  });
-  database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
-    .run('context_search_fingerprint', fingerprint);
-  database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
-    .run('context_search_updated_at_utc', new Date().toISOString());
-  return {
-    refreshed: true,
-    documents: contextDocumentCount(database),
-    fingerprint,
-    ...replacement,
-  };
 }
 
 // Only the MCP recovery path for a snapshot mismatch may join another
@@ -1394,19 +1221,31 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   recordGraphPhase('sourceInventory', phaseStarted);
   phaseStarted = performance.now();
   if (!skipTypeScript && typescriptCandidates.length > 0) assertTypeScriptCompilerAvailable();
-  // Drain both operations under the writer lock, including on failure. Neither
-  // needs the other's output, and both are covered by the final snapshot check.
-  const [docs, roslynResults] = await joinGraphTasks(
-    () => readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
-    () => extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'))
-      .finally(() => recordGraphPhase('csharpExtraction', phaseStarted)));
-  phaseStarted = performance.now();
-  const typescriptResults = skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates);
-  recordGraphPhase('typescriptExtraction', phaseStarted);
-  phaseStarted = performance.now();
-
-  database.exec('BEGIN IMMEDIATE');
+  const csharpCandidates = candidates.filter(item => !item.metadataOnly && languageOf(item.path) === 'csharp');
+  const overlap = statThreads > 0 && csharpCandidates.length <= 500 && typescriptCandidates.length <= 500;
+  const readTypeScript = async inputSent => {
+    const started = performance.now();
+    try { return skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates, inputSent); }
+    finally { recordGraphPhase('typescriptExtraction', started); }
+  };
+  let writing = false;
+  const stageCatalogs = () => {
+    database.exec('BEGIN IMMEDIATE');
+    writing = true;
+    const started = performance.now();
+    queryCategoriesRefreshed = refreshQueryLayer(database, indexSources);
+    recordGraphPhase('queryProjections', started);
+    const compiledStarted = performance.now();
+    compiledIndexes = refreshCompiledIndexes(database, indexSources);
+    recordGraphPhase('compiledIndexes', compiledStarted);
+  };
   try {
+    const [docs, roslynResults, typescriptResults] = await prepareGraphProjections({
+      documentation: () => readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
+      csharp: sent => extractCSharp(database, csharpCandidates, sent).finally(() => recordGraphPhase('csharpExtraction', phaseStarted)),
+      typescript: readTypeScript, stageCatalogs, overlap,
+    });
+    phaseStarted = performance.now();
     for (const [path, row] of existing) {
       if (!knownPaths.has(path)) {
         deleteFile.run(row.id);
@@ -1433,14 +1272,9 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)').run('typescript_projection_complete', skipTypeScript ? 'false' : 'true');
     recordGraphPhase('sourceRows', phaseStarted);
     phaseStarted = performance.now();
-    queryCategoriesRefreshed = refreshQueryLayer(database, indexSources);
-    recordGraphPhase('queryProjections', phaseStarted);
-    phaseStarted = performance.now();
-    compiledIndexes = refreshCompiledIndexes(database, indexSources);
-    recordGraphPhase('compiledIndexes', phaseStarted);
-    phaseStarted = performance.now();
     const projects = discoverProjectOwnership(repositoryPaths());
-    contextSearch = refreshContextSearch(database, docs, queryCategoriesRefreshed > 0, prefetched, projects);
+    contextSearch = refreshContextSearch(database, { repositoryRoot, contextSearchSchemaVersion, parserVersion,
+      documentation: docs, catalogChanged: queryCategoriesRefreshed > 0, prefetched, ownershipProjects: projects });
     // A waiter cannot derive the expected length from a potentially truncated
     // set of mirrors. Publish it in the same transaction, including on repair.
     database.prepare(`INSERT INTO metadata(key, value) VALUES ('context_search_document_count', ?)
@@ -1490,6 +1324,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     database.exec('COMMIT');
     recordGraphPhase('transactionCommit', phaseStarted);
   } catch (error) {
+    if (!writing) throw error;
     try {
       database.exec('ROLLBACK');
     } catch (rollbackError) {

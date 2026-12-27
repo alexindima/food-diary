@@ -958,6 +958,21 @@ syntax extraction uses the same limit and skips runtime references. Indexed resu
 slots preserve source, symbol and edge order; semantic compilation still owns
 its original project boundaries and reuses runtime references within that call.
 Regression checks compare complete serial and parallel results in both modes.
+For local Windows updates eligible for threaded inventory, the writer starts
+both parsers together when each has at most 500 targets. Once Markdown is read
+and both parser inputs have been sent, it can stage generated catalogues while
+the parsers finish. The catalogues
+have their own tables. Roslyn still reads the previous source symbols. The
+writer waits for all three tasks before replacing source rows or rolling back.
+The extraction and catalogue timings overlap and must not be added together.
+
+The renderer in `code-graph-context-projection.mjs` and its path, resource
+and ownership dependencies determine when all search documents need rebuilding.
+Changing only the ranker in `code-graph.mjs` updates the graph fingerprint
+and the edited source document. Other search rows remain reusable. Bump the
+parser version for changes to extracted data and the search schema version
+for incompatible storage changes.
+
 The graph writer uses an on-demand, connection-local page cache. Incremental
 MCP refreshes with idle checkpointing allow up to 192 MiB so large contract
 index changes can stay in the cache until commit. Full builds, recovery
