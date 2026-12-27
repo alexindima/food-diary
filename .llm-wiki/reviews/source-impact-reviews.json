@@ -674,14 +674,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
-          "reviewReason": "Publishing graph metadata transactionally keeps the same SQLite projection and index reader. Contract review still checks declared owners and consumers against source."
+          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         }
       ],
-      "reason": "Publishing graph metadata transactionally keeps the same SQLite projection and index reader. Contract review still checks declared owners and consumers against source.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:45.267266Z"
+      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
+      "reviewedAtUtc": "2026-12-27T18:32:20.5882962Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -1010,19 +1010,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
-          "reviewReason": "Waiting readers now leave the writer gate before their own snapshot checks. Existing cache scoping, cancellation, and stale result requirements remain unchanged."
+          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "f63413c3bae30bdbaeebe0aad3b4b7dc19b7c9863b7c121cab9c3c2c6622d70d",
-          "reviewReason": "Waiting readers now leave the writer gate before their own snapshot checks. Existing cache scoping, cancellation, and stale result requirements remain unchanged."
+          "sha256": "a6fca2aa33c3963e734037a45ecfa491ea107b679c978c10c488e5e8b66d11c1",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         }
       ],
-      "reason": "Waiting readers now leave the writer gate before their own snapshot checks. Existing cache scoping, cancellation, and stale result requirements remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:44.7072227Z"
+      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
+      "reviewedAtUtc": "2026-12-27T18:32:20.7646358Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1157,8 +1157,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
-          "reviewReason": "The syntax extractor removes extra non-target input only when semantic analysis is already disabled. Impact traversal, limits, and ownership checks stay unchanged."
+          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1171,10 +1171,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The syntax extractor removes extra non-target input only when semantic analysis is already disabled. Impact traversal, limits, and ownership checks stay unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:43.7777283Z"
+      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
+      "reviewedAtUtc": "2026-12-27T18:32:20.9173954Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1275,8 +1275,13 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "e3e7de37dfe967f0da9473323f126cebc2ae04f6137a4ca9027de55c4a90537a",
-          "reviewReason": "Generated sources are captured only after the first snapshot. Valid UTF-8 without carriage returns has the same byte and text digest. Other inputs use the previous decoding and normalized hash. Query and compiled records remain keyed by those same hashes."
+          "sha256": "0a80d07a1aa275fa77fc7c2ff2b0c6527ff075734341b2edecc57bffe28400fa",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph-process.mjs",
+          "sha256": "3c44be0f545019f5fbb7932d8acae587fcbfbfbcdca60e1b1c863383c84a89a9",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiContext.ps1",
@@ -1324,10 +1329,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:25.4894236Z"
+      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
+      "reviewedAtUtc": "2026-12-27T18:32:21.1062118Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1533,14 +1538,9 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
-          "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "20299d08709b0f8685ad9f943ce924aa56f9ede3bcfcc9a50bc250dceb6af6f1",
-          "reviewReason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
-          "reviewReason": "Diagnostic search uses indexed tokens and keeps SQL parameters separate. It does not persist log messages, prompts or paths in usage counters."
+          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1548,10 +1548,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Diagnostic search uses indexed tokens and keeps SQL parameters separate. It does not persist log messages, prompts or paths in usage counters.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:42.5867882Z"
+      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
+      "reviewedAtUtc": "2026-12-27T18:32:21.3188680Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -2221,8 +2221,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph-context-projection.mjs",
-          "sha256": "8abbe528dcb6ba9631b3a6eee201d804ee2add373f7e3c719eee8e6bc52e07cd",
-          "reviewReason": "The writer verifies the complete layout checksum and dense ranges. The optimized feature check requires a true rowid alias. Legacy key constraints still receive distinct ID and type checks, including null and orphan regressions."
+          "sha256": "c22dc58a68069c13c8c051b867e3f3fe3e5511994e09bb7dd896f51670b279b0",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         },
         {
           "path": ".llm-wiki/tools/code-graph-context-projection.test.mjs",
@@ -2241,19 +2241,19 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "e3e7de37dfe967f0da9473323f126cebc2ae04f6137a4ca9027de55c4a90537a",
-          "reviewReason": "The ownership check reads FTS5 content only for the recognized layout and uses the original search table otherwise. Gaps, duplicates, extra features and unknown roles remain visible. Stable sorting on collating ties and rollback are covered by the new test."
+          "sha256": "0a80d07a1aa275fa77fc7c2ff2b0c6527ff075734341b2edecc57bffe28400fa",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
-          "reviewReason": "The graph dependency receipt now commits with the graph and reuse still requires the sidecar. The default standalone MCP probe and its interpretation remain unchanged."
+          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
+          "reviewReason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections."
         }
       ],
-      "reason": "The graph dependency receipt now commits with the graph and reuse still requires the sidecar. The default standalone MCP probe and its interpretation remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:34:45.8399386Z"
+      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
+      "reviewedAtUtc": "2026-12-27T18:32:21.5315183Z"
     }
   ]
 }
