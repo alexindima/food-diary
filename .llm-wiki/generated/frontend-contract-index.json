@@ -3,7 +3,7 @@
   "summary": {
     "components": 636,
     "componentsWithoutDirectSpecs": 210,
-    "inputs": 2319,
+    "inputs": 2320,
     "outputs": 746,
     "apiCalls": 359,
     "templatesWithTranslations": 460,
@@ -22447,6 +22447,11 @@
           "name": "isWorkspaceBusy",
           "type": "",
           "required": false
+        },
+        {
+          "name": "amountEditingBlocked",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -33339,8 +33344,8 @@
         "SHOPPING_LIST.CLEAR_DETAILS",
         "SHOPPING_LIST.EDIT_AMOUNT",
         "SHOPPING_LIST.EDIT_ITEM",
+        "SHOPPING_LIST.EMPTY",
         "SHOPPING_LIST.EMPTY_COPY",
-        "SHOPPING_LIST.EMPTY_TITLE",
         "SHOPPING_LIST.PURCHASED",
         "SHOPPING_LIST.REMOVE_ITEM",
         "SHOPPING_LIST.SET_AMOUNT",
@@ -58448,6 +58453,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "amountEditingBlocked",
         "isWorkspaceBusy",
         "itemForm",
         "items"

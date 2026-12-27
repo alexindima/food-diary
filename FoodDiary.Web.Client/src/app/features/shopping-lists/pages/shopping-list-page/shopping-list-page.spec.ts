@@ -64,6 +64,7 @@ type ShoppingListFacadeMock = {
     isLoading: ReturnType<typeof signal<boolean>>;
     overviewLoadError: ReturnType<typeof signal<boolean>>;
     isCreating: ReturnType<typeof signal<boolean>>;
+    isChangingList: ReturnType<typeof signal<boolean>>;
     isSaving: ReturnType<typeof signal<boolean>>;
     isClearing: ReturnType<typeof signal<boolean>>;
     saveError: ReturnType<typeof signal<boolean>>;
@@ -115,6 +116,7 @@ async function setupShoppingListPageAsync(initialUnsaved = false): Promise<Shopp
         retrySave: vi.fn(),
         saveBeforeLeaveAsync: vi.fn().mockResolvedValue(true),
         isCreating: signal(false),
+        isChangingList: signal(false),
         lists: signal(SHOPPING_LISTS),
         initialPage: signal(null),
         navigationLists: signal(SHOPPING_LISTS),
@@ -379,9 +381,14 @@ describe('ShoppingListPageComponent inline quantity before leaving a list', () =
         expect(facade.editItem).toHaveBeenCalledBefore(facade.saveBeforeLeaveAsync);
     });
 
-    it('keeps an invalid amount in the editor while blocking selection, creation and departure', async () => {
-        const { fixture, facade, component } = await setupShoppingListPageAsync();
+    it('keeps an invalid amount in the editor while blocking list changes and bulk actions', async () => {
+        const { fixture, facade, component, dialogService } = await setupShoppingListPageAsync();
+        facade.items.set([SHOPPING_LIST_ITEM, { ...SHOPPING_LIST_ITEM, id: entityId<'shopping-list-item'>('bought'), isChecked: true }]);
+        fixture.detectChanges();
         const input = enterInlineAmount(fixture, 0);
+        await component['mergeDuplicatesAsync']();
+        await component['clearPurchasedAsync']();
+        expect(dialogService.open).not.toHaveBeenCalled();
         component['selectList'](entityId<'shopping-list'>(SECOND_LIST_ID));
         component['createNewList']();
         expect(await component.saveBeforeLeaveAsync()).toBe(false);
@@ -729,13 +736,13 @@ describe('Shopping list merge preview', () => {
         const { component, facade } = await setupShoppingListPageAsync();
         const original = [SHOPPING_LIST_ITEM, { ...SHOPPING_LIST_ITEM, id: entityId<'shopping-list-item'>('duplicate') }];
         facade.items.set(original);
-        component['mergeDuplicates']();
+        await component['mergeDuplicatesAsync']();
         expect(facade.applyConsolidation).toHaveBeenCalledWith(FIRST_LIST_ID, original, [expect.objectContaining({ amount: 24 })]);
     });
     it('leaves items unchanged when cancelled', async () => {
         const { component, facade, dialogService } = await setupShoppingListPageAsync();
         dialogService.open.mockReturnValueOnce({ afterClosed: () => of(false) });
-        component['mergeDuplicates']();
+        await component['mergeDuplicatesAsync']();
         expect(facade.applyConsolidation).not.toHaveBeenCalled();
     });
 });

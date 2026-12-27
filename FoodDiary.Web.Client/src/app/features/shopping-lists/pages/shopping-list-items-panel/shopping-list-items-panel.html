@@ -106,7 +106,7 @@
             <fd-ui-empty-state
                 appearance="compact"
                 icon="shopping_cart"
-                [title]="'SHOPPING_LIST.EMPTY_TITLE' | translate"
+                [title]="'SHOPPING_LIST.EMPTY' | translate"
                 [message]="'SHOPPING_LIST.EMPTY_COPY' | translate"
             />
         </div>
@@ -186,7 +186,7 @@
                             size="sm"
                             [fullWidth]="true"
                             [ariaLabel]="'SHOPPING_LIST.EDIT_AMOUNT' | translate: { name: item.name, quantity: quantity }"
-                            [disabled]="temporary"
+                            [disabled]="temporary || amountDisabled()"
                             [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                             (click)="editQuantity(item)"
                             ><span>{{ quantity }}</span></fd-ui-button

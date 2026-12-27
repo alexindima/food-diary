@@ -99,7 +99,7 @@ export class ShoppingListFacade {
 
     private readonly lastLoadedListId = signal<ShoppingListId | null>(null);
     private pendingSave = false;
-    private pendingSelection: ShoppingListId | null = null;
+    private readonly pendingSelection = signal<ShoppingListId | null>(null);
     private activeSave: Promise<boolean> | null = null;
 
     public async saveBeforeLeaveAsync(): Promise<boolean> {
@@ -192,10 +192,21 @@ export class ShoppingListFacade {
     private readonly pendingCreate = signal(false);
     private readonly creating = signal(false);
     public readonly isCreating = computed(() => this.pendingCreate() || this.creating());
+    public readonly isChangingList = computed(() => this.pendingSelection() !== null || this.isCreating());
 
     public constructor() {
         this.destroyRef.onDestroy(() => {
             this.dismissRemoval();
+        });
+        // A selection may be waiting on an item save or a list operation such as a rename.
+        effect(() => {
+            const id = this.pendingSelection();
+            if (id !== null && !this.isSaving() && !this.isLoading() && !this.saveQueue.hasPending()) {
+                untracked(() => {
+                    this.pendingSelection.set(null);
+                    this.loadListById(id);
+                });
+            }
         });
         effect(() => {
             if (this.pendingCreate() && !this.isLoading() && !this.isSaving() && this.conflictListId() === null) {
@@ -244,13 +255,14 @@ export class ShoppingListFacade {
 
         this.dismissRemoval();
         if (this.isSaving() || this.saveQueue.hasPending()) {
-            this.pendingSelection = id;
+            this.pendingSelection.set(id);
             if (!this.isSaving()) {
                 this.saveQueue.flushNow();
             }
             return;
         }
-        this.loadListById(entityId<'shopping-list'>(id));
+        this.pendingSelection.set(null);
+        this.loadListById(id);
     }
 
     public renameListById(listId: ShoppingListId, name: string): void {
@@ -473,6 +485,7 @@ export class ShoppingListFacade {
         const toast = this.toastService.open(message, {
             key: `shopping-remove-${listId}`,
             icon: 'delete',
+            messageLines: 2,
             action: this.translateService.instant('SHOPPING_LIST.UNDO_REMOVE'),
         });
         // A keyed toast is refreshed in place when several items are removed in succession.
@@ -732,7 +745,7 @@ export class ShoppingListFacade {
         }
         if (request.conflict) {
             this.discardPendingSave();
-            this.pendingSelection = null;
+            this.pendingSelection.set(null);
             this.conflictListId.set(null);
         }
         this.applyList(list);
@@ -861,18 +874,13 @@ export class ShoppingListFacade {
                         this.saveQueue.scheduleIfPending();
                     } else {
                         this.applyList(list, submittedItems);
-                        const selection = this.pendingSelection;
-                        this.pendingSelection = null;
-                        if (selection !== null) {
-                            this.loadListById(entityId<'shopping-list'>(selection));
-                        }
                     }
                     finishSave(true);
                 },
                 error: (error: unknown) => {
                     this.isSaving.set(false);
                     this.pendingSave = false;
-                    this.pendingSelection = null;
+                    this.pendingSelection.set(null);
                     this.pendingCreate.set(false);
                     this.requestedCreateName = undefined;
                     this.saveQueue.restore();
@@ -906,7 +914,7 @@ export class ShoppingListFacade {
         this.conflictListId.set(listId);
         this.saveError.set(false);
         this.pendingSave = false;
-        this.pendingSelection = null;
+        this.pendingSelection.set(null);
         this.pendingCreate.set(false);
         this.requestedCreateName = undefined;
         if (this.list()?.id === listId) {

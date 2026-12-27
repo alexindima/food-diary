@@ -1,6 +1,8 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiHintDirective } from 'fd-ui-kit/hint/fd-ui-hint.directive';
 import { of, Subject } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
@@ -45,6 +47,29 @@ async function setupManageControlsAsync(lists: ShoppingListSummary[] = LISTS): P
 
     return { component: fixture.componentInstance, fixture, openDialog, getPage };
 }
+
+describe('ShoppingListManageControlsComponent sidebar labels', () => {
+    it('reveals only clipped sidebar names and keeps the full name and count in the button', async () => {
+        const { fixture } = await setupManageControlsAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const labels = host.querySelectorAll<HTMLElement>('.shopping-list__tab-name');
+        expect(labels).toHaveLength(2);
+        const label = requiredItem(labels, 0);
+        Object.defineProperties(label, { clientHeight: { value: 60 }, scrollHeight: { value: 80 } });
+        const name = 'Picnic with family and friends at the lake this weekend';
+        fixture.componentRef.setInput('lists', [{ ...LISTS[0], name, remainingCount: 1 }, LISTS[1]]);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const tabs = fixture.debugElement.queryAll(By.css('.shopping-list__list-tab'));
+        expect(tabs).toHaveLength(2);
+        expect(requiredItem(tabs, 0).injector.get(FdUiHintDirective).fdUiHint()).toBe(name);
+        expect(requiredItem(tabs, 1).injector.get(FdUiHintDirective).fdUiHint()).toBeNull();
+        const button = label.closest('button');
+        expect(button?.textContent).toContain(name);
+        expect(button?.querySelector('.shopping-list__tab-count')?.textContent).toBe('1');
+    });
+});
 
 describe('ShoppingListManageControlsComponent rendered actions', () => {
     it('keeps the original name after Escape and trims the next confirmed rename', async () => {

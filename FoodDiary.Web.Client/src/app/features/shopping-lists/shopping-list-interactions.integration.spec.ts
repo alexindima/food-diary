@@ -862,7 +862,7 @@ it('lets the user clear a failed first draft without replaying the addition', as
     expect(api.getById).not.toHaveBeenCalled();
     expect(host.querySelector('fd-ui-inline-alert')).toBeNull();
     expect(host.textContent).not.toContain(draftName);
-    expect(requiredElement(host, '.shopping-list__empty-state').textContent).toContain('SHOPPING_LIST.EMPTY_TITLE');
+    expect(requiredElement(host, '.shopping-list__empty-state').textContent).toContain('SHOPPING_LIST.EMPTY');
     await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
     expect(api.update).toHaveBeenCalledTimes(2);
 });
@@ -904,7 +904,7 @@ describe('Shopping whole-list clear', () => {
         expect(api.update).toHaveBeenCalledTimes(2);
         expect(host.textContent).not.toContain('Red apples');
         expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(GROCERIES.name);
-        expect(host.querySelector('.shopping-list__empty-state')?.textContent).toContain('SHOPPING_LIST.EMPTY_TITLE');
+        expect(host.querySelector('.shopping-list__empty-state')?.textContent).toContain('SHOPPING_LIST.EMPTY');
     });
 
     it('starts the shopping guide from its visible help button', async () => {
@@ -988,7 +988,7 @@ describe('Shopping whole-clear confirmation during autosave', () => {
             items: [],
         });
         expect(page(harness).textContent).not.toContain(draftName);
-        expect(page(harness).querySelector('.shopping-list__empty-state')?.textContent).toContain('SHOPPING_LIST.EMPTY_TITLE');
+        expect(page(harness).querySelector('.shopping-list__empty-state')?.textContent).toContain('SHOPPING_LIST.EMPTY');
     });
 
     it('keeps the items after the prerequisite save fails and can retry the draft from the rendered alert', async () => {
@@ -1070,7 +1070,7 @@ describe('Shopping whole-clear conflict and unavailable server revision', () => 
             name: GROCERIES.name,
             items: [],
         });
-        expect(host.querySelector('.shopping-list__empty-state')?.textContent).toContain('SHOPPING_LIST.EMPTY_TITLE');
+        expect(host.querySelector('.shopping-list__empty-state')?.textContent).toContain('SHOPPING_LIST.EMPTY');
     });
 });
 
@@ -3054,7 +3054,113 @@ async function prepareItemEditorDuringListSwitchAsync(): Promise<{
     return { harness, api, editor, nextList, draft, saved };
 }
 
+function editSecondAmount(harness: RouterTestingHarness, amount: string): void {
+    const host = page(harness);
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('.shopping-list__item-quantity button'));
+    requiredItem(buttons, 1).click();
+    harness.detectChanges();
+    inputText(requiredInput(host, 'fd-shopping-amount-editor input'), amount);
+    harness.detectChanges();
+}
+
+describe('Shopping quantity editor during list actions', () => {
+    it('previews the saved quantity and can leave after the second duplicate disappears', async () => {
+        const editedAmount = 4;
+        const list = mergeableList();
+        const { harness, api } = await renderShoppingAsync({
+            selectedList: list,
+            lists: { items: [summary(list), summary(TRAVEL)], hasMore: false, nextPage: null },
+        });
+        const saved = {
+            ...list,
+            revision: SAVED_REVISION,
+            items: list.items.map((item, index) => (index === 1 ? { ...item, amount: editedAmount } : item)),
+        };
+        api.update.mockReturnValueOnce(of(saved)).mockReturnValueOnce(
+            of({
+                ...saved,
+                items: [{ ...requiredItem(saved.items, 0), amount: 6 }, requiredItem(saved.items, 2)],
+            }),
+        );
+        editSecondAmount(harness, String(editedAmount));
+        chooseSummaryAction(harness, 'SHOPPING_LIST.MERGE_TITLE');
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(requiredElement(document, 'fd-shopping-merge-preview li').textContent).toContain('2 + 4');
+        });
+        const preview = requiredElement(document, 'fd-shopping-merge-preview');
+        expect(preview.textContent).toContain('→ 6');
+        expect(requiredItem(requiredItem(api.update.mock.calls, 0)[1].items, 1).amount).toBe(editedAmount);
+        nativeButton(preview, 'SHOPPING_LIST.MERGE_CONFIRM').click();
+        harness.detectChanges();
+        nativeButton(page(harness), TRAVEL.name).click();
+        harness.detectChanges();
+        expect(api.update).toHaveBeenLastCalledWith(
+            list.id,
+            expect.objectContaining({
+                expectedRevision: SAVED_REVISION,
+                items: [expect.objectContaining({ amount: 6 }), expect.objectContaining({ name: 'Oat milk' })],
+            }),
+        );
+        expect(api.getById).toHaveBeenCalledExactlyOnceWith(TRAVEL.id);
+    });
+
+    it('clears purchased rows with an open amount editor and can still switch lists', async () => {
+        const source = makeList('market', 'Market', ['Apples', 'Peaches']);
+        const list = { ...source, items: source.items.map((item, index) => ({ ...item, amount: 3, isChecked: index === 1 })) };
+        const { harness, api } = await renderShoppingAsync({
+            selectedList: list,
+            lists: { items: [summary(list), summary(TRAVEL)], hasMore: false, nextPage: null },
+        });
+        api.update.mockReturnValueOnce(of({ ...list, items: list.items.slice(0, 1) }));
+        await expandPurchasedAsync(harness);
+        editSecondAmount(harness, '3');
+        openPurchasedConfirmation(harness);
+        nativeButton(requiredElement(document, 'fd-confirm-delete-dialog'), 'SHOPPING_LIST.CLEAR_PURCHASED').click();
+        harness.detectChanges();
+        expect(page(harness).querySelector('fd-shopping-amount-editor')).toBeNull();
+        nativeButton(page(harness), TRAVEL.name).click();
+        harness.detectChanges();
+        expect(api.getById).toHaveBeenCalledExactlyOnceWith(TRAVEL.id);
+        expect(api.update).toHaveBeenCalledExactlyOnceWith(
+            list.id,
+            expect.objectContaining({
+                items: [expect.objectContaining({ name: 'Apples' })],
+            }),
+        );
+    });
+});
+
 describe('Shopping saved edits before selecting another list', () => {
+    it('locks the amount only for a pending switch and releases it after a failed save', async () => {
+        const { harness, api } = await renderShoppingAsync();
+        const save = new Subject<ShoppingList>();
+        api.update.mockReturnValueOnce(save);
+        addNativeItem(harness, CREATED_SHOPPING_ITEM_NAME);
+        const host = page(harness);
+        const amount = (): HTMLButtonElement => {
+            const button = requiredElement(host, '.shopping-list__item-quantity button');
+            assert.instanceOf(button, HTMLButtonElement);
+            return button;
+        };
+        expect(amount().disabled).toBe(false);
+        const tab = nativeButton(host, TRAVEL.name);
+        expect(tab.disabled).toBe(false);
+        tab.click();
+        await waitForShoppingAutosaveAsync(harness, api.update, 1);
+        expect(api.getById).not.toHaveBeenCalled();
+        expect(amount().disabled).toBe(true);
+        amount().click();
+        harness.detectChanges();
+        expect(host.querySelector('fd-shopping-amount-editor')).toBeNull();
+        save.error(new Error('Offline'));
+        harness.detectChanges();
+        expect(amount().disabled).toBe(false);
+        expect(api.getById).not.toHaveBeenCalled();
+    });
+});
+
+describe('Shopping list changes during autosave', () => {
     it('preserves a row added during autosave and opens the other list only after persisting both changes', async () => {
         const { harness, api } = await renderShoppingAsync();
         const initialWrite = new Subject<ShoppingList>();

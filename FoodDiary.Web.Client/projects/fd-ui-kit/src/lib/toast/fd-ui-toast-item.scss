@@ -99,6 +99,21 @@
     padding-block: var(--fd-space-xs);
 }
 
+.fd-ui-toast-host__content.is-clamped {
+    > .fd-ui-toast-host__message {
+        // Padding inside a clamped box can reveal part of the next line.
+        padding-block: 0;
+        margin-block: var(--fd-space-xs);
+    }
+
+    .fd-ui-toast-host__message {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: var(--message-lines);
+        overflow: hidden;
+    }
+}
+
 // The visible surface is 40px. Each action retains a 44px touch target.
 .fd-ui-toast-host__buttons {
     display: flex;

@@ -154,6 +154,25 @@
 
 @container shopping-items (width <= 30rem) {
     .shopping-list {
+        // Let the label's intrinsic width decide when to move the amount below it.
+        &__item:not(:where(.shopping-list__item--editing)) {
+            --label-indent: calc(var(--fd-size-control-xs) + var(--fd-space-xs));
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            padding-inline: var(--label-indent) calc(var(--fd-size-control-touch) + var(--fd-space-xxs));
+
+            .shopping-list__item-body {
+                flex: 1 1 max-content;
+                margin-inline-start: calc(-1 * var(--label-indent));
+            }
+
+            .shopping-list__item-actions {
+                position: absolute;
+                inset-inline-end: 0;
+            }
+        }
+
         &__item--editing {
             grid-template-columns: minmax(0, 1fr);
             padding-bottom: var(--fd-space-xs);

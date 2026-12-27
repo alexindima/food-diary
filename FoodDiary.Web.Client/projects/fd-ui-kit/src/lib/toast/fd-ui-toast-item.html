@@ -1,11 +1,12 @@
 @let item = toast();
+@let messageTitle = item.messageLines ? item.message : null;
 <div
     class="fd-ui-toast-host__surface"
     [attr.data-appearance]="item.appearance"
     [class.is-dragging]="dragging()"
     [style.transform]="`translateX(${shift()}px)`"
 >
-    <div class="fd-ui-toast-host__content">
+    <div class="fd-ui-toast-host__content" [class.is-clamped]="item.messageLines" [style.--message-lines]="item.messageLines">
         <span class="fd-ui-toast-host__symbol" [class.is-water]="icon() === 'water_drop'">
             <fd-ui-icon size="sm" [name]="icon()" />
         </span>
@@ -18,12 +19,12 @@
                 (click)="toggleDetails()"
             >
                 <span class="fd-ui-toast-host__face">
-                    <span class="fd-ui-toast-host__message">{{ item.message }}</span>
+                    <span class="fd-ui-toast-host__message" [attr.title]="messageTitle">{{ item.message }}</span>
                     <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
                 </span>
             </button>
         } @else {
-            <span class="fd-ui-toast-host__message">{{ item.message }}</span>
+            <span class="fd-ui-toast-host__message" [attr.title]="messageTitle">{{ item.message }}</span>
         }
         <div class="fd-ui-toast-host__buttons">
             @if (item.action) {

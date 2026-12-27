@@ -2523,14 +2523,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 61
+      "line": 64
     },
     {
       "name": "FdUiToastService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 101
+      "line": 104
     },
     {
       "name": "ToastTimer",
@@ -7647,7 +7647,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-manage-controls",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.ts",
-      "line": 59
+      "line": 64
     },
     {
       "name": "ShoppingListPageComponent",

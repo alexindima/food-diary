@@ -78,6 +78,33 @@ describe('toast progress', () => {
 });
 
 describe('toast details', () => {
+    it('limits the visible message without shortening the live text or hiding the action', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        const message = 'Removed “Whole grain oatmeal with blueberries, dried apricots and toasted almonds”';
+        const undo = vi.fn();
+        const options = { key: 'removal', action: 'Undo' };
+        const ref = service.open(message, { ...options, messageLines: 2 });
+        ref.onAction().subscribe(undo);
+        fixture.detectChanges();
+        const toast = element(fixture.nativeElement as HTMLElement, '[role="status"]');
+        const content = element(toast, '.fd-ui-toast-host__content');
+        const text = element(content, '.fd-ui-toast-host__message');
+        expect(content.classList.contains('is-clamped')).toBe(true);
+        expect(content.style.getPropertyValue('--message-lines')).toBe('2');
+        expect(text.textContent).toBe(message);
+        expect(text.title).toBe(message);
+        const action = element(content, '.fd-ui-toast-host__action');
+        expect(action.textContent).toBe('Undo');
+
+        expect(service.open('Two items removed', options)).toBe(ref);
+        fixture.detectChanges();
+        expect(content.classList.contains('is-clamped')).toBe(false);
+        expect(text.hasAttribute('title')).toBe(false);
+        expect(text.textContent).toBe('Two items removed');
+        action.click();
+        expect(undo).toHaveBeenCalledOnce();
+    });
+
     it('keeps retry errors until acted on and exposes the detail without a countdown', () => {
         const fixture = TestBed.createComponent(FdUiToastHostComponent);
         const action = vi.fn();
