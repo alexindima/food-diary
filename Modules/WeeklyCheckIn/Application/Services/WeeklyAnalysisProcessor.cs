@@ -1,3 +1,6 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Contracts.Commands.GenerateWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Queries.WasWeeklyReportReleased;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
@@ -6,7 +9,7 @@ using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
 public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAnalysisAccess access,
-    IWeeklyReportGenerator generator, WeeklyAnalysisOptions options, TimeProvider clock) {
+    ISender sender, WeeklyAnalysisOptions options, TimeProvider clock) {
     private static readonly int[] RetryMinutes = [5, 15, 30, 60];
 
     public async Task RecoverAsync(CancellationToken cancellationToken) {
@@ -17,7 +20,7 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
         foreach (AnalysisClaim claim in expired) {
             // A missing, pending or settled debit is never proof that redispatch is safe.
             bool released = !claim.Dispatching ||
-                await generator.WasReleasedAsync(claim.Owner.Value, claim.ReportId, claim.Attempt, cancellationToken);
+                await sender.Send(new WasWeeklyReportReleasedQuery(claim.Owner.Value, claim.ReportId, claim.Attempt), cancellationToken);
             await FinishAsync(claim, new WeeklyReportOutcome(released ? "expired" : "ambiguous_charge"),
                 expired: true, observe: null, cancellationToken);
         }
@@ -35,9 +38,9 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
             return false;
         }
 
-        WeeklyReportOutcome result = await generator.GenerateAsync(claim.Owner.Value, claim.ReportId, claim.Attempt, cancellationToken);
+        WeeklyReportOutcome result = await sender.Send(new GenerateWeeklyReportCommand(claim.Owner.Value, claim.ReportId, claim.Attempt), cancellationToken);
         if (result.ReservationId is not null && result.Failure is "transport" or "provider_error" or "timeout" or "rate_limited" &&
-            !await generator.WasReleasedAsync(claim.Owner.Value, claim.ReportId, claim.Attempt, cancellationToken)) {
+            !await sender.Send(new WasWeeklyReportReleasedQuery(claim.Owner.Value, claim.ReportId, claim.Attempt), cancellationToken)) {
             result = new WeeklyReportOutcome("ambiguous_charge");
         }
         await FinishAsync(claim, result, expired: false, observe, cancellationToken);

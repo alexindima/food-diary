@@ -1,3 +1,5 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Contracts.Commands.GenerateWeeklyReport;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
@@ -677,8 +679,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
 
     private static async Task<WeeklyReportOutcome> GenerateAsync(ServiceProvider provider, User owner, Guid id) {
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<IWeeklyReportGenerator>()
-            .GenerateAsync(owner.Id.Value, id, attempt: 1, CancellationToken.None);
+        return await scope.ServiceProvider.GetRequiredService<ISender>()
+            .Send(new GenerateWeeklyReportCommand(owner.Id.Value, id, 1), CancellationToken.None);
     }
 
     private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db, bool trial = false) {

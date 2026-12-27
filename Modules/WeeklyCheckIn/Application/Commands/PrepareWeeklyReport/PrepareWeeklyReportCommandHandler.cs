@@ -1,15 +1,18 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
-namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+namespace FoodDiary.Modules.WeeklyCheckIn.Application.Commands.PrepareWeeklyReport;
 
-internal sealed class WeeklyReportSource(WeeklyAnalysisPreparation preparation, WeeklyAnalysisOptions options,
-    TimeProvider clock, IWeeklyAnalysisStore store) : IWeeklyReportSource {
-    public async Task<WeeklyReportJob?> PrepareAsync(Guid owner, Guid reportId, int attempt, CancellationToken cancellationToken) {
+public sealed class PrepareWeeklyReportCommandHandler(WeeklyAnalysisPreparation preparation, TimeProvider clock)
+    : IRequestHandler<PrepareWeeklyReportCommand, WeeklyReportJob?> {
+    public async Task<WeeklyReportJob?> Handle(PrepareWeeklyReportCommand request, CancellationToken cancellationToken) {
+        (Guid owner, Guid reportId, int attempt) = request;
         PreparedAnalysis? prepared = await preparation.PrepareAsync((UserId)owner, reportId, attempt, cancellationToken);
         if (prepared?.Input is not { } input) {
             return null;
@@ -24,24 +27,6 @@ internal sealed class WeeklyReportSource(WeeklyAnalysisPreparation preparation, 
         return new WeeklyReportJob(owner, report.Id, report.StartUtc, report.EndUtc, report.Kind == AnalysisKind.Trial,
             attempt, prepared.DataVersion,
             new WeeklyReportVersion(report.PromptVersion, report.SchemaVersion, report.Model), Map(input));
-    }
-
-    public Task<bool> IsCurrentAsync(WeeklyReportJob job, bool beginTransfer, CancellationToken cancellationToken) =>
-        store.ExecuteAsync(token => RenewAsync(job, beginTransfer, token), cancellationToken);
-
-    private async Task<bool> RenewAsync(WeeklyReportJob job, bool beginTransfer, CancellationToken cancellationToken) {
-        if (!options.IsEnabled(clock.GetUtcNow())) {
-            return false;
-        }
-        WeeklyNutritionAnalysis? report = await preparation.AuthorizedAsync((UserId)job.Owner, job.ReportId, cancellationToken);
-        return report is { Status: AnalysisStatus.Processing } && report.UserId.Value == job.Owner &&
-            report.CanProcess(report.ConsentId, clock.GetUtcNow().UtcDateTime) &&
-            report.StartUtc == job.StartUtc && report.EndUtc == job.EndUtc && (report.Kind == AnalysisKind.Trial) == job.Trial &&
-            string.Equals(report.DataVersion, job.DataVersion, StringComparison.Ordinal) &&
-            string.Equals(report.Model, job.Version.Model, StringComparison.Ordinal) &&
-            string.Equals(report.PromptVersion, job.Version.Prompt, StringComparison.Ordinal) &&
-            string.Equals(report.SchemaVersion, job.Version.Schema, StringComparison.Ordinal) &&
-            report.Renew(job.Attempt, clock.GetUtcNow().UtcDateTime, beginTransfer);
     }
 
     private static WeeklyDiary Map(AnalysisInput input) {

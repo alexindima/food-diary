@@ -1,3 +1,5 @@
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Contracts.Queries.GetWeeklyReportVersion;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
@@ -13,12 +15,12 @@ public sealed class WeeklyAnalysisRegistry(
     IUserAnalysisAccess access,
     TimeProvider clock,
     WeeklyAnalysisOptions options,
-    IWeeklyReportVersions versions) {
+    ISender sender) {
     public async Task<AnalysisReservation> ReserveAsync(UserId owner, DateOnly? monday, CancellationToken cancellationToken) {
         if (!options.IsEnabled(clock.GetUtcNow())) {
             return AnalysisReservation.None;
         }
-        WeeklyReportVersion version = await versions.CurrentAsync(cancellationToken);
+        WeeklyReportVersion version = await sender.Send(new GetWeeklyReportVersionQuery(), cancellationToken);
         return await store.ExecuteAsync(token => ReserveLockedAsync(owner, monday, version, token), cancellationToken);
     }
 

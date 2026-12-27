@@ -26,11 +26,13 @@ The seven sibling projects under `Modules/Ai` are Application, Application.Abstr
 
 ## Weekly nutrition analysis
 
-The `weekly_nutrition_analysis` operation accepts only an owner and a report ID.
-WeeklyCheckIn supplies the saved period, consent, attempt and versioned facts through
-`IWeeklyReportSource`. A host must register both the AI provider and weekly persistence.
-Registration alone schedules no work. The weekly source currently serves pending reservations.
-The processing worker must bind generation, publication and retry to its claimed attempt when it adds leases.
+The weekly generation command accepts only the owner, report ID and claimed attempt.
+Ai owns the version query, generation and reservation release lookup. The preparation
+and lease renewal messages in Ai.Contracts describe the inputs required by Ai.
+WeeklyCheckIn handles them against the saved period, consent and fenced attempt.
+Only preparation returns diary facts. Renewal checks the pinned versions before
+token counting, before generation and before accepting output. Register both
+Ai and weekly persistence in the worker. Neither registration schedules work.
 
 AiPromptTemplates owns one English template for both trial and weekly analysis.
 The report pins a content fingerprint, schema version and text model at reservation.

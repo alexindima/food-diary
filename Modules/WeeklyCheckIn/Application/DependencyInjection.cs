@@ -1,6 +1,11 @@
 using FluentValidation;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Commands.RenewWeeklyReportLease;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.PrepareWeeklyReport;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.RenewWeeklyReportLease;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +21,9 @@ public static class DependencyInjection {
         services.AddScoped<IWeeklyAnalysisPushEligibility>(provider => provider.GetRequiredService<WeeklyAnalysisDelivery>());
         services.AddScoped<AnalysisSnapshotBuilder>();
         services.AddScoped<WeeklyAnalysisPreparation>();
-        services.AddScoped<IWeeklyReportSource, WeeklyReportSource>();
+        // JobManager loads only the analysis subset. The API also scans the full module.
+        services.TryAddTransient<IRequestHandler<PrepareWeeklyReportCommand, WeeklyReportJob?>, PrepareWeeklyReportCommandHandler>();
+        services.TryAddTransient<IRequestHandler<RenewWeeklyReportLeaseCommand, bool>, RenewWeeklyReportLeaseCommandHandler>();
         return services;
     }
 

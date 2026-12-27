@@ -1,3 +1,13 @@
+using FoodDiary.Modules.Ai.Application.Commands.GenerateWeeklyReport;
+using FoodDiary.Modules.Ai.Application.Queries.GetWeeklyReportVersion;
+using FoodDiary.Modules.Ai.Application.Queries.WasWeeklyReportReleased;
+using FoodDiary.Modules.Ai.Contracts.Commands.GenerateWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Queries.GetWeeklyReportVersion;
+using FoodDiary.Modules.Ai.Contracts.Queries.WasWeeklyReportReleased;
+using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Commands.RenewWeeklyReportLease;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.PrepareWeeklyReport;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.RenewWeeklyReportLease;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageForUser;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Ai.Application.Queries.GetCompletedFoodRecognition;
@@ -329,6 +339,11 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(ReadTotalMealCountQuery), typeof(ReadTotalMealCountQueryHandler))]
     [InlineData(typeof(ReadMealsForExportQuery), typeof(ReadMealsForExportQueryHandler))]
     [InlineData(typeof(SearchOpenFoodFactsQuery), typeof(SearchOpenFoodFactsQueryHandler))]
+    [InlineData(typeof(GenerateWeeklyReportCommand), typeof(GenerateWeeklyReportCommandHandler))]
+    [InlineData(typeof(GetWeeklyReportVersionQuery), typeof(GetWeeklyReportVersionQueryHandler))]
+    [InlineData(typeof(WasWeeklyReportReleasedQuery), typeof(WasWeeklyReportReleasedQueryHandler))]
+    [InlineData(typeof(PrepareWeeklyReportCommand), typeof(PrepareWeeklyReportCommandHandler))]
+    [InlineData(typeof(RenewWeeklyReportLeaseCommand), typeof(RenewWeeklyReportLeaseCommandHandler))]
     public void OwnerRequest_HasMatchingHandlerAndPreservesCallerCommit(Type request, Type handler) {
         Type contract = Assert.Single(request.GetInterfaces(), type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IRequest<>));
         Type expectedHandler = typeof(IRequestHandler<,>).MakeGenericType(request, contract.GetGenericArguments()[0]);

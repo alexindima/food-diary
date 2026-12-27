@@ -11,7 +11,7 @@ using FoodDiary.Modules.AiPromptTemplates.Contracts.Queries.ResolveAiPrompt;
 
 namespace FoodDiary.Modules.Ai.Application.Services.WeeklyAnalysis;
 
-public sealed class WeeklyPromptResolver(ISender sender, IWeeklyAnalysisClient client) : IWeeklyReportVersions {
+public sealed class WeeklyPromptResolver(ISender sender, IWeeklyAnalysisClient client) {
     public async Task<WeeklyReportVersion> CurrentAsync(CancellationToken cancellationToken) =>
         Version(await ActiveAsync(cancellationToken));
 

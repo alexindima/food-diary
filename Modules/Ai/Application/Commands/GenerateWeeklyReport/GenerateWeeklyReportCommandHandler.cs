@@ -1,6 +1,9 @@
-using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Ai.Application.Services;
+using FoodDiary.Modules.Ai.Application.Services.WeeklyAnalysis;
+using FoodDiary.Modules.Ai.Contracts.Commands.GenerateWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Commands.RenewWeeklyReportLease;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
 using FoodDiary.Modules.Ai.Contracts.WeeklyAnalysis;
@@ -10,27 +13,26 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
-namespace FoodDiary.Modules.Ai.Application.Services.WeeklyAnalysis;
+namespace FoodDiary.Modules.Ai.Application.Commands.GenerateWeeklyReport;
 
-public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sources, WeeklyPromptResolver prompts,
+public sealed class GenerateWeeklyReportCommandHandler(ISender sender, WeeklyPromptResolver prompts,
     IWeeklyAnalysisClient client, IUserAiProfileReadService profiles, IAiQuotaRepository quota, TimeProvider clock)
-    : IWeeklyReportGenerator {
+    : IRequestHandler<GenerateWeeklyReportCommand, WeeklyReportOutcome> {
     private const string Operation = WeeklyReportFormat.Operation;
     private const int Input = WeeklyReportFormat.MaxInputTokens;
     private const int Output = WeeklyReportFormat.MaxOutputTokens;
     private const int Attempts = WeeklyReportFormat.MaxAttempts;
     private static readonly TimeSpan PersistenceTimeout = TimeSpan.FromSeconds(5);
 
-    public async Task<WeeklyReportOutcome> GenerateAsync(Guid owner, Guid reportId, int attempt, CancellationToken cancellationToken) {
-        // Only the host with WeeklyCheckIn persistence can supply an authoritative report.
-        IWeeklyReportSource? source = sources.SingleOrDefault();
-        if (source is null || owner == Guid.Empty || reportId == Guid.Empty) {
+    public async Task<WeeklyReportOutcome> Handle(GenerateWeeklyReportCommand request, CancellationToken cancellationToken) {
+        (Guid owner, Guid reportId, int attempt) = request;
+        if (owner == Guid.Empty || reportId == Guid.Empty) {
             return new WeeklyReportOutcome("unavailable");
         }
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(90));
         CancellationToken token = deadline.Token;
-        WeeklyReportJob? job = await source.PrepareAsync(owner, reportId, attempt, token);
+        WeeklyReportJob? job = await sender.Send(new PrepareWeeklyReportCommand(owner, reportId, attempt), token);
         if (job is null || job.Owner != owner || job.ReportId != reportId || job.Attempt != attempt || job.Attempt is < 1 or > Attempts ||
             job.EndUtc > clock.GetUtcNow().UtcDateTime || job.EndUtc <= job.StartUtc || job.Version.Model.Length is 0 or > 64) {
             return new WeeklyReportOutcome("unavailable");
@@ -48,28 +50,28 @@ public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sourc
         }
 
         using var context = new AiOperationContext(reportId, attempt) { Trial = job.Trial };
-        AiQuotaReservationRequest request = Reservation(job, profile.Value, clock.GetUtcNow().UtcDateTime);
-        AiQuotaReservationStatus status = await quota.ReserveAsync(request, token);
+        AiQuotaReservationRequest reservation = Reservation(job, profile.Value, clock.GetUtcNow().UtcDateTime);
+        AiQuotaReservationStatus status = await quota.ReserveAsync(reservation, token);
         ApplicationAiTelemetry.RecordQuotaReservation(Operation, status);
         if (status != AiQuotaReservationStatus.Acquired) {
             ApplicationAiTelemetry.RecordQuotaRejection(Operation);
             return new WeeklyReportOutcome(status == AiQuotaReservationStatus.QuotaExceeded ? "quota" : "duplicate");
         }
-        return await DispatchAsync(source, job, request.RequestId, prompt, content, token);
+        return await DispatchAsync(job, reservation.RequestId, prompt, content, token);
     }
 
-    private async Task<WeeklyReportOutcome> DispatchAsync(IWeeklyReportSource source, WeeklyReportJob job, string id,
+    private async Task<WeeklyReportOutcome> DispatchAsync(WeeklyReportJob job, string id,
         string prompt, string content, CancellationToken token) {
         bool release = true;
         try {
-            if (!await source.IsCurrentAsync(job, beginTransfer: false, token)) {
+            if (!await RenewAsync(job, beginTransfer: false, token)) {
                 return new WeeklyReportOutcome("unavailable");
             }
             WeeklyProviderResponse count = await client.CountWeeklyAsync(prompt, content, token);
             if (count.Failure is not null || count.InputTokens is null or <= 0 or > Input) {
                 return new WeeklyReportOutcome(count.Failure ?? "input_limit", RetryAfter: count.RetryAfter);
             }
-            if (!await source.IsCurrentAsync(job, beginTransfer: true, token)) {
+            if (!await RenewAsync(job, beginTransfer: true, token)) {
                 return new WeeklyReportOutcome("unavailable");
             }
 
@@ -87,7 +89,7 @@ public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sourc
             if (response.Failure is not null || !WeeklyReportValidation.Accepts(response.Output, job.Diary)) {
                 return new WeeklyReportOutcome("invalid_response", ReservationId: id);
             }
-            return await source.IsCurrentAsync(job, beginTransfer: false, token)
+            return await RenewAsync(job, beginTransfer: false, token)
                 ? new WeeklyReportOutcome(Failure: null, response.Output, id)
                 : new WeeklyReportOutcome("unavailable", ReservationId: id);
         } finally {
@@ -97,6 +99,10 @@ public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sourc
             }
         }
     }
+
+    private Task<bool> RenewAsync(WeeklyReportJob job, bool beginTransfer, CancellationToken cancellationToken) =>
+        sender.Send(new RenewWeeklyReportLeaseCommand(job.Owner, job.ReportId, job.Attempt, job.StartUtc, job.EndUtc,
+            job.Trial, job.DataVersion, job.Version, beginTransfer), cancellationToken);
 
     private async Task SettleAsync(string id, string model, AiTokenUsage? reported) {
         var usage = new AiQuotaUsage(Operation, model, reported ?? AiTokenUsage.FromCounts(Input, Output, Input + Output),
@@ -111,16 +117,8 @@ public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sourc
         ApplicationAiTelemetry.RecordQuotaReconciliation(Operation, reported is null ? "estimated" : "actual");
     }
 
-    public Task<bool> WasReleasedAsync(Guid owner, Guid reportId, int attempt, CancellationToken cancellationToken) =>
-        quota.WasReleasedAsync(RequestId(owner, reportId, attempt), cancellationToken);
-
-    private static string RequestId(Guid owner, Guid reportId, int attempt) {
-        string identity = string.Create(CultureInfo.InvariantCulture, $"{Operation}:v1:{owner:N}:{reportId:N}:{attempt}");
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
-    }
-
     private static AiQuotaReservationRequest Reservation(WeeklyReportJob job, UserAiProfileModel profile, DateTime now) {
-        string id = RequestId(job.Owner, job.ReportId, job.Attempt);
+        string id = WeeklyReportIdentity.RequestId(job.Owner, job.ReportId, job.Attempt);
         // A paid entitlement at close is independent of any later subscription or active trial.
         var month = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         return new AiQuotaReservationRequest(id, profile.UserId, job.Trial ? AiQuotaReservationRequest.TrialReportKeyUtc : month,
