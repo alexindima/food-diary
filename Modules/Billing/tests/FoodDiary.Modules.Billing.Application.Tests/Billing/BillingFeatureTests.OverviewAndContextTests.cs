@@ -73,6 +73,30 @@ public partial class BillingFeatureTests {
             () => Assert.False(support.HasSubscriptionAccess));
     }
 
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public async Task SupportAndOverview_RecheckPaidRoleExpiryAfterProfileRead(int ticksUntilExpiry, bool isPremium) {
+        User user = CreatePremiumUser("support-role@example.com");
+        user.SetPremiumAccessEnd(Now.AddTicks(ticksUntilExpiry));
+        var users = new FakeUserRepository(user);
+        var subscriptions = new InMemoryBillingSubscriptionRepository();
+        var clock = new FixedDateTimeProvider(Now);
+        var supportHandler = new GetUserPremiumForSupportQueryHandler(users, subscriptions, clock);
+        GetBillingOverviewQueryHandler overviewHandler = CreateBillingOverviewHandler(users, subscriptions, new FakeBillingPublicConfigProvider(), clock);
+
+        Assert.True(CreateBillingProfile(user).HasPaidPremium);
+        UserPremiumSupportModel? support = await supportHandler.Handle(new GetUserPremiumForSupportQuery(user.Id.Value), CancellationToken.None);
+        Result<BillingOverviewModel> overview = await overviewHandler.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None);
+
+        Assert.NotNull(support);
+        ResultAssert.Success(overview);
+        Assert.Equal(isPremium, support.HasPremiumRoleAccess);
+        Assert.Equal(isPremium, support.IsPremium);
+        Assert.Equal(isPremium, overview.Value.IsPremium);
+    }
+
     [Fact]
     public async Task GetBillingOverview_WithExistingSubscription_ReturnsBillingTimelineAndRenewalState() {
         var premiumRole = Role.Create(RoleNames.Premium);

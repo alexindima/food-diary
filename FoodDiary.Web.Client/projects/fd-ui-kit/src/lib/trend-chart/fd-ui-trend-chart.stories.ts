@@ -25,12 +25,14 @@ const meta: Meta<FdUiTrendChartComponent> = {
     title: 'Components/Charts/Trend Chart',
     component: FdUiTrendChartComponent,
     tags: ['autodocs'],
+    args: { dense: false, multipleLines: false, connectReferenceGaps: false, allowZeroReference: false },
     render: args => {
         const selected = signal(args.categories.length - 1);
         return {
             props: {
                 ...args,
                 referenceValues: args.referenceValues ?? null,
+                comparisonValues: args.comparisonValues ?? null,
                 selected,
                 data: computed(() => args.categories.map((item, index) => ({ ...item, highlighted: selected() === index }))),
             },
@@ -41,7 +43,12 @@ const meta: Meta<FdUiTrendChartComponent> = {
                     [axisUnit]="axisUnit"
                     [referenceValue]="referenceValue"
                     [referenceValues]="referenceValues"
+                    [allowZeroReference]="allowZeroReference"
+                    [connectReferenceGaps]="connectReferenceGaps"
                     [categories]="data()"
+                    [dense]="dense"
+                    [multipleLines]="multipleLines"
+                    [comparisonValues]="comparisonValues"
                     (categorySelected)="selected.set($event)"
                 />
             `,
@@ -71,7 +78,9 @@ const activeDay = 2400;
 export const DailyTargets: Story = {
     args: {
         ...Composition.args,
-        referenceValues: [lightDay, lightDay, activeDay, null, regularDay, regularDay, activeDay],
+        referenceValues: [lightDay, lightDay, 0, null, regularDay, regularDay, activeDay],
+        allowZeroReference: true,
+        connectReferenceGaps: true,
     },
 };
 
@@ -86,4 +95,46 @@ export const LineWithGap: Story = {
             values: [{ label: 'Fiber', value: day.fiber, color: tones.Fiber }],
         })),
     },
+};
+
+const kcalPerGram = { Protein: 4, Fat: 9, Carbohydrates: 4 };
+export const IndependentLines: Story = {
+    args: {
+        title: 'Macronutrients by day',
+        mode: 'line',
+        multipleLines: true,
+        axisUnit: 'g',
+        categories: week.map(day => ({
+            label: day.label,
+            values: nutrients
+                .filter(key => key !== 'Fiber')
+                .map(label => ({
+                    label,
+                    value: day.energy === null ? null : day.energy[label] / kcalPerGram[label],
+                    color: tones[label],
+                })),
+        })),
+    },
+};
+
+const previousWeek = [...week].reverse();
+
+export const PreviousPeriod: Story = {
+    args: {
+        title: 'Energy by day',
+        mode: 'bars',
+        axisUnit: 'kcal',
+        referenceValue: lightDay,
+        comparisonValues: previousWeek.map(day =>
+            day.energy === null ? null : Object.values(day.energy).reduce((sum, value) => sum + value, 0),
+        ),
+        categories: week.map(day => ({
+            label: day.label.split('\n')[1] ?? '',
+            values: nutrients.map(label => ({ label, value: day.energy?.[label] ?? null, color: tones[label] })),
+        })),
+    },
+};
+
+export const PreviousPeriodLine: Story = {
+    args: { ...LineWithGap.args, comparisonValues: previousWeek.map(day => day.fiber) },
 };

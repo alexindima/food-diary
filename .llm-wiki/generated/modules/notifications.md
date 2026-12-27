@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Notifications/Application/FoodDiary.Modules.Notifications.Application.csproj`
 - Business-module dependencies: Users
 - Abstraction-contract dependencies: Users
-- Business-module consumers: Dietologist, Fasting, Identity, RecipeCommunity, WeeklyCheckIn, WeeklyGoals
+- Business-module consumers: Dietologist, Fasting, Identity, RecipeCommunity, WeeklyGoals
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -26,13 +26,12 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:1` |
+| Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/ScheduleAdminTestNotification/ScheduleAdminTestNotificationCommandHandler.cs:6` |
 | Notifications | `Users.Domain.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:6` |
-| Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:10` |
+| Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
 | Fasting | `Notifications.Contracts` | `Modules/Fasting/Application/Commands/SendFastingNotifications/SendFastingNotificationsCommandHandler.cs:4` |
 | Identity | `Notifications.Contracts` | `Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs:10` |
 | RecipeCommunity | `Notifications.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:4` |
-| WeeklyCheckIn | `Notifications.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:4` |
 | WeeklyGoals | `Notifications.Contracts` | `Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs:3` |
 
 ## Source Areas
@@ -80,14 +79,14 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Notification, WebPushSubscription, NotificationWebPushOutboxMessage
-- Public contract files: 35
-- Observed external consumer groups: 9
+- Public contract files: 37
+- Observed external consumer groups: 8
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 35
-- Interfaces: 23
+- Public contract types: 37
+- Interfaces: 24
 - DTO/read-model/projection types: 2
 - Enums: 0
 - Exported repository-shaped contracts: 10
@@ -111,6 +110,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `interface INotificationWebPushOutbox`
 - `interface INotificationWebPushOutboxProcessor`
 - `interface INotificationWriteRepository`
+- `interface IPersonalReminderHistory`
 - `interface IPersonalReminderPushEligibility`
 - `interface IPersonalReminderReader`
 - `interface ITestNotificationDeliveryDispatcher`
@@ -126,8 +126,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `record NotificationReadModel`
 - `record NotificationText`
 - `record PersonalReminderSchedule`
-- `record ScheduledNotificationData`
-- ... 5 more type(s)
+- ... 7 more type(s)
 
 ## Focused Tests
 

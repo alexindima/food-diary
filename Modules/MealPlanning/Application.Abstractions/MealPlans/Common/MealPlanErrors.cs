@@ -1,3 +1,4 @@
+using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
@@ -10,7 +11,7 @@ public static class MealPlanErrors {
 
     public static Error TooManyIngredientUses => new(
         "MealPlan.TooManyIngredientUses",
-        $"The published plan can use at most {IMealPlanCompositionReader.MaximumIngredientUses} ingredients, counting each repeated meal.",
+        $"The published plan can use at most {MealPlanIngredientBudget.MaximumIngredientUses} ingredients, counting each repeated meal.",
         Kind: ErrorKind.Validation);
 
     public static Error HiddenRecipeReferences => new(

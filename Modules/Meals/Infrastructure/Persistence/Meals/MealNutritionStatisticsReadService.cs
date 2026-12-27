@@ -81,13 +81,14 @@ public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func
         }
 
         return Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>(
-            [.. buckets.Select((bucket, index) => BuildBucket(bucket.Start, bucket.End, mealsByBucket[index], timeZone))]);
+            [.. buckets.Select((bucket, index) => BuildBucket(bucket.Start, bucket.End, mealsByBucket[index], timeZone,
+                includeMealDetails: quantizationDays == 1 && timeZone is not null))]);
     }
 
     private static MealNutritionStatisticsBucket BuildBucket(
         DateTime bucketStart,
         DateTime bucketEnd,
-        IReadOnlyCollection<MealNutritionProjection> bucketMeals, TimeZoneInfo? timeZone) {
+        IReadOnlyCollection<MealNutritionProjection> bucketMeals, TimeZoneInfo? timeZone, bool includeMealDetails) {
         if (bucketMeals.Count == 0) {
             return new MealNutritionStatisticsBucket(bucketStart, bucketEnd, 0, 0, 0, 0, 0);
         }
@@ -118,8 +119,22 @@ public sealed class MealNutritionStatisticsReadService(DbSet<Meal> records, Func
             SumCalories(bucketMeals, MealType.Snack),
             bucketMeals.Count,
             bucketMeals.Select(meal => timeZone is null ? DateOnly.FromDateTime(meal.Date) : LocalCalendar.DateAt(meal.Date, timeZone)).Distinct().Count(),
-            SumCalories(bucketMeals, MealType.Other));
+            SumCalories(bucketMeals, MealType.Other)) {
+            Meals = includeMealDetails ? GetMealDetails(bucketMeals) : [],
+        };
     }
+
+    private static MealTypeNutritionTotals[] GetMealDetails(IEnumerable<MealNutritionProjection> meals) =>
+        [.. meals.GroupBy(meal => meal.MealType ?? MealType.Other)
+            .OrderBy(group => group.Key)
+            .Select(group => new MealTypeNutritionTotals(
+                group.Key.ToString(),
+                group.Count(),
+                Math.Round(group.Sum(meal => meal.TotalCalories), 2, MidpointRounding.ToEven),
+                Math.Round(group.Sum(meal => meal.TotalProteins), 2, MidpointRounding.ToEven),
+                Math.Round(group.Sum(meal => meal.TotalFats), 2, MidpointRounding.ToEven),
+                Math.Round(group.Sum(meal => meal.TotalCarbs), 2, MidpointRounding.ToEven),
+                Math.Round(group.Sum(meal => meal.TotalFiber), 2, MidpointRounding.ToEven)))];
 
     private static double SumCalories(IEnumerable<MealNutritionProjection> meals, MealType mealType) =>
         Math.Round(meals.Where(meal => (meal.MealType ?? MealType.Other) == mealType).Sum(meal => meal.TotalCalories), 2, MidpointRounding.ToEven);

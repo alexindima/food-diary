@@ -63,7 +63,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
             totalLessonCount: 0,
         }),
     },
-    { path: '/statistics/summary', createResponse: () => ({ nutrition: [], weight: [], waist: [] }) },
+    { path: '/statistics/summary', createResponse: () => ({ nutrition: [], weight: [], waist: [], days: [] }) },
     { path: '/weight-entries/page-summary', createResponse: createWeightHistoryPageSummary },
     { path: '/waist-entries/page-summary', createResponse: createWaistHistoryPageSummary },
     { path: '/dashboard', createResponse: createDashboardSnapshot },

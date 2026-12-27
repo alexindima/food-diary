@@ -1,31 +1,26 @@
 <div class="statistics" fdPageContainer>
-    <fd-page-header class="statistics__header" [title]="'STATISTICS.TITLE' | translate" [subtitle]="'STATISTICS.SUBTITLE' | translate">
+    <fd-page-header class="statistics__header" [title]="'STATISTICS.TITLE' | translate">
+        <div class="header-period" fdPageHeaderPinned><ng-container *ngTemplateOutlet="navigator" /></div>
+        @let exportDisabled = facade.exportDisabledReason();
+        @let exportHint = exportDisabled === null ? null : (exportDisabled | translate);
         <fd-ui-button
             variant="secondary"
             fill="outline"
             icon="download"
-            [loading]="exportingFormat() !== null"
-            [disabled]="periodValidationError() !== null"
-            [disabledReason]="periodValidationError() === null ? null : ('STATISTICS.PERIOD_TOO_LONG' | translate)"
+            appearance="toolbar"
+            [fdUiHint]="'STATISTICS.EXPORT_MENU_LABEL' | translate"
+            [loading]="facade.exportingFormat() !== null"
+            [disabled]="exportDisabled !== null"
+            [disabledReason]="exportHint"
             [ariaLabel]="'STATISTICS.EXPORT_MENU_LABEL' | translate"
             [fdUiMenuTrigger]="exportMenu"
-        >
-            {{ 'STATISTICS.EXPORT_MENU_LABEL' | translate }}
-        </fd-ui-button>
+        />
         <fd-ui-menu #exportMenu>
-            <fd-ui-menu-item
-                [disabled]="exportingFormat() !== null"
-                [disabledReason]="exportingFormat() !== null ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (itemClick)="exportDiary('csv')"
-            >
+            <fd-ui-menu-item [disabled]="exportDisabled !== null" [disabledReason]="exportHint" (itemClick)="exportDiary('csv')">
                 <fd-ui-icon name="table_view" />
                 {{ 'STATISTICS.EXPORT_CSV' | translate }}
             </fd-ui-menu-item>
-            <fd-ui-menu-item
-                [disabled]="exportingFormat() !== null"
-                [disabledReason]="exportingFormat() !== null ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (itemClick)="exportDiary('pdf')"
-            >
+            <fd-ui-menu-item [disabled]="exportDisabled !== null" [disabledReason]="exportHint" (itemClick)="exportDiary('pdf')">
                 <fd-ui-icon name="picture_as_pdf" />
                 {{ 'STATISTICS.EXPORT_PDF' | translate }}
             </fd-ui-menu-item>
@@ -43,89 +38,86 @@
     </fd-page-header>
 
     <fd-page-body>
-        <fd-ui-inline-alert role="alert" severity="danger" [hidden]="!exportError()" [message]="'STATISTICS.EXPORT_FAILED' | translate" />
-        <fd-period-filter
-            class="statistics__period"
-            data-tour-id="statistics-period"
-            [tabs]="rangeTabs"
-            [selectedValue]="selectedRange()"
-            [rangeField]="customRangeForm.range"
-            [displayRange]="currentRange()"
-            [hideInactiveRange]="true"
-            [useSegmentedToggle]="true"
-            [startLabel]="'STATISTICS.CUSTOM_RANGE_FROM_LABEL' | translate"
-            [endLabel]="'STATISTICS.CUSTOM_RANGE_TO_LABEL' | translate"
-            [startPlaceholder]="'STATISTICS.CUSTOM_RANGE_PLACEHOLDER' | translate"
-            [endPlaceholder]="'STATISTICS.CUSTOM_RANGE_PLACEHOLDER' | translate"
-            (rangeChange)="changeRange($event)"
-        />
-        @let overlay = isLoading() ? cardLoading : null;
-        @if (periodValidationError(); as error) {
-            <fd-ui-inline-alert role="alert" severity="danger" [message]="error | translate" />
-        } @else if (hasLoadError()) {
-            <fd-error-state (retry)="reload()" />
-        }
-        @if (!hasReportError() && isLoading() && !hasStatisticsResponse()) {
-            <div class="statistics__skeleton-grid">
-                <fd-skeleton-card class="statistics__skeleton statistics__skeleton--summary" />
-                <fd-skeleton-card class="statistics__skeleton statistics__skeleton--chart" />
-                <fd-skeleton-card class="statistics__skeleton statistics__skeleton--chart" />
-            </div>
-        } @else if (!hasReportError()) {
-            @let newCards = dashboardCardsView();
-            @if (newCards.overview.trackedDays === 0 && !isLoading()) {
-                <fd-ui-empty-state icon="bar_chart" [message]="'STATISTICS.NO_DATA' | translate" />
+        <div class="layout">
+            <div class="compact-period"><ng-container *ngTemplateOutlet="navigator" /></div>
+            <fd-statistics-period data-tour-id="statistics-period" [(editing)]="editing" />
+            @if (facade.periodValidationError(); as error) {
+                <fd-ui-inline-alert role="alert" severity="danger" [message]="error | translate" />
+            } @else if (facade.hasLoadError()) {
+                <fd-error-state (retry)="facade.reload()" />
+            } @else if (!facade.hasStatisticsResponse()) {
+                <fd-page-skeleton><ng-container *ngTemplateOutlet="cards; context: { $implicit: true }" /></fd-page-skeleton>
+            } @else {
+                <div class="report" [attr.aria-busy]="facade.isLoading()">
+                    <div [attr.inert]="facade.isLoading() ? '' : null">
+                        <ng-container *ngTemplateOutlet="cards; context: { $implicit: false }" />
+                    </div>
+                    @if (facade.isLoading()) {
+                        <div class="refresh" role="status" [attr.aria-label]="'STATISTICS.LOADING' | translate"><fd-ui-loader /></div>
+                    }
+                </div>
             }
-
-            <section class="statistics__new-cards" [attr.aria-label]="'STATISTICS.DASHBOARD.PREVIEW_TITLE' | translate">
-                <div class="statistics__nutrition-group" [hidden]="newCards.overview.trackedDays === 0 && !isLoading()">
-                    <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
-                        <fd-statistics-overview-card [data]="newCards.overview" />
-                        <ng-container *ngTemplateOutlet="overlay" />
-                    </div>
-                    <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
-                        <fd-statistics-nutrition-trend-card
-                            [tabs]="nutritionTabs"
-                            [selectedTab]="selectedNutritionTab()"
-                            [days]="newCards.days"
-                            [calorieGoal]="newCards.overview.calorieGoal"
-                            [insights]="newCards.insights"
-                            (selectedTabChange)="changeNutritionTab($event)"
-                        />
-                        <ng-container *ngTemplateOutlet="overlay" />
-                    </div>
-                </div>
-                @if (hasBodyLoadError()) {
-                    <fd-error-state titleKey="STATISTICS.DASHBOARD.BODY.TITLE" (retry)="retryBody()" />
-                } @else {
-                    @let awaitingMeasurements = isBodyLoading() && !hasBodyData();
-                    <div class="statistics__card-shell" [hidden]="!hasBodyData() && !isBodyLoading()" [attr.aria-busy]="isBodyLoading()">
-                        <div [hidden]="awaitingMeasurements">
-                            <fd-statistics-body-trend-card [data]="newCards.body" />
-                        </div>
-                        @if (awaitingMeasurements) {
-                            <fd-skeleton-card class="statistics__skeleton statistics__skeleton--chart" />
-                        }
-                        <ng-container *ngTemplateOutlet="isBodyLoading() ? cardLoading : null" />
-                    </div>
-                }
-                <div class="statistics__nutrition-group" [hidden]="newCards.overview.trackedDays === 0 && !isLoading()">
-                    <div class="statistics__new-cards-bottom">
-                        <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
-                            <fd-statistics-meal-structure-card [data]="newCards.mealStructure" />
-                            <ng-container *ngTemplateOutlet="overlay" />
-                        </div>
-                        <div class="statistics__card-shell" [attr.aria-busy]="isLoading()">
-                            <fd-statistics-diet-stability-card [data]="newCards.stability" />
-                            <ng-container *ngTemplateOutlet="overlay" />
-                        </div>
-                    </div>
-                </div>
-            </section>
-        }
+        </div>
     </fd-page-body>
 </div>
-
-<ng-template #cardLoading>
-    <div class="statistics__card-loading fd-ui-body-sm" role="status">{{ 'STATISTICS.LOADING' | translate }}</div>
+<ng-template #navigator>
+    <div class="navigator fd-row">
+        <fd-ui-button
+            icon="chevron_left"
+            size="sm"
+            fill="text"
+            [ariaLabel]="'STATISTICS.DATES.PREVIOUS' | translate"
+            [disabled]="!facade.canGoBack()"
+            [disabledReason]="'STATISTICS.DATES.LIMIT' | translate"
+            (click)="shift(-1)"
+        />
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            variant="secondary"
+            icon="date_range"
+            [fdUiHint]="'STATISTICS.RANGES.CUSTOM' | translate"
+            (click)="editing.set(!editing())"
+            >{{ caption() }}</fd-ui-button
+        >
+        <fd-ui-button
+            icon="chevron_right"
+            size="sm"
+            fill="text"
+            [ariaLabel]="'STATISTICS.DATES.NEXT' | translate"
+            [disabled]="!facade.canGoForward()"
+            [disabledReason]="'STATISTICS.DATES.FUTURE' | translate"
+            (click)="shift(1)"
+        />
+    </div>
+</ng-template>
+<ng-template #cards let-loading>
+    <div class="layout">
+        <fd-statistics-overview-card
+            [loading]="loading"
+            [data]="facade.report()"
+            [comparisonLoading]="facade.comparisonLoading()"
+            [comparisonFailed]="facade.comparisonFailed()"
+        />
+        <div class="trends">
+            <fd-statistics-nutrition-trend-card
+                [loading]="loading"
+                [data]="facade.report()"
+                (metricChange)="facade.changeNutritionTab($event)"
+                (modeChange)="facade.mode.set($event)"
+                (compareChange)="facade.compare.set($event)"
+                (selectBucket)="facade.selectBucket($event)"
+                (back)="facade.back()"
+            />
+            <fd-statistics-meal-structure-card
+                [loading]="loading"
+                [data]="facade.report()"
+                (move)="facade.move($event)"
+                (meanChange)="facade.mean($event)"
+                (drill)="facade.drill()"
+            />
+        </div>
+        <fd-statistics-diet-stability-card [loading]="loading" [data]="facade.report()" />
+        <fd-statistics-body-trend-card [loading]="loading" [data]="facade.measures()" />
+    </div>
 </ng-template>

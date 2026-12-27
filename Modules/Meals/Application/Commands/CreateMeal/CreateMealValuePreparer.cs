@@ -1,9 +1,9 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Results;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Meals.Application.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 

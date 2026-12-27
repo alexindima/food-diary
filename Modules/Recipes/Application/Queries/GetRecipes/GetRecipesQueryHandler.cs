@@ -8,7 +8,7 @@ using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Validation;
 
 using FoodDiary.Modules.Recipes.Application.Models;

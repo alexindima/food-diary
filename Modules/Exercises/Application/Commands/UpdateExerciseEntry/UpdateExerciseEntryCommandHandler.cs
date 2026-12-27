@@ -6,7 +6,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Exercises.Application.Internal;
 using FoodDiary.Modules.Exercises.Application.Common;
 using FoodDiary.Modules.Exercises.Application.Abstractions.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Exercises.Application.Mappings;
 using FoodDiary.Modules.Exercises.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

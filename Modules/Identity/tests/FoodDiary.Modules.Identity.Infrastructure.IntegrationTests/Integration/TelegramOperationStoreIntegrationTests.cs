@@ -6,6 +6,8 @@ using FoodDiary.Modules.Identity.PersistenceModel.Authentication;
 using FoodDiary.Modules.Identity.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Caching.Memory;
 using System.Security.Cryptography;
 
 namespace FoodDiary.Modules.Identity.Infrastructure.IntegrationTests.Integration;
@@ -14,6 +16,37 @@ namespace FoodDiary.Modules.Identity.Infrastructure.IntegrationTests.Integration
 [ExcludeFromCodeCoverage]
 public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private static readonly DateTime Now = new(2026, 9, 12, 12, 0, 0, DateTimeKind.Utc);
+
+    [RequiresDockerFact]
+    public async Task ReadyPoll_ThrottlesOnlyEmptyLegacySweepsAcrossScopesAndKeepsReadyWorkFresh() {
+        await using IdentityDbContext setup = await IdentityContextTestFactory.CreateAsync(databaseFixture);
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var clock = new Clock();
+        var protection = new EphemeralDataProtectionProvider();
+        int commands = 0;
+        DbContextOptions<IdentityDbContext> options = new DbContextOptionsBuilder<IdentityDbContext>()
+            .UseNpgsql(setup.Database.GetConnectionString()!)
+            .LogTo(_ => commands++, [RelationalEventId.CommandExecuted]).Options;
+
+        Assert.Empty(await PollAsync(123, 2));
+        var writer = new TelegramOperationStore(setup, protection, clock);
+        TelegramOperationId? id = await writer.RegisterAsync(123, 1, UserId.New(), 0, "payload", CancellationToken.None);
+        Assert.NotNull(id);
+        clock.UtcNow = Now.AddSeconds(59);
+        Assert.Equal(id.Value, Assert.Single(await PollAsync(123, 1)));
+        Assert.Empty(await PollAsync(456, 2));
+        clock.UtcNow = Now.AddMinutes(1);
+        Assert.Equal(id.Value, Assert.Single(await PollAsync(123, 2)));
+
+        async Task<IReadOnlyList<TelegramOperationId>> PollAsync(long bot, int expectedCommands) {
+            commands = 0;
+            await using var context = new IdentityDbContext(options);
+            var store = new TelegramOperationStore(context, protection, clock, maintenanceCache: cache);
+            IReadOnlyList<TelegramOperationId> ready = await store.ListReadyAsync(bot, CancellationToken.None);
+            Assert.Equal(expectedCommands, commands);
+            return ready;
+        }
+    }
 
     [RequiresDockerFact]
     public async Task InvalidRegistrationOrRetryInput_DoesNotPersistOrLeaseWork() {

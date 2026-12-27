@@ -343,13 +343,13 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
     }
 
     [Fact]
-    public void UserIdParser_LivesWithUsersContracts() {
+    public void UserIdParser_LivesWithUsersAccessContracts() {
         string root = GetRepositoryRoot();
         string parserPath = Path.Combine(
             root,
             "Modules",
             "Users",
-            "Contracts",
+            "Access.Contracts",
             "Common",
             "Validation",
             "UserIdParser.cs");
@@ -1347,7 +1347,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             Path.Combine(root, "Modules", "Exercises", "Application.Abstractions", "Common", "IExerciseEntryReadRepository.cs"),
             Path.Combine(root, "Modules", "Fasting", "Application.Abstractions", "Common", "IFastingOccurrenceReadRepository.cs"),
             Path.Combine(root, "Modules", "Fasting", "Application.Abstractions", "Common", "IFastingCheckInReadRepository.cs"),
-            Path.Combine(root, "Modules", "Users", "Application.Abstractions", "Common", "IUserAdminReadRepository.cs"),
+            Path.Combine(root, "Modules", "Users", "Application.Abstractions", "Common", "IUserAdminReadModelRepository.cs"),
             Path.Combine(root, "Modules", "Notifications", "Application.Abstractions", "Common", "INotificationReadRepository.cs"),
             Path.Combine(root, "Modules", "Notifications", "Application.Abstractions", "Common", "IWebPushSubscriptionReadRepository.cs"),
             Path.Combine(root, "Modules", "Wearables", "Application.Abstractions", "Common", "IWearableSyncReadRepository.cs"),
@@ -2071,9 +2071,9 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
         string root = GetRepositoryRoot();
         string servicePath = Path.Combine(
             root,
-            "Modules/Dashboard/Application",
-            "Services",
-            "RepositoryDashboardBodyReadService.cs");
+            "FoodDiary.ReadModel.Composition",
+            "Dashboard",
+            "DashboardBodyReadService.cs");
         string[] serviceFiles = [servicePath];
 
         string[] violations = [

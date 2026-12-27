@@ -5,7 +5,7 @@ using FluentValidation.Results;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Meals.Application.Commands.CreateMeal;
 using FoodDiary.Modules.Meals.Application.Common;
 using FoodDiary.Modules.Meals.Application.Common.Validators;

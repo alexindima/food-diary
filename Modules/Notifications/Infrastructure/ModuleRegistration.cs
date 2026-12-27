@@ -28,10 +28,12 @@ public static class ModuleRegistration {
         services.AddScoped(static provider => provider.GetRequiredService<IModuleContextFactory>()
             .CreateModuleContext<NotificationsDbContext>(static options => new NotificationsDbContext(options)));
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IOutboxReplayStream, WebPushOutboxReplayStream>());
-        services.AddScoped<INotificationRepository>(static provider =>
+        services.AddScoped<NotificationRepository>(static provider =>
             new NotificationRepository(
                 provider.GetRequiredService<NotificationsDbContext>().Notifications,
                 provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<INotificationRepository>(static provider => provider.GetRequiredService<NotificationRepository>());
+        services.AddScoped<IPersonalReminderHistory>(static provider => provider.GetRequiredService<NotificationRepository>());
         services.AddScoped<INotificationReadRepository>(static provider => provider.GetRequiredService<INotificationRepository>());
         services.AddScoped<INotificationLookupRepository>(static provider => provider.GetRequiredService<INotificationRepository>());
         services.AddScoped<INotificationReadModelRepository>(static provider => provider.GetRequiredService<INotificationRepository>());

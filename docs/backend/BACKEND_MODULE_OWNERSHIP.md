@@ -8,8 +8,8 @@ EmailTemplates.Contracts exposes the template catalog. Admin owns role-audit rea
 Marketing-implemented conversion recorder; Dietologist owns its two parsing helpers.
 The former central Application.Abstractions aggregator is retired. Generic and technical
 contracts live in narrow Shared projects; feature contracts remain with their owners.
-Consumers reference the actual contract owner directly. CurrentUserAccessResolver and the shared single-use
-SSO store contract retain their narrow shared owners. See `docs/ai/contracts-batch-ownership.md` and
+Consumers reference the actual contract owner directly. Users.Access.Contracts owns CurrentUserAccessResolver.
+The single-use SSO store contract retains its shared owner. See `docs/ai/contracts-batch-ownership.md` and
 `docs/ai/direct-contract-dependencies.md` for the explicit consumer-reference inventory.
 
 ## Outbox stream records
@@ -146,7 +146,7 @@ When changing a module boundary:
 
 Users owns the `User`, `Role`, `UserRole` and `UserRoleAuditEvent` aggregates. The full `IUserProfileReadService` belongs to Users.Application. Recipes asks `IUserLanguageReadService` for the preferred language when creating a recipe without an explicit language. Dietologist verifies the relationship and then requests only the client’s targets through `IUserClientGoalsReadService`.
 
-The aggregate-oriented `IUserContextService` remains internal to the Users application module. Cross-module consumers use `ICurrentUserAccessService` or another narrow owner contract instead of acquiring `IUserContextService` or a Users repository. `CurrentUserAccessResolver`, `UserIdParser` and the profile-composition ports live in `Modules/Users/Contracts`, so ordinary application modules do not need the Users implementation namespace merely to validate an acting user.
+The aggregate-oriented `IUserContextService` remains internal to the Users application module. Cross-module consumers use `ICurrentUserAccessService` or another narrow owner contract instead of acquiring `IUserContextService` or a Users repository. `ICurrentUserAccessService`, `CurrentUserAccessResolver` and `UserIdParser` live in `Modules/Users/Access.Contracts`. Profile-composition ports stay in `Modules/Users/Contracts`.
 
 AI, Dashboard, Dietologist, Gamification, Hydration, TDEE and Weekly Check-In use dedicated projection contracts from `Modules/Users/Contracts`. Their application services receive only the fields required by their calculation or display behavior; they do not receive the `User` aggregate.
 

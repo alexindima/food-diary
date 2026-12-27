@@ -1,9 +1,11 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationByDay;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
+using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionByDay;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Statistics.Application.Common;
@@ -13,7 +15,7 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Statistics.Application.Queries.GetDiaryStatistics;
 
-public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService accessService,
+public sealed class GetDiaryStatisticsQueryHandler(
     IUserCalendarProfileReadService calendars, IUserDiaryGoalsReadService goals,
     ISender sender, TimeProvider timeProvider, IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetDiaryStatisticsQuery, Result<DiaryStatisticsSummaryModel>> {
@@ -24,21 +26,17 @@ public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService acc
 
     internal async Task<Result<DiaryStatisticsSummaryModel>> HandleAsync(GetDiaryStatisticsQuery query,
         Func<string, TimeZoneInfo> resolveTimeZone, CancellationToken cancellationToken) {
-        Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(query.UserId, accessService, cancellationToken);
-        if (owner.IsFailure) {
-            return Result.Failure<DiaryStatisticsSummaryModel>(owner.Error);
+        Result<UserCalendarProfileModel> profileResult = await CurrentUserAccessResolver.ResolveAsync(
+            query.UserId, calendars.GetCalendarProfileAsync, static profile => profile.Id, cancellationToken,
+            new Error("Statistics.ProfileNotFound", "Profile was not found.", ErrorKind.NotFound));
+        if (profileResult.IsFailure) {
+            return Result.Failure<DiaryStatisticsSummaryModel>(profileResult.Error);
         }
         if (query.Days is not (1 or 7)) {
             return Result.Failure<DiaryStatisticsSummaryModel>(new Error("Statistics.InvalidDays", "Choose one or seven calendar days.", ErrorKind.Validation));
         }
-        Result<UserCalendarProfileModel> profileResult = await calendars.GetCalendarProfileAsync(owner.Value, cancellationToken);
-        if (profileResult.IsFailure) {
-            return Result.Failure<DiaryStatisticsSummaryModel>(profileResult.Error);
-        }
         UserCalendarProfileModel profile = profileResult.Value;
-        if (profile.Id != owner.Value.Value) {
-            return Result.Failure<DiaryStatisticsSummaryModel>(new Error("Statistics.ProfileNotFound", "Profile was not found.", ErrorKind.NotFound));
-        }
+        var owner = new UserId(profile.Id);
         string zone = profile.TimeZoneId ?? "UTC";
         IReadOnlyList<LocalStatisticsDay> days;
         try {
@@ -49,27 +47,25 @@ public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService acc
             return InvalidTimeZone();
         }
         Result<UserDiaryGoalsModel> datedGoals = await goals.GetDiaryGoalsAsync(
-            owner.Value, days[0].Date, days[^1].Date, cancellationToken);
+            owner, days[0].Date, days[^1].Date, cancellationToken);
         if (datedGoals.IsFailure) {
             return Result.Failure<DiaryStatisticsSummaryModel>(datedGoals.Error);
         }
+        var intervals = new LocalDayIntervals(days[0].Date, [.. days.Select(day => day.StartUtc), days[^1].EndExclusiveUtc]);
+        Result<IReadOnlyDictionary<DateOnly, MealDayNutrition>> nutrition = await sender.Send(
+            new ReadMealNutritionByDayQuery(owner, intervals), cancellationToken);
+        if (nutrition.IsFailure) {
+            return Result.Failure<DiaryStatisticsSummaryModel>(nutrition.Error);
+        }
+        IReadOnlyDictionary<DateOnly, long> water = await sender.Send(
+            new ReadHydrationByDayQuery(owner, intervals), cancellationToken);
+
         List<DiaryStatisticsDayModel> summaries = [with(capacity: days.Count)];
         foreach (LocalStatisticsDay day in days) {
-            IReadOnlyList<MealNutritionStatisticsBucket> buckets = [];
-            long waterMl = 0;
-            if (day.StartUtc < day.EndExclusiveUtc) {
-                // Two-day quantization keeps even a 25-hour local day in one existing owner bucket.
-                Result<IReadOnlyList<MealNutritionStatisticsBucket>> result = await sender.Send(new ReadMealNutritionStatisticsQuery(owner.Value,
-                    day.StartUtc, day.EndExclusiveUtc.AddTicks(-10), QuantizationDays: 2), cancellationToken);
-                if (result.IsFailure) {
-                    return Result.Failure<DiaryStatisticsSummaryModel>(result.Error);
-                }
-                buckets = result.Value;
-                waterMl = await sender.Send(new ReadHydrationIntervalQuery(owner.Value, day.StartUtc, day.EndExclusiveUtc), cancellationToken);
-            }
-            summaries.Add(new DiaryStatisticsDayModel(day.Date, buckets.Sum(bucket => bucket.TotalCalories), buckets.Sum(bucket => bucket.TotalProteins),
-                buckets.Sum(bucket => bucket.TotalFats), buckets.Sum(bucket => bucket.TotalCarbs), buckets.Sum(bucket => bucket.TotalFiber),
-                waterMl, buckets.Sum(bucket => bucket.MealCount), datedGoals.Value.CalorieTargets[day.Date]));
+            MealDayNutrition totals = nutrition.Value.GetValueOrDefault(day.Date);
+            summaries.Add(new DiaryStatisticsDayModel(day.Date, totals.TotalCalories, totals.TotalProteins,
+                totals.TotalFats, totals.TotalCarbs, totals.TotalFiber, water.GetValueOrDefault(day.Date),
+                totals.MealCount, datedGoals.Value.CalorieTargets[day.Date]));
         }
         return Result.Success(new DiaryStatisticsSummaryModel(zone, summaries, datedGoals.Value.EffectiveWaterGoal));
     }

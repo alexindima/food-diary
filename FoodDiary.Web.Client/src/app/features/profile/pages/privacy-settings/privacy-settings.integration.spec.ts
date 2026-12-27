@@ -7,9 +7,9 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { type FdUiToastInstance, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -330,13 +330,46 @@ describe('Routed privacy disclosures and withdrawal', () => {
     });
 });
 
+describe('Routed privacy settings loading', () => {
+    it('retries both failed reads once, then retries only the unavailable settings', async () => {
+        const { getPrivacy, updatePrivacy } = configurePrivacy();
+        getPrivacy.mockReturnValueOnce(throwError(() => new Error('Offline')));
+        const harness = await RouterTestingHarness.create('/privacy-settings');
+        const http = TestBed.inject(HttpTestingController);
+        const toasts = TestBed.inject(FdUiToastService);
+        const active = (): FdUiToastInstance[] => toasts.toasts().filter(toast => !toast.leaving);
+        http.expectOne(CYCLE_PRIVACY).flush(null, { status: 503, statusText: 'Unavailable' });
+        await redrawAsync(harness);
+        expect(renderedSurface(document, 'fd-privacy-settings').querySelector('fd-ui-inline-alert')).toBeNull();
+        expect(active()).toMatchObject([{ message: 'PRIVACY_CHOICES.LOAD_ERROR', action: 'ERRORS.RETRY' }]);
+        const [first] = active();
+        assert.isDefined(first);
+        toasts.triggerAction(first.id);
+        http.expectOne(CYCLE_PRIVACY).flush(null, { status: 503, statusText: 'Unavailable' });
+        await redrawAsync(harness);
+        expect(getPrivacy).toHaveBeenCalledTimes(2);
+        expect(active()).toMatchObject([{ message: 'PRIVACY_CHOICES.CYCLE_LOAD_ERROR', action: 'ERRORS.RETRY' }]);
+        const [second] = active();
+        assert.isDefined(second);
+        toasts.triggerAction(second.id);
+        http.expectOne(CYCLE_PRIVACY).flush(CYCLE);
+        await redrawAsync(harness);
+        expect(active()).toHaveLength(0);
+        expect(getPrivacy).toHaveBeenCalledTimes(2);
+        expect(updatePrivacy).not.toHaveBeenCalled();
+        expect(document.querySelector(CYCLE_CARD)).toBeInstanceOf(HTMLElement);
+    });
+});
+
 describe('Routed privacy consent choices', () => {
     it('recovers from the initial read error and grants health consent after native review', async () => {
         const { getPrivacy, updatePrivacy } = configurePrivacy({ ...INITIAL_STATE, healthAcceptedAtUtc: null });
         getPrivacy.mockReturnValueOnce(throwError(() => new Error('Privacy settings unavailable')));
         const harness = await renderPrivacyAsync();
         const page = renderedSurface(document, 'fd-privacy-settings');
-        expect(page.textContent).toContain('PRIVACY_CHOICES.ERROR');
+        const toasts = TestBed.inject(FdUiToastService);
+        expect(toasts.toasts()).toMatchObject([{ message: 'PRIVACY_CHOICES.LOAD_ERROR', action: 'ERRORS.RETRY' }]);
+        expect(page.textContent).not.toContain('PRIVACY_CHOICES.LOAD_ERROR');
 
         renderedButton(expandConsent(page, HEALTH_CARD), 'PRIVACY_CHOICES.REVIEW').click();
         await vi.waitFor(() => {
@@ -356,7 +389,7 @@ describe('Routed privacy consent choices', () => {
         await redrawAsync(harness);
 
         expect(updatePrivacy).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.HealthTracking, true, PRIVACY_NOTICE_VERSION);
-        expect(page.textContent).not.toContain('PRIVACY_CHOICES.ERROR');
+        expect(toasts.toasts().filter(toast => !toast.leaving)).toHaveLength(0);
         expect(renderedSurface(page, HEALTH_CARD).textContent).toContain('PRIVACY_CHOICES.HEALTH_ALLOWED');
         expect(renderedSurface(page, AI_CARD).textContent).toContain('PRIVACY_CHOICES.AI_OPTIONAL');
     });
@@ -608,7 +641,9 @@ describe('Routed privacy account actions', () => {
         });
         pending.error(new Error('Export unavailable'));
         await redrawAsync(harness);
-        expect(page.textContent).toContain('PRIVACY_CHOICES.ERROR');
+        const toasts = TestBed.inject(FdUiToastService);
+        expect(toasts.toasts()).toMatchObject([{ message: 'PRIVACY_CHOICES.ERROR', action: undefined }]);
+        expect(page.textContent).not.toContain('PRIVACY_CHOICES.ERROR');
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(download.disabled).toBe(false);
@@ -620,7 +655,7 @@ describe('Routed privacy account actions', () => {
         });
         await redrawAsync(harness);
 
-        expect(page.textContent).not.toContain('PRIVACY_CHOICES.ERROR');
+        expect(toasts.toasts().filter(toast => !toast.leaving)).toHaveLength(0);
     });
 
     it('cancels a delete prompt, exposes a failed confirmed delete, and logs out only after successful retry', async () => {

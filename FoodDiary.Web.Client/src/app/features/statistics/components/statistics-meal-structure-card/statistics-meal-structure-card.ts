@@ -1,29 +1,69 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
-import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import type { StatisticsMealStructureData } from '../../models/statistics-dashboard-card.models';
+import { capitalizeFirstLetter } from '../../../../shared/lib/text-display.utils';
+import type { StatisticsReport } from '../../models/statistics-report';
+import { metricUnit, panelChange, panelMetric, panelNumber, selectionDates } from '../statistics-panel-values';
+import { StatisticsBreakdownComponent } from './statistics-breakdown';
 
 @Component({
     selector: 'fd-statistics-meal-structure-card',
-    imports: [DashboardWidgetFrameComponent, LocalizedNumberPipe, TranslatePipe, FdUiCardComponent],
+    imports: [
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiCardComponent,
+        FdUiIconComponent,
+        FdUiSegmentedToggleComponent,
+        SkeletonComponent,
+        StatisticsBreakdownComponent,
+    ],
     templateUrl: './statistics-meal-structure-card.html',
     styleUrl: './statistics-meal-structure-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsMealStructureCardComponent {
-    protected readonly locale = injectCurrentLanguage();
-    public readonly data = input.required<StatisticsMealStructureData>();
+    private readonly language = injectCurrentLanguage();
+    public readonly data = input.required<StatisticsReport>();
+    public readonly loading = input(false);
+    public readonly move = output<number>();
+    public readonly meanChange = output<boolean>();
+    public readonly drill = output();
 
-    protected readonly items = computed(() =>
-        this.data().items.map(item => ({
-            ...item,
-            labelKey: `STATISTICS.DASHBOARD.MEAL_STRUCTURE.MEALS.${item.key.toUpperCase()}`,
-            segmentClass: `statistics-meal-structure-card__bar-segment statistics-meal-structure-card__bar-segment--${item.key}`,
-            rowClass: `statistics-meal-structure-card__row statistics-meal-structure-card__row--${item.key}`,
-        })),
-    );
+    protected readonly options: Array<FdUiSegmentedToggleOption<'day' | 'mean'>> = [
+        { value: 'day', labelKey: 'STATISTICS.PANELS.DAY' },
+        { value: 'mean', labelKey: 'STATISTICS.PANELS.MEAN' },
+    ];
+    protected readonly grouped = computed(() => this.data().grain !== 'day');
+    protected readonly average = computed(() => this.grouped() || this.data().mean);
+    protected readonly intervalLabel = computed(() => {
+        const { start, end } = this.data().selected;
+        const format = new Intl.DateTimeFormat(this.language(), {
+            weekday: this.average() ? undefined : 'long',
+            day: 'numeric',
+            month: 'short',
+            year: this.average() ? 'numeric' : undefined,
+        });
+        return this.average() ? format.formatRange(start, end) : capitalizeFirstLetter(format.format(start));
+    });
+    protected readonly detail = computed(() => {
+        const report = this.data();
+        const { selected } = report;
+        const metric = panelMetric(report.metric);
+        const value = selected.values[metric];
+        const compare = report.compare;
+        const reference = compare ? selected.previous[metric] : selected.goals[metric];
+        return {
+            unit: metricUnit(metric),
+            value: panelNumber(value, this.language(), metric),
+            label: compare ? 'STATISTICS.PANELS.PREVIOUS' : 'STATISTICS.PANELS.GOAL',
+            previousPeriodLabel: compare ? selectionDates(report, this.language()).previous : null,
+            missing: compare ? 'STATISTICS.PANELS.NO_PREVIOUS' : 'NUTRITION_TREND.NO_GOAL',
+            reference: reference === null ? null : panelNumber(reference, this.language(), metric),
+            change: panelChange(value, reference, this.language(), metric),
+        };
+    });
 }

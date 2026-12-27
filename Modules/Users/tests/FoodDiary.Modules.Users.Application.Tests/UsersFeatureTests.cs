@@ -5,6 +5,7 @@ using FoodDiary.Modules.Notifications.Application.Services;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -1245,6 +1246,9 @@ public partial class UsersFeatureTests {
     private sealed class FixedWebPushSubscriptionRepository(IReadOnlyList<WebPushSubscription> subscriptions) : IWebPushSubscriptionRepository {
         public Task<WebPushSubscription?> GetByEndpointAsync(string endpoint, bool asTracking = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(subscriptions.FirstOrDefault(item => string.Equals(item.Endpoint, endpoint, StringComparison.Ordinal)));
+
+        public Task<bool> HasActiveAsync(UserId userId, DateTime utcNow, CancellationToken cancellationToken) =>
+            Task.FromResult(subscriptions.Any(s => s.UserId == userId && (s.ExpirationTimeUtc is null || s.ExpirationTimeUtc > utcNow)));
 
         public Task<IReadOnlyList<WebPushSubscription>> GetByUserAsync(UserId userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<WebPushSubscription>>(subscriptions.Where(item => item.UserId == userId).ToList());

@@ -140,10 +140,7 @@ public sealed class SharedUsersContextIntegrationTests(PostgresDatabaseFixture d
         await repository.UpdateAsync(user, Array.Empty<UserRoleAuditEvent>());
         UserAdministrationReadRepository admin = provider.GetRequiredService<UserAdministrationReadRepository>();
         Assert.NotNull(await admin.GetByIdIncludingDeletedReadModelAsync(user.Id));
-        Assert.Single((await admin.GetPagedAsync(search: null, 1, 10, includeDeleted: true)).Items);
-        Assert.Single((await admin.GetFilteredPagedReadModelsAsync(search: null, 1, 10,
-            UserAccountStatusFilter.All,
-            new UserAdministrationFilter(), CancellationToken.None)).Items);
+        Assert.Single((await admin.GetAdminDashboardSummaryReadModelsAsync(recentLimit: 10)).RecentUsers);
         UserProfileProjectionService profile = provider.GetRequiredService<UserProfileProjectionService>();
         Assert.True((await profile.GetGamificationProfileAsync(user.Id)).IsSuccess);
         Assert.True((await profile.GetWeeklyCheckInProfileAsync(user.Id)).IsSuccess);

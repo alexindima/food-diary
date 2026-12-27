@@ -10,7 +10,7 @@ using FoodDiary.Modules.Admin.Contracts.Errors;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Domain.Entities;
 using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationState;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

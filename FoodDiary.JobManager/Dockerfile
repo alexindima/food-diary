@@ -34,6 +34,7 @@ COPY Modules/Marketing/Infrastructure/*.csproj Modules/Marketing/Infrastructure/
 COPY Modules/Marketing/PersistenceModel/*.csproj Modules/Marketing/PersistenceModel/
 COPY Modules/Users/Application/*.csproj Modules/Users/Application/
 COPY Modules/Users/Application.Abstractions/*.csproj Modules/Users/Application.Abstractions/
+COPY Modules/Users/Access.Contracts/*.csproj Modules/Users/Access.Contracts/
 COPY Modules/Users/Contracts/*.csproj Modules/Users/Contracts/
 COPY Modules/Users/Domain/*.csproj Modules/Users/Domain/
 COPY Modules/Users/Domain.Contracts/*.csproj Modules/Users/Domain.Contracts/
@@ -198,7 +199,10 @@ COPY Modules/WeeklyGoals/Application.Abstractions/*.csproj Modules/WeeklyGoals/A
 COPY Modules/WeeklyGoals/Contracts/*.csproj Modules/WeeklyGoals/Contracts/
 COPY Modules/WeeklyGoals/Domain/*.csproj Modules/WeeklyGoals/Domain/
 COPY Modules/WeeklyGoals/Infrastructure/*.csproj Modules/WeeklyGoals/Infrastructure/
+COPY Modules/WeeklyCheckIn/Application.Abstractions/*.csproj Modules/WeeklyCheckIn/Application.Abstractions/
+COPY Modules/WeeklyCheckIn/Application/*.csproj Modules/WeeklyCheckIn/Application/
 COPY Modules/WeeklyCheckIn/Domain/*.csproj Modules/WeeklyCheckIn/Domain/
+COPY Modules/WeeklyCheckIn/Infrastructure/*.csproj Modules/WeeklyCheckIn/Infrastructure/
 COPY Modules/WeeklyCheckIn/PersistenceModel/*.csproj Modules/WeeklyCheckIn/PersistenceModel/
 COPY Modules/WeeklyGoals/PersistenceModel/*.csproj Modules/WeeklyGoals/PersistenceModel/
 COPY Modules/Usda/Application/*.csproj Modules/Usda/Application/
@@ -282,6 +286,7 @@ COPY Modules/Marketing/Infrastructure/ Modules/Marketing/Infrastructure/
 COPY Modules/Marketing/PersistenceModel/ Modules/Marketing/PersistenceModel/
 COPY Modules/Users/Application/ Modules/Users/Application/
 COPY Modules/Users/Application.Abstractions/ Modules/Users/Application.Abstractions/
+COPY Modules/Users/Access.Contracts/ Modules/Users/Access.Contracts/
 COPY Modules/Users/Contracts/ Modules/Users/Contracts/
 COPY Modules/Users/Domain/ Modules/Users/Domain/
 COPY Modules/Users/Domain.Contracts/ Modules/Users/Domain.Contracts/
@@ -450,7 +455,10 @@ COPY Modules/WeeklyGoals/Application.Abstractions/ Modules/WeeklyGoals/Applicati
 COPY Modules/WeeklyGoals/Contracts/ Modules/WeeklyGoals/Contracts/
 COPY Modules/WeeklyGoals/Domain/ Modules/WeeklyGoals/Domain/
 COPY Modules/WeeklyGoals/Infrastructure/ Modules/WeeklyGoals/Infrastructure/
+COPY Modules/WeeklyCheckIn/Application.Abstractions/ Modules/WeeklyCheckIn/Application.Abstractions/
+COPY Modules/WeeklyCheckIn/Application/ Modules/WeeklyCheckIn/Application/
 COPY Modules/WeeklyCheckIn/Domain/ Modules/WeeklyCheckIn/Domain/
+COPY Modules/WeeklyCheckIn/Infrastructure/ Modules/WeeklyCheckIn/Infrastructure/
 COPY Modules/WeeklyCheckIn/PersistenceModel/ Modules/WeeklyCheckIn/PersistenceModel/
 COPY Modules/WeeklyGoals/PersistenceModel/ Modules/WeeklyGoals/PersistenceModel/
 COPY Modules/Usda/Application/ Modules/Usda/Application/

@@ -13,9 +13,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.ReadModel.Composition.MealPlanning;
 
-public sealed partial class MealPlanCompositionReader(ICompositionReadContext context) : IMealPlanCompositionReader {
+public sealed class MealPlanCompositionReader(ICompositionReadContext context) : IMealPlanCompositionReader {
     // Two queries per level. A catalog request itself contains at most 31 days of 20 meals.
-    private const int MaximumLevels = 32;
     private const int MaximumRecipes = 4_096;
     private const int MaximumIngredientRows = 32_768;
 
@@ -87,16 +86,16 @@ public sealed partial class MealPlanCompositionReader(ICompositionReadContext co
     public async Task<IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot>> GetRecipeSnapshotsAsync(
         IReadOnlyCollection<RecipeId> ids, UserId? viewerId, CancellationToken cancellationToken = default) {
         cancellationToken.ThrowIfCancellationRequested();
-        var recipes = new Dictionary<RecipeId, RecipeShoppingData>();
+        var recipes = new Dictionary<RecipeId, MealPlanRecipeNode>();
         HashSet<RecipeId> requested = [.. ids];
         RecipeId[] frontier = [.. requested];
         int remainingRows = MaximumIngredientRows;
         int levels = 0;
         bool exceeded = false;
         while (frontier.Length > 0) {
-            (IReadOnlyList<RecipeShoppingData> batch, int rows) = await LoadRecipeBatchAsync(
+            (IReadOnlyList<MealPlanRecipeNode> batch, int rows) = await LoadRecipeBatchAsync(
                 frontier, viewerId, remainingRows, cancellationToken);
-            foreach (RecipeShoppingData recipe in batch) {
+            foreach (MealPlanRecipeNode recipe in batch) {
                 recipes.Add(recipe.Id, recipe);
             }
             remainingRows -= rows;
@@ -104,26 +103,16 @@ public sealed partial class MealPlanCompositionReader(ICompositionReadContext co
             frontier = [.. batch.SelectMany(recipe => recipe.NestedRecipes)
                 .Select(ingredient => ingredient.Id)
                 .Where(requested.Add)];
-            if (remainingRows < 0 || requested.Count > MaximumRecipes || (levels >= MaximumLevels && frontier.Length != 0)) {
+            if (remainingRows < 0 || requested.Count > MaximumRecipes || (levels >= MealPlanIngredientGraph.MaximumLevels && frontier.Length != 0)) {
                 exceeded = true;
                 break;
             }
         }
 
-        var snapshots = new Dictionary<RecipeId, MealPlanRecipeSnapshot>();
-        int remainingWork = IMealPlanCompositionReader.MaximumIngredientUses;
-        foreach (RecipeId id in ids.Distinct()) {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (recipes.TryGetValue(id, out RecipeShoppingData? recipe)) {
-                snapshots.Add(id, exceeded || remainingWork <= 0
-                    ? recipe.Snapshot([], RecipeIngredientStatus.GraphLimitExceeded)
-                    : new IngredientExpansion(recipes, cancellationToken).Expand(recipe, ref remainingWork));
-            }
-        }
-        return snapshots;
+        return MealPlanIngredientGraph.Expand(ids, recipes, exceeded, cancellationToken);
     }
 
-    private async Task<(IReadOnlyList<RecipeShoppingData> Recipes, int Rows)> LoadRecipeBatchAsync(
+    private async Task<(IReadOnlyList<MealPlanRecipeNode> Recipes, int Rows)> LoadRecipeBatchAsync(
         RecipeId[] ids, UserId? viewerId, int remainingRows, CancellationToken cancellationToken) {
         var recipes = await context.Recipes.AsNoTracking()
             .Where(recipe => Enumerable.Contains(ids, recipe.Id) && (recipe.Visibility == Visibility.Public || recipe.UserId == viewerId))
@@ -156,7 +145,7 @@ public sealed partial class MealPlanCompositionReader(ICompositionReadContext co
         ILookup<RecipeId, MealPlanRecipeIngredientSnapshot> byRecipe = ingredients
             .Where(item => !item.NestedRecipeId.HasValue && !string.IsNullOrWhiteSpace(item.Name))
             .ToLookup(item => item.RecipeId, item => new MealPlanRecipeIngredientSnapshot(item.ProductId,
-                item.Amount, item.Name!, item.BaseUnit ?? ParsePublicUnit(item.PublicUnit), item.Category, item.PublicUnit) {
+                item.Amount, item.Name!, item.BaseUnit ?? MealPlanRecipeIngredientSnapshot.ParsePublicUnit(item.PublicUnit), item.Category, item.PublicUnit) {
                 IsText = item.IsText,
                 AmountText = item.AmountText,
             });
@@ -164,22 +153,9 @@ public sealed partial class MealPlanCompositionReader(ICompositionReadContext co
             .Where(item => item.NestedRecipeId.HasValue)
             .ToLookup(item => item.RecipeId, item => new NestedRecipeServing(
                 item.NestedRecipeId!.Value, item.Amount, item.PublicName, item.PublicUnit));
-        return ([.. recipes.Select(recipe => new RecipeShoppingData(
+        return ([.. recipes.Select(recipe => new MealPlanRecipeNode(
             recipe.Id, recipe.Name, recipe.Servings, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
             [.. byRecipe[recipe.Id]],
             [.. nestedByRecipe[recipe.Id]]))], ingredients.Count);
     }
-
-    private sealed record RecipeShoppingData(
-        RecipeId Id, string Name, int Servings, double? TotalCalories, double? TotalProteins, double? TotalFats, double? TotalCarbs,
-        MealPlanRecipeIngredientSnapshot[] Ingredients, NestedRecipeServing[] NestedRecipes) {
-        public MealPlanRecipeSnapshot Snapshot(IReadOnlyList<MealPlanRecipeIngredientSnapshot> ingredients, RecipeIngredientStatus status) =>
-            new(Id, Name, Servings, ingredients, TotalCalories, TotalProteins, TotalFats, TotalCarbs) { IngredientStatus = status };
-    }
-
-    private sealed record NestedRecipeServing(RecipeId Id, double Servings, string? PublicName, string? PublicUnit);
-
-    private static MeasurementUnit? ParsePublicUnit(string? unit) =>
-        Enum.TryParse(unit, ignoreCase: true, out MeasurementUnit parsed) &&
-        string.Equals(Enum.GetName(parsed), unit, StringComparison.OrdinalIgnoreCase) ? parsed : null;
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Tdee.Application.Common;

@@ -4,75 +4,55 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
-import { expect, it, vi } from 'vitest';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { assert, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
-import { requiredItem } from '../../../testing/required-item';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
-import type { StatisticsSummaryHttpResponse } from '../../shared/api/sdk/generated/model/statistics-summary-http-response';
 import { UserService } from '../../shared/api/user.service';
 import { MeasurementSystemService } from '../../shared/measurements/measurement-system.service';
+import { StatisticsFacade } from './lib/statistics.facade';
 import statisticsRoutes from './statistics.routes';
 
-const FROM_DAY = '2026-10-25';
-const TO_DAY = '2026-11-09';
-const EARLY_BUCKET_END_DAY = '2026-10-26';
-const LATE_BUCKET_START_DAY = '2026-11-08';
+const CALORIE_GOAL = 2050;
+const WATER_ML = 150;
+const WEIGHT_KG = 74.2;
+const FROM_DAY = '2025-10-25';
+const TO_DAY = '2025-10-26';
 const REPORT_ROUTE = `/statistics?range=custom&dateFrom=${FROM_DAY}&dateTo=${TO_DAY}`;
 const REPORT_API = `${environment.apiUrls.statistics}/summary`;
-const WEIGHT_API = environment.apiUrls.weights;
-const WAIST_API = environment.apiUrls.waists;
-const FIRST_WEIGHT = 74.2;
-const EARLY_WEIGHT = 75.4;
-const LATE_WEIGHT = 73.8;
-const LAST_WEIGHT = 72.4;
-const WEIGHT_BUCKET_BEFORE = 74.8;
-const WEIGHT_BUCKET_AFTER = 73.1;
-const SUMMARY = {
-    nutrition: [
-        {
-            dateFrom: new Date(`${FROM_DAY}T00:00:00.000`).toISOString(),
-            dateTo: new Date(`${EARLY_BUCKET_END_DAY}T23:59:59.999`).toISOString(),
-            totalCalories: 2200,
-            averageProteins: 100,
-            averageFats: 70,
-            averageCarbs: 250,
-            averageFiber: 25,
-            totalProteins: 100,
-            totalFats: 70,
-            totalCarbs: 250,
-            totalFiber: 25,
-            trackedDayCount: 1,
-            mealCount: 1,
-        },
-    ],
-    weight: [
-        {
-            startDate: `${FROM_DAY}T00:00:00Z`,
-            endDate: `${EARLY_BUCKET_END_DAY}T00:00:00Z`,
-            averageWeightKg: WEIGHT_BUCKET_BEFORE,
-        },
-        {
-            startDate: `${LATE_BUCKET_START_DAY}T00:00:00Z`,
-            endDate: `${TO_DAY}T00:00:00Z`,
-            averageWeightKg: WEIGHT_BUCKET_AFTER,
-        },
-    ],
-    waist: [],
-} satisfies StatisticsSummaryHttpResponse;
-const OBSERVATIONS = [
-    { date: FROM_DAY, weightKg: FIRST_WEIGHT },
-    { date: EARLY_BUCKET_END_DAY, weightKg: EARLY_WEIGHT },
-    { date: LATE_BUCKET_START_DAY, weightKg: LATE_WEIGHT },
-    { date: TO_DAY, weightKg: LAST_WEIGHT },
-];
+const EMPTY = { nutrition: [], weight: [], waist: [], days: [] };
+const meal = {
+    dateFrom: '2025-10-25T00:00:00.000Z',
+    dateTo: '2025-10-25T23:59:59.999Z',
+    totalCalories: 0,
+    averageProteins: 0,
+    averageFats: 0,
+    averageCarbs: 0,
+    averageFiber: 0,
+    totalProteins: 0,
+    totalFats: 0,
+    totalCarbs: 0,
+    totalFiber: 0,
+    mealCount: 1,
+    trackedDayCount: 1,
+};
+const summary = {
+    ...EMPTY,
+    nutrition: [meal, { ...meal, mealCount: 0, trackedDayCount: 0, dateFrom: '2025-10-26T00:00:00.000Z' }],
+    weight: [{ startDate: FROM_DAY, endDate: FROM_DAY, averageWeightKg: WEIGHT_KG }],
+};
 
 function configureReportHttp(): HttpTestingController {
     TestBed.configureTestingModule({
         providers: [
-            provideRouter([{ path: 'statistics', children: statisticsRoutes }], withComponentInputBinding()),
+            provideRouter(
+                [
+                    { path: 'statistics', children: statisticsRoutes },
+                    { path: 'elsewhere', children: [] },
+                ],
+                withComponentInputBinding(),
+            ),
             provideTranslateTesting({ lang: 'en', fallbackLang: 'en' }),
             provideHttpClient(),
             provideHttpClientTesting(),
@@ -82,222 +62,121 @@ function configureReportHttp(): HttpTestingController {
     return TestBed.inject(HttpTestingController);
 }
 
-it('keeps nutrition visible and retries only the measurements for the same report period', async () => {
+function request(http: HttpTestingController): TestRequest {
+    const req = http.expectOne(item => item.url === REPORT_API);
+    expect(req.request.params.get('quantizationDays')).toBe('1');
+    return req;
+}
+it('loads measurements and calendar goals with the current report even when comparison fails', async () => {
     const http = configureReportHttp();
     TestBed.inject(MeasurementSystemService).setSystem('metric');
     const harness = await RouterTestingHarness.create(REPORT_ROUTE);
-    const host = harness.routeNativeElement;
-    if (host === null) {
-        throw new Error('Expected the Statistics route');
-    }
-    const first = expectReportRequests(http);
-    first.report.flush(SUMMARY);
-    first.weight.flush(OBSERVATIONS);
-
-    first.waist.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Service Unavailable' });
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(host.querySelector('fd-statistics-overview-card')?.textContent ?? '').toContain('2,200');
-        expect(host.querySelector('fd-error-state [role="alert"]')).not.toBeNull();
+    const current = request(http);
+    expect(current.request.params.get('bodyDateFrom')).toBe(FROM_DAY);
+    expect(current.request.params.get('bodyDateTo')).toBe(TO_DAY);
+    current.flush({
+        ...summary,
+        days: [{ date: FROM_DAY, calorieGoal: CALORIE_GOAL, waterMl: WATER_ML, waterByTimeMl: [WATER_ML, 0, 0, 0, 0], meals: [] }],
     });
-    requireElement(host, 'fd-error-state button').click();
-    TestBed.tick();
-
-    http.expectNone(request => request.url === REPORT_API);
-    const recovered = expectMeasurementRequests(http, FROM_DAY, TO_DAY);
-    recovered.weight.flush(OBSERVATIONS);
-    recovered.waist.flush([]);
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(host.querySelector('fd-error-state')).toBeNull();
-    });
-    expect(TestBed.inject(Router).url).toBe(REPORT_ROUTE);
-    expect(host.querySelector('fd-error-state')).toBeNull();
-    expect(requireElement(host, 'fd-statistics-overview-card').textContent).toContain('2,200');
-    const body = requireElement(host, 'fd-statistics-body-trend-card');
-    const current = requireElement(body, '.fd-ui-stat-value');
-    expect(current.textContent).toContain('72.4');
-    expect(requireElement(body, '.statistics-body-trend-card__change').textContent).toMatch(/[−-]1\.8/u);
-    const axis = requireElement(body, 'fd-ui-line-chart-x-axis');
-    expect(axis.textContent).toMatch(/Oct\s*25/u);
-    expect(axis.textContent).toMatch(/Nov\s*8/u);
-
-    await firstValueFrom(TestBed.inject(TranslateService).use('ru'));
     harness.detectChanges();
-    expect(current.textContent).toContain('72,4');
-    expect(axis.textContent).toMatch(/25\s*окт/u);
-    expect(axis.textContent).toMatch(/8\s*ноя/u);
+    const prev = request(http);
+    expect(prev.request.params.get('bodyDateFrom')).toBe('2025-10-23');
+    const overview = harness.routeNativeElement?.querySelector('fd-statistics-overview-card');
+    assert.exists(overview);
+    expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_LOADING');
+    prev.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Offline' });
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_UNAVAILABLE');
+    });
+    expect(harness.routeNativeElement?.querySelector('[data-measure="weight"]')?.textContent).toContain('74.2');
+    const facade = harness.routeDebugElement?.injector.get(StatisticsFacade);
+    assert.isDefined(facade);
+    expect(facade.report().buckets.map(bucket => bucket.values.calories)).toEqual([0, null]);
+    expect(facade.report().buckets[0]?.goals.calories).toBe(CALORIE_GOAL);
+    expect(facade.measures().water).toEqual([WATER_ML, null]);
+    expect(facade.report().comparisonAvailable).toBe(false);
+    const toasts = TestBed.inject(FdUiToastService);
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    expect(toast).toMatchObject({ message: 'STATISTICS.COMPARISON_FAILED', action: 'ERRORS.RETRY', duration: 0 });
+    toasts.triggerAction(toast.id);
+    harness.detectChanges();
+    const retried = request(http);
+    expect(retried.request.urlWithParams).toBe(prev.request.urlWithParams);
+    expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_LOADING');
+    retried.flush(EMPTY);
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(overview.textContent).toContain('STATISTICS.PANELS.NO_COMPARISON');
+    });
+    expect(facade.report().comparisonAvailable).toBe(true);
+    expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
     http.verify();
 });
-
-it('keeps historical measurements out of the next period while its exact observations load', async () => {
-    const http = configureReportHttp();
-    TestBed.inject(MeasurementSystemService).setSystem('metric');
-    const harness = await RouterTestingHarness.create(REPORT_ROUTE);
-    const host = harness.routeNativeElement;
-    if (host === null) {
-        throw new Error('Expected the Statistics route');
-    }
-    const bodySelector = 'fd-statistics-body-trend-card .fd-ui-stat-value';
-    const first = expectReportRequests(http);
-    first.report.flush(SUMMARY);
-    first.weight.flush(OBSERVATIONS);
-    first.waist.flush([]);
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(requireElement(host, bodySelector).textContent).toContain(String(LAST_WEIGHT));
-    });
-
-    const day = '2026-12-05';
-    const nextCalories = 3100;
-    const nextWeight = 64.7;
-    await harness.navigateByUrl(`/statistics?range=custom&dateFrom=${day}&dateTo=${day}`);
-    const next = expectReportRequests(http, { from: day, to: day, quantizationDays: '1' });
-    next.report.flush({
-        nutrition: [
-            {
-                ...SUMMARY.nutrition[0],
-                dateFrom: new Date(`${day}T00:00:00.000`).toISOString(),
-                dateTo: new Date(`${day}T23:59:59.999`).toISOString(),
-                totalCalories: nextCalories,
-            },
-        ],
-        weight: [{ startDate: day, endDate: day, averageWeightKg: nextWeight }],
-        waist: [],
-    } satisfies StatisticsSummaryHttpResponse);
-    harness.detectChanges();
-
-    expect(requireElement(host, 'fd-statistics-overview-card').textContent).toContain('3,100');
-    expect(requireElement(host, bodySelector).textContent).not.toContain(String(LAST_WEIGHT));
-    expect(requireElement(host, 'fd-statistics-body-trend-card').parentElement?.hidden).toBe(true);
-    expect(host.querySelector('.statistics__card-shell[aria-busy="true"]')).not.toBeNull();
-    next.weight.flush([{ date: day, weightKg: nextWeight }]);
-    next.waist.flush([]);
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(requireElement(host, bodySelector).textContent).toContain(String(nextWeight));
-    });
-    http.verify();
-});
-
-it('shows a logged zero-calorie interval in the chart and leaves an empty interval blank', async () => {
+it('dismisses a failed comparison on period change and prevents a stale retry', async () => {
     const http = configureReportHttp();
     const harness = await RouterTestingHarness.create(REPORT_ROUTE);
-    const host = harness.routeNativeElement;
-    if (host === null) {
-        throw new Error('Expected the Statistics route');
-    }
-    const requests = expectReportRequests(http);
-    const logged = {
-        ...SUMMARY.nutrition[0],
-        totalCalories: 0,
-        averageProteins: 0,
-        averageFats: 0,
-        averageCarbs: 0,
-        averageFiber: 0,
-        totalProteins: 0,
-        totalFats: 0,
-        totalCarbs: 0,
-        totalFiber: 0,
-    };
-    const empty = {
-        ...logged,
-        dateFrom: new Date(`${LATE_BUCKET_START_DAY}T00:00:00.000`).toISOString(),
-        dateTo: new Date(`${TO_DAY}T23:59:59.999`).toISOString(),
-        trackedDayCount: 0,
-        mealCount: 0,
-    };
-    requests.report.flush({ nutrition: [logged, empty], waist: [], weight: [] } satisfies StatisticsSummaryHttpResponse);
-    requests.weight.flush([]);
-    requests.waist.flush([]);
+    request(http).flush(summary);
     harness.detectChanges();
-
-    const trend = requireElement(host, '.statistics__nutrition-group:not([hidden]) fd-statistics-nutrition-trend-card');
-    const categories = trend.querySelectorAll('.fd-ui-bar-chart__category');
-    expect(categories).toHaveLength(2);
-    expect(trend.querySelectorAll('.fd-ui-bar-chart__categorical-bar')).toHaveLength(1);
-    expect(requiredItem(categories, 0).querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(/Oct\s*25: 0/u);
-    expect(requiredItem(categories, 1).querySelector('[role="img"]')).toBeNull();
-    http.verify();
-});
-
-it('keeps the stored measurement date when the viewer time zone skipped that calendar day', async () => {
-    const from = '2011-12-29';
-    const measured = '2011-12-30';
-    const to = '2011-12-31';
-    const route = `/statistics?range=custom&dateFrom=${from}&dateTo=${to}`;
-    const http = configureReportHttp();
-    TestBed.inject(MeasurementSystemService).setSystem('metric');
-    const harness = await RouterTestingHarness.create(route);
-    const host = harness.routeNativeElement;
-    if (host === null) {
-        throw new Error('Expected the Statistics route');
-    }
-    const requests = expectReportRequests(http, { from, to, quantizationDays: '1' });
-    const measurements = [
-        { date: from, weightKg: FIRST_WEIGHT },
-        { date: measured, weightKg: LAST_WEIGHT },
-    ];
-    const weight = measurements.map(({ date, weightKg }) => ({
-        startDate: `${date}T00:00:00Z`,
-        endDate: `${date}T00:00:00Z`,
-        averageWeightKg: weightKg,
-    }));
-    requests.report.flush({ nutrition: [], waist: [], weight } satisfies StatisticsSummaryHttpResponse);
-    requests.weight.flush(measurements);
-    requests.waist.flush([]);
+    request(http).flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Offline' });
+    const toasts = TestBed.inject(FdUiToastService);
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(requireElement(host, 'fd-statistics-body-trend-card .fd-ui-stat-value').textContent).toContain(String(LAST_WEIGHT));
+        expect(toasts.toasts()).toHaveLength(1);
     });
-
-    expect(TestBed.inject(Router).url).toBe(route);
-    const body = requireElement(host, 'fd-statistics-body-trend-card');
-    expect(requireElement(body, '.fd-ui-stat-value').textContent).toContain('72.4');
-    expect(requireElement(body, '.statistics-body-trend-card__change').textContent).toMatch(/[−-]1\.8/u);
-    const plotted = body.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point');
-    expect(plotted).toHaveLength(2);
-    const firstPoint = requiredItem(plotted, 0);
-    const secondPoint = requiredItem(plotted, 1);
-    expect(Number.parseFloat(firstPoint.style.left)).toBeLessThan(Number.parseFloat(secondPoint.style.left));
-    expect(Number.parseFloat(firstPoint.style.top)).toBeLessThan(Number.parseFloat(secondPoint.style.top));
-    expect(firstPoint.title).toMatch(/Dec\s*29: 74\.2/u);
-    expect(secondPoint.title).toMatch(/Dec\s*30: 72\.4/u);
-    const axis = requireElement(body, 'fd-ui-line-chart-x-axis');
-    expect(axis.textContent).toMatch(/Dec\s*29/u);
-    expect(axis.textContent).toMatch(/Dec\s*30/u);
-    expect(axis.textContent).not.toMatch(/Dec\s*31/u);
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    await harness.navigateByUrl('/statistics?range=week');
+    expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
+    toasts.triggerAction(toast.id);
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
     http.verify();
 });
-
-function expectReportRequests(
-    http: HttpTestingController,
-    { from = FROM_DAY, to = TO_DAY, quantizationDays = '2' } = {},
-): { report: TestRequest; weight: TestRequest; waist: TestRequest } {
-    const report = http.expectOne(request => request.method === 'GET' && request.url === REPORT_API);
-    expect(report.request.params.get('dateFrom')).toBe(new Date(`${from}T00:00:00.000`).toISOString());
-    expect(report.request.params.get('dateTo')).toBe(new Date(`${to}T23:59:59.999`).toISOString());
-    expect(report.request.params.get('bodyDateFrom')).toBe(from);
-    expect(report.request.params.get('bodyDateTo')).toBe(to);
-    expect(report.request.params.get('quantizationDays')).toBe(quantizationDays);
-    return { report, ...expectMeasurementRequests(http, from, to) };
-}
-
-function expectMeasurementRequests(http: HttpTestingController, from: string, to: string): { weight: TestRequest; waist: TestRequest } {
-    const weight = http.expectOne(request => request.method === 'GET' && request.url === WEIGHT_API);
-    const waist = http.expectOne(request => request.method === 'GET' && request.url === WAIST_API);
-    for (const entryRead of [weight, waist]) {
-        expect(entryRead.request.params.get('dateFrom')).toBe(from);
-        expect(entryRead.request.params.get('dateTo')).toBe(to);
-        expect(entryRead.request.params.get('sort')).toBe('asc');
-    }
-    return { weight, waist };
-}
-
-function requireElement(root: ParentNode, selector: string): HTMLElement {
-    const element = root.querySelector<HTMLElement>(selector);
-    if (element === null) {
-        throw new Error(`Expected a rendered report element matching ${selector}`);
-    }
-    return element;
-}
+it('keeps last measurements during refresh and removes them on an empty response', async () => {
+    const http = configureReportHttp();
+    const harness = await RouterTestingHarness.create(REPORT_ROUTE);
+    request(http).flush({ ...summary, nutrition: [] });
+    harness.detectChanges();
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    const facade = harness.routeDebugElement?.injector.get(StatisticsFacade);
+    expect(facade?.measures().weight).toEqual([WEIGHT_KG, null]);
+    await TestBed.inject(Router).navigateByUrl('/statistics?range=week');
+    harness.detectChanges();
+    expect(facade?.isLoading()).toBe(true);
+    expect(facade?.measures().weight).toEqual([WEIGHT_KG, null]);
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    expect(facade?.measures().weight.length).toBeGreaterThan(0);
+    expect(facade?.measures().weight.every(value => value === null)).toBe(true);
+    http.verify();
+});
+it('cancels stale reports and comparisons and starts a fresh request on return', async () => {
+    const http = configureReportHttp();
+    const harness = await RouterTestingHarness.create(REPORT_ROUTE);
+    const first = request(http);
+    await harness.navigateByUrl('/statistics?range=week');
+    expect(first.cancelled).toBe(true);
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    const previous = request(http);
+    await harness.navigateByUrl('/statistics?range=year');
+    expect(previous.cancelled).toBe(true);
+    const year = request(http);
+    await harness.navigateByUrl('/elsewhere');
+    expect(year.cancelled).toBe(true);
+    await harness.navigateByUrl(REPORT_ROUTE);
+    const returned = request(http);
+    expect(returned.request.params.get('bodyDateFrom')).toBe(FROM_DAY);
+    expect(returned.request.params.get('bodyDateTo')).toBe(TO_DAY);
+    harness.fixture.destroy();
+    expect(returned.cancelled).toBe(true);
+    http.verify();
+});

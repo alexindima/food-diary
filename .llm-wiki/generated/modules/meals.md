@@ -36,18 +36,18 @@ sources:
 | Meals | `RecentItems.Contracts` | `Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs:7` |
 | Meals | `Recipes.Contracts` | `Modules/Meals/Application/Mappings/MealMappings.cs:4` |
 | Meals | `Recipes.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:15` |
-| Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:16` |
+| Meals | `Users.Contracts` | `Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs:22` |
 | Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
 | Cycles | `Meals.Contracts` | `Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs:1` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
-| Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:4` |
+| Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:3` |
 | Export | `Meals.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:2` |
 | Favorites | `Meals.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:2` |
 | Gamification | `Meals.Contracts` | `Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs:4` |
-| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:14` |
+| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:13` |
 | Statistics | `Meals.Contracts` | `Modules/Statistics/Application/Mappings/StatisticsMappings.cs:1` |
-| Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:14` |
-| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs:1` |
+| Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:15` |
+| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:4` |
 | WeeklyGoals | `Meals.Contracts` | `Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs:3` |
 
 ## Source Areas
@@ -89,13 +89,13 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 49
+- Public contract files: 51
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 49
+- Public contract types: 51
 - Interfaces: 14
 - DTO/read-model/projection types: 12
 - Enums: 5
@@ -105,16 +105,18 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `IMealRecognitionReceiptRepository` references `Meal`, `MealRecognitionReceipt` in `Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs`
 - `IMealWriteRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealWriteRepository.cs`
 - `class MealErrors`
+- `class MealModelFactory`
+- `class MealRecognitionOperationKey`
 - `enum AiRecognitionSource`
 - `enum MealAiItemResolution`
 - `enum MealAiSessionStatus`
 - `enum MealItemOrigin`
 - `enum MealType`
-- `interface IAnalysisMealReader`
 - `interface IMealAchievementEvaluationRequest`
 - `interface IMealActivityReadRepository`
 - `interface IMealDailyCalorieReadService`
 - `interface IMealItemDisplayReadService`
+- `interface IMealNutritionByDayReader`
 - `interface IMealNutritionStatisticsReadService`
 - `interface IMealProjectionReadRepository`
 - `interface IMealReadRepository`
@@ -124,9 +126,6 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `interface IMealRepository`
 - `interface IMealSourceSnapshotQuery`
 - `interface IMealWriteRepository`
-- `record AnalysisFood`
-- `record AnalysisMeal`
-- `record AnalysisNutrients`
 - `record GetMealsQuery`
 - `record IsMealRecognitionReservedQuery`
 - `record MealAiItemModel`
@@ -134,7 +133,8 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `record MealAiSessionModel`
 - `record MealAiSessionProjectionReadModel`
 - `record MealDailyCalories`
-- ... 19 more type(s)
+- `record MealDaySummary`
+- ... 21 more type(s)
 
 ## Focused Tests
 

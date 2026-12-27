@@ -1,9 +1,11 @@
+using FoodDiary.Modules.Notifications.Application.Common;
 using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
@@ -111,6 +113,13 @@ public partial class DietologistFeatureTests {
             Hydration: null);
     }
 
+    private static INotificationUserContextService CreateRefreshContext() {
+        INotificationUserContextService context = Substitute.For<INotificationUserContextService>();
+        context.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(call => Result.Success(new NotificationUserContext(call.Arg<UserId>(), HasPassword: true, Language: null)));
+        return context;
+    }
+
     [Fact]
     public async Task DietologistUserContextService_FindByIdAsync_ReturnsProfile() {
         var user = User.Create("dietologist-context@example.com", "hash");
@@ -154,7 +163,7 @@ public partial class DietologistFeatureTests {
     }
 
     private static InviteDietologistCommandHandler CreateInviteHandler(
-        IDietologistInvitationRepository? invitationRepository = null,
+        IDietologistInvitationCreationRepository? invitationRepository = null,
         IDietologistUserContextService? userRepository = null,
         IPasswordHasher? passwordHasher = null,
         IDietologistEmailSender? emailSender = null,
@@ -170,13 +179,14 @@ public partial class DietologistFeatureTests {
             new InMemoryNotificationWriter(resolvedNotificationRepository, new FakeWebPushNotificationSender()),
             new NotificationClientRefreshService(
                 resolvedNotificationRepository,
-                notificationPusher ?? new FakeNotificationPusher()),
+                notificationPusher ?? new FakeNotificationPusher(),
+                CreateRefreshContext()),
             new ImmediatePostCommitActionQueue(),
             dateTimeProvider ?? new StubDateTimeProvider());
     }
 
     private static AcceptInvitationCommandHandler CreateAcceptHandler(
-        IDietologistInvitationRepository? invitationRepository = null,
+        IDietologistInvitationCreationRepository? invitationRepository = null,
         IDietologistUserContextService? userRepository = null,
         IDietologistRoleGrant? userRoleMembershipService = null,
         IPasswordHasher? passwordHasher = null,
@@ -193,12 +203,13 @@ public partial class DietologistFeatureTests {
             new InMemoryNotificationWriter(resolvedNotificationRepository, webPushNotificationSender ?? new FakeWebPushNotificationSender()),
             new NotificationClientRefreshService(
                 resolvedNotificationRepository,
-                notificationPusher ?? new FakeNotificationPusher()),
+                notificationPusher ?? new FakeNotificationPusher(),
+                CreateRefreshContext()),
             new ImmediatePostCommitActionQueue());
     }
 
     private static AcceptInvitationForCurrentUserCommandHandler CreateAcceptCurrentUserHandler(
-        IDietologistInvitationRepository? invitationRepository = null,
+        IDietologistInvitationCreationRepository? invitationRepository = null,
         IDietologistUserContextService? userRepository = null,
         IDietologistRoleGrant? userRoleMembershipService = null,
         INotificationRepository? notificationRepository = null,
@@ -213,12 +224,13 @@ public partial class DietologistFeatureTests {
             new InMemoryNotificationWriter(resolvedNotificationRepository, webPushNotificationSender ?? new FakeWebPushNotificationSender()),
             new NotificationClientRefreshService(
                 resolvedNotificationRepository,
-                notificationPusher ?? new FakeNotificationPusher()),
+                notificationPusher ?? new FakeNotificationPusher(),
+                CreateRefreshContext()),
             new ImmediatePostCommitActionQueue());
     }
 
     private static DeclineInvitationCommandHandler CreateDeclineHandler(
-        IDietologistInvitationRepository? invitationRepository = null,
+        IDietologistInvitationCreationRepository? invitationRepository = null,
         IPasswordHasher? passwordHasher = null,
         INotificationRepository? notificationRepository = null,
         INotificationPusher? notificationPusher = null,
@@ -230,12 +242,13 @@ public partial class DietologistFeatureTests {
             new InMemoryNotificationWriter(resolvedNotificationRepository, webPushNotificationSender ?? new FakeWebPushNotificationSender()),
             new NotificationClientRefreshService(
                 resolvedNotificationRepository,
-                notificationPusher ?? new FakeNotificationPusher()),
+                notificationPusher ?? new FakeNotificationPusher(),
+                CreateRefreshContext()),
             new ImmediatePostCommitActionQueue());
     }
 
     private static DeclineInvitationForCurrentUserCommandHandler CreateDeclineCurrentUserHandler(
-        IDietologistInvitationRepository? invitationRepository = null,
+        IDietologistInvitationCreationRepository? invitationRepository = null,
         IDietologistUserContextService? userRepository = null,
         INotificationRepository? notificationRepository = null,
         INotificationPusher? notificationPusher = null,
@@ -247,13 +260,14 @@ public partial class DietologistFeatureTests {
             new InMemoryNotificationWriter(resolvedNotificationRepository, webPushNotificationSender ?? new FakeWebPushNotificationSender()),
             new NotificationClientRefreshService(
                 resolvedNotificationRepository,
-                notificationPusher ?? new FakeNotificationPusher()),
+                notificationPusher ?? new FakeNotificationPusher(),
+                CreateRefreshContext()),
             new ImmediatePostCommitActionQueue());
     }
 
     private static CreateRecommendationCommandHandler CreateRecommendationHandler(
-        IDietologistInvitationRepository? invitationRepository = null,
-        IRecommendationRepository? recommendationRepository = null,
+        IDietologistInvitationReadRepository? invitationRepository = null,
+        IRecommendationWriteRepository? recommendationRepository = null,
         IDietologistUserContextService? userRepository = null) {
         return new(
             invitationRepository ?? new InMemoryInvitationRepository(),
@@ -361,7 +375,8 @@ public partial class DietologistFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class InMemoryInvitationRepository : IDietologistInvitationRepository {
+    private sealed class InMemoryInvitationRepository :
+        IDietologistInvitationCreationRepository, IDietologistInvitationReadRepository, IDietologistInvitationReadModelRepository {
         public Task<DietologistInvitation?> GetForResponseAsync(DietologistInvitationId id, CancellationToken cancellationToken) =>
             GetByIdAsync(id, asTracking: true, cancellationToken);
 
@@ -386,30 +401,30 @@ public partial class DietologistFeatureTests {
 
         public Task<DietologistInvitationReadModel?> GetByIdReadModelAsync(
             DietologistInvitationId id,
-            CancellationToken ct = default) =>
+            CancellationToken cancellationToken = default) =>
             Task.FromResult(ToReadModel(_invitations.FirstOrDefault(i => i.Id == id)));
 
         public Task<DietologistInvitation?> GetByIdAsync(
             DietologistInvitationId id,
             bool asTracking = false,
-            CancellationToken ct = default) =>
+            CancellationToken cancellationToken = default) =>
             Task.FromResult(_invitations.FirstOrDefault(i => i.Id == id));
 
         public Task<DietologistInvitationReadModel?> GetByClientAndStatusReadModelAsync(
-            UserId clientUserId, DietologistInvitationStatus status, CancellationToken ct = default) =>
+            UserId clientUserId, DietologistInvitationStatus status, CancellationToken cancellationToken = default) =>
             Task.FromResult(ToReadModel(_invitations.FirstOrDefault(i => i.ClientUserId == clientUserId && i.Status == status)));
 
         public Task<DietologistInvitation?> GetByClientAndStatusAsync(
-            UserId clientUserId, DietologistInvitationStatus status, bool asTracking = false, CancellationToken ct = default) =>
+            UserId clientUserId, DietologistInvitationStatus status, bool asTracking = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(_invitations.FirstOrDefault(i => i.ClientUserId == clientUserId && i.Status == status));
 
         public Task<DietologistInvitationReadModel?> GetActiveByClientReadModelAsync(
-            UserId clientUserId, CancellationToken ct = default) =>
+            UserId clientUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult(ToReadModel(_invitations.FirstOrDefault(
                 i => i.ClientUserId == clientUserId && i.Status == DietologistInvitationStatus.Accepted)));
 
         public Task<DietologistInvitation?> GetActiveByClientAsync(
-            UserId clientUserId, bool asTracking = false, CancellationToken ct = default) =>
+            UserId clientUserId, bool asTracking = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(_invitations.FirstOrDefault(
                 i => i.ClientUserId == clientUserId && i.Status == DietologistInvitationStatus.Accepted));
 
@@ -432,19 +447,26 @@ public partial class DietologistFeatureTests {
         }
 
         public Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
-            UserId clientUserId, UserId dietologistUserId, CancellationToken ct = default) =>
+            UserId clientUserId, UserId dietologistUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult(ToReadModel(_invitations.FirstOrDefault(
                 i => i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId
                      && i.Status == DietologistInvitationStatus.Accepted)));
 
         public Task<DietologistInvitation?> GetActiveByClientAndDietologistAsync(
-            UserId clientUserId, UserId dietologistUserId, CancellationToken ct = default) =>
+            UserId clientUserId, UserId dietologistUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult(_invitations.FirstOrDefault(
                 i => i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId
                      && i.Status == DietologistInvitationStatus.Accepted));
 
+        public Task<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>> GetActivePermissionsAsync(
+            UserId dietologistUserId, IReadOnlyCollection<UserId> clientIds, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>>(
+                _invitations.Where(i => i.DietologistUserId == dietologistUserId && clientIds.Contains(i.ClientUserId)
+                                        && i.Status == DietologistInvitationStatus.Accepted)
+                    .ToDictionary(i => i.ClientUserId, i => ToReadModel(i)!.Permissions));
+
         public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(
-            UserId dietologistUserId, CancellationToken ct = default) =>
+            UserId dietologistUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<DietologistInvitationReadModel>>(
                 _invitations.Where(i => i.DietologistUserId == dietologistUserId
                                         && i.Status == DietologistInvitationStatus.Accepted)
@@ -455,7 +477,7 @@ public partial class DietologistFeatureTests {
             UserId dietologistUserId,
             int page,
             int limit,
-            CancellationToken ct = default) =>
+            CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<DietologistInvitationReadModel>>(
                 _invitations.Where(i => i.DietologistUserId == dietologistUserId
                                         && i.Status == DietologistInvitationStatus.Accepted)
@@ -465,24 +487,24 @@ public partial class DietologistFeatureTests {
                     .ToList());
 
         public Task<IReadOnlyList<DietologistInvitation>> GetActiveByDietologistAsync(
-            UserId dietologistUserId, CancellationToken ct = default) =>
+            UserId dietologistUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<DietologistInvitation>>(
                 _invitations.Where(i => i.DietologistUserId == dietologistUserId
                                         && i.Status == DietologistInvitationStatus.Accepted).ToList());
 
         public Task<bool> HasActiveRelationshipAsync(
-            UserId clientUserId, UserId dietologistUserId, CancellationToken ct = default) =>
+            UserId clientUserId, UserId dietologistUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult(_invitations.Any(
                 i => i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId
                      && i.Status == DietologistInvitationStatus.Accepted));
 
-        public Task<DietologistInvitation> AddAsync(DietologistInvitation invitation, CancellationToken ct = default) {
+        public Task<DietologistInvitation> AddAsync(DietologistInvitation invitation, CancellationToken cancellationToken = default) {
             _invitations.Add(invitation);
             Added.Add(invitation);
             return Task.FromResult(invitation);
         }
 
-        public Task UpdateAsync(DietologistInvitation invitation, CancellationToken ct = default) =>
+        public Task UpdateAsync(DietologistInvitation invitation, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
         public static DietologistInvitationReadModel? ToReadModel(DietologistInvitation? invitation) =>
@@ -763,14 +785,15 @@ public partial class DietologistFeatureTests {
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class InMemoryRecommendationRepository : IRecommendationRepository {
+    private sealed class InMemoryRecommendationRepository :
+        IRecommendationReadRepository, IRecommendationReadModelRepository, IRecommendationWriteRepository {
         private readonly List<Recommendation> _recommendations = [];
         public List<Recommendation> Added { get; } = [];
 
         public void Seed(Recommendation recommendation) => _recommendations.Add(recommendation);
 
         public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
-            UserId clientUserId, int limit = 50, int page = 1, CancellationToken ct = default) =>
+            UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<RecommendationReadModel>>(
                 _recommendations.Where(r => r.ClientUserId == clientUserId)
                     .Skip((page - 1) * limit)
@@ -779,12 +802,12 @@ public partial class DietologistFeatureTests {
                     .ToList());
 
         public Task<IReadOnlyList<Recommendation>> GetByClientAsync(
-            UserId clientUserId, int limit = 50, CancellationToken ct = default) =>
+            UserId clientUserId, int limit = 50, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Recommendation>>(
                 _recommendations.Where(r => r.ClientUserId == clientUserId).Take(limit).ToList());
 
         public Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
-            UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken ct = default) =>
+            UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<RecommendationReadModel>>(
                 _recommendations.Where(r => r.DietologistUserId == dietologistUserId && r.ClientUserId == clientUserId)
                     .Skip((page - 1) * limit)
@@ -793,24 +816,24 @@ public partial class DietologistFeatureTests {
                     .ToList());
 
         public Task<IReadOnlyList<Recommendation>> GetByDietologistAndClientAsync(
-            UserId dietologistUserId, UserId clientUserId, int limit = 50, CancellationToken ct = default) =>
+            UserId dietologistUserId, UserId clientUserId, int limit = 50, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Recommendation>>(
                 _recommendations.Where(r => r.DietologistUserId == dietologistUserId && r.ClientUserId == clientUserId)
                     .Take(limit).ToList());
 
         public Task<Recommendation?> GetByIdAsync(
-            RecommendationId id, bool asTracking = false, CancellationToken ct = default) =>
+            RecommendationId id, bool asTracking = false, CancellationToken cancellationToken = default) =>
             Task.FromResult(_recommendations.FirstOrDefault(r => r.Id == id));
 
-        public Task<Recommendation> AddAsync(Recommendation recommendation, CancellationToken ct = default) {
+        public Task<Recommendation> AddAsync(Recommendation recommendation, CancellationToken cancellationToken = default) {
             _recommendations.Add(recommendation);
             Added.Add(recommendation);
             return Task.FromResult(recommendation);
         }
 
-        public Task UpdateAsync(Recommendation recommendation, CancellationToken ct = default) => Task.CompletedTask;
+        public Task UpdateAsync(Recommendation recommendation, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-        public Task<int> GetUnreadCountAsync(UserId clientUserId, CancellationToken ct = default) =>
+        public Task<int> GetUnreadCountAsync(UserId clientUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult(_recommendations.Count(r => r.ClientUserId == clientUserId && !r.IsRead));
 
         private static RecommendationReadModel ToReadModel(Recommendation recommendation) =>
@@ -836,11 +859,8 @@ DietologistLastName: null,
             return Task.FromResult(notification);
         }
 
-        public Task<int> GetUnreadCountAsync(UserId userId, CancellationToken ct = default) =>
-            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead));
-
-        public Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken ct = default) =>
-            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead && string.Equals(n.Type, type, StringComparison.Ordinal)));
+        public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken ct = default) =>
+            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead && !string.Equals(n.Type, excludedType, StringComparison.Ordinal)));
 
         public Task<bool> ExistsAsync(UserId userId, string type, string referenceId, CancellationToken ct = default) =>
             Task.FromResult(_notifications.Any(n => n.UserId == userId && string.Equals(n.Type, type, StringComparison.Ordinal) && string.Equals(n.ReferenceId, referenceId, StringComparison.Ordinal)));
@@ -854,9 +874,9 @@ DietologistLastName: null,
         public Task<IReadOnlyList<Notification>> GetByUserAsync(UserId userId, int limit = 50, CancellationToken ct = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, int limit = 50, CancellationToken ct = default) =>
+        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, string? excludedType, int limit = 50, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<NotificationReadModel>>([.. _notifications
-                .Where(notification => notification.UserId == userId)
+                .Where(notification => notification.UserId == userId && !string.Equals(notification.Type, excludedType, StringComparison.Ordinal))
                 .Take(limit)
                 .Select(notification => new NotificationReadModel(
                     notification.Id.Value,

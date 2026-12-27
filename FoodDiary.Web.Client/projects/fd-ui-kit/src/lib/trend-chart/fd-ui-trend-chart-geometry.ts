@@ -14,18 +14,21 @@ type TrendCategory = {
     highlighted: boolean;
 };
 
-export function trendCategory(category: FdUiBarChartCategory): TrendCategory {
+export function trendCategory(category: FdUiBarChartCategory, separate = false): TrendCategory {
     const segments = category.values.flatMap(({ value, color }) =>
         value === null || !Number.isFinite(value) ? [] : [{ value: Math.max(value, 0), color: color ?? DEFAULT_COLOR }],
     );
-    const total = segments.length > 0 ? segments.reduce((sum, segment) => sum + segment.value, 0) : null;
+    const combined = segments.reduce((acc, segment) => (separate ? Math.max(acc, segment.value) : acc + segment.value), 0);
+    const total = segments.length > 0 ? combined : null;
     const [first = '', second] = category.label.split('\n');
     return {
         total,
         segments: segments.map(({ value, color }) => ({ color, share: total === null || total === 0 ? 0 : (value / total) * PERCENT })),
         caption: second === undefined ? '' : first,
         label: second ?? first,
-        ariaLabel: category.ariaLabel,
+        ariaLabel:
+            category.ariaLabel ??
+            (separate ? [category.label, ...category.values.map(item => `${item.label} ${item.value ?? '—'}`)].join(', ') : undefined),
         highlighted: category.highlighted === true,
     };
 }
@@ -71,4 +74,51 @@ export function trendCurve(data: readonly TrendDatum[]): { line: string; area: s
         }
     }
     return { line, area };
+}
+
+type TrendSeries = {
+    color: string;
+    points: ReadonlyArray<number | null>;
+    marker: 'circle' | 'square' | 'diamond';
+    comparison: boolean;
+};
+
+function trendValue(value: number | null | undefined): number | null {
+    return value !== null && value !== undefined && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+// Index by series before filtering. Missing values must not shift the following series.
+export function trendSeries(
+    categories: readonly FdUiBarChartCategory[],
+    multiple: boolean,
+    comparison: ReadonlyArray<number | null> | null,
+): TrendSeries[] {
+    const series: TrendSeries[] = [];
+    if (comparison !== null) {
+        series.push({
+            color: 'var(--fd-color-text-muted)',
+            points: categories.map((_, index) => trendValue(comparison[index])),
+            marker: 'circle',
+            comparison: true,
+        });
+    }
+    if (multiple) {
+        const markers = ['circle', 'diamond', 'square'] as const;
+        const count = Math.max(0, ...categories.map(category => category.values.length));
+        for (let i = 0; i < count; i++) {
+            series.push({
+                color: categories.find(category => category.values[i]?.color !== undefined)?.values[i]?.color ?? DEFAULT_COLOR,
+                points: categories.map(category => trendValue(category.values[i]?.value)),
+                marker: markers[i % markers.length] ?? 'circle',
+                comparison: false,
+            });
+        }
+    }
+    return series.filter(item => item.points.some(value => value !== null));
+}
+
+export function trendOverlay(series: TrendSeries, maximum: number): TrendSeries & { line: string; levels: ReadonlyArray<number | null> } {
+    const levels = series.points.map(value => (value === null ? null : (value / maximum) * PERCENT));
+    const path = trendCurve(levels.map(level => ({ height: level ?? 0, missing: level === null })));
+    return { ...series, line: path.line, levels };
 }

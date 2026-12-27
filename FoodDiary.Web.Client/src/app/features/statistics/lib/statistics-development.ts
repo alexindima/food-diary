@@ -2,7 +2,7 @@ import { devDay, devRecord } from '../../../shared/development/development-input
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/development/development-tools';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import type { StatisticsFacade } from './statistics.facade';
-import { getQuantizationDays, isNutritionTab, isStatisticsRange, normalizeEndOfDay, normalizeStartOfDay } from './statistics-data-mapper';
+import { isNutritionTab, isStatisticsRange } from './statistics-data-mapper';
 
 function readCustomPeriod(value: Record<string, unknown>): { start: Date; end: Date } | null {
     if (value['dateFrom'] === undefined && value['dateTo'] === undefined) {
@@ -16,6 +16,12 @@ function readCustomPeriod(value: Record<string, unknown>): { start: Date; end: D
     return { start, end };
 }
 
+function reportTotals(statistics: ReturnType<StatisticsFacade['chartStatisticsData']>): { totalCalories: number; trackedDays: number } {
+    return {
+        totalCalories: statistics?.calories.reduce<number>((sum, value) => sum + (value ?? 0), 0) ?? 0,
+        trackedDays: statistics?.mealStructure?.trackedDayCount ?? 0,
+    };
+}
 export function connectStatisticsDevelopmentScreen(facade: StatisticsFacade): void {
     const period = (range: { start: Date; end: Date }): { dateFrom: string; dateTo: string } => ({
         dateFrom: formatDateInputValue(range.start),
@@ -29,16 +35,14 @@ export function connectStatisticsDevelopmentScreen(facade: StatisticsFacade): vo
             const current = applied !== null && JSON.stringify(period(applied)) === JSON.stringify(selected);
             const statistics = facade.chartStatisticsData();
             const available = statistics !== null && current && !facade.isLoading() && !facade.hasLoadError();
+            const { trackedDays, totalCalories } = reportTotals(statistics);
             return {
                 filterFields: ['range', 'dateFrom', 'dateTo', 'nutritionTab'],
                 range: facade.selectedRange(),
                 period: selected,
                 appliedPeriod: applied === null ? null : period(applied),
-                timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
-                quantizationDays: getQuantizationDays(
-                    normalizeStartOfDay(facade.currentRange().start),
-                    normalizeEndOfDay(facade.currentRange().end),
-                ),
+                timeZone: facade.timeZoneId(),
+                quantizationDays: 1,
                 nutritionTab: facade.selectedNutritionTab(),
                 units: { calories: 'kcal', nutrients: 'g', weight: 'kg', waist: 'cm' },
                 loading: facade.isLoading(),
@@ -47,10 +51,13 @@ export function connectStatisticsDevelopmentScreen(facade: StatisticsFacade): vo
                 provenance: facade.requestProvenance(),
                 aggregates: available
                     ? {
-                          ...facade.dashboardCardsView().overview,
-                          totalCalories: statistics.calories.reduce<number>((sum, value) => sum + (value ?? 0), 0),
+                          trackedDays,
+                          periodDays: facade.report().overall.days,
+                          averageCalories: trackedDays > 0 ? totalCalories / trackedDays : null,
+                          calorieGoal: facade.report().overall.goals.calories,
+                          totalCalories,
                           nutrients: statistics.aggregatedNutrients,
-                          mealStructure: facade.dashboardCardsView().mealStructure,
+                          mealStructure: statistics.mealStructure,
                       }
                     : null,
             };

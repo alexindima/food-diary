@@ -60,6 +60,8 @@ export async function runGraphProcess(command, args, options = {}) {
     child.stdout.on('data', read(stdout)); child.stderr.on('data', read(stderr));
     child.on('error', error => { failure ??= error; });
     child.on('close', finish);
+    // ReadToEnd parsers cannot start until the input pipe reaches EOF.
+    if (options.inputSent) child.stdin.once('close', options.inputSent);
     child.stdin.on('error', error => { if (error.code !== 'EPIPE' && error.code !== 'ERR_STREAM_DESTROYED') stop(error); });
     timer = setTimeout(() => stop(new Error(`Graph process timed out after ${timeout}ms.`)), timeout);
     options.signal?.addEventListener('abort', abort, { once: true });

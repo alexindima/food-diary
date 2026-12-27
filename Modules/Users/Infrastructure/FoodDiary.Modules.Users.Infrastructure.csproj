@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj" />
     <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.Users.Application.Abstractions.csproj" />
     <ProjectReference Include="../Application/FoodDiary.Modules.Users.Application.csproj" />
     <ProjectReference Include="../Contracts/FoodDiary.Modules.Users.Contracts.csproj" />

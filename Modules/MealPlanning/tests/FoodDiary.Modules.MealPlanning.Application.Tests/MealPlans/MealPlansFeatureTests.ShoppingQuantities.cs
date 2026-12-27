@@ -58,6 +58,29 @@ public partial class MealPlansFeatureTests {
         Assert.Null(repository.Added);
     }
 
+    [Theory]
+    [InlineData(500_000.02, true)]
+    [InlineData(500_000.03, false)]
+    public async Task GenerateShoppingList_UsesTheCatalogRoundedTotalAcrossDifferentServingSizes(double grams, bool fits) {
+        var plan = MealPlan.CreateCurated("Plan", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
+        var recipe = new MealPlanRecipeSnapshot(RecipeId.New(), "Soup", 2, [new(ProductId: null, grams, "Salt", MeasurementUnit.G, Category: null)]);
+        MealPlanDay day = plan.AddDay(1);
+        day.AddMeal(MealType.Lunch, recipe.Id, servings: 1).SetRecipeSnapshot(recipe);
+        day.AddMeal(MealType.Dinner, recipe.Id, servings: 3).SetRecipeSnapshot(recipe);
+        var repository = new RecordingShoppingListRepository();
+
+        Result<ShoppingListModel> result = await GenerateAsync(plan, repository);
+
+        if (fits) {
+            ShoppingListItemModel item = Assert.Single(ResultAssert.Success(result).Items);
+            Assert.Equal(ShoppingQuantity.MaximumAmount, item.Amount);
+            Assert.Equal(2, item.Sources.Count);
+        } else {
+            ResultAssert.Failure(result, "ShoppingList.InvalidGeneratedQuantity");
+            Assert.Null(repository.Added);
+        }
+    }
+
     private static MealPlan CreatePlanWithIngredient(string name, params double[] amounts) {
         var plan = MealPlan.CreateCurated(name, description: null, DietType.Balanced, 2, targetCaloriesPerDay: null);
         var id = RecipeId.New();

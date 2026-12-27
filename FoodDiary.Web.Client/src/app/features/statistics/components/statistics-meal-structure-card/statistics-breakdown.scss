@@ -1,0 +1,115 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    border-top: var(--fd-border-default);
+    padding-top: var(--fd-space-sm);
+    font-size: var(--fd-text-body-nano-size);
+    gap: var(--fd-space-xs);
+}
+
+.heading,
+.amount,
+.percentage,
+.missing {
+    color: var(--fd-color-text-muted);
+}
+.heading,
+.part strong,
+.percentage,
+.missing span {
+    font-size: var(--fd-text-helper-size);
+}
+strong {
+    color: var(--fd-color-text);
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.missing {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    text-align: center;
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    fd-ui-icon {
+        color: var(--fd-color-primary-500);
+    }
+}
+
+.split {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fd-space-xxs);
+}
+
+.matrix,
+.parts {
+    display: grid;
+    flex: 1;
+}
+
+.matrix {
+    grid-template-rows: repeat(3, 1fr);
+    .macros + .macros {
+        border-top: var(--fd-border-default);
+    }
+    &--line i {
+        border-radius: 0;
+    }
+    &--line :where(.macros):first-child i {
+        border-radius: 50%;
+    }
+    &--line :where(.macros):nth-child(2) i {
+        transform: rotate(45deg);
+    }
+}
+
+.macros {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto 4.25rem;
+    text-align: right;
+    gap: var(--fd-space-xs);
+    > :first-child {
+        text-align: left;
+    }
+    i {
+        display: block;
+        border-radius: var(--fd-space-micro);
+        width: 0.6rem;
+        height: 0.6rem;
+        flex-shrink: 0;
+    }
+}
+.parts {
+    grid-template-rows: repeat(5, 1fr);
+    gap: var(--fd-space-xxs);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.part {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: var(--fd-space-xs);
+    align-items: center;
+    white-space: nowrap;
+    text-align: right;
+    > :first-child {
+        text-align: left;
+    }
+}
+.track {
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    border-radius: var(--fd-radius-pill);
+    height: var(--fd-space-xs);
+    overflow: hidden;
+    i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--tone);
+    }
+}

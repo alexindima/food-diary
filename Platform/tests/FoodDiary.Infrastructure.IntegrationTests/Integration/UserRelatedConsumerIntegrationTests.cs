@@ -68,11 +68,12 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
         var other = User.Create("fasting-other@example.com", "hash");
         DateTime now = DateTime.UtcNow;
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, now.AddDays(-3), "Plan");
+        var otherPlan = FastingPlan.CreateIntermittent(other.Id, FastingProtocol.Fast16Eat8, 16, 8, now.AddDays(-3), "Other");
         context.Users.AddRange(user, other);
-        context.FastingPlans.Add(plan);
+        context.FastingPlans.AddRange(plan, otherPlan);
         var first = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, now.AddHours(-4), 1, 16);
         var second = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, now.AddHours(-2), 2, 16);
-        var missing = FastingOccurrence.Create(plan.Id, other.Id, FastingOccurrenceKind.FastingWindow, now.AddHours(-3), 3, 16);
+        var missing = FastingOccurrence.Create(otherPlan.Id, other.Id, FastingOccurrenceKind.FastingWindow, now.AddHours(-3), 3, 16);
         context.FastingOccurrences.AddRange(second, missing, first);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
@@ -81,7 +82,9 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
             .Returns(Task.FromResult<IReadOnlyDictionary<UserId, UserFastingReminderModel>>(
                 new Dictionary<UserId, UserFastingReminderModel> { [user.Id] = new(6, 10) }));
 
-        IReadOnlyList<FastingActiveOccurrenceModel> rows = await new FastingOccurrenceRepository(context.FastingOccurrences, users).GetActiveAsync();
+        var repository = new FastingOccurrenceRepository(context.FastingOccurrences, users);
+        IReadOnlyList<FastingActiveOccurrenceModel> rows = (await repository.GetNotificationPageAsync(
+            now.AddHours(5), after: null, 256, CancellationToken.None)).Candidates;
 
         Assert.Equal(new[] { first.Id, second.Id }, rows.Select(row => row.Occurrence.Id));
         Assert.All(rows, row => {
@@ -99,10 +102,10 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         IUserFastingReminderReadService users = Substitute.For<IUserFastingReminderReadService>();
         var repository = new FastingOccurrenceRepository(context.FastingOccurrences, users);
-        Assert.Empty(await repository.GetActiveAsync());
+        Assert.Empty((await repository.GetNotificationPageAsync(DateTime.UtcNow, after: null, 256, CancellationToken.None)).Candidates);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetActiveAsync(cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetNotificationPageAsync(DateTime.UtcNow, after: null, 256, cancelled.Token));
         Assert.Empty(users.ReceivedCalls());
         var comments = new RecipeCommentRepository(context.RecipeComments, new UserRelatedDataReadService(context.Users));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => comments.GetPagedReadModelsByRecipeAsync(

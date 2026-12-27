@@ -80,6 +80,43 @@ public sealed partial class SqliteWikiContextSearchTests {
         Assert.DoesNotContain(result.Candidates, item => item.Reasons.Contains(excludedReason, StringComparer.Ordinal));
     }
 
+    [Theory]
+    [InlineData("Stock intake paused TransportException mail broker", "diagnostic subjects with logging evidence", "InboundWorker.cs")]
+    [InlineData("Stock page StockFacade GetStockQueryHandler", "named TypeScript source", "stock.facade.ts")]
+    [InlineData("GetStockQueryHandler stock trends chart", "chart facade in named query module", "stock.facade.ts")]
+    [InlineData("Stock intake scheduled mail broker", "diagnostic subjects with logging evidence", null)]
+    [InlineData("Stock intake paused tests", "diagnostic subjects with logging evidence", null)]
+    [InlineData("GetStockQueryHandler stock trends", "chart facade in named query module", null)]
+    [InlineData("GetUnknownQueryHandler stock chart", "chart facade in named query module", null)]
+    [InlineData("StockFacade template", "named TypeScript source", null)]
+    public async Task SearchAsync_MixedSubjectsRequireLocalEvidence(string query, string reason, string? expectedFile) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','handler','Modules/Stock/Application/Queries/GetStock/GetStockQueryHandler.cs','','csharp','GetStockQueryHandler',''),
+                ('code','facade','FoodDiary.Web.Client/features/stock/stock.facade.ts','','typescript','StockFacade Stock Facade',''),
+                ('code','consumer','FoodDiary.Web.Client/features/map/stock.facade.ts','','typescript','MapFacade' || char(10) || 'StockFacade',''),
+                ('code','other','FoodDiary.Web.Client/features/map/map.facade.ts','','typescript','MapFacade Map Facade',''),
+                ('code','worker','Services/InboundWorker.cs','','csharp','InboundWorker','Stock Intake LogWarning'),
+                ('code','helper','Services/Scheduler.cs','','csharp','Scheduler','Stock Intake'),
+                ('code','sender','Services/OutboundWorker.cs','','csharp','OutboundWorker','Stock Shipping LogError'),
+                ('code','test','Services/tests/WorkerTests.cs','','csharp','WorkerTests','Stock Intake LogWarning');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 10, "Any", module: null, scopePaths: null, CancellationToken.None, "fixture-change-set");
+        Assert.NotEmpty(result.Candidates);
+        if (expectedFile is null) {
+            Assert.DoesNotContain(result.Candidates, item => item.Reasons.Contains(reason, StringComparer.Ordinal));
+            return;
+        }
+        WikiContextSearchCandidate owner = Assert.Single(result.Candidates, item => item.Reasons.Contains(reason, StringComparer.Ordinal));
+        Assert.Equal(expectedFile, Path.GetFileName(owner.Path));
+        Assert.DoesNotContain("/map/", owner.Path, StringComparison.Ordinal);
+        Assert.Contains(owner, result.Candidates.Take(2));
+    }
+
     private void SeedArtifactSources() => ExecuteBatchFixtureSql("""
         DELETE FROM context_search;
         DELETE FROM context_search_identity;

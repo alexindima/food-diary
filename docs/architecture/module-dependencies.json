@@ -6,7 +6,6 @@
       "Ai",
       "AiPromptTemplates",
       "Billing",
-      "BodyMetrics",
       "ContentReports",
       "DailyAdvices",
       "EmailTemplates",
@@ -104,7 +103,9 @@
       "Gamification",
       "Users"
     ],
-    "Marketing": ["Users"],
+    "Marketing": [
+      "Users"
+    ],
     "MealPlanning": [
       "Products",
       "Users"
@@ -173,7 +174,6 @@
       "Ai",
       "AiPromptTemplates",
       "Billing",
-      "BodyMetrics",
       "ContentReports",
       "DailyAdvices",
       "EmailTemplates",
@@ -271,7 +271,9 @@
       "Gamification",
       "Users"
     ],
-    "Marketing": ["Users"],
+    "Marketing": [
+      "Users"
+    ],
     "MealPlanning": [
       "Products",
       "Users"

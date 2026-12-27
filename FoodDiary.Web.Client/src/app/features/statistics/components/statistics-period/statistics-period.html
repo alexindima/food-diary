@@ -1,0 +1,45 @@
+<fd-ui-segmented-toggle
+    appearance="soft"
+    [ariaLabel]="'COMMON.PERIOD' | translate"
+    [options]="tabs"
+    [selectedValue]="active()"
+    [fullWidth]="true"
+    [stackOnNarrow]="false"
+    [wrapOnNarrow]="true"
+    (selectedValueChange)="choose($event)"
+    (optionReselected)="reselect($event)"
+/>
+@if (editing()) {
+    <div class="dates">
+        <fd-ui-date-input
+            manualInputFormat="localized"
+            [formField]="fields.start"
+            [allowManualInput]="true"
+            [allowYearSelection]="true"
+            [latestDate]="facade.today()"
+            [label]="'STATISTICS.CUSTOM_RANGE_FROM_LABEL' | translate"
+            (manualInputInvalidChange)="invalidStart.set($event)"
+        />
+        <fd-ui-date-input
+            manualInputFormat="localized"
+            [formField]="fields.end"
+            [allowManualInput]="true"
+            [allowYearSelection]="true"
+            [latestDate]="facade.today()"
+            [label]="'STATISTICS.CUSTOM_RANGE_TO_LABEL' | translate"
+            (manualInputInvalidChange)="invalidEnd.set($event)"
+        />
+        <div class="actions fd-row fd-gap-xs">
+            <fd-ui-button fill="outline" variant="secondary" (click)="editing.set(false)">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
+            <fd-ui-button
+                [disabled]="error() !== null"
+                [disabledReason]="error() === null ? null : (error() ?? '' | translate)"
+                (click)="apply()"
+                >{{ 'STATISTICS.DATES.APPLY' | translate }}</fd-ui-button
+            >
+        </div>
+    </div>
+    @if (error(); as message) {
+        <p class="error fd-ui-body-sm" role="alert">{{ message | translate }}</p>
+    }
+}

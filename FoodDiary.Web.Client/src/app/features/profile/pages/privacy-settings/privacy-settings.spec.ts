@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of } from 'rxjs';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -27,7 +28,8 @@ const state = signal<UserPrivacyState>({
 const privacy = {
     state,
     busy: signal(false),
-    failed: signal(false),
+    actionFailed: signal(false),
+    loadFailed: signal(false),
     needsReload: signal(false),
     loadAsync: vi.fn(),
     chooseAsync: vi.fn(),
@@ -54,6 +56,9 @@ async function setupAsync(marketingAttributionEnabled = true): Promise<void> {
         marketingAcceptedAtUtc: null,
     }));
     privacy.loadAsync.mockResolvedValue(state());
+    privacy.actionFailed.set(false);
+    privacy.loadFailed.set(false);
+    privacy.needsReload.set(false);
     privacy.chooseAsync.mockResolvedValue(true);
     marketing.currentDecision.set(null);
     marketing.accountSyncFailed.set(false);
@@ -144,13 +149,46 @@ it('offers a retry for the cycle profile without blocking account actions', asyn
     cycle.failed.set(true);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('PRIVACY_CHOICES.CYCLE_LOAD_ERROR');
+    const toasts = TestBed.inject(FdUiToastService);
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    expect(toast).toMatchObject({ message: 'PRIVACY_CHOICES.CYCLE_LOAD_ERROR', action: 'ERRORS.RETRY', duration: 0 });
+    expect(root.textContent).not.toContain('PRIVACY_CHOICES.CYCLE_LOAD_ERROR');
     expect(root.querySelector('fd-privacy-cycle-data')).toBeNull();
-    click('ERRORS.RETRY');
+    toasts.triggerAction(toast.id);
     expect(cycle.retry).toHaveBeenCalledOnce();
+    expect(privacy.loadAsync).toHaveBeenCalledOnce();
     click('PRIVACY_CHOICES.DOWNLOAD');
     expect(privacy.downloadAsync).toHaveBeenCalledOnce();
     await fixture.whenStable();
+});
+
+it('updates one retry toast for staggered failures and dismisses only its own toast on navigation', async () => {
+    await setupAsync();
+    const toasts = TestBed.inject(FdUiToastService);
+    cycle.failed.set(true);
+    fixture.detectChanges();
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    privacy.loadFailed.set(true);
+    fixture.detectChanges();
+    expect(toasts.toasts()).toMatchObject([{ id: toast.id, message: 'PRIVACY_CHOICES.LOAD_ERROR' }]);
+    toasts.info('Unrelated');
+    fixture.destroy();
+    toasts.triggerAction(toast.id);
+    expect(cycle.retry).not.toHaveBeenCalled();
+    expect(privacy.loadAsync).toHaveBeenCalledOnce();
+    expect(toasts.toasts().filter(item => !item.leaving)).toMatchObject([{ message: 'Unrelated' }]);
+});
+
+it('keeps the notice version warning visible instead of a generic action error', async () => {
+    await setupAsync();
+    privacy.needsReload.set(true);
+    privacy.actionFailed.set(true);
+    fixture.detectChanges();
+    expect(TestBed.inject(FdUiToastService).toasts()).toMatchObject([
+        { message: 'PRIVACY_CHOICES.RELOAD', appearance: 'warning', duration: 0 },
+    ]);
 });
 
 it('shows the two consent choices independently and keeps data actions available', async () => {

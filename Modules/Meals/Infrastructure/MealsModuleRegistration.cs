@@ -26,6 +26,8 @@ public static class MealsModuleRegistration {
         services.AddScoped<IAnalysisMealReader>(static provider => new AnalysisMealReader(
             provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider),
             provider.GetRequiredService<IReadSnapshotExecutor>()));
+        services.AddScoped<IMealNutritionByDayReader>(static provider => new MealNutritionByDayReader(
+            provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IMealNutritionStatisticsReadService>(static provider => new MealNutritionStatisticsReadService(
             provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IMealRepository>(static provider => new MealRepository(

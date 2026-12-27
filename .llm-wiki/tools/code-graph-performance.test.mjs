@@ -364,6 +364,16 @@ test('batch metadata and rows share one snapshot; next batch sees committed chan
   }
 });
 
+test('a one-shot parser signals once when the complete request has reached stdin', async () => {
+  const input = 'x'.repeat(256 * 1024);
+  let submitted = 0;
+  const result = await runGraphProcess(process.execPath,
+    ['-e', "process.stdout.write(String(require('node:fs').readFileSync(0).length))"],
+    { input, inputSent: () => submitted++ });
+  assert.equal(submitted, 1);
+  assert.equal(result, String(input.length));
+});
+
 test('child failures preserve stdout start, stderr and exit status', async () => {
   await assert.rejects(runGraphProcess(process.execPath, ['-e',
     "process.stdout.write('COMPILER_ERROR_START\\n' + 'x'.repeat(20000)); process.stderr.write('STDERR_END'); process.exitCode=7;",

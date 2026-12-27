@@ -20,7 +20,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         (UserId dietologistUserId, UserId clientUserId) = await AddCollaborationUsersAsync(context);
 
-        var repository = new RecommendationRepository(context.Recommendations, new RecommendationReadService(context));
+        var repository = new RecommendationRepository(context.Recommendations);
+        var readModels = new RecommendationReadService(context);
         Recommendation recommendation = await repository.AddAsync(Recommendation.Create(dietologistUserId, clientUserId, "More protein"));
         await context.SaveChangesAsync();
         Recommendation? tracked = await repository.GetByIdAsync(recommendation.Id, asTracking: true);
@@ -30,9 +31,9 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         await context.SaveChangesAsync();
 
         Assert.NotNull(await repository.GetByIdAsync(recommendation.Id));
-        Assert.Single(await repository.GetByClientReadModelsAsync(clientUserId, limit: 5));
+        Assert.Single(await readModels.GetByClientReadModelsAsync(clientUserId, limit: 5));
         Assert.Single(await repository.GetByClientAsync(clientUserId, limit: 5));
-        Assert.Single(await repository.GetByDietologistAndClientReadModelsAsync(dietologistUserId, clientUserId, limit: 5));
+        Assert.Single(await readModels.GetByDietologistAndClientReadModelsAsync(dietologistUserId, clientUserId, limit: 5));
         Assert.Single(await repository.GetByDietologistAndClientAsync(dietologistUserId, clientUserId, limit: 5));
         Assert.Equal(0, await repository.GetUnreadCountAsync(clientUserId));
     }
@@ -44,7 +45,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
 
         DbContextOptionsBuilder<DietologistDbContext> options = new DbContextOptionsBuilder<DietologistDbContext>().UseNpgsql(context.Database.GetDbConnection());
         await using var owned = new DietologistDbContext(options.Options);
-        var repository = new DietologistInvitationRepository(owned, new DietologistInvitationReadService(context));
+        var repository = new DietologistInvitationRepository(owned);
+        var readModels = new DietologistInvitationReadService(context);
         var invitation = DietologistInvitation.Create(
             clientUserId,
             "dietologist@example.com",
@@ -77,10 +79,10 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         Assert.False(saved.ShareMeals);
         Assert.Equal(dietologistUserId, saved.DietologistUserId);
         Assert.NotNull(await repository.GetActiveByClientAsync(clientUserId, asTracking: true));
-        Assert.NotNull(await repository.GetActiveByClientAndDietologistReadModelAsync(clientUserId, dietologistUserId));
+        Assert.NotNull(await readModels.GetActiveByClientAndDietologistReadModelAsync(clientUserId, dietologistUserId));
         Assert.NotNull(await repository.GetActiveByClientAndDietologistAsync(clientUserId, dietologistUserId));
         Assert.True(await repository.HasActiveRelationshipAsync(clientUserId, dietologistUserId));
-        Assert.Single(await repository.GetActiveByDietologistReadModelsAsync(dietologistUserId));
+        Assert.Single(await readModels.GetActiveByDietologistReadModelsAsync(dietologistUserId));
         Assert.Single(await repository.GetActiveByDietologistAsync(dietologistUserId));
         Assert.NotNull(await repository.GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Accepted));
 
@@ -95,7 +97,7 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
             DietologistPermissions.AllEnabled));
         await owned.SaveChangesAsync();
 
-        DietologistInvitationReadModel? pendingReadModel = await repository.GetByClientAndStatusReadModelAsync(
+        DietologistInvitationReadModel? pendingReadModel = await readModels.GetByClientAndStatusReadModelAsync(
             pendingClient.Id,
             DietologistInvitationStatus.Pending);
         Assert.NotNull(pendingReadModel);

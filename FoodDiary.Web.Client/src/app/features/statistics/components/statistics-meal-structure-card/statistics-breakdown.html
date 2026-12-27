@@ -1,0 +1,43 @@
+@if (missing()) {
+    <div class="missing">
+        <fd-ui-icon size="lg" [name]="water() ? 'water_drop' : 'restaurant'" />
+        <strong>{{ (water() ? 'STATISTICS.PANELS.NO_WATER' : 'STATISTICS.PANELS.NO_FOOD') | translate }}</strong>
+        <span>{{ 'STATISTICS.PANELS.EXCLUDED' | translate }}</span>
+    </div>
+} @else if (data().metric === 'macros') {
+    <div class="macros heading">
+        <span>{{ 'STATISTICS.PANELS.NUTRIENT' | translate }}</span>
+        <span>{{ 'STATISTICS.PANELS.VS_GOAL' | translate }}</span>
+        <span>{{ 'STATISTICS.PANELS.KCAL_SHARE' | translate }}</span>
+    </div>
+    <div class="matrix" [class.matrix--line]="data().mode === 'line'">
+        @for (row of macros(); track row.key) {
+            <div class="macros">
+                <span class="fd-row fd-align-center fd-gap-xs"
+                    ><i aria-hidden="true" [style.background]="row.color"></i>{{ row.label | translate }}</span
+                >
+                <span class="amount"
+                    ><strong>{{ row.value }}</strong> / {{ row.goal }} {{ 'GENERAL.UNITS.G' | translate }}</span
+                >
+                <strong>{{ row.portion }}</strong>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="split heading">
+        <span>{{ (water() ? 'STATISTICS.PANELS.BY_TIME' : 'STATISTICS.PANELS.BY_MEAL') | translate }}</span>
+        <span>{{ title() | translate }}</span>
+    </div>
+    <div class="parts">
+        @for (row of rows(); track row.label) {
+            <div class="part" [style.--tone]="row.color">
+                <span>{{ row.label | translate }}</span>
+                <span class="track" aria-hidden="true"><i [style.width.%]="row.percent"></i></span>
+                <span class="percentage">{{ row.portion }}</span>
+                <strong>{{ row.value }} {{ unit() | translate }}</strong>
+            </div>
+        } @empty {
+            <div class="missing">{{ 'STATISTICS.PANELS.NO_DETAILS' | translate }}</div>
+        }
+    </div>
+}

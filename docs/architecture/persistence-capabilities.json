@@ -223,11 +223,13 @@
     "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "call:MealPlanIngredientGraph.Expand",
+        "call:MealPlanRecipeIngredientSnapshot.ParsePublicUnit",
         "entity:MealPlan",
         "entity:Product",
         "entity:Recipe"
       ],
-      "reason": "Viewer-scoped no-tracking recipe roots, reachable nested recipe batches and ingredient product joins; inaccessible recipe branches are excluded and inaccessible products retain only author-published descriptions. Immutable snapshots are assembled and nested servings are scaled after projection. MealPlanning owns aggregate hydration and writes."
+      "reason": "Viewer-scoped no-tracking recipe roots, reachable nested recipe batches and ingredient product joins; inaccessible recipe branches are excluded and inaccessible products retain only author-published descriptions. Immutable snapshots are assembled and nested servings are scaled after projection. MealPlanning owns aggregate hydration and writes. ParsePublicUnit and Expand operate on detached values and bounded recipe nodes without mutating any entity."
     },
     "Modules/MealPlanning/Infrastructure/ModuleRegistration.cs": {
       "module": "MealPlanning",
@@ -322,7 +324,7 @@
         "entity:Meal"
       ],
       "reason": "Meals owns the unchanged user advisory lock and intermediate shared unit-of-work flush for the new Meal xmin. Host IModuleTransactionCoordinator owns clean entry, retry/reset, save and commit including the receipt; no external provider or foreign aggregate writes.",
-      "technicalSourceSha256": "0bb3d362bab828cc618ff7fbff34c7674ebe702c1e1a42b57bf9eee77b345560"
+      "technicalSourceSha256": "44763ca32840716454071cb294624eafda85f5c984c728dd08596591c854ff50"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramOperationStore.cs": {
       "module": "Identity",
@@ -333,7 +335,7 @@
         "write:TelegramOperation"
       ],
       "reason": "Identity-owned Telegram operation journal. Parameterized insert deduplicates bot/update pairs. Conditional updates enforce leases and cancellation. Resumption compares the protected checkpoint within the current bot, user and security version and invalidates the previous lease. Pending payloads and checkpoints are protected per operation. Terminal content is erased immediately; bounded bot-scoped cleanup removes legacy completed content while retaining deduplication identities. User cancellation clears terminal content too. No foreign aggregate access or shared SaveChanges. Diary transfer checks for pending operations using the exact source owner.",
-      "technicalSourceSha256": "8727a012ac5fd8cc752103ff35a38b3ca4957711f050aeca0c58c663e9da75e7"
+      "technicalSourceSha256": "5ad95a40e3980252e211109a218137df3c7592946cce15d2b6be759ad077ec0d"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/PasskeyStore.cs": {
       "module": "Identity",
@@ -678,7 +680,7 @@
         "write:DietologistInvitation"
       ],
       "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation responses, revocations and permission updates per client. Creation expires stale offers before replacing them in the same transaction.",
-      "technicalSourceSha256": "6b315fa41097ca305a7a62c1dcbe10afcdc98190cdb54ecbb75324fe5a238e8d"
+      "technicalSourceSha256": "80b18f7fa5d7c7700d50d407c36298302f1fb3b480f050f821a2007092c16638"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -954,7 +956,7 @@
         "tracked:UserRefreshTokenSession"
       ],
       "reason": "Identity binds session and login-event repositories to the live shared transaction and preserves scoped aliases.",
-      "technicalSourceSha256": "04c19edcf69896e29682b3669303e862de365db4439c3586746387ada86764ab"
+      "technicalSourceSha256": "7e13a2ff111206ea96428013983dea69afcf82ab5bf3756bdb4439371e947fe8"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramAssertionReplayGuard.cs": {
       "module": "Identity",
@@ -1113,12 +1115,13 @@
     "Modules/MealPlanning/Infrastructure/Persistence/MealPlans/MealPlanRepository.cs": {
       "module": "MealPlanning",
       "capabilities": [
+        "call:MealPlanIngredientBudget.TryReserve",
         "call:MealPlanMeal.SetRecipeSnapshot",
         "entity:MealPlan",
         "tracked:MealPlan",
         "write:MealPlan"
       ],
-      "reason": "Own MealPlan set only; recipe/product reads are delegated through immutable composition port."
+      "reason": "Own MealPlan set only. The ingredient budget limits work over detached recipe projections before snapshot updates."
     },
     "Modules/MealPlanning/Infrastructure/Persistence/ShoppingLists/ShoppingListRepository.cs": {
       "module": "MealPlanning",
@@ -1195,7 +1198,7 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned context and supplies owner sets. The worker retains its shared scope guard and checks pending personal reminders through a read-only eligibility port. Replay and purge retain shared transaction coordination.",
-      "technicalSourceSha256": "9378196c5f6ae236197878c639975576c92405392ad8ee1635a1068aa8d8a5fe"
+      "technicalSourceSha256": "7f6c9c6baa5b8435f85298eed164e92c341b64cf90ad8adfb153824cdba84af1"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1437,12 +1440,9 @@
       "capabilities": [
         "entity:Role",
         "entity:User",
-        "entity:UserActivity",
-        "entity:UserRole",
-        "tracked:User",
-        "tracked:UserRole"
+        "entity:UserRole"
       ],
-      "reason": "Users-owned administrative projections and existing role materialization include separate preferences and nutrition scalar state. Caller retains authorization; no save or foreign write."
+      "reason": "Detached Users administrative state, role projection and dashboard summary. Admin composition owns list paging and detail joins."
     },
     "Modules/Users/Infrastructure/Persistence/Users/UserCleanupService.cs": {
       "module": "Users",
@@ -1662,7 +1662,7 @@
         "write:FoodRecognitionJob"
       ],
       "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. A fresh server-generated ClaimId is committed with Running. Both values fence checkpoints and completion against old workers even when a deleted job ID is reused. Maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "71442658e56293335dce54e03a64af22cde2422d0bc7efdb15ec12b65c2cc4bf"
+      "technicalSourceSha256": "c42b975d5f4ae17f687287c4fbba5a62bff67fc1b41d0ce5d135ed67f415c964"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",
@@ -1936,7 +1936,7 @@
         "tracked:RecommendationTemplate"
       ],
       "reason": "Creates the owner runtime context and supplies only Dietologist sets to repositories.",
-      "technicalSourceSha256": "6fdae1c92d0ea2c90101fa644429ec66e93cde8182ef73c8f942a6fa6343af18"
+      "technicalSourceSha256": "e3af3179a3e0d91520a5cd35bda54e304afef7966ce670d7759daaa489b33802"
     },
     "FoodDiary.ReadModel.Composition/Meals/MealSourceSnapshotQuery.cs": {
       "module": "ReadModelComposition",
@@ -1956,7 +1956,7 @@
         "tracked:Meal"
       ],
       "reason": "Compose the owner context and narrow repositories; synchronize owner queries with the live IModuleTransactionCoordinator transaction, including after intermediate recognition flush.",
-      "technicalSourceSha256": "9127fc1a87961f359d3657f01f9e31a9a238f6d909e7f67047409c93fd1faeea"
+      "technicalSourceSha256": "a8b3728d1ea72891e8a9ecf83d9d46b6d84f456166345a53b8892308dfa24eb8"
     },
     "FoodDiary.ReadModel.Composition/Notifications/PersonalReminderReader.cs": {
       "module": "Notifications",
@@ -2110,7 +2110,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "867e082b1a57ea604d2352c5464068596559703dfd7cc356e4f8302e99a7c5d5"
+      "technicalSourceSha256": "67a340170388ce2503f4bfaa41153e306cb2247b6cdaf327ee9254cfcf9af946"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",
@@ -2451,7 +2451,7 @@
       "capabilities": [
         "context:CreateModuleContext"
       ],
-      "reason": "The shared context factory creates the dedicated rollout context in the caller’s transaction.",
+      "reason": "The shared context factory creates the dedicated rollout context in the callerâ€™s transaction.",
       "technicalSourceSha256": "5cadbfb1ac242177175153aa697ddb4a674362060c4ed3b0a4f7bf273aca79b3"
     },
     "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs": {
@@ -2523,6 +2523,29 @@
         "entity:EmailLoginChallenge"
       ],
       "reason": "Check the current mailbox digest, proof identity, attempts and expiry before each queued code delivery."
+    },
+    "FoodDiary.ReadModel.Composition/Admin/AdminUserDetailReader.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:User",
+        "entity:UserPreferences",
+        "entity:WeightEntry"
+      ],
+      "reason": "Read-only account, preferences and latest weight for one account. The same bounded snapshot includes Premium and activity through existing read ports."
+    },
+    "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionByDayReader.cs": {
+      "module": "Meals",
+      "capabilities": [
+        "entity:Meal"
+      ],
+      "reason": "Owner-filtered, no-tracking daily nutrition totals across a bounded set of local day intervals."
+    },
+    "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.Confirmation.cs": {
+      "module": "Users",
+      "capabilities": [
+        "entity:UserPreferences"
+      ],
+      "reason": "Read only the confirmation and preference scalars for the requested account through the Users profile projector."
     }
   }
 }

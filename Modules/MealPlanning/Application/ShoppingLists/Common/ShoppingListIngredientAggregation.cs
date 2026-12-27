@@ -1,0 +1,87 @@
+using System.Globalization;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Common;
+using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
+using FoodDiary.Modules.MealPlanning.Domain.Enums;
+using FoodDiary.Results;
+
+namespace FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
+
+internal sealed class ShoppingListIngredientAggregation {
+    private readonly MealPlanIngredientBudget _budget = new();
+    private readonly Dictionary<ShoppingListIngredientKey, Item> _measured = [];
+    private readonly List<Item> _items = [];
+
+    // Publication uses the same quantities and limits, without allocating a source for every serving.
+    public Error? Add(MealPlanRecipeSnapshot recipe, int servings, CancellationToken cancellationToken,
+        (MealPlanDay Day, MealPlanMeal Meal)? source = null) {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (recipe.IngredientStatus != RecipeIngredientStatus.Complete) {
+            return recipe.IngredientStatus == RecipeIngredientStatus.TooManyItems
+                ? ShoppingListInputLimits.TooManyItems
+                : ShoppingListInputLimits.RecipeGraphTooComplex;
+        }
+        if (!_budget.TryReserve(recipe.Ingredients.Count)) {
+            return MealPlanErrors.TooManyIngredientUses;
+        }
+
+        foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Ingredients) {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (ingredient.IsText) {
+                // Literal notes occur once per use and have no numerical basis for scaling.
+                if (_items.Count >= ShoppingListInputLimits.ItemsMaxCount) {
+                    return ShoppingListInputLimits.TooManyItems;
+                }
+                _items.Add(new Item(ingredient));
+                continue;
+            }
+
+            double amount = GeneratedShoppingQuantity.Scale(ingredient.Amount, servings, recipe.Servings);
+            if (!GeneratedShoppingQuantity.IsValidSource(amount)) {
+                return ShoppingListErrors.InvalidGeneratedQuantity;
+            }
+            var key = ShoppingListIngredientKey.From(ingredient);
+            if (!_measured.TryGetValue(key, out Item? item)) {
+                if (_items.Count >= ShoppingListInputLimits.ItemsMaxCount) {
+                    return ShoppingListInputLimits.TooManyItems;
+                }
+                item = new Item(ingredient);
+                _measured.Add(key, item);
+                _items.Add(item);
+            }
+            item.Total += amount;
+            if (!double.IsFinite(item.Total) ||
+                (ingredient.BaseUnit.HasValue && !GeneratedShoppingQuantity.IsValidItem(GeneratedShoppingQuantity.Round(item.Total)))) {
+                return ShoppingListErrors.InvalidGeneratedQuantity;
+            }
+
+            if (source is { } origin) {
+                item.Sources.Add(new ShoppingListCreationSource(
+                    origin.Day.MealPlanId, origin.Meal.Id, recipe.Id, recipe.Name, origin.Day.DayNumber, origin.Meal.MealType.ToString(),
+                    GeneratedShoppingQuantity.Round(amount), ingredient.BaseUnit));
+            }
+        }
+        return null;
+    }
+
+    public IReadOnlyList<ShoppingListCreationItem> ToItems() =>
+        [.. _items.Select(static (item, index) => item.ToCreationItem(index))];
+
+    private sealed class Item(MealPlanRecipeIngredientSnapshot ingredient) {
+        public double Total { get; set; }
+        public List<ShoppingListCreationSource> Sources { get; } = [];
+
+        public ShoppingListCreationItem ToCreationItem(int sortOrder) {
+            if (ingredient.IsText) {
+                return new ShoppingListCreationItem(ProductId: null, ingredient.Name, Amount: null, Unit: null, Category: null, sortOrder, [], ingredient.AmountText);
+            }
+
+            double rounded = GeneratedShoppingQuantity.Round(Total);
+            string? note = ingredient.BaseUnit.HasValue || string.IsNullOrWhiteSpace(ingredient.PublishedUnit)
+                ? null
+                : string.Create(CultureInfo.InvariantCulture, $"{rounded} {ingredient.PublishedUnit}");
+            return new ShoppingListCreationItem(ingredient.ProductId, ingredient.Name, ingredient.BaseUnit.HasValue ? rounded : null,
+                ingredient.BaseUnit, ingredient.Category, sortOrder, Sources, note);
+        }
+    }
+}

@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -8,7 +8,7 @@ using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -79,9 +79,7 @@ public sealed class DeleteRecipeCommandHandler(
 
         if (detached.Count > 0) {
             await transactionRunner.FlushImageReferencesAsync(cancellationToken);
-            foreach (ImageAssetId id in detached) {
-                await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
-            }
+            await imageAssetCleanupService.DeleteUnusedAsync(detached, cancellationToken);
         }
 
         return Result.Success();

@@ -29,69 +29,58 @@ sources:
 | Users | `Images.Contracts` | `Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs:3` |
 | Admin | `Users.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:12` |
 | Admin | `Users.Domain.Contracts` | `Modules/Admin/Application/AdminOperations/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommandHandler.cs:18` |
-| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:2` |
+| Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/StartFoodRecognition/StartFoodRecognitionCommandHandler.cs:4` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | AiPromptTemplates | `Users.Domain.Contracts` | `Modules/AiPromptTemplates/Application/Commands/UpsertAiPrompt/UpsertAiPromptCommandHandler.cs:6` |
 | Billing | `Users.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:11` |
 | Billing | `Users.Domain.Contracts` | `Modules/Billing/Application/Commands/CancelSubscription/CancelSubscriptionCommandHandler.cs:13` |
 | BodyMetrics | `Users.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:2` |
 | BodyMetrics | `Users.Domain.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:3` |
-| ContentReports | `Users.Contracts` | `Modules/ContentReports/Application/Commands/CreateContentReport/CreateContentReportCommandHandler.cs:6` |
 | ContentReports | `Users.Domain.Contracts` | `Modules/ContentReports/Application/Commands/CreateContentReport/CreateContentReportCommandHandler.cs:9` |
-| Cycles | `Users.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:1` |
-| Cycles | `Users.Domain.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:10` |
-| DailyAdvices | `Users.Contracts` | `Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs:7` |
+| Cycles | `Users.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:10` |
+| Cycles | `Users.Domain.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:11` |
 | DailyAdvices | `Users.Domain.Contracts` | `Modules/DailyAdvices/Application/Queries/GetDailyAdvice/GetDailyAdviceQueryHandler.cs:9` |
-| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:2` |
+| Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:12` |
 | Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:4` |
-| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs:8` |
+| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:7` |
 | Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs:5` |
 | EmailTemplates | `Users.Domain.Contracts` | `Modules/EmailTemplates/Application/Commands/UpsertEmailTemplate/UpsertEmailTemplateCommandHandler.cs:7` |
-| Exercises | `Users.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:8` |
 | Exercises | `Users.Domain.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:11` |
-| Export | `Users.Contracts` | `Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs:6` |
+| Export | `Users.Contracts` | `Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs:7` |
 | Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:14` |
-| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:7` |
+| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Services/FastingPushEligibility.cs:3` |
 | Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
-| Favorites | `Users.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:1` |
 | Favorites | `Users.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:11` |
 | FeatureRollouts | `Users.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:5` |
 | FeatureRollouts | `Users.Domain.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:7` |
 | Gamification | `Users.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:1` |
 | Gamification | `Users.Domain.Contracts` | `Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs:10` |
-| Hydration | `Users.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:1` |
+| Hydration | `Users.Contracts` | `Modules/Hydration/Application/Queries/GetHydrationDailyTotal/GetHydrationDailyTotalQueryHandler.cs:3` |
 | Hydration | `Users.Domain.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:14` |
 | Identity | `Users.Contracts` | `Modules/Identity/Application/Authentication/Commands/AcquireTelegramOperation/AcquireTelegramOperationCommandHandler.cs:3` |
 | Identity | `Users.Domain.Contracts` | `Modules/Identity/Application/Authentication/Commands/AdminSsoExchange/AdminSsoExchangeCommandHandler.cs:12` |
-| Images | `Users.Contracts` | `Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs:2` |
 | Images | `Users.Domain.Contracts` | `Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs:9` |
-| Lessons | `Users.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:7` |
 | Lessons | `Users.Domain.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:9` |
 | Marketing | `Users.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommandHandler.cs:9` |
 | Marketing | `Users.Domain.Contracts` | `Modules/Marketing/Application/Commands/RecordMarketingAttribution/RecordMarketingAttributionCommand.cs:1` |
-| MealPlanning | `Users.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:7` |
 | MealPlanning | `Users.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:10` |
-| Meals | `Users.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:16` |
+| Meals | `Users.Contracts` | `Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs:22` |
 | Meals | `Users.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:17` |
-| Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:1` |
+| Notifications | `Users.Contracts` | `Modules/Notifications/Application/Commands/ScheduleAdminTestNotification/ScheduleAdminTestNotificationCommandHandler.cs:6` |
 | Notifications | `Users.Domain.Contracts` | `Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs:6` |
-| Products | `Users.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:11` |
 | Products | `Users.Domain.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValuePreparer.cs:9` |
-| RecipeCommunity | `Users.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:8` |
 | RecipeCommunity | `Users.Domain.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:11` |
-| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:11` |
+| Recipes | `Users.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:12` |
 | Recipes | `Users.Domain.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:2` |
-| Statistics | `Users.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:7` |
-| Statistics | `Users.Domain.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:11` |
-| Tdee | `Users.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:5` |
+| Statistics | `Users.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:9` |
+| Statistics | `Users.Domain.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:13` |
+| Tdee | `Users.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:6` |
 | Tdee | `Users.Domain.Contracts` | `Modules/Tdee/Application/Common/CalculationDesiredWeight.cs:1` |
-| Usda | `Users.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:7` |
 | Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
-| Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:3` |
+| Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandHandler.cs:5` |
 | Wearables | `Users.Domain.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:9` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:3` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
-| WeeklyGoals | `Users.Contracts` | `Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommandHandler.cs:5` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:13` |
 | WeeklyGoals | `Users.Domain.Contracts` | `Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommandHandler.cs:11` |
 
 ## Source Areas
@@ -175,35 +164,32 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 156
+- Public contract files: 148
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 156
-- Interfaces: 62
-- DTO/read-model/projection types: 48
+- Public contract types: 148
+- Interfaces: 59
+- DTO/read-model/projection types: 49
 - Enums: 3
-- Exported repository-shaped contracts: 10
-- Contracts referencing domain entities: 7
-- `IUserAdminReadRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserAdminReadRepository.cs`
+- Exported repository-shaped contracts: 9
+- Contracts referencing domain entities: 6
 - `IUserFacebookIdentityRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserFacebookIdentityRepository.cs`
 - `IUserGoogleIdentityRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserGoogleIdentityRepository.cs`
 - `IUserLookupRepository` references `User` in `Modules/Users/Application.Abstractions/Common/IUserLookupRepository.cs`
 - `IUserPremiumActivationService` references `Role`, `User` in `Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs`
 - `IUserRoleCatalogService` references `Role` in `Modules/Users/Application.Abstractions/Common/IUserRoleCatalogService.cs`
 - `IUserWriteRepository` references `User`, `UserRoleAuditEvent` in `Modules/Users/Application.Abstractions/Common/IUserWriteRepository.cs`
-- `class CurrentUserAccessResolver`
 - `class PersonalDataArchiveLimitException`
+- `class UserAdministrationRoles`
 - `class UserAuthenticationErrors`
 - `class UserCalendar`
 - `class UserErrors`
-- `class UserIdParser`
 - `enum UserAccountStatusFilter`
 - `enum UserAdministrationSort`
 - `enum UserPasswordResetIssueStatus`
-- `interface ICurrentUserAccessService`
 - `interface IDietologistRoleGrant`
 - `interface IPendingBodyGoalReader`
 - `interface IPersonalDataArchiveReader`
@@ -215,16 +201,18 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserAccountRestoration`
 - `interface IUserActivityRepository`
 - `interface IUserAdminReadModelRepository`
-- `interface IUserAdminReadRepository`
 - `interface IUserAiProfileReadService`
-- `interface IUserAnalysisAccess`
 - `interface IUserAuthenticationIdentityService`
 - `interface IUserAuthenticationRegistrationService`
 - `interface IUserBillingProfileReadModelRepository`
 - `interface IUserBodyMetricHistoryReadService`
 - `interface IUserCalendarAchievementEvaluationRequest`
 - `interface IUserCalendarProfileReadService`
-- ... 126 more type(s)
+- `interface IUserCleanupService`
+- `interface IUserClientGoalsReadService`
+- `interface IUserCommentAuthorReadService`
+- `interface IUserConfirmationProfileReader`
+- ... 118 more type(s)
 
 ## Extraction Readiness
 
@@ -244,7 +232,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 122 matching test files across 6 layers.
+Showing 30 of 121 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`

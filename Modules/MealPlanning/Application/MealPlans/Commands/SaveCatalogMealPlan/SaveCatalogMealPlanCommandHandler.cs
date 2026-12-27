@@ -4,7 +4,6 @@ using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
-using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Common;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Mappings;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Models;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;
@@ -32,9 +31,7 @@ public sealed class SaveCatalogMealPlanCommandHandler(IMealPlanCatalogRepository
                 string.Join(' ', validation.Errors.Select(error => error.ErrorMessage).Distinct(StringComparer.Ordinal)), Kind: ErrorKind.Validation));
         }
 
-        var occurrences = command.Days.SelectMany(day => day.Meals)
-            .GroupBy(meal => new RecipeId(meal.RecipeId)).ToDictionary(group => group.Key, group => group.ToArray());
-        Guid[] recipeIds = [.. occurrences.Keys.Select(id => id.Value)];
+        Guid[] recipeIds = [.. command.Days.SelectMany(day => day.Meals).Select(meal => meal.RecipeId).Distinct()];
         IReadOnlySet<Guid> publicIds = await recipes.GetPublicIdsAsync(recipeIds, cancellationToken);
         if (recipeIds.Any(id => !publicIds.Contains(id))) {
             return Result.Failure<MealPlanModel>(MealPlanErrors.RecipeUnavailable);
@@ -60,10 +57,11 @@ public sealed class SaveCatalogMealPlanCommandHandler(IMealPlanCatalogRepository
             }
         }
 
+        RecipeId[] requested = [.. recipeIds.Select(id => new RecipeId(id))];
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> snapshots = command.IsPublished
-            ? await composition.GetRecipeSnapshotsAsync(occurrences.Keys, viewerId: null, cancellationToken)
-            : await composition.GetPublicRecipeSummariesAsync(occurrences.Keys, cancellationToken);
-        if (command.IsPublished && ValidatePublication(occurrences, snapshots, cancellationToken) is { } error) {
+            ? await composition.GetRecipeSnapshotsAsync(requested, viewerId: null, cancellationToken)
+            : await composition.GetPublicRecipeSummariesAsync(requested, cancellationToken);
+        if (command.IsPublished && ValidatePublication(command.Days, snapshots, cancellationToken) is { } error) {
             return Result.Failure<MealPlanModel>(error);
         }
 
@@ -82,45 +80,16 @@ public sealed class SaveCatalogMealPlanCommandHandler(IMealPlanCatalogRepository
         return Result.Success(plan.ToModel(snapshots) with { Revision = CatalogMealPlanRevision.Compute(plan) });
     }
 
-    private static Error? ValidatePublication(IReadOnlyDictionary<RecipeId, CatalogMealInput[]> occurrences,
+    private static Error? ValidatePublication(IReadOnlyList<CatalogDayInput> days,
         IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> snapshots, CancellationToken cancellationToken) {
-        var budget = new MealPlanIngredientBudget();
-        var measuredItems = new Dictionary<ShoppingListIngredientKey, double>();
-        int textItems = 0;
-        foreach ((RecipeId id, CatalogMealInput[] meals) in occurrences) {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!snapshots.TryGetValue(id, out MealPlanRecipeSnapshot? recipe)) {
-                return MealPlanErrors.RecipeUnavailable;
-            }
-            if (recipe.IngredientStatus != RecipeIngredientStatus.Complete) {
-                return recipe.IngredientStatus == RecipeIngredientStatus.TooManyItems
-                    ? ShoppingListInputLimits.TooManyItems
-                    : ShoppingListInputLimits.RecipeGraphTooComplex;
-            }
-            if (!budget.TryReserve(recipe.Ingredients.Count, meals.Length)) {
-                return MealPlanErrors.TooManyIngredientUses;
-            }
-            foreach (MealPlanRecipeIngredientSnapshot ingredient in recipe.Ingredients) {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (ingredient.IsText) {
-                    textItems += meals.Length;
-                } else {
-                    var key = ShoppingListIngredientKey.From(ingredient);
-                    double total = measuredItems.GetValueOrDefault(key);
-                    foreach (CatalogMealInput meal in meals) {
-                        double amount = GeneratedShoppingQuantity.Scale(ingredient.Amount, meal.Servings, recipe.Servings);
-                        if (!GeneratedShoppingQuantity.IsValidSource(amount)) {
-                            return ShoppingListErrors.InvalidGeneratedQuantity;
-                        }
-                        total += amount;
-                    }
-                    if (ingredient.BaseUnit.HasValue && !GeneratedShoppingQuantity.IsValidItem(GeneratedShoppingQuantity.Round(total))) {
-                        return ShoppingListErrors.InvalidGeneratedQuantity;
-                    }
-                    measuredItems[key] = total;
+        var ingredients = new ShoppingListIngredientAggregation();
+        foreach (CatalogDayInput day in days.OrderBy(day => day.DayNumber)) {
+            foreach (CatalogMealInput meal in day.Meals) {
+                if (!snapshots.TryGetValue(new RecipeId(meal.RecipeId), out MealPlanRecipeSnapshot? recipe)) {
+                    return MealPlanErrors.RecipeUnavailable;
                 }
-                if (measuredItems.Count + textItems > ShoppingListInputLimits.ItemsMaxCount) {
-                    return ShoppingListInputLimits.TooManyItems;
+                if (ingredients.Add(recipe, meal.Servings, cancellationToken) is { } error) {
+                    return error;
                 }
             }
         }

@@ -8,7 +8,7 @@ using FoodDiary.Modules.RecipeCommunity.Application.RecipeComments.Commands.Upda
 using FoodDiary.Modules.RecipeCommunity.Application.Abstractions.RecipeComments.Common;
 using FoodDiary.Modules.RecipeCommunity.Application.Abstractions.RecipeComments.Models;
 using FoodDiary.Modules.Recipes.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.RecipeCommunity.Application.RecipeComments.Queries.GetRecipeComments;
 using FoodDiary.Modules.RecipeCommunity.Domain.Entities.Recipes;
 

@@ -19,12 +19,18 @@ internal static class RecipePublicationPhotos {
         IImageAssetAccessService imageAccess,
         IReadOnlySet<Guid>? retained,
         CancellationToken cancellationToken) {
-        foreach (Guid id in AssetIds(content)) {
-            Result<ImageAssetReadModel?> image = await imageAccess.ResolveOptionalAsync((ImageAssetId)id, ownerId, cancellationToken);
+        ImageAssetId[] ids = [.. AssetIds(content).Select(id => (ImageAssetId)id)];
+        if (ids.Length == 0) {
+            return Result.Success();
+        }
+        // Recheck all published assets in a fresh read, independent of draft validation.
+        IImageAssetAccessService admission = await imageAccess.PrepareBatchAsync(ids, ownerId, cancellationToken);
+        foreach (ImageAssetId id in ids) {
+            Result<ImageAssetReadModel?> image = await admission.ResolveOptionalAsync(id, ownerId, cancellationToken);
             if (image.IsFailure) {
                 return Result.Failure(image.Error);
             }
-            if (image.Value is null || (!image.Value.IsPrivate && retained?.Contains(id) != true)) {
+            if (image.Value is null || (!image.Value.IsPrivate && retained?.Contains(id.Value) != true)) {
                 return Result.Failure(RecipeErrors.PublicationImageRequiresPrivateUpload);
             }
         }

@@ -213,6 +213,59 @@ public sealed class ProtocolCompactionTests {
     }
 
     [Fact]
+    public void CompactNavigation_LeavesIncidentalIdsInTheDetailedSampleAndKeepsSpecificEvidence() {
+        const string store = "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs";
+        ModuleContractLink reservation = new("Meals", "IsMealRecognitionReservedQuery",
+            "Modules/Meals/Contracts/IsMealRecognitionReservedQuery.cs", [store], ["SharedAiContextIntegrationTests.cs"],
+            ConsumerCount: 1, ConsumerAreaCount: 1);
+        ModuleContractLink user = new("Users", "UserId", "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs",
+            [store, "Reader.cs", "Writer.cs", "Job.cs"], [], ConsumerCount: 868, ConsumerAreaCount: 38);
+        ModuleContractLink image = user with {
+            OwnerModule = "Images", Symbol = "ImageAssetId",
+            DeclarationPath = "Modules/Images/Contracts/ValueObjects/Ids/ImageAssetId.cs", ConsumerCount = 75, ConsumerAreaCount = 6,
+        };
+        ModuleContractLink meal = user with {
+            OwnerModule = "Meals", Symbol = "MealId",
+            DeclarationPath = "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs", ConsumerCount = 20, ConsumerAreaCount = 4,
+        };
+        ModuleContractLink port = user with { Symbol = "IResolveUserId", DeclarationPath = "Modules/Users/Contracts/IResolveUserId.cs" };
+        ModuleContractScope contracts = new(Ready: true, [reservation, user, image, meal, port], Truncated: true,
+            AmbiguousContracts: 1, MatchingContracts: 9);
+        DevelopmentContext context = CreateNavigation(store, contracts, ambiguous: true) with { ExactFileNameMatch = null };
+        DevelopmentContext compact = context.ToCompact();
+        ModuleContractScope result = Assert.IsType<ModuleContractScope>(compact.ModuleContracts);
+        Assert.Multiple(
+            () => Assert.Equal([reservation, meal, port], result.Links),
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(2, result.CompactOmittedLinks),
+            () => Assert.Equal(9, result.MatchingContracts),
+            () => Assert.Equal(1, result.AmbiguousContracts),
+            () => Assert.Contains(compact.RetrievalWarnings, text => text.Contains("includeDetailedContext", StringComparison.Ordinal)),
+            () => Assert.Same(contracts, context.WithoutRawOutput().ModuleContracts),
+            () => Assert.Same(contracts, (context with { NavigationOnly = false }).ToCompact().ModuleContracts));
+    }
+
+    [Fact]
+    public void CompactNavigation_PreservesRequestedIdentifiersAndNeverRemovesTheOnlyEvidence() {
+        const string store = "Modules/Ai/Infrastructure/FoodRecognitionJobStore.cs";
+        ModuleContractLink user = new("Users", "UserId", "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs",
+            [store, "Reader.cs", "Writer.cs", "Job.cs"], [], ConsumerCount: 868, ConsumerAreaCount: 38);
+        ModuleContractLink image = user with {
+            Symbol = "ImageAssetId", OwnerModule = "Images", DeclarationPath = "Modules/Images/Contracts/ValueObjects/Ids/ImageAssetId.cs",
+        };
+        ModuleContractScope ids = new(Ready: true, [user, image], Truncated: true, AmbiguousContracts: 0, MatchingContracts: 2);
+        DevelopmentContext context = CreateNavigation(store, ids) with { ExactFileNameMatch = null };
+        DevelopmentContext named = context with { SqlContextSearch = context.SqlContextSearch! with { QueryTerms = ["userid"] } };
+        DevelopmentContext anchored = context with { ExpandedScopePaths = [image.DeclarationPath, store] };
+        ModuleContractScope single = ids with { Links = [user], MatchingContracts = 1 };
+        Assert.Multiple(
+            () => Assert.Same(ids, context.ToCompact().ModuleContracts),
+            () => Assert.Same(single, (context with { ModuleContracts = single }).ToCompact().ModuleContracts),
+            () => Assert.Equal([user], named.ToCompact().ModuleContracts!.Links),
+            () => Assert.Equal([image], anchored.ToCompact().ModuleContracts!.Links));
+    }
+
+    [Fact]
     public void CompactNavigation_PreservesHandlerDependenciesAndUnfocusedLookups() {
         const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
         const string handler = "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs";

@@ -14,6 +14,8 @@ internal sealed class EfReadSnapshotExecutor(SharedPersistenceDbContext context,
 
     private CancellationToken? _activeSnapshot;
 
+    public Guid? CurrentSnapshotId { get; private set; }
+
     public async Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
         CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(operation);
@@ -47,11 +49,14 @@ internal sealed class EfReadSnapshotExecutor(SharedPersistenceDbContext context,
                     await context.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY", bounded.Token);
                     budgetInterceptor.QueryCount = 0;
                     budgetInterceptor.MaximumQueries = budget.MaximumQueries;
+                    // A retry observes a new database snapshot even when the cancellation token is unchanged.
+                    CurrentSnapshotId = Guid.NewGuid();
                     _activeSnapshot = bounded.Token;
                     try {
                         return await context.Session.WithTransactionAsync(transaction.GetDbTransaction(), () => operation(bounded.Token), bounded.Token);
                     } finally {
                         _activeSnapshot = null;
+                        CurrentSnapshotId = null;
                     }
                 }
             });

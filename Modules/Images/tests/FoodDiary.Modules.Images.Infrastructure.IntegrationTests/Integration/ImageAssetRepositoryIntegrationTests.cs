@@ -1,7 +1,9 @@
 using System.Data.Common;
+using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Infrastructure.Persistence;
 using FoodDiary.Persistence.Abstractions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using NSubstitute;
@@ -113,6 +115,53 @@ public sealed class ImageAssetRepositoryIntegrationTests(PostgresDatabaseFixture
 
         await transaction.CommitAsync();
         Assert.Equal(1, await deleting.ImageAssets.Where(item => item.Id == asset.Id).ExecuteDeleteAsync());
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class AssetReadCounter : DbCommandInterceptor {
+        public List<int> FieldCounts { get; } = [];
+
+        public override ValueTask<DbDataReader> ReaderExecutedAsync(
+            DbCommand command, CommandExecutedEventData eventData, DbDataReader result,
+            CancellationToken cancellationToken = default) {
+            FieldCounts.Add(result.FieldCount);
+            return ValueTask.FromResult(result);
+        }
+    }
+
+    [RequiresDockerFact]
+    public async Task Gallery_OneReadForValidationAndTwoForCleanupRegardlessOfImageCountAsync() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create("gallery-owner@example.test", "hash");
+        var other = User.Create("gallery-other@example.test", "hash");
+        ImageAsset[] assets = [.. Enumerable.Range(0, 10).Select(index => ImageAsset.Create(
+            index == 0 ? other.Id : owner.Id, FormattableString.Invariant($"images/{index}.webp"),
+            FormattableString.Invariant($"https://cdn.example.com/{index}.webp")))];
+        var meal = Meal.Create(owner.Id, new DateTime(2026, 3, 29, 0, 0, 0, DateTimeKind.Utc));
+        meal.AddAiSession(assets[1].Id, AiRecognitionSource.Photo,
+            new DateTime(2026, 3, 29, 10, 0, 0, DateTimeKind.Utc), "analysis", []);
+        writer.AddRange(owner, other, meal);
+        writer.ImageAssets.AddRange(assets);
+        await writer.SaveChangesAsync();
+
+        var counter = new AssetReadCounter();
+        await using var reader = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(writer.Database.GetConnectionString()).AddInterceptors(counter).Options);
+        var repository = new ImageAssetRepository(reader.ImageAssets, new ImageAssetUsageQuery(reader));
+        ImageAssetId[] ids = [.. assets.Select(asset => asset.Id)];
+
+        IReadOnlyList<ImageAssetAccessRow> owned = await repository.GetOwnedAccessRowsAsync(ids, owner.Id, CancellationToken.None);
+        Assert.Equal(4, Assert.Single(counter.FieldCounts));
+        Assert.Equal(9, owned.Count);
+        Assert.DoesNotContain(owned, row => row.Id == assets[0].Id);
+
+        counter.FieldCounts.Clear();
+        IReadOnlyList<ImageAsset> detached = await repository.GetByIdsAsync(ids, CancellationToken.None);
+        IReadOnlySet<ImageAssetId> inUse = await repository.GetInUseIdsAsync(ids, CancellationToken.None);
+        Assert.Equal(10, detached.Count);
+        Assert.Equal(assets[1].Id, Assert.Single(inUse));
+        Assert.Equal(2, counter.FieldCounts.Count);
+        Assert.Empty(reader.ChangeTracker.Entries());
     }
 
     [RequiresDockerFact]

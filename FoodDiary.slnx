@@ -2,6 +2,7 @@
   <Folder Name="/Modules/" />
   <Folder Name="/Modules/Users/">
     <Project Path="Modules/Users/Application.Abstractions/FoodDiary.Modules.Users.Application.Abstractions.csproj" />
+    <Project Path="Modules/Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj" />
     <Project Path="Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj" />
     <Project Path="Modules/Users/Domain/FoodDiary.Modules.Users.Domain.csproj" />
     <Project Path="Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />

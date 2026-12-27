@@ -184,6 +184,7 @@ This catalog carries navigation only; architectural and operational rules remain
 - Notifications persistence model: `Modules/Notifications/PersistenceModel/AGENTS.md`
 - Shared outbox record contract: `Shared/FoodDiary.Outbox.Abstractions/AGENTS.md`
 - Users logical module: `Modules/Users/AGENTS.md`
+- Users access contracts: `Modules/Users/Access.Contracts/AGENTS.md`
 - Users consumer contracts: `Modules/Users/Contracts/AGENTS.md`
 - Users application ports: `Modules/Users/Application.Abstractions/AGENTS.md`
 - Users domain: `Modules/Users/Domain/AGENTS.md`

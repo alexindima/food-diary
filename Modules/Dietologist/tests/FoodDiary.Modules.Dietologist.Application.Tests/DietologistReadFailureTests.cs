@@ -3,7 +3,7 @@ using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientGoals;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetInvitationByToken;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetInvitationForCurrentUser;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;

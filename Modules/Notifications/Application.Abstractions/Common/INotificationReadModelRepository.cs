@@ -6,15 +6,12 @@ namespace FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 public interface INotificationReadModelRepository {
     Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(
         UserId userId,
+        string? excludedType,
         int limit = 50,
         CancellationToken cancellationToken = default);
 
-    Task<int> GetUnreadCountAsync(
+    Task<int> GetVisibleUnreadCountAsync(
         UserId userId,
-        CancellationToken cancellationToken = default);
-
-    Task<int> GetUnreadCountAsync(
-        UserId userId,
-        string type,
+        string? excludedType,
         CancellationToken cancellationToken = default);
 }

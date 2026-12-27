@@ -1,38 +1,86 @@
-<fd-ui-card class="statistics-overview-card">
-    <fd-dashboard-widget-frame [headingLevel]="2" [title]="'STATISTICS.DASHBOARD.OVERVIEW.TITLE' | translate">
-        <div class="fd-stack fd-gap-card-content">
-            <table
-                class="fd-data-table statistics-overview-card__table"
-                [attr.aria-label]="'STATISTICS.DASHBOARD.OVERVIEW.TITLE' | translate"
-            >
-                <thead>
-                    <tr>
-                        <th scope="col">{{ 'STATISTICS.DASHBOARD.BALANCE.NUTRIENT' | translate }}</th>
-                        <th class="fd-data-table__number" scope="col">{{ 'STATISTICS.DASHBOARD.BALANCE.AVERAGE' | translate }}</th>
-                        <th class="fd-data-table__number" scope="col">{{ 'STATISTICS.DASHBOARD.BALANCE.GOAL' | translate }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (row of rows(); track row.key) {
-                        <tr [attr.data-nutrient]="row.key">
-                            <th scope="row">{{ row.labelKey | translate }}</th>
-                            <td class="fd-data-table__number">
-                                {{ row.current | localizedNumber: locale() : 0 : row.fractionDigits }} {{ row.unitKey | translate }}
-                            </td>
-                            <td class="fd-data-table__number fd-ui-text-muted">
-                                @if (row.goal > 0) {
-                                    {{ row.goal | localizedNumber: locale() : 0 : row.fractionDigits }} {{ row.unitKey | translate }}
-                                } @else {
-                                    {{ 'STATISTICS.DASHBOARD.BALANCE.NO_GOAL' | translate }}
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <p class="statistics-overview-card__coverage fd-ui-caption fd-ui-text-muted">
-                {{ 'STATISTICS.DASHBOARD.OVERVIEW.SUMMARY_HINT' | translate: { current: data().trackedDays, total: data().periodDays } }}
-            </p>
+<fd-ui-card class="overview">
+    <div class="overview__content">
+        <svg class="overview__landscape" aria-hidden="true" focusable="false" viewBox="0 0 660 172" preserveAspectRatio="xMaxYMax meet">
+            <g fill="var(--fd-color-amber-300)">
+                <circle cx="552" cy="54" r="47" opacity=".1" />
+                <circle cx="552" cy="54" r="35" opacity=".24" />
+                <circle cx="552" cy="54" r="26" />
+            </g>
+            <g fill="var(--fd-color-primary-500)">
+                <path
+                    d="M0 147 73 127 110 136 181 112 232 130 323 87 351 93 414 49 466 81 492 73 553 104 600 53 660 77V172H0Z"
+                    opacity=".12"
+                />
+                <path d="M353 100 414 49 453 74 427 66 419 72 412 58 390 80 393 70Z" fill="var(--fd-bg-surface-raised)" opacity=".78" />
+                <path d="M0 172 86 158 140 146 215 135 275 119 302 130 382 103 452 80 503 102 541 87 578 99 660 70V172Z" opacity=".22" />
+                <path d="M76 172Q247 141 370 134L464 112 494 120 549 100 596 118 660 85V172Z" opacity=".37" />
+                <path d="M228 172 303 157 390 141 460 137 524 113 575 126 660 99V172Z" opacity=".44" />
+                <path
+                    d="M312 172 392 155 433 146 476 142 521 123 558 132 613 126 660 115V172Z"
+                    fill="var(--fd-color-teal-500)"
+                    opacity=".63"
+                />
+                <path d="M369 172 447 159 519 141 570 136 660 123V172Z" opacity=".66" />
+                <path d="M475 172 544 157 618 148 660 139V172Z" fill="var(--fd-color-primary-600)" opacity=".35" />
+            </g>
+            <path
+                d="M612 128h31l-10-18h5l-8-17h4l-7-21-8 21h4l-9 17h6zM588 136h24l-8-14h4l-7-12h4l-6-15-6 15h3l-6 12h4zM568 143h19l-6-11h3l-5-10h2l-4-11-4 11h2l-5 10h3z"
+                fill="var(--fd-color-text)"
+                opacity=".48"
+            />
+            <path
+                d="M458 44q7-4 13 0 1-7 10-8M492 25q4-2 8 1 1-5 7-6M481 55q4-2 8 0 1-4 7-5"
+                stroke="var(--fd-color-primary-500)"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+            />
+        </svg>
+        <div class="overview__items">
+            @if (loading()) {
+                @for (width of ['58%', '63%', '51%']; track width) {
+                    <div class="overview__item">
+                        <fd-skeleton [width]="width" />
+                        <fd-skeleton width="65%" height="var(--fd-text-display-sm-size)" />
+                        <fd-skeleton width="76%" height="var(--fd-text-helper-size)" />
+                    </div>
+                }
+            } @else {
+                @let info = summary();
+                @let unit = info.unit | translate;
+                @let span = data().overall;
+                <div class="overview__item">
+                    <span>{{ info.label | translate: { metric: info.metric | translate } }}</span>
+                    <strong
+                        >{{ info.value }} <small [hidden]="span.tracked === 0">{{ unit }}</small></strong
+                    >
+                    <span class="overview__note">{{ info.valueNote | translate: { count: span.tracked, total: span.days } }}</span>
+                </div>
+                <div class="overview__item">
+                    <span>{{ 'STATISTICS.PANELS.AVERAGE_TARGET' | translate }}</span>
+                    <strong
+                        >{{ info.goal }} <small [hidden]="info.goalMissing">{{ unit }}</small></strong
+                    >
+                    <span class="overview__note">{{ info.goalNote | translate: { delta: info.delta, unit } }}</span>
+                </div>
+                @if (info.previous; as previous) {
+                    <div class="overview__item">
+                        <span>{{ 'STATISTICS.TREND.COMPARE' | translate }}</span>
+                        <strong
+                            >{{ previous.value }} <small>{{ unit }}</small></strong
+                        >
+                        <span class="overview__note">{{ previous.dates }}</span>
+                    </div>
+                } @else {
+                    <div class="overview__item">
+                        <span>{{ 'STATISTICS.PANELS.RECORDED' | translate }}</span>
+                        <strong
+                            >{{ span.tracked }} <small>{{ 'STATISTICS.PANELS.OF_DAYS' | translate: { total: span.days } }}</small></strong
+                        >
+                        <span class="overview__note">{{ 'STATISTICS.PANELS.COVERAGE' | translate: { percent: info.coverage } }}</span>
+                    </div>
+                }
+            }
         </div>
-    </fd-dashboard-widget-frame>
+    </div>
 </fd-ui-card>

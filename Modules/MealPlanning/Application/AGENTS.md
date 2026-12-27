@@ -9,6 +9,7 @@ Rules for `Modules/MealPlanning/Application/`.
 - Own meal-plan and shopping-list use cases in one cohesive planning module.
 - Preserve MealPlans and ShoppingLists as separate logical aggregate owners.
 - Keep meal-plan-to-shopping-list generation behind `IShoppingListCreationService`.
+- Run catalog publication and shopping-list generation through ShoppingListIngredientAggregation. Apply the same per-meal work budget, literal multiplicity, product and unit grouping, source scaling and rounded totals. Validate before replacing catalog days. Only generation attaches source identities.
 
 ## Boundaries
 

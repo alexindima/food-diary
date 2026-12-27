@@ -111,7 +111,17 @@ $weeklyTests = 'Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Appl
 $authView = 'FoodDiary.Web.Client/src/app/features/auth/components/auth'
 $cycleEditor = 'FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog'
 $cyclePage = 'FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page'
+$statisticsFacade = 'FoodDiary.Web.Client/src/app/features/statistics/lib/statistics.facade.ts'
+$statisticsHandler = 'Modules/Statistics/Application/Queries/GetStatisticsSummary/GetStatisticsSummaryQueryHandler.cs'
 $ownerCases = @(
+    @{ query = 'Telegram intake paused RequestException BrowserSession restoration rejected MailRelay RabbitMQ vhost host_collector'; paths = @(
+        'FoodDiary.Telegram.Bot/Operations/DurableTelegramReceiver.cs', 'infra/observability/host_collector.py'
+    ); maxRank = 2 },
+    @{ query = 'statistics page StatisticsFacade GetStatisticsSummaryQueryHandler'; paths = @($statisticsFacade, $statisticsHandler); maxRank = 2 },
+    @{ query = 'GetStatisticsSummaryQueryHandler statistics nutrition trend chart goals previous period dashboard'; paths = @(
+        $statisticsFacade, $statisticsHandler
+    ); maxRank = 3 },
+    @{ query = 'statistics.facade.ts previous period, comparison day buckets, statistics-route-state'; paths = @($statisticsFacade); maxRank = 1 },
     @{ query = 'Найди клиентский запрос экспорта дневника и серверный обработчик этого экспорта.'; paths = @(
         'FoodDiary.Web.Client/src/app/shared/api/export.service.ts',
         'Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs'
@@ -154,7 +164,7 @@ $ownerCases = @(
         'Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs',
         'Modules/Ai/Application/Services/OpenAiFoodService.cs'
     ); maxRank = 3 },
-    @{ query = 'IFastingOccurrenceWriteRepository StageNotificationProgress GetActiveAsync'; paths = @(
+    @{ query = 'IFastingOccurrenceWriteRepository StageNotificationProgress GetNotificationPageAsync'; paths = @(
         'Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs'
     ); maxRank = 1 },
     @{ query = 'Где выбирается маршрут разработки Wiki и где собирается план тестов'; paths = $workflowOwners; maxRank = 6 },
@@ -250,4 +260,26 @@ foreach ($case in $interfaceCases) {
     }
 }
 
-Write-Host 'LLM Wiki SQLite context ranking passed: exact identity, scope, focused tests, contextual normalization, SSR composition and generated SDK roles with reader parity.'
+# A scoped architecture review can name several handlers with nearly equal scores.
+# The first two can trade places as the corpus changes.
+$handlerNames = @(
+    'ProcessNextFoodRecognitionCommandHandler', 'ListReadyTelegramOperationsQueryHandler',
+    'GetDashboardSnapshotQueryHandler', 'SendFastingNotificationsCommandHandler',
+    'SendPersonalRemindersCommandHandler', 'BulkCreateRecommendationsCommandHandler', 'UpdateRecipeCommandHandler'
+)
+$handlerQuery = $handlerNames -join ' '
+$handlerScope = 'Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs'
+$nodeResult = & $manager search -Query $handlerQuery -ChangeType Database -ChangedPath $handlerScope -Limit 10 -SkipRefresh -Format Json | ConvertFrom-Json
+$readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
+    $repositoryRoot, $handlerQuery, 10, 'Database', '', [string[]]@($handlerScope), [string]$graphStatus.currentChangeSetFingerprint
+) | ConvertFrom-Json
+foreach ($result in @($nodeResult, $readerResult)) {
+    $leader = @($result.records)[0]
+    if (-not $result.ready -or $leader.ambiguous -or $leader.confidence -notin @('medium', 'high') -or
+        [IO.Path]::GetFileNameWithoutExtension($leader.path) -cnotin $handlerNames -or
+        $leader.reasons -cnotcontains 'distinct requested source files') {
+        throw "Explicit handlers lost confidence in scoped search: $($leader.path) $($leader.ambiguityReason)"
+    }
+}
+
+Write-Host 'LLM Wiki SQLite context ranking passed: exact identity, scoped handler confidence, focused tests, contextual normalization, SSR composition and generated SDK roles with reader parity.'

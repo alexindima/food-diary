@@ -8,6 +8,7 @@ using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Common;
 
@@ -46,7 +47,7 @@ public sealed class CreateRecipeCommandHandler(
         }
 
         CreateRecipeValues values = valuesResult.Value;
-        Result<IReadOnlyList<RecipeImage>?> gallery = await RecipeImageAssetResolver.ResolveGalleryAsync(command.ImageAssetIds, values.UserId, imageAssetAccessService, cancellationToken);
+        Result<IReadOnlyList<RecipeImage>?> gallery = await RecipeImageAssetResolver.ResolveGalleryAsync(command.ImageAssetIds, values.UserId, values.Images, cancellationToken);
         if (gallery.IsFailure) { return Result.Failure<RecipeModel>(gallery.Error); }
         Recipe recipe = RecipeCreateFactory.Create(command, values);
         string? language = command.Language;
@@ -62,7 +63,7 @@ public sealed class CreateRecipeCommandHandler(
             recipe,
             command.Steps,
             values.UserId,
-            imageAssetAccessService,
+            values.Images,
             cancellationToken);
         if (stepsResult.IsFailure) {
             return Result.Failure<RecipeModel>(stepsResult.Error);

@@ -11,7 +11,9 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class DashboardBodyReadServiceIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerTheory]
+    [InlineData(0)]
     [InlineData(10)]
+    [InlineData(11)]
     [InlineData(12)]
     public async Task GetBodyAsync_BoundsHydrationHistoryInPostgres(int count) {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();

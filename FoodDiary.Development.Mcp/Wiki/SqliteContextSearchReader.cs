@@ -598,7 +598,14 @@ public sealed class SqliteContextSearchReader {
                 TimeSpan.FromMilliseconds(100)).Select(match => match.Value.ToLowerInvariant())
                 .Where(queryTerms.Contains).Distinct(StringComparer.Ordinal).Take(8)]
             : [];
-        if (guidanceSubjects.Length > 0) {
+        // C# bodies contain identifiers, not log text. Recall the first symptom
+        // of a mixed report only with both subjects and a logging token.
+        bool diagnostic = !RequestsGuidance(rankingTerms) && !rankingTerms.Contains("test", StringComparer.Ordinal) &&
+            directQueryTerms.Count >= 3 &&
+            directQueryTerms.Take(2).All(term => term.Length >= 3 && term.All(char.IsAsciiLetterLower)) &&
+            directQueryTerms.Skip(2).Take(4).Any(term => term is "paused" or "stalled" or "failed" ||
+                term.EndsWith("exception", StringComparison.Ordinal));
+        if (guidanceSubjects.Length > 0 || diagnostic) {
             SqliteCommand command = connection.CreateCommand();
             command.Transaction = transaction;
             await using IAsyncDisposable commandDisposal = command;
@@ -608,22 +615,25 @@ public sealed class SqliteContextSearchReader {
                     COALESCE(category, ''), COALESCE(title, ''),
                     bm25(context_search, 0.0, 0.0, 6.0, 0.0, 0.0, 4.0, 1.0) lexical_rank
                 FROM context_search
-                WHERE context_search MATCH $match AND record_type = 'agent-guide'
+                WHERE context_search MATCH $match AND record_type = $kind
                 ORDER BY lexical_rank, path
                 LIMIT $limit;
                 """;
-            command.Parameters.AddWithValue("$match", string.Join(" AND ", guidanceSubjects.Select(term => $"body : \"{term}\"*")));
-            command.Parameters.AddWithValue("$limit", identityCandidateLimit);
+            command.Parameters.AddWithValue("$match", diagnostic
+                ? $"body : (\"{directQueryTerms[0]}\" AND \"{directQueryTerms[1]}\" AND (LogWarning OR LogError OR LogCritical))"
+                : string.Join(" AND ", guidanceSubjects.Select(term => $"body : \"{term}\"*")));
+            command.Parameters.AddWithValue("$kind", diagnostic ? "code" : "agent-guide");
+            command.Parameters.AddWithValue("$limit", diagnostic ? Math.Min(identityCandidateLimit, 8) : identityCandidateLimit);
             SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
             await using IAsyncDisposable readerDisposal = reader;
-            List<RawCandidate> guides = [];
+            List<RawCandidate> recalled = [];
             while (await reader.ReadAsync(cancellationToken)) {
-                guides.Add(new RawCandidate(reader.GetString(0), reader.GetString(1), reader.GetString(2),
-                    reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetDouble(6), GuidanceSubjectMatch: true));
+                recalled.Add(new RawCandidate(reader.GetString(0), reader.GetString(1), reader.GetString(2),
+                    reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetDouble(6), BodySubjectMatch: true));
             }
-            var guideKeys = guides.Select(CandidateKey).ToHashSet(StringComparer.Ordinal);
-            candidates.RemoveAll(candidate => guideKeys.Contains(CandidateKey(candidate)));
-            candidates.InsertRange(0, guides);
+            var recalledKeys = recalled.Select(CandidateKey).ToHashSet(StringComparer.Ordinal);
+            candidates.RemoveAll(candidate => recalledKeys.Contains(CandidateKey(candidate)));
+            candidates.InsertRange(0, recalled);
         }
         string[] runtimeSuffixes = [];
         if (directQueryTerms.Any(term => term is "node" or "javascript" or "mjs")) {
@@ -839,8 +849,8 @@ public sealed class SqliteContextSearchReader {
             (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
              string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
             terms.Overlaps(["form", "component"]);
-        HashSet<string> sourceNames = [with(StringComparer.OrdinalIgnoreCase),
-            .. trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
+        string[] sourceWords = trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+        HashSet<string> sourceNames = [with(sourceWords, StringComparer.OrdinalIgnoreCase)];
         bool frontendFiles = (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
@@ -851,6 +861,11 @@ public sealed class SqliteContextSearchReader {
             StringComparer.OrdinalIgnoreCase)];
         bool pairComponents = componentNames.Count > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
             !directTerms.Overlaps(["spec", "scss", "css", "styles"]);
+        bool facadeIntent = frontendFiles && !explicitlyRequestsTest && !browserSpec &&
+            !directTerms.Overlaps(["spec", "template", "html", "scss", "css", "styles"]);
+        bool chartQuery = facadeIntent && preserveSubjects && !requestsDocumentation &&
+            directTerms.Contains("chart") && directTerms.Any(term => term.EndsWith("queryhandler", StringComparison.Ordinal));
+        HashSet<string> chartFacades = [with(StringComparer.Ordinal)];
         HashSet<string> namedComponents = [with(StringComparer.Ordinal)];
         HashSet<string> relatedDialogs = [with(StringComparer.Ordinal)];
         bool routeTest = explicitlyRequestsTest && terms.Overlaps(["app", "angular", "frontend"]) &&
@@ -876,6 +891,13 @@ public sealed class SqliteContextSearchReader {
         foreach (RawCandidate candidate in candidates) {
             string path = NormalizePath(candidate.Path).ToLowerInvariant();
             lexicalPathRanks.TryAdd(path, lexicalPathRanks.Count);
+            // Infer a chart facade only for an explicitly named query in its own module.
+            if (chartQuery && candidate.RecordType is "code" && path.StartsWith("modules/", StringComparison.Ordinal) &&
+                path.EndsWith("queryhandler.cs", StringComparison.Ordinal) &&
+                path.Split('/', 4) is [_, string owner, "application", _] && directTerms.Contains(owner) &&
+                directTerms.Contains(Path.GetFileNameWithoutExtension(path))) {
+                chartFacades.Add(owner + "facade");
+            }
             // Only declarations identify a template owner. Later lines contain references.
             if (componentNames.Count > 0 && candidate.RecordType is "code" &&
                 path.EndsWith(".ts", StringComparison.Ordinal) && !path.EndsWith(".spec.ts", StringComparison.Ordinal)) {
@@ -930,6 +952,10 @@ public sealed class SqliteContextSearchReader {
             // Mirror code-graph.mjs. Match an artifact by role and filename,
             // not a fixture, helper or handler that merely mentions it.
             if (candidate.RecordType is "code") {
+                if (candidate.BodySubjectMatch && !isTest) {
+                    score += 500;
+                    reasons.Add("diagnostic subjects with logging evidence");
+                }
                 bool isEndToEndSpec = browserSpec && normalizedPath.Contains("/e2e/", StringComparison.Ordinal) &&
                     normalizedPath.EndsWith(".spec.ts", StringComparison.Ordinal);
                 if (isEndToEndSpec ||
@@ -981,9 +1007,18 @@ public sealed class SqliteContextSearchReader {
                     }
                 }
                 if (normalizedPath.EndsWith(".ts", StringComparison.Ordinal) && !isTest && !browserSpec) {
-                    if (sourceNames.Contains(fileName) || namedComponents.Contains(normalizedPath)) {
+                    string facade = facadeIntent && normalizedPath.EndsWith(".facade.ts", StringComparison.Ordinal)
+                        ? string.Concat(fileName[..^3].ToLowerInvariant().Split('.', '-')) : string.Empty;
+                    bool declaresFacade = facade.Length > 0 &&
+                        candidate.Title.Split('\n', 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                            .Contains(facade, StringComparer.OrdinalIgnoreCase);
+                    if (sourceNames.Contains(fileName) || namedComponents.Contains(normalizedPath) ||
+                        (declaresFacade && directTerms.Contains(facade))) {
                         score += 700;
                         reasons.Add("named TypeScript source");
+                    } else if (declaresFacade && chartFacades.Contains(facade)) {
+                        score += 1000;
+                        reasons.Add("chart facade in named query module");
                     } else if (angularView && normalizedPath.Contains("/components/", StringComparison.Ordinal)) {
                         string stem = fileName[..^3].ToLowerInvariant();
                         if (normalizedPath.EndsWith($"/{stem}/{stem}.ts", StringComparison.Ordinal) && stem.Split('-').All(terms.Contains)) {
@@ -1420,7 +1455,7 @@ public sealed class SqliteContextSearchReader {
                 reasons.Add(requestsGuidance
                     ? "agent guide affinity"
                     : "agent guide penalty for code intent");
-                if (candidate.GuidanceSubjectMatch) {
+                if (candidate.BodySubjectMatch) {
                     score += policy.GuidanceSubjectBoost;
                     reasons.Add("requested guidance with literal subject");
                 }
@@ -1474,6 +1509,15 @@ public sealed class SqliteContextSearchReader {
         var fileNameCounts = result
             .GroupBy(candidate => Path.GetFileName(candidate.Path), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+        // The margin between two requested files measures their order, not uncertainty
+        // about which one was meant. Account for duplicates before applying the result limit.
+        bool completeSourceList = !explicitlyRequestsTest && sourceWords.Length is >= 2 and <= 8 &&
+            changeType.ToLowerInvariant() is "any" or "backend" or "database" &&
+            sourceWords.All(name => name[0] is >= 'A' and <= 'Z' && name.All(char.IsAsciiLetterOrDigit) &&
+                CamelBoundary.IsMatch(name) && fileNameCounts.GetValueOrDefault(name + ".cs") == 1);
+        bool IsListedSource(WikiContextSearchCandidate item) =>
+            item.RecordType is "code" && item.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
+            !TestPath.IsMatch(item.Path) && sourceNames.Contains(Path.GetFileNameWithoutExtension(item.Path));
         bool requestsMultipleLayers = policy.ConfidenceCalibration.MultiLayerQueryPattern is { Length: > 0 } pattern &&
             Regex.IsMatch(query, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
                 TimeSpan.FromMilliseconds(100));
@@ -1490,8 +1534,11 @@ public sealed class SqliteContextSearchReader {
                     string.Equals(recordType, candidate.RecordType, StringComparison.OrdinalIgnoreCase));
             bool exact = ExactFileIdentity(candidate.Path, query);
             bool multiLayerRequest = requestsMultipleLayers && !exact;
-            bool ambiguous = multiLayerRequest || unmatchedIdentifier || (exact && exactCount > 1) || (!exact && (recordTypeMismatch || (scoreMargin is not null &&
-                scoreMargin <= policy.ConfidenceCalibration.AmbiguityMaximumMargin)));
+            bool requestedPair = completeSourceList && scoreMargin is not null &&
+                IsListedSource(candidate) && IsListedSource(result[index + 1]);
+            bool closeAlternatives = !requestedPair && scoreMargin <= policy.ConfidenceCalibration.AmbiguityMaximumMargin;
+            bool ambiguous = multiLayerRequest || unmatchedIdentifier || (exact && exactCount > 1) ||
+                (!exact && (recordTypeMismatch || closeAlternatives));
             string? ambiguityReason = null;
             if (multiLayerRequest) {
                 ambiguityReason = "multi-layer-request";
@@ -1514,9 +1561,10 @@ public sealed class SqliteContextSearchReader {
             } else if (scoreMargin >= policy.ConfidenceCalibration.HighMinimumMargin) {
                 confidence = "high";
             } else {
-                confidence = scoreMargin >= policy.ConfidenceCalibration.MediumMinimumMargin ? "medium" : "low";
+                confidence = requestedPair || scoreMargin >= policy.ConfidenceCalibration.MediumMinimumMargin ? "medium" : "low";
             }
             return candidate with {
+                Reasons = requestedPair && !ambiguous ? [.. candidate.Reasons, "distinct requested source files"] : candidate.Reasons,
                 ScoreMargin = scoreMargin,
                 Confidence = confidence,
                 Ambiguous = ambiguous,
@@ -2112,7 +2160,7 @@ public sealed class SqliteContextSearchReader {
         string Category,
         string Title,
         double LexicalRank,
-        bool GuidanceSubjectMatch = false);
+        bool BodySubjectMatch = false);
 
     private sealed record RankedCandidate(
         RawCandidate Raw,

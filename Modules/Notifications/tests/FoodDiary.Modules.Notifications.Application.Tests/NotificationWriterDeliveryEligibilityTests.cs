@@ -49,7 +49,8 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         if (subscriptionState is 2 or 3) {
             subscriptions.Add(WebPushSubscription.Create(userId, "https://push.example.com/expired", "key", "auth", now.UtcDateTime));
         }
-        reader.GetByUserAsync(userId, cancellation.Token).Returns(subscriptions);
+        reader.HasActiveAsync(userId, now.UtcDateTime, cancellation.Token)
+            .Returns(subscriptions.Any(s => s.ExpirationTimeUtc is null || s.ExpirationTimeUtc > now.UtcDateTime));
         IServiceProvider provider = Substitute.For<IServiceProvider>();
         provider.GetService(typeof(INotificationWriteRepository)).Returns(repository);
         provider.GetService(typeof(INotificationWebPushOutbox)).Returns(outbox);
@@ -60,6 +61,8 @@ public sealed class NotificationWriterDeliveryEligibilityTests {
         await notificationWriter.AddAsync(new NotificationRequest(userId, weekly ? NotificationTypes.WeeklyNutritionAnalysisReady : NotificationTypes.FastingCompleted, "{}"),
             sendWebPush: true, cancellation.Token);
 
+        await reader.DidNotReceive().GetByUserAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
+        await reader.Received(accountEnabled && categoryEnabled ? 1 : 0).HasActiveAsync(userId, now.UtcDateTime, cancellation.Token);
         Assert.Empty(writer.ReceivedCalls());
         Assert.NotNull(feedNotification);
         Assert.Equal(userId, feedNotification.UserId);

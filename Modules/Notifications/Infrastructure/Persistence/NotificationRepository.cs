@@ -3,30 +3,32 @@ using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Domain.Entities;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 
-public sealed class NotificationRepository(DbSet<Notification> notifications, TimeProvider timeProvider) : INotificationRepository {
+public sealed class NotificationRepository(DbSet<Notification> notifications, TimeProvider timeProvider) : INotificationRepository, IPersonalReminderHistory {
     public async Task<IReadOnlyList<Notification>> GetByUserAsync(
         UserId userId, int limit = 50, CancellationToken cancellationToken = default) {
         return await notifications
             .AsNoTracking()
             .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.CreatedOnUtc)
+            .ThenByDescending(n => n.Id)
             .Take(limit)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(
         UserId userId,
+        string? excludedType,
         int limit = 50,
         CancellationToken cancellationToken = default) {
-        return await notifications
-            .AsNoTracking()
-            .Where(n => n.UserId == userId)
+        return await VisibleTo(userId, excludedType)
             .OrderByDescending(n => n.CreatedOnUtc)
+            .ThenByDescending(n => n.Id)
             .Take(limit)
             .Select(n => new NotificationReadModel(
                 n.Id.Value,
@@ -59,6 +61,25 @@ public sealed class NotificationRepository(DbSet<Notification> notifications, Ti
         return Task.CompletedTask;
     }
 
+    public async Task<IReadOnlySet<PersonalReminderKey>> GetExistingAsync(
+        IReadOnlyCollection<PersonalReminderKey> candidates, CancellationToken cancellationToken) {
+        if (candidates.Count == 0) {
+            return new HashSet<PersonalReminderKey>();
+        }
+
+        UserId[] users = [.. candidates.Select(key => key.UserId).Distinct()];
+        string[] periods = [.. candidates.Select(key => key.ReferenceId).Distinct(StringComparer.Ordinal)];
+        // A page may span several local dates. Match the complete key after the bounded SQL projection.
+        HashSet<PersonalReminderKey> existing = await notifications.AsNoTracking()
+            .Where(row => Enumerable.Contains(users, row.UserId) &&
+                (row.Type == NotificationTypes.MealReminder || row.Type == NotificationTypes.WeightReminder) &&
+                row.ReferenceId != null && Enumerable.Contains(periods, row.ReferenceId))
+            .Select(row => new PersonalReminderKey(row.UserId, row.Type, row.ReferenceId!))
+            .ToHashSetAsync(cancellationToken);
+        existing.IntersectWith(candidates);
+        return existing;
+    }
+
     public async Task<bool> ExistsAsync(
         UserId userId,
         string type,
@@ -73,15 +94,11 @@ public sealed class NotificationRepository(DbSet<Notification> notifications, Ti
                 cancellationToken);
     }
 
-    public async Task<int> GetUnreadCountAsync(UserId userId, CancellationToken cancellationToken = default) {
-        return await notifications
-            .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
-    }
+    private IQueryable<Notification> VisibleTo(UserId userId, string? excludedType) =>
+        notifications.AsNoTracking().Where(n => n.UserId == userId && (excludedType == null || n.Type != excludedType));
 
-    public async Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken cancellationToken = default) {
-        return await notifications
-            .CountAsync(n => n.UserId == userId && !n.IsRead && n.Type == type, cancellationToken);
-    }
+    public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken cancellationToken = default) =>
+        VisibleTo(userId, excludedType).CountAsync(n => !n.IsRead, cancellationToken);
 
     public async Task MarkAllReadAsync(UserId userId, CancellationToken cancellationToken = default) {
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;

@@ -76,7 +76,7 @@ describe('statistics-export.mapper', () => {
         });
 
         expect(request.locale).toBeUndefined();
-        expect(request.dateFrom).toBe(new Date('2026-05-01T00:00:00.000').toISOString());
-        expect(request.dateTo).toBe(new Date('2026-05-08T00:00:00.000').toISOString());
+        expect(request.dateFrom).toBe('2026-05-01T07:00:00.000Z');
+        expect(request.dateTo).toBe('2026-05-08T07:00:00.000Z');
     });
 });

@@ -1,21 +1,132 @@
 :host {
     display: block;
-    min-width: 0;
+    container-type: inline-size;
 }
-
-.statistics-overview-card {
-    --fd-card-density-default-padding-bottom: var(--fd-space-card-padding-y);
-
-    @each $nutrient, $token in (protein: proteins, fat: fats, carbs: carbs, fiber: fiber) {
-        &__table tr[data-nutrient='#{$nutrient}'] th,
-        &__table tr[data-nutrient='#{$nutrient}'] td:first-of-type {
-            color: var(--fd-color-nutrition-#{$token}-text);
+.overview {
+    --fd-space-card-padding-y: 0;
+    --fd-space-card-padding-x: 0;
+    --fd-card-density-default-padding-bottom: 0;
+}
+.overview__content {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
+    background: linear-gradient(105deg, var(--fd-bg-surface-raised) 31%, var(--fd-bg-brand-tint));
+    padding: var(--fd-space-lg);
+    color: var(--fd-color-text-muted);
+    min-height: 134px;
+    display: grid;
+    align-items: center;
+}
+.overview__landscape {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0 auto;
+    width: 66%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent 3%, color-mix(in srgb, currentColor 25%, transparent) 55%, currentColor 90%);
+}
+.overview__items {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    width: 82%;
+    font-variant-numeric: tabular-nums;
+}
+.overview__item {
+    display: grid;
+    align-content: start;
+    gap: var(--fd-space-xxs);
+    padding-inline-end: var(--fd-space-xs);
+    font-size: var(--fd-text-body-xs-size);
+    line-height: var(--fd-text-body-xs-line-height);
+    &:not(:first-child) {
+        border-inline-start: var(--fd-border-default);
+        padding-inline-start: clamp(var(--fd-space-sm), 2.5cqi, var(--fd-space-lg));
+    }
+    strong {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-display-sm-size);
+        font-weight: var(--fd-font-weight-semibold);
+        line-height: var(--fd-text-display-sm-line-height);
+    }
+    small {
+        font-weight: var(--fd-font-weight-medium);
+        font-size: var(--fd-text-body-xs-size);
+        white-space: nowrap;
+    }
+}
+.overview__note {
+    font-size: var(--fd-text-helper-size);
+    line-height: var(--fd-text-helper-line-height);
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+@container (width <= 812px) {
+    .overview__items {
+        width: 93%;
+    }
+    .overview__content {
+        padding: var(--fd-space-md);
+    }
+    .overview__item strong {
+        font-size: var(--fd-text-metric-md-size);
+    }
+    .overview__landscape {
+        width: 48%;
+    }
+}
+@container (width <= 640px) {
+    .overview__items {
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--fd-space-sm);
+    }
+    .overview__landscape {
+        width: 53%;
+        height: 48%;
+    }
+    .overview__item {
+        font-size: var(--fd-text-helper-size);
+        small {
+            font-size: inherit;
+        }
+        strong small {
+            font-size: var(--fd-text-helper-size);
+        }
+        &:last-child {
+            grid-column: 1/-1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            max-width: 76%;
+            row-gap: var(--fd-space-micro);
+            column-gap: var(--fd-space-xs);
+            padding: 0;
+            border: 0;
+            strong {
+                font-size: var(--fd-text-body-xs-size);
+                line-height: var(--fd-text-body-xs-line-height);
+            }
+            .overview__note {
+                flex-basis: 100%;
+            }
+            :where(fd-skeleton) {
+                flex-basis: 42%;
+                &:last-child {
+                    flex-basis: 100%;
+                }
+            }
         }
     }
-
-    &__coverage {
-        margin: 0;
-        padding-top: var(--fd-space-card-content-gap);
-        border-top: var(--fd-border-subtle);
+}
+@container (width <= 375px) {
+    .overview__item strong {
+        font-size: var(--fd-text-title-md-size);
+    }
+    .overview__item:not(:first-child):not(:last-child) {
+        padding-inline-start: var(--fd-space-xs);
     }
 }

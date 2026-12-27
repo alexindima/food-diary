@@ -36,7 +36,7 @@ using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Gamification.Infrastructure;
 using FoodDiary.Modules.Recipes.Infrastructure;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Outbox.Infrastructure;
 using FoodDiary.Persistence.Runtime;

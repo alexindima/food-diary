@@ -7,12 +7,6 @@
     </fd-page-header>
 
     <fd-page-body>
-        @if (privacy.needsReload()) {
-            <fd-ui-inline-alert severity="warning" [message]="'PRIVACY_CHOICES.RELOAD' | translate" />
-        } @else if (privacy.failed()) {
-            <fd-ui-inline-alert severity="danger" [message]="'PRIVACY_CHOICES.ERROR' | translate" />
-        }
-
         <section class="privacy-settings__choices fd-stack fd-gap-sm">
             <h2 class="fd-ui-section-title">{{ 'PRIVACY_CHOICES.CONSENTS' | translate }}</h2>
             <fd-ui-card>
@@ -36,13 +30,6 @@
                                 <fd-skeleton width="50%" />
                             </div>
                         </fd-page-skeleton>
-                    } @else if (cycle.failed()) {
-                        <fd-ui-inline-alert
-                            severity="warning"
-                            [message]="'PRIVACY_CHOICES.CYCLE_LOAD_ERROR' | translate"
-                            [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                            (primaryAction)="cycle.retry()"
-                        />
                     }
                 </div>
             </fd-ui-card>

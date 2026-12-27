@@ -27,8 +27,8 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Dietologist | `EmailTemplates.Contracts` | `Modules/Dietologist/Application/Services/DietologistEmailSender.cs:2` |
-| Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:10` |
-| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs:8` |
+| Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
+| Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:7` |
 | Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs:5` |
 | Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:2` |
 
@@ -127,17 +127,17 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 38
+- Public contract files: 35
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 38
-- Interfaces: 25
+- Public contract types: 35
+- Interfaces: 22
 - DTO/read-model/projection types: 11
 - Enums: 0
-- Exported repository-shaped contracts: 22
+- Exported repository-shaped contracts: 19
 - Contracts referencing domain entities: 10
 - `IClientTaskReminderRepository` references `ClientTask` in `Modules/Dietologist/Application.Abstractions/Common/IClientTaskReminderRepository.cs`
 - `IClientTaskWriteRepository` references `ClientTask` in `Modules/Dietologist/Application.Abstractions/Common/IClientTaskWriteRepository.cs`
@@ -160,17 +160,14 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `interface IDietologistInvitationCreationRepository`
 - `interface IDietologistInvitationReadModelRepository`
 - `interface IDietologistInvitationReadRepository`
-- `interface IDietologistInvitationRepository`
 - `interface IDietologistInvitationWriteRepository`
 - `interface IRecommendationBulkDispatchLookupRepository`
 - `interface IRecommendationBulkDispatchRepository`
 - `interface IRecommendationBulkDispatchWriteRepository`
 - `interface IRecommendationCommentReadModelRepository`
-- `interface IRecommendationCommentRepository`
 - `interface IRecommendationCommentWriteRepository`
 - `interface IRecommendationReadModelRepository`
 - `interface IRecommendationReadRepository`
-- `interface IRecommendationRepository`
 - `interface IRecommendationTemplateReadModelRepository`
 - `interface IRecommendationTemplateRepository`
 - `interface IRecommendationTemplateWriteRepository`
@@ -179,13 +176,16 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record AttentionSignalMetricsReadModel`
 - `record AttentionSignalWeightPointReadModel`
 - `record ClientTaskReadModel`
-- ... 8 more type(s)
+- `record DietologistDashboardInvitationReadModel`
+- `record DietologistInvitationMessage`
+- `record DietologistInvitationReadModel`
+- ... 5 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 67 matching test files across 6 layers.
+Showing 30 of 66 matching test files across 6 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DietologistInvitationCurrentUserFlowTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskIdTests.cs`

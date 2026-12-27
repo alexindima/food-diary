@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Dashboard.Contracts.Queries.GetDietologistClientDashboard;
 using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
@@ -6,7 +6,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Dietologist.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Contracts.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Dashboard.Contracts.Models;
 using FoodDiary.Modules.Dashboard.Application.Services;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

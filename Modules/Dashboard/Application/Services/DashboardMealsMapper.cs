@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
 using FoodDiary.Modules.Dashboard.Application.Abstractions.Models;
 using FoodDiary.Modules.Dashboard.Contracts.Models;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
@@ -13,9 +12,7 @@ internal static class DashboardMealsMapper {
     }
 
     private static MealModel ToMealModel(DashboardMealReadModel meal) {
-        FoodQualityScore quality = CalculateMealQuality(meal);
-
-        return new MealModel(
+        return MealModelFactory.Create(
             meal.Id,
             meal.Date,
             meal.MealType,
@@ -37,29 +34,10 @@ internal static class DashboardMealsMapper {
             meal.ManualAlcohol,
             meal.PreMealSatietyLevel,
             meal.PostMealSatietyLevel,
-            quality.Score,
-            quality.Grade.ToString().ToLowerInvariant(),
             meal.IsFavorite,
             meal.FavoriteMealId,
-            [.. meal.Items.OrderBy(item => item.Id).Select(ToMealItemModel)],
-            [.. meal.AiSessions.OrderBy(session => session.RecognizedAtUtc).Select(ToMealAiSessionModel)]);
-    }
-
-    private static FoodQualityScore CalculateMealQuality(DashboardMealReadModel meal) {
-        double effectiveCalories = meal.IsNutritionAutoCalculated ? meal.TotalCalories : meal.ManualCalories ?? meal.TotalCalories;
-        double effectiveProteins = meal.IsNutritionAutoCalculated ? meal.TotalProteins : meal.ManualProteins ?? meal.TotalProteins;
-        double effectiveFats = meal.IsNutritionAutoCalculated ? meal.TotalFats : meal.ManualFats ?? meal.TotalFats;
-        double effectiveCarbs = meal.IsNutritionAutoCalculated ? meal.TotalCarbs : meal.ManualCarbs ?? meal.TotalCarbs;
-        double effectiveFiber = meal.IsNutritionAutoCalculated ? meal.TotalFiber : meal.ManualFiber ?? meal.TotalFiber;
-        double effectiveAlcohol = meal.IsNutritionAutoCalculated ? meal.TotalAlcohol : meal.ManualAlcohol ?? meal.TotalAlcohol;
-
-        return FoodQualityScore.Calculate(
-            effectiveCalories,
-            effectiveProteins,
-            effectiveFats,
-            effectiveCarbs,
-            effectiveFiber,
-            effectiveAlcohol);
+            meal.Items.Select(ToMealItemModel),
+            meal.AiSessions.Select(ToMealAiSessionModel));
     }
 
     private static MealItemModel ToMealItemModel(DashboardMealItemReadModel item) {
@@ -107,7 +85,7 @@ internal static class DashboardMealsMapper {
             session.Status,
             session.RecognizedAtUtc,
             session.Notes,
-            [.. session.Items.OrderBy(item => item.Id).Select(ToMealAiItemModel)]);
+            MealModelFactory.OrderAiItems(session.Items.Select(ToMealAiItemModel)));
     }
 
     private static MealAiItemModel ToMealAiItemModel(DashboardMealAiItemReadModel item) {

@@ -111,7 +111,12 @@ export class NutritionWeeklyTrendCardComponent {
         const values = this.trendPoints().map(point => point.goals[key]);
         return values.some(value => value !== values[0]) ? values : null;
     });
-    protected readonly targetLabel = computed(() => this.chartFormatter().format(this.target() ?? 0));
+    protected readonly targetLabel = computed(() => {
+        const goal = this.target();
+        return goal === null && this.varyingTargets() === null
+            ? null
+            : this.formatTarget(goal, this.translateService.instant(this.unitKey()));
+    });
     protected readonly average = computed(() => {
         const key = this.activeNutrient() ?? 'calories';
         const logged = this.trendPoints().filter(point => point.hasEntries);
@@ -205,10 +210,7 @@ export class NutritionWeeklyTrendCardComponent {
                 ? `${this.chartFormatter().format(point[metric])} ${unit}`
                 : this.translateService.instant('NUTRITION_TREND.NO_ENTRIES');
             const target = targets?.[index];
-            const goalLabel =
-                target !== undefined && target !== null
-                    ? `, ${this.translateService.instant('NUTRITION_TREND.GOAL')} ${this.chartFormatter().format(target)} ${unit}`
-                    : '';
+            const goalLabel = target === undefined ? '' : `, ${this.formatTarget(target, unit)}`;
             return {
                 label: interactive ? `${point.weekday}\n${point.dayLabel}` : `${point.dayLabel}\n${point.monthLabel}`,
                 ariaLabel: interactive ? `${point.label}: ${value}${goalLabel}` : `${point.label}: ${point.calories}`,
@@ -217,6 +219,12 @@ export class NutritionWeeklyTrendCardComponent {
             };
         });
     });
+
+    private formatTarget(goal: number | null, unit: string): string {
+        return goal === null
+            ? this.translateService.instant('NUTRITION_TREND.NO_GOAL')
+            : `${this.translateService.instant('NUTRITION_TREND.GOAL')} ${this.chartFormatter().format(goal)} ${unit}`;
+    }
 
     private categoryValues(point: TrendPoint): FdUiBarChartCategory['values'] {
         if (this.interactive() && !point.hasEntries) {

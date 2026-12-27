@@ -1,39 +1,74 @@
-<section class="trend" role="group" [attr.aria-label]="title()" [class.trend--line]="mode() === 'line'" [style.--line-color]="lineColor()">
+<section
+    class="trend"
+    role="group"
+    [attr.aria-label]="title()"
+    [class.trend--dense]="dense()"
+    [class.trend--multiple]="separate()"
+    [class.trend--line]="mode() === 'line'"
+    [class.trend--compare-bars]="comparisonBars() !== undefined"
+    [style.--line-color]="lineColor()"
+>
     @if (showScale()) {
         <fd-ui-bar-chart-axis class="trend__axis" aria-hidden="true" [axisUnit]="axisUnit()" [tickLabels]="tickLabels()" />
     }
     <fd-ui-bar-chart-surface class="trend__surface" [tickLabels]="tickLabels()" [referenceLineViews]="references()">
-        @if (targetPath(); as steps) {
-            <svg class="trend__targets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <path fill="none" stroke="currentColor" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" [attr.d]="steps" />
-            </svg>
-        }
-        @if (curve(); as path) {
-            <svg class="trend__curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        @for (path of paths(); track $index) {
+            <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+                [attr.class]="path.className"
+                [style.color]="path.color"
+            >
+                <path fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" [attr.d]="path.line" />
                 <path class="trend__area" [attr.d]="path.area" />
-                <path fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke" [attr.d]="path.line" />
             </svg>
         }
         <div class="trend__columns">
-            @for (column of columns(); track $index) {
+            @for (column of columns(); track $index; let index = $index) {
                 <button
+                    #columnButton
                     type="button"
                     class="trend__column"
+                    [attr.tabindex]="index === selectedIndex() ? 0 : -1"
                     [class.trend__column--missing]="column.missing"
                     [attr.aria-pressed]="column.highlighted"
                     [attr.aria-label]="column.ariaLabel"
+                    [attr.title]="dense() || comparisonValues() !== null ? column.ariaLabel : null"
                     [style.--level]="`${column.height}%`"
+                    [style.--label-level]="`${column.labelHeight}%`"
+                    (keydown)="onColumnKey($event, index)"
                     (click)="categorySelected.emit($index)"
                 >
                     <span class="trend__plot" aria-hidden="true">
+                        <span
+                            class="trend__comparison-bar"
+                            [hidden]="column.comparisonHeight === null"
+                            [style.height.%]="column.comparisonHeight"
+                        ></span>
                         <span class="trend__bar">
                             @for (segment of column.segments; track $index) {
                                 <span [style.height.%]="segment.share" [style.--tone]="segment.color"></span>
                             }
                         </span>
+                        @for (point of column.points; track $index) {
+                            <span
+                                class="trend__point"
+                                [attr.data-shape]="point.marker"
+                                [class.trend__point--comparison]="point.comparison"
+                                [style.bottom.%]="point.level"
+                                [style.color]="point.color"
+                            ></span>
+                        }
                         <span class="trend__value">{{ column.value }}</span>
                     </span>
-                    <span class="trend__date" aria-hidden="true">
+                    <span
+                        #dateLabel
+                        class="trend__date"
+                        aria-hidden="true"
+                        [style.visibility]="dense() && hiddenDates().has(index) ? 'hidden' : null"
+                    >
                         <span>{{ column.caption }}</span>
                         <strong>{{ column.label }}</strong>
                     </span>

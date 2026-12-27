@@ -13,12 +13,37 @@ using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Results;
 using FoodDiary.ReadModel.Composition.Images;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class FoodRecognitionJobStoreIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerFact]
+    public async Task ClaimBetweenMaintenancePasses_SkipsExpiredWorkAndReadsTheQueueOnce() {
+        (DbContextOptions<AiDbContext> options, FoodRecognitionJobModel job) = await CreateDatabaseAsync();
+        int commands = 0;
+        options = new DbContextOptionsBuilder<AiDbContext>(options)
+            .LogTo(_ => commands++, [RelationalEventId.CommandExecuted]).Options;
+        var clock = new TestClock(new DateTimeOffset(job.CreatedOnUtc));
+        var store = new FoodRecognitionJobStore(options, clock, Substitute.For<ISender>());
+        Assert.True((await store.CreateAsync(job, CancellationToken.None)).IsSuccess);
+        clock.Now = clock.Now.AddDays(1).AddSeconds(1);
+
+        commands = 0;
+        Assert.Null(await store.ClaimAsync(CancellationToken.None));
+        Assert.Equal(1, commands);
+
+        FoodRecognitionJobModel fresh = job with { Id = Guid.NewGuid(), CreatedOnUtc = clock.Now.UtcDateTime };
+        Assert.True((await store.CreateAsync(fresh, CancellationToken.None)).IsSuccess);
+        FoodRecognitionClaim claim = Assert.IsType<FoodRecognitionClaim>(await store.ClaimAsync(CancellationToken.None));
+        Assert.Equal(fresh.Id, claim.Job.Id);
+        await store.MaintainAsync(CancellationToken.None);
+        FoodRecognitionJobModel? expired = await store.GetAsync(new UserId(job.UserId), new FoodRecognitionJobId(job.Id), CancellationToken.None);
+        Assert.Equal("Ai.RecognitionInterrupted", expired?.ErrorCode);
+    }
+
     [RequiresDockerTheory]
     [InlineData("Succeeded", true, null, null)]
     [InlineData("Failed", false, "Ai.RecognitionInterrupted", null)]

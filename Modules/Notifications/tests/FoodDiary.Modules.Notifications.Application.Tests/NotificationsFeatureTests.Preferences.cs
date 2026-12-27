@@ -8,6 +8,7 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using FoodDiary.Modules.Notifications.Application.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 
@@ -182,7 +183,7 @@ public partial class NotificationsFeatureTests {
         IUserNotificationProfileReadService userProfileService = Substitute.For<IUserNotificationProfileReadService>();
         userProfileService.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(Result.Failure<UserNotificationProfileModel>(AuthenticationErrors.InvalidToken)));
-        var handler = new GetNotificationPreferencesQueryHandler(userProfileService, Substitute.For<ICurrentUserAccessService>());
+        var handler = new GetNotificationPreferencesQueryHandler(userProfileService);
         Result<NotificationPreferencesModel> result = await handler.Handle(new GetNotificationPreferencesQuery(UserId.New().Value), CancellationToken.None);
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -192,7 +193,7 @@ public partial class NotificationsFeatureTests {
     public async Task GetNotificationPreferences_WithDeletedUser_ReturnsAccountDeleted() {
         User user = CreateUser(email: "deleted-notifications@example.com");
         user.DeleteAccount(DateTime.UtcNow);
-        var handler = new GetNotificationPreferencesQueryHandler(CreateNotificationProfileService(user), CreateNotificationUserAccessService(user));
+        var handler = new GetNotificationPreferencesQueryHandler(CreateNotificationProfileService(user));
 
         Result<NotificationPreferencesModel> result = await handler.Handle(new GetNotificationPreferencesQuery(user.Id.Value), CancellationToken.None);
 
@@ -203,8 +204,7 @@ public partial class NotificationsFeatureTests {
     [Fact]
     public async Task GetNotificationPreferences_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new GetNotificationPreferencesQueryHandler(
-            CreateNotificationProfileService(CreateUser()),
-            CreateNotificationUserAccessService(CreateUser()));
+            CreateNotificationProfileService(CreateUser()));
 
         Result<NotificationPreferencesModel> result = await handler.Handle(new GetNotificationPreferencesQuery(Guid.Empty), CancellationToken.None);
 

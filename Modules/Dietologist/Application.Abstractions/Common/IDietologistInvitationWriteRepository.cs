@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
@@ -5,7 +6,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
-public interface IDietologistInvitationWriteRepository {
+public interface IDietologistInvitationWriteRepository : IWriteCapability {
     Task<DietologistInvitation?> GetByIdAsync(
         DietologistInvitationId id,
         bool asTracking = false,

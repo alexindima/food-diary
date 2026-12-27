@@ -294,6 +294,49 @@ public sealed partial class WikiQueryServiceTests {
     }
 
     [Fact]
+    public async Task GetDevelopmentContextAsync_WaitersCanReadBeforeThePublisherFinishesItsOwnSearch() {
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        var build = new TaskCompletionSource<WikiCommandResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reader = new TaskCompletionSource<WikiContextSearchResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(build.Task);
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(call => {
+                if (!build.Task.IsCompletedSuccessfully) {
+                    return Task.FromResult(CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch"));
+                }
+                string query = call.ArgAt<string>(0);
+                if (string.Equals(query, "Meals", StringComparison.Ordinal)) {
+                    started.TrySetResult();
+                    return reader.Task;
+                }
+                return Task.FromResult(CreateSqlContext(ready: true, fresh: true) with { QueryTerms = [query] });
+            });
+        var telemetry = new WikiRuntimeTelemetry();
+        WikiQueryService service = new(_executor, _snapshots, contextSearch: search, telemetry: telemetry);
+        Task<DevelopmentContext> NavigateAsync(string query) =>
+            service.GetDevelopmentContextAsync("follow calls", query, plannedPath: null, baseRevision: null, headRevision: null,
+                navigationOnly: true, CancellationToken.None);
+        Task<DevelopmentContext> publisher = NavigateAsync("Meals");
+        Task<DevelopmentContext> waiter = NavigateAsync("Products");
+        build.SetResult(CreateResult("graph-build", []));
+        try {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            DevelopmentContext result = await waiter.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(["Products"], result.SqlContextSearch!.QueryTerms);
+            Assert.False(publisher.IsCompleted);
+            Assert.Equal(2, Assert.Single(telemetry.Capture(0).CommandStageTimings,
+                timing => string.Equals(timing.Stage, "graph-wait", StringComparison.Ordinal)).Samples);
+        } finally {
+            reader.TrySetResult(CreateSqlContext(ready: true, fresh: true));
+            await publisher;
+        }
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task GetDevelopmentContextAsync_RecoversWhenTheWorkspaceAdvancesAfterPublication() {
         IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
         ChangeSetSnapshot advanced = new("abc123", "after-save", ["Modules/Meals/Meal.cs"], DateTimeOffset.UtcNow);

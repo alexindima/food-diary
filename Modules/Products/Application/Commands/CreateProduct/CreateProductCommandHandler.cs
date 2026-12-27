@@ -8,7 +8,7 @@ using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Products.Application.Abstractions.Common;
 
 using FoodDiary.Modules.Products.Application.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Products.Domain.Entities;
 
 namespace FoodDiary.Modules.Products.Application.Commands.CreateProduct;

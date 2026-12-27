@@ -6,7 +6,7 @@ using FoodDiary.Modules.Products.Application.Services;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 
 namespace FoodDiary.Modules.Products.Application.Queries.GetRecentProducts;
 

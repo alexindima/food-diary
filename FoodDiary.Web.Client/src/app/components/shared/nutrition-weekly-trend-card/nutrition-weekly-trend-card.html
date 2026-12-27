@@ -52,8 +52,12 @@
                             <span [hidden]="!mean.count">{{ unit }}</span>
                         </div>
                     </div>
-                    <span class="nutrition-trend__target fd-ui-text-muted" [hidden]="goal === null">
-                        {{ 'NUTRITION_TREND.GOAL' | translate }} {{ targetLabel() }} {{ unit }}
+                    <span
+                        class="nutrition-trend__target fd-ui-text-muted"
+                        [class.nutrition-trend__target--line]="goal !== null"
+                        [hidden]="targetLabel() === null"
+                    >
+                        {{ targetLabel() }}
                     </span>
                 </div>
                 <fd-ui-trend-chart
@@ -64,6 +68,8 @@
                     [axisValueFormatter]="chartFormatter().format"
                     [referenceValue]="goal"
                     [referenceValues]="varyingTargets()"
+                    [allowZeroReference]="true"
+                    [connectReferenceGaps]="true"
                     (categorySelected)="selectDay($event)"
                 />
             </div>

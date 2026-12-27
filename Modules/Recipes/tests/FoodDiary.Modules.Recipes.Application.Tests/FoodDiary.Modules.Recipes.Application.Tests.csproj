@@ -28,6 +28,7 @@
     <ProjectReference Include="../../../RecentItems/Application.Abstractions/FoodDiary.Modules.RecentItems.Application.Abstractions.csproj" />
     <ProjectReference Include="../../../RecentItems/Application/FoodDiary.Modules.RecentItems.Application.csproj" />
     <ProjectReference Include="../../../RecentItems/Contracts/FoodDiary.Modules.RecentItems.Contracts.csproj" />
+    <ProjectReference Include="../../../Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Domain/FoodDiary.Modules.Users.Domain.csproj" />

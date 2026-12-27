@@ -1,25 +1,14 @@
 import { HttpClient, type HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { forkJoin, map, type Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { StatisticsSdk } from '../../../shared/api/sdk/generated/api/statistics.service';
-import { WaistEntriesSdk } from '../../../shared/api/sdk/generated/api/waist-entries.service';
-import { WeightEntriesSdk } from '../../../shared/api/sdk/generated/api/weight-entries.service';
 import { waistSummaryFromSdk, weightSummaryFromSdk } from '../../../shared/api/sdk/measurement-sdk.mapper';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
-import type {
-    AggregatedStatistics,
-    GetStatisticsDto,
-    GetStatisticsSummaryDto,
-    StatisticsBodyMeasurements,
-    StatisticsMeasurements,
-    StatisticsSummary,
-} from '../models/statistics.data';
-import { aggregatedStatisticsFromSdk } from './statistics-sdk.mapper';
-
-const MEASUREMENT_PERIOD_FETCH_LIMIT = 500;
+import type { AggregatedStatistics, GetStatisticsDto, GetStatisticsSummaryDto, StatisticsSummary } from '../models/statistics.data';
+import { aggregatedStatisticsFromSdk, statisticsDayFromSdk } from './statistics-sdk.mapper';
 
 @Service()
 export class StatisticsService {
@@ -27,8 +16,6 @@ export class StatisticsService {
 
     protected readonly baseUrl = environment.apiUrls.statistics;
     private readonly sdk = createSdkConnection(StatisticsSdk, this.baseUrl, this.http);
-    private readonly weights = createSdkConnection(WeightEntriesSdk, environment.apiUrls.weights, this.http);
-    private readonly waists = createSdkConnection(WaistEntriesSdk, environment.apiUrls.waists, this.http);
 
     public getAggregatedStatistics(params: GetStatisticsDto): Observable<AggregatedStatistics[]> {
         const queryParams = {
@@ -52,32 +39,12 @@ export class StatisticsService {
             map(response => {
                 const value = requireSdkFields(response, ['nutrition', 'weight', 'waist']);
                 return {
+                    days: value.days?.map(statisticsDayFromSdk),
                     nutrition: value.nutrition.map(aggregatedStatisticsFromSdk),
                     weight: value.weight.map(weightSummaryFromSdk),
                     waist: value.waist.map(waistSummaryFromSdk),
                 };
             }),
-        );
-    }
-
-    public getBodyMeasurements(params: GetStatisticsSummaryDto): Observable<StatisticsMeasurements> {
-        // A period is at most 366 days and each metric has at most one entry per calendar day.
-        // Read exact measurements separately from chart buckets so counts and latest values stay precise.
-        const entryParams = {
-            version: this.sdk.version,
-            dateFrom: params.bodyDateFrom ?? this.toIsoString(params.dateFrom),
-            dateTo: params.bodyDateTo ?? this.toIsoString(params.dateTo),
-            limit: MEASUREMENT_PERIOD_FETCH_LIMIT,
-            sort: 'asc' as const,
-        };
-        return forkJoin({
-            weight: this.weights.client.getWeightEntries(entryParams),
-            waist: this.waists.client.getWaistEntries(entryParams),
-        }).pipe(
-            map(({ weight, waist }) => ({
-                weightMeasurements: summarizeMeasurements(weight.map(entry => requireSdkFields(entry, ['weightKg']).weightKg)),
-                waistMeasurements: summarizeMeasurements(waist.map(entry => requireSdkFields(entry, ['circumferenceCm']).circumferenceCm)),
-            })),
         );
     }
 
@@ -88,8 +55,4 @@ export class StatisticsService {
         }
         return value.toISOString();
     }
-}
-
-function summarizeMeasurements(values: readonly number[]): StatisticsBodyMeasurements {
-    return { first: values[0] ?? null, last: values.at(-1) ?? null, count: values.length };
 }

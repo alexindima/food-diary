@@ -3,6 +3,7 @@ using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Common;
+using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -14,6 +15,7 @@ internal sealed record UpdateRecipeValues(
     RecipeId RecipeId,
     Recipe Recipe,
     Visibility? Visibility,
+    IImageAssetAccessService Images,
     ImageAssetId? ImageAssetId,
     ImageAssetReadModel? ImageAsset,
     UpdateRecipeCommand Command,

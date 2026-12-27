@@ -78,6 +78,18 @@ const scenarios: Scenario[] = [
         ],
     },
     {
+        path: '/statistics',
+        apiPath: '/statistics/summary',
+        response: { nutrition: [], weight: [], waist: [], days: [] },
+        sections: [
+            { selector: 'fd-statistics-overview-card', tolerance: 32 },
+            { selector: 'fd-statistics-nutrition-trend-card', tolerance: 48 },
+            { selector: 'fd-statistics-meal-structure-card', tolerance: 48 },
+            { selector: 'fd-statistics-diet-stability-card', tolerance: 32 },
+            { selector: 'fd-statistics-body-trend-card', tolerance: 48 },
+        ],
+    },
+    {
         path: '/goals',
         sections: [
             { selector: '.goals-editor__nutrition', tolerance: 40 },

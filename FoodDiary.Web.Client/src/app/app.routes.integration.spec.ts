@@ -383,6 +383,8 @@ function setupRouting(deferBlockBehavior = DeferBlockBehavior.Manual): RoutingFi
         state: signal(null),
         busy: signal(false),
         failed: signal(false),
+        loadFailed: signal(false),
+        actionFailed: signal(false),
         needsReload: signal(false),
         loadAsync: vi.fn().mockResolvedValue(undefined),
         ensureHealthConsentAsync: vi.fn().mockResolvedValue(false),

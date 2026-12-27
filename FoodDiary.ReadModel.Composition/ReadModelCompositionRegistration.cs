@@ -63,6 +63,7 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IAdminDashboardMetricsReader, AdminDashboardMetricsReader>();
         services.AddScoped<IAdminRetentionReader, AdminRetentionReader>();
         services.AddScoped<IAdminUserDiaryActivityReader, AdminUserDiaryActivityReader>();
+        services.AddScoped<IAdminUserDetailReader, AdminUserDetailReader>();
         services.AddScoped<IAdminUserPageReader, AdminUserPageReader>();
         services.AddScoped<IAdminUserPremiumAccessReader, AdminUserPremiumAccessReader>();
         services.AddScoped<IAdminUserRoleAuditRepository, AdminUserRoleAuditRepository>();
@@ -81,10 +82,8 @@ public static class ReadModelCompositionRegistration {
         services.AddScoped<IRecipeUserPurgeRetentionReadService, RecipeUserPurgeRetentionReadService>();
         services.AddScoped<IRecipeOverviewReadService, RecipeOverviewReadService>();
         services.AddScoped<IRecipeNutritionReadService, RecipeNutritionReadService>();
-        services.RemoveAll<IDashboardBodyReadService>();
         services.AddScoped<DashboardBodyReadService>();
         services.AddScoped<IDashboardBodyReadService>(static provider => provider.GetRequiredService<DashboardBodyReadService>());
-        services.RemoveAll<IDashboardMealsReadService>();
         services.AddScoped<DashboardMealsReadService>();
         services.AddScoped<IDashboardMealsReadService>(static provider => provider.GetRequiredService<DashboardMealsReadService>());
         services.AddScoped<IFavoriteProductQuery, FavoriteProductQuery>();

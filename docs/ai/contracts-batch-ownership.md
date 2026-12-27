@@ -34,8 +34,8 @@ not a claim that all transitive central-contract dependencies are eliminated.
 
 ## Deliberately shared
 
-CurrentUserAccessResolver stays central because it delegates UserIdParser and the
-shared authentication-error policy. IAdminSsoCodeStore stays central for both SSO
+Users.Access.Contracts owns CurrentUserAccessResolver, UserIdParser and the
+narrow ICurrentUserAccessService port. IAdminSsoCodeStore stays central for both SSO
 protocols, in its unchanged Authentication/Abstractions folder and declaring
 assembly. Central feature-folder guards accept either Common or Abstractions
 as a purposeful contract folder and ignore source-less local directories;

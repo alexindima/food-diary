@@ -17,31 +17,24 @@ public sealed class BillingAccessService(
         BillingSubscription subscription,
         bool shouldHavePremium,
         CancellationToken cancellationToken) {
-        bool hasPremium = user.HasPaidPremium;
-        if (hasPremium == shouldHavePremium) {
-            if (shouldHavePremium && !subscription.PremiumRoleManagedByBilling) {
-                return;
-            }
-            if (shouldHavePremium) {
-                await EnsureRoleAsync(user, subscription, cancellationToken);
-            }
-
-            bool wasManagedByBilling = subscription.PremiumRoleManagedByBilling;
-            subscription.MarkPremiumRoleManagedByBilling(shouldHavePremium, dateTimeProvider.GetUtcNow().UtcDateTime);
-            if (subscription.PremiumRoleManagedByBilling != wasManagedByBilling) {
-                await billingSubscriptionRepository.UpdateAsync(subscription, cancellationToken);
-            }
-
+        DateTime nowUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
+        bool hasEffectiveRole = BillingPremiumRolePolicy.HasEffectiveRole(user.HasPaidPremium, user.PremiumAccessEndsAtUtc, nowUtc);
+        UserSubscriptionAccess? access = BillingPremiumRolePolicy.Resolve(subscription, shouldHavePremium, hasEffectiveRole);
+        if (access is null) {
             return;
         }
 
-        DateTime nowUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
-        if (shouldHavePremium) {
-            await EnsureRoleAsync(user, subscription, cancellationToken);
-            subscription.MarkPremiumRoleManagedByBilling(value: true, nowUtc);
-            await billingSubscriptionRepository.UpdateAsync(subscription, cancellationToken);
-        } else {
+        if (access.Granted) {
+            await billingUserContextService.Send(new EnsureUserPremiumRoleCommand(user.UserId, access.EndsAtUtc), cancellationToken);
+        } else if (hasEffectiveRole) {
             await RevokeManagedPremiumRoleAsync(subscription, cancellationToken);
+            return;
+        }
+
+        // Expired memberships no longer grant access. Releasing ownership alone must not invalidate the session.
+        if (subscription.PremiumRoleManagedByBilling != access.Granted || (access.Granted && !hasEffectiveRole)) {
+            subscription.MarkPremiumRoleManagedByBilling(access.Granted, nowUtc);
+            await billingSubscriptionRepository.UpdateAsync(subscription, cancellationToken);
         }
     }
 
@@ -54,10 +47,6 @@ public sealed class BillingAccessService(
         subscription.MarkPremiumRoleManagedByBilling(value: false, dateTimeProvider.GetUtcNow().UtcDateTime);
         await billingSubscriptionRepository.UpdateAsync(subscription, cancellationToken);
     }
-
-    private Task<Unit> EnsureRoleAsync(UserBillingProfileModel user, BillingSubscription subscription, CancellationToken cancellationToken) =>
-        billingUserContextService.Send(new EnsureUserPremiumRoleCommand(user.UserId,
-            BillingPremiumAccessPolicy.GetRoleEndUtc(subscription.Status, subscription.CurrentPeriodEndUtc, subscription.Provider)), cancellationToken);
 
     public bool ShouldHavePremiumAccess(string status, DateTime? currentPeriodEndUtc, string? provider = null) =>
         BillingPremiumAccessPolicy.GrantsPremiumAccess(status, currentPeriodEndUtc, dateTimeProvider.GetUtcNow().UtcDateTime, provider);

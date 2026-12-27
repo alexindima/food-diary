@@ -1,92 +1,37 @@
-import type { FdUiLineChartPoint } from 'fd-ui-kit';
-
 import { formatDateInputValue, normalizeEndOfLocalDay, normalizeStartOfLocalDay } from '../../../shared/lib/local-date.utils';
 import { reportingPeriodStart } from '../../../shared/lib/reporting-period';
 import { MS_PER_DAY } from '../../../shared/lib/time.constants';
+import { profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
 import type { GetStatisticsSummaryDto } from '../models/statistics.data';
+import { type DateRange, STATISTICS_METRICS, type StatisticsMetric } from '../models/statistics-report';
 
 export type StatisticsRange = 'week' | 'month' | 'quarter' | 'halfYear' | 'year' | 'custom';
-export type NutritionChartTab = 'calories' | 'macros' | 'distribution';
-
-export type DateRange = {
-    start: Date;
-    end: Date;
-};
+export type NutritionChartTab = StatisticsMetric | 'distribution';
+export type { DateRange } from '../models/statistics-report';
+export const MAX_PERIOD_OFFSET = 100;
+export const MAX_STATISTICS_PERIOD_DAYS = 366;
+export const normalizeStartOfDay = normalizeStartOfLocalDay;
+export const normalizeEndOfDay = normalizeEndOfLocalDay;
 
 export function isStatisticsRange(value: unknown): value is StatisticsRange {
     return value === 'week' || value === 'month' || value === 'quarter' || value === 'halfYear' || value === 'year' || value === 'custom';
 }
-
 export function isNutritionTab(value: unknown): value is NutritionChartTab {
-    return value === 'calories' || value === 'macros' || value === 'distribution';
+    return value === 'distribution' || STATISTICS_METRICS.some(metric => metric === value);
 }
-
-const HALF_YEAR_DAYS = 180;
-const LONG_RANGE_QUANTIZATION_DAYS = 30;
-const FOUR_MONTH_DAYS = 120;
-const FOUR_MONTH_QUANTIZATION_DAYS = 21;
-const QUARTER_DAYS = 90;
-const QUARTER_QUANTIZATION_DAYS = 14;
-const TWO_MONTH_DAYS = 60;
-const TWO_MONTH_QUANTIZATION_DAYS = 7;
-const MONTH_DAYS = 30;
-const MONTH_QUANTIZATION_DAYS = 3;
-const TWO_WEEK_DAYS = 14;
-const TWO_WEEK_QUANTIZATION_DAYS = 2;
-const MINIMUM_DAY_COUNT = 1;
-
-function buildChartPoints(labels: readonly string[], series: ReadonlyArray<number | null> | undefined): FdUiLineChartPoint[] {
-    return labels.map((label, index) => ({
-        label,
-        value: series?.[index] ?? null,
-    }));
-}
-
-export function getQuantizationDays(start: Date, end: Date): number {
-    const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / MS_PER_DAY));
-
-    if (totalDays > HALF_YEAR_DAYS) {
-        return LONG_RANGE_QUANTIZATION_DAYS;
-    }
-
-    if (totalDays > FOUR_MONTH_DAYS) {
-        return FOUR_MONTH_QUANTIZATION_DAYS;
-    }
-
-    if (totalDays > QUARTER_DAYS) {
-        return QUARTER_QUANTIZATION_DAYS;
-    }
-
-    if (totalDays > TWO_MONTH_DAYS) {
-        return TWO_MONTH_QUANTIZATION_DAYS;
-    }
-
-    if (totalDays > MONTH_DAYS) {
-        return MONTH_QUANTIZATION_DAYS;
-    }
-
-    if (totalDays > TWO_WEEK_DAYS) {
-        return TWO_WEEK_QUANTIZATION_DAYS;
-    }
-
-    return 1;
-}
-
-export function normalizeStartOfDay(date: Date): Date {
-    return normalizeStartOfLocalDay(date);
-}
-
-export function normalizeEndOfDay(date: Date): Date {
-    return normalizeEndOfLocalDay(date);
-}
-
 export function getDateRangeDayCount(range: DateRange): number {
-    const start = normalizeStartOfDay(range.start);
-    const end = normalizeEndOfDay(range.end);
-
-    return Math.max(MINIMUM_DAY_COUNT, Math.round((end.getTime() - start.getTime()) / MS_PER_DAY));
+    const ordinal = (d: Date): number => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.max(1, 1 + (ordinal(range.end) - ordinal(range.start)) / MS_PER_DAY);
 }
-
+export function addCalendarDays(date: Date, count: number): Date {
+    const result = new Date(date);
+    result.setDate(result.getDate() + count);
+    return result;
+}
+export function shiftPeriod(range: DateRange, offset: number): DateRange {
+    const delta = offset * getDateRangeDayCount(range);
+    return { start: addCalendarDays(range.start, delta), end: addCalendarDays(range.end, delta) };
+}
 export function getCurrentDateRange(
     range: StatisticsRange,
     customValue: { start: Date | null; end: Date | null } | null | undefined,
@@ -96,80 +41,49 @@ export function getCurrentDateRange(
     if (range !== 'custom') {
         return { start: reportingPeriodStart(range, end), end };
     }
-
-    const customStart = customValue?.start ?? null;
-    const customEnd = customValue?.end ?? null;
-    if (customStart !== null && customEnd !== null) {
-        return createOrderedDateRange(customStart, customEnd);
+    const startDate = customValue?.start;
+    const endDate = customValue?.end;
+    if (startDate === null || startDate === undefined || endDate === null || endDate === undefined) {
+        return { start: new Date(end), end };
     }
-
-    return { start: new Date(end), end };
+    return startDate <= endDate ? { start: startDate, end: endDate } : { start: endDate, end: startDate };
 }
 
-function createOrderedDateRange(start: Date, end: Date): DateRange {
-    return start.getTime() <= end.getTime() ? { start, end } : { start: end, end: start };
-}
-
-export function buildBodyChartPoints<T extends { startDate: string }>(
-    points: T[],
-    getValue: (point: T) => number | null | undefined,
-    formatLabel: (dateString: string) => string,
-): FdUiLineChartPoint[] {
-    if (points.length === 0) {
-        return [];
+// Search for the first instant of the profile's calendar date. Midnight may be
+// skipped or repeated, and the two boundaries can have different UTC offsets.
+export function profileDateBounds(range: DateRange, timeZoneId?: string): { start: Date; exclusiveEnd: Date } {
+    const formatter = profileDayFormatter(timeZoneId);
+    const next = addCalendarDays(range.end, 1);
+    if (formatter === null) {
+        return { start: normalizeStartOfDay(range.start), exclusiveEnd: normalizeStartOfDay(next) };
     }
-
-    const labels: string[] = [];
-    const data: Array<number | null> = [];
-
-    points.forEach(point => {
-        labels.push(formatLabel(point.startDate));
-        const value = getValue(point);
-        if (value === undefined || value === null || Number.isNaN(value) || value <= 0) {
-            data.push(null);
-        } else {
-            data.push(Number(value.toFixed(2)));
-        }
-    });
-
-    if (data.every(value => value === null)) {
-        return [];
-    }
-
-    const chartData = interpolateMissingBodyValues(data);
-
-    return buildChartPoints(labels, chartData);
-}
-
-function interpolateMissingBodyValues(data: Array<number | null>): Array<number | null> {
-    const result = [...data];
-    let previous: { index: number; value: number } | undefined;
-    for (const [index, value] of data.entries()) {
-        if (value === null) {
-            continue;
-        }
-        if (previous !== undefined && index - previous.index > 1) {
-            const step = (value - previous.value) / (index - previous.index);
-            for (let fill = previous.index + 1; fill < index; fill++) {
-                result[fill] = Number((previous.value + step * (fill - previous.index)).toFixed(2));
+    const midnight = (date: Date): Date => {
+        const target = formatDateInputValue(date);
+        const utc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+        let lo = utc - MS_PER_DAY;
+        let hi = utc + MS_PER_DAY;
+        while (hi - lo > 1) {
+            const mid = Math.floor((lo + hi) / 2);
+            const parts = formatter.formatToParts(mid);
+            const key = ['year', 'month', 'day'].map(kind => parts.find(part => part.type === kind)?.value).join('-');
+            if (key < target) {
+                lo = mid;
+            } else {
+                hi = mid;
             }
         }
-        previous = { index, value };
-    }
-
-    return result;
+        return new Date(hi);
+    };
+    return { start: midnight(range.start), exclusiveEnd: midnight(next) };
 }
-
-/** Keep body calendar bounds separate from the UTC instants used for meals. */
 export function buildStatisticsSummaryRequest(range: DateRange, timeZoneId?: string): GetStatisticsSummaryDto {
-    const dateFrom = normalizeStartOfDay(range.start);
-    const dateTo = normalizeEndOfDay(range.end);
+    const bounds = profileDateBounds(range, timeZoneId);
     return {
-        dateFrom,
-        dateTo,
+        dateFrom: bounds.start,
+        dateTo: new Date(bounds.exclusiveEnd.getTime() - 1),
         bodyDateFrom: formatDateInputValue(range.start),
         bodyDateTo: formatDateInputValue(range.end),
-        quantizationDays: getQuantizationDays(dateFrom, dateTo),
+        quantizationDays: 1,
         ...(timeZoneId === undefined ? {} : { timeZoneId }),
     };
 }

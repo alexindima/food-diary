@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Images.Application.Abstractions.Models;
 using MsOptions = Microsoft.Extensions.Options.Options;
 using FoodDiary.Modules.Images.Infrastructure.Providers.Services;
 using FoodDiary.Modules.Images.Infrastructure.Providers.Options;
@@ -152,6 +153,8 @@ public sealed class ImageAssetContentServiceTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class Repository(ImageAsset asset) : IImageAssetReadRepository {
+        public Task<IReadOnlyList<ImageAssetAccessRow>> GetOwnedAccessRowsAsync(
+            ImageAssetId[] ids, UserId userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<ImageAsset?> GetOwnedByIdAsync(ImageAssetId id, UserId userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<ImageAsset?>(id == asset.Id && userId == asset.UserId ? asset : null);
         public Task<ImageAsset?> GetByIdAsync(ImageAssetId id, CancellationToken cancellationToken = default) => throw new NotSupportedException();

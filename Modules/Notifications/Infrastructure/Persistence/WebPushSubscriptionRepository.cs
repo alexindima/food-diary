@@ -8,6 +8,10 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 
 public sealed class WebPushSubscriptionRepository(DbSet<WebPushSubscription> subscriptions) : IWebPushSubscriptionRepository {
+    public Task<bool> HasActiveAsync(UserId userId, DateTime utcNow, CancellationToken cancellationToken) =>
+        subscriptions.AsNoTracking().AnyAsync(subscription => subscription.UserId == userId &&
+            (subscription.ExpirationTimeUtc == null || subscription.ExpirationTimeUtc > utcNow), cancellationToken);
+
     public async Task<WebPushSubscription?> GetByEndpointAsync(
         string endpoint,
         bool asTracking = false,

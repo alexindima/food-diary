@@ -1,8 +1,10 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using System.Linq.Expressions;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -15,12 +17,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
-public sealed partial class UserProfileProjectionService(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, TimeProvider? timeProvider = null) :
+public sealed partial class UserProfileProjectionService(DbSet<User> users, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, TimeProvider? timeProvider = null,
+    IReadSnapshotExecutor? snapshots = null) :
     ICurrentUserAccessService, IUserLocalDayReader, IUserAiProfileReadService, IUserDashboardProfileReadService,
     IUserCalendarProfileReadService, IUserDiaryGoalsReadService, IUserLanguageReadService, IUserClientGoalsReadService,
     IUserDailyGoalsReadService, IUserDietologistProfileReadService, IUserGamificationProfileReadService,
     IUserHydrationProfileReadService, IUserTdeeProfileReadService, IUserWeeklyCheckInProfileReadService,
     IUserNotificationProfileReadService, IUserBillingProfileReadModelRepository {
+    private (Guid SnapshotId, UserId UserId)? _dashboardAccess;
+
     private IQueryable<User> AccessibleUsers => users.AsNoTracking()
         .Where(user => user.IsActive && user.DeletedAt == null);
 
@@ -36,7 +41,7 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
                     (user.PremiumAccessEndsAtUtc == null || user.PremiumAccessEndsAtUtc > now),
                 user.PremiumTrialStartedAtUtc, user.PremiumTrialEndsAtUtc, user.IsEmailConfirmed,
                 user.Preferences.Language, user.Preferences.TimeZoneId, user.TelegramUserId, user.ManualPremiumEndsAtUtc,
-                user.PremiumTrialRestrictedByTelegram, user.TelegramLinkVerifiedForRecovery))
+                user.PremiumTrialRestrictedByTelegram, user.TelegramLinkVerifiedForRecovery, user.PremiumAccessEndsAtUtc))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -59,6 +64,11 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
     public async Task<Error?> EnsureCanAccessAsync(UserId userId, CancellationToken cancellationToken = default) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
+        }
+        // The active-account predicate already held for this dashboard profile in the same read-only snapshot.
+        if (snapshots?.CurrentSnapshotId is { } snapshotId && _dashboardAccess == (snapshotId, userId)) {
+            cancellationToken.ThrowIfCancellationRequested();
+            return null;
         }
         return await AccessibleUsers.AsNoTracking().AnyAsync(user => user.Id == userId, cancellationToken)
             ? null : AuthenticationErrors.InvalidToken;
@@ -158,6 +168,32 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
         return Result.Success(new UserDiaryGoalsModel(row.EffectiveWaterGoal, targets));
     }
 
+    public async Task<Result<UserReportGoalsModel>> GetReportGoalsAsync(
+        UserId userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) {
+        if (synchronizeTransactionAsync is not null) {
+            await synchronizeTransactionAsync(cancellationToken);
+        }
+        IQueryable<UserGoalRevision> revisions = GetGoalHistoryQuery(userId, from, to);
+        var row = await AccessibleUsers.AsNoTracking().Where(user => user.Id == userId)
+            .Select(user => new {
+                Id = user.Id.Value,
+                Current = new UserDailyGoals(
+                    new UserCalorieSchedule(user.NutritionProfile.DailyCalorieTarget, user.NutritionProfile.CalorieCyclingEnabled,
+                        user.NutritionProfile.MondayCalories, user.NutritionProfile.TuesdayCalories, user.NutritionProfile.WednesdayCalories,
+                        user.NutritionProfile.ThursdayCalories, user.NutritionProfile.FridayCalories, user.NutritionProfile.SaturdayCalories,
+                        user.NutritionProfile.SundayCalories),
+                    user.NutritionProfile.ProteinTarget, user.NutritionProfile.FatTarget, user.NutritionProfile.CarbTarget,
+                    user.NutritionProfile.FiberTarget, user.NutritionProfile.WaterGoal, user.NutritionProfile.HydrationGoal,
+                    StepGoal: null, user.NutritionProfile.ScaleMacrosWithCalories),
+                Revisions = revisions.AsNoTracking().ToList(),
+            })
+            .AsSingleQuery()
+            .FirstOrDefaultAsync(cancellationToken);
+        return row is null
+            ? Result.Failure<UserReportGoalsModel>(AuthenticationErrors.InvalidToken)
+            : Result.Success(new UserReportGoalsModel(row.Id, row.Current, ToGoalTimeline(row.Revisions)));
+    }
+
     public async Task<Result<UserDashboardProfileModel>> GetDashboardProfileAsync(UserId userId, CancellationToken cancellationToken = default,
         DateOnly? goalsFrom = null, DateOnly? goalsTo = null) {
         if (synchronizeTransactionAsync is not null) {
@@ -174,7 +210,7 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
         if (goalsFrom is null || !IsValidGoalRange(goalsFrom.Value, goalsEnd)) {
             Result<UserDashboardProfileModel> result = await ReadAsync(userId, projection, cancellationToken);
             if (result.IsFailure || goalsFrom is null) {
-                return result;
+                return RememberDashboardAccess(result);
             }
         }
 
@@ -187,7 +223,14 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
             .FirstOrDefaultAsync(cancellationToken);
         return row is null
             ? Result.Failure<UserDashboardProfileModel>(AuthenticationErrors.InvalidToken)
-            : Result.Success(row.Profile with { GoalHistory = ToGoalTimeline(row.Revisions) });
+            : RememberDashboardAccess(Result.Success(row.Profile with { GoalHistory = ToGoalTimeline(row.Revisions) }));
+    }
+
+    private Result<UserDashboardProfileModel> RememberDashboardAccess(Result<UserDashboardProfileModel> result) {
+        if (result.IsSuccess && snapshots?.CurrentSnapshotId is { } snapshotId) {
+            _dashboardAccess = (snapshotId, new UserId(result.Value.Id));
+        }
+        return result;
     }
 
     public async Task<Result<UserGamificationProfileModel>> GetGamificationProfileAsync(UserId userId, CancellationToken cancellationToken = default,

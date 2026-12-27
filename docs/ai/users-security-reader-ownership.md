@@ -9,7 +9,7 @@ Names are not ownership proof. Current consumers show:
 | --- | --- | --- |
 | IUserRepository / IUserLookupRepository / IUserWriteRepository | Users aggregate lookup/mutation, tracking, role audit and goals | Keep central, same scoped repository and exact remaining source |
 | IUserGoogleIdentityRepository | Lookup used by Users' UserAuthenticationIdentityService | Keep same alias; Google authentication orchestration is not ownership of Users state |
-| IUserAdminReadRepository / IUserAdminReadModelRepository | Administrative projections; models consumed through Users' UserAdministrationReadService | Keep unchanged; do not blindly move to Admin based on names |
+| IUserAdminReadModelRepository | Administrative projections; models consumed through Users' UserAdministrationReadService | Keep unchanged; do not blindly move to Admin based on names |
 | IUserAccessTokenSecurityReader | Persisted active/deleted/security-version predicate consumed by API bearer validation | Independent scoped Users Infrastructure adapter |
 
 The seven original interface registrations become six aliases of UserRepository

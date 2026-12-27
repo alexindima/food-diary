@@ -26,11 +26,10 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:14` |
+| MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:13` |
 | MealPlanning | `Products.Contracts` | `Modules/MealPlanning/Application/ShoppingLists/Commands/CreateShoppingList/CreateShoppingListCommandHandler.cs:6` |
-| MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:1` |
-| MealPlanning | `Recipes.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:2` |
-| MealPlanning | `Users.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:7` |
+| MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListCreationItem.cs:1` |
+| MealPlanning | `Recipes.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:14` |
 | MealPlanning | `Users.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/AdoptMealPlan/AdoptMealPlanCommandHandler.cs:10` |
 
 ## Source Areas
@@ -84,28 +83,28 @@ Source: `Modules/MealPlanning/Presentation/ShoppingLists/Controllers/ShoppingLis
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: MealPlan, MealPlanDay, MealPlanMeal, ShoppingList, ShoppingListItem, ShoppingListItemSource
-- Public contract files: 25
+- Public contract files: 24
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 25
+- Public contract types: 24
 - Interfaces: 12
 - DTO/read-model/projection types: 9
 - Enums: 0
 - Exported repository-shaped contracts: 9
-- Contracts referencing domain entities: 7
+- Contracts referencing domain entities: 8
 - `CatalogMealPlanRevision` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/CatalogMealPlanRevision.cs`
 - `IMealPlanCatalogRepository` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCatalogRepository.cs`
 - `IMealPlanCompositionReader` references `MealPlanRecipeSnapshot` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCompositionReader.cs`
 - `IMealPlanReadRepository` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadRepository.cs`
 - `IMealPlanWriteRepository` references `MealPlan` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanWriteRepository.cs`
+- `MealPlanErrors` references `MealPlan`, `MealPlanIngredientBudget` in `Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanErrors.cs`
 - `IShoppingListReadRepository` references `ShoppingList` in `Modules/MealPlanning/Application.Abstractions/ShoppingLists/Common/IShoppingListReadRepository.cs`
 - `IShoppingListWriteRepository` references `ShoppingList` in `Modules/MealPlanning/Application.Abstractions/ShoppingLists/Common/IShoppingListWriteRepository.cs`
 - `class CatalogMealPlanRevision`
 - `class MealPlanErrors`
-- `class MealPlanIngredientBudget`
 - `class ShoppingListErrors`
 - `interface IMealPlanCatalogRecipeReader`
 - `interface IMealPlanCatalogRepository`
@@ -133,7 +132,7 @@ Source: `Modules/MealPlanning/Presentation/ShoppingLists/Controllers/ShoppingLis
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 43 matching test files across 5 layers.
+Showing 30 of 44 matching test files across 5 layers.
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/FeatureErrorContractTests.cs`
 - [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/CatalogMealPlanTests.cs`
 - [integration] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Infrastructure.IntegrationTests/CatalogMealPlanRepositoryIntegrationTests.cs`
@@ -147,23 +146,23 @@ Showing 30 of 43 matching test files across 5 layers.
 - [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanDayBoundaryTests.cs`
 - [presentation] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/MealPlanDeleteControllerTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.PrivateIngredientUnits.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanInvariantTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanIngredientGraphTests.cs`
 - [presentation] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/MealPlanHttpMappingsTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.ShoppingItemLimits.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanPersistenceShapeTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanInvariantTests.cs`
 - [presentation] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/ShoppingListHttpMappingsTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.ShoppingQuantities.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanRecipeSnapshotTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanPersistenceShapeTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.SourceFilter.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanningExtractedInvariantTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanRecipeSnapshotTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.TextIngredients.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanningIdConversionTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanningExtractedInvariantTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/PlannedQuantityTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/MealPlanningIdConversionTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansValidatorTests.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/ShoppingListInvariantTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/PlannedQuantityTests.cs`
 - [application] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/SaveCatalogMealPlanTests.cs`
-- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/ShoppingQuantityTests.cs`
+- [domain] `Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Domain.Tests/ShoppingListInvariantTests.cs`
 
 ## Working Rule
 

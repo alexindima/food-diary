@@ -27,8 +27,8 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Cycles | `Meals.Contracts` | `Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs:1` |
-| Cycles | `Users.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:1` |
-| Cycles | `Users.Domain.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:10` |
+| Cycles | `Users.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:10` |
+| Cycles | `Users.Domain.Contracts` | `Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs:11` |
 | Dashboard | `Cycles.Contracts` | `Modules/Dashboard/Application/Services/DashboardCycleProjection.cs:1` |
 | Export | `Cycles.Contracts` | `Modules/Export/Application/Services/CycleCsvGenerator.cs:3` |
 | Export | `Cycles.Domain.Contracts` | `Modules/Export/Application/Services/CycleCsvGenerator.cs:4` |

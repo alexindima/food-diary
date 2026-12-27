@@ -19,8 +19,8 @@ The physical `FoodDiary.Application.Abstractions` project is retired. Its broad 
 
 ## Module-owned relocations
 
-- `UserIdParser` is owned by `Modules/Users/Contracts/Common/Validation`.
-- `CurrentUserAccessResolver` is owned by `Modules/Users/Contracts/Users/Common`.
+- `UserIdParser` is owned by `Modules/Users/Access.Contracts/Common/Validation`.
+- `CurrentUserAccessResolver` is owned by `Modules/Users/Access.Contracts/Common`.
 - Existing feature ports remain in their module `Application/Abstractions` or `Contracts` projects; consumers reference those owners directly.
 
 ## Removed central surface

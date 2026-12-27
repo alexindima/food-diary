@@ -4,7 +4,7 @@ using FoodDiary.Modules.Ai.Contracts.Models;
 
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 
 namespace FoodDiary.Modules.Ai.Application.Commands.ParseFoodText;
 

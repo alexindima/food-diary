@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Application.Contracts.Common.Validation;
@@ -8,7 +8,7 @@ using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
 using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Recipes.Application.Mappings;
@@ -85,11 +85,13 @@ internal static class UpdateRecipeValuePreparer {
             return Result.Failure<UpdateRecipeValues>(ingredientAccessResult.Error);
         }
 
+        IImageAssetAccessService images = await RecipeImageAssetResolver.PrepareAsync(
+            imageAssetAccessService, userId, command.ImageAssetId, command.ImageAssetIds, command.Steps, cancellationToken);
         Result<ImageAssetResolution> imageAssetResult = await ImageAssetResolver.ResolveOptionalAsync(
             command.ImageAssetId,
             nameof(command.ImageAssetId),
             userId,
-            imageAssetAccessService,
+            images,
             cancellationToken);
         if (imageAssetResult.IsFailure) {
             return Result.Failure<UpdateRecipeValues>(imageAssetResult.Error);
@@ -100,6 +102,7 @@ internal static class UpdateRecipeValuePreparer {
             recipeId,
             recipe,
             visibilityResult.Value,
+            images,
             imageAssetResult.Value.ImageAssetId,
             imageAssetResult.Value.ImageAsset,
             command,

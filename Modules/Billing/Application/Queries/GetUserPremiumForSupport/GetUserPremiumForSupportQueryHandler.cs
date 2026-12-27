@@ -4,7 +4,7 @@ using FoodDiary.Modules.Billing.Application.Abstractions.Models;
 using FoodDiary.Modules.Billing.Application.Common;
 using FoodDiary.Modules.Billing.Contracts.Models;
 using FoodDiary.Modules.Billing.Contracts.Queries.GetUserPremiumForSupport;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

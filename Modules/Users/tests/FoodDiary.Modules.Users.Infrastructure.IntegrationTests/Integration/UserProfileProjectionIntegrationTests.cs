@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
@@ -26,6 +27,60 @@ namespace FoodDiary.Modules.Users.Infrastructure.IntegrationTests.Integration;
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerFact]
+    public async Task DashboardAccess_OnlyReusesTheActiveOwnerInOneReadSnapshot() {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("dashboard-access@example.com", "hash");
+        seed.Users.Add(user);
+        await seed.SaveChangesAsync();
+        var capture = new QueryCapture();
+        var services = new ServiceCollection();
+        services.AddPersistenceRuntime(new ConfigurationBuilder().Build());
+        services.AddSingleton(Substitute.For<IDomainEventPublisher>());
+        services.AddScoped<SharedPersistenceDbContext>(_ => new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(seed.Database.GetConnectionString(), options => options.EnableRetryOnFailure(2, TimeSpan.Zero, errorCodesToAdd: null))
+            .AddInterceptors(capture).Options));
+        services.AddUsersModule();
+        await using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        UserProfileProjectionService service = scope.ServiceProvider.GetRequiredService<UserProfileProjectionService>();
+        IReadSnapshotExecutor snapshots = scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>();
+        var budget = new ReadSnapshotBudget(TimeSpan.FromSeconds(15), MaximumQueries: 8);
+        var day = new DateOnly(2026, 12, 1);
+
+        Guid? firstAttempt = null;
+        await snapshots.ExecuteAsync(budget, async token => {
+            Assert.NotNull(snapshots.CurrentSnapshotId);
+            if (firstAttempt is not null) {
+                Assert.NotEqual(firstAttempt, snapshots.CurrentSnapshotId);
+                Assert.Equal("Authentication.InvalidToken", (await service.EnsureCanAccessAsync(user.Id, token))?.Code);
+                return true;
+            }
+            firstAttempt = snapshots.CurrentSnapshotId;
+            Success(await service.GetDashboardProfileAsync(user.Id, token, day, day));
+            Assert.Single(capture.Commands);
+            user.Deactivate();
+            await seed.SaveChangesAsync(token);
+
+            await snapshots.ExecuteAsync(budget, async nested => {
+                Assert.Equal(firstAttempt, snapshots.CurrentSnapshotId);
+                Assert.Null(await service.EnsureCanAccessAsync(user.Id, nested));
+                return true;
+            }, token);
+            Assert.Null(await service.EnsureCanAccessAsync(user.Id, token));
+            Assert.Null(await service.EnsureCanAccessAsync(user.Id, token));
+            Assert.Single(capture.Commands);
+            Assert.Equal("Authentication.InvalidToken", (await service.EnsureCanAccessAsync(UserId.New(), token))?.Code);
+            Assert.Equal(2, capture.Commands.Count);
+            throw new TimeoutException("Retry the read in a fresh snapshot after account deactivation.");
+        });
+
+        Assert.Null(snapshots.CurrentSnapshotId);
+        Assert.Equal(3, capture.Commands.Count);
+        Assert.Equal("Authentication.InvalidToken", (await service.EnsureCanAccessAsync(user.Id))?.Code);
+        Assert.Equal(4, capture.Commands.Count);
+    }
+
     [RequiresDockerFact]
     public async Task DietologistProfile_ReadsPersistedMailboxConfirmation() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
@@ -144,6 +199,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
             UserSessionPrincipalModel session = Success(await sessions.GetCurrentAsync(user.Id, instant));
             UserAiProfileModel ai = Success(await profiles.GetAiProfileAsync(user.Id));
             Assert.NotNull(billing);
+            Assert.Equal(paidEnd, billing.PremiumAccessEndsAtUtc);
             Assert.Equal(instant < paidEnd, billing.HasPaidPremium);
             Assert.Equal(instant < paidEnd || (overlappingGrants && instant < manualEnd), ai.HasAssignedPremium);
             bool hasTrial = ai.PremiumTrialStartedAtUtc <= instant && ai.PremiumTrialEndsAtUtc > instant;
@@ -276,6 +332,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         foreach (User excluded in new[] { inactive, deleted }) {
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetCalendarProfileAsync(excluded.Id)).Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetDiaryGoalsAsync(excluded.Id, day, day)).Code);
+            Assert.Equal("Authentication.InvalidToken", Failure(await service.GetReportGoalsAsync(excluded.Id, day, day)).Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetEmailRecipientAsync(excluded.Id, CancellationToken.None)).Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetPreferredLanguageAsync(excluded.Id, CancellationToken.None)).Code);
             Assert.Equal("Authentication.InvalidToken", Failure(await service.GetClientGoalsAsync(excluded.Id, CancellationToken.None)).Code);
@@ -431,7 +488,16 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
         Assert.Contains("DashboardLayout", dashboardSql, StringComparison.Ordinal);
         Assert.DoesNotContain("Email", dashboardSql, StringComparison.Ordinal);
         Assert.DoesNotContain("Language", dashboardSql, StringComparison.Ordinal);
-        foreach (string sql in new[] { calendarSql, goalSql, emailSql, languageSql, clientSql }) {
+        capture.Commands.Clear();
+        UserReportGoalsModel report = Success(await goals.GetReportGoalsAsync(user.Id, sunday, sunday.AddDays(1)));
+        Assert.Equal(user.Id.Value, report.Id);
+        foreach (DateOnly date in new[] { sunday.AddYears(-10), sunday, sunday.AddDays(1) }) {
+            Assert.Equal(dashboard.GetGoalsForDate(date), report.GetGoalsForDate(date));
+        }
+        string reportSql = Assert.Single(capture.Commands);
+        Assert.DoesNotContain("DesiredWeight", reportSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("TimeZoneId", reportSql, StringComparison.Ordinal);
+        foreach (string sql in new[] { calendarSql, goalSql, emailSql, languageSql, clientSql, reportSql }) {
             Assert.DoesNotContain("DashboardLayout", sql, StringComparison.Ordinal);
             Assert.DoesNotContain("Password", sql, StringComparison.Ordinal);
         }

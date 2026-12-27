@@ -1,27 +1,4 @@
-using FoodDiary.Modules.Hydration.Application.Queries.ReadRecentHydrationEntries;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadRecentHydrationEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightSummaries;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
-using Microsoft.Extensions.Logging;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
-using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotal;
-using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotals;
-using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationEntries;
-using FoodDiary.Modules.Hydration.Domain.ValueObjects.Ids;
-using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
-using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalories;
-using FoodDiary.Modules.Fasting.Contracts.Queries.ReadCurrentFasting;
-using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseCalories;
-using FoodDiary.Modules.Exercises.Domain.ValueObjects.Ids;
-using FoodDiary.Modules.Exercises.Domain.Entities.Tracking;
-using FoodDiary.Testing;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightEntries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightSummaries;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Results;
 using FoodDiary.Modules.Dashboard.Application.Abstractions.Models;
@@ -29,28 +6,11 @@ using FoodDiary.Modules.Dashboard.Contracts.Models;
 using FoodDiary.Modules.Dashboard.Application.Abstractions.Common;
 using FoodDiary.Modules.Dashboard.Application.Common;
 using FoodDiary.Modules.Dashboard.Application.Services;
-using FoodDiary.Modules.Exercises.Application.Abstractions.Common;
-using FoodDiary.Modules.Exercises.Application.Abstractions.Models;
-using FoodDiary.Modules.Hydration.Application.Abstractions.Common;
-using FoodDiary.Modules.Hydration.Application.Abstractions.Models;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WaistEntries.Common;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WaistEntries.Models;
-using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Models;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Common;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Models;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
-using FoodDiary.Application.Contracts.Common.Models;
-using FoodDiary.Modules.Meals.Service.Contracts.Models;
-using FoodDiary.Modules.Meals.Service.Contracts.Queries.GetMeals;
 using FoodDiary.Modules.Statistics.Application.Models;
 using FoodDiary.Modules.Statistics.Application.Queries.GetStatistics;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.GetWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.GetWeightSummaries;
-using FoodDiary.Modules.BodyMetrics.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.BodyMetrics.Domain.ValueObjects.Ids;
 using FoodDiary.Mediator;
 using Microsoft.Extensions.Logging.Abstractions;
 using FoodDiary.Modules.Dashboard.Application.Models;
@@ -102,7 +62,7 @@ public sealed class DashboardSnapshotBuilderTests {
     public async Task CreateBuildContextAsync_RejectsPreloadedContextForAnotherUser() {
         var user = User.Create("dashboard-context@example.com", "hash");
         IDashboardUserContextService userContextService = Substitute.For<IDashboardUserContextService>();
-        var loader = new DashboardSectionDataLoader(new SectionRequestSender(Substitute.For<ISender>(), Substitute.For<ISender>(), Substitute.For<ISender>()),
+        var loader = new DashboardSectionDataLoader(Substitute.For<ISender>(),
             userContextService,
             Substitute.For<IDashboardReadService>());
         DashboardSnapshotRequest request = CreateRequest(Guid.NewGuid(), Sections()) with { UserContext = CreateDashboardUserContext(user) };
@@ -119,7 +79,7 @@ public sealed class DashboardSnapshotBuilderTests {
         var user = User.Create("dashboard-preloaded@example.com", "hash");
         DashboardUserContextModel userContext = CreateDashboardUserContext(user);
         IDashboardUserContextService userContextService = Substitute.For<IDashboardUserContextService>();
-        var loader = new DashboardSectionDataLoader(new SectionRequestSender(Substitute.For<ISender>(), Substitute.For<ISender>(), Substitute.For<ISender>()),
+        var loader = new DashboardSectionDataLoader(Substitute.For<ISender>(),
             userContextService,
             Substitute.For<IDashboardReadService>());
         DashboardSnapshotRequest request = CreateRequest(user.Id.Value, Sections()) with {
@@ -137,13 +97,7 @@ public sealed class DashboardSnapshotBuilderTests {
     public async Task BuildAsync_WithEmptyUserId_ReturnsValidationFailure() {
         DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
             new StubSender(),
-            new MissingUserContextService(),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+            new MissingUserContextService());
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             new DashboardSnapshotRequest(
@@ -166,13 +120,7 @@ public sealed class DashboardSnapshotBuilderTests {
         var user = User.Create("dashboard-date-range@example.com", "hash");
         DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
             new StubSender(),
-            new AccessibleUserContextService(user),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+            new AccessibleUserContextService(user));
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             new DashboardSnapshotRequest(
@@ -195,13 +143,7 @@ public sealed class DashboardSnapshotBuilderTests {
         var user = User.Create("dashboard-long-range@example.com", "hash");
         DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
             new StubSender(),
-            new AccessibleUserContextService(user),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+            new AccessibleUserContextService(user));
         var dateFrom = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
@@ -339,13 +281,7 @@ public sealed class DashboardSnapshotBuilderTests {
         var existingUser = User.Create("dashboard-existing@example.com", "hash");
         DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
             new StubSender(),
-            new AccessibleUserContextService(existingUser),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+            new AccessibleUserContextService(existingUser));
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             new DashboardSnapshotRequest(
@@ -368,13 +304,7 @@ public sealed class DashboardSnapshotBuilderTests {
         typeof(User).GetProperty(nameof(User.DashboardLayoutJson))!.SetValue(user, "{");
         DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
             new StubSender(),
-            new AccessibleUserContextService(user),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+            new AccessibleUserContextService(user));
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             new DashboardSnapshotRequest(
@@ -409,27 +339,11 @@ public sealed class DashboardSnapshotBuilderTests {
         var user = User.Create("dashboard-measurements@example.com", "hash");
         UserId userId = user.Id;
         var selectedDate = new DateTime(2026, 3, 20, 12, 0, 0, DateTimeKind.Utc);
-        DateTime futureDate = selectedDate.AddDays(1);
         DateTime previousDate = selectedDate.AddDays(-1);
-        var weightRepository = new FilteringWeightEntryRepository([
-            WeightEntry.Create(userId, futureDate, 90),
-            WeightEntry.Create(userId, selectedDate, 82),
-            WeightEntry.Create(userId, previousDate, 83),
-        ]);
-        var waistRepository = new FilteringWaistEntryRepository([
-            WaistEntry.Create(userId, futureDate, 96),
-            WaistEntry.Create(userId, selectedDate, 91),
-            WaistEntry.Create(userId, previousDate, 92),
-        ]);
-        DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
-            new EmptyTrendSender(),
-            new AccessibleUserContextService(user),
-            weightRepository,
-            waistRepository,
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+        IDashboardBodyReadService body = CreateBodyReader(new DashboardBodyReadModel(
+            [new(selectedDate, 82), new(previousDate, 83)],
+            [new(selectedDate, 91), new(previousDate, 92)], [], [], 0));
+        DashboardSnapshotBuilder builder = CreateBuilder(user, new StubSender(), body);
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             new DashboardSnapshotRequest(
@@ -455,8 +369,8 @@ public sealed class DashboardSnapshotBuilderTests {
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.Equal(selectedDate.Date, weightRepository.LastDateTo?.Date);
-        Assert.Equal(selectedDate.Date, waistRepository.LastDateTo?.Date);
+        await body.Received(1).GetBodyAsync(userId, Arg.Any<DateTime>(), Arg.Is<DateTime>(end => end.Date == selectedDate.Date),
+            Arg.Any<DateTime>(), 1, includeWeight: true, includeWaist: true, includeHydration: false, Arg.Any<CancellationToken>(), Arg.Any<DashboardCalendarRange?>());
         Assert.Equal(82, result.Value.Weight.Latest?.WeightKg);
         Assert.Equal(83, result.Value.Weight.Previous?.WeightKg);
         Assert.Equal(91, result.Value.Waist.Latest?.CircumferenceCm);
@@ -466,16 +380,8 @@ public sealed class DashboardSnapshotBuilderTests {
     [Fact]
     public async Task BuildAsync_NormalizesMealPagingBeforeLoadingMeals() {
         var user = User.Create("dashboard-paging@example.com", "hash");
-        var sender = new RecordingMealsSender();
-        DashboardSnapshotBuilder builder = CreateDashboardSnapshotBuilder(
-            sender,
-            new AccessibleUserContextService(user),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+        IDashboardMealsReadService meals = CreateMealsReader();
+        DashboardSnapshotBuilder builder = CreateBuilder(user, new StubSender(), meals: meals);
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             new DashboardSnapshotRequest(
@@ -501,9 +407,7 @@ public sealed class DashboardSnapshotBuilderTests {
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.NotNull(sender.LastMealsQuery);
-        Assert.Equal(1, sender.LastMealsQuery.Page);
-        Assert.Equal(100, sender.LastMealsQuery.Limit);
+        await meals.Received(1).GetMealsAsync(user.Id, 1, 100, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -545,32 +449,26 @@ public sealed class DashboardSnapshotBuilderTests {
     [Fact]
     public async Task BuildAsync_WhenMealsSectionFails_ReturnsFailure() {
         var user = User.Create("dashboard-meals-failure@example.com", "hash");
-        var sender = new ConfigurableDashboardSender {
-            MealsError = Errors.Validation.Invalid("meals", "Meals failed."),
-        };
-        DashboardSnapshotBuilder builder = CreateBuilder(user, sender);
+        Error error = Errors.Validation.Invalid("meals", "Meals failed.");
+        DashboardSnapshotBuilder builder = CreateBuilder(user, new ConfigurableDashboardSender(), meals: CreateMealsReader(error));
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             CreateRequest(user.Id.Value, Sections(includeStatistics: true, includeMeals: true)),
             CancellationToken.None);
 
         ResultAssert.Failure(result);
-        Assert.Equal("Validation.Invalid", result.Error.Code);
-        Assert.NotNull(sender.LastMealsQuery);
+        Assert.Same(error, result.Error);
     }
 
     [Fact]
-    public async Task BuildAsync_WithHydrationTotals_ReturnsSummedHydration() {
+    public async Task BuildAsync_WithHydrationTotal_ScalesGoalToDateRange() {
         var user = User.Create("dashboard-hydration@example.com", "hash");
         user.UpdateGoals(waterGoal: 1800);
         var date = new DateTime(2026, 3, 28, 12, 0, 0, DateTimeKind.Utc);
         DashboardSnapshotBuilder builder = CreateBuilder(
             user,
             new ConfigurableDashboardSender(),
-            new StubHydrationEntryRepository([
-                (date.Date, 500),
-                (date.Date.AddDays(1), 700),
-            ]));
+            CreateBodyReader(new DashboardBodyReadModel([], [], [], [], 1200)));
 
         Result<DashboardSnapshotModel> result = await builder.BuildAsync(
             CreateRequest(user.Id.Value, Sections(includeHydration: true), date, date.AddDays(1)),
@@ -600,7 +498,7 @@ public sealed class DashboardSnapshotBuilderTests {
                 user.Id, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(),
                 Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<DashboardReadSections>(), Arg.Any<CancellationToken>(), Arg.Any<DashboardCalendarRange>())
             .Returns(Result.Success(readModel));
-        var builder = new DashboardSnapshotBuilder(new SectionRequestSender(Substitute.For<ISender>(), Substitute.For<ISender>(), Substitute.For<ISender>()),
+        var builder = new DashboardSnapshotBuilder(Substitute.For<ISender>(),
             new AccessibleUserContextService(user),
             readService,
             NullLogger<DashboardSnapshotBuilder>.Instance);
@@ -618,34 +516,40 @@ public sealed class DashboardSnapshotBuilderTests {
     private static DashboardSnapshotBuilder CreateBuilder(
         User user,
         ISender sender,
-        IHydrationEntryReadModelRepository? hydrationEntryRepository = null) =>
-        CreateDashboardSnapshotBuilder(
-            sender,
-            new AccessibleUserContextService(user),
-            new StubWeightEntryRepository(),
-            new StubWaistEntryRepository(),
-            hydrationEntryRepository ?? new StubHydrationEntryRepository(),
-            new StubFastingReadService(),
-            new StubExerciseEntryRepository(),
-            NullLogger<DashboardSnapshotBuilder>.Instance);
+        IDashboardBodyReadService? body = null,
+        IDashboardMealsReadService? meals = null) =>
+        CreateDashboardSnapshotBuilder(sender, new AccessibleUserContextService(user), body, meals);
 
     private static DashboardSnapshotBuilder CreateDashboardSnapshotBuilder(
         ISender sender,
         IDashboardUserContextService dashboardUserContextService,
-        IWeightEntryReadModelRepository weightEntryRepository,
-        IWaistEntryReadModelRepository waistEntryRepository,
-        IHydrationEntryReadModelRepository hydrationEntryRepository,
-        ISender fastingReadService,
-        IExerciseEntryRepository exerciseEntryRepository,
-        ILogger<DashboardSnapshotBuilder> logger) =>
+        IDashboardBodyReadService? body = null,
+        IDashboardMealsReadService? meals = null) =>
         new(
-            new SectionRequestSender(sender, fastingReadService, RequestTestSender.Create(new ReadExerciseCaloriesQueryHandler(exerciseEntryRepository))),
+            Substitute.For<ISender>(),
             dashboardUserContextService,
             new ComposedDashboardReadService(
                 new SenderStatisticsFixture(sender),
-                new RepositoryDashboardBodyReadService(RequestTestSender.Route((RequestTestSender.Route((RequestTestSender.Create(new ReadWeightEntriesQueryHandler(weightEntryRepository), new ReadWeightSummariesQueryHandler(weightEntryRepository)), [typeof(ReadWeightEntriesQuery), typeof(ReadWeightSummariesQuery)]), (RequestTestSender.Create(new ReadWaistEntriesQueryHandler(waistEntryRepository), new ReadWaistSummariesQueryHandler(waistEntryRepository)), [typeof(ReadWaistEntriesQuery), typeof(ReadWaistSummariesQuery)])), [typeof(ReadWeightEntriesQuery), typeof(ReadWaistEntriesQuery), typeof(ReadWeightSummariesQuery), typeof(ReadWaistSummariesQuery)]), (RequestTestSender.Create(new ReadRecentHydrationEntriesQueryHandler(hydrationEntryRepository), new ReadHydrationEntriesQueryHandler(hydrationEntryRepository), new ReadHydrationDailyTotalQueryHandler(hydrationEntryRepository), new ReadHydrationDailyTotalsQueryHandler(hydrationEntryRepository)), [typeof(ReadHydrationDailyTotalsQuery), typeof(ReadRecentHydrationEntriesQuery)]))),
-                new MediatorDashboardMealsReadService(sender)),
-            logger);
+                body ?? CreateBodyReader(new DashboardBodyReadModel([], [], [], [], 0)),
+                meals ?? CreateMealsReader()),
+            NullLogger<DashboardSnapshotBuilder>.Instance);
+
+    private static IDashboardBodyReadService CreateBodyReader(DashboardBodyReadModel result) {
+        IDashboardBodyReadService reader = Substitute.For<IDashboardBodyReadService>();
+        reader.GetBodyAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<int>(),
+            Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<CancellationToken>(), Arg.Any<DashboardCalendarRange?>())
+            .Returns(result);
+        return reader;
+    }
+
+    private static IDashboardMealsReadService CreateMealsReader(Error? error = null) {
+        IDashboardMealsReadService reader = Substitute.For<IDashboardMealsReadService>();
+        reader.GetMealsAsync(Arg.Any<UserId>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(call => error is null
+                ? Result.Success(new DashboardMealsReadModel([], call.ArgAt<int>(1), call.ArgAt<int>(2), 0, 0))
+                : Result.Failure<DashboardMealsReadModel>(error));
+        return reader;
+    }
 
     private static DashboardSnapshotRequest CreateRequest(
         Guid userId,
@@ -706,9 +610,7 @@ public sealed class DashboardSnapshotBuilderTests {
     private sealed class ConfigurableDashboardSender : ISender {
         public Error? FirstStatisticsError { get; init; }
         public Error? SecondStatisticsError { get; init; }
-        public Error? MealsError { get; init; }
         public List<GetStatisticsQuery> StatisticsQueries { get; } = [];
-        public GetMealsQuery? LastMealsQuery { get; private set; }
 
         public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)
             where TRequest : IRequest =>
@@ -735,72 +637,6 @@ public sealed class DashboardSnapshotBuilderTests {
                     ]));
             }
 
-            if (request is GetMealsQuery mealsQuery) {
-                LastMealsQuery = mealsQuery;
-                if (MealsError is not null) {
-                    return Task.FromResult((TResponse)(object)Result.Failure<PagedResponse<MealModel>>(MealsError));
-                }
-
-                var response = new PagedResponse<MealModel>([], mealsQuery.Page, mealsQuery.Limit, 0, 0);
-                return Task.FromResult((TResponse)(object)Result.Success(response));
-            }
-
-            throw new NotSupportedException();
-        }
-
-        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class EmptyTrendSender : ISender {
-        public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)
-            where TRequest : IRequest =>
-            throw new NotSupportedException();
-
-        public Task<object?> Send(object request, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) {
-            if (request is GetWeightSummariesQuery) {
-                return Task.FromResult((TResponse)(object)Result.Success<IReadOnlyList<WeightEntrySummaryModel>>([]));
-            }
-
-            if (request is GetWaistSummariesQuery) {
-                return Task.FromResult((TResponse)(object)Result.Success<IReadOnlyList<WaistEntrySummaryModel>>([]));
-            }
-
-            throw new NotSupportedException();
-        }
-
-        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class RecordingMealsSender : ISender {
-        public GetMealsQuery? LastMealsQuery { get; private set; }
-
-        public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)
-            where TRequest : IRequest =>
-            throw new NotSupportedException();
-
-        public Task<object?> Send(object request, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) {
-            if (request is GetMealsQuery query) {
-                LastMealsQuery = query;
-                var response = new PagedResponse<MealModel>([], query.Page, query.Limit, 0, 0);
-                return Task.FromResult((TResponse)(object)Result.Success(response));
-            }
-
             throw new NotSupportedException();
         }
 
@@ -820,128 +656,6 @@ public sealed class DashboardSnapshotBuilderTests {
 
         public Task<Error?> EnsureCanAccessAsync(UserId userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<Error?>(user.Id == userId ? null : AuthenticationErrors.InvalidToken);
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class FilteringWeightEntryRepository(IReadOnlyList<WeightEntry> entries) : IWeightEntryReadModelRepository, IWeightEntryWriteRepository {
-        public DateTime? LastDateTo { get; private set; }
-
-        public Task<WeightEntry> AddAsync(WeightEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(WeightEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteAsync(WeightEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WeightEntry?> GetByIdAsync(WeightEntryId id, UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WeightEntry?> GetByDateAsync(UserId userId, DateTime date, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<WeightEntry>> GetEntriesAsync(
-            UserId userId,
-            DateTime? dateFrom,
-            DateTime? dateTo,
-            int? limit,
-            bool descending,
-            CancellationToken cancellationToken = default) {
-            LastDateTo = dateTo;
-            IEnumerable<WeightEntry> filtered = entries
-                .Where(entry => entry.UserId == userId)
-                .Where(entry => !dateFrom.HasValue || entry.Date.Date >= dateFrom.Value.Date)
-                .Where(entry => !dateTo.HasValue || entry.Date.Date <= dateTo.Value.Date);
-            filtered = descending ? filtered.OrderByDescending(entry => entry.Date) : filtered.OrderBy(entry => entry.Date);
-            if (limit.HasValue) {
-                filtered = filtered.Take(limit.Value);
-            }
-
-            return Task.FromResult<IReadOnlyList<WeightEntry>>(filtered.ToList());
-        }
-
-        public Task<IReadOnlyList<WeightEntry>> GetByPeriodAsync(
-            UserId userId,
-            DateTime dateFrom,
-            DateTime dateTo,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<WeightEntry>>([.. entries
-                .Where(entry => entry.UserId == userId)
-                .Where(entry => entry.Date.Date >= dateFrom.Date && entry.Date.Date <= dateTo.Date)
-                .OrderBy(entry => entry.Date)]);
-
-        public async Task<IReadOnlyList<WeightEntryReadModel>> GetEntryReadModelsAsync(
-            UserId userId,
-            DateTime? dateFrom,
-            DateTime? dateTo,
-            int? limit,
-            bool descending,
-            CancellationToken cancellationToken = default) {
-            IReadOnlyList<WeightEntry> filtered = await GetEntriesAsync(userId, dateFrom, dateTo, limit, descending, cancellationToken).ConfigureAwait(false);
-            return [.. filtered.Select(entry => new WeightEntryReadModel(entry.Id.Value, entry.UserId.Value, entry.Date, entry.WeightKg))];
-        }
-
-        public async Task<IReadOnlyList<WeightEntryReadModel>> GetByPeriodReadModelsAsync(
-            UserId userId,
-            DateTime dateFrom,
-            DateTime dateTo,
-            CancellationToken cancellationToken = default) {
-            IReadOnlyList<WeightEntry> filtered = await GetByPeriodAsync(userId, dateFrom, dateTo, cancellationToken).ConfigureAwait(false);
-            return [.. filtered.Select(entry => new WeightEntryReadModel(entry.Id.Value, entry.UserId.Value, entry.Date, entry.WeightKg))];
-        }
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class FilteringWaistEntryRepository(IReadOnlyList<WaistEntry> entries) : IWaistEntryReadModelRepository, IWaistEntryWriteRepository {
-        public DateTime? LastDateTo { get; private set; }
-
-        public Task<WaistEntry> AddAsync(WaistEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(WaistEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteAsync(WaistEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WaistEntry?> GetByIdAsync(WaistEntryId id, UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WaistEntry?> GetByDateAsync(UserId userId, DateTime date, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<WaistEntry>> GetEntriesAsync(
-            UserId userId,
-            DateTime? dateFrom,
-            DateTime? dateTo,
-            int? limit,
-            bool descending,
-            CancellationToken cancellationToken = default) {
-            LastDateTo = dateTo;
-            IEnumerable<WaistEntry> filtered = entries
-                .Where(entry => entry.UserId == userId)
-                .Where(entry => !dateFrom.HasValue || entry.Date.Date >= dateFrom.Value.Date)
-                .Where(entry => !dateTo.HasValue || entry.Date.Date <= dateTo.Value.Date);
-            filtered = descending ? filtered.OrderByDescending(entry => entry.Date) : filtered.OrderBy(entry => entry.Date);
-            if (limit.HasValue) {
-                filtered = filtered.Take(limit.Value);
-            }
-
-            return Task.FromResult<IReadOnlyList<WaistEntry>>(filtered.ToList());
-        }
-
-        public Task<IReadOnlyList<WaistEntry>> GetByPeriodAsync(
-            UserId userId,
-            DateTime dateFrom,
-            DateTime dateTo,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<WaistEntry>>([.. entries
-                .Where(entry => entry.UserId == userId)
-                .Where(entry => entry.Date.Date >= dateFrom.Date && entry.Date.Date <= dateTo.Date)
-                .OrderBy(entry => entry.Date)]);
-
-        public async Task<IReadOnlyList<WaistEntryReadModel>> GetEntryReadModelsAsync(
-            UserId userId,
-            DateTime? dateFrom,
-            DateTime? dateTo,
-            int? limit,
-            bool descending,
-            CancellationToken cancellationToken = default) {
-            IReadOnlyList<WaistEntry> filtered = await GetEntriesAsync(userId, dateFrom, dateTo, limit, descending, cancellationToken).ConfigureAwait(false);
-            return [.. filtered.Select(entry => new WaistEntryReadModel(entry.Id.Value, entry.UserId.Value, entry.Date, entry.CircumferenceCm))];
-        }
-
-        public async Task<IReadOnlyList<WaistEntryReadModel>> GetByPeriodReadModelsAsync(
-            UserId userId,
-            DateTime dateFrom,
-            DateTime dateTo,
-            CancellationToken cancellationToken = default) {
-            IReadOnlyList<WaistEntry> filtered = await GetByPeriodAsync(userId, dateFrom, dateTo, cancellationToken).ConfigureAwait(false);
-            return [.. filtered.Select(entry => new WaistEntryReadModel(entry.Id.Value, entry.UserId.Value, entry.Date, entry.CircumferenceCm))];
-        }
     }
 
     [ExcludeFromCodeCoverage]
@@ -994,79 +708,4 @@ public sealed class DashboardSnapshotBuilderTests {
                 user.FridayCalories,
                 user.SaturdayCalories,
                 user.SundayCalories));
-
-    [ExcludeFromCodeCoverage]
-    private sealed class StubWeightEntryRepository : IWeightEntryReadModelRepository, IWeightEntryWriteRepository {
-        public Task<WeightEntry> AddAsync(WeightEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(WeightEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteAsync(WeightEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WeightEntry?> GetByIdAsync(WeightEntryId id, UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WeightEntry?> GetByDateAsync(UserId userId, DateTime date, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WeightEntry>> GetEntriesAsync(UserId userId, DateTime? dateFrom, DateTime? dateTo, int? limit, bool descending, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WeightEntry>> GetByPeriodAsync(UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WeightEntryReadModel>> GetEntryReadModelsAsync(UserId userId, DateTime? dateFrom, DateTime? dateTo, int? limit, bool descending, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WeightEntryReadModel>> GetByPeriodReadModelsAsync(UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class StubExerciseEntryRepository : IExerciseEntryRepository {
-        public Task<ExerciseEntry> AddAsync(ExerciseEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(ExerciseEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteAsync(ExerciseEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<ExerciseEntry?> GetByIdAsync(ExerciseEntryId id, UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<ExerciseEntry>> GetByDateRangeAsync(UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<ExerciseEntryReadModel>> GetByDateRangeReadModelsAsync(UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<double> GetTotalCaloriesBurnedAsync(UserId userId, DateTime date, CancellationToken cancellationToken = default) => Task.FromResult(0.0);
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class StubHydrationEntryRepository(IReadOnlyList<(DateTime Date, int TotalMl)>? totals = null)
-        : IHydrationEntryReadModelRepository, IHydrationEntryWriteRepository {
-        public Task<IReadOnlyList<HydrationEntryReadModel>> GetRecentReadModelsAsync(UserId userId, DateTime startUtc, DateTime endUtc, int limit, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<HydrationEntryReadModel>>([]);
-
-        public Task<HydrationEntry> AddAsync(HydrationEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(HydrationEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteAsync(HydrationEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<HydrationEntry?> GetByIdForUpdateAsync(HydrationEntryId id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<HydrationEntry>> GetByDateAsync(UserId userId, DateTime dateUtc, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<HydrationEntryReadModel>> GetByDateReadModelsAsync(UserId userId, DateTime dateUtc, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<int> GetDailyTotalAsync(UserId userId, DateTime dateUtc, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<(DateTime Date, int TotalMl)>> GetDailyTotalsAsync(
-            UserId userId,
-            DateTime dateFrom,
-            DateTime dateTo,
-            CancellationToken cancellationToken = default, bool useExactBounds = false) =>
-            Task.FromResult(totals ?? []);
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class StubFastingReadService : RequestTestSender {
-        public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) =>
-            request is ReadCurrentFastingQuery
-                ? Task.FromResult(default(TResponse)!)
-                : throw new NotSupportedException();
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class StubWaistEntryRepository : IWaistEntryReadModelRepository, IWaistEntryWriteRepository {
-        public Task<WaistEntry> AddAsync(WaistEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(WaistEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteAsync(WaistEntry entry, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WaistEntry?> GetByIdAsync(WaistEntryId id, UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<WaistEntry?> GetByDateAsync(UserId userId, DateTime date, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WaistEntry>> GetEntriesAsync(UserId userId, DateTime? dateFrom, DateTime? dateTo, int? limit, bool descending, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WaistEntry>> GetByPeriodAsync(UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WaistEntryReadModel>> GetEntryReadModelsAsync(UserId userId, DateTime? dateFrom, DateTime? dateTo, int? limit, bool descending, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<WaistEntryReadModel>> GetByPeriodReadModelsAsync(UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    }
-    [ExcludeFromCodeCoverage]
-    private sealed class SectionRequestSender(ISender fallback, ISender fasting, ISender exercises) : RequestTestSender {
-        public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) =>
-            (request switch {
-                ReadCurrentFastingQuery => fasting,
-                ReadExerciseCaloriesQuery => exercises,
-                _ => fallback,
-            }).Send(request, cancellationToken);
-    }
 }

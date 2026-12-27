@@ -224,6 +224,20 @@ describe('FdUiSegmentedToggleComponent', () => {
         expect(activeButton).toBeTruthy();
     });
 
+    it('exposes a repeat activation without changing the selected value', () => {
+        const repeated: string[] = [];
+        const changed: string[] = [];
+        component.optionReselected.subscribe(value => {
+            repeated.push(value);
+        });
+        component.selectedValue.subscribe(value => {
+            changed.push(value);
+        });
+        requiredItem(radioButtons(), 0).click();
+        expect(repeated).toEqual(['day']);
+        expect(changed).toEqual([]);
+    });
+
     it('should apply size class', () => {
         fixture.componentRef.setInput('size', 'sm');
         fixture.detectChanges();

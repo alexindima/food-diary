@@ -13,19 +13,13 @@ public sealed class WebPushDeliveryAudienceService(
     IWebPushSubscriptionReadRepository subscriptionReadRepository,
     IWebPushSubscriptionCleanup cleanup,
     IUserNotificationProfileReadService userProfileService) : IWebPushDeliveryAudienceService {
-    public async Task<bool> HasActiveAudienceAsync(UserId userId, string notificationType, DateTime utcNow, CancellationToken cancellationToken) {
-        IReadOnlyList<WebPushSubscription> subscriptions = await GetEligibleSubscriptionsAsync(userId, notificationType, cancellationToken);
-        return subscriptions.Any(subscription => subscription.ExpirationTimeUtc is null || subscription.ExpirationTimeUtc > utcNow);
-    }
+    public async Task<bool> HasActiveAudienceAsync(UserId userId, string notificationType, DateTime utcNow, CancellationToken cancellationToken) =>
+        await IsEnabledAsync(userId, notificationType, cancellationToken) &&
+        await subscriptionReadRepository.HasActiveAsync(userId, utcNow, cancellationToken);
 
-    private async Task<IReadOnlyList<WebPushSubscription>> GetEligibleSubscriptionsAsync(
-        UserId userId, string notificationType, CancellationToken cancellationToken) {
+    private async Task<bool> IsEnabledAsync(UserId userId, string notificationType, CancellationToken cancellationToken) {
         Result<UserNotificationProfileModel> profileResult = await userProfileService.GetAsync(userId, cancellationToken);
-        if (profileResult.IsFailure || !profileResult.Value.PushNotificationsEnabled || !IsCategoryEnabled(profileResult.Value, notificationType)) {
-            return [];
-        }
-
-        return await subscriptionReadRepository.GetByUserAsync(userId, cancellationToken);
+        return profileResult.IsSuccess && profileResult.Value.PushNotificationsEnabled && IsCategoryEnabled(profileResult.Value, notificationType);
     }
 
     public async Task<IReadOnlyList<WebPushDeliverySubscription>> GetActiveAudienceAsync(
@@ -33,7 +27,11 @@ public sealed class WebPushDeliveryAudienceService(
         string notificationType,
         DateTime utcNow,
         CancellationToken cancellationToken) {
-        IReadOnlyList<WebPushSubscription> subscriptions = await GetEligibleSubscriptionsAsync(userId, notificationType, cancellationToken);
+        if (!await IsEnabledAsync(userId, notificationType, cancellationToken)) {
+            return [];
+        }
+
+        IReadOnlyList<WebPushSubscription> subscriptions = await subscriptionReadRepository.GetByUserAsync(userId, cancellationToken);
         if (subscriptions.Any(subscription => subscription.ExpirationTimeUtc <= utcNow)) {
             await cleanup.DeleteExpiredAsync(userId, utcNow, cancellationToken);
         }

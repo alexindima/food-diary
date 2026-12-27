@@ -76,10 +76,15 @@ describe('PrivacyConsentFacade initial load', () => {
         expect(service.failed()).toBe(false);
     });
 
-    it('shows an initial load error for this session and clears it on retry', async () => {
+    it('keeps a failed refresh retryable with cached settings even after an unrelated download', async () => {
+        await service.loadAsync();
         users.getPrivacy.mockReturnValueOnce(throwError(() => new Error('Offline')));
         await service.loadAsync();
+        expect(service.state()).toEqual(emptyState);
+        await service.downloadAsync();
         expect(service.failed()).toBe(true);
+        expect(service.loadFailed()).toBe(true);
+        expect(service.actionFailed()).toBe(false);
 
         await service.loadAsync();
         expect(service.state()).toEqual(emptyState);

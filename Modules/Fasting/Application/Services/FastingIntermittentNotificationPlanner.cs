@@ -14,9 +14,13 @@ internal static class FastingIntermittentNotificationPlanner {
     public static IReadOnlyList<FastingWindowNotificationPlan> GetDueNotifications(
         FastingOccurrence occurrence,
         FastingPlan plan,
-        DateTime nowUtc) {
-        int? fastHours = plan.IntermittentFastHours ?? occurrence.TargetHours;
-        int? eatingWindowHours = plan.IntermittentEatingWindowHours;
+        DateTime nowUtc) =>
+        GetDueNotifications(FastingNotificationTiming.From(occurrence, plan), nowUtc);
+
+    internal static IReadOnlyList<FastingWindowNotificationPlan> GetDueNotifications(
+        FastingNotificationTiming occurrence, DateTime nowUtc) {
+        int? fastHours = occurrence.FastHours ?? occurrence.TargetHours;
+        int? eatingWindowHours = occurrence.EatingWindowHours;
         if (fastHours is not (> 0 and < 24) || eatingWindowHours != 24 - fastHours.Value) {
             return [];
         }
@@ -38,33 +42,33 @@ internal static class FastingIntermittentNotificationPlanner {
     }
 
     private static void AddEatingWindowNotification(
-        FastingOccurrence occurrence,
+        FastingNotificationTiming occurrence,
         DateTime nowUtc,
         int fastHours,
         int cycleLengthHours,
         int cycleIndex,
         ICollection<FastingWindowNotificationPlan> notifications) {
-        if (!FastingNotificationWindow.IsDue(occurrence, (cycleIndex * cycleLengthHours) + fastHours, nowUtc)) {
+        if (!occurrence.IsDue((cycleIndex * cycleLengthHours) + fastHours, nowUtc)) {
             return;
         }
 
         notifications.Add(new FastingWindowNotificationPlan(
             NotificationTypes.EatingWindowStarted,
-            EatingReference(occurrence.Id.Value, cycleIndex + 1)));
+            EatingReference(occurrence.OccurrenceId, cycleIndex + 1)));
     }
 
     private static void AddFastingWindowNotification(
-        FastingOccurrence occurrence,
+        FastingNotificationTiming occurrence,
         DateTime nowUtc,
         int cycleLengthHours,
         int cycleIndex,
         ICollection<FastingWindowNotificationPlan> notifications) {
-        if (!FastingNotificationWindow.IsDue(occurrence, (cycleIndex + 1) * cycleLengthHours, nowUtc)) {
+        if (!occurrence.IsDue((cycleIndex + 1) * cycleLengthHours, nowUtc)) {
             return;
         }
 
         notifications.Add(new FastingWindowNotificationPlan(
             NotificationTypes.FastingWindowStarted,
-            FastingReference(occurrence.Id.Value, cycleIndex + 2)));
+            FastingReference(occurrence.OccurrenceId, cycleIndex + 2)));
     }
 }

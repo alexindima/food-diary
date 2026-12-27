@@ -6,7 +6,8 @@ using Microsoft.Data.Sqlite;
 
 namespace FoodDiary.Development.Mcp.Wiki;
 
-internal sealed class SqliteModuleContractReader(string repositoryRoot, string? explicitSource = null) {
+internal sealed class SqliteModuleContractReader(
+    string repositoryRoot, string? explicitSource = null, IReadOnlyList<string>? queryTerms = null) {
     private const int SeedLimit = 12;
     private const int LinkLimit = 6;
     private const int ConsumerLimit = 4;
@@ -108,7 +109,7 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         if (parts.Length < 2 || !PathComparer.Equals(Path.GetExtension(path), ".cs") ||
             parts.Any(ExcludedParts.Contains)) { return null; }
         if (PathComparer.Equals(parts[0], "Modules") && parts.Length >= 4) {
-            return !declaration || parts[2] is "Contracts" or "Service.Contracts" or "Domain.Contracts"
+            return !declaration || parts[2] is "Contracts" or "Service.Contracts" or "Access.Contracts" or "Domain.Contracts"
                 or "Presentation.Contracts" or "Application.Abstractions" ? parts[1] : null;
         }
         if (PathComparer.Equals(parts[0], "Shared") && parts.Length >= 3) {
@@ -197,14 +198,20 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             }
         }
 
-        bool DirectPort(Candidate c) => explicitSource is null && seeds.Length > 1 &&
-            c.IsPort && !c.Shared && c.Via is null && seeds.Any(c.Consumers.ContainsKey);
+        bool DirectContract(Candidate c) => explicitSource is null && seeds.Length > 1 &&
+            c.IsOperation && !c.Shared && c.Via is null && seeds.Any(c.Consumers.ContainsKey);
+        bool NamedAnchor(Candidate c) => c.NamedReference ||
+            (c.IsIdentifier && queryTerms?.Contains(c.Symbol, StringComparer.OrdinalIgnoreCase) is true);
         Candidate[] matches = [.. candidates.Values.Where(c => c.Relevant(seeds))
             .OrderByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
-            .ThenByDescending(c => c.NamedReference)
+            .ThenByDescending(NamedAnchor)
             // An earlier search hit may reference enough value types to crowd
             // direct calls across modules out of the bounded contract list.
-            .ThenByDescending(DirectPort)
+            .ThenByDescending(DirectContract)
+            // Reserve the bounded sample for more specific evidence across all
+            // callers before spending a link on a widely shared identifier.
+            .ThenBy(c => c.IsIdentifier && !seeds.Contains(c.Declaration, StringComparer.Ordinal) &&
+                c.Consumers.Values.Distinct(StringComparer.Ordinal).Skip(ConsumerLimit).Any())
             .ThenBy(c => Array.FindIndex(seeds, path => string.Equals(path, c.Declaration, StringComparison.Ordinal) ||
                 c.Consumers.ContainsKey(path) || c.OwnerReferences.Contains(path) || c.Origins.Contains(path) ||
                 string.Equals(c.Via?.SourcePath, path, StringComparison.Ordinal)))
@@ -214,13 +221,13 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
         truncated |= matches.Length > LinkLimit;
         if (matches.Length > LinkLimit && seeds.Length > 1 && explicitSource is null) {
-            // Keep declarations and named implementations first. Give each
-            // remaining seed a direct port before filling from the same caller.
+            // Keep declarations and named anchors first. Give each
+            // remaining seed a direct port or message before filling from the same caller.
             IEnumerable<Candidate> priority = matches.Where(c =>
-                seeds.Contains(c.Declaration, StringComparer.Ordinal) || c.NamedReference);
-            IEnumerable<Candidate> ports = seeds.Select(seed =>
-                matches.FirstOrDefault(c => DirectPort(c) && c.Consumers.ContainsKey(seed))).OfType<Candidate>();
-            matches = [.. priority.Concat(ports).Concat(matches).Distinct()];
+                seeds.Contains(c.Declaration, StringComparer.Ordinal) || NamedAnchor(c));
+            IEnumerable<Candidate> direct = seeds.Select(seed =>
+                matches.FirstOrDefault(c => DirectContract(c) && c.Consumers.ContainsKey(seed))).OfType<Candidate>();
+            matches = [.. priority.Concat(direct).Concat(matches).Distinct()];
         }
         List<ModuleContractLink> links = [];
         HashSet<string> sampledTests = [with(StringComparer.Ordinal)];
@@ -325,13 +332,11 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
                     // Keep local uses separate from the cross-module consumer counts.
                     if (!string.Equals(area, candidate.Owner, StringComparison.Ordinal)) {
                         candidate.Consumers.TryAdd(path, area);
-                    } else if (candidate.IsPort && !candidate.Shared &&
-                        !path.EndsWith("ModuleRegistration.cs", StringComparison.Ordinal) &&
-                        !path.EndsWith("/DependencyInjection.cs", StringComparison.Ordinal)) {
+                    } else if (candidate.IsOwnerReference(path)) {
                         candidate.OwnerReferences.Add(path);
                     }
                     // A named implementation is a useful anchor, even when it lives with the declaration.
-                    candidate.NamedReference |= symbol.Length > 2 && symbol[0] == 'I' && char.IsUpper(symbol[1]) &&
+                    candidate.NamedReference |= candidate.IsPort &&
                         seeds.Contains(path, StringComparer.Ordinal) &&
                         Path.GetFileNameWithoutExtension(path).EndsWith(symbol[1..], StringComparison.Ordinal);
                 }
@@ -442,7 +447,11 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         public bool Conflicting { get; set; }
         public bool HasGeneratedModel { get; set; }
         public bool NamedReference { get; set; }
-        public bool IsPort { get; } = symbol.Length > 2 && symbol[0] == 'I' && char.IsUpper(symbol[1]);
+        public bool IsPort { get; } = ModuleContractLink.IsPortSymbol(symbol);
+        public bool IsIdentifier { get; } = ModuleContractLink.IsIdentifier(symbol);
+        private bool IsMessage { get; } = symbol.EndsWith("Command", StringComparison.Ordinal) ||
+            symbol.EndsWith("Query", StringComparison.Ordinal);
+        public bool IsOperation => IsPort || (IsMessage && OwnerReferences.Count > 0);
         public HashSet<string> Origins { get; } = [with(StringComparer.Ordinal)];
         public SortedSet<string> Implementations { get; } = [with(StringComparer.Ordinal)];
         public ModuleContractBridge? Via { get; set; }
@@ -450,11 +459,23 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         public SortedSet<string> OwnerReferences { get; } = [with(StringComparer.Ordinal)];
         public HashSet<string> Tests { get; } = [with(StringComparer.Ordinal)];
         public int Priority => Symbol switch {
-            _ when Symbol.EndsWith("Id", StringComparison.Ordinal) => 3,
+            _ when IsIdentifier => 3,
             _ when Shared => 2,
-            _ when IsPort || Origins.Count > 0 => 0,
+            _ when IsOperation || Origins.Count > 0 => 0,
             _ => 1,
         };
+
+        public bool IsOwnerReference(string path) {
+            if (Shared) { return false; }
+            if (IsPort) {
+                return !path.EndsWith("ModuleRegistration.cs", StringComparison.Ordinal) &&
+                    !path.EndsWith("/DependencyInjection.cs", StringComparison.Ordinal);
+            }
+            // Only an indexed edge from the owner's matching handler can
+            // promote a command or query ahead of indirect dependencies.
+            return IsMessage && path.EndsWith('/' + Symbol + "Handler.cs", StringComparison.Ordinal) &&
+                path.StartsWith($"Modules/{Owner}/Application/", StringComparison.Ordinal);
+        }
 
         public bool Relevant(string[] seeds) {
             if (Conflicting || Owner is null || Consumers.Count == 0) { return false; }

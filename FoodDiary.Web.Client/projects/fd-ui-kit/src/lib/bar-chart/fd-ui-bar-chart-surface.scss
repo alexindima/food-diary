@@ -1,3 +1,7 @@
+:host {
+    --fd-bar-chart-reference-layer: 2;
+}
+
 .fd-ui-bar-chart__categorical-grid {
     position: absolute;
     inset: 0;
@@ -25,7 +29,7 @@
     position: absolute;
     right: 0;
     left: 0;
-    z-index: 2;
+    z-index: var(--fd-bar-chart-reference-layer);
     height: var(--fd-border-width);
     background: repeating-linear-gradient(to right, var(--fd-bar-chart-reference-color) 0 4px, transparent 4px 7px);
     pointer-events: none;

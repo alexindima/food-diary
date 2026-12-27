@@ -4,6 +4,7 @@ using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
 using FoodDiary.Modules.Statistics.Application.Models;
 using FoodDiary.Modules.Statistics.Application.Queries.GetStatistics;
 using FoodDiary.Modules.Statistics.Application.Queries.GetStatisticsSummary;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -45,7 +46,7 @@ public sealed class StatisticsCalendarZoneTests {
         var summary = new GetStatisticsSummaryQuery(query.UserId, from, from, 1, TimeZoneId: zoneId);
 
         ResultAssert.Failure(await new GetStatisticsQueryHandler(sender, access).Handle(query, CancellationToken.None), "Validation.Invalid");
-        ResultAssert.Failure(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot()).Handle(summary, CancellationToken.None), "Validation.Invalid");
+        ResultAssert.Failure(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDiaryGoalsReadService>()).Handle(summary, CancellationToken.None), "Validation.Invalid");
         Assert.False((await new GetStatisticsQueryValidator().ValidateAsync(query)).IsValid);
         Assert.False((await new GetStatisticsSummaryQueryValidator().ValidateAsync(summary)).IsValid);
         Assert.Empty(sender.ReceivedCalls());

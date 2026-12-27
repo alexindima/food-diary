@@ -67,8 +67,12 @@ test('the Windows client accepts fragmented project-grouped responses and closes
       delete process.env[key];
       if (previous !== undefined) t.after(() => { process.env[key] = previous; });
     }
-    const run = () => extractWithRoslyn(dll, root, request, { primary: true, signal: controller.signal });
+    let submitted = 0;
+    const run = () => extractWithRoslyn(dll, root, request, {
+      primary: true, signal: controller.signal, inputSent: () => submitted++,
+    });
     assert.deepEqual(await run(), { records, mode: 'warm' });
+    assert.equal(submitted, 1);
     await assert.rejects(run(), /writer cancelled/);
     assert.equal(calls, 2);
   });

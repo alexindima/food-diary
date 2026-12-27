@@ -40,14 +40,16 @@ this does not establish independent databases. See [ADR 0038](adr/0038-read-mode
 
 ## Users and Identity application contracts
 
+Users.Access.Contracts owns ICurrentUserAccessService, CurrentUserAccessResolver and
+UserIdParser. Callers that only authorize the acting user reference this project
+directly. Users retains the persisted account check and its registration.
 Users Contracts exposes preferred language and client goals independently. The full
 profile reader stays in Users.Application. Users Application/Abstractions
 owns aggregate/repository ports. Identity owns authentication ports.
 EmailTemplates.Contracts and AiPromptTemplates.Contracts expose their respective catalogs. Admin owns role-audit reader ports; Billing owns its
 Marketing-implemented conversion recorder; Dietologist owns its two parsing helpers.
 The former central Application.Abstractions aggregator is retired; generic technical
-contracts live in narrow Shared projects. CurrentUserAccessResolver and the shared single-use
-SSO store contract remain central. See `docs/ai/contracts-batch-ownership.md`.
+contracts live in narrow Shared projects. The single-use SSO store contract remains shared. See `docs/ai/contracts-batch-ownership.md`.
 
 ## Outbox stream model ownership
 
@@ -313,8 +315,12 @@ provider attempt and inside the publication transaction. See [ADR 0069](adr/0069
 Dashboard owns Application, Application.Abstractions, Contracts and HTTP presentation
 projects, with no Domain, PersistenceModel or Infrastructure project.
 AddDashboardModule registers the scoped statistics adapter over Meals contracts;
-host AddReadModelComposition supplies SQL body/meal readers. Statistics and WeeklyCheckIn
-dispatch ReadMealNutritionStatisticsQuery from Meals directly. Dashboard bucket DTOs
+host AddReadModelComposition supplies the only body and meal readers. Meals and
+Dashboard project meal totals, quality and recognized items through MealModelFactory
+in Meals.Service.Contracts. Statistics and WeeklyCheckIn dispatch
+ReadMealNutritionStatisticsQuery from Meals for bucketed reports. Diary statistics
+dispatches ReadMealNutritionByDayQuery and ReadHydrationByDayQuery once each
+over the same ordered, half-open local day intervals in one read snapshot. Dashboard bucket DTOs
 remain local to the snapshot contract. Cross-module EF projection tests live in
 Platform Infrastructure.Tests; snapshot application tests stay with Dashboard.
 Preserve scoped identity, filtering, ordering and the single weekly read for one-day
@@ -370,6 +376,9 @@ remain with existing owners; see `docs/ai/identity-telegram-replay-persistence.m
 
 ## Admin, client dashboards and achievements
 
+- Admin account detail uses IAdminUserDetailReader for a bounded snapshot of the
+  account, calendar, latest weight, Premium access and diary activity. The Users
+  administrative repository retains detached projections for owner queries.
 - Admin user pages use `IAdminUserPageReader` in `FoodDiary.ReadModel.Composition/Admin`.
   Users supplies the account filter, order and projection. Billing owns subscription
   eligibility. The count, ordered page and Premium details share one read snapshot.

@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Users.Application.Commands.UpdatePrivacyConsent;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Application.Queries.GetUserPrivacy;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;

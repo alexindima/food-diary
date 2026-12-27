@@ -10,7 +10,7 @@ namespace FoodDiary.Modules.Notifications.Application.Commands.SendPersonalRemin
 
 public sealed class SendPersonalRemindersCommandHandler(
     IPersonalReminderReader reader,
-    INotificationDeduplicationService deduplication,
+    IPersonalReminderHistory history,
     INotificationWriter writer,
     IUnitOfWork unitOfWork,
     TimeProvider clock) : IRequestHandler<SendPersonalRemindersCommand, int> {
@@ -21,16 +21,7 @@ public sealed class SendPersonalRemindersCommandHandler(
         int sent = 0;
         while (true) {
             IReadOnlyList<PersonalReminderSchedule> page = await reader.GetSchedulesAsync(after, BatchSize, cancellationToken);
-            int staged = 0;
-            foreach (PersonalReminderSchedule schedule in page) {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (await StageAsync(schedule, NotificationTypes.MealReminder, cancellationToken)) {
-                    staged++;
-                }
-                if (await StageAsync(schedule, NotificationTypes.WeightReminder, cancellationToken)) {
-                    staged++;
-                }
-            }
+            int staged = await StagePageAsync(page, cancellationToken);
 
             // Persist the feed and its optional outbox entries together. The partial unique index
             // also fences concurrent jobs for the same user, reminder type and local period.
@@ -41,20 +32,52 @@ public sealed class SendPersonalRemindersCommandHandler(
             if (page.Count < BatchSize) {
                 return sent;
             }
+            // Only detach a fully committed page in this independent job scope.
+            if (staged > 0 && !unitOfWork.HasPendingChanges) {
+                unitOfWork.DiscardChanges();
+            }
             after = page[^1];
         }
     }
 
-    private async Task<bool> StageAsync(PersonalReminderSchedule schedule, string type, CancellationToken cancellationToken) {
+    private async Task<int> StagePageAsync(IReadOnlyList<PersonalReminderSchedule> page, CancellationToken cancellationToken) {
         DateTime now = clock.GetUtcNow().UtcDateTime;
-        if (PersonalReminderWindow.Due(schedule, type, now) is not { } window ||
-            await deduplication.ExistsAsync(schedule.UserId, type, window.Intent.ReferenceId!, cancellationToken) ||
-            !await window.IsPendingAsync(reader, schedule, now, cancellationToken)) {
-            return false;
+        var due = new List<(PersonalReminderSchedule Schedule, PersonalReminderKey Key)>();
+        foreach (PersonalReminderSchedule schedule in page) {
+            cancellationToken.ThrowIfCancellationRequested();
+            Collect(schedule, NotificationTypes.MealReminder);
+            Collect(schedule, NotificationTypes.WeightReminder);
         }
 
-        // The writer always creates a bell item. It enqueues push only for an eligible, subscribed audience.
-        await writer.AddAsync(new NotificationRequest(schedule.UserId, window.Intent), sendWebPush: true, cancellationToken);
-        return true;
+        if (due.Count == 0) {
+            return 0;
+        }
+
+        IReadOnlySet<PersonalReminderKey> existing = await history.GetExistingAsync(
+            due.Select(item => item.Key).ToArray(), cancellationToken);
+        int staged = 0;
+        foreach ((PersonalReminderSchedule schedule, PersonalReminderKey key) in due) {
+            cancellationToken.ThrowIfCancellationRequested();
+            DateTime current = clock.GetUtcNow().UtcDateTime;
+            // A page can straddle midnight or the end of the grace period. Recheck the current
+            // schedule version and the user's actual entries as close as possible to staging.
+            if (existing.Contains(key) ||
+                PersonalReminderWindow.Due(schedule, key.Type, current) is not { } window ||
+                !string.Equals(window.Intent.ReferenceId, key.ReferenceId, StringComparison.Ordinal) ||
+                !await window.IsPendingAsync(reader, schedule, current, cancellationToken)) {
+                continue;
+            }
+
+            await writer.AddAsync(new NotificationRequest(schedule.UserId, window.Intent), sendWebPush: true, cancellationToken);
+            staged++;
+        }
+
+        return staged;
+
+        void Collect(PersonalReminderSchedule schedule, string type) {
+            if (PersonalReminderWindow.Due(schedule, type, now) is { } window) {
+                due.Add((schedule, new PersonalReminderKey(schedule.UserId, type, window.Intent.ReferenceId!)));
+            }
+        }
     }
 }

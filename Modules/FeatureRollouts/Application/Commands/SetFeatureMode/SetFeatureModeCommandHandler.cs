@@ -6,7 +6,7 @@ using FoodDiary.Modules.FeatureRollouts.Application.Models;
 using FoodDiary.Modules.FeatureRollouts.Application.Services;
 using FoodDiary.Modules.FeatureRollouts.Contracts.Errors;
 using FoodDiary.Modules.FeatureRollouts.Contracts.Models;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using System.Text.Json;

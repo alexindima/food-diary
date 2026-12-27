@@ -7,6 +7,7 @@ using FoodDiary.Modules.Notifications.Application.Services;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Application.Services;
@@ -77,11 +78,8 @@ public partial class NotificationsFeatureTests {
         public Task<bool> ExistsAsync(UserId userId, string type, string referenceId, CancellationToken ct = default) =>
             Task.FromResult(_notifications.Any(n => n.UserId == userId && string.Equals(n.Type, type, StringComparison.Ordinal) && string.Equals(n.ReferenceId, referenceId, StringComparison.Ordinal)));
 
-        public Task<int> GetUnreadCountAsync(UserId userId, CancellationToken ct = default) =>
-            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead));
-
-        public Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken ct = default) =>
-            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead && string.Equals(n.Type, type, StringComparison.Ordinal)));
+        public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken ct = default) =>
+            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead && !string.Equals(n.Type, excludedType, StringComparison.Ordinal)));
 
         public Task MarkAllReadAsync(UserId userId, CancellationToken ct = default) {
             MarkAllReadCalled = true;
@@ -97,8 +95,8 @@ public partial class NotificationsFeatureTests {
             return Task.FromResult<IReadOnlyList<Notification>>(items);
         }
 
-        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, int limit = 50, CancellationToken ct = default) {
-            var items = _notifications.Where(n => n.UserId == userId).Take(limit).Select(ToReadModel).ToList();
+        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, string? excludedType, int limit = 50, CancellationToken ct = default) {
+            var items = _notifications.Where(n => n.UserId == userId && !string.Equals(n.Type, excludedType, StringComparison.Ordinal)).Take(limit).Select(ToReadModel).ToList();
             return Task.FromResult<IReadOnlyList<NotificationReadModel>>(items);
         }
 
@@ -187,6 +185,9 @@ public partial class NotificationsFeatureTests {
             EndpointLookupCount++;
             return Task.FromResult<WebPushSubscription?>(_subscriptions.FirstOrDefault(subscription => string.Equals(subscription.Endpoint, endpoint, StringComparison.Ordinal)));
         }
+
+        public Task<bool> HasActiveAsync(UserId userId, DateTime utcNow, CancellationToken cancellationToken) =>
+            Task.FromResult(_subscriptions.Any(s => s.UserId == userId && (s.ExpirationTimeUtc is null || s.ExpirationTimeUtc > utcNow)));
 
         public Task<IReadOnlyList<WebPushSubscription>> GetByUserAsync(
             UserId userId,
@@ -284,6 +285,11 @@ public partial class NotificationsFeatureTests {
 
     private static IUserNotificationProfileReadService CreateNotificationProfileService(User user) {
         IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
+        if (user.DeletedAt is not null) {
+            profiles.GetAsync(user.Id, Arg.Any<CancellationToken>())
+                .Returns(Result.Failure<UserNotificationProfileModel>(UserAuthenticationErrors.AccountDeleted));
+            return profiles;
+        }
         profiles.GetAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(new UserNotificationProfileModel(
             user.Id, user.HasPassword, user.Language, user.PushNotificationsEnabled, user.FastingPushNotificationsEnabled,
             user.SocialPushNotificationsEnabled, user.FastingCheckInReminderHours, user.FastingCheckInFollowUpReminderHours)));

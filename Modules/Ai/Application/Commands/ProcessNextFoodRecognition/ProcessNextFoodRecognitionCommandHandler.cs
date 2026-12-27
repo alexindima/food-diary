@@ -13,7 +13,10 @@ namespace FoodDiary.Modules.Ai.Application.Commands.ProcessNextFoodRecognition;
 public sealed class ProcessNextFoodRecognitionCommandHandler(IFoodRecognitionJobStore store, ISender sender)
     : IRequestHandler<ProcessNextFoodRecognitionCommand, bool> {
     public async Task<bool> Handle(ProcessNextFoodRecognitionCommand request, CancellationToken cancellationToken) {
-        await store.MaintainAsync(cancellationToken);
+        if (request.RunMaintenance) {
+            await store.MaintainAsync(cancellationToken);
+        }
+
         FoodRecognitionClaim? claim = await store.ClaimAsync(cancellationToken);
         if (claim is null) {
             return false;

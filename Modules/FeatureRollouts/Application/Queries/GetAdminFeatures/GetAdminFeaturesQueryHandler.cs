@@ -5,7 +5,7 @@ using FoodDiary.Modules.FeatureRollouts.Application.Abstractions.Models;
 using FoodDiary.Modules.FeatureRollouts.Application.Models;
 using FoodDiary.Modules.FeatureRollouts.Application.Services;
 using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 

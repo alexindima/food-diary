@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using FoodDiary.Modules.Users.Application.Queries.GetWeightGoalHistoryPage;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

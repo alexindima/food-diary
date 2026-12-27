@@ -122,12 +122,12 @@ function workerName(dll) {
   catch { return null; }
 }
 
-async function exchange(name, payload, signal) {
+async function exchange(name, payload, signal, inputSent) {
   const socket = createConnection({ path: '\\\\.\\pipe\\' + name, signal });
   try {
     const header = Buffer.alloc(4);
     header.writeUInt32LE(payload.length);
-    socket.write(Buffer.concat([header, payload]));
+    socket.write(Buffer.concat([header, payload]), error => { if (!error) inputSent?.(); });
     let received = 0, response;
     for await (let chunk of socket) {
       if (received < 4) {
@@ -170,12 +170,12 @@ async function retireRuntime(dll, work, cache, signal) {
   }
 }
 
-async function requestWorker(dll, cwd, payload, idleMs, signal) {
+async function requestWorker(dll, cwd, payload, idleMs, signal, inputSent) {
   const timeout = AbortSignal.timeout(60000);
   const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const previous = workerName(dll);
   if (previous) {
-    try { return { output: await exchange(previous, payload, deadline), mode: 'warm' }; }
+    try { return { output: await exchange(previous, payload, deadline, inputSent), mode: 'warm' }; }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   deadline.throwIfAborted();
@@ -188,7 +188,7 @@ async function requestWorker(dll, cwd, payload, idleMs, signal) {
   const started = performance.now();
   for (;;) {
     try {
-      const output = await exchange(name, payload, deadline);
+      const output = await exchange(name, payload, deadline, inputSent);
       writeFileSync(dll + '.pipe', instance, 'utf8');
       return { output, mode: 'started' };
     } catch (error) {
@@ -198,7 +198,7 @@ async function requestWorker(dll, cwd, payload, idleMs, signal) {
   }
 }
 
-export async function extractWithRoslyn(dll, cwd, request, { primary, signal }) {
+export async function extractWithRoslyn(dll, cwd, request, { primary, signal, inputSent }) {
   signal?.throwIfAborted();
   const prepared = dll === resolve(cwd, '.artifacts/llm-wiki/roslyn-ready',
     process.platform + '-' + process.arch, 'runtime/LlmWiki.RoslynExtractor.dll');
@@ -207,7 +207,7 @@ export async function extractWithRoslyn(dll, cwd, request, { primary, signal }) 
   const reuse = idleMs && Buffer.byteLength(input) <= 1024 * 1024;
   if (reuse) {
     try {
-      const { output, mode } = await requestWorker(dll, cwd, Buffer.from(input), idleMs, signal);
+      const { output, mode } = await requestWorker(dll, cwd, Buffer.from(input), idleMs, signal, inputSent);
       const records = JSON.parse(output);
       // Roslyn groups targets by project. Interleaved projects can therefore
       // return a different order, but each requested path must occur once.
@@ -222,7 +222,7 @@ export async function extractWithRoslyn(dll, cwd, request, { primary, signal }) 
       signal?.throwIfAborted();
     }
   }
-  const output = await runGraphProcess('dotnet', [dll, '--stdin'], { cwd, input, maxBuffer: maxResponse, signal });
+  const output = await runGraphProcess('dotnet', [dll, '--stdin'], { cwd, input, inputSent, maxBuffer: maxResponse, signal });
   return { records: JSON.parse(output), mode: reuse ? 'fallback' : 'once' };
 }
 

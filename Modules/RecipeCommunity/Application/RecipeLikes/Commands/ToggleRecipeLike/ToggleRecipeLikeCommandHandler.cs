@@ -4,7 +4,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.RecipeCommunity.Application.Abstractions.RecipeLikes.Common;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Contracts.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.RecipeCommunity.Application.RecipeLikes.Models;
 using FoodDiary.Modules.RecipeCommunity.Domain.Entities.Social;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

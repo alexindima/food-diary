@@ -57,7 +57,7 @@ public sealed record DevelopmentContext(
                 warnings = [.. warnings, "No exact file name among ranked candidates. Check symbol declarations in source before using an alternative."];
             }
             if (ModuleContracts?.CompactOmittedLinks is > 0) {
-                warnings = [.. warnings, "Compact navigation shows declarations in the matched file. Set includeDetailedContext to true for the other sampled contract links."];
+                warnings = [.. warnings, "Compact navigation omits some dependencies or widely shared identifiers. Set includeDetailedContext to true for the other sampled contract links."];
             }
             return FlowScope is { Ready: true, MissingStages.Count: > 0 } flow
                 ? [.. warnings, $"The bounded flow scope has no source evidence for these stages: {string.Join(", ", flow.MissingStages)}. Continue discovery before choosing an edit scope."]
@@ -106,7 +106,7 @@ public sealed record DevelopmentContext(
     }
 
     private ModuleContractScope? CompactContracts() {
-        if (!NavigationOnly || ExactFileNameMatch is not true ||
+        if (!NavigationOnly ||
             ModuleContracts is not { Ready: true, Links.Count: > 1 } contracts ||
             SqlContextSearch is not { Ready: true, Fresh: true, Candidates.Count: > 0 } ranked) {
             return ModuleContracts;
@@ -114,14 +114,21 @@ public sealed record DevelopmentContext(
 
         // A planned path can anchor navigation to a different file than the first ranked hit.
         WikiContextSearchCandidate first = ranked.Candidates[0];
-        if (first.Ambiguous || first.SameNameCandidateCount != 1 || ExpandedScopePaths.Count == 0 ||
-            !string.Equals(first.Path, ExpandedScopePaths[0], StringComparison.Ordinal)) {
-            return contracts;
+        ModuleContractLink[] focused = [];
+        if (ExactFileNameMatch is true && !first.Ambiguous && first.SameNameCandidateCount == 1 &&
+            ExpandedScopePaths.Count > 0 && string.Equals(first.Path, ExpandedScopePaths[0], StringComparison.Ordinal)) {
+            focused = [.. contracts.Links.Where(link =>
+                string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal) ||
+                string.Equals(link.Via?.DeclarationPath, first.Path, StringComparison.Ordinal))];
         }
 
-        ModuleContractLink[] focused = [.. contracts.Links.Where(link =>
-            string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal) ||
-            string.Equals(link.Via?.DeclarationPath, first.Path, StringComparison.Ordinal))];
+        // Keep explicit identifiers and never turn a sample of only IDs into
+        // an empty result. Detailed navigation retains the complete sample.
+        if (focused.Length == 0) {
+            focused = [.. contracts.Links.Where(link => !link.IsBroadIdentifier ||
+                ranked.QueryTerms.Contains(link.Symbol, StringComparer.OrdinalIgnoreCase) ||
+                ExpandedScopePaths.Contains(link.DeclarationPath, StringComparer.OrdinalIgnoreCase))];
+        }
         return focused.Length > 0 && focused.Length < contracts.Links.Count
             ? contracts with { Links = focused, Truncated = true, CompactOmittedLinks = contracts.Links.Count - focused.Length }
             : contracts;

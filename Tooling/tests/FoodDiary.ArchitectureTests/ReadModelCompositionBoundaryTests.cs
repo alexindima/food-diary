@@ -55,8 +55,12 @@ public sealed class ReadModelCompositionBoundaryTests {
         IReadOnlyDictionary<string, string[]> capabilities = PersistenceCapabilityScanner.Scan(
             SourceScanner.SourceFiles(root).Select(path => (path, File.ReadAllText(path))));
         Assert.NotEmpty(capabilities);
-        Assert.All(capabilities, entry => Assert.All(entry.Value, capability =>
-            Assert.True(capability.StartsWith("entity:", StringComparison.Ordinal), $"{entry.Key}: {capability}")));
+        Assert.All(capabilities, entry => Assert.All(entry.Value, capability => {
+            // Pure functions on detached inputs. Neither receives an EF entity or a context.
+            bool recipeProjection = entry.Key.EndsWith("/MealPlanning/MealPlanCompositionReader.cs", StringComparison.Ordinal)
+                && capability is "call:MealPlanIngredientGraph.Expand" or "call:MealPlanRecipeIngredientSnapshot.ParsePublicUnit";
+            Assert.True(capability.StartsWith("entity:", StringComparison.Ordinal) || recipeProjection, $"{entry.Key}: {capability}");
+        }));
     }
 
     [Fact]

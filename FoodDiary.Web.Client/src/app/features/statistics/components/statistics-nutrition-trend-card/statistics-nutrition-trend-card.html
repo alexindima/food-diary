@@ -1,111 +1,85 @@
-<fd-ui-card class="statistics-nutrition-trend-card">
-    <div
-        class="statistics-nutrition-trend-card__layout"
-        [class.statistics-nutrition-trend-card__layout--without-insights]="insights().length === 0"
-    >
-        <section class="statistics-nutrition-trend-card__chart">
-            <div class="statistics-nutrition-trend-card__chart-header">
-                <fd-dashboard-widget-header
-                    class="statistics-nutrition-trend-card__title"
-                    role="heading"
-                    aria-level="2"
-                    [title]="'STATISTICS.DASHBOARD.TREND.TITLE' | translate"
-                />
-                <fd-ui-segmented-toggle
-                    class="statistics-nutrition-trend-card__chart-mode"
-                    appearance="soft"
-                    size="compact"
-                    [fitContent]="true"
-                    [stackOnNarrow]="false"
-                    [ariaLabel]="'STATISTICS.DASHBOARD.TREND.CHART_TYPE_LABEL' | translate"
-                    [options]="chartModeOptions"
-                    [(selectedValue)]="chartMode"
-                />
-            </div>
-            <fd-ui-segmented-toggle
-                class="statistics-nutrition-trend-card__data-toggle"
-                appearance="soft"
-                size="compact"
-                [ariaLabel]="'STATISTICS.NUTRITION_TABS_LABEL' | translate"
-                [options]="tabs()"
-                [selectedValue]="selectedTab()"
-                [fullWidth]="true"
-                [stackOnNarrow]="false"
-                (selectedValueChange)="onTabChange($event)"
-            />
-
-            @if (chartMode() === 'bars') {
-                <fd-ui-bar-chart
-                    size="large"
-                    [title]="'STATISTICS.DASHBOARD.TREND.TITLE' | translate"
-                    [categories]="barChartCategories()"
-                    [layout]="barChartLayout()"
-                    [axisUnit]="chartUnitKey() | translate"
-                    [axisTicks]="ticks()"
-                    [axisValueFormatter]="formatChartNumber"
-                    [scaleMaximum]="chartMaximum()"
-                    [referenceLines]="barChartReferenceLines()"
-                />
-            } @else {
-                <fd-ui-line-chart
-                    size="large"
-                    lineColor="var(--fd-color-primary-500)"
-                    fillColor="var(--fd-color-chart-primary-fill)"
-                    xAxisLabelLayout="stacked"
-                    verticalEdgeInset="none"
-                    axisValueSuffix=""
-                    [axisUnit]="chartUnitKey() | translate"
-                    [locale]="locale()"
-                    [axisValueFormatter]="formatChartNumber"
-                    [title]="'STATISTICS.DASHBOARD.TREND.TITLE' | translate"
-                    [points]="selectedTab() === 'calories' ? calorieLinePoints() : []"
-                    [series]="selectedLineSeries()"
-                    [showArea]="selectedTab() === 'calories'"
-                    [showPoints]="true"
-                    [showLegend]="false"
-                    [minValue]="0"
-                    [showAxisLabels]="true"
-                    [showGrid]="true"
-                    [axisDecimalPlaces]="0"
-                    [maxValue]="chartMaximum()"
-                    [defaultMaxValue]="chartMaximum()"
-                    [referenceLines]="calorieReferenceLines()"
-                    [valueSuffix]="chartUnitKey() | translate"
-                />
-            }
-            <fd-ui-chart-legend [items]="nutrientDefinitions()" [visible]="selectedTab() !== 'calories'" />
-        </section>
-
-        @if (insights().length > 0) {
-            <aside
-                class="statistics-nutrition-trend-card__insights"
-                [attr.aria-label]="`${('STATISTICS.DASHBOARD.TREND.TITLE' | translate)}: ${('STATISTICS.DASHBOARD.TREND.INSIGHTS_TITLE' | translate)}`"
-            >
-                <h3 class="statistics-nutrition-trend-card__insights-title fd-ui-action-text">
-                    {{ 'STATISTICS.DASHBOARD.TREND.INSIGHTS_TITLE' | translate }}
-                </h3>
-                @for (insight of insights(); track insight.key) {
-                    <div class="statistics-nutrition-trend-card__insight">
-                        <fd-ui-icon [name]="insightIcons.get(insight.key) ?? 'monitoring'" />
-                        <div class="fd-stack fd-gap-xxs fd-min-w-0">
-                            <strong class="fd-ui-action-text">{{ insight.labelKey | translate }}</strong>
-                            <span class="fd-ui-caption fd-ui-text-muted">{{ insight.detailKey | translate }}</span>
-                        </div>
-                        @if (insight.value !== null) {
-                            <strong
-                                class="statistics-nutrition-trend-card__insight-value fd-ui-stat-value"
-                                [class.statistics-nutrition-trend-card__insight-value--positive]="insight.tone === 'positive'"
-                                [class.statistics-nutrition-trend-card__insight-value--negative]="insight.tone === 'negative'"
-                            >
-                                {{ insight.value > 0 ? '+' : '' }}{{ insight.value | localizedNumber: locale() : 0 : 1
-                                }}{{ insight.unitKey | translate }}
-                            </strong>
-                        } @else if (insight.key !== 'completeness') {
-                            <strong class="fd-ui-stat-value fd-ui-text-muted">—</strong>
-                        }
-                    </div>
+<fd-ui-card data-tour-id="statistics-trend">
+    @if (loading()) {
+        <div class="fd-row fd-justify-between">
+            <fd-skeleton width="32%" /><fd-skeleton width="35%" height="var(--fd-size-control-sm)" variant="rect" />
+        </div>
+        <fd-skeleton variant="rect" height="var(--trend-filter-height)" />
+        <div class="legend"><fd-skeleton width="70%" /></div>
+        <fd-skeleton class="selection-placeholder" variant="rect" height="var(--trend-selection-height)" />
+        <fd-skeleton variant="rect" height="var(--trend-plot-height)" />
+        <div class="summaries">
+            <div><fd-skeleton width="60%" /><fd-skeleton width="30%" /></div>
+            <div><fd-skeleton width="60%" /><fd-skeleton width="30%" /></div>
+        </div>
+    } @else {
+        <fd-statistics-trend-controls
+            [data]="data()"
+            (modeChange)="modeChange.emit($event)"
+            (metricChange)="metricChange.emit($event)"
+            (back)="back.emit()"
+        />
+        @let combo = data().metric === 'macros';
+        @let aggregate = data().grain !== 'day';
+        <div class="legend" [class.legend--line]="data().mode === 'line'" [class.legend--combo]="combo">
+            <div class="legend__series">
+                @for (item of series(); track item.key) {
+                    <span>
+                        <i aria-hidden="true" [attr.data-series]="item.key" [style.background-color]="item.color"></i>
+                        {{ item.label | translate }}{{ combo ? '' : ',' }}
+                    </span>
                 }
-            </aside>
-        }
-    </div>
+                <span [hidden]="combo"
+                    >{{ unit() | translate }} <span [hidden]="!aggregate">{{ 'STATISTICS.TREND.PER_DAY' | translate }}</span></span
+                >
+            </div>
+            <span class="legend__unit">
+                <span class="legend__goal" [hidden]="!goals()">{{ 'STATISTICS.TREND.GOAL' | translate }}{{ combo ? ',' : '' }}</span>
+                <span [hidden]="!combo"
+                    >{{ (macroLine() ? 'STATISTICS.TREND.GRAMS' : unit()) | translate }}
+                    <span [hidden]="!aggregate">{{ 'STATISTICS.TREND.PER_DAY' | translate }}</span>
+                </span>
+            </span>
+            <fd-ui-checkbox
+                [hidden]="combo"
+                [checked]="data().compare"
+                [disabled]="!data().comparisonAvailable"
+                [label]="'STATISTICS.TREND.COMPARE' | translate"
+                (checkedChange)="compareChange.emit($event)"
+            />
+        </div>
+        <fd-statistics-trend-selection [data]="data()" [tone]="series()[0]?.color" (selectBucket)="selectBucket.emit($event)" />
+        <fd-ui-trend-chart
+            [title]="'STATISTICS.TREND.TITLE' | translate"
+            [mode]="data().mode"
+            [categories]="chart().categories"
+            [dense]="chart().dense"
+            [multipleLines]="macroLine()"
+            [axisUnit]="axisUnit() | translate"
+            [axisValueFormatter]="chartFormatter().format"
+            [referenceValues]="goals()"
+            [allowZeroReference]="true"
+            [connectReferenceGaps]="true"
+            [comparisonValues]="comparison()"
+            (categorySelected)="selectBucket.emit($event)"
+        />
+        <div class="summaries" [class.summaries--line]="data().mode === 'line'">
+            @for (item of summaries(); track item.label) {
+                <div>
+                    <span class="summaries__label">
+                        <i
+                            aria-hidden="true"
+                            [hidden]="!data().compare"
+                            [class.summaries__previous]="$first"
+                            [style.--tone]="series()[0]?.color"
+                        ></i>
+                        {{ item.label | translate }} ·
+                        <span [title]="'STATISTICS.TREND.TRACKED' | translate">{{ item.tracked }}/{{ item.days }}</span>
+                    </span>
+                    <strong
+                        >{{ item.value }} <span [hidden]="item.average === null">{{ unit() | translate }}</span></strong
+                    >
+                </div>
+            }
+        </div>
+    }
 </fd-ui-card>

@@ -8,10 +8,12 @@
  * Do not edit the class manually.
  */
 import { AggregatedStatisticsHttpResponse } from './aggregated-statistics-http-response';
+import { StatisticsDayHttpResponse } from './statistics-day-http-response';
 import { WaistEntrySummaryHttpResponse } from './waist-entry-summary-http-response';
 import { WeightEntrySummaryHttpResponse } from './weight-entry-summary-http-response';
 
 export interface StatisticsSummaryHttpResponse {
+    days?: Array<StatisticsDayHttpResponse>;
     nutrition?: Array<AggregatedStatisticsHttpResponse>;
     waist?: Array<WaistEntrySummaryHttpResponse>;
     weight?: Array<WeightEntrySummaryHttpResponse>;

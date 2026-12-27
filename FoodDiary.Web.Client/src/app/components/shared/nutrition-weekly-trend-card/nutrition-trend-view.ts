@@ -71,7 +71,8 @@ export function trendPoint(point: NutritionTrendPoint, locale: string, fallback:
     return {
         ...values,
         goals: {
-            calories: dailyTarget(point.calorieGoal, fallback.calories),
+            // Only an explicit daily target can be zero. A zero fallback means no goal.
+            calories: point.calorieGoal === 0 ? 0 : dailyTarget(point.calorieGoal, fallback.calories),
             proteins: dailyTarget(point.proteinGoal, fallback.proteins),
             fats: dailyTarget(point.fatGoal, fallback.fats),
             carbs: dailyTarget(point.carbGoal, fallback.carbs),

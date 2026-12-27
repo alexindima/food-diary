@@ -81,10 +81,6 @@
         grid-template-columns: auto minmax(0, 1fr);
         padding-block: var(--fd-space-md);
     }
-
-    fd-ui-inline-alert {
-        margin-block-end: var(--fd-space-md);
-    }
 }
 
 @media (pointer: coarse) {

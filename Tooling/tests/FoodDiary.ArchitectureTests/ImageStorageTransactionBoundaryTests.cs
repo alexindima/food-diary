@@ -20,10 +20,39 @@ public sealed class ImageStorageTransactionBoundaryTests {
         InvocationExpressionSyntax flush = Assert.Single(calls, call =>
             call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "FlushImageReferencesAsync" });
         InvocationExpressionSyntax cleanup = Assert.Single(calls, call =>
-            call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DeleteIfUnusedAsync" });
+            call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DeleteIfUnusedAsync" or "DeleteUnusedAsync" });
+        string expected = module is "Recipes" ? "DeleteUnusedAsync" : "DeleteIfUnusedAsync";
+        Assert.Equal(expected, Assert.IsType<MemberAccessExpressionSyntax>(cleanup.Expression).Name.Identifier.ValueText);
         Assert.IsType<AwaitExpressionSyntax>(flush.Parent);
+        Assert.IsType<AwaitExpressionSyntax>(cleanup.Parent);
         Assert.Same(flush.FirstAncestorOrSelf<MethodDeclarationSyntax>(), cleanup.FirstAncestorOrSelf<MethodDeclarationSyntax>());
         Assert.True(flush.Span.End < cleanup.Span.Start);
+    }
+
+    [Fact]
+    public void BatchCleanup_StagesOnlyAssetsExcludedByTheDatabaseUsageCheck() {
+        string path = ArchitectureTestPaths.FromRoot("Modules", "Images", "Application", "Services", "ImageAssetCleanupService.cs");
+        CompilationUnitSyntax root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot();
+        MethodDeclarationSyntax batch = Assert.Single(root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+            static method => method.Identifier.ValueText is "DeleteUnusedAsync");
+        InvocationExpressionSyntax[] calls = [.. batch.DescendantNodes().OfType<InvocationExpressionSyntax>()];
+        InvocationExpressionSyntax usage = Assert.Single(calls, static call =>
+            call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetInUseIdsAsync" });
+        InvocationExpressionSyntax stage = Assert.Single(calls, static call =>
+            call.Expression is IdentifierNameSyntax { Identifier.ValueText: "StageDeleteAsync" });
+        Assert.IsType<AwaitExpressionSyntax>(usage.Parent);
+        Assert.IsType<AwaitExpressionSyntax>(stage.Parent);
+        Assert.True(usage.Span.End < stage.Span.Start);
+        VariableDeclaratorSyntax usedIds = Assert.Single(usage.Ancestors().OfType<VariableDeclaratorSyntax>());
+        IfStatementSyntax guard = Assert.Single(stage.Ancestors().OfType<IfStatementSyntax>());
+        Assert.True(guard.Statement.Span.Contains(stage.Span));
+        PrefixUnaryExpressionSyntax negation = Assert.IsType<PrefixUnaryExpressionSyntax>(guard.Condition);
+        Assert.True(negation.IsKind(SyntaxKind.LogicalNotExpression));
+        InvocationExpressionSyntax contains = Assert.IsType<InvocationExpressionSyntax>(negation.Operand);
+        MemberAccessExpressionSyntax member = Assert.IsType<MemberAccessExpressionSyntax>(contains.Expression);
+        Assert.Equal(usedIds.Identifier.ValueText, member.Expression.ToString());
+        Assert.Equal("Contains", member.Name.Identifier.ValueText);
+        Assert.Equal(stage.ArgumentList.Arguments[0].Expression.ToString() + ".Id", Assert.Single(contains.ArgumentList.Arguments).Expression.ToString());
     }
 
     [Fact]

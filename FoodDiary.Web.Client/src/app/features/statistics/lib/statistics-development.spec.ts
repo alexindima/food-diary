@@ -41,13 +41,6 @@ const summary: StatisticsSummary = {
     waist: [],
 };
 
-function getBodyMeasurements(): ReturnType<StatisticsService['getBodyMeasurements']> {
-    return of({
-        weightMeasurements: { first: null, last: null, count: 0 },
-        waistMeasurements: { first: null, last: null, count: 0 },
-    });
-}
-
 describe('live statistics audit context', () => {
     let facade: StatisticsFacade;
     let screen: DevelopmentScreen;
@@ -57,7 +50,7 @@ describe('live statistics audit context', () => {
         TestBed.configureTestingModule({
             providers: [
                 StatisticsFacade,
-                { provide: StatisticsService, useValue: { getSummary, getBodyMeasurements } },
+                { provide: StatisticsService, useValue: { getSummary } },
                 { provide: UserService, useValue: { user: signal(null) } },
                 { provide: ExportService, useValue: {} },
                 {
@@ -122,9 +115,9 @@ describe('live statistics audit context', () => {
     });
     it('rejects an invalid range before changing any selected filter', () => {
         const original = facade.currentRange();
-        expect(() => screen.setFilters?.({ dateFrom: '2025-03-10', dateTo: '2025-03-01', nutritionTab: 'macros' })).toThrow();
+        expect(() => screen.setFilters?.({ dateFrom: '2025-03-10', dateTo: '2025-03-01', nutritionTab: 'calories' })).toThrow();
         expect(facade.currentRange()).toEqual(original);
-        expect(facade.selectedNutritionTab()).toBe('calories');
+        expect(facade.selectedNutritionTab()).toBe('macros');
     });
 });
 

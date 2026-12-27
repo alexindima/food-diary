@@ -241,12 +241,16 @@ The existing bar chart supports grouped comparisons and dense datasets.
 
 - Set `title` to a localized group name and `categories` to a readonly array of `FdUiBarChartCategory`.
 - A newline in a category label separates the small caption from the main label, for example `Mon\n16`. Provide a localized `ariaLabel` for each date, especially a date with no records.
-- In `mode="bars"` each column stacks its nonnegative values in order and shows their sum. Supply parts in the same unit as the total. In `mode="line"` supply one value per date. The first available series color applies to the curve.
+- In `mode="bars"` each column stacks its nonnegative values in order and shows their sum. Supply parts in the same unit as the total. In `mode="line"` supply one value per date or set `multipleLines` for independent series. Keep the order consistent and supply null for each missing observation. All series share one unit.
+- `comparisonValues` uses the same axis and dates as the current period. In bars mode a wider, muted bar sits behind the current bar. The label belongs to the foreground bar if present, otherwise to the only visible bar. In line mode a dashed line with hollow markers shows the previous period. Supply null for missing values and include both periods in localized accessible labels.
+- Use `dense` for longer periods. Supply a short label and a descriptive `ariaLabel` for every category. The chart measures the space between labels on resize and hides overlapping ticks, keeping a selectable column and a tooltip for every category. Arrow keys, Home and End move focus. Enter and Space select.
 - Empty arrays and all-null values mean missing data. They leave a selectable gap in the curve. Zero remains a recorded value.
 - `axisUnit` appears in italics above the automatic vertical scale. Both hide at container widths up to 350px or with no records and no target. `axisValueFormatter` formats the scale and totals. A positive `referenceValue` draws a dashed target and participates in scaling.
 - The native column buttons emit the zero-based index through `categorySelected`, including for dates without records. Set `highlighted` on the active category to keep the selection in sync with a detail panel.
 - `--fd-trend-chart-height` controls the entire chart including its dates and axis unit. The default is 280px.
-- For a changing target, pass `referenceValues` in category order. This overrides `referenceValue` and draws one step per category on the same scale. Missing, null and nonpositive values leave a gap. Include each applicable target in its category's accessible label.
+- For a changing target, pass `referenceValues` in category order. This overrides `referenceValue` and draws one step per category on the same scale. Missing, null and nonpositive values leave a gap by default. Include each applicable target in its category's accessible label.
+- Set `allowZeroReference` when an explicit zero is a valid target. The chart draws it on the baseline for both constant and changing targets. Supply null for dates without a target.
+- Set `connectReferenceGaps` to draw one dashed line between known targets. It steps at the start of the next known target and stops at the last one. Keep missing targets unset in labels and summaries.
 
 See Storybook `Components/Charts/Trend Chart` for interactive examples.
 
@@ -824,6 +828,8 @@ Segmented toggle control.
 - `shrinkItems?: boolean`
 
 Supply `FdUiSegmentedToggleOption<Value>[]` with a string literal union to carry that union through the selected value and selection event.
+
+Use `selectedValueChange` to change a selection. The separate `optionReselected` event lets a consumer reopen an editor such as a custom date range when the active segment is pressed again. Use `--fd-segmented-toggle-padding-inline` to adjust the standard horizontal padding for longer labels.
 
 Tab reaches the selected option, or the first option when no value matches. Arrow keys move focus and selection through the group and wrap at both ends.
 

@@ -4,7 +4,7 @@ using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Commo
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Mappings;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Models;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 

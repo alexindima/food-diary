@@ -1,0 +1,49 @@
+<div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+    @if (data().drilled) {
+        <fd-ui-button
+            fill="text"
+            icon="chevron_left"
+            size="sm"
+            class="trend-back"
+            [ariaLabel]="`${('STATISTICS.TREND.BACK' | translate)} · ${range()}`"
+            (click)="back.emit()"
+        >
+            <span>{{ 'STATISTICS.TREND.BACK' | translate }} · </span>{{ range() }}
+        </fd-ui-button>
+    } @else {
+        <h2 class="trend-title">
+            <fd-ui-icon name="insights" />
+            {{ 'STATISTICS.TREND.TITLE' | translate }}
+            <span>{{ grainLabel() | translate }}</span>
+        </h2>
+    }
+    <div role="group" class="trend-modes" [attr.aria-label]="'STATISTICS.TREND.CHART_TYPE' | translate">
+        @for (mode of modes; track mode.key) {
+            <fd-ui-button
+                fill="text"
+                size="sm"
+                [icon]="mode.icon"
+                [ariaLabel]="mode.label | translate"
+                [class.is-selected]="data().mode === mode.key"
+                [ariaPressed]="data().mode === mode.key"
+                (click)="modeChange.emit(mode.key)"
+            >
+                <span>{{ mode.label | translate }}</span>
+            </fd-ui-button>
+        }
+    </div>
+</div>
+<div role="group" class="trend-metrics" [attr.aria-label]="'STATISTICS.TREND.CHOOSE_METRIC' | translate">
+    @for (metric of metrics; track metric.key) {
+        <fd-ui-button
+            fill="text"
+            size="sm"
+            [fullWidth]="true"
+            [class.is-selected]="data().metric === metric.key"
+            [ariaPressed]="data().metric === metric.key"
+            (click)="metricChange.emit(metric.key)"
+        >
+            {{ metric.label | translate }}
+        </fd-ui-button>
+    }
+</div>

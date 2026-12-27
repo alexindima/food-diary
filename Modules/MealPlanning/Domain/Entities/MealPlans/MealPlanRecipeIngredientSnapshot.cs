@@ -12,4 +12,8 @@ public sealed record MealPlanRecipeIngredientSnapshot(
     string? PublishedUnit = null) {
     public bool IsText { get; init; }
     public string? AmountText { get; init; }
+
+    public static MeasurementUnit? ParsePublicUnit(string? unit) =>
+        Enum.TryParse(unit, ignoreCase: true, out MeasurementUnit parsed) &&
+        string.Equals(Enum.GetName(parsed), unit, StringComparison.OrdinalIgnoreCase) ? parsed : null;
 }

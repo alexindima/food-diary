@@ -39,7 +39,8 @@ test('MCP diagnostic does not silently anchor a relative cwd to the repository',
   }
 });
 
-async function withStdioServer(run, { successful = true, grace = 1, cwd = 'absolute', angularCwd, angularEnabled = true, cliCwd } = {}) {
+async function withStdioServer(run, { successful = true, grace = 1, cwd = 'absolute', angularCwd, angularEnabled = true,
+  cliCwd, navigation, otherRoot = false, current = true, unavailable = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'fooddiary mcp probe '));
   try {
     mkdirSync(join(root, '.codex'));
@@ -50,7 +51,7 @@ async function withStdioServer(run, { successful = true, grace = 1, cwd = 'absol
       'args = ["server.mjs"]',
       ...(cwd === 'missing' ? [] : [`cwd = ${JSON.stringify(cwd === 'absolute' ? root : cwd)}`]),
       'startup_timeout_sec = 15',
-      'enabled_tools = ["get_server_status"]',
+      navigation ? 'enabled_tools = ["get_server_status", "get_development_context"]' : 'enabled_tools = ["get_server_status"]',
       ...(angularCwd === undefined ? [] : [
         '[mcp_servers.angular_cli]',
         `command = ${JSON.stringify(process.execPath)}`,
@@ -71,10 +72,15 @@ async function withStdioServer(run, { successful = true, grace = 1, cwd = 'absol
           await new Promise(resolve => setTimeout(resolve, 25));
           result = { serverInfo: { name: 'fixture' } };
         } else if (request.method === 'tools/list') {
-          result = { tools: [{ name: 'get_server_status' }] };
+          result = { tools: [{ name: 'get_server_status' }, ...(${Boolean(navigation)} ? [{ name: 'get_development_context' }] : [])] };
+        } else if (request.params.name === 'get_development_context') {
+          result = { structuredContent: { success: true, data: { ...request.params.arguments,
+            ...(${unavailable} ? { partialSuccess: true, contextRetrievalSource: 'unavailable',
+              contextFallbackReason: 'snapshot-mismatch' } : { contextRetrievalSource: 'sqlite' }) } } };
         } else {
           result = { structuredContent: { success: ${successful}, data: {
-            runningCodeMatchesRepositoryHead: false, runningCodeIncludesWorktreeChanges: true,
+            repositoryRoot: ${otherRoot ? JSON.stringify(tmpdir()) : 'process.cwd()'},
+            runningCodeMatchesRepositoryHead: false, runningCodeIncludesWorktreeChanges: ${current},
             indexesMatchWorktree: false, indexStatusCode: 'index_stale'
           } } };
         }
@@ -89,12 +95,37 @@ async function withStdioServer(run, { successful = true, grace = 1, cwd = 'absol
       assert.ifError(result.error);
       await run(JSON.parse(result.stdout), result.status);
     } else {
-      await run(await diagnoseDevelopmentMcp(root, 10000));
+      await run(await diagnoseDevelopmentMcp(root, 10000, navigation));
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 }
+
+test('explicit navigation uses the local launcher and forwards a bounded read as data', async () => {
+  const navigation = { query: 'Кто использует ICurrentUserAccessService? "quotes"; $x',
+    plannedPath: 'Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs' };
+  await withStdioServer(result => {
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.context.data, { ...navigation, intent: navigation.query, navigationOnly: true,
+      contextRetrievalSource: 'sqlite' });
+  }, { cwd: tmpdir(), navigation });
+});
+
+test('a successful envelope with no fresh search result keeps recovery evidence and fails navigation', async () => {
+  await withStdioServer(result => {
+    assert.equal(result.ok, false);
+    assert.equal(result.context.data.contextFallbackReason, 'snapshot-mismatch');
+  }, { navigation: { query: 'GetDiaryStatisticsQueryHandler' }, unavailable: true });
+});
+
+test('navigation refuses another worktree or a stale binary before querying', async () => {
+  const navigation = { query: 'GetDiaryStatisticsQueryHandler' };
+  await withStdioServer(result => assert.deepEqual(result, { ok: false, reason: 'worktree-mismatch' }),
+    { navigation, otherRoot: true });
+  await withStdioServer(result => assert.deepEqual(result, { ok: false, reason: 'stale-runtime' }),
+    { navigation, current: false });
+});
 
 test('a healthy standalone probe reports optional catalog timing without claiming chat readiness', async () => {
   await withStdioServer(result => {

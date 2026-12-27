@@ -142,3 +142,48 @@ export const CompactChartMetrics: Story = {
         };
     },
 };
+
+export const CustomPeriod: Story = {
+    render: () => {
+        const selected = signal('custom');
+        const editing = signal(false);
+        return {
+            props: {
+                options: [
+                    { label: 'Week', value: 'week' },
+                    { label: 'Month', value: 'month' },
+                    { label: '3 months', value: 'quarter' },
+                    { label: '6 months', value: 'halfYear' },
+                    { label: 'Year', value: 'year' },
+                    { label: 'Custom', value: 'custom' },
+                ],
+                selected,
+                editing,
+                choose: (value: string): void => {
+                    selected.set(value);
+                    editing.set(value === 'custom');
+                },
+                repeat: (value: string): void => {
+                    if (value === 'custom') {
+                        editing.update(open => !open);
+                    }
+                },
+            },
+            template: `
+                <fd-ui-segmented-toggle
+                    appearance="soft"
+                    [fullWidth]="true"
+                    [stackOnNarrow]="false"
+                    [wrapOnNarrow]="true"
+                    [options]="options"
+                    [selectedValue]="selected()"
+                    (selectedValueChange)="choose($event)"
+                    (optionReselected)="repeat($event)"
+                    ariaLabel="Report period"
+                    style="--fd-segmented-toggle-padding-inline: var(--fd-space-xxs)"
+                />
+                @if (editing()) { <p>Editing custom dates</p> }
+            `,
+        };
+    },
+};

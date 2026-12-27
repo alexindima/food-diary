@@ -10,7 +10,7 @@ using FoodDiary.Modules.RecentItems.Contracts.Common;
 
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
 using FoodDiary.Modules.Meals.Application.Services;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 
 namespace FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
 

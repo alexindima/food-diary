@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3328,
-    "symbols": 1039,
+    "typescriptFiles": 3324,
+    "symbols": 1036,
     "routes": 120,
     "features": 47,
     "specs": 1054,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 623,
+      "Component": 622,
       "Directive": 24,
-      "Facade": 98,
+      "Facade": 97,
       "Other": 49,
       "Pipe": 8,
-      "Service": 236
+      "Service": 235
     }
   },
   "features": [
@@ -1694,13 +1694,17 @@
       "root": "FoodDiary.Web.Client/src/app/features/statistics",
       "symbols": [
         "StatisticsBodyTrendCardComponent",
+        "StatisticsBreakdownComponent",
         "StatisticsComponent",
         "StatisticsDietStabilityCardComponent",
         "StatisticsFacade",
         "StatisticsMealStructureCardComponent",
         "StatisticsNutritionTrendCardComponent",
         "StatisticsOverviewCardComponent",
-        "StatisticsService"
+        "StatisticsPeriodComponent",
+        "StatisticsService",
+        "StatisticsTrendControlsComponent",
+        "StatisticsTrendSelectionComponent"
       ],
       "routes": [
         ""
@@ -1713,10 +1717,10 @@
         "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/measurement-calendar-timezone.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-dashboard-card.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-data-mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-development.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-export.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-report.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-route-query.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-route-state.spec.ts",
         "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-statistics.mapper.spec.ts",
@@ -1806,13 +1810,6 @@
       "name": "weekly-check-in",
       "root": "FoodDiary.Web.Client/src/app/features/weekly-check-in",
       "symbols": [
-        "AnalysisAdviceComponent",
-        "AnalysisHistoryComponent",
-        "AnalysisReportComponent",
-        "AnalysisTrialComponent",
-        "WeeklyAnalysisComponent",
-        "WeeklyAnalysisFacade",
-        "WeeklyAnalysisService",
         "WeeklyCheckInFacade",
         "WeeklyCheckInPageComponent",
         "WeeklyCheckInService",
@@ -1829,7 +1826,6 @@
       "tests": [
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-check-in.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-goal.service.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog.spec.ts",
@@ -2552,7 +2548,7 @@
       "role": "Component",
       "selector": "fd-ui-trend-chart",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
-      "line": 17
+      "line": 38
     },
     {
       "name": "FdUiWeekPickerComponent",
@@ -6738,7 +6734,7 @@
       "role": "Component",
       "selector": "fd-privacy-consent-row",
       "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.ts",
-      "line": 72
+      "line": 56
     },
     {
       "name": "PrivacyCycleConsentComponent",
@@ -7655,56 +7651,84 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/statistics/api/statistics.service.ts",
-      "line": 25
+      "line": 14
     },
     {
       "name": "StatisticsBodyTrendCardComponent",
       "role": "Component",
       "selector": "fd-statistics-body-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.ts",
-      "line": 45
+      "line": 55
     },
     {
       "name": "StatisticsDietStabilityCardComponent",
       "role": "Component",
       "selector": "fd-statistics-diet-stability-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-diet-stability-card/statistics-diet-stability-card.ts",
-      "line": 20
+      "line": 36
+    },
+    {
+      "name": "StatisticsBreakdownComponent",
+      "role": "Component",
+      "selector": "fd-statistics-breakdown",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-breakdown.ts",
+      "line": 39
     },
     {
       "name": "StatisticsMealStructureCardComponent",
       "role": "Component",
       "selector": "fd-statistics-meal-structure-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-meal-structure-card.ts",
-      "line": 17
+      "line": 28
     },
     {
       "name": "StatisticsNutritionTrendCardComponent",
       "role": "Component",
       "selector": "fd-statistics-nutrition-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.ts",
-      "line": 61
+      "line": 29
+    },
+    {
+      "name": "StatisticsTrendControlsComponent",
+      "role": "Component",
+      "selector": "fd-statistics-trend-controls",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.ts",
+      "line": 17
+    },
+    {
+      "name": "StatisticsTrendSelectionComponent",
+      "role": "Component",
+      "selector": "fd-statistics-trend-selection",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-selection.ts",
+      "line": 24
     },
     {
       "name": "StatisticsOverviewCardComponent",
       "role": "Component",
       "selector": "fd-statistics-overview-card",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.ts",
-      "line": 17
+      "line": 38
+    },
+    {
+      "name": "StatisticsPeriodComponent",
+      "role": "Component",
+      "selector": "fd-statistics-period",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-period/statistics-period.ts",
+      "line": 21
     },
     {
       "name": "StatisticsFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics.facade.ts",
-      "line": 49
+      "line": 44
     },
     {
       "name": "StatisticsComponent",
       "role": "Component",
       "selector": "fd-statistics",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.ts",
-      "line": 67
+      "line": 68
     },
     {
       "name": "UsdaService",
@@ -7833,13 +7857,6 @@
       "line": 11
     },
     {
-      "name": "WeeklyAnalysisService",
-      "role": "Service",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-analysis.service.ts",
-      "line": 13
-    },
-    {
       "name": "WeeklyCheckInService",
       "role": "Service",
       "selector": null,
@@ -7852,41 +7869,6 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-goal.service.ts",
       "line": 15
-    },
-    {
-      "name": "AnalysisAdviceComponent",
-      "role": "Component",
-      "selector": "fd-analysis-advice",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.ts",
-      "line": 12
-    },
-    {
-      "name": "AnalysisHistoryComponent",
-      "role": "Component",
-      "selector": "fd-analysis-history",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
-      "line": 16
-    },
-    {
-      "name": "AnalysisReportComponent",
-      "role": "Component",
-      "selector": "fd-analysis-report",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
-      "line": 18
-    },
-    {
-      "name": "AnalysisTrialComponent",
-      "role": "Component",
-      "selector": "fd-analysis-trial",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
-      "line": 21
-    },
-    {
-      "name": "WeeklyAnalysisComponent",
-      "role": "Component",
-      "selector": "fd-weekly-analysis",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
-      "line": 17
     },
     {
       "name": "WeeklyCheckInSuggestionsCardComponent",
@@ -7914,14 +7896,7 @@
       "role": "Component",
       "selector": "fd-weekly-review-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-review-dialog/weekly-review-dialog.ts",
-      "line": 27
-    },
-    {
-      "name": "WeeklyAnalysisFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-analysis.facade.ts",
-      "line": 23
+      "line": 26
     },
     {
       "name": "WeeklyCheckInFacade",
@@ -7935,7 +7910,7 @@
       "role": "Component",
       "selector": "fd-weekly-check-in-page",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.ts",
-      "line": 56
+      "line": 51
     },
     {
       "name": "WeeklyGoalContentComponent",
@@ -8467,7 +8442,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/weekly-check-in.service.ts",
-      "line": 50
+      "line": 30
     },
     {
       "name": "WeeklyGoalsSdk",
@@ -8523,7 +8498,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 63
+      "line": 61
     },
     {
       "name": "AuthCookieSessionService",
@@ -9763,16 +9738,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4845,
-      "russianProperties": 4845,
+      "englishProperties": 4898,
+      "russianProperties": 4898,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2249,
-      "russianProperties": 2249,
+      "englishProperties": 2233,
+      "russianProperties": 2233,
       "countsMatch": true
     },
     {

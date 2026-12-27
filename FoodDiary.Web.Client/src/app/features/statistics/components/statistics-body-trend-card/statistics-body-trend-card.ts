@@ -1,136 +1,104 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import {
-    FdUiButtonComponent,
-    FdUiCardComponent,
-    FdUiIconComponent,
-    FdUiLineChartComponent,
-    type FdUiLineChartReferenceLine,
-} from 'fd-ui-kit';
-import { FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
-import { merge, startWith } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
 
-import { DashboardWidgetHeaderComponent } from '../../../../components/shared/dashboard-widget-header/dashboard-widget-header';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
-import type {
-    StatisticsBodyMetricData,
-    StatisticsBodyMetricKey,
-    StatisticsBodyTrendData,
-} from '../../models/statistics-dashboard-card.models';
+import type { StatisticsMeasures } from '../../models/statistics-report';
+import { panelChange, panelNumber } from '../statistics-panel-values';
 
-const CHART_MINIMUM_PADDING = 0.5;
-const CHART_PADDING_RATIO = 0.2;
+const MEASURES = [
+    { key: 'water', icon: 'water_drop', color: 'var(--fd-color-sky-500)', route: null },
+    { key: 'weight', icon: 'monitor_weight', color: 'var(--fd-color-teal-500)', route: '/weight-history' },
+    { key: 'waist', icon: 'straighten', color: 'var(--fd-color-rose-500)', route: '/waist-history' },
+] as const;
+const WIDTH = 100;
+const HEIGHT = 40;
+const INSET = 4;
+const DENSE_SERIES = 40;
+const FEW_POINTS = 14;
+type Series = StatisticsMeasures['weight'];
+type MeasureSummary = { value: string; note: string; delta: string | null };
+type Sparkline = { line: string; dots: string; dense: boolean; few: boolean };
+
+function sparkline(series: Series, values: readonly number[], water: boolean): Sparkline {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const dots: string[] = [];
+    const line: string[] = [];
+    // Keep the full date axis. Water has gaps, while body measurements are joined with a dashed line.
+    for (const [index, value] of series.entries()) {
+        if (value === null) {
+            continue;
+        }
+        const x = series.length === 1 ? WIDTH / 2 : INSET + ((WIDTH - 2 * INSET) * index) / (series.length - 1);
+        const y = low === high ? HEIGHT / 2 : INSET + ((HEIGHT - 2 * INSET) * (high - value)) / (high - low);
+        const point = `${x.toFixed(2)} ${y.toFixed(2)}`;
+        const start = line.length === 0 || (water && series[index - 1] === null);
+        line.push(`${start ? 'M' : 'L'}${point}`);
+        if (start || values.length <= DENSE_SERIES) {
+            dots.push(`M${point}h0`);
+        }
+    }
+    return { line: line.join(''), dots: dots.join(''), dense: values.length > DENSE_SERIES, few: values.length < FEW_POINTS };
+}
 
 @Component({
     selector: 'fd-statistics-body-trend-card',
-    imports: [
-        DashboardWidgetHeaderComponent,
-        LocalizedNumberPipe,
-        RouterLink,
-        TranslatePipe,
-        FdUiButtonComponent,
-        FdUiCardComponent,
-        FdUiIconComponent,
-        FdUiLineChartComponent,
-        FdUiSegmentedToggleComponent,
-    ],
+    imports: [RouterLink, TranslatePipe, FdUiCardComponent, FdUiIconComponent, SkeletonComponent],
     templateUrl: './statistics-body-trend-card.html',
     styleUrl: './statistics-body-trend-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsBodyTrendCardComponent {
-    private readonly translateService = inject(TranslateService);
     private readonly measurements = inject(MeasurementSystemService);
+    private readonly language = injectCurrentLanguage();
+    public readonly data = input.required<StatisticsMeasures>();
+    public readonly loading = input(false);
 
-    protected readonly locale = injectCurrentLanguage();
-    private readonly translationChange = toSignal(
-        merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
-        { initialValue: null },
-    );
+    protected readonly rows = computed(() => {
+        const data = this.data();
+        const units = { water: 'GENERAL.UNITS.ML', weight: this.measurements.weightUnitKey(), waist: this.measurements.lengthUnitKey() };
+        return MEASURES.map(item => {
+            const { key } = item;
+            const values = data[key].filter(value => value !== null);
+            const water = key === 'water';
+            const result = water ? this.water(values) : this.measurement(values, key);
+            return {
+                ...item,
+                ...result,
+                label: `STATISTICS.PANELS.${key.toUpperCase()}`,
+                unit: units[key],
+                chart: sparkline(data[key], values, water),
+            };
+        });
+    });
 
-    public readonly data = input.required<StatisticsBodyTrendData>();
-
-    protected readonly selectedMetric = signal<StatisticsBodyMetricKey>('weight');
-    protected readonly metricTabs: Array<FdUiSegmentedToggleOption<StatisticsBodyMetricKey>> = [
-        { value: 'weight', labelKey: 'STATISTICS.DASHBOARD.BODY.WEIGHT' },
-        { value: 'waist', labelKey: 'STATISTICS.DASHBOARD.BODY.WAIST' },
-    ];
-    protected readonly metric = computed<StatisticsBodyMetricData>(() => this.data()[this.selectedMetric()]);
-    protected readonly changeLabelKey = computed(
-        () => `STATISTICS.DASHBOARD.BODY.CHANGE_${new Intl.PluralRules(this.locale()).select(this.metric().timeframeDays).toUpperCase()}`,
-    );
-    protected readonly displayMetric = computed<StatisticsBodyMetricData>(() => {
-        const metric = this.metric();
+    private water(values: readonly number[]): MeasureSummary {
+        const mean = values.length > 0 ? values.reduce((total, value) => total + value, 0) / values.length : null;
         return {
-            ...metric,
-            current: this.displayValue(metric.current),
-            change: this.displayValue(metric.change),
-            goal: this.displayValue(metric.goal),
-            points: metric.points.map(point => ({ ...point, value: this.displayValue(point.value) })),
+            value: panelNumber(mean, this.language(), 'water'),
+            note: mean === null ? 'STATISTICS.PANELS.NO_WATER' : 'STATISTICS.PANELS.AVERAGE',
+            delta: null,
         };
-    });
-    protected readonly hasData = computed(() => this.metric().points.some(point => point.value !== null));
-    protected readonly measurementCount = computed(() => this.metric().measurementCount);
-    protected readonly unitKey = computed(() =>
-        this.selectedMetric() === 'weight' ? this.measurements.weightUnitKey() : this.measurements.lengthUnitKey(),
-    );
-    protected readonly metricIcon = computed(() => (this.selectedMetric() === 'weight' ? 'monitor_weight' : 'straighten'));
-    protected readonly currentLabelKey = computed(() =>
-        this.selectedMetric() === 'weight' ? 'STATISTICS.DASHBOARD.BODY.CURRENT_WEIGHT' : 'STATISTICS.DASHBOARD.BODY.CURRENT_WAIST',
-    );
-    protected readonly historyLabelKey = computed(() =>
-        this.selectedMetric() === 'weight'
-            ? 'STATISTICS.DASHBOARD.BODY.OPEN_WEIGHT_HISTORY'
-            : 'STATISTICS.DASHBOARD.BODY.OPEN_WAIST_HISTORY',
-    );
-    protected readonly emptyLabelKey = computed(() =>
-        this.selectedMetric() === 'weight' ? 'STATISTICS.DASHBOARD.BODY.EMPTY_WEIGHT' : 'STATISTICS.DASHBOARD.BODY.EMPTY_WAIST',
-    );
-    protected readonly historyRoute = computed(() => (this.selectedMetric() === 'weight' ? '/weight-history' : '/waist-history'));
-    protected readonly distanceToGoal = computed(() => {
-        const current = this.displayMetric().current;
-        const goal = this.displayMetric().goal;
-        return current === null || goal === null ? null : Math.abs(current - goal);
-    });
-    protected readonly bounds = computed(() => {
-        const metric = this.displayMetric();
-        const values = metric.points.map(point => point.value).filter((value): value is number => value !== null);
-        if (metric.goal !== null) {
-            values.push(metric.goal);
-        }
-        const minimum = Math.min(...values);
-        const maximum = Math.max(...values);
-        const padding = Math.max((maximum - minimum) * CHART_PADDING_RATIO, CHART_MINIMUM_PADDING);
-        return { minimum: Math.max(0, minimum - padding), maximum: maximum + padding };
-    });
-    protected readonly referenceLines = computed<readonly FdUiLineChartReferenceLine[]>(() => {
-        this.translationChange();
-        const goal = this.displayMetric().goal;
-        return goal === null
-            ? []
-            : [
-                  {
-                      value: goal,
-                      label: this.translateService.instant('STATISTICS.DASHBOARD.BODY.CHART_GOAL', {
-                          value: new LocalizedNumberPipe().transform(goal, this.locale(), 0, 1),
-                          unit: this.translateService.instant(this.unitKey()),
-                      }),
-                      color: 'var(--fd-color-text-subtle)',
-                      lineStyle: 'dashed',
-                      outOfRangeBehavior: 'hide',
-                  },
-              ];
-    });
+    }
 
-    private displayValue(value: number | null): number | null {
-        if (value === null) {
-            return null;
-        }
+    private measurement(values: readonly number[], key: 'weight' | 'waist'): MeasureSummary {
+        const display = (value: number): number =>
+            key === 'weight' ? this.measurements.displayWeight(value) : this.measurements.displayLength(value);
+        const first = values[0];
+        const last = values.at(-1);
+        const delta = first !== undefined && last !== undefined && values.length > 1 ? display(last - first) : null;
+        return {
+            value: panelNumber(last === undefined ? null : display(last), this.language()),
+            note: delta === null ? this.measurementNote(values.length) : 'STATISTICS.PANELS.PERIOD_CHANGE',
+            delta: panelChange(delta, 0, this.language()),
+        };
+    }
 
-        return this.selectedMetric() === 'weight' ? this.measurements.displayWeight(value) : this.measurements.displayLength(value);
+    private measurementNote(count: number): string {
+        return count === 0 ? 'STATISTICS.PANELS.NO_MEASURES' : 'STATISTICS.PANELS.SINGLE';
     }
 }

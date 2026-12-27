@@ -2,7 +2,7 @@ using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Application.RecipeImport.Commands.ImportRecipe;
 using FoodDiary.Modules.Ai.Application.RecipeImport.Commands.ImportRecipeVideo;
 using FoodDiary.Modules.Ai.Contracts.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 

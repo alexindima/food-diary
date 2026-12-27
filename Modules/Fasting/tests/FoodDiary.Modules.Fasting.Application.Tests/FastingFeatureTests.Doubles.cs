@@ -9,6 +9,7 @@ using FoodDiary.Modules.Fasting.Contracts.Read.Models;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Fasting.Application.Services;
@@ -92,8 +93,10 @@ public partial class FastingFeatureTests {
         }
 
         public Task<FastingOccurrence?> GetByIdAsync(FastingOccurrenceId id, bool asTracking = false, CancellationToken ct = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<FastingActiveOccurrenceModel>>(StoredOccurrences.Where(x => x.Status == FastingOccurrenceStatus.Active).Select(x => new FastingActiveOccurrenceModel(x, 12, 20)).ToList());
+        public Task<FastingNotificationPage> GetNotificationPageAsync(
+            DateTime nowUtc, FastingNotificationCursor? after, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult(new FastingNotificationPage(
+                [.. StoredOccurrences.Where(x => x.Status == FastingOccurrenceStatus.Active).Select(x => new FastingActiveOccurrenceModel(x, 12, 20))], Next: null));
         public Task<IReadOnlyList<FastingOccurrence>> GetByPlanAsync(FastingPlanId planId, bool includeCompleted = true, CancellationToken ct = default) {
             IReadOnlyList<FastingOccurrence> occurrences = StoredOccurrences
                 .Where(x => x.PlanId == planId)
@@ -202,8 +205,10 @@ public partial class FastingFeatureTests {
         public Task<FastingOccurrence?> GetByIdAsync(FastingOccurrenceId id, bool asTracking = false, CancellationToken ct = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<FastingActiveOccurrenceModel>>(StoredOccurrences.ConvertAll(x => new FastingActiveOccurrenceModel(x, 12, 20)));
+        public Task<FastingNotificationPage> GetNotificationPageAsync(
+            DateTime nowUtc, FastingNotificationCursor? after, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult(new FastingNotificationPage(
+                [.. StoredOccurrences.Where(x => x.Status == FastingOccurrenceStatus.Active).Select(x => new FastingActiveOccurrenceModel(x, 12, 20))], Next: null));
 
         public Task<IReadOnlyList<FastingOccurrence>> GetByPlanAsync(FastingPlanId planId, bool includeCompleted = true, CancellationToken ct = default) =>
             throw new NotSupportedException();
@@ -319,8 +324,8 @@ public partial class FastingFeatureTests {
         public Task<IReadOnlyList<Notification>> GetByUserAsync(UserId userId, int limit = 50, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Notification>>(Stored.Where(x => x.UserId == userId).Take(limit).ToList());
 
-        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, int limit = 50, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<NotificationReadModel>>([.. Stored.Where(x => x.UserId == userId).Take(limit).Select(ToReadModel)]);
+        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, string? excludedType, int limit = 50, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<NotificationReadModel>>([.. Stored.Where(x => x.UserId == userId && !string.Equals(x.Type, excludedType, StringComparison.Ordinal)).Take(limit).Select(ToReadModel)]);
 
         public Task<Notification?> GetByIdAsync(NotificationId id, bool asTracking = false, CancellationToken cancellationToken = default) =>
             Task.FromResult<Notification?>(Stored.FirstOrDefault(x => x.Id == id));
@@ -335,11 +340,8 @@ public partial class FastingFeatureTests {
         public Task<bool> ExistsAsync(UserId userId, string type, string referenceId, CancellationToken cancellationToken = default) =>
             Task.FromResult(Stored.Any(x => x.UserId == userId && string.Equals(x.Type, type, StringComparison.Ordinal) && string.Equals(x.ReferenceId, referenceId, StringComparison.Ordinal)));
 
-        public Task<int> GetUnreadCountAsync(UserId userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Stored.Count(x => x.UserId == userId && !x.IsRead));
-
-        public Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Stored.Count(x => x.UserId == userId && !x.IsRead && string.Equals(x.Type, type, StringComparison.Ordinal)));
+        public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Stored.Count(x => x.UserId == userId && !x.IsRead && !string.Equals(x.Type, excludedType, StringComparison.Ordinal)));
 
         public Task MarkAllReadAsync(UserId userId, CancellationToken cancellationToken = default) => Task.CompletedTask;
 

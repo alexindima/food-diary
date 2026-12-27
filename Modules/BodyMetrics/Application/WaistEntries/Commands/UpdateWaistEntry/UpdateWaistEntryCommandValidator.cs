@@ -27,8 +27,8 @@ public sealed class UpdateWaistEntryCommandValidator : AbstractValidator<UpdateW
 
         RuleFor(c => c.CircumferenceCm)
             .GreaterThan(0)
-            .LessThanOrEqualTo(DesiredWaistCm.MaxValue)
+            .LessThanOrEqualTo(MeasuredWaistCm.MaxValue)
             .WithErrorCode("Validation.Invalid")
-            .WithMessage(string.Create(CultureInfo.InvariantCulture, $"CircumferenceCm must be in range (0, {DesiredWaistCm.MaxValue}]."));
+            .WithMessage(string.Create(CultureInfo.InvariantCulture, $"CircumferenceCm must be in range (0, {MeasuredWaistCm.MaxValue}]."));
     }
 }

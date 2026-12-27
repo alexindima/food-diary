@@ -31,25 +31,24 @@ public readonly record struct UserCalorieSchedule(
     public double? SaturdayCalories { get; } = EnsureNonNegativeFinite(SaturdayCalories, nameof(SaturdayCalories));
     public double? SundayCalories { get; } = EnsureNonNegativeFinite(SundayCalories, nameof(SundayCalories));
 
-    public double? GetTargetForDate(DateTime date) {
-        if (!CalorieCyclingEnabled) {
-            return DailyCalorieTarget;
-        }
+    public double? GetTargetForDate(DateTime date) => GetDayOverride(date.DayOfWeek) ?? DailyCalorieTarget;
 
-        double?[] dayTargets = [
-            SundayCalories ?? DailyCalorieTarget,
-            MondayCalories ?? DailyCalorieTarget,
-            TuesdayCalories ?? DailyCalorieTarget,
-            WednesdayCalories ?? DailyCalorieTarget,
-            ThursdayCalories ?? DailyCalorieTarget,
-            FridayCalories ?? DailyCalorieTarget,
-            SaturdayCalories ?? DailyCalorieTarget,
-        ];
-
-        return dayTargets[(int)date.DayOfWeek];
-    }
+    // A zero base clears the goal. A zero explicitly scheduled for a day is still a target.
+    public double? GetReportTargetForDate(DateOnly date) =>
+        GetDayOverride(date.DayOfWeek) ?? (DailyCalorieTarget == 0 ? null : DailyCalorieTarget);
 
     public double GetWeeklyTarget() => _weeklyTarget;
+
+    private double? GetDayOverride(DayOfWeek day) => !CalorieCyclingEnabled ? null : day switch {
+        DayOfWeek.Monday => MondayCalories,
+        DayOfWeek.Tuesday => TuesdayCalories,
+        DayOfWeek.Wednesday => WednesdayCalories,
+        DayOfWeek.Thursday => ThursdayCalories,
+        DayOfWeek.Friday => FridayCalories,
+        DayOfWeek.Saturday => SaturdayCalories,
+        DayOfWeek.Sunday => SundayCalories,
+        _ => throw new ArgumentOutOfRangeException(nameof(day)),
+    };
 
     private static double CalculateWeeklyTarget(
         double? dailyCalorieTarget,

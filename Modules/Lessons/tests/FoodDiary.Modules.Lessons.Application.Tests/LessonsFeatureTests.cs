@@ -10,7 +10,7 @@ using FoodDiary.Modules.Lessons.Application.Commands.MarkLessonRead;
 using FoodDiary.Modules.Lessons.Application.Models;
 using FoodDiary.Modules.Lessons.Application.Queries.GetLessonById;
 using FoodDiary.Modules.Lessons.Application.Queries.GetLessons;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Gamification.Contracts.Achievements.Common;
 using FoodDiary.Modules.Lessons.Domain.Entities.Content;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

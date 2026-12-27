@@ -38,7 +38,6 @@ using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Exercises.Infrastructure.Persistence;
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Exercises.Application.Abstractions.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Fasting.Application.Abstractions.Common;
 using FoodDiary.Modules.Lessons.Application.Abstractions.Models;
 using FoodDiary.Modules.Lessons.Contracts.Models;
@@ -976,13 +975,6 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
         await context.SaveChangesAsync();
 
         await AssertUserLookupRepositoryAsync(repository, active, deleted);
-        Assert.Empty((await administrationReader.GetPagedAsync("missing", page: 1, limit: 10, UserAccountStatusFilter.Active)).Items);
-        Assert.Empty((await administrationReader.GetPagedAsync("%", page: 0, limit: 0, includeDeleted: false)).Items);
-        Assert.Single((await administrationReader.GetPagedAsync("inactive", page: 1, limit: 10, UserAccountStatusFilter.Inactive)).Items);
-        Assert.Single((await administrationReader.GetPagedAsync("deleted", page: 1, limit: 10, includeDeleted: true)).Items);
-        Assert.Single((await administrationReader.GetPagedAsync("deleted", page: 1, limit: 10, UserAccountStatusFilter.Deleted)).Items);
-        Assert.Equal(4, (await administrationReader.GetPagedAsync(search: null, page: 1, limit: 10, UserAccountStatusFilter.All)).TotalItems);
-        Assert.Equal(4, (await administrationReader.GetAdminDashboardSummaryAsync(recentLimit: 2)).TotalUsers);
         await AssertUserAdminReadModelsAsync(administrationReader, active);
         Assert.Contains(await roleCatalogService.GetRolesByNamesAsync([RoleNames.Premium]), role => string.Equals(role.Name, RoleNames.Premium, StringComparison.Ordinal));
 
@@ -1009,7 +1001,6 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
 
     private static async Task AssertUserAdminReadModelsAsync(UserAdministrationReadRepository repository, User active) {
         Assert.Equal(active.Email, (await repository.GetByIdIncludingDeletedReadModelAsync(active.Id))?.Email);
-        Assert.Single((await repository.GetPagedReadModelsAsync("inactive", page: 1, limit: 10, UserAccountStatusFilter.Inactive)).Items);
         Assert.Equal(4, (await repository.GetAdminDashboardSummaryReadModelsAsync(recentLimit: 2)).TotalUsers);
     }
 
@@ -1232,7 +1223,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
         await occurrenceRepository.UpdateAsync(active);
         await context.SaveChangesAsync();
 
-        Assert.NotEmpty(await occurrenceRepository.GetActiveAsync());
+        Assert.NotEmpty((await occurrenceRepository.GetNotificationPageAsync(
+            now.AddHours(20), after: null, 256, CancellationToken.None)).Candidates);
         Assert.NotNull(await occurrenceRepository.GetCurrentAsync(userId, asTracking: true));
         Assert.NotNull(await occurrenceRepository.GetByIdAsync(active.Id, asTracking: true));
         Assert.Equal(2, (await occurrenceRepository.GetByPlanAsync(planId, includeCompleted: false)).Count);

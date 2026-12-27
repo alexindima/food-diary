@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Hydration.Application.Mappings;
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
 using FoodDiary.Modules.Hydration.Domain.ValueObjects;
@@ -10,7 +10,7 @@ using FoodDiary.Modules.Hydration.Application.Internal;
 
 using FoodDiary.Modules.Hydration.Contracts.Models;
 using FoodDiary.Modules.Hydration.Application.Validators;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Hydration.Application.Commands.CreateHydrationEntry;

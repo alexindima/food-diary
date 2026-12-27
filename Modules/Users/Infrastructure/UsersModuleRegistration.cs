@@ -1,8 +1,10 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Users.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Application.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Application;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
@@ -27,7 +29,8 @@ public static class UsersModuleRegistration {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, TelegramIdentityConflictInterceptor>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, PasswordlessIdentityConflictInterceptor>());
         services.AddScoped<UserProfileProjectionService>(provider => new UserProfileProjectionService(
-            provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider), provider.GetService<TimeProvider>()));
+            provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider),
+            provider.GetService<TimeProvider>(), provider.GetService<IReadSnapshotExecutor>()));
         services.AddScoped<UserRelatedDataReadService>(provider => new UserRelatedDataReadService(
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserFastingReminderReadService>(static provider => provider.GetRequiredService<UserRelatedDataReadService>());
@@ -66,7 +69,6 @@ public static class UsersModuleRegistration {
             provider.GetRequiredService<UsersDbContext>().Database, CreateTransactionSynchronizer(provider)));
         services.AddScoped<UserAdministrationReadRepository>(provider => new UserAdministrationReadRepository(
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().UserRoles, CreateTransactionSynchronizer(provider)));
-        services.AddScoped<IUserAdminReadRepository>(static provider => provider.GetRequiredService<UserAdministrationReadRepository>());
         services.AddScoped<IUserAdminReadModelRepository>(static provider => provider.GetRequiredService<UserAdministrationReadRepository>());
         services.AddScoped<IUserAccessTokenSecurityReader>(provider => new UserAccessTokenSecurityReader(
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider)));

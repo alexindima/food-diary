@@ -53,6 +53,23 @@ process needs a client-driven MCP refresh. Restart Codex Desktop and reopen the
 chat if the installed client cannot refresh the loaded connection. Confirm the
 new `processId` and `runningCodeIncludesWorktreeChanges` in the chat's status.
 
+When the connected server points at a different worktree, run this from the
+target checkout to follow a group of related handlers in its own graph.
+
+```powershell
+node scripts/ai/development-mcp-diagnostics.mjs --navigate "GetDiaryStatisticsQueryHandler BillingAccessService BillingSubscriptionActivation"
+```
+
+This one-shot client starts the configured launcher in the checkout containing
+the script. It verifies the server root and source fingerprint before sending
+one compact `get_development_context` request with `navigationOnly`. Read
+`context.data.partialSuccess`, `componentErrors` and `moduleContracts` before
+using the links. An explicit `--planned-path <file>` restricts the search.
+For backend work without frontend dependencies, first prepare the projection
+with `./.llm-wiki/wiki.ps1 graph-build -BackendOnlyRefresh`, then supply the
+backend file. With no navigation option, diagnostics still check the desktop
+configuration. Neither mode changes the connected chat.
+
 Wiki commands require PowerShell 7 (`pwsh`) on the launching process's `PATH`.
 Locally, the process tests marked `PowerShellFact` are skipped with a
 reason when `pwsh` is missing or older than version 7. Other tests still run.
@@ -134,7 +151,9 @@ the checkout produces `invalid_repository_path`.
   sample spans different consumer areas and favors test paths that earlier
   links have not shown. Counts still include all known tests for each link.
   In a broad search, direct calls from different candidates get space
-  before more ports from the same caller. Consumer samples keep the seed
+  before more ports from the same caller. This includes `Access.Contracts`
+  and command or query links backed by an indexed reference from the
+  owner's matching application handler. Consumer samples keep the seed
   paths first, prefer implementations and cover different areas. Remaining
   slots favor consumers not shown for earlier links over repeated paths.
   `ownerReferencePaths` and `ownerReferenceCount` report uses within the
@@ -162,11 +181,15 @@ the checkout produces `invalid_repository_path`.
   These hints do not expand the edit or test-planning scope.
   For a unique exact contract file, compact navigation keeps the links
   declared in that file and links reached through its implementation.
-  When it omits dependencies such as `UserId`,
+  For broader navigation it favors specific operations over incidental IDs
+  such as `UserId` when the sample cannot cover every consumer area.
+  Name the ID explicitly or anchor its declaration to keep it in view.
+  A sample consisting solely of common IDs stays visible.
+  When compact navigation omits dependencies,
   `truncated` is true and `matchingContracts` retains the original count.
   `compactOmittedLinks` counts the sampled links recoverable by passing
   `includeDetailedContext: true`. Other limits still apply.
-  Handler lookups still show the contracts the handler consumes.
+  Handler lookups still show the specific contracts the handler consumes.
   Compare `consumerCount`, `consumerAreaCount`, `testCount` and
   `handlerTestCount` before assuming a list is complete. These static
   references are examples. Inspect the test behavior before claiming coverage.
@@ -186,7 +209,10 @@ the checkout produces `invalid_repository_path`.
   Unscoped discovery and directory exploration use the fast graph plan. The tool
   accepts the projection only for the exact Git/worktree fingerprint. A caller
   waiting on a snapshot mismatch can reuse a complete projection published
-  by another session. If a save overtakes a successful publication, the server
+  by another session. The server releases its writer gate before rechecking
+  the snapshot or ranking each caller's results. Inspect the `context-search`
+  stage `graph-wait` to separate time waiting for publication from SQL reads.
+  If a save overtakes a successful publication, the server
   checks for 200 ms of stability and allows one more refresh within a 30 s
   retry budget, provided less than 90 s has elapsed. The server returns an
   explicit partial result with a recovery action if SQL remains unavailable or
@@ -416,6 +442,11 @@ Development-context `retrievalAssessment` distinguishes ranked candidates, an
 ambiguous leader, a low-confidence leader, and unavailable fresh retrieval.
 `retrievalWarnings` makes weak evidence explicit without treating it as an
 execution failure or proof that a requested feature exists or is absent.
+For a list of two to eight PascalCase source names, a small score gap
+between two explicitly requested C# files can still support medium confidence.
+Each requested name must identify a single file in the candidate pool.
+Missing names, duplicate filenames, unexpected alternatives and cross-layer
+queries retain their normal checks. Scores and candidate order stay unchanged.
 
 Explicit guidance questions recall long agent guides by named subjects in
 their body, with a bounded candidate pool, before applying the shared ranking.

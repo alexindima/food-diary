@@ -6,7 +6,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Fasting.Application.Abstractions.Common;
 
 public interface IFastingOccurrenceWriteRepository {
-    Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken cancellationToken = default);
+    Task<FastingNotificationPage> GetNotificationPageAsync(
+        DateTime nowUtc, FastingNotificationCursor? after, int limit, CancellationToken cancellationToken);
 
     void StageNotificationProgress(FastingOccurrence occurrence, DateTime throughUtc);
 

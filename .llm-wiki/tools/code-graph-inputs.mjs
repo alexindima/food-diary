@@ -75,6 +75,32 @@ export async function joinGraphTasks(...tasks) {
   return results.map(result => result.value);
 }
 
+// Give external parsers time to start while Markdown is read. Catalogue
+// staging only writes its own tables. Source rows stay unchanged until every
+// task finishes, so Roslyn can still resolve names from the previous graph.
+export async function prepareGraphProjections({ documentation, csharp, typescript, stageCatalogs, overlap }) {
+  if (!overlap) {
+    const [docs, roslyn] = await joinGraphTasks(documentation, csharp);
+    const scripts = await typescript();
+    stageCatalogs();
+    return [docs, roslyn, scripts];
+  }
+  // Synchronous SQLite work can otherwise prevent Node from flushing a
+  // large pipe. Empty batches and launch failures also release the wait.
+  const cs = Promise.withResolvers();
+  const ts = Promise.withResolvers();
+  const parse = async (extract, sent) => {
+    try { return await extract(sent.resolve); }
+    finally { sent.resolve(); }
+  };
+  return joinGraphTasks(async () => {
+    const docs = await documentation();
+    await Promise.all([cs.promise, ts.promise]);
+    stageCatalogs();
+    return docs;
+  }, () => parse(csharp, cs), () => parse(typescript, ts));
+}
+
 // Git replaces the index on each write. Only speculate about tracked names
 // for an ordinary checkout, and discard them if the index changed during status.
 export async function prefetchTrackedPaths(root, list, env = process.env) {
@@ -110,6 +136,17 @@ export async function buildStableSnapshot(build, snapshot, signal) {
     signal.throwIfAborted();
     return await build();
   }
+}
+
+export function csharpExtractionRequest(database, candidates, exists) {
+  const paths = candidates.map(item => item.path);
+  // Roslyn parses every context file even in syntax-only mode. In that mode
+  // it visits each target in isolation, so other syntax trees are never read.
+  if (paths.length > 500) return { paths, contextPaths: paths, semantic: false };
+  const identifiers = [...new Set(candidates.flatMap(item => [...item.text.matchAll(/\b[A-Za-z_]\w{2,}\b/g)].map(match => match[0])))];
+  const declarations = selectCSharpContextPaths(database, identifiers, candidates);
+  const contextPaths = [...new Set([...paths, ...declarations])].filter(exists);
+  return { paths, contextPaths, semantic: true };
 }
 
 export function selectCSharpContextPaths(database, identifiers, candidates = []) {
