@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1859,
+    "productionProjectEdges": 1860,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
     "moduleCycleNodes": 0,
     "backendBusinessModules": 37,
     "moduleHotspotReviewCandidates": 3,
-    "ambiguousBackendContracts": 35,
+    "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 78,
@@ -282,6 +282,24 @@
     }
   ],
   "ambiguousBackendContracts": [
+    {
+      "name": "AiPromptCatalog",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "class"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.cs",
+        "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.Weekly.cs"
+      ],
+      "ambiguous": true,
+      "collisionClassification": "ambiguous"
+    },
     {
       "name": "ApiErrorHttpResponse",
       "roles": [

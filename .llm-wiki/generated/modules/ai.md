@@ -33,6 +33,7 @@ sources:
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | Admin | `Ai.Contracts` | `Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommandHandler.cs:3` |
 | Meals | `Ai.Contracts` | `Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs:3` |
+| WeeklyCheckIn | `Ai.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:3` |
 
 ## Source Areas
 
@@ -83,15 +84,15 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiQuotaPeriod, AiQuotaReservation
-- Public contract files: 29
+- Public contract files: 32
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 32
-- Interfaces: 10
-- DTO/read-model/projection types: 3
+- Public contract types: 35
+- Interfaces: 11
+- DTO/read-model/projection types: 4
 - Enums: 1
 - Exported repository-shaped contracts: 2
 - Contracts referencing domain entities: 0
@@ -104,6 +105,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `class Ready`
 - `class RecipeSourceUrlPolicy`
 - `class Unusable`
+- `class WeeklyReportFormat`
 - `enum AiQuotaReservationStatus`
 - `interface IAiPromptPreviewRenderer`
 - `interface IAiQuotaBalanceQuery`
@@ -115,6 +117,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `interface IOpenAiFoodService`
 - `interface IRecipeSourceReader`
 - `interface IRecipeVideoProcessor`
+- `interface IWeeklyAnalysisClient`
 - `record AiPromptOverride`
 - `record AiProviderTokenBudget`
 - `record AiQuotaReservationRequest`
@@ -123,15 +126,13 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `record FoodRecognitionJobUpdate`
 - `record OpenAiFoodClientResponse`
 - `record ProductImageAnalysis`
-- `record RecipeAudio`
-- `record RecipeSource`
-- ... 2 more type(s)
+- ... 5 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 58 matching test files across 7 layers.
+Showing 30 of 61 matching test files across 7 layers.
 - [application] `Modules/Ai/tests/FoodDiary.Modules.Ai.Application.Tests/Ai/AiPromptWorkbenchTests.cs`
 - [domain] `Modules/Ai/tests/FoodDiary.Modules.Ai.Domain.Tests/AiIdConversionTests.cs`
 - [infrastructure] `Modules/Ai/tests/FoodDiary.Modules.Ai.Infrastructure.Tests/Diagnostics/AiQuotaTelemetryTests.cs`

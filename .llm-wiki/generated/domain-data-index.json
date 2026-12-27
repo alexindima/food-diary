@@ -4,7 +4,7 @@
     "domainTypes": 327,
     "entities": 113,
     "valueObjects": 145,
-    "invariants": 878,
+    "invariants": 882,
     "persistenceMappings": 114,
     "indexes": 214,
     "relationships": 47
@@ -8120,31 +8120,59 @@
     },
     {
       "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"A report can only select its generation settings once at reservation.\")",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 78
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredText",
+      "message": "DomainGuard.RequiredText(prompt, 64, nameof(prompt))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 80
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredText",
+      "message": "DomainGuard.RequiredText(schema, 64, nameof(schema))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 81
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredText",
+      "message": "DomainGuard.RequiredText(model, 64, nameof(model))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 82
+    },
+    {
+      "area": "FoodDiary",
       "type": "DomainGuard.RequiredText",
       "message": "DomainGuard.RequiredText(version, 128, nameof(version))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 82
+      "line": 93
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
       "message": "ArgumentException.ThrowIfNullOrWhiteSpace(displayFacts)",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 83
+      "line": 94
     },
     {
       "area": "FoodDiary",
       "type": "DomainGuard.RequiredUtc",
       "message": "DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc))",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 100
+      "line": 111
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"Only a closed pending period can receive its first snapshot.\")",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
-      "line": 102
+      "line": 113
     },
     {
       "area": "FoodDiary",

@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e27620eabfd2b79573ec8373f22fe350187c93fed31ea2fe775c6b706acef269",
-          "reviewReason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged."
+          "sha256": "f43b4f3bd43bc4426703d6a07ee3175c785a9d39b45d3d426e39185774414370",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged.",
-      "baseRef": "fdf3cf69d1",
-      "gitHead": "a602106daee093ccb4d40ece93e71d7c2c5106ab",
-      "reviewedAtUtc": "2026-12-27T11:27:48.1128909Z"
+      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
+      "baseRef": "c98e249eb6",
+      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
+      "reviewedAtUtc": "2026-12-27T15:56:22.6880282Z"
     },
     {
       "pageId": "module.frontend",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e27620eabfd2b79573ec8373f22fe350187c93fed31ea2fe775c6b706acef269",
-          "reviewReason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged."
+          "sha256": "f43b4f3bd43bc4426703d6a07ee3175c785a9d39b45d3d426e39185774414370",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         }
       ],
-      "reason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged.",
-      "baseRef": "fdf3cf69d1",
-      "gitHead": "a602106daee093ccb4d40ece93e71d7c2c5106ab",
-      "reviewedAtUtc": "2026-12-27T11:27:50.1189794Z"
+      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
+      "baseRef": "c98e249eb6",
+      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
+      "reviewedAtUtc": "2026-12-27T15:56:22.9725453Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -136,8 +136,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e27620eabfd2b79573ec8373f22fe350187c93fed31ea2fe775c6b706acef269",
-          "reviewReason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged."
+          "sha256": "f43b4f3bd43bc4426703d6a07ee3175c785a9d39b45d3d426e39185774414370",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged.",
-      "baseRef": "fdf3cf69d1",
-      "gitHead": "a602106daee093ccb4d40ece93e71d7c2c5106ab",
-      "reviewedAtUtc": "2026-12-27T11:27:50.6361760Z"
+      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
+      "baseRef": "c98e249eb6",
+      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
+      "reviewedAtUtc": "2026-12-27T15:56:23.2461116Z"
     },
     {
       "pageId": "system.architecture",
@@ -182,8 +182,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "e27620eabfd2b79573ec8373f22fe350187c93fed31ea2fe775c6b706acef269",
-          "reviewReason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged."
+          "sha256": "f43b4f3bd43bc4426703d6a07ee3175c785a9d39b45d3d426e39185774414370",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e502a4fb730792ed4e2efcd5e1ab36d5c4abb4ae4d3daf9bcdc65ae6d61c935b",
-          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
+          "sha256": "5733aa9c3cb8e58d61df3102f666825868aa3cb35af7f2ed7e34edc836403475",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         }
       ],
-      "reason": "The backend map now describes preparation of weekly analysis snapshots. Meals retains aggregate ownership and exposes a bounded contract. The pages still link to the correct module map and the change leaves mail boundaries, hosts and persistence ownership unchanged.",
-      "baseRef": "fdf3cf69d1",
-      "gitHead": "a602106daee093ccb4d40ece93e71d7c2c5106ab",
-      "reviewedAtUtc": "2026-12-27T11:27:51.2174918Z"
+      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
+      "baseRef": "c98e249eb6",
+      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
+      "reviewedAtUtc": "2026-12-27T15:56:23.5483015Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -213,14 +213,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e502a4fb730792ed4e2efcd5e1ab36d5c4abb4ae4d3daf9bcdc65ae6d61c935b",
-          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
+          "sha256": "5733aa9c3cb8e58d61df3102f666825868aa3cb35af7f2ed7e34edc836403475",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         }
       ],
-      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
-      "baseRef": "7a5e63bfa0",
-      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
-      "reviewedAtUtc": "2026-12-27T05:09:19.3265661Z"
+      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
+      "baseRef": "c98e249eb6",
+      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
+      "reviewedAtUtc": "2026-12-27T15:56:23.8295264Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -638,14 +638,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "e502a4fb730792ed4e2efcd5e1ab36d5c4abb4ae4d3daf9bcdc65ae6d61c935b",
-          "reviewReason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply."
+          "sha256": "5733aa9c3cb8e58d61df3102f666825868aa3cb35af7f2ed7e34edc836403475",
+          "reviewReason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged."
         }
       ],
-      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
-      "baseRef": "7a5e63bfa0",
-      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
-      "reviewedAtUtc": "2026-12-27T05:09:19.8310153Z"
+      "reason": "WeeklyCheckIn now references Ai.Contracts explicitly. Reviewed the module map and dependency matrix links. The application still owns report identity, Ai owns validation and providers, AiPromptTemplates owns revisions, and the mail boundaries, matrix checks and health review workflow are unchanged.",
+      "baseRef": "c98e249eb6",
+      "gitHead": "e53cafc31048095b8882ba008ef5d4223a9342ff",
+      "reviewedAtUtc": "2026-12-27T15:56:24.1587198Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "225c813162c80b37d9185a90335b2118a5eb89677bd9686bf4ab6fe0644b6c11",
-    "sourceFileCount": 5501
+    "sourceFingerprint": "ef2137556d787069ce0eab3a557408c69e9f768acc1df464ca96194b080333b8",
+    "sourceFileCount": 5524
   },
   "summary": {
     "composeServices": 20,
@@ -10,7 +10,7 @@
     "httpClients": 30,
     "webhooks": 22,
     "recurringJobRegistrations": 23,
-    "networkPolicies": 61
+    "networkPolicies": 62
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1902,6 +1902,28 @@
       "name": "OpenAiFoodClient.RecipeTranscription",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.RecipeTranscription.cs",
       "securitySignals": [
+        "response-size-policy",
+        "timeout-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "duplicate-or-replay-control",
+        "retry-or-resilience",
+        "timeout-or-delay"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "OpenAiFoodClient.Weekly",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Weekly.cs",
+      "securitySignals": [
+        "ip-address-policy",
         "response-size-policy",
         "timeout-policy",
         "uri-policy"

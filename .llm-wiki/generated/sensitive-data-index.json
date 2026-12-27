@@ -6,12 +6,12 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2041,
+    "candidateFields": 2042,
     "credential": 199,
     "identity": 241,
     "health": 964,
     "financial": 211,
-    "privateContent": 426,
+    "privateContent": 427,
     "boundaryFiles": 276,
     "potentialLoggingLeads": 9,
     "externalTransferLeads": 4
@@ -11804,6 +11804,13 @@
       "type": "string?",
       "path": "Modules/Ai/Contracts/Models/ProductLabelModel.cs",
       "line": 6
+    },
+    {
+      "category": "privateContent",
+      "name": "Prompt",
+      "type": "string",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportVersion.cs",
+      "line": 3
     },
     {
       "category": "privateContent",
