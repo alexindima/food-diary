@@ -69,6 +69,16 @@ describe('Reminder edits during preference persistence', () => {
         expect(observability.recordFastingReminderPresetSelected).toHaveBeenCalledOnce();
     });
 
+    it('changes only the weekly push flag while account notifications are active', async () => {
+        const { facade } = setup({ user: createUser({ pushNotificationsEnabled: true }) });
+        const service = TestBed.inject(UserManageNotificationsFacade);
+        await service.toggleWeeklyAnalysisPushAsync();
+        expect(facade.updateNotificationPreferencesAsync).toHaveBeenCalledExactlyOnceWith({ weeklyAnalysisPushEnabled: true });
+        facade.user.set(createUser({ pushNotificationsEnabled: false }));
+        await service.toggleWeeklyAnalysisPushAsync();
+        expect(facade.updateNotificationPreferencesAsync).toHaveBeenCalledOnce();
+    });
+
     it('does not contaminate validation with an input event received during saving', async () => {
         const { facade, toast } = setup();
         const service = TestBed.inject(UserManageNotificationsFacade);
@@ -429,6 +439,7 @@ type ProfileManageFacadeMock = {
     isLoadingWebPushSubscriptions: ReturnType<typeof signal<boolean>>;
     hasWebPushSubscriptionsLoadError: ReturnType<typeof signal<boolean>>;
     removingWebPushSubscriptionEndpoint: ReturnType<typeof signal<string | null>>;
+    notificationPreferences: ReturnType<typeof vi.fn>;
     updateNotificationPreferencesAsync: ReturnType<typeof vi.fn>;
     refreshWebPushSubscriptions: ReturnType<typeof vi.fn>;
     removeWebPushSubscriptionAsync: ReturnType<typeof vi.fn>;
@@ -484,6 +495,7 @@ function setup(options: TestSetupOptions = {}): {
 function createProfileManageFacadeMock(options: TestSetupOptions): ProfileManageFacadeMock {
     return {
         user: signal<User | null>(options.user ?? createUser()),
+        notificationPreferences: vi.fn().mockReturnValue({ weeklyAnalysisPushEnabled: false }),
         isUpdatingNotifications: signal(false),
         webPushSubscriptions: signal([]),
         isLoadingWebPushSubscriptions: signal(false),

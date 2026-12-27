@@ -38,6 +38,8 @@ export class UserManageNotificationsCardComponent {
     public readonly pushNotificationsSupported = input.required<boolean>();
     public readonly notificationPermission = input.required<NotificationPermission | 'unsupported'>();
     public readonly fastingPushNotificationsEnabled = input.required<boolean>();
+    public readonly weeklyAnalysisPushEnabled = input(false);
+    public readonly weeklyAnalysisPushToggle = output();
     public readonly socialPushNotificationsEnabled = input.required<boolean>();
     public readonly fastingReminderPresets = input.required<readonly FastingReminderPreset[]>();
     public readonly fastingCheckInReminderHours = input.required<number>();

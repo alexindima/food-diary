@@ -3124,6 +3124,9 @@
         }
     },
     "USER_MANAGE": {
+        "WEEKLY_PUSH_LABEL": "ИИ-анализ питания",
+        "WEEKLY_PUSH_HINT": "Сообщать, когда отчёт готов. Согласие на анализ даётся отдельно.",
+        "WEEKLY_PUSH_DEVICE": "Разрешите уведомления хотя бы на одном устройстве.",
         "COVER": {
             "WEIGHT_UNAVAILABLE": "Не удалось загрузить вес",
             "FIELDS_FILLED": "Заполнено {{count}} из {{total}}",

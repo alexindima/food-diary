@@ -44,8 +44,8 @@
                 [variant]="granted() ? 'secondary' : 'primary'"
                 [fill]="granted() ? 'outline' : 'solid'"
                 [loading]="privacy.busy()"
-                [disabled]="!granted() && privacy.needsReload()"
-                [disabledReason]="'PRIVACY_CHOICES.RELOAD' | translate"
+                [disabled]="missingConsent() || (!granted() && privacy.needsReload())"
+                [disabledReason]="(missingConsent() ? 'PRIVACY_CHOICES.WEEKLY_REQUIRES' : 'PRIVACY_CHOICES.RELOAD') | translate"
                 (click)="changeConsentAsync()"
             >
                 {{ (granted() ? 'PRIVACY_CHOICES.WITHDRAW' : 'PRIVACY_CHOICES.REVIEW') | translate }}

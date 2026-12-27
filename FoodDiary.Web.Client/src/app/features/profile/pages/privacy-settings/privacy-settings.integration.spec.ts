@@ -21,7 +21,7 @@ import { MarketingConsentService } from '../../../../shared/marketing/marketing-
 import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
 import { PrivacyConsentPurpose } from '../../../../shared/privacy/privacy-consent-purpose';
-import { PRIVACY_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
+import { PRIVACY_NOTICE_VERSION, WEEKLY_ANALYSIS_NOTICE_VERSION } from '../../../../shared/privacy/privacy-notice-version';
 import { PrivacySettingsComponent } from './privacy-settings';
 
 const ACCEPTED_AT = '2026-11-02T10:00:00Z';
@@ -80,6 +80,9 @@ function configurePrivacy(initialState = INITIAL_STATE, hasCurrentUser = true, h
                 healthAcceptedAtUtc: granted ? ACCEPTED_AT : null,
                 healthDeclinedAtUtc: granted ? null : ACCEPTED_AT,
             };
+        }
+        if (purpose === PrivacyConsentPurpose.WeeklyNutritionAnalysis) {
+            state = { ...state, weeklyAnalysisAcceptedAtUtc: granted ? ACCEPTED_AT : null };
         }
         if (purpose === PrivacyConsentPurpose.AiProcessing) {
             state = { ...state, aiAcceptedAtUtc: granted ? ACCEPTED_AT : null };
@@ -276,6 +279,30 @@ describe('Routed privacy disclosures and withdrawal', () => {
             expect(choice.hasAttribute('open')).toBe(false);
         }
         expect(updatePrivacy).not.toHaveBeenCalled();
+    });
+
+    it('requires a separate confirmation for the weekly diary and permits withdrawal', async () => {
+        const { updatePrivacy } = configurePrivacy({
+            ...INITIAL_STATE,
+            aiAcceptedAtUtc: ACCEPTED_AT,
+            weeklyAnalysisNoticeVersion: WEEKLY_ANALYSIS_NOTICE_VERSION,
+        });
+        const harness = await renderPrivacyAsync();
+        const page = renderedSurface(document, 'fd-privacy-settings');
+        const row = expandConsent(page, 'details[data-consent="weekly"]');
+        renderedButton(row, 'PRIVACY_CHOICES.REVIEW').click();
+        await redrawAsync(harness);
+        const dialog = renderedSurface(document, PRIVACY_DIALOG);
+        expect(dialog.textContent).toContain('PRIVACY_CHOICES.WEEKLY_DETAILS');
+        expect(updatePrivacy).not.toHaveBeenCalled();
+        renderedButton(dialog, 'PRIVACY_CHOICES.WEEKLY_CONFIRM').click();
+        await redrawAsync(harness);
+        expect(updatePrivacy).toHaveBeenCalledWith(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true, WEEKLY_ANALYSIS_NOTICE_VERSION);
+        renderedButton(row, 'PRIVACY_CHOICES.WITHDRAW').click();
+        await redrawAsync(harness);
+        renderedButton(renderedSurface(document, PRIVACY_DIALOG), 'PRIVACY_CHOICES.WITHDRAW').click();
+        await redrawAsync(harness);
+        expect(updatePrivacy).toHaveBeenCalledWith(PrivacyConsentPurpose.WeeklyNutritionAnalysis, false, WEEKLY_ANALYSIS_NOTICE_VERSION);
     });
 
     it('only withdraws health consent after explicit confirmation and keeps the AI choice intact', async () => {

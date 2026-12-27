@@ -22,7 +22,7 @@ export function notificationFromSdk(response: NotificationHttpResponse): Notific
 }
 
 export function notificationPreferencesFromSdk(value: NotificationPreferencesHttpResponse): NotificationPreferences {
-    return requireSdkFields(value, [
+    return requireSdkFields({ ...value, weeklyAnalysisPushEnabled: value.weeklyAnalysisPushEnabled ?? false }, [
         'pushNotificationsEnabled',
         'fastingPushNotificationsEnabled',
         'socialPushNotificationsEnabled',

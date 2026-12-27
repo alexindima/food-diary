@@ -110,6 +110,19 @@
         />
     }
     <div class="row divider">
+        <fd-ui-icon class="teal" name="calendar_today" />
+        <div class="copy">
+            <strong>{{ 'USER_MANAGE.WEEKLY_PUSH_LABEL' | translate }}</strong>
+            <span>{{ (hasPushAudience() ? 'USER_MANAGE.WEEKLY_PUSH_HINT' : 'USER_MANAGE.WEEKLY_PUSH_DEVICE') | translate }}</span>
+        </div>
+        <fd-ui-switch
+            [checked]="weeklyAnalysisPushEnabled()"
+            [disabled]="busy() || !hasPushAudience()"
+            [ariaLabel]="'USER_MANAGE.WEEKLY_PUSH_LABEL' | translate"
+            (checkedChange)="weeklyAnalysisPushToggle.emit()"
+        />
+    </div>
+    <div class="row divider">
         <fd-ui-icon class="teal" name="comment" />
         <div class="copy">
             <strong>{{ 'USER_MANAGE.NOTIFICATIONS_SOCIAL_LABEL' | translate }}</strong>

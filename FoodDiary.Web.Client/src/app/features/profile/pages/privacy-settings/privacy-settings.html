@@ -20,6 +20,7 @@
                     <fd-privacy-consent-row kind="health" />
                     @if (privacy.state()) {
                         <fd-privacy-consent-row kind="ai" />
+                        <fd-privacy-consent-row kind="weekly" />
                     }
                     @if (cycle.profile(); as profile) {
                         <fd-privacy-cycle-consent

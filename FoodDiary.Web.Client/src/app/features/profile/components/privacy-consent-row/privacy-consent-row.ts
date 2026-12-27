@@ -2,7 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiDialogService, FdUiIconComponent, FdUiStatusBadgeComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, type FdUiDialogRef, FdUiDialogService, FdUiIconComponent, FdUiStatusBadgeComponent } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
 
 import { AiConsentDialogComponent } from '../../../../components/shared/ai-consent-dialog/ai-consent-dialog';
@@ -25,6 +25,22 @@ const choices = {
         categories: [
             { icon: 'menu_book', label: 'PRIVACY_CHOICES.RECORDS' },
             { icon: 'straighten', label: 'PRIVACY_CHOICES.MEASUREMENTS' },
+        ],
+    },
+    weekly: {
+        purpose: PrivacyConsentPurpose.WeeklyNutritionAnalysis,
+        acceptedAt: 'weeklyAnalysisAcceptedAtUtc',
+        image: 'assets/images/privacy/diary.svg',
+        title: 'PRIVACY_CHOICES.WEEKLY_TITLE',
+        summary: 'PRIVACY_CHOICES.WEEKLY_ENABLED',
+        purposeText: 'PRIVACY_CHOICES.WEEKLY_DETAILS',
+        required: 'PRIVACY_CHOICES.WEEKLY_OPTIONAL',
+        warning: 'PRIVACY_CHOICES.WEEKLY_WARNING',
+        withdrawTitle: 'PRIVACY_CHOICES.WITHDRAW_WEEKLY',
+        terms: ['PRIVACY_CHOICES.WEEKLY_DETAILS', 'PRIVACY_CHOICES.WEEKLY_WARNING'],
+        categories: [
+            { icon: 'menu_book', label: 'PRIVACY_CHOICES.RECORDS' },
+            { icon: 'flag', label: 'PRIVACY_CHOICES.WEEKLY_GOALS' },
         ],
     },
     ai: {
@@ -60,7 +76,16 @@ export class PrivacyConsentRowComponent {
     public readonly kind = input.required<keyof typeof choices>();
     protected readonly choice = computed(() => choices[this.kind()]);
     protected readonly granted = computed(() => Boolean(this.privacy.state()?.[this.choice().acceptedAt]));
+    protected readonly missingConsent = computed(
+        () =>
+            this.kind() === 'weekly' &&
+            !this.granted() &&
+            (!Boolean(this.privacy.state()?.healthAcceptedAtUtc) || !Boolean(this.privacy.state()?.aiAcceptedAtUtc)),
+    );
     protected readonly consequence = computed(() => {
+        if (this.missingConsent()) {
+            return 'PRIVACY_CHOICES.WEEKLY_REQUIRES';
+        }
         if (this.kind() === 'ai' && this.privacy.state()?.healthAcceptedAtUtc === null) {
             return this.granted() ? 'PRIVACY_CHOICES.AI_WARNING_WITHOUT_HEALTH' : 'PRIVACY_CHOICES.AI_WITHOUT_HEALTH';
         }
@@ -76,7 +101,7 @@ export class PrivacyConsentRowComponent {
     }
 
     protected async changeConsentAsync(): Promise<void> {
-        if (this.reviewing || this.privacy.busy()) {
+        if (this.reviewing || this.privacy.busy() || this.missingConsent()) {
             return;
         }
         const choice = this.choice();
@@ -89,16 +114,7 @@ export class PrivacyConsentRowComponent {
                 return;
             }
 
-            const dialog = withdrawing
-                ? this.dialogs.open<PrivacyConsentDialogComponent, PrivacyConsentDialogData, boolean>(PrivacyConsentDialogComponent, {
-                      size: 'sm',
-                      data: {
-                          titleKey: choice.withdrawTitle,
-                          messageKeys: [this.consequence()],
-                          confirmKey: 'PRIVACY_CHOICES.WITHDRAW',
-                      },
-                  })
-                : this.dialogs.open<AiConsentDialogComponent, never, boolean>(AiConsentDialogComponent, { size: 'lg' });
+            const dialog = this.openChoiceDialog(withdrawing);
             const confirmed = await firstValueFrom(dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)), { defaultValue: false });
             if (confirmed === true && !this.destroyRef.destroyed && state === this.privacy.state()) {
                 await this.privacy.chooseAsync(choice.purpose, !withdrawing);
@@ -106,5 +122,27 @@ export class PrivacyConsentRowComponent {
         } finally {
             this.reviewing = false;
         }
+    }
+
+    private openChoiceDialog(
+        withdrawing: boolean,
+    ): FdUiDialogRef<PrivacyConsentDialogComponent, boolean> | FdUiDialogRef<AiConsentDialogComponent, boolean> {
+        const choice = this.choice();
+        if (!withdrawing && choice.purpose === PrivacyConsentPurpose.WeeklyNutritionAnalysis) {
+            return this.dialogs.open<PrivacyConsentDialogComponent, PrivacyConsentDialogData, boolean>(PrivacyConsentDialogComponent, {
+                size: 'md',
+                data: { titleKey: choice.title, messageKeys: choice.terms, confirmKey: 'PRIVACY_CHOICES.WEEKLY_CONFIRM' },
+            });
+        }
+        return withdrawing
+            ? this.dialogs.open<PrivacyConsentDialogComponent, PrivacyConsentDialogData, boolean>(PrivacyConsentDialogComponent, {
+                  size: 'sm',
+                  data: {
+                      titleKey: choice.withdrawTitle,
+                      messageKeys: [this.consequence()],
+                      confirmKey: 'PRIVACY_CHOICES.WITHDRAW',
+                  },
+              })
+            : this.dialogs.open<AiConsentDialogComponent, never, boolean>(AiConsentDialogComponent, { size: 'lg' });
     }
 }

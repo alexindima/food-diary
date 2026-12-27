@@ -1392,6 +1392,9 @@
         "SHARED_RECIPE_BADGE": "Shared"
     },
     "USER_MANAGE": {
+        "WEEKLY_PUSH_LABEL": "AI nutrition analysis",
+        "WEEKLY_PUSH_HINT": "Notify me when the report is ready. Analysis requires separate consent.",
+        "WEEKLY_PUSH_DEVICE": "Allow notifications on at least one device.",
         "COVER": {
             "WEIGHT_UNAVAILABLE": "Could not load your weight",
             "FIELDS_FILLED": "{{count}} of {{total}} fields completed",

@@ -66,6 +66,7 @@ export type NotificationPreferences = PersonalReminderSettings & {
     pushNotificationsEnabled: boolean;
     fastingPushNotificationsEnabled: boolean;
     socialPushNotificationsEnabled: boolean;
+    weeklyAnalysisPushEnabled?: boolean;
     fastingCheckInReminderHours: number;
     fastingCheckInFollowUpReminderHours: number;
 };

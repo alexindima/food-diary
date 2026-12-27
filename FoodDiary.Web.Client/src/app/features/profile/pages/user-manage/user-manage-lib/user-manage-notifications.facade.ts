@@ -63,6 +63,7 @@ export class UserManageNotificationsFacade {
     public readonly fastingSavedVersion = signal(0);
     public readonly pushNotificationsEnabled = computed(() => this.facade.user()?.pushNotificationsEnabled ?? false);
     public readonly fastingPushNotificationsEnabled = computed(() => this.facade.user()?.fastingPushNotificationsEnabled ?? true);
+    public readonly weeklyAnalysisPushEnabled = computed(() => this.facade.notificationPreferences()?.weeklyAnalysisPushEnabled ?? false);
     public readonly socialPushNotificationsEnabled = computed(() => this.facade.user()?.socialPushNotificationsEnabled ?? true);
     public readonly fastingCheckInReminderHours = signal(DEFAULT_FASTING_CHECK_IN_REMINDER_HOURS);
     public readonly fastingCheckInFollowUpReminderHours = signal(DEFAULT_FASTING_CHECK_IN_FOLLOW_UP_REMINDER_HOURS);
@@ -340,6 +341,13 @@ export class UserManageNotificationsFacade {
         this.facade.refreshWebPushSubscriptions();
         this.frontendObservability.recordNotificationSubscriptionEvent('subscription.remove', 'success', { currentDevice });
         this.toastService.info(this.translateService.instant('USER_MANAGE.NOTIFICATIONS_DEVICE_REMOVED_TOAST'));
+    }
+
+    public async toggleWeeklyAnalysisPushAsync(): Promise<void> {
+        if (!this.pushNotificationsEnabled() || this.isUpdatingNotifications() || this.pushNotificationsBusy()) {
+            return;
+        }
+        await this.facade.updateNotificationPreferencesAsync({ weeklyAnalysisPushEnabled: !this.weeklyAnalysisPushEnabled() });
     }
 
     public async toggleSocialPushNotificationsAsync(): Promise<void> {

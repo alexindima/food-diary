@@ -1,5 +1,14 @@
 {
     "PRIVACY_CHOICES": {
+        "WEEKLY_TITLE": "Weekly nutrition analysis",
+        "WEEKLY_ENABLED": "AI reviews your diary entries once a week.",
+        "WEEKLY_GOALS": "Nutrition goals",
+        "WEEKLY_OPTIONAL": "Your regular weekly summary is still available without consent.",
+        "WEEKLY_REQUIRES": "Allow health data processing and AI recognition first.",
+        "WEEKLY_DETAILS": "With your permission, FoodDiary sends meal times, food names and amounts, calories, nutrients and daily goals to OpenAI. Premium includes a weekly report that may compare results with the previous week. One trial report is prepared after the seven days end, even if you don’t subscribe.",
+        "WEEKLY_WARNING": "You can withdraw consent here at any time. New requests will stop. Data already sent cannot be recalled.",
+        "WITHDRAW_WEEKLY": "Turn off weekly analysis?",
+        "WEEKLY_CONFIRM": "Allow diary analysis",
         "RELOAD": "Update the application to review the latest privacy notice. Withdrawal and account deletion remain available.",
         "TITLE": "Privacy settings",
         "CONSENTS": "My consents",
@@ -6602,6 +6611,9 @@
         "SHARED_RECIPE_BADGE": "Shared"
     },
     "USER_MANAGE": {
+        "WEEKLY_PUSH_LABEL": "AI nutrition analysis",
+        "WEEKLY_PUSH_HINT": "Notify me when the report is ready. Analysis requires separate consent.",
+        "WEEKLY_PUSH_DEVICE": "Allow notifications on at least one device.",
         "COVER": {
             "WEIGHT_UNAVAILABLE": "Could not load your weight",
             "FIELDS_FILLED": "{{count}} of {{total}} fields completed",
