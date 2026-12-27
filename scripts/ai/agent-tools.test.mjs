@@ -192,6 +192,7 @@ test("Wiki session report combines concurrent writers and only links positively 
     assert.equal(usage.calls, 3);
     assert.equal(usage.currentSession, session);
     assert.equal(usage.succeeded, 2);
+    assert.equal(usage.unclassifiedErrors, 1);
     assert.equal(usage.unreadableLogs, 1);
     assert.equal(usage.unlinkedConfirmed, 1);
     assert.equal(usage.sessions.length, 2);
@@ -236,6 +237,44 @@ test("Wiki session report combines concurrent writers and only links positively 
     const unavailable = wikiFeedback(root, ["report"], id, now);
     assert.equal(unavailable.usage.unreadableLogs, 1);
     assert.equal(unavailable.confirmed, 2);
+});
+
+test("Wiki report separates failure codes from partial components across tools and legacy snapshots", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "fd-wiki-errors-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    execFileSync("git", ["init", "--quiet"], { cwd: root });
+    const directory = join(root, ".git", "llm-wiki", "codex-usage");
+    mkdirSync(directory, { recursive: true });
+    const key = { tool: "get_development_context", source: "request", session: "a".repeat(24) };
+    const row = {
+        key, calls: 1, errors: 1, cancelled: 0, timeouts: 0, totalMs: 300, maxMs: 300, over10s: 0,
+        cacheHits: 0, cacheMisses: 0, partial: 0, unavailable: 0, lowConfidence: 0,
+        ambiguous: 0, noMatch: 0, truncated: 0,
+    };
+    const write = (...rows) => writeFileSync(
+        join(directory, "2026-12-17-" + randomUUID().replaceAll("-", "") + ".json"),
+        JSON.stringify({ schemaVersion: 1, dropped: 0, rows }),
+    );
+    write(row, { ...row, errorCodes: { snapshot_changed: 1 } });
+    write({ ...row, calls: 2, errors: 2, errorCodes: { snapshot_changed: 1, other: 1 } });
+    write({ ...row, errors: 0, partial: 1, componentFailures: { "graph-refresh": 1, "test-plan": 1 } });
+    write({ ...row, key: { ...key, tool: "get_test_plan" }, timeouts: 1, errorCodes: { timeout: 1 } });
+    write(row, { ...row, errorCodes: { "private query": 1 } });
+    write({ ...row, errorCodes: { snapshot_changed: 1, timeout: 1 }, timeouts: 1 });
+    write({ ...row, errorCodes: { cancelled: 1 } });
+    write({ ...row, componentFailures: { brief: 1 } });
+    write({ ...row, errors: 0, partial: 1, componentFailures: { ["__proto__"]: 1 } });
+    const { usage } = wikiFeedback(root, ["report", "1"], undefined, new Date("2026-12-17T05:00:00Z"));
+    assert.equal(usage.unreadableLogs, 5);
+    assert.equal(usage.calls, 6);
+    assert.equal(usage.succeeded, 1);
+    assert.equal(usage.errors, 5);
+    assert.equal(usage.unclassifiedErrors, 1);
+    assert.deepEqual(usage.errorCodes, { snapshot_changed: 2, other: 1, timeout: 1 });
+    assert.deepEqual(usage.tools.get_test_plan.errorCodes, { timeout: 1 });
+    assert.deepEqual(usage.sessions[0].tools.get_development_context.errorCodes, { snapshot_changed: 2, other: 1 });
+    assert.deepEqual(usage.sessions[0].componentFailures, { "graph-refresh": 1, "test-plan": 1 });
+    assert.doesNotMatch(JSON.stringify(usage), /private query|__proto__/u);
 });
 
 test("an unavailable grader environment prevents candidate execution", () => {
