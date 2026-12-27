@@ -15,4 +15,8 @@ internal sealed class UserPrivacyHttpResponse {
     public DateTime? MarketingAcceptedAtUtc { get; init; } = default!;
     [JsonPropertyName("noticeVersion")]
     public string NoticeVersion { get; init; } = default!;
+    [JsonPropertyName("weeklyAnalysisAcceptedAtUtc")]
+    public DateTime? WeeklyAnalysisAcceptedAtUtc { get; init; } = default!;
+    [JsonPropertyName("weeklyAnalysisNoticeVersion")]
+    public string? WeeklyAnalysisNoticeVersion { get; init; } = default!;
 }

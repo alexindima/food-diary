@@ -1155,6 +1155,15 @@
                     },
                     "noticeVersion": {
                         "type": "string"
+                    },
+                    "weeklyAnalysisAcceptedAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "weeklyAnalysisNoticeVersion": {
+                        "nullable": true,
+                        "type": "string"
                     }
                 },
                 "type": "object"
