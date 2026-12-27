@@ -12,7 +12,20 @@ public sealed class AdminAiPromptWorkbenchIntegrationTests(TestAuthApiWebApplica
     public async Task CatalogAndPreview_AreUsableWithoutPersistingTemplatesOrCallingAi() {
         using HttpClient client = CreateClient(PresentationRoleNames.Admin);
         using var catalog = JsonDocument.Parse(await client.GetStringAsync("/api/v1/admin/ai-prompts/scenarios"));
-        Assert.Equal(8, catalog.RootElement.GetArrayLength());
+        Assert.Equal(9, catalog.RootElement.GetArrayLength());
+        const string key = "weekly_nutrition_analysis";
+        JsonElement weekly = Assert.Single(catalog.RootElement.EnumerateArray(), row => row.GetProperty("key").ValueEquals(key));
+        Assert.Equal("en", weekly.GetProperty("locale").GetString());
+        foreach (string locale in new[] { "ru", "en" }) {
+            using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/admin/ai-prompts/preview",
+                new { key, locale, promptText = weekly.GetProperty("promptText").GetString(), text = "private entry" });
+            response.EnsureSuccessStatusCode();
+            using var sample = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            string rendered = sample.RootElement.GetProperty("text").GetString()!;
+            Assert.StartsWith("You are a nutrition diary assistant for Food Diary.", rendered, StringComparison.Ordinal);
+            Assert.Contains($"\"locale\":\"{locale}\"", rendered, StringComparison.Ordinal);
+            Assert.DoesNotContain("private entry", rendered, StringComparison.Ordinal);
+        }
         foreach (JsonElement scenario in catalog.RootElement.EnumerateArray()) {
             using var format = JsonDocument.Parse(scenario.GetProperty("responseFormatJson").GetString()!);
             Assert.Equal("json_schema", format.RootElement.GetProperty("type").GetString());
