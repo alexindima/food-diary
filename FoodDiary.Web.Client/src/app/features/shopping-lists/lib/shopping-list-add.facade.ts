@@ -2,7 +2,7 @@ import { DestroyRef, effect, inject, Injectable, InjectionToken, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { firstValueFrom, type Observable, Subject, takeUntil } from 'rxjs';
+import { catchError, firstValueFrom, type Observable, of, Subject, takeUntil, throwError } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
 import { SessionEventsService } from '../../../shared/auth/session-events.service';
@@ -10,7 +10,7 @@ import type { ShoppingListId } from '../../../shared/models/semantics/entity-id'
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { ShoppingList, ShoppingListItemDto } from '../../../shared/models/shopping-list.data';
 import { PublicAuthDialogService } from '../../public/contracts/auth-dialog';
-import { ShoppingListService } from '../api/shopping-list.service';
+import { isMissingShoppingList, ShoppingListService } from '../api/shopping-list.service';
 import type {
     ShoppingListPickerComponent,
     ShoppingListPickerData,
@@ -20,6 +20,7 @@ import { mapShoppingListItemToDto } from './shopping-list-item.mapper';
 import { appendShoppingItems } from './shopping-list-merge';
 
 type ShoppingListPickerLoader = () => Promise<{ ShoppingListPickerComponent: typeof ShoppingListPickerComponent }>;
+type IngredientEntry = { index: number; item: ShoppingListItemDto };
 
 export const SHOPPING_LIST_PICKER_LOADER = new InjectionToken<ShoppingListPickerLoader>('ShoppingListPickerLoader', {
     factory: (): ShoppingListPickerLoader => async (): ReturnType<ShoppingListPickerLoader> =>
@@ -92,12 +93,11 @@ export class ShoppingListAddFacade {
     public async addAsync(key: number, item: ShoppingListItemDto): Promise<void> {
         await this.addItemsAsync([{ index: key, item }]);
     }
-    public async addAllAsync(entries: Array<{ index: number; item: ShoppingListItemDto }>): Promise<void> {
+    public async addAllAsync(entries: IngredientEntry[]): Promise<void> {
         await this.addItemsAsync(entries, true);
     }
-    private async addItemsAsync(entries: Array<{ index: number; item: ShoppingListItemDto }>, confirm = false): Promise<void> {
-        const remaining = entries.filter(entry => !this.isAdded(entry.index));
-        const [first] = remaining;
+    private async addItemsAsync(entries: IngredientEntry[], confirm = false): Promise<void> {
+        const first = entries.find(entry => !this.isAdded(entry.index));
         if (first === undefined || this.busy()) {
             return;
         }
@@ -105,11 +105,15 @@ export class ShoppingListAddFacade {
         this.message.set(null);
         const scopeRevision = this.scopeRevision;
         try {
-            const target = await this.prepareAsync(scopeRevision, first.item, remaining.length, confirm);
+            // The picker can switch to another list. Count and save against the same full recipe and destination.
+            const added = this.added();
+            const remaining = (listId: ShoppingListId | null): IngredientEntry[] =>
+                entries.filter(entry => listId === null || !added.has(`${listId}:${entry.index}`));
+            const target = await this.prepareAsync(scopeRevision, first.item, confirm ? (id): number => remaining(id).length : undefined);
             if (target === null || !this.isCurrent(scopeRevision)) {
                 return;
             }
-            const pending = remaining.filter(entry => !this.isAdded(entry.index));
+            const pending = remaining(target.id);
             if (pending.length === 0) {
                 return;
             }
@@ -141,19 +145,20 @@ export class ShoppingListAddFacade {
     private async prepareAsync(
         scopeRevision: number,
         item: ShoppingListItemDto,
-        count: number,
-        confirm: boolean,
+        countForList: ShoppingListPickerData['countForList'],
     ): Promise<ShoppingListTarget | null> {
         await this.authenticateAsync();
         if (!this.isCurrent(scopeRevision)) {
             return null;
         }
-        return confirm
-            ? this.chooseTargetAsync(scopeRevision, undefined, count)
+        return countForList !== undefined
+            ? this.chooseTargetAsync(scopeRevision, undefined, countForList)
             : (this.target() ?? this.chooseTargetAsync(scopeRevision, item));
     }
     private async appendAsync(scopeRevision: number, id: ShoppingListId, items: ShoppingListItemDto[]): Promise<ShoppingList | null> {
-        const list = await this.readForScopeAsync(this.api.getById(id));
+        const list = await this.readForScopeAsync(
+            this.api.getById(id).pipe(catchError((error: unknown) => (isMissingShoppingList(error) ? of(null) : throwError(() => error)))),
+        );
         if (!this.isCurrent(scopeRevision)) {
             return null;
         }
@@ -168,7 +173,11 @@ export class ShoppingListAddFacade {
             }),
         );
     }
-    private async chooseTargetAsync(scopeRevision: number, item?: ShoppingListItemDto, count?: number): Promise<ShoppingListTarget | null> {
+    private async chooseTargetAsync(
+        scopeRevision: number,
+        item?: ShoppingListItemDto,
+        countForList?: ShoppingListPickerData['countForList'],
+    ): Promise<ShoppingListTarget | null> {
         const lists = await this.readForScopeAsync(this.api.getSelectionPage());
         if (!this.isCurrent(scopeRevision)) {
             return null;
@@ -180,7 +189,7 @@ export class ShoppingListAddFacade {
         const ref = this.dialogs.open<ShoppingListPickerComponent, ShoppingListPickerData, ShoppingListTarget>(picker, {
             preset: 'form',
             autoFocus: (this.target()?.id ?? null) === null ? 'fd-ui-input input' : 'first-tabbable',
-            data: { lists, name: this.name, selected: this.target(), item, count },
+            data: { lists, name: this.name, selected: this.target(), item, countForList },
         });
         this.closePicker = (): void => {
             this.closePicker = undefined;

@@ -1,0 +1,38 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+form {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    gap: var(--fd-space-xxs);
+}
+
+fd-ui-input {
+    min-width: 0;
+    --fd-space-control-padding-x: var(--fd-space-xs);
+}
+
+fd-ui-button {
+    --fd-button-min-width: var(--fd-size-control-sm);
+}
+
+@mixin stacked-editor {
+    grid-template-columns: repeat(4, auto);
+
+    fd-ui-input {
+        grid-area: 1 / 1 / 2 / -1;
+    }
+}
+
+form.invalid {
+    @include stacked-editor;
+}
+
+@container shopping-items (width < 18rem) {
+    form {
+        @include stacked-editor;
+    }
+}

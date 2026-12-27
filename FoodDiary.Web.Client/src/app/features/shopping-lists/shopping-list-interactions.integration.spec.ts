@@ -8,7 +8,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { filter, firstValueFrom, isObservable, type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, assert, describe, expect, it, type Mock, vi } from 'vitest';
 
@@ -88,7 +88,7 @@ async function renderShoppingAsync(
             ]),
             { provide: ShoppingListService, useValue: api },
             { provide: ViewportService, useValue: { isMobile: signal(mobile) } },
-            { provide: FdUiToastService, useValue: { error: toastError } },
+            { provide: FdUiToastService, useValue: { error: toastError, open: (): FdUiToastRef => new FdUiToastRef(vi.fn()) } },
         ],
     });
     const translate = TestBed.inject(TranslateService);
@@ -173,8 +173,16 @@ function inputText(input: HTMLInputElement, value: string): void {
     input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+function listPickerButton(host: HTMLElement): HTMLButtonElement {
+    const button = requiredElement(host, '.shopping-list__all-lists-button button');
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new TypeError('Expected the shopping list picker button');
+    }
+    return button;
+}
+
 function openMobilePicker(harness: RouterTestingHarness): HTMLElement {
-    nativeButton(page(harness), 'SHOPPING_LIST.ALL_LISTS').click();
+    listPickerButton(page(harness)).click();
     harness.detectChanges();
     return requiredElement(document, REVIEW_BROWSER);
 }
@@ -527,6 +535,7 @@ describe('Shopping item changes while a list name is saving', () => {
         harness.detectChanges();
 
         expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(resultingList.name);
+        await expandPurchasedAsync(harness);
         expect(requiredInput(host, 'fd-shopping-list-items-panel input[type="checkbox"]').checked).toBe(true);
         expect(toastError).toHaveBeenCalledTimes(Number(outcome === 'rejected'));
     });
@@ -582,12 +591,15 @@ describe('Shopping list picker while list changes are pending', () => {
             summary(GROCERIES),
             summary(makeList('camping', 'Camping')),
             summary(makeList('pantry', 'Pantry')),
+            summary(makeList('bakery', 'Bakery')),
+            summary(makeList('deli', 'Deli')),
+            summary(makeList('market', 'Market')),
             summary(TRAVEL),
         ];
         const { harness, api } = await renderShoppingAsync(overview, mobile);
         const rename = new Subject<ShoppingList>();
         const host = page(harness);
-        const allLists = nativeButton(host, 'SHOPPING_LIST.ALL_LISTS');
+        const allLists = listPickerButton(host);
         const browserSelector = mobile ? REVIEW_BROWSER : '[role="menu"]';
         expect(allLists.disabled).toBe(false);
         expect(host.querySelector('.shopping-list__list-tabs')?.textContent).not.toContain(TRAVEL.name);
@@ -638,7 +650,7 @@ describe('Shopping list picker during autosave', () => {
         const saving = new Subject<ShoppingList>();
         api.update.mockReturnValueOnce(saving);
         const host = page(harness);
-        const allLists = nativeButton(host, 'SHOPPING_LIST.ALL_LISTS');
+        const allLists = listPickerButton(host);
 
         addNativeItem(harness, CREATED_SHOPPING_ITEM_NAME);
         expect(allLists.disabled).toBe(false);
@@ -689,7 +701,7 @@ describe('Shopping open picker during a revision conflict', () => {
         const saving = new Subject<ShoppingList>();
         api.update.mockReturnValueOnce(saving);
         const host = page(harness);
-        const allLists = nativeButton(host, 'SHOPPING_LIST.ALL_LISTS');
+        const allLists = listPickerButton(host);
         const browserSelector = mobile ? REVIEW_BROWSER : '[role="menu"]';
 
         addNativeItem(harness, CREATED_SHOPPING_ITEM_NAME);
@@ -753,6 +765,7 @@ describe('Shopping linked item editor', () => {
             { PRODUCT_MANAGE: { PRODUCT_TYPE_OPTIONS: { FRUIT: 'Fruit section' } } },
             true,
         );
+        harness.detectChanges();
         const host = page(harness);
         nativeButton(host, `COMMON.MORE_ACTIONS: ${item.name}`).click();
         harness.detectChanges();
@@ -1415,6 +1428,19 @@ describe('Shopping mobile picker request ownership', () => {
     });
 });
 
+async function expandPurchasedAsync(harness: RouterTestingHarness): Promise<void> {
+    const toggle = '.shopping-list__purchased-toggle button';
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(page(harness).querySelector(toggle)).toBeInstanceOf(HTMLButtonElement);
+    });
+    const button = requiredElement(page(harness), toggle);
+    if (button.getAttribute('aria-expanded') !== 'true') {
+        button.click();
+        harness.detectChanges();
+    }
+}
+
 describe('Shopping purchased items', () => {
     it('moves a newly checked item into the purchased section and keeps it checked when the section is collapsed', async () => {
         const { harness, api } = await renderShoppingAsync();
@@ -1424,11 +1450,8 @@ describe('Shopping purchased items', () => {
         requiredInput(host, 'fd-shopping-list-items-panel input[type="checkbox"]').click();
         harness.detectChanges();
         expect(host.querySelector('.shopping-list__purchased')).toBeNull();
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(requiredElement(host, '.shopping-list__purchased').textContent).toContain('Red apples');
-        });
-
+        await expandPurchasedAsync(harness);
+        expect(requiredElement(host, '.shopping-list__purchased').textContent).toContain('Red apples');
         requiredElement(host, '.shopping-list__purchased-toggle button').click();
         harness.detectChanges();
         expect(requiredElement(host, '.shopping-list__purchased').textContent).not.toContain('Red apples');
@@ -1456,6 +1479,7 @@ describe('Shopping purchased items', () => {
         };
         const { harness, api } = await renderShoppingAsync(overview);
         const host = page(harness);
+        await expandPurchasedAsync(harness);
         const acquired = requiredElement(host, '.shopping-list__purchased');
         expect(acquired.textContent).toContain('Red apples');
 
@@ -1513,6 +1537,9 @@ describe('Shopping purchased confirmation during the first item save', () => {
         nativeButton(dialog, accept ? 'SHOPPING_LIST.CLEAR_PURCHASED' : 'CONFIRM_DELETE.CANCEL').click();
         harness.detectChanges();
 
+        if (!accept) {
+            await expandPurchasedAsync(harness);
+        }
         expect(page(harness).textContent.includes(CREATED_SHOPPING_ITEM_NAME)).toBe(!accept);
         expect(page(harness).textContent).toContain(RED_APPLES.name);
         await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
@@ -1540,6 +1567,7 @@ describe('Shopping purchased confirmation during the first item save', () => {
             harness.detectChanges();
             expect(page(harness).querySelector('fd-ui-inline-alert')?.textContent).toContain('SHOPPING_LIST.SAVE_ERROR');
         });
+        await expandPurchasedAsync(harness);
         expect(page(harness).textContent).toContain(CREATED_SHOPPING_ITEM_NAME);
         expect(document.querySelector('fd-confirm-delete-dialog')).toBeNull();
 
@@ -1945,10 +1973,8 @@ describe('Shopping consolidation preview', () => {
         nativeButton(unconfirmed, 'SHOPPING_LIST.MERGE_CONFIRM').click();
         harness.detectChanges();
         expect(toastError).toHaveBeenCalledExactlyOnceWith('SHOPPING_LIST.MERGE_STALE');
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(requiredElement(host, '.shopping-list__purchased').textContent).toContain('Oat milk');
-        });
+        await expandPurchasedAsync(harness);
+        expect(requiredElement(host, '.shopping-list__purchased').textContent).toContain('Oat milk');
         const pendingRows = '.shopping-list__items:not(.shopping-list__purchased) > .shopping-list__item';
         expect(host.querySelectorAll(pendingRows)).toHaveLength(2);
         expect(api.update).toHaveBeenCalledOnce();
@@ -2077,6 +2103,7 @@ describe('Shopping existing confirmations after a revision conflict', () => {
         expect(api.update).toHaveBeenCalledExactlyOnceWith(list.id, expect.objectContaining({ expectedRevision: FIRST_REVISION }));
         expect(api.deleteById).not.toHaveBeenCalled();
         expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(list.name);
+        await expandPurchasedAsync(harness);
         expect(requiredElement(host, '.shopping-list__purchased').textContent).toContain('Oat milk');
         expect(host.querySelectorAll('.shopping-list__item')).toHaveLength(list.items.length);
         expect(requiredElement(host, 'fd-ui-inline-alert').textContent).toContain('SHOPPING_LIST.CONFLICT_MESSAGE');
@@ -2480,10 +2507,8 @@ it('saves a checked item when a server-accepted shopping list name trims to empt
     expect(checkbox.checked).toBe(false);
     expect(checkbox.matches(':enabled')).toBe(true);
     checkbox.click();
-    await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(requiredInput(page(harness), '.shopping-list__purchased input[type="checkbox"]').checked).toBe(true);
-    });
+    await expandPurchasedAsync(harness);
+    expect(requiredInput(page(harness), '.shopping-list__purchased input[type="checkbox"]').checked).toBe(true);
 
     const router = TestBed.inject(Router);
     const resolving = firstValueFrom(router.events.pipe(filter(event => event instanceof ResolveStart && event.url === HOME_URL)));
@@ -2569,6 +2594,7 @@ describe('Shopping workspace after a departure is approved', () => {
             lists: { items: [summary(checked)], hasMore: false, nextPage: null },
         };
         const { harness, api } = await renderShoppingAsync(overview, false, () => destination);
+        await expandPurchasedAsync(harness);
         openPurchasedConfirmation(harness);
         const dialog = requiredElement(document, 'fd-confirm-delete-dialog');
         const confirm = nativeButton(dialog, 'SHOPPING_LIST.CLEAR_PURCHASED');
@@ -2688,6 +2714,37 @@ function shoppingListWithAddedItem(list: ShoppingList, id: string, name: string,
         ],
     };
 }
+
+describe('Shopping purchase during autosave', () => {
+    it('can undo a purchase made before the new item received its server ID, even after a second save', async () => {
+        const { harness, api } = await renderShoppingAsync();
+        const initialWrite = new Subject<ShoppingList>();
+        const saved = shoppingListWithAddedItem(GROCERIES, 'server-beans', CREATED_SHOPPING_ITEM_NAME, SAVED_REVISION);
+        const checked = {
+            ...saved,
+            revision: 'c'.repeat(REVISION_LENGTH),
+            items: saved.items.map(item => ({ ...item, isChecked: item.name === CREATED_SHOPPING_ITEM_NAME })),
+        };
+        api.update.mockReturnValueOnce(initialWrite).mockReturnValueOnce(of(checked)).mockReturnValueOnce(of(saved));
+        addNativeItem(harness, CREATED_SHOPPING_ITEM_NAME);
+        await waitForShoppingAutosaveAsync(harness, api.update, 1);
+        const host = page(harness);
+        requiredInput(host, '.shopping-list__item[data-row-id^="temp-"] input[type="checkbox"]').click();
+        harness.detectChanges();
+        initialWrite.next(saved);
+        initialWrite.complete();
+        await waitForShoppingAutosaveAsync(harness, api.update, 2);
+        const undo = requiredElement(host, '.shopping-list__undo');
+        expect(undo.hidden).toBe(false);
+        nativeButton(undo, 'SHOPPING_LIST.UNDO_CHECK_LABEL').click();
+        harness.detectChanges();
+        await expect(TestBed.inject(Router).navigateByUrl(HOME_URL)).resolves.toBe(true);
+        expect(api.update).toHaveBeenLastCalledWith(GROCERIES.id, {
+            expectedRevision: checked.revision,
+            items: [expect.objectContaining({ id: RED_APPLES.id }), expect.objectContaining({ id: 'server-beans', isChecked: false })],
+        });
+    });
+});
 
 describe('Shopping new item editor identity', () => {
     it('waits for the new item to receive a permanent ID before opening and saving its editor', async () => {

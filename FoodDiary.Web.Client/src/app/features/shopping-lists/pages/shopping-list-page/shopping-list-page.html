@@ -1,13 +1,13 @@
-<div class="shopping-list" fdPageContainer [fdUiPreventUnload]="facade.hasUnsavedChanges()" [attr.inert]="isDeparting() ? '' : null">
-    <fd-page-header [title]="'SHOPPING_LIST.TITLE' | translate" [subtitle]="'SHOPPING_LIST.SUBTITLE' | translate" [compactActions]="true">
+<div class="shopping-list" fdPageContainer [fdUiPreventUnload]="hasUnsavedChanges()" [attr.inert]="isDeparting() ? '' : null">
+    <fd-page-header [title]="'SHOPPING_LIST.TITLE' | translate" [compactActions]="true">
         <fd-ui-button
-            appearance="brand-action"
-            variant="primary"
-            fill="solid"
+            class="shopping-list__create"
+            variant="ghost"
+            fill="text"
             icon="add"
             data-fd-overflow-primary
             [disabled]="isCreating() || conflictListId() !== null"
-            [disabledReason]="(conflictListId() !== null ? 'SHOPPING_LIST.CONFLICT_MESSAGE' : 'DISABLED_HINTS.OPERATION_BUSY') | translate"
+            [disabledReason]="createDisabledReason() | translate"
             (click)="createNewList()"
             >{{ 'SHOPPING_LIST.NEW_LIST_BUTTON' | translate }}</fd-ui-button
         >
@@ -27,9 +27,11 @@
             <fd-ui-inline-alert
                 role="alert"
                 severity="warning"
-                [message]="'SHOPPING_LIST.CONFLICT_MESSAGE' | translate"
-                [primaryActionLabel]="'SHOPPING_LIST.CONFLICT_RELOAD' | translate"
-                (primaryAction)="reloadConflict()"
+                [message]="conflictMessage() | translate"
+                [primaryActionLabel]="deletedListId() && isResolving() ? null : (conflictAction() | translate)"
+                [secondaryActionLabel]="deletedListId() && !isResolving() ? ('SHOPPING_LIST.DISCARD_DRAFT' | translate) : null"
+                (primaryAction)="resolveConflict()"
+                (secondaryAction)="confirmDiscardDraft()"
             />
         } @else if (saveError()) {
             <fd-ui-inline-alert
@@ -41,7 +43,7 @@
             />
         }
         @if (isLoading() && !hasLists()) {
-            <fd-ui-loader class="shopping-list__loader" />
+            <fd-shopping-list-skeleton class="shopping-list__loader" [isMobile]="isMobileView()" />
         } @else if (!hasLists()) {
             @if (facade.overviewLoadError()) {
                 <fd-ui-inline-alert
@@ -52,15 +54,24 @@
                     (primaryAction)="facade.initialize()"
                 />
             } @else {
-                <section class="shopping-list__no-lists">
-                    <fd-ui-icon name="shopping_cart" size="xl" />
-                    <h2>{{ 'SHOPPING_LIST.NO_LISTS_TITLE' | translate }}</h2>
-                    <p>{{ 'SHOPPING_LIST.NO_LISTS_COPY' | translate }}</p>
-                </section>
+                <fd-ui-card density="relaxed"
+                    ><section class="shopping-list__no-lists">
+                        <fd-ui-icon name="shopping_cart" size="xl" />
+                        <h2>{{ 'SHOPPING_LIST.NO_LISTS_TITLE' | translate }}</h2>
+                        <p>{{ 'SHOPPING_LIST.NO_LISTS_COPY' | translate }}</p>
+                        <fd-ui-button
+                            variant="primary"
+                            icon="add"
+                            [disabled]="isCreating()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="createNewList()"
+                            >{{ 'SHOPPING_LIST.CREATE_LIST' | translate }}</fd-ui-button
+                        >
+                    </section></fd-ui-card
+                >
             }
         } @else {
             <fd-shopping-list-manage-controls
-                data-tour-id="shopping-list-manage"
                 [selectedListId]="selectedListId()"
                 [lists]="lists()"
                 [initialPage]="initialPage()"
@@ -79,21 +90,23 @@
                 (deleteListById)="deleteListById($event)"
                 (renameListById)="renameListById($event.listId, $event.name)"
                 (renameRequestHandled)="clearRenameRequest($event)"
-            />
-            <div class="shopping-list__workspace" [attr.aria-busy]="isItemWorkspaceBusy()">
-                <fieldset class="shopping-list__content" [disabled]="list() === null || isItemWorkspaceBusy()">
-                    <fd-shopping-list-items-panel
-                        data-tour-id="shopping-list-items"
-                        [itemForm]="itemForm"
-                        [items]="items()"
-                        [isWorkspaceBusy]="isItemWorkspaceBusy()"
-                        (itemAdd)="addItem()"
-                        (itemRemove)="removeItem($event)"
-                        (itemEdit)="editItem($event)"
-                        (itemCheckedChange)="toggleItemChecked($event.itemId, $event.checked)"
-                    />
-                </fieldset>
-            </div>
+            >
+                <fd-ui-card density="relaxed" class="shopping-list__workspace" [attr.aria-busy]="isItemWorkspaceBusy()">
+                    <fieldset class="shopping-list__content" [disabled]="list() === null || isItemWorkspaceBusy()">
+                        <fd-shopping-list-items-panel
+                            data-tour-id="shopping-list-items"
+                            [itemForm]="itemForm"
+                            [items]="items()"
+                            [isWorkspaceBusy]="isItemWorkspaceBusy()"
+                            (itemAdd)="addItem()"
+                            (itemRemove)="removeItem($event)"
+                            (itemEdit)="editItem($event)"
+                            (itemQuantityChange)="changeQuantity($event.itemId, $event.amount)"
+                            (itemCheckedChange)="toggleItemChecked($event.itemId, $event.checked)"
+                        />
+                    </fieldset>
+                </fd-ui-card>
+            </fd-shopping-list-manage-controls>
         }
     </fd-page-body>
 </div>

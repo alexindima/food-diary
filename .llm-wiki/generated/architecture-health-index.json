@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 212,
+    "componentsWithoutDirectSpecs": 214,
     "criticalSymbolsWithoutTestReferences": 60,
     "explicitDebtMarkers": 13
   },
@@ -8504,6 +8504,44 @@
       "specPath": null
     },
     {
+      "class": "ShoppingAmountEditorComponent",
+      "selector": "fd-shopping-amount-editor",
+      "feature": "shopping-lists",
+      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.scss"
+      ],
+      "inputs": [
+        {
+          "name": "amount",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "unitLabel",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "saveAmount",
+          "type": "number | null"
+        },
+        {
+          "name": "cancelEdit",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "ShoppingListBrowserDialogComponent",
       "selector": "fd-shopping-list-browser-dialog",
       "feature": "shopping-lists",
@@ -8511,6 +8549,25 @@
       "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-list-browser-dialog/shopping-list-browser-dialog.html",
       "stylePaths": [],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ShoppingListSkeletonComponent",
+      "selector": "fd-shopping-list-skeleton",
+      "feature": "shopping-lists",
+      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "isMobile",
+          "type": "boolean",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },

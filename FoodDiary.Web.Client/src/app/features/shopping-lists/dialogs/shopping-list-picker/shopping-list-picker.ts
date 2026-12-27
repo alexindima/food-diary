@@ -17,7 +17,7 @@ export type ShoppingListPickerData = {
     name: string;
     selected: ShoppingListTarget | null;
     item?: ShoppingListItemDto;
-    count?: number;
+    countForList?: (id: ShoppingListId | null) => number;
 };
 
 const LIST_NAME_MAX_LENGTH = 128;
@@ -43,16 +43,15 @@ export class ShoppingListPickerComponent {
     private readonly ref = inject(FdUiDialogRef<ShoppingListPickerComponent, ShoppingListTarget>);
     private readonly translate = inject(TranslateService);
     protected readonly language = injectCurrentLanguage();
-    protected readonly count = this.data.count;
     protected readonly item = this.data.item;
     protected readonly titleKey =
-        this.count !== undefined
+        this.data.countForList !== undefined
             ? 'PUBLIC_RECIPES.SHOPPING_BULK_TITLE'
             : this.item === undefined
               ? 'PUBLIC_RECIPES.SHOPPING_SELECT_TITLE'
               : 'PUBLIC_RECIPES.SHOPPING_PICK';
     protected readonly actionKey = computed(() => {
-        if (this.item === undefined && this.count === undefined) {
+        if ((this.item === undefined && this.data.countForList === undefined) || this.count() === 0) {
             return 'PUBLIC_RECIPES.SHOPPING_CHOOSE';
         }
         return this.draft().id === '' ? 'PUBLIC_RECIPES.SHOPPING_CREATE_ADD' : 'PUBLIC_RECIPES.SHOPPING_ADD_CONFIRM';
@@ -72,7 +71,11 @@ export class ShoppingListPickerComponent {
             ...this.data.lists.map(list => ({ value: list.id, label: list.name })),
         ];
     });
-    protected readonly valid = computed(() => this.draft().id !== '' || (this.draft().name.trim().length > 0 && !this.fields().invalid()));
+    private readonly selectedList = computed(() => this.data.lists.find(list => list.id === this.draft().id));
+    protected readonly count = computed(() => this.data.countForList?.(this.selectedList()?.id ?? null));
+    protected readonly valid = computed(() =>
+        this.draft().id === '' ? this.draft().name.trim().length > 0 && !this.fields().invalid() : this.selectedList() !== undefined,
+    );
 
     protected submit(event: Event): void {
         event.preventDefault();
@@ -80,7 +83,7 @@ export class ShoppingListPickerComponent {
             return;
         }
         const draft = this.draft();
-        const list = this.data.lists.find(item => item.id === draft.id);
+        const list = this.selectedList();
         this.ref.close(list !== undefined ? { id: list.id, name: list.name } : { id: null, name: draft.name.trim() });
     }
     protected close(): void {

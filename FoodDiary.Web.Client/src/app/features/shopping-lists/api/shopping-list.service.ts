@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, EMPTY, expand, map, type Observable, reduce } from 'rxjs';
@@ -21,6 +21,15 @@ import type {
 const DEFAULT_PAGE_SIZE = 20;
 
 const SELECTION_PAGE_SIZE = 50;
+const NOT_FOUND_STATUS = 404;
+
+export function isMissingShoppingList(error: unknown): boolean {
+    if (!(error instanceof HttpErrorResponse) || error.status !== NOT_FOUND_STATUS) {
+        return false;
+    }
+    const body: unknown = error.error;
+    return body === null || typeof body !== 'object' || !('code' in body) || body.code === 'ShoppingList.NotFound';
+}
 
 @Service()
 export class ShoppingListService {
@@ -56,7 +65,11 @@ export class ShoppingListService {
     public getById(id: ShoppingListId): Observable<ShoppingList | null> {
         return this.sdk.client.getShoppingListsById({ version: this.sdk.version, id }).pipe(
             map(value => sdkOptional(value, shoppingListFromSdk)),
-            catchError((error: unknown) => fallbackApiError('Get shopping list error', error, null)),
+            catchError((error: unknown) =>
+                isMissingShoppingList(error)
+                    ? rethrowApiError('Get shopping list error', error)
+                    : fallbackApiError('Get shopping list error', error, null),
+            ),
         );
     }
 

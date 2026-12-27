@@ -1,5 +1,3 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     min-width: 0;
@@ -7,195 +5,28 @@
 .shopping-list {
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     margin: 0 auto;
+
+    &__create {
+        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
+    }
+
     &__content {
         border: 0;
         padding: 0;
         margin: 0;
         min-width: 0;
     }
-    &__workspace {
-        min-height: 320px;
-    }
-    &__list-navigation {
-        padding-bottom: var(--fd-space-lg);
-        border-bottom: var(--fd-border-muted);
-    }
-    &__list-tabs {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: var(--fd-space-sm);
-    }
-    &__all-lists-button {
-        margin-inline-start: auto;
-        flex-shrink: 0;
-    }
-    &__list-tabs > [hidden] {
-        display: none;
-    }
-    &__list-tab {
-        max-width: 320px;
-        min-width: 0;
-        --fd-button-min-width: 0;
-    }
-    &__list-tab--active {
-        --fd-button-secondary-border-default: var(--fd-color-primary);
-        --fd-button-secondary-border-hover: var(--fd-color-primary);
-        --fd-button-secondary-border-active: var(--fd-color-primary);
-    }
-    &__tab-name {
-        display: inline-block;
-        max-width: min(260px, 55vw);
-        vertical-align: middle;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        min-width: 0;
-    }
-    &__tab-count {
-        margin-left: var(--fd-space-xs);
-        color: var(--fd-color-text-muted);
-        font-variant-numeric: tabular-nums;
-    }
-    &__all-lists {
-        display: grid;
-        gap: var(--fd-space-sm);
-        margin-top: var(--fd-space-md);
-        max-width: 560px;
-    }
-    &__list-results {
-        display: flex;
-        flex-direction: column;
-        align-items: start;
-        max-height: 240px;
-        overflow-y: auto;
-    }
-    &__summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--fd-space-md);
-        padding-top: var(--fd-space-sm);
-    }
-    &__summary-body {
-        min-width: 0;
-        flex: 1;
-    }
-    &__summary-title {
-        margin: 0;
-        font-size: var(--fd-text-section-title-size);
-        font-weight: var(--fd-text-section-title-weight);
-        overflow-wrap: anywhere;
-    }
-    &__summary-meta {
-        margin: var(--fd-space-xs) 0 0;
-        color: var(--fd-color-text-muted);
-        font-size: var(--fd-text-body-sm-size);
-    }
-    &__rename {
-        display: flex;
-        align-items: center;
-        gap: var(--fd-space-xs);
-    }
-    &__list-card-rename-input {
-        min-width: 0;
-        width: 100%;
-        padding: var(--fd-space-xs);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-sm);
-        background: var(--fd-bg-surface-raised);
-        color: var(--fd-color-text);
-        font-family: inherit;
-        font-size: var(--fd-text-body-size);
-    }
-    &__list-card-rename-input:focus-visible {
-        outline: var(--fd-outline-focus);
-    }
-    &__panel,
-    &__add-form {
-        display: grid;
-        gap: var(--fd-space-md);
-        min-width: 0;
-    }
-    &__add-form {
-        gap: var(--fd-space-xs);
-    }
-    &__quick-add-row {
-        --shopping-add-control-size: var(--fd-size-control-md);
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        gap: var(--fd-space-xs);
-        align-items: start;
-    }
-    &__quick-add-input {
-        --shopping-add-validation-height: calc(var(--fd-text-helper-size) * var(--fd-text-helper-line-height) * 2);
-        min-width: 0;
 
-        // Keep a two-line validation slot so errors do not move the controls or list.
-        min-height: calc(var(--shopping-add-control-size) + var(--shopping-add-validation-height) + var(--fd-space-sm));
-    }
-    &__quick-add-button,
-    &__details-button {
-        --fd-button-width: var(--shopping-add-control-size);
-        --fd-button-min-width: var(--shopping-add-control-size);
-        --fd-button-height: var(--shopping-add-control-size);
-        --fd-button-padding-x: 0;
-    }
-    &__add-details {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
-        padding: var(--fd-space-md);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-input);
-        background: var(--fd-bg-surface);
-        align-items: start;
-    }
-    &__items {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-    &__item {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        align-items: center;
-        gap: var(--fd-space-md);
-        padding: var(--fd-space-xxs) 0;
-        min-height: var(--fd-size-control-lg);
-        border-bottom: var(--fd-border-muted);
-    }
-    &__item:last-child {
-        border-bottom: 0;
-    }
-    &__item-body {
+    &__workspace {
         min-width: 0;
-        overflow-wrap: anywhere;
+        position: relative;
     }
-    &__item-meta {
-        margin-left: var(--fd-space-xl);
-        margin-top: var(--fd-space-xxs);
-        color: var(--fd-color-text-muted);
-        font-size: var(--fd-text-body-sm-size);
+
+    &__workspace[aria-busy='true'] {
+        opacity: 0.65;
     }
-    &__item-quantity {
-        font-variant-numeric: tabular-nums;
-        color: var(--fd-color-text-muted);
-        white-space: nowrap;
-    }
-    &__item--checked &__item-name,
-    &__item--checked &__item-quantity {
-        color: var(--fd-color-text-muted);
-        text-decoration: line-through;
-    }
-    &__purchased-summary {
-        margin: var(--fd-space-md) 0 0;
-        color: var(--fd-color-text-muted);
-    }
-    &__purchased-toggle {
-        margin-top: var(--fd-space-md);
-    }
-    &__empty-state,
+
     &__no-lists {
         display: grid;
         justify-items: center;
@@ -204,33 +35,18 @@
         text-align: center;
         color: var(--fd-color-text-muted);
     }
-    &__empty-state h3,
-    &__empty-state p,
+
     &__no-lists h2,
     &__no-lists p {
         margin: 0;
     }
-    &__loader {
-        display: block;
-        margin: 0 auto;
+
+    &__no-lists h2 {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-section-title-size);
     }
-    @media #{variables.$media-tablet} {
-        &__list-tab {
-            max-width: 100%;
-        }
-        &__list-tabs {
-            gap: var(--fd-space-xs);
-        }
-        &__add-details {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        &__item {
-            gap: var(--fd-space-xs);
-        }
-    }
-    @media (any-pointer: coarse) {
-        &__quick-add-row {
-            --shopping-add-control-size: var(--fd-size-control-lg);
-        }
+
+    &__no-lists fd-ui-icon {
+        color: var(--fd-color-primary);
     }
 }

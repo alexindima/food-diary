@@ -1,0 +1,65 @@
+@use 'variables' as variables;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+.shopping-list {
+    &__summary {
+        border: var(--fd-border-default);
+        background:
+            url('/assets/images/shopping-basket.svg') right bottom / min(48%, 30rem) 100% no-repeat,
+            linear-gradient(
+                110deg,
+                var(--fd-bg-surface-raised) 32%,
+                color-mix(in srgb, var(--fd-color-primary-500) 7%, var(--fd-bg-surface-raised))
+            );
+        border-radius: var(--fd-radius-card);
+        box-shadow: var(--fd-shadow-sm);
+        padding: var(--fd-space-lg) var(--fd-space-card-padding-x);
+        margin-bottom: var(--fd-space-page-card-gap);
+    }
+    &__summary-body {
+        display: grid;
+        gap: var(--fd-space-sm);
+        width: min(62%, 32rem);
+        grid-template-columns: minmax(0, 1fr);
+    }
+    &__grid {
+        display: grid;
+        align-items: start;
+        grid-template-columns: clamp(13rem, 26%, 19rem) minmax(0, 1fr);
+        gap: var(--fd-space-page-card-gap);
+    }
+    &__grid--mobile {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    &__rail {
+        min-width: 0;
+        --fd-space-card-padding-x: var(--fd-space-md);
+    }
+    &__rail[hidden] {
+        display: none;
+    }
+    @media #{variables.$media-tablet} {
+        &__summary {
+            padding: var(--fd-space-md);
+            background-size:
+                49% 100%,
+                cover;
+        }
+        &__summary-body {
+            width: 66%;
+        }
+    }
+    @media #{variables.$media-xs} {
+        &__summary {
+            background-size:
+                43% 100%,
+                cover;
+        }
+        &__summary-body {
+            width: 72%;
+        }
+    }
+}

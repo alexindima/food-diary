@@ -72,8 +72,9 @@ describe('recipe shopping additions', () => {
                 { name: 'Water', amount: 600, unit: 'Ml', sortOrder: 3 },
             ],
         });
-        const options = requiredItem(dialogs.open.mock.calls, 1)[1] as { data: { count: number } };
-        expect(options.data.count).toBe(2);
+        const options = requiredItem(dialogs.open.mock.calls, 1)[1] as { data: ShoppingListPickerData };
+        expect(options.data.countForList?.(list.id)).toBe(2);
+        expect(options.data.countForList?.(null)).toBe(entries.length);
         expect(facade.isAdded(1)).toBe(true);
         expect(facade.isAdded(2)).toBe(true);
         await facade.addAllAsync(entries);
@@ -99,6 +100,61 @@ describe('recipe shopping additions', () => {
             items: [{ name: 'Salt', note: 'to taste', sortOrder: 1 }],
         });
         expect(dialogs.open).toHaveBeenCalledTimes(1);
+        expect(facade.isAdded(0)).toBe(true);
+        expect(facade.isAdded(1)).toBe(true);
+    });
+});
+
+describe('recipe shopping bulk destination', () => {
+    const other = { ...list, id: entityId<'shopping-list'>('list-2'), name: 'Weekend' };
+    const entries = [
+        { index: 0, item: { name: 'Rice', productId: 'rice', amount: 100, unit: 'G' } },
+        { index: 1, item: { name: 'Water', amount: 600, unit: 'ML' } },
+    ];
+
+    it('uses the whole recipe when the picker switches from a partially filled list to a new one', async () => {
+        await facade.addAsync(0, requiredItem(entries, 0).item);
+        api.create.mockReturnValueOnce(of(other));
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: null, name: other.name }) });
+        await facade.addAllAsync(entries);
+        expect(api.create).toHaveBeenLastCalledWith({
+            name: other.name,
+            items: entries.map(({ item }, index) => ({ ...item, sortOrder: index + 1 })),
+        });
+        expect(facade.target()?.id).toBe(other.id);
+        expect(facade.isAdded(0)).toBe(true);
+        expect(facade.isAdded(1)).toBe(true);
+    });
+
+    it('skips only ingredients already added to the chosen list, retaining purchased rows and merging compatible duplicates', async () => {
+        api.create.mockReturnValueOnce(of(other));
+        await facade.addAsync(1, requiredItem(entries, 1).item);
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(list) });
+        await facade.chooseAsync();
+        await facade.addAsync(0, requiredItem(entries, 0).item);
+        const rice = requiredItem(entries, 0).item;
+        api.getById.mockReturnValueOnce(
+            of({
+                ...other,
+                items: [
+                    { ...rice, id: 'done', isChecked: true },
+                    { ...rice, id: 'todo', isChecked: false },
+                    { ...requiredItem(entries, 1).item, id: 'water', isChecked: false },
+                ],
+            }),
+        );
+        api.update.mockReturnValueOnce(of(other));
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of(other) });
+        await facade.addAllAsync(entries);
+        expect(api.update).toHaveBeenLastCalledWith(other.id, {
+            expectedRevision: other.revision,
+            items: [
+                expect.objectContaining({ id: 'done', isChecked: true, amount: 100 }),
+                expect.objectContaining({ id: 'todo', isChecked: false, amount: 200 }),
+                expect.objectContaining({ id: 'water', amount: 600 }),
+            ],
+        });
+        expect(facade.target()?.id).toBe(other.id);
         expect(facade.isAdded(0)).toBe(true);
         expect(facade.isAdded(1)).toBe(true);
     });
@@ -284,28 +340,33 @@ describe('shopping list add recovery', () => {
         expect(facade.isAdded(0)).toBe(true);
     });
 
-    it('clears an unavailable destination and uses a newly selected one without losing the ingredient', async () => {
-        const replaced = { ...list, id: entityId<'shopping-list'>('replacement'), name: 'Market' };
-        const ingredient = { name: 'Rice', note: 'Long grain' };
-        dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: list.id, name: list.name }) });
-        api.getById.mockReturnValueOnce(of(null));
-        await facade.addAsync(0, ingredient);
+    it.each(['empty response', 'missing list'])(
+        'clears an unavailable destination after %s without losing the ingredient',
+        async result => {
+            const replaced = { ...list, id: entityId<'shopping-list'>('replacement'), name: 'Market' };
+            const ingredient = { name: 'Rice', note: 'Long grain' };
+            dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: list.id, name: list.name }) });
+            api.getById.mockReturnValueOnce(
+                result === 'empty response' ? of(null) : throwError(() => new HttpErrorResponse({ status: HttpStatusCode.NotFound })),
+            );
+            await facade.addAsync(0, ingredient);
 
-        expect(api.getById).toHaveBeenCalledExactlyOnceWith(list.id);
-        expect(api.update).not.toHaveBeenCalled();
-        expect(facade.target()).toBeNull();
-        expect(facade.isAdded(0)).toBe(false);
-        expect(facade.message()).toBe('PUBLIC_RECIPES.SHOPPING_ERROR');
+            expect(api.getById).toHaveBeenCalledExactlyOnceWith(list.id);
+            expect(api.update).not.toHaveBeenCalled();
+            expect(facade.target()).toBeNull();
+            expect(facade.isAdded(0)).toBe(false);
+            expect(facade.message()).toBe('PUBLIC_RECIPES.SHOPPING_ERROR');
 
-        dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: null, name: replaced.name }) });
-        api.create.mockReturnValueOnce(of(replaced));
-        await facade.addAsync(0, ingredient);
+            dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: null, name: replaced.name }) });
+            api.create.mockReturnValueOnce(of(replaced));
+            await facade.addAsync(0, ingredient);
 
-        expect(api.create).toHaveBeenCalledExactlyOnceWith({ name: replaced.name, items: [{ ...ingredient, sortOrder: 1 }] });
-        expect(facade.target()).toEqual({ id: replaced.id, name: replaced.name });
-        expect(facade.isAdded(0)).toBe(true);
-        expect(facade.message()).toBe('PUBLIC_RECIPES.SHOPPING_SUCCESS');
-    });
+            expect(api.create).toHaveBeenCalledExactlyOnceWith({ name: replaced.name, items: [{ ...ingredient, sortOrder: 1 }] });
+            expect(facade.target()).toEqual({ id: replaced.id, name: replaced.name });
+            expect(facade.isAdded(0)).toBe(true);
+            expect(facade.message()).toBe('PUBLIC_RECIPES.SHOPPING_SUCCESS');
+        },
+    );
 
     it('keeps a delayed destination lookup error off a newly opened recipe', async () => {
         const pending = new Subject<ShoppingListSummary[]>();

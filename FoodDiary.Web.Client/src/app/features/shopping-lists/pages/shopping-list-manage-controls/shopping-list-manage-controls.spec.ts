@@ -147,19 +147,19 @@ function openRename(fixture: ComponentFixture<ShoppingListManageControlsComponen
 
 describe('ShoppingListManageControlsComponent', () => {
     it('keeps tab order stable and replaces the least recently used slot', async () => {
-        const extra = ['3', '4', '5'].map(number => ({
+        const extra = ['3', '4', '5', '6', '7', '8'].map(number => ({
             ...LISTS[0],
             id: entityId<'shopping-list'>(`list-${number}`),
             name: `Extra ${number}`,
         }));
         const { component } = await setupManageControlsAsync([...LISTS, ...extra]);
-        component['selectList'](entityId<'shopping-list'>('list-5'));
-        expect(component['quickLists']().map(list => list.id)).toEqual(['list-1', 'list-2', 'list-5']);
-        expect(component['quickLists']().map(list => list.id)).toContain('list-5');
+        component['selectList'](entityId<'shopping-list'>('list-8'));
+        expect(component['quickLists']().map(list => list.id)).toEqual(['list-1', 'list-2', 'list-3', 'list-4', 'list-5', 'list-8']);
+        expect(component['quickLists']().map(list => list.id)).toContain('list-8');
         component['selectList'](entityId<'shopping-list'>('list-2'));
-        expect(component['quickLists']().map(list => list.id)).toEqual(['list-1', 'list-2', 'list-5']);
-        component['selectList'](entityId<'shopping-list'>('list-4'));
-        expect(component['quickLists']().map(list => list.id)).toEqual(['list-4', 'list-2', 'list-5']);
+        expect(component['quickLists']().map(list => list.id)).toEqual(['list-1', 'list-2', 'list-3', 'list-4', 'list-5', 'list-8']);
+        component['selectList'](entityId<'shopping-list'>('list-7'));
+        expect(component['quickLists']().map(list => list.id)).toEqual(['list-1', 'list-2', 'list-3', 'list-4', 'list-7', 'list-8']);
     });
 
     it('tracks list count and selected list card state', async () => {

@@ -1,125 +1,183 @@
-<nav class="shopping-list__list-navigation" [attr.aria-label]="'SHOPPING_LIST.LISTS_LABEL' | translate">
-    <div class="shopping-list__list-tabs">
-        @for (list of quickLists(); track list.id) {
-            <fd-ui-button
-                variant="secondary"
-                fill="outline"
-                class="shopping-list__list-tab"
-                [class.shopping-list__list-tab--active]="list.id === selectedListId()"
-                [ariaCurrent]="list.id === selectedListId() ? 'true' : null"
-                [disabled]="isBusy()"
-                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                [title]="list.name"
-                (click)="selectList(list.id)"
-            >
-                <span class="shopping-list__tab-name">{{ list.name }}</span><span
-                    class="shopping-list__tab-count"
-                    [hidden]="list.itemsCount === 0"
-                    [attr.aria-label]="(list.completed ? 'SHOPPING_LIST.COMPLETED' : 'SHOPPING_LIST.REMAINING') | translate"
-                    >{{ list.completed ? '✓' : (list.remainingCount ?? '…') }}</span
-                >
-            </fd-ui-button>
-        }
-        <fd-ui-button
-            variant="secondary"
-            fill="text"
-            class="shopping-list__all-lists-button"
-            [hidden]="listsCount() <= 3"
-            [disabled]="isBusy()"
-            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-            [fdUiMenuTrigger]="isMobile() ? null : allListsMenu"
-            (click)="openMobileLists()"
-        >
-            {{ 'SHOPPING_LIST.ALL_LISTS' | translate }} <fd-ui-icon name="expand_more" />
-        </fd-ui-button>
-    </div>
-    <fd-ui-menu #allListsMenu="fdUiMenu">
-        <fd-shopping-list-browser
-            [lists]="lists()"
-            [initialPage]="initialPage()"
-            [selectedId]="selectedListId()"
-            (listSelected)="selectList($event); allListsMenu.closed.emit()"
-            (createRequested)="allListsMenu.closed.emit(); createList.emit($event)"
-        />
-    </fd-ui-menu>
-</nav>
 @if (selectedList(); as list) {
     <section class="shopping-list__summary" data-tour-id="shopping-list-summary">
         <div class="shopping-list__summary-body">
-            @if (editingListId() === list.id) {
-                <!-- Native input preserves the existing inline rename/select-all interaction. -->
-                <div class="shopping-list__rename">
-                    <input
-                        #renameInput
-                        class="shopping-list__list-card-rename-input"
-                        enterkeyhint="done"
-                        fdUiFocusSelect
-                        type="text"
-                        [fdUiFocusWhen]="true"
-                        [value]="renameDraft()"
-                        [attr.aria-label]="'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate"
-                        (input)="renameDraft.set(renameInput.value)"
-                        (blur)="saveRename(list.id)"
-                        (fdUiTextEnter)="saveRename(list.id)"
-                        (keydown.escape)="cancelRename()"
+            <div class="shopping-list__heading">
+                @if (showPicker()) {
+                    <fd-ui-button
+                        class="shopping-list__picker shopping-list__all-lists-button"
+                        variant="ghost"
+                        fill="text"
+                        ariaCurrent="true"
+                        [hidden]="editingListId() === list.id"
+                        [ariaLabel]="`${('SHOPPING_LIST.ALL_LISTS' | translate)}: ${list.name}`"
+                        [disabled]="isBusy()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="openMobileLists()"
+                        ><span class="shopping-list__picker-label"
+                            ><span class="shopping-list__summary-title">{{ list.name }}</span
+                            ><fd-ui-icon name="expand_more" /></span
+                    ></fd-ui-button>
+                }
+                @if (editingListId() === list.id) {
+                    <!-- Native input preserves the existing inline rename/select-all interaction. -->
+                    <div class="shopping-list__rename">
+                        <input
+                            #renameInput
+                            class="shopping-list__list-card-rename-input"
+                            enterkeyhint="done"
+                            maxlength="128"
+                            fdUiFocusSelect
+                            type="text"
+                            [fdUiFocusWhen]="true"
+                            [value]="renameDraft()"
+                            [attr.aria-label]="'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate"
+                            (input)="renameDraft.set(renameInput.value)"
+                            (blur)="saveRename(list.id)"
+                            (fdUiTextEnter)="saveRename(list.id)"
+                            (keydown.escape)="cancelRename()"
+                        />
+                        <fd-ui-button
+                            variant="ghost"
+                            fill="text"
+                            icon="check"
+                            [ariaLabel]="'SHOPPING_LIST.SAVE_NAME_BUTTON' | translate"
+                            [disabled]="isBusy() || renameDraft().trim().length === 0"
+                            [disabledReason]="
+                                (isBusy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'DISABLED_HINTS.LIST_NAME_REQUIRED') | translate
+                            "
+                            (click)="saveRename(list.id)"
+                        />
+                    </div>
+                } @else if (!showPicker()) {
+                    <h2 class="shopping-list__summary-title">{{ list.name }}</h2>
+                }
+                <div class="shopping-list__item-actions" data-tour-id="shopping-list-manage">
+                    <fd-ui-button
+                        variant="secondary"
+                        size="sm"
+                        fill="outline"
+                        icon="more_horiz"
+                        [disabled]="isBusy()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        [ariaLabel]="'COMMON.MORE_ACTIONS' | translate"
+                        [fdUiMenuTrigger]="listMenu"
                     />
+                    <fd-ui-menu #listMenu="fdUiMenu">
+                        <fd-ui-menu-item (itemClick)="startRename(list)"
+                            ><fd-ui-icon name="edit" /><span>{{ 'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate }}</span></fd-ui-menu-item
+                        >
+                        <fd-ui-menu-item
+                            [disabled]="list.itemsCount <= 0 || isBusy()"
+                            [disabledReason]="'DISABLED_HINTS.LIST_EMPTY' | translate"
+                            (itemClick)="clearListById.emit(list.id)"
+                            ><fd-ui-icon name="delete_sweep" /><span>{{
+                                'SHOPPING_LIST.CLEAR_LIST_BUTTON' | translate
+                            }}</span></fd-ui-menu-item
+                        >
+                        <fd-ui-menu-item
+                            [disabled]="isBusy()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (itemClick)="mergeDuplicates.emit()"
+                        >
+                            <fd-ui-icon name="merge" /><span>{{ 'SHOPPING_LIST.MERGE_TITLE' | translate }}</span>
+                        </fd-ui-menu-item>
+                        <fd-ui-menu-item
+                            [disabled]="!canClearPurchased() || isBusy()"
+                            [disabledReason]="'SHOPPING_LIST.NO_PURCHASED' | translate"
+                            (itemClick)="clearPurchased.emit()"
+                        >
+                            <fd-ui-icon name="remove_done" /><span>{{ 'SHOPPING_LIST.CLEAR_PURCHASED' | translate }}</span>
+                        </fd-ui-menu-item>
+                        <fd-ui-menu-divider />
+                        <fd-ui-menu-item
+                            variant="danger"
+                            [disabled]="!canDeleteList()"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (itemClick)="deleteListById.emit(list.id)"
+                            ><fd-ui-icon name="delete" /><span>{{ 'SHOPPING_LIST.DELETE_LIST_BUTTON' | translate }}</span></fd-ui-menu-item
+                        >
+                    </fd-ui-menu>
+                </div>
+            </div>
+            @if (progress(); as counts) {
+                <div class="shopping-list__progress" aria-live="polite">
+                    <div class="shopping-list__numbers">
+                        <strong>{{ counts.status | translate }}{{ counts.remainingLabel }}</strong>
+                        <span [hidden]="!counts.total">{{ 'SHOPPING_LIST.PURCHASED_PROGRESS' | translate: counts }}</span>
+                    </div>
+                    <div class="shopping-list__track" aria-hidden="true"><span [style.width.%]="counts.percent"></span></div>
+                </div>
+            }
+        </div>
+    </section>
+} @else if (isMobile()) {
+    <fd-ui-button
+        class="shopping-list__all-lists-button"
+        variant="secondary"
+        icon="shopping_bag"
+        [disabled]="isBusy()"
+        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+        (click)="openMobileLists()"
+        >{{ 'SHOPPING_LIST.ALL_LISTS' | translate }}</fd-ui-button
+    >
+}
+<div class="shopping-list__grid" [class.shopping-list__grid--mobile]="isMobile()">
+    <fd-ui-card class="shopping-list__rail" [hidden]="isMobile()">
+        <nav class="shopping-list__list-navigation" [attr.aria-label]="'SHOPPING_LIST.LISTS_LABEL' | translate">
+            <h2 class="fd-ui-card-title">{{ 'SHOPPING_LIST.MY_LISTS' | translate }}</h2>
+            <div class="shopping-list__list-tabs">
+                @for (list of quickLists(); track list.id) {
                     <fd-ui-button
                         variant="ghost"
                         fill="text"
-                        icon="check"
-                        [ariaLabel]="'SHOPPING_LIST.SAVE_NAME_BUTTON' | translate"
-                        [disabled]="isBusy() || renameDraft().trim().length === 0"
-                        [disabledReason]="(isBusy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'DISABLED_HINTS.LIST_NAME_REQUIRED') | translate"
-                        (click)="saveRename(list.id)"
-                    />
-                </div>
-            } @else {
-                <h2 class="shopping-list__summary-title">{{ list.name }}</h2>
-            }
-        </div>
-        <div class="shopping-list__item-actions">
+                        class="shopping-list__list-tab"
+                        [fullWidth]="true"
+                        [stretchContent]="true"
+                        [class.shopping-list__list-tab--active]="list.id === selectedListId()"
+                        [ariaCurrent]="list.id === selectedListId() ? 'true' : null"
+                        [disabled]="isBusy()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="selectList(list.id)"
+                    >
+                        <span class="shopping-list__nav-row">
+                            <span class="shopping-list__nav-icon"
+                                ><fd-ui-icon size="sm" [name]="list.completed ? 'task_alt' : 'shopping_bag'"
+                            /></span>
+                            <span class="shopping-list__tab-name">{{ list.name }}</span>
+                            <span
+                                class="shopping-list__tab-count"
+                                [class.shopping-list__tab-count--done]="list.completed"
+                                [attr.aria-label]="(list.completed ? 'SHOPPING_LIST.COMPLETED' : 'SHOPPING_LIST.REMAINING') | translate"
+                                >{{ list.completed ? '✓' : (list.remainingCount ?? (list.itemsCount ? '…' : 0)) }}</span
+                            >
+                        </span>
+                    </fd-ui-button>
+                }
+            </div>
             <fd-ui-button
-                variant="ghost"
+                variant="secondary"
                 fill="text"
-                icon="more_horiz"
+                class="shopping-list__browse"
+                icon="search"
+                [class.shopping-list__all-lists-button]="!isMobile()"
+                [hidden]="!canBrowse()"
                 [disabled]="isBusy()"
                 [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                [ariaLabel]="'COMMON.MORE_ACTIONS' | translate"
-                [fdUiMenuTrigger]="listMenu"
-            />
-            <fd-ui-menu #listMenu="fdUiMenu">
-                <fd-ui-menu-item (itemClick)="startRename(list)"
-                    ><fd-ui-icon name="edit" /><span>{{ 'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate }}</span></fd-ui-menu-item
-                >
-                <fd-ui-menu-item
-                    [disabled]="list.itemsCount <= 0 || isBusy()"
-                    [disabledReason]="'DISABLED_HINTS.LIST_EMPTY' | translate"
-                    (itemClick)="clearListById.emit(list.id)"
-                    ><fd-ui-icon name="delete_sweep" /><span>{{ 'SHOPPING_LIST.CLEAR_LIST_BUTTON' | translate }}</span></fd-ui-menu-item
-                >
-                <fd-ui-menu-item
-                    [disabled]="isBusy()"
-                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                    (itemClick)="mergeDuplicates.emit()"
-                >
-                    <fd-ui-icon name="merge" /><span>{{ 'SHOPPING_LIST.MERGE_TITLE' | translate }}</span>
-                </fd-ui-menu-item>
-                <fd-ui-menu-item
-                    [disabled]="!canClearPurchased() || isBusy()"
-                    [disabledReason]="'SHOPPING_LIST.NO_PURCHASED' | translate"
-                    (itemClick)="clearPurchased.emit()"
-                >
-                    <fd-ui-icon name="remove_done" /><span>{{ 'SHOPPING_LIST.CLEAR_PURCHASED' | translate }}</span>
-                </fd-ui-menu-item>
-                <fd-ui-menu-divider />
-                <fd-ui-menu-item
-                    class="fd-ui-menu-item--danger"
-                    [disabled]="!canDeleteList()"
-                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                    (itemClick)="deleteListById.emit(list.id)"
-                    ><fd-ui-icon name="delete" /><span>{{ 'SHOPPING_LIST.DELETE_LIST_BUTTON' | translate }}</span></fd-ui-menu-item
-                >
-            </fd-ui-menu>
-        </div>
-    </section>
-}
+                [fdUiMenuTrigger]="allListsMenu"
+                [fullWidth]="true"
+            >
+                {{ 'SHOPPING_LIST.ALL_LISTS' | translate }}
+            </fd-ui-button>
+        </nav>
+    </fd-ui-card>
+    <ng-content />
+</div>
+<fd-ui-menu #allListsMenu="fdUiMenu">
+    <fd-shopping-list-browser
+        [lists]="lists()"
+        [initialPage]="initialPage()"
+        [selectedId]="selectedListId()"
+        (listSelected)="selectList($event); allListsMenu.closed.emit()"
+        (createRequested)="allListsMenu.closed.emit(); createList.emit($event)"
+    />
+</fd-ui-menu>

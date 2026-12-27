@@ -1,0 +1,42 @@
+<form method="post" [class.invalid]="fields.amount().invalid()" [formRoot]="fields" (submit)="confirm($event)">
+    <fd-ui-button
+        size="sm"
+        fill="outline"
+        icon="remove"
+        [ariaLabel]="'SHOPPING_LIST.DECREASE' | translate"
+        [disabled]="previous() === null"
+        [disabledReason]="'SHOPPING_LIST.AMOUNT_ERROR' | translate"
+        (click)="adjust(previous())"
+    />
+    <fd-ui-input
+        type="number"
+        size="sm"
+        enterKeyHint="done"
+        [fdUiFocusWhen]="true"
+        [selectOnFocus]="true"
+        [localizedNumber]="true"
+        [suffixText]="unitLabel()"
+        [formField]="fields.amount"
+        [error]="fields.amount().invalid() ? ('SHOPPING_LIST.AMOUNT_ERROR' | translate) : null"
+        [ariaLabel]="'SHOPPING_LIST.ADD_ITEM_AMOUNT' | translate"
+    />
+    <fd-ui-button
+        size="sm"
+        fill="outline"
+        icon="add"
+        [ariaLabel]="'SHOPPING_LIST.INCREASE' | translate"
+        [disabled]="next() === null"
+        [disabledReason]="'SHOPPING_LIST.AMOUNT_ERROR' | translate"
+        (click)="adjust(next())"
+    />
+    <fd-ui-button type="submit" size="sm" icon="check" [ariaLabel]="'SHOPPING_LIST.SAVE_ITEM' | translate" />
+    <fd-ui-button
+        size="sm"
+        appearance="muted-icon"
+        variant="secondary"
+        fill="text"
+        icon="close"
+        [ariaLabel]="'PUBLIC_RECIPES.SHOPPING_CANCEL' | translate"
+        (click)="cancelEdit.emit()"
+    />
+</form>

@@ -53,12 +53,10 @@
             icon="add_shopping_cart"
             [hidden]="!hasAvailableIngredients()"
             [loading]="shoppingBusy()"
-            [disabled]="remaining().length === 0"
+            [disabled]="allAdded()"
             [disabledReason]="'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' | translate"
             (click)="addAll()"
-            >{{
-                (remaining().length === 0 ? 'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD_ALL') | translate
-            }}</fd-ui-button
+            >{{ (allAdded() ? 'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD_ALL') | translate }}</fd-ui-button
         >
     </div>
     <p class="shopping-message" role="status">{{ shoppingMessage() ?? '' | translate }}</p>

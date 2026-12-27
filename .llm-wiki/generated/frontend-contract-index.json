@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 639,
-    "componentsWithoutDirectSpecs": 212,
-    "inputs": 2317,
-    "outputs": 746,
+    "components": 641,
+    "componentsWithoutDirectSpecs": 214,
+    "inputs": 2321,
+    "outputs": 749,
     "apiCalls": 362,
-    "templatesWithTranslations": 464,
-    "translationKeys": 2647,
-    "consumerEdges": 1726,
-    "consumedComponents": 440,
+    "templatesWithTranslations": 465,
+    "translationKeys": 2656,
+    "consumerEdges": 1735,
+    "consumedComponents": 442,
     "unconsumedComponents": 198
   },
   "components": [
@@ -22328,12 +22328,52 @@
       "specPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.spec.ts"
     },
     {
+      "class": "ShoppingAmountEditorComponent",
+      "selector": "fd-shopping-amount-editor",
+      "feature": "shopping-lists",
+      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.scss"
+      ],
+      "inputs": [
+        {
+          "name": "amount",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "unit",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "unitLabel",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "saveAmount",
+          "type": "number | null"
+        },
+        {
+          "name": "cancelEdit",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "ShoppingItemEditComponent",
       "selector": "fd-shopping-item-edit",
       "feature": "shopping-lists",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-item-edit/shopping-item-edit.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-item-edit/shopping-item-edit.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-item-edit/shopping-item-edit.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-item-edit/shopping-item-edit.spec.ts"
@@ -22399,7 +22439,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.scss"
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.scss"
       ],
       "inputs": [
         {
@@ -22432,6 +22472,10 @@
           "type": "ShoppingListItemId"
         },
         {
+          "name": "itemQuantityChange",
+          "type": "{ itemId: ShoppingListItemId; amount: number | null }"
+        },
+        {
           "name": "itemCheckedChange",
           "type": "{ itemId: ShoppingListItemId; checked: boolean }"
         }
@@ -22445,7 +22489,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.scss"
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.scss"
       ],
       "inputs": [
         {
@@ -22558,6 +22602,25 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-list-picker/shopping-list-picker.spec.ts"
+    },
+    {
+      "class": "ShoppingListSkeletonComponent",
+      "selector": "fd-shopping-list-skeleton",
+      "feature": "shopping-lists",
+      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.scss"
+      ],
+      "inputs": [
+        {
+          "name": "isMobile",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "ShoppingMergePreviewComponent",
@@ -27382,7 +27445,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists/overview",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 33,
+      "line": 42,
       "publicMethod": "getOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -27394,7 +27457,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists/current",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 37,
+      "line": 46,
       "publicMethod": "getCurrent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -27406,7 +27469,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 57,
+      "line": 66,
       "publicMethod": "getById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -27418,7 +27481,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 65,
+      "line": 78,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -27430,7 +27493,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 73,
+      "line": 86,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -27442,7 +27505,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 80,
+      "line": 93,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -27454,7 +27517,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/shopping-lists/page",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/api/shopping-list.service.ts",
-      "line": 87,
+      "line": 100,
       "publicMethod": "requestPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.shoppingLists",
@@ -33328,7 +33391,8 @@
         "SHOPPING_LIST.ADD_ITEM_NOTE",
         "SHOPPING_LIST.ADD_ITEM_UNIT",
         "SHOPPING_LIST.AMOUNT_ERROR",
-        "SHOPPING_LIST.EDIT_ITEM",
+        "SHOPPING_LIST.ITEM_EDITOR_TITLE",
+        "SHOPPING_LIST.ITEM_SOURCES",
         "SHOPPING_LIST.PRODUCT_IDENTITY_HINT",
         "SHOPPING_LIST.SAVE_ITEM"
       ]
@@ -33345,7 +33409,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-list-picker/shopping-list-picker.html",
       "keys": [
         "PUBLIC_RECIPES.SHOPPING_CANCEL",
-        "PUBLIC_RECIPES.SHOPPING_COUNT",
         "PUBLIC_RECIPES.SHOPPING_LIST",
         "PUBLIC_RECIPES.SHOPPING_NAME",
         "PUBLIC_RECIPES.SHOPPING_PICK_HINT"
@@ -33359,6 +33422,18 @@
         "SHOPPING_LIST.MERGE_CONFIRM",
         "SHOPPING_LIST.MERGE_LIMITS",
         "SHOPPING_LIST.MERGE_TITLE"
+      ]
+    },
+    {
+      "feature": "shopping-lists",
+      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.html",
+      "keys": [
+        "PUBLIC_RECIPES.SHOPPING_CANCEL",
+        "SHOPPING_LIST.ADD_ITEM_AMOUNT",
+        "SHOPPING_LIST.AMOUNT_ERROR",
+        "SHOPPING_LIST.DECREASE",
+        "SHOPPING_LIST.INCREASE",
+        "SHOPPING_LIST.SAVE_ITEM"
       ]
     },
     {
@@ -33381,11 +33456,16 @@
         "SHOPPING_LIST.ADD_ITEM_UNIT",
         "SHOPPING_LIST.ADD_ITEM_UNIT_PLACEHOLDER",
         "SHOPPING_LIST.AMOUNT_ERROR",
+        "SHOPPING_LIST.CLEAR_DETAILS",
+        "SHOPPING_LIST.EDIT_AMOUNT",
         "SHOPPING_LIST.EDIT_ITEM",
         "SHOPPING_LIST.EMPTY_COPY",
         "SHOPPING_LIST.EMPTY_TITLE",
-        "SHOPPING_LIST.PURCHASED_PROGRESS",
-        "SHOPPING_LIST.REMOVE_ITEM"
+        "SHOPPING_LIST.PURCHASED",
+        "SHOPPING_LIST.REMOVE_ITEM",
+        "SHOPPING_LIST.SET_AMOUNT",
+        "SHOPPING_LIST.UNDO_CHECK",
+        "SHOPPING_LIST.UNDO_CHECK_LABEL"
       ]
     },
     {
@@ -33401,7 +33481,9 @@
         "SHOPPING_LIST.DELETE_LIST_BUTTON",
         "SHOPPING_LIST.LISTS_LABEL",
         "SHOPPING_LIST.MERGE_TITLE",
+        "SHOPPING_LIST.MY_LISTS",
         "SHOPPING_LIST.NO_PURCHASED",
+        "SHOPPING_LIST.PURCHASED_PROGRESS",
         "SHOPPING_LIST.RENAME_LIST_BUTTON",
         "SHOPPING_LIST.SAVE_NAME_BUTTON"
       ]
@@ -33410,15 +33492,15 @@
       "feature": "shopping-lists",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
       "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
         "ERRORS.RETRY",
-        "SHOPPING_LIST.CONFLICT_MESSAGE",
-        "SHOPPING_LIST.CONFLICT_RELOAD",
+        "SHOPPING_LIST.CREATE_LIST",
+        "SHOPPING_LIST.DISCARD_DRAFT",
         "SHOPPING_LIST.LOAD_ERROR",
         "SHOPPING_LIST.NEW_LIST_BUTTON",
         "SHOPPING_LIST.NO_LISTS_COPY",
         "SHOPPING_LIST.NO_LISTS_TITLE",
         "SHOPPING_LIST.SAVE_ERROR",
-        "SHOPPING_LIST.SUBTITLE",
         "SHOPPING_LIST.TITLE",
         "SHOPPING_LIST.TOUR.START_TOUR"
       ]
@@ -43169,6 +43251,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-item-edit/shopping-item-edit.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "disabled",
         "disabledReason",
         "fill",
@@ -43209,14 +43292,40 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shopping-lists",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.html",
       "occurrences": 4,
       "inputsUsed": [
-        "ariaControls",
-        "ariaExpanded",
+        "appearance",
         "ariaLabel",
+        "disabled",
+        "disabledReason",
         "fill",
         "icon",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
+      "occurrences": 7,
+      "inputsUsed": [
+        "appearance",
+        "ariaControls",
+        "ariaDescribedBy",
+        "ariaExpanded",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
+        "size",
         "type",
         "variant"
       ],
@@ -43228,14 +43337,17 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.html",
-      "occurrences": 4,
+      "occurrences": 6,
       "inputsUsed": [
         "ariaCurrent",
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
+        "fullWidth",
         "icon",
+        "size",
+        "stretchContent",
         "variant"
       ],
       "outputsHandled": []
@@ -43246,7 +43358,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -44678,6 +44790,40 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.html",
       "occurrences": 1,
@@ -44984,7 +45130,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
       "occurrences": 1,
       "inputsUsed": [
-        "checked"
+        "checked",
+        "disabled"
       ],
       "outputsHandled": [
         "checkedChange"
@@ -46050,6 +46197,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-item-edit/shopping-item-edit.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "size",
         "title"
       ],
@@ -46759,6 +46907,21 @@
       "inputsUsed": [
         "icon",
         "message"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiEmptyStateComponent",
+      "selector": "fd-ui-empty-state",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "icon",
+        "message",
+        "title"
       ],
       "outputsHandled": []
     },
@@ -49194,9 +49357,10 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.html",
-      "occurrences": 6,
+      "occurrences": 7,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -49673,10 +49837,12 @@
       "inputsUsed": [
         "message",
         "primaryActionLabel",
+        "secondaryActionLabel",
         "severity"
       ],
       "outputsHandled": [
-        "primaryAction"
+        "primaryAction",
+        "secondaryAction"
       ]
     },
     {
@@ -50851,6 +51017,7 @@
         "controlReadonly",
         "error",
         "label",
+        "localizedNumber",
         "type"
       ],
       "outputsHandled": []
@@ -50873,6 +51040,25 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "enterKeyHint",
+        "error",
+        "localizedNumber",
+        "selectOnFocus",
+        "size",
+        "suffixText",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -50880,7 +51066,9 @@
         "error",
         "floatLabel",
         "label",
+        "localizedNumber",
         "placeholder",
+        "prefixIcon",
         "type"
       ],
       "outputsHandled": []
@@ -51337,16 +51525,6 @@
       "component": "FdUiLoaderComponent",
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "shopping-lists",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
       "occurrences": 1,
@@ -51605,7 +51783,8 @@
       "occurrences": 2,
       "inputsUsed": [
         "disabled",
-        "disabledReason"
+        "disabledReason",
+        "variant"
       ],
       "outputsHandled": [
         "itemClick"
@@ -51620,7 +51799,8 @@
       "occurrences": 5,
       "inputsUsed": [
         "disabled",
-        "disabledReason"
+        "disabledReason",
+        "variant"
       ],
       "outputsHandled": [
         "itemClick"
@@ -57117,7 +57297,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "compactActions",
-        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -57239,6 +57418,16 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -58483,6 +58672,23 @@
       "outputsHandled": []
     },
     {
+      "component": "ShoppingAmountEditorComponent",
+      "selector": "fd-shopping-amount-editor",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "amount",
+        "unit",
+        "unitLabel"
+      ],
+      "outputsHandled": [
+        "cancelEdit",
+        "saveAmount"
+      ]
+    },
+    {
       "component": "ShoppingListBrowserComponent",
       "selector": "fd-shopping-list-browser",
       "componentPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/components/shopping-list-browser/shopping-list-browser.ts",
@@ -58533,6 +58739,7 @@
         "itemAdd",
         "itemCheckedChange",
         "itemEdit",
+        "itemQuantityChange",
         "itemRemove"
       ]
     },
@@ -58554,6 +58761,18 @@
         "lists",
         "renameRequestedListId",
         "selectedListId"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ShoppingListSkeletonComponent",
+      "selector": "fd-shopping-list-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "isMobile"
       ],
       "outputsHandled": []
     },
@@ -58937,6 +59156,21 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
       "occurrences": 3,
       "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "shopping-lists",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.html",
+      "occurrences": 10,
+      "inputsUsed": [
+        "borderRadius",
         "height",
         "variant",
         "width"
