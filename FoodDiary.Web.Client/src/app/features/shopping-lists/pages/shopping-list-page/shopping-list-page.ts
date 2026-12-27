@@ -174,10 +174,12 @@ export class ShoppingListPageComponent {
     }
 
     // Ordinary autosaves stay interactive. Only guard the draft while an action waits for a stable list.
-    private async flushEditsAsync(): Promise<boolean> {
+    private async flushEditsAsync(repeatListId?: ShoppingListId): Promise<boolean> {
         this.flushingEdits.update(count => count + 1);
         try {
-            return await this.facade.saveBeforeLeaveAsync();
+            return repeatListId === undefined
+                ? await this.facade.saveBeforeLeaveAsync()
+                : await this.facade.saveBeforeRepeatAsync(repeatListId);
         } finally {
             this.flushingEdits.update(count => count - 1);
         }
@@ -381,7 +383,7 @@ export class ShoppingListPageComponent {
         if (listId === undefined || this.repeatBlocked() || !this.commitDraftAmount()) {
             return;
         }
-        if (this.facade.hasUnsavedChanges() && !(await this.flushEditsAsync())) {
+        if (this.facade.hasUnsavedChanges() && !(await this.flushEditsAsync(listId))) {
             return;
         }
         if (this.canApplyBulkAction(listId)) {

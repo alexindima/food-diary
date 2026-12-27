@@ -103,6 +103,18 @@ export class ShoppingListFacade {
     private pendingSave = false;
     private readonly pendingSelection = signal<ShoppingListId | null>(null);
     private activeSave: Promise<boolean> | null = null;
+    private activeRename: Promise<boolean> | null = null;
+
+    // Repeat needs the confirmed list name. Navigation retains its existing guard during a rename.
+    public async saveBeforeRepeatAsync(listId: ShoppingListId): Promise<boolean> {
+        if (this.activeRename !== null && !(await this.activeRename)) {
+            return false;
+        }
+        if (this.destroyRef.destroyed || this.list()?.id !== listId || this.isChangingList() || this.isLoading()) {
+            return false;
+        }
+        return this.saveBeforeLeaveAsync();
+    }
 
     public async saveBeforeLeaveAsync(): Promise<boolean> {
         if (this.conflictListId() !== null) {
@@ -281,6 +293,10 @@ export class ShoppingListFacade {
         }
 
         this.isSaving.set(true);
+        let finishRename!: (success: boolean) => void;
+        this.activeRename = new Promise<boolean>(resolve => {
+            finishRename = resolve;
+        });
         this.readUpdateBaseline(listId, previousList)
             .pipe(
                 switchMap(baseline => this.shoppingListService.update(listId, { expectedRevision: baseline.revision, name: trimmedName })),
@@ -295,9 +311,13 @@ export class ShoppingListFacade {
                     this.updateListSummary(list);
                     this.pendingSave = false;
                     this.saveQueue.scheduleIfPending();
+                    this.activeRename = null;
+                    finishRename(true);
                 },
                 error: (error: unknown) => {
                     this.isSaving.set(false);
+                    this.activeRename = null;
+                    finishRename(false);
                     if (this.handleWriteConflict(error, listId)) {
                         return;
                     }
@@ -338,6 +358,7 @@ export class ShoppingListFacade {
         this.dismissRemoval();
         this.performCreate({
             name: repeatedListName(list.name, this.lists()),
+            allowUnlinkedProducts: true,
             items: items.map((item, index) => ({
                 ...mapShoppingListItemToDto(item, index),
                 id: null,
@@ -366,6 +387,9 @@ export class ShoppingListFacade {
                     this.renameRequestedListId.set(explicitName === undefined ? list.id : null);
                     this.applyList(list);
                     this.loadLists();
+                    if (data?.allowUnlinkedProducts === true && this.hasDetachedProducts(data, list)) {
+                        this.toastService.info(this.translateService.instant('SHOPPING_LIST.REPEAT_UNLINKED'));
+                    }
                 },
                 error: () => {
                     this.creating.set(false);
@@ -373,6 +397,11 @@ export class ShoppingListFacade {
                     this.toastService.error(this.translateService.instant('SHOPPING_LIST.CREATE_ERROR'));
                 },
             });
+    }
+
+    private hasDetachedProducts(request: ShoppingListCreateDto, list: ShoppingList): boolean {
+        const linked = request.items?.filter(item => item.productId !== null && item.productId !== undefined).length ?? 0;
+        return list.items.filter(item => item.productId !== null && item.productId !== undefined).length < linked;
     }
 
     public addItem(draft: ShoppingListDraftItem): void {

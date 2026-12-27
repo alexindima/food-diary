@@ -1478,6 +1478,9 @@
             "CreateShoppingListHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "allowUnlinkedProducts": {
+                        "type": "boolean"
+                    },
                     "items": {
                         "items": {
                             "$ref": "#/components/schemas/ShoppingListItemHttpRequest"

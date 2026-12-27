@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "3cf631bea78980a57a2409f5c4bf2bab62b8992545ea1ee500770ffc187f731e",
-          "reviewReason": "Verified the generated user SDK includes the weekly history, report, deletion and viewed operations alongside the notification overview and statistics options. The adapter still owns date and status mapping. No client generation workflow changed."
+          "sha256": "48683baf0f477777251ca44508447cca841950abf4fad2b7f3e73b5c2929b4bc",
+          "reviewReason": "The user SDK adds only optional allowUnlinkedProducts on CreateShoppingListHttpRequest. Repeat sets it on the same replayable create payload, preserving request identity and existing API adapter boundaries. SDK generation and sdk:check passed."
         }
       ],
-      "reason": "Verified the generated user SDK includes the weekly history, report, deletion and viewed operations alongside the notification overview and statistics options. The adapter still owns date and status mapping. No client generation workflow changed.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:31:54.0695390Z"
+      "reason": "The user SDK adds only optional allowUnlinkedProducts on CreateShoppingListHttpRequest. Repeat sets it on the same replayable create payload, preserving request identity and existing API adapter boundaries. SDK generation and sdk:check passed.",
+      "baseRef": "HEAD",
+      "gitHead": "d30dd2827de23e02f034397e68338d2fc8560096",
+      "reviewedAtUtc": "2026-12-27T21:51:57.1557592Z"
     },
     {
       "pageId": "module.mail-services",
@@ -622,14 +622,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "1a750bd71dce2df628acd95d99554f9002e6e1868b886724bc247bb35df78637",
-          "reviewReason": "Compared the merged full OpenAPI snapshot with the weekly routes and generated SDK. Deletion adds a DELETE operation for an existing owner report path. History, detail and viewed operations coexist with notification overview and optional statistics parameters. The compatibility procedure still applies."
+          "sha256": "952c37e433919bf7d05f72bc9a009a7bdc5e2bbac36c50e21b0106ea30a5ed1d",
+          "reviewReason": "The full snapshot adds one optional boolean allowUnlinkedProducts to CreateShoppingListHttpRequest. Omission preserves strict product validation and the default serialized request. HTTP integration coverage verifies ordinary rejection and explicit repeat fallback, with no changed headers, routes or response shapes."
         }
       ],
-      "reason": "Compared the merged full OpenAPI snapshot with the weekly routes and generated SDK. Deletion adds a DELETE operation for an existing owner report path. History, detail and viewed operations coexist with notification overview and optional statistics parameters. The compatibility procedure still applies.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:32:03.3309888Z"
+      "reason": "The full snapshot adds one optional boolean allowUnlinkedProducts to CreateShoppingListHttpRequest. Omission preserves strict product validation and the default serialized request. HTTP integration coverage verifies ordinary rejection and explicit repeat fallback, with no changed headers, routes or response shapes.",
+      "baseRef": "HEAD",
+      "gitHead": "d30dd2827de23e02f034397e68338d2fc8560096",
+      "reviewedAtUtc": "2026-12-27T21:51:58.9223929Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

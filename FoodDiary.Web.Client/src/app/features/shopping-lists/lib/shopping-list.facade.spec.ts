@@ -30,7 +30,7 @@ type ShoppingListFacadeContext = {
     facade: ShoppingListFacade;
     list: ShoppingList;
     shoppingListService: ShoppingListServiceMock;
-    toastService: { error: ReturnType<typeof vi.fn>; open: ReturnType<typeof vi.fn> };
+    toastService: { error: ReturnType<typeof vi.fn>; open: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
 };
 
 afterEach(() => {
@@ -120,6 +120,7 @@ describe('ShoppingListFacade repeat purchases', () => {
         const { shoppingListId, ...details } = milk;
         expect(shoppingListService.create).toHaveBeenCalledExactlyOnceWith({
             name: 'Main list (2)',
+            allowUnlinkedProducts: true,
             items: [{ ...details, id: null, isChecked: false, checkedOnUtc: null }],
         });
         creating.error(new Error('Offline'));
@@ -128,6 +129,28 @@ describe('ShoppingListFacade repeat purchases', () => {
         expect(facade.items()).toEqual([milk]);
         expect(facade.isLoading()).toBe(false);
         expect(facade.isCreating()).toBe(false);
+        expect(shoppingListService.update).not.toHaveBeenCalled();
+        expect(toastService.info).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])('reports only products actually unlinked during repeat (available %s)', available => {
+        const { facade, list, shoppingListService, toastService } = setupShoppingListFacade();
+        const copyId = entityId<'shopping-list'>('copy');
+        const copiedMilk = {
+            ...milk,
+            shoppingListId: copyId,
+            productId: available ? milk.productId : null,
+            isChecked: false,
+            checkedOnUtc: null,
+        };
+        shoppingListService.create.mockReturnValueOnce(of({ ...list, id: copyId, items: [copiedMilk] }));
+        facade.initialize();
+        TestBed.tick();
+        facade.items.set([milk]);
+        facade.repeatPurchases(list.id);
+        expect(facade.items()).toEqual([copiedMilk]);
+        expect(toastService.info.mock.calls).toEqual(available ? [] : [['SHOPPING_LIST.REPEAT_UNLINKED']]);
+        expect(shoppingListService.create).toHaveBeenCalledOnce();
         expect(shoppingListService.update).not.toHaveBeenCalled();
     });
 });
@@ -1220,7 +1243,7 @@ function setupShoppingListFacade(language = 'ru'): ShoppingListFacadeContext {
         items: [],
     };
     const shoppingListService = createShoppingListServiceMock(list);
-    const toastService = { open: vi.fn(), error: vi.fn() };
+    const toastService = { open: vi.fn(), error: vi.fn(), info: vi.fn() };
 
     TestBed.configureTestingModule({
         providers: [

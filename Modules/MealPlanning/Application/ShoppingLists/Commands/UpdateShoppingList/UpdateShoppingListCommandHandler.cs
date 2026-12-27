@@ -116,6 +116,7 @@ public sealed class UpdateShoppingListCommandHandler(
             userId,
             productLookupService,
             list,
+            allowUnlinkedProducts: false,
             cancellationToken);
 
         if (itemsResult.IsFailure) {

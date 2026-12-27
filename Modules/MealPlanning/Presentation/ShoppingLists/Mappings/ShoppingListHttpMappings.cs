@@ -29,7 +29,8 @@ public static class ShoppingListHttpMappings {
                 new(
                     userId,
                     request.Name,
-                    request.Items?.Select(ToInput).ToList() ?? []);
+                    request.Items?.Select(ToInput).ToList() ?? [],
+                    request.AllowUnlinkedProducts);
     }
 
     extension(UpdateShoppingListHttpRequest request) {

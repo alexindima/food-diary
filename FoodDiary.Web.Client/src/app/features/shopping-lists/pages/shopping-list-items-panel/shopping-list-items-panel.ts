@@ -123,6 +123,9 @@ export class ShoppingListItemsPanelComponent {
     });
 
     public readonly itemForm = input.required<FieldTree<ShoppingListItemFormModel>>();
+    private readonly draftSubmitted = linkedSignal({ source: () => this.itemForm()().value(), computation: () => false });
+    // Quick add refocuses the empty input after a successful submit. Blurring it alone isn't an attempt to add another item.
+    protected readonly nameErrorOverride = computed(() => (this.draftSubmitted() || this.itemForm().name().dirty() ? null : ''));
     public readonly items = input.required<readonly ShoppingListItem[]>();
     public readonly isWorkspaceBusy = input(false);
     public readonly amountEditingBlocked = input(false);
@@ -302,6 +305,7 @@ export class ShoppingListItemsPanelComponent {
     protected onItemFormSubmit(event: SubmitEvent): void {
         event.preventDefault();
         if (this.itemForm()().invalid()) {
+            this.draftSubmitted.set(true);
             if (this.itemForm().amount().invalid() || this.itemForm().category().invalid() || this.itemForm().note().invalid()) {
                 this.areDetailsVisible.set(true);
             }

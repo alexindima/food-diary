@@ -7413,6 +7413,7 @@
         "PURCHASED_PROGRESS": "Purchased {{checked}} of {{total}}",
         "PURCHASED": "Purchased",
         "REPEAT_PURCHASES": "Repeat purchases",
+        "REPEAT_UNLINKED": "Some items were added without a catalog link. Their quantities and units were kept.",
         "REPEAT_HINT": "Create a new list with the same items and quantities. This list will stay completed.",
         "EDIT_ITEM": "Edit item",
         "PRODUCT_IDENTITY_HINT": "The name and unit come from the linked product. You can change the amount, note and category.",

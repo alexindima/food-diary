@@ -9,6 +9,7 @@ namespace FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.Crea
 public record CreateShoppingListCommand(
     Guid? UserId,
     string Name,
-    IReadOnlyList<ShoppingListItemInput> Items) : ICommand<Result<ShoppingListModel>>, IUserRequest, IIdempotentAtomicCommand {
+    IReadOnlyList<ShoppingListItemInput> Items,
+    bool AllowUnlinkedProducts = false) : ICommand<Result<ShoppingListModel>>, IUserRequest, IIdempotentAtomicCommand {
     public AtomicOperation? Operation { get; init; }
 }

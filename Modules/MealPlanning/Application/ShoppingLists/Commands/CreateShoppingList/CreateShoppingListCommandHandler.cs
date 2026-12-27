@@ -46,6 +46,8 @@ public sealed class CreateShoppingListCommandHandler(
             command.Items,
             userId,
             productLookupService,
+            existingList: null,
+            command.AllowUnlinkedProducts,
             cancellationToken);
 
         if (itemsResult.IsFailure) {

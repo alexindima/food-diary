@@ -24345,7 +24345,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Requests/CreateShoppingListHttpRequest.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "ShoppingListItemHttpRequest",

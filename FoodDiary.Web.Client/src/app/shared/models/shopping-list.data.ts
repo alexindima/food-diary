@@ -51,6 +51,7 @@ export type ShoppingListSummary = {
 export type ShoppingListCreateDto = {
     name: string;
     items?: ShoppingListItemDto[];
+    allowUnlinkedProducts?: boolean;
 };
 
 export type ShoppingListUpdateDto = {

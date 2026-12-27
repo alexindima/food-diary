@@ -1518,6 +1518,50 @@ describe('Repeating shopping purchases', () => {
     });
 });
 
+describe('Repeating a shopping list during rename', () => {
+    it.each(['accepted', 'rejected'])('waits for the rename and respects its result (%s)', async outcome => {
+        const original = makeList('weekly', 'Market', ['Milk']);
+        const selectedList = {
+            ...original,
+            items: original.items.map(item => ({ ...item, isChecked: true, checkedOnUtc: CREATED_AT })),
+        };
+        const lists = { items: [summary(selectedList)], hasMore: false, nextPage: null };
+        const { harness, api, toastError } = await renderShoppingAsync({ selectedList, lists });
+        const host = page(harness);
+        const saving = new Subject<ShoppingList>();
+        const renamed = { ...selectedList, name: 'Weekend', revision: SAVED_REVISION };
+        api.update.mockReturnValueOnce(saving);
+        api.create.mockReturnValueOnce(of(makeList('copy', 'Weekend (2)', ['Milk'])));
+        chooseSummaryAction(harness, 'SHOPPING_LIST.RENAME_LIST_BUTTON');
+        const editor = requiredInput(host, '.shopping-list__list-card-rename-input');
+        inputText(editor, renamed.name);
+        editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        harness.detectChanges();
+        const repeat = requiredElement(host, '.shopping-list__repeat button');
+        repeat.click();
+        harness.detectChanges();
+        expect(api.create).not.toHaveBeenCalled();
+        expect(repeat.matches(':disabled')).toBe(true);
+        if (outcome === 'accepted') {
+            saving.next(renamed);
+            saving.complete();
+            await vi.waitFor(() => {
+                expect(api.create).toHaveBeenCalledOnce();
+            });
+            expect(requiredItem(api.create.mock.calls, 0)[0].name).toBe('Weekend (2)');
+        } else {
+            saving.error(new Error('Offline'));
+            await vi.waitFor(() => {
+                harness.detectChanges();
+                expect(repeat.matches(':disabled')).toBe(false);
+            });
+            expect(toastError).toHaveBeenCalledOnce();
+            expect(api.create).not.toHaveBeenCalled();
+            expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(selectedList.name);
+        }
+    });
+});
+
 describe('Shopping purchased items', () => {
     it('moves a newly checked item into the purchased section and keeps it checked when the section is collapsed', async () => {
         const { harness, api } = await renderShoppingAsync();
@@ -3340,5 +3384,32 @@ describe('Shopping list selection after deleting the previous list', () => {
                 ],
             }),
         );
+    });
+});
+
+describe('Shopping quick-add validation after reset', () => {
+    it('keeps a fresh name field quiet on blur, but shows required on each empty submit', async () => {
+        const { harness } = await renderShoppingAsync();
+        const host = page(harness);
+        const name = requiredInput(host, '.shopping-list__quick-add-input input');
+        const submit = nativeButton(host, 'SHOPPING_LIST.ADD_ITEM_BUTTON');
+        const error = '.shopping-list__quick-add-input [role="alert"]';
+
+        submit.click();
+        harness.detectChanges();
+        expect(requiredElement(host, error).textContent).toContain('FORM_ERRORS.REQUIRED');
+
+        addNativeItem(harness, 'Green pears');
+        expect(host.textContent).toContain('Green pears');
+        expect(name.value).toBe('');
+        name.focus();
+        requiredInput(host, 'fd-shopping-list-items-panel input[type="checkbox"]').focus();
+        harness.detectChanges();
+        expect(host.querySelector(error)).toBeNull();
+        expect(name.hasAttribute('aria-invalid')).toBe(false);
+
+        submit.click();
+        harness.detectChanges();
+        expect(requiredElement(host, error).textContent).toContain('FORM_ERRORS.REQUIRED');
     });
 });

@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1976,
     "ambiguousContracts": 36,
-    "consumerEdges": 20384,
+    "consumerEdges": 20386,
     "productionConsumerEdges": 11404,
-    "testConsumerEdges": 8980,
+    "testConsumerEdges": 8982,
     "consumedContracts": 1976,
     "unconsumedContracts": 0
   },
@@ -59592,7 +59592,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.CreateCommand.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "CreateShoppingListCommand",
@@ -59735,7 +59735,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ShoppingListRevisionApiTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 7
     },
     {
       "contract": "CreateShoppingListHttpRequest",
@@ -59748,7 +59748,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/ShoppingListHttpMappingsTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 5
     },
     {
       "contract": "CreateShoppingListHttpRequest",
@@ -155465,6 +155465,19 @@
         "Modules/Products/Contracts/Common/IProductShoppingReadService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.CreateCommand.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IProductShoppingReadService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Common/IProductShoppingReadService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.cs",
       "isTest": true,
       "referenceCount": 5
@@ -215436,7 +215449,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application/ShoppingLists/Services/ShoppingListItemBuilder.cs",
       "isTest": false,
-      "referenceCount": 5
+      "referenceCount": 6
     },
     {
       "contract": "MeasurementUnit",
@@ -216034,7 +216047,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.CreateCommand.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "MeasurementUnit",
@@ -225836,7 +225849,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application/ShoppingLists/Services/ShoppingListItemBuilder.cs",
       "isTest": false,
-      "referenceCount": 28
+      "referenceCount": 33
     },
     {
       "contract": "ProductId",
@@ -226876,7 +226889,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.CreateCommand.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 20
     },
     {
       "contract": "ProductId",
@@ -229246,7 +229259,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Application/ShoppingLists/Services/ShoppingListItemBuilder.cs",
       "isTest": false,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "ProductShoppingSnapshot",
@@ -229272,6 +229285,19 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Infrastructure/Services/ProductLookupService.cs",
       "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ProductShoppingSnapshot",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Models/ProductShoppingSnapshot.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.CreateCommand.cs",
+      "isTest": true,
       "referenceCount": 2
     },
     {
@@ -251775,7 +251801,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ShoppingListRevisionApiTests.cs",
       "isTest": true,
-      "referenceCount": 33
+      "referenceCount": 36
     },
     {
       "contract": "ShoppingListHttpResponse",
@@ -251983,7 +252009,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ShoppingListRevisionApiTests.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "ShoppingListItemHttpRequest",
@@ -252035,7 +252061,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/ShoppingListRevisionApiTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "ShoppingListItemsClearedDomainEvent",

@@ -10,6 +10,7 @@
 import { ShoppingListItemHttpRequest } from './shopping-list-item-http-request';
 
 export interface CreateShoppingListHttpRequest {
+    allowUnlinkedProducts?: boolean;
     items?: Array<ShoppingListItemHttpRequest> | null;
     name?: string;
 }

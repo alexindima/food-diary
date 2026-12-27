@@ -12,7 +12,7 @@
                 [error]="
                     itemForm().name().value().length > nameLimit
                         ? ('FORM_ERRORS.MAX_LENGTH' | translate: { requiredLength: nameLimit })
-                        : null
+                        : nameErrorOverride()
                 "
                 [ariaLabel]="'SHOPPING_LIST.ADD_ITEM_NAME' | translate"
                 [placeholder]="'SHOPPING_LIST.ADD_ITEM_NAME_PLACEHOLDER' | translate"

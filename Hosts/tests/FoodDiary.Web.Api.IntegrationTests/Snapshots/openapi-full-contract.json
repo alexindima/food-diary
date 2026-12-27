@@ -31878,6 +31878,12 @@
       "Name": "CreateShoppingListHttpRequest",
       "Properties": [
         {
+          "Name": "allowUnlinkedProducts",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "items",
           "Required": false,
           "Type": "array",

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Mappings;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.CreateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Commands.DeleteShoppingList;
@@ -92,6 +93,19 @@ public sealed class ShoppingListHttpMappingsTests {
         CreateShoppingListCommand command = request.ToCommand(userId);
 
         Assert.Empty(command.Items);
+        Assert.False(command.AllowUnlinkedProducts);
+    }
+
+    [Fact]
+    public void CreateRequest_UnlinkingIsOptInAndPreservesLegacyIdempotencyPayload() {
+        const string legacyJson = """{"name":"List","items":[]}""";
+        CreateShoppingListHttpRequest request = JsonSerializer.Deserialize<CreateShoppingListHttpRequest>(legacyJson, JsonSerializerOptions.Web)!;
+        Assert.False(request.AllowUnlinkedProducts);
+        Assert.Equal(legacyJson, JsonSerializer.Serialize(request, JsonSerializerOptions.Web));
+
+        CreateShoppingListHttpRequest repeat = request with { AllowUnlinkedProducts = true };
+        Assert.True(repeat.ToCommand(Guid.NewGuid()).AllowUnlinkedProducts);
+        Assert.Contains("\"allowUnlinkedProducts\":true", JsonSerializer.Serialize(repeat, JsonSerializerOptions.Web), StringComparison.Ordinal);
     }
 
     [Fact]

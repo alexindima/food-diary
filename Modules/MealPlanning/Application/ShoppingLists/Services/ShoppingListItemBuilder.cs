@@ -19,13 +19,14 @@ public static class ShoppingListItemBuilder {
         UserId userId,
         IProductShoppingReadService productLookupService,
         CancellationToken cancellationToken) =>
-        BuildItemsAsync(items, userId, productLookupService, existingList: null, cancellationToken);
+        BuildItemsAsync(items, userId, productLookupService, existingList: null, allowUnlinkedProducts: false, cancellationToken);
 
     internal static async Task<Result<IReadOnlyList<ShoppingListItemData>>> BuildItemsAsync(
         IReadOnlyList<ShoppingListItemInput> items,
         UserId userId,
         IProductShoppingReadService productLookupService,
         ShoppingList? existingList,
+        bool allowUnlinkedProducts,
         CancellationToken cancellationToken) {
         if (items.Count > ShoppingListInputLimits.ItemsMaxCount) {
             return Result.Failure<IReadOnlyList<ShoppingListItemData>>(ShoppingListInputLimits.TooManyItems);
@@ -59,12 +60,31 @@ public static class ShoppingListItemBuilder {
         IReadOnlyDictionary<ProductId, ProductShoppingSnapshot> products = productIds.Count == 0
             ? ReadOnlyDictionary<ProductId, ProductShoppingSnapshot>.Empty
             : await productLookupService.GetAccessibleByIdsAsync(productIds, userId, cancellationToken);
-        if (products.Count == productIds.Count) {
-            return BuildNormalizedItems(items, products, savedItems);
+        if (allowUnlinkedProducts && existingList is null) {
+            // A repeat can reuse the shopper's own text and quantities. Validate detached rows as custom items.
+            items = items.Select(item => UnlinkIfNeeded(item, products)).ToArray();
+        } else if (products.Count != productIds.Count) {
+            ProductId missing = productIds.First(id => !products.ContainsKey(id));
+            return Result.Failure<IReadOnlyList<ShoppingListItemData>>(ProductErrors.NotAccessible(missing.Value));
         }
 
-        ProductId missing = productIds.First(id => !products.ContainsKey(id));
-        return Result.Failure<IReadOnlyList<ShoppingListItemData>>(ProductErrors.NotAccessible(missing.Value));
+        return BuildNormalizedItems(items, products, savedItems);
+    }
+
+    private static ShoppingListItemInput UnlinkIfNeeded(
+        ShoppingListItemInput item,
+        IReadOnlyDictionary<ProductId, ProductShoppingSnapshot> products) {
+        if (item.ProductId is not { } id) {
+            return item;
+        }
+        if (!products.TryGetValue(new ProductId(id), out ProductShoppingSnapshot? product)) {
+            return item with { ProductId = null };
+        }
+
+        Result<MeasurementUnit?> unit = ParseUnit(item.Unit);
+        return unit.IsSuccess && unit.Value is { } supplied && supplied != product.BaseUnit
+            ? item with { ProductId = null }
+            : item;
     }
 
     private static ShoppingListItem? RetainedProduct(

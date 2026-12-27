@@ -142,6 +142,7 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
         Assert.Equal(HttpStatusCode.OK, hide.StatusCode);
         ShoppingListHttpResponse before = await GetListAsync(shopper, route);
         ShoppingListItemHttpRequest saved = ToRequest(before.Items.Single(item => item.ProductId == productId));
+        await AssertRepeatWithHiddenProductAsync(shopper, saved, before);
         ShoppingListItemHttpRequest uncheck = ToRequest(before.Items.Single(item => item.ProductId is null)) with {
             IsChecked = false,
             CheckedOnUtc = null,
@@ -298,6 +299,26 @@ public sealed class ShoppingListRevisionApiTests(PostgresApiWebApplicationFactor
         Assert.NotNull(overview);
         Assert.NotNull(overview.SelectedList);
         Assert.Equal(created.Revision, overview.SelectedList.Revision);
+    }
+
+    private static async Task AssertRepeatWithHiddenProductAsync(
+        HttpClient shopper,
+        ShoppingListItemHttpRequest saved,
+        ShoppingListHttpResponse original) {
+        const string lists = "/api/v1/shopping-lists";
+        var request = new CreateShoppingListHttpRequest("Repeat", [saved with { Id = null }]);
+        using HttpResponseMessage strict = await shopper.PostAsJsonAsync(lists, request);
+        Assert.Equal(HttpStatusCode.NotFound, strict.StatusCode);
+
+        using HttpResponseMessage repeated = await shopper.PostAsJsonAsync(lists, request with { AllowUnlinkedProducts = true });
+        Assert.Equal(HttpStatusCode.Created, repeated.StatusCode);
+        ShoppingListHttpResponse? copy = await repeated.Content.ReadFromJsonAsync<ShoppingListHttpResponse>(JsonOptions);
+        Assert.NotNull(copy);
+        Assert.NotEqual(original.Id, copy.Id);
+        ShoppingListItemHttpResponse row = Assert.Single((await GetListAsync(shopper, $"{lists}/{copy.Id}")).Items);
+        Assert.NotEqual(saved.Id, row.Id);
+        Assert.Equal(saved with { Id = row.Id, ProductId = null }, ToRequest(row));
+        Assert.Equal(original.Revision, (await GetListAsync(shopper, $"{lists}/{original.Id}")).Revision);
     }
 
     private static async Task<string> RegisterAsync(HttpClient client) {
