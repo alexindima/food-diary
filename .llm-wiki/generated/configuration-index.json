@@ -891,10 +891,11 @@
       "type": "WeeklyAnalysisOptions",
       "section": null,
       "properties": [
+        "AllEligibleFromUtc",
         "AllEligibleUsers",
         "EnabledFromUtc",
         "NotificationEnabled",
-        "PilotUserIds",
+        "PilotFromUtc",
         "ProcessingEnabled",
         "SchedulerEnabled"
       ],
@@ -989,10 +990,10 @@
         "UserSessionCleanup:Enabled",
         "UserSessionCleanup:MaxBatches",
         "UserSessionCleanup:RetentionDays",
+        "WeeklyNutritionAnalysis:AllEligibleFromUtc",
         "WeeklyNutritionAnalysis:AllEligibleUsers",
         "WeeklyNutritionAnalysis:EnabledFromUtc",
         "WeeklyNutritionAnalysis:NotificationEnabled",
-        "WeeklyNutritionAnalysis:PilotUserIds",
         "WeeklyNutritionAnalysis:ProcessingEnabled",
         "WeeklyNutritionAnalysis:SchedulerEnabled"
       ]

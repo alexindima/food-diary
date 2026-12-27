@@ -8,25 +8,25 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5591,
-    "symbols": 5576,
+    "sourceFiles": 5610,
+    "symbols": 5595,
     "interfaceImplementationLinks": 261,
     "dependencyInjectionRegistrations": 89,
     "kinds": {
-      "class": 2844,
+      "class": 2852,
       "enum": 89,
       "interface": 522,
-      "record": 1953,
+      "record": 1961,
       "record class": 5,
-      "record struct": 153,
+      "record struct": 156,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 288,
-      "CommandHandler": 278,
+      "Command": 289,
+      "CommandHandler": 279,
       "Configuration": 118,
-      "Controller": 126,
+      "Controller": 127,
       "Entity": 128,
       "Event": 20,
       "Factory": 16,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2500,
-      "Query": 350,
-      "QueryHandler": 259,
+      "Other": 2509,
+      "Query": 353,
+      "QueryHandler": 262,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
       "Request": 209,
-      "Response": 313,
+      "Response": 314,
       "Service": 202,
       "Validator": 242,
       "ValueObject": 186,
@@ -2928,6 +2928,13 @@
       "line": 3
     },
     {
+      "name": "TelegramOperationSignal",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Telegram.Bot/Operations/TelegramOperationSignal.cs",
+      "line": 6
+    },
+    {
       "name": "TelegramOperationWorker",
       "kind": "class",
       "role": "Other",
@@ -2946,7 +2953,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Telegram.Bot/Program.cs",
-      "line": 45
+      "line": 46
     },
     {
       "name": "TelegramBotOptions",
@@ -7555,11 +7562,18 @@
       "line": 8
     },
     {
+      "name": "WeeklyReportRenderer",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportRenderer.cs",
+      "line": 7
+    },
+    {
       "name": "WeeklyReportValidation",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportValidation.cs",
-      "line": 8
+      "line": 7
     },
     {
       "name": "GenerateWeeklyReportCommand",
@@ -12494,14 +12508,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs",
-      "line": 24
+      "line": 26
     },
     {
       "name": "DashboardSnapshotBuilder",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs",
-      "line": 23
+      "line": 24
     },
     {
       "name": "DashboardSnapshotRequest",
@@ -12543,7 +12557,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "Modules/Dashboard/Application/Services/IDashboardSectionDataLoader.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "IDashboardSnapshotBuilder",
@@ -14814,11 +14828,25 @@
       "line": 8
     },
     {
+      "name": "ReadExerciseCalorieTotalsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Exercises/Application/Queries/ReadExerciseCalorieTotals/ReadExerciseCalorieTotalsQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "ReadExerciseEntriesQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Exercises/Application/Queries/ReadExerciseEntries/ReadExerciseEntriesQueryHandler.cs",
       "line": 11
+    },
+    {
+      "name": "ExerciseCalorieTotals",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/Exercises/Contracts/Models/ExerciseCalorieTotals.cs",
+      "line": 6
     },
     {
       "name": "ExerciseEntryModel",
@@ -14833,6 +14861,13 @@
       "role": "Query",
       "path": "Modules/Exercises/Contracts/Queries/ReadExerciseCalories/ReadExerciseCaloriesQuery.cs",
       "line": 7
+    },
+    {
+      "name": "ReadExerciseCalorieTotalsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Exercises/Contracts/Queries/ReadExerciseCalorieTotals/ReadExerciseCalorieTotalsQuery.cs",
+      "line": 8
     },
     {
       "name": "ReadExerciseEntriesQuery",
@@ -16991,6 +17026,13 @@
       "line": 11
     },
     {
+      "name": "ReadFavoriteProductIdsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Favorites/Application/FavoriteProducts/Queries/ReadFavoriteProductIds/ReadFavoriteProductIdsQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "ReadFavoriteProductOverviewQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -17199,6 +17241,13 @@
       "role": "Other",
       "path": "Modules/Favorites/Contracts/FavoriteProducts/Models/FavoriteProductSourceModel.cs",
       "line": 5
+    },
+    {
+      "name": "ReadFavoriteProductIdsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Favorites/Contracts/FavoriteProducts/Queries/ReadFavoriteProductIds/ReadFavoriteProductIdsQuery.cs",
+      "line": 8
     },
     {
       "name": "FavoriteProductOverviewModel",
@@ -19075,6 +19124,13 @@
       "role": "Other",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Common/TelegramOperationLease.cs",
       "line": 5
+    },
+    {
+      "name": "TelegramReadyOperations",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Common/TelegramReadyOperations.cs",
+      "line": 3
     },
     {
       "name": "AuthenticationClientContext",
@@ -26154,6 +26210,13 @@
       "line": 3
     },
     {
+      "name": "NotificationOverviewModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Application/Models/NotificationOverviewModel.cs",
+      "line": 3
+    },
+    {
       "name": "NotificationPreferencesModel",
       "kind": "record",
       "role": "Other",
@@ -26180,6 +26243,20 @@
       "role": "Other",
       "path": "Modules/Notifications/Application/Models/WebPushSubscriptionModel.cs",
       "line": 3
+    },
+    {
+      "name": "GetNotificationOverviewQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Notifications/Application/Queries/GetNotificationOverview/GetNotificationOverviewQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetNotificationOverviewQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Notifications/Application/Queries/GetNotificationOverview/GetNotificationOverviewQueryHandler.cs",
+      "line": 13
     },
     {
       "name": "GetNotificationPreferencesQuery",
@@ -26749,6 +26826,13 @@
       "line": 21
     },
     {
+      "name": "NotificationOverviewController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs",
+      "line": 13
+    },
+    {
       "name": "NotificationPushController",
       "kind": "class",
       "role": "Controller",
@@ -26795,7 +26879,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Presentation/Mappings/NotificationHttpMappings.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "NotificationReadStatusHttpRequest",
@@ -26844,6 +26928,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Notifications/Presentation/Responses/NotificationHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "NotificationOverviewHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Notifications/Presentation/Responses/NotificationOverviewHttpResponse.cs",
       "line": 3
     },
     {
@@ -30414,7 +30505,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs",
-      "line": 24
+      "line": 23
     },
     {
       "name": "GetTdeeInsightQueryValidator",
@@ -30466,11 +30557,25 @@
       "line": 3
     },
     {
+      "name": "TdeeMeasurementSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Tdee/Contracts/Models/TdeeMeasurementSnapshot.cs",
+      "line": 8
+    },
+    {
       "name": "TdeeTrackingModel",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
       "line": 4
+    },
+    {
+      "name": "TdeeWeightSample",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/Tdee/Contracts/Models/TdeeWeightSample.cs",
+      "line": 6
     },
     {
       "name": "GetTdeeInsightQuery",
@@ -31996,6 +32101,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/AnalysisCoverage.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisCoverageLimitException",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/AnalysisCoverageLimitException.cs",
       "line": 3
     },
     {
@@ -34505,6 +34617,20 @@
       "line": 7
     },
     {
+      "name": "DeleteWeeklyAnalysisCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "DeleteWeeklyAnalysisCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommandHandler.cs",
+      "line": 12
+    },
+    {
       "name": "MarkWeeklyAnalysisViewedCommand",
       "kind": "record",
       "role": "Command",
@@ -34754,7 +34880,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisMetrics.cs",
-      "line": 20
+      "line": 25
     },
     {
       "name": "WeeklyAnalysisOptions",
@@ -34775,7 +34901,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "WeeklyAnalysisProcessor",
@@ -34887,7 +35013,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "WeeklyCheckInPresentationServiceCollectionExtensions",
@@ -38649,6 +38775,13 @@
       "line": 11
     },
     {
+      "name": "OutboxPendingSnapshot",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxPendingSnapshot.cs",
+      "line": 7
+    },
+    {
       "name": "OutboxProcessingEngine",
       "kind": "class",
       "role": "Other",
@@ -40967,7 +41100,7 @@
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 122
+      "line": 123
     },
     {
       "service": "IEmailVerificationNotifier",

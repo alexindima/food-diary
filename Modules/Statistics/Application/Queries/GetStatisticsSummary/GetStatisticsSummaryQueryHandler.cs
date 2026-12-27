@@ -99,6 +99,11 @@ public sealed class GetStatisticsSummaryQueryHandler(
             days = daily.Value;
         }
 
+        if (!request.IncludeBodyMetrics) {
+            return Result.Success(new StatisticsSummaryModel(
+                [.. statisticsResult.Value.Select(StatisticsMappings.ToModel)], [], []) { Days = days });
+        }
+
         IReadOnlyList<WeightEntrySummaryModel> weight = await sender.Send(new ReadWeightSummariesQuery(UserId: userId, DateFrom: bodyPeriod.From, DateTo: bodyPeriod.To, QuantizationDays: request.QuantizationDays), cancellationToken);
         IReadOnlyList<WaistEntrySummaryModel> waist = await sender.Send(new ReadWaistSummariesQuery(UserId: userId, DateFrom: bodyPeriod.From, DateTo: bodyPeriod.To, QuantizationDays: request.QuantizationDays), cancellationToken);
 

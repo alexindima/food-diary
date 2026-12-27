@@ -1,4 +1,8 @@
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
+using FoodDiary.Modules.Exercises.Domain.Entities.Tracking;
+using FoodDiary.Modules.Exercises.Domain.Enums;
+using FoodDiary.Modules.Exercises.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using FoodDiary.Modules.BodyMetrics.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Dashboard.Application.Abstractions.Models;
@@ -84,6 +88,66 @@ public sealed class DashboardBodyReadServiceIntegrationTests(PostgresDatabaseFix
             () => Assert.Equal(new double[] { 90, 0, 88 }, result.WaistTrend.Select(entry => entry.AverageCircumferenceCm)),
             () => Assert.Equal(550, result.HydrationTotalMl),
             () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
+    [RequiresDockerTheory]
+    [InlineData(0, true)]
+    [InlineData(0, false)]
+    [InlineData(3, true)]
+    [InlineData(3, false)]
+    public async Task GetBodyAsync_UsesOneWeightAndOneExerciseQueryForDashboardAndAnalysis(int periodOffset, bool hasSamples) {
+        await using FoodDiaryDbContext seed = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"analysis-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"other-{Guid.NewGuid():N}@example.com", "hash");
+        DateTime day = UtcDate(2026, 8, 28);
+        DateTime start = day.AddDays(-28);
+        seed.Users.AddRange(user, other);
+        seed.WeightEntries.AddRange(
+            WeightEntry.Create(user.Id, start.AddDays(-3), 85),
+            WeightEntry.Create(user.Id, day.AddDays(1), 74),
+            WeightEntry.Create(user.Id, day.AddDays(2), 73),
+            WeightEntry.Create(other.Id, day, 130));
+        if (hasSamples) {
+            seed.WeightEntries.AddRange(
+                WeightEntry.Create(user.Id, start, 80),
+                WeightEntry.Create(user.Id, day.AddDays(-7), 78),
+                WeightEntry.Create(user.Id, day, 76));
+        }
+        seed.ExerciseEntries.AddRange(
+            ExerciseEntry.Create(user.Id, start.AddDays(-1), ExerciseType.Cardio, 30, 300),
+            ExerciseEntry.Create(user.Id, start, ExerciseType.Cardio, 30, 130),
+            ExerciseEntry.Create(user.Id, day, ExerciseType.Cycling, 30, 200),
+            ExerciseEntry.Create(user.Id, day.AddDays(1), ExerciseType.Cardio, 30, 300),
+            ExerciseEntry.Create(other.Id, day, ExerciseType.Cardio, 30, 300));
+        await seed.SaveChangesAsync();
+
+        await using var capture = new NpgsqlCommandCapture(seed.Database.GetConnectionString()!);
+        await using var worker = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(capture.DataSource).Options);
+        var calendar = new DashboardCalendarRange(day, day.AddDays(periodOffset), day.AddDays(-2), TimeZoneInfo.Utc) {
+            AnalysisDateFrom = start,
+        };
+        DashboardBodyReadModel body = await new DashboardBodyReadService(worker).GetBodyAsync(
+            user.Id, day, calendar.DateTo, calendar.TrendDateFrom, 1,
+            includeWeight: true, includeWaist: false, includeHydration: false, calendar: calendar);
+        Assert.Single(capture.Commands);
+        Assert.NotNull(body.AnalysisWeights);
+        double[] expected = hasSamples ? [80, 78, 76] : [85];
+        Assert.Equal(expected, body.AnalysisWeights.Select(sample => sample.WeightKg));
+        Assert.Equal(periodOffset > 0 ? 73 : expected[^1], body.LatestWeightEntries[0].WeightKg);
+        Assert.Equal(3, body.WeightTrend.Count);
+        Assert.Equal(hasSamples ? 76 : 0, body.WeightTrend[^1].AverageWeightKg);
+
+        capture.Commands.Clear();
+        var exercises = new ExerciseEntryRepository(worker.ExerciseEntries);
+        (double daily, double period) = await exercises.GetCalorieTotalsAsync(user.Id, start, day);
+        Assert.Equal(200, daily);
+        Assert.Equal(330, period);
+        string sql = Assert.Single(capture.Commands);
+        Assert.DoesNotContain("Notes", sql, StringComparison.Ordinal);
+        Assert.DoesNotContain("Name", sql, StringComparison.Ordinal);
+        Assert.Equal((0d, 0d), await exercises.GetCalorieTotalsAsync(user.Id, day.AddDays(5), day.AddDays(6)));
+        Assert.Empty(worker.ChangeTracker.Entries());
     }
 
     private static DateTime UtcDate(int year, int month, int day, int hour = 0, int minute = 0, int second = 0) =>

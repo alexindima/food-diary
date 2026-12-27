@@ -141,7 +141,6 @@ export class PushNotificationService {
             }
 
             if (!interactions.recordClick(event.notification)) {
-                this.notificationService.fetchUnreadCount({ force: true });
                 this.notificationService.notifyNotificationsChanged();
             }
         });

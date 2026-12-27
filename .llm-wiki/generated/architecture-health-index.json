@@ -12,9 +12,9 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 214,
-    "criticalSymbolsWithoutTestReferences": 60,
-    "explicitDebtMarkers": 13
+    "componentsWithoutDirectSpecs": 215,
+    "criticalSymbolsWithoutTestReferences": 61,
+    "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
   "unusedProjectAllowances": [],
@@ -8731,6 +8731,17 @@
       "specPath": null
     },
     {
+      "class": "AnalysisRemovalComponent",
+      "selector": "fd-analysis-removal",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AnalysisReportComponent",
       "selector": "fd-analysis-report",
       "feature": "weekly-check-in",
@@ -9182,6 +9193,16 @@
       "coveredThrough": []
     },
     {
+      "name": "ReadFavoriteProductIdsQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Favorites/Application/FavoriteProducts/Queries/ReadFavoriteProductIds/ReadFavoriteProductIdsQueryHandler.cs",
+      "line": 8,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "BeginTelegramMiniAppCommandValidator",
       "role": "Validator",
       "path": "Modules/Identity/Application/Authentication/Commands/BeginTelegramMiniApp/BeginTelegramMiniAppCommandValidator.cs",
@@ -9465,17 +9486,12 @@
     },
     {
       "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxMessageClaimer.cs",
-      "line": 119,
+      "line": 121,
       "marker": "#pragma warning disable"
     },
     {
       "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxMessageClaimer.cs",
-      "line": 153,
-      "marker": "#pragma warning disable"
-    },
-    {
-      "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxMessageClaimer.cs",
-      "line": 180,
+      "line": 163,
       "marker": "#pragma warning disable"
     }
   ]

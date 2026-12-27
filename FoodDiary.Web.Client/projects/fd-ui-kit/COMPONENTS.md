@@ -1124,6 +1124,11 @@ determines the default icon. Pass `icon` for a specific context such as
 `water_drop` for water entries. A positive `duration` sets the display time
 in milliseconds. Set `duration: 0` for a persistent notification.
 
+Use `messageLines: 2` to limit a message containing a long item name to two
+visible lines. Put the outcome first so it remains visible. The action stays
+available and screen readers receive the full message. Omit `messageLines`
+to let the message wrap freely.
+
 For a temporary undo action, pass a translated `action` and `duration` (for
 example, 8000 ms), then subscribe to the returned reference's `onAction()`.
 Bind the action to the completed operation's identity. Dismiss the old reference

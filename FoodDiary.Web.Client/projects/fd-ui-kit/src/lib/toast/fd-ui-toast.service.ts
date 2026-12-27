@@ -18,6 +18,8 @@ export type FdUiToastProgress = {
 export type FdUiToastOptions = {
     key?: string;
     detail?: string;
+    /** Limit the visible message to this many lines. The live region keeps the full text. */
+    messageLines?: number;
     icon?: string;
     action?: string;
     appearance?: FdUiToastAppearance;
@@ -48,6 +50,7 @@ export type FdUiToastInstance = {
     detail?: string;
     icon?: string;
     message: string;
+    messageLines?: number;
     action?: string;
     appearance: FdUiToastAppearance;
     duration: number;
@@ -155,6 +158,7 @@ export class FdUiToastService {
             detail: options.detail,
             icon: options.icon,
             message,
+            messageLines: options.messageLines,
             action: options.action,
             appearance: options.appearance ?? 'default',
             duration: options.duration ?? DEFAULT_DURATION_MS,
@@ -252,6 +256,7 @@ export class FdUiToastService {
             detail: options.detail,
             icon: options.icon,
             message: toast.progress !== undefined && options.progress === undefined ? toast.message : message,
+            messageLines: options.messageLines,
             appearance: options.appearance ?? toast.appearance,
             horizontalPosition: options.horizontalPosition ?? toast.horizontalPosition,
             verticalPosition: options.verticalPosition ?? toast.verticalPosition,

@@ -821,12 +821,22 @@ test.describe('authenticated network audit', () => {
             await expect(page.locator('main router-outlet + *').last()).toBeVisible();
             await expect(page).toHaveURL(url => url.pathname === routePath);
             await expect
-                .poll(() => requests.some(request => request.method === 'GET' && request.resource === '/api/v1/notifications'), {
-                    message: `Notification feed on ${routePath}`,
+                .poll(() => requests.some(request => request.method === 'GET' && request.resource === '/api/v1/notifications/overview'), {
+                    message: `Notification overview on ${routePath}`,
                 })
                 .toBe(true);
             await expect.poll(isSettled).toBe(true);
             expect.soft(notifications.handshakes, `Notification handshakes on ${routePath}`).toBe(1);
+            expect
+                .soft(
+                    requests.filter(
+                        request =>
+                            request.method === 'GET' &&
+                            ['/api/v1/notifications', '/api/v1/notifications/unread-count'].includes(request.resource),
+                    ),
+                    `Separate notification reads on ${routePath}`,
+                )
+                .toEqual([]);
             expect.soft(runtimeErrors, `Runtime errors on ${routePath}`).toEqual([]);
 
             const duplicateGets = findDuplicateGetRequests(requests);
@@ -2818,7 +2828,7 @@ for (const viewport of [
         const weight = card.locator('[data-profile-goal="desiredWeightKg"] input');
         const readHeightAsync = async (): Promise<number> => card.evaluate(element => element.getBoundingClientRect().height);
         await expect(edit).toBeEnabled();
-        await page.evaluate(async () => document.fonts.ready.then(() => undefined));
+        await page.evaluate(async () => document.fonts.ready.then(() => {}));
         const initialHeight = await readHeightAsync();
         await edit.click();
         await expect(weight).toHaveValue(String(PROFILE_GOALS.desiredWeightKg));
@@ -3161,7 +3171,7 @@ test('rejects a GIF profile photo with one toast and accepts a PNG retry on mobi
     const input = cover.locator('input[type="file"]');
     await expect(avatar).toBeEnabled();
     await expect(input).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp');
-    await page.evaluate(async () => document.fonts.ready.then(() => undefined));
+    await page.evaluate(async () => document.fonts.ready.then(() => {}));
     const readHeightAsync = async (): Promise<number> => cover.evaluate(element => element.getBoundingClientRect().height);
     const height = await readHeightAsync();
     const choosePhoto = page.waitForEvent('filechooser');

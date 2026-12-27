@@ -103,8 +103,8 @@ export class SidebarComponent {
         });
 
         effect(() => {
-            if (this.isAuthenticated()) {
-                this.notificationService.fetchUnreadCount();
+            // The reconciliation timer and explicit user actions handle retries after a failed first read.
+            if (this.isAuthenticated() && !this.notificationService.notificationsRequested()) {
                 this.notificationService.ensureNotificationsLoaded();
             }
         });

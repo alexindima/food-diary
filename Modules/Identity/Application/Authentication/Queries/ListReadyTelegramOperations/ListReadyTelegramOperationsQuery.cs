@@ -4,4 +4,4 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Identity.Application.Authentication.Queries.ListReadyTelegramOperations;
 
-public sealed record ListReadyTelegramOperationsQuery : IQuery<Result<IReadOnlyList<TelegramOperationId>>>;
+public sealed record ListReadyTelegramOperationsQuery : IQuery<Result<TelegramReadyOperations>>;

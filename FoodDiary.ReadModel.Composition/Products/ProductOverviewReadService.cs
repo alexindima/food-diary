@@ -29,13 +29,15 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         string? search = string.IsNullOrWhiteSpace(filters.Search) ? null : EscapeLikePattern(filters.Search.Trim());
         IQueryable<Product> query = ApplyFilters(CreateBaseQuery(userId, includePublic), filters, search);
 
-        int totalItems = await query.AsNoTracking().CountAsync(cancellationToken);
         List<ProductOverviewReadRow> rows = await ProjectRows(OrderProducts(query, search, filters.Language)
                 .AsNoTracking()
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize))
             .ToListAsync(cancellationToken);
 
+        int totalItems = pageNumber == 1 && rows.Count < pageSize
+            ? rows.Count
+            : await query.AsNoTracking().CountAsync(cancellationToken);
         return (rows.ConvertAll(row => ToReadItem(row, userId)), totalItems);
     }
 

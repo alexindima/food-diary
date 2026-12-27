@@ -14,6 +14,7 @@ import type { ShoppingListId, ShoppingListItemId } from '../../../shared/models/
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type {
     ShoppingList,
+    ShoppingListCreateDto,
     ShoppingListItem,
     ShoppingListOverview,
     ShoppingListPage,
@@ -23,6 +24,7 @@ import { acceptCurrentResourceResult } from '../../../shared/state/resource-resu
 import { isMissingShoppingList, ShoppingListService } from '../api/shopping-list.service';
 import type { ShoppingListRow } from './shopping-list-form.types';
 import { mapShoppingListItemToDto, normalizeShoppingListAmount, rebuildShoppingListSortOrder } from './shopping-list-item.mapper';
+import { repeatedListName } from './shopping-list-repeat';
 
 type SelectedListRead = { id: ShoppingListId; conflict: boolean };
 type PendingRemoval = {
@@ -99,7 +101,7 @@ export class ShoppingListFacade {
 
     private readonly lastLoadedListId = signal<ShoppingListId | null>(null);
     private pendingSave = false;
-    private pendingSelection: ShoppingListId | null = null;
+    private readonly pendingSelection = signal<ShoppingListId | null>(null);
     private activeSave: Promise<boolean> | null = null;
 
     public async saveBeforeLeaveAsync(): Promise<boolean> {
@@ -192,10 +194,21 @@ export class ShoppingListFacade {
     private readonly pendingCreate = signal(false);
     private readonly creating = signal(false);
     public readonly isCreating = computed(() => this.pendingCreate() || this.creating());
+    public readonly isChangingList = computed(() => this.pendingSelection() !== null || this.isCreating());
 
     public constructor() {
         this.destroyRef.onDestroy(() => {
             this.dismissRemoval();
+        });
+        // A selection may be waiting on an item save or a list operation such as a rename.
+        effect(() => {
+            const id = this.pendingSelection();
+            if (id !== null && !this.isSaving() && !this.isLoading() && !this.saveQueue.hasPending()) {
+                untracked(() => {
+                    this.pendingSelection.set(null);
+                    this.loadListById(id);
+                });
+            }
         });
         effect(() => {
             if (this.pendingCreate() && !this.isLoading() && !this.isSaving() && this.conflictListId() === null) {
@@ -244,13 +257,14 @@ export class ShoppingListFacade {
 
         this.dismissRemoval();
         if (this.isSaving() || this.saveQueue.hasPending()) {
-            this.pendingSelection = id;
+            this.pendingSelection.set(id);
             if (!this.isSaving()) {
                 this.saveQueue.flushNow();
             }
             return;
         }
-        this.loadListById(entityId<'shopping-list'>(id));
+        this.pendingSelection.set(null);
+        this.loadListById(id);
     }
 
     public renameListById(listId: ShoppingListId, name: string): void {
@@ -312,27 +326,39 @@ export class ShoppingListFacade {
         this.performCreate();
     }
 
-    private performCreate(copyOf?: ShoppingList): void {
+    public repeatPurchases(listId: ShoppingListId): void {
+        const list = this.list();
+        const items = this.items();
+        if (list?.id !== listId || this.isLoading() || this.isChangingList() || this.hasUnsavedChanges()) {
+            return;
+        }
+        if (items.length === 0 || items.some(item => !item.isChecked)) {
+            return;
+        }
+        this.dismissRemoval();
+        this.performCreate({
+            name: repeatedListName(list.name, this.lists()),
+            items: items.map((item, index) => ({
+                ...mapShoppingListItemToDto(item, index),
+                id: null,
+                isChecked: false,
+                checkedOnUtc: null,
+            })),
+        });
+    }
+
+    private performCreate(data?: ShoppingListCreateDto, deletedDraftId?: ShoppingListId): void {
         this.creating.set(true);
-        const explicitName = copyOf?.name ?? this.requestedCreateName;
+        const explicitName = data?.name ?? this.requestedCreateName;
         this.requestedCreateName = undefined;
-        const name = explicitName ?? this.buildNewListName();
-        // Item IDs belong to the deleted list. Copy the latest draft including any edits made during the failed PATCH.
-        const data =
-            copyOf === undefined
-                ? { name }
-                : {
-                      name,
-                      items: this.items().map((item, index) => ({ ...mapShoppingListItemToDto(item, index), id: null })),
-                  };
         this.isLoading.set(true);
         this.shoppingListService
-            .create(data)
+            .create(data ?? { name: explicitName ?? this.buildNewListName() })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: list => {
-                    if (copyOf !== undefined) {
-                        this.finishDeletedDraft(copyOf.id);
+                    if (deletedDraftId !== undefined) {
+                        this.finishDeletedDraft(deletedDraftId);
                     }
                     this.overviewLoadError.set(false);
                     this.creating.set(false);
@@ -473,6 +499,7 @@ export class ShoppingListFacade {
         const toast = this.toastService.open(message, {
             key: `shopping-remove-${listId}`,
             icon: 'delete',
+            messageLines: 2,
             action: this.translateService.instant('SHOPPING_LIST.UNDO_REMOVE'),
         });
         // A keyed toast is refreshed in place when several items are removed in succession.
@@ -732,7 +759,7 @@ export class ShoppingListFacade {
         }
         if (request.conflict) {
             this.discardPendingSave();
-            this.pendingSelection = null;
+            this.pendingSelection.set(null);
             this.conflictListId.set(null);
         }
         this.applyList(list);
@@ -861,18 +888,13 @@ export class ShoppingListFacade {
                         this.saveQueue.scheduleIfPending();
                     } else {
                         this.applyList(list, submittedItems);
-                        const selection = this.pendingSelection;
-                        this.pendingSelection = null;
-                        if (selection !== null) {
-                            this.loadListById(entityId<'shopping-list'>(selection));
-                        }
                     }
                     finishSave(true);
                 },
                 error: (error: unknown) => {
                     this.isSaving.set(false);
                     this.pendingSave = false;
-                    this.pendingSelection = null;
+                    this.pendingSelection.set(null);
                     this.pendingCreate.set(false);
                     this.requestedCreateName = undefined;
                     this.saveQueue.restore();
@@ -906,7 +928,7 @@ export class ShoppingListFacade {
         this.conflictListId.set(listId);
         this.saveError.set(false);
         this.pendingSave = false;
-        this.pendingSelection = null;
+        this.pendingSelection.set(null);
         this.pendingCreate.set(false);
         this.requestedCreateName = undefined;
         if (this.list()?.id === listId) {
@@ -929,7 +951,9 @@ export class ShoppingListFacade {
         const current = this.list();
         if (current !== null && this.canResolveDeletedDraft(current.id)) {
             this.dismissRemoval();
-            this.performCreate(current);
+            // Keep checkmarks and edits made during the failed PATCH, but not the deleted list's item IDs.
+            const items = this.items().map((item, index) => ({ ...mapShoppingListItemToDto(item, index), id: null }));
+            this.performCreate({ name: current.name, items }, current.id);
         }
     }
 

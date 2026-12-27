@@ -5461,6 +5461,22 @@
                 },
                 "type": "object"
             },
+            "NotificationOverviewHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "items": {
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "unreadCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "NotificationPreferencesHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -29724,16 +29740,6 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
-                            },
-                            "text/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
-                                }
-                            },
-                            "text/plain": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
-                                }
                             }
                         },
                         "description": "Forbidden"
@@ -29908,16 +29914,6 @@
                     "403": {
                         "content": {
                             "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
-                                }
-                            },
-                            "text/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
-                                }
-                            },
-                            "text/plain": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
@@ -38315,6 +38311,72 @@
                 "tags": ["Notifications"]
             }
         },
+        "/api/v{version}/notifications/overview": {
+            "get": {
+                "operationId": "getNotificationsOverview",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationOverviewHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationOverviewHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationOverviewHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["Notifications"]
+            }
+        },
         "/api/v{version}/notifications/preferences": {
             "get": {
                 "operationId": "getNotificationsPreferences",
@@ -45275,6 +45337,14 @@
                         "schema": {
                             "maxLength": 100,
                             "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "IncludeBodyMetrics",
+                        "schema": {
+                            "default": true,
+                            "type": "boolean"
                         }
                     },
                     {

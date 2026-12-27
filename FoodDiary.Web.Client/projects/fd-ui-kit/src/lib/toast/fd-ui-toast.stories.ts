@@ -11,6 +11,7 @@ const labels = {
     retry: 'Simulate a failed water entry',
     success: 'Save breakfast',
     long: 'Add a recipe to favorites',
+    limited: 'Remove a shopping list item',
     progress: 'Show daily progress',
     queue: 'Show two notifications',
 };
@@ -74,6 +75,14 @@ class ToastExampleComponent {
                 this.toast.success('Oatmeal with blueberries and almonds added to favorites', { duration: 6000 });
                 break;
             }
+            case 'limited': {
+                this.actionable = this.toast.open('Removed “Whole grain oatmeal with blueberries, dried apricots and toasted almonds”', {
+                    messageLines: 2,
+                    icon: 'delete',
+                    action: 'Undo',
+                });
+                break;
+            }
             case 'progress': {
                 this.toast.success('Today 850 / 2,000 kcal', {
                     progress: { value: 850, max: 2000, label: 'Daily calorie goal' },
@@ -123,5 +132,6 @@ export const Undo: Story = { args: { scenario: 'undo' } };
 export const Retry: Story = { args: { scenario: 'retry' } };
 export const Confirmation: Story = { args: { scenario: 'success' } };
 export const LongMessage: Story = { args: { scenario: 'long', theme: 'dark', uiStyle: 'classic' } };
+export const TwoLineMessage: Story = { args: { scenario: 'limited' } };
 export const DailyProgress: Story = { args: { scenario: 'progress', theme: 'leaf' } };
 export const Queue: Story = { args: { scenario: 'queue' } };

@@ -83,14 +83,16 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
             .Distinct()
             .CountAsync(cancellationToken);
 
-        List<UserAdminReadModel> recentUsers = await users.AsNoTracking()
-            .Where(user => user.Id != SystemContentOwner.Id && user.DeletedAt == null)
-            .OrderByDescending(user => user.CreatedOnUtc)
-            .ThenBy(user => user.Id)
-            .Take(recentLimit)
-            .AsSingleQuery()
-            .Select(UserAdministrationQuery.Projection)
-            .ToListAsync(cancellationToken);
+        List<UserAdminReadModel> recentUsers = recentLimit == 0
+            ? []
+            : await users.AsNoTracking()
+                .Where(user => user.Id != SystemContentOwner.Id && user.DeletedAt == null)
+                .OrderByDescending(user => user.CreatedOnUtc)
+                .ThenBy(user => user.Id)
+                .Take(recentLimit)
+                .AsSingleQuery()
+                .Select(UserAdministrationQuery.Projection)
+                .ToListAsync(cancellationToken);
 
         return (
             userCounts?.TotalUsers ?? 0,

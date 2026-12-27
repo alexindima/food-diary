@@ -71,6 +71,8 @@ export class ShoppingListPageComponent {
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly approvedDepartureId = signal<number | undefined>(undefined);
     private readonly itemsPanel = viewChild(ShoppingListItemsPanelComponent);
+    private readonly flushingEdits = signal(0);
+    protected readonly amountEditingBlocked = computed(() => this.facade.isChangingList() || this.flushingEdits() > 0);
     protected readonly hasUnsavedChanges = computed(() => this.facade.hasUnsavedChanges() || this.itemsPanel()?.hasDraftAmount() === true);
 
     protected readonly isDeparting = computed(() => {
@@ -90,6 +92,9 @@ export class ShoppingListPageComponent {
     );
     protected readonly saveError = this.facade.saveError;
     protected readonly conflictListId = this.facade.conflictListId;
+    protected readonly repeatBlocked = computed(
+        () => this.amountEditingBlocked() || this.isItemWorkspaceBusy() || this.conflictListId() !== null,
+    );
     protected readonly isCreating = this.facade.isCreating;
     protected readonly initialPage = this.facade.initialPage;
     protected readonly lists = this.facade.navigationLists;
@@ -135,7 +140,7 @@ export class ShoppingListPageComponent {
             return false;
         }
         const navigationId = this.router.currentNavigation()?.id;
-        const canLeave = await this.facade.saveBeforeLeaveAsync();
+        const canLeave = await this.flushEditsAsync();
         if (canLeave) {
             this.approvedDepartureId.set(navigationId);
         }
@@ -166,6 +171,16 @@ export class ShoppingListPageComponent {
     // Commit to the current list before the facade decides whether it needs to wait for an autosave.
     private commitDraftAmount(): boolean {
         return this.itemsPanel()?.commitDraftAmount() ?? true;
+    }
+
+    // Ordinary autosaves stay interactive. Only guard the draft while an action waits for a stable list.
+    private async flushEditsAsync(): Promise<boolean> {
+        this.flushingEdits.update(count => count + 1);
+        try {
+            return await this.facade.saveBeforeLeaveAsync();
+        } finally {
+            this.flushingEdits.update(count => count - 1);
+        }
     }
 
     protected selectList(id: ShoppingListId): void {
@@ -244,9 +259,21 @@ export class ShoppingListPageComponent {
         });
     }
 
-    protected mergeDuplicates(): void {
+    private canApplyBulkAction(listId: ShoppingListId): boolean {
+        return !this.destroyRef.destroyed && !this.isLoading() && !this.facade.isChangingList() && this.list()?.id === listId;
+    }
+
+    protected async mergeDuplicatesAsync(): Promise<void> {
         const listId = this.list()?.id;
-        if (listId === undefined || this.isSaving() || this.isLoading()) {
+        const amountChanged = this.itemsPanel()?.hasDraftAmount();
+        if (listId === undefined || this.isSaving() || this.isLoading() || !this.commitDraftAmount()) {
+            return;
+        }
+        // Wait for the just-edited quantity so its own autosave cannot invalidate the preview.
+        if (amountChanged === true && !(await this.flushEditsAsync())) {
+            return;
+        }
+        if (!this.canApplyBulkAction(listId)) {
             return;
         }
         const expected = this.items();
@@ -349,15 +376,28 @@ export class ShoppingListPageComponent {
         change();
     }
 
+    protected async repeatPurchasesAsync(): Promise<void> {
+        const listId = this.list()?.id;
+        if (listId === undefined || this.repeatBlocked() || !this.commitDraftAmount()) {
+            return;
+        }
+        if (this.facade.hasUnsavedChanges() && !(await this.flushEditsAsync())) {
+            return;
+        }
+        if (this.canApplyBulkAction(listId)) {
+            this.facade.repeatPurchases(listId);
+        }
+    }
+
     protected async clearPurchasedAsync(): Promise<void> {
         const current = this.list();
-        if (current === null || !this.canClearPurchased()) {
+        if (current === null || !this.canClearPurchased() || !this.commitDraftAmount()) {
             return;
         }
-        if (this.facade.hasUnsavedChanges() && !(await this.facade.saveBeforeLeaveAsync())) {
+        if (this.facade.hasUnsavedChanges() && !(await this.flushEditsAsync())) {
             return;
         }
-        if (this.destroyRef.destroyed || this.isCreating() || this.list()?.id !== current.id) {
+        if (!this.canApplyBulkAction(current.id)) {
             return;
         }
         const ids = this.items()

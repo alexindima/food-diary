@@ -31,8 +31,8 @@ sources:
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
 | WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs:4` |
 | WeeklyCheckIn | `Notifications.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:9` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:5` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommandHandler.cs:4` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommandHandler.cs:5` |
 
 ## Source Areas
 
@@ -51,6 +51,7 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 - `GET /api/v{version:apiVersion}/weekly-check-in/analyses`
 - `GET /api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}`
 - `PUT /api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}/viewed`
+- `DELETE /api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}`
 
 ## Boundary Health
 

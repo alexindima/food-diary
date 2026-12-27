@@ -703,7 +703,8 @@ public sealed class TelegramBotWorkerTests {
             logger ?? NullLogger<TelegramBotWorker>.Instance,
             httpClientFactory,
             FixedTime,
-            new TelegramReplyQueue(FixedTime, NullLogger<TelegramReplyQueue>.Instance));
+            new TelegramReplyQueue(FixedTime, NullLogger<TelegramReplyQueue>.Instance),
+            new TelegramOperationSignal());
 
     private static readonly DateTimeOffset FixedNow = new(2026, 7, 1, 8, 0, 0, TimeSpan.Zero);
     private static readonly TimeProvider FixedTime = new FixedTimeProvider();

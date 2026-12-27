@@ -53,6 +53,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
         int processed = await provider.GetRequiredService<INotificationWebPushOutboxProcessor>().ProcessDueAsync(3);
 
         Assert.Equal(1, probe.HistoryReads);
+        Assert.Equal(1, probe.MessageLookups); // Only the second turn for the user with two messages.
         Assert.Equal(competingClaim ? 2 : 3, processed);
         NotificationId[] expected = competingClaim ? [peer.Id, second.Id] : [first.Id, peer.Id, second.Id];
         Assert.Equal(expected, delivered);
@@ -68,6 +69,7 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
     private sealed class WebPushHistoryProbe(Func<CancellationToken, Task> beforeFirstClaim) : DbCommandInterceptor {
         private bool _claimed;
         public int HistoryReads { get; private set; }
+        public int MessageLookups { get; private set; }
 
         public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
@@ -75,6 +77,11 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
             if (command.CommandText.Contains("MAX(", StringComparison.OrdinalIgnoreCase) &&
                 command.CommandText.Contains("LastAttemptOnUtc", StringComparison.Ordinal)) {
                 HistoryReads++;
+            } else if (command.CommandText.Contains("NotificationWebPushOutbox", StringComparison.Ordinal) &&
+                command.CommandText.Contains("NextAttemptOnUtc", StringComparison.Ordinal) &&
+                command.CommandText.Contains("LIMIT 1", StringComparison.OrdinalIgnoreCase) &&
+                command.CommandText.Contains("ORDER BY", StringComparison.OrdinalIgnoreCase)) {
+                MessageLookups++;
             }
             if (!_claimed && command.CommandText.Contains("FOR UPDATE SKIP LOCKED", StringComparison.Ordinal)) {
                 _claimed = true;

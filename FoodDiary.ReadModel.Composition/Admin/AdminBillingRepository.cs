@@ -245,6 +245,20 @@ public sealed partial class AdminBillingRepository(ICompositionReadContext conte
         DateTime fromUtc,
         DateTime toUtc,
         CancellationToken cancellationToken = default) {
+        IReadOnlyList<AdminBillingRevenueCurrencyReadModel> currencies = await GetRevenueCurrenciesAsync(fromUtc, toUtc, cancellationToken);
+        int renewalRecords = await context.BillingPayments.AsNoTracking().CountAsync(payment =>
+            payment.Kind == BillingPaymentKinds.Renewal && (payment.OccurredAtUtc ?? payment.CreatedOnUtc) >= fromUtc &&
+            (payment.OccurredAtUtc ?? payment.CreatedOnUtc) < toUtc, cancellationToken);
+        int cancellations = await context.BillingSubscriptions.AsNoTracking().CountAsync(subscription =>
+            subscription.CancelAtPeriodEnd && subscription.CurrentPeriodEndUtc >= fromUtc && subscription.CurrentPeriodEndUtc < toUtc,
+            cancellationToken);
+        return new AdminBillingRevenueSummaryReadModel(fromUtc, toUtc, currencies, renewalRecords, cancellations);
+    }
+
+    public async Task<IReadOnlyList<AdminBillingRevenueCurrencyReadModel>> GetRevenueCurrenciesAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        CancellationToken cancellationToken = default) {
         var rows = await context.BillingPayments
             .AsNoTracking()
             .Where(payment =>
@@ -287,16 +301,7 @@ public sealed partial class AdminBillingRepository(ICompositionReadContext conte
             .OrderBy(row => row.Currency)
             .ToListAsync(cancellationToken);
 
-        int renewalRecords = await context.BillingPayments.AsNoTracking().CountAsync(payment =>
-            payment.Kind == BillingPaymentKinds.Renewal && (payment.OccurredAtUtc ?? payment.CreatedOnUtc) >= fromUtc &&
-            (payment.OccurredAtUtc ?? payment.CreatedOnUtc) < toUtc, cancellationToken);
-        int cancellations = await context.BillingSubscriptions.AsNoTracking().CountAsync(subscription =>
-            subscription.CancelAtPeriodEnd && subscription.CurrentPeriodEndUtc >= fromUtc && subscription.CurrentPeriodEndUtc < toUtc,
-            cancellationToken);
-        return new AdminBillingRevenueSummaryReadModel(
-            fromUtc,
-            toUtc,
-            [.. rows.Select(row => new AdminBillingRevenueCurrencyReadModel(
+        return [.. rows.Select(row => new AdminBillingRevenueCurrencyReadModel(
                 row.Currency,
                 row.Gross,
                 row.Refunds,
@@ -307,7 +312,7 @@ public sealed partial class AdminBillingRepository(ICompositionReadContext conte
                 row.Tax,
                 row.PaddleFees,
                 row.PaddleEarnings,
-                row.EarningsTrackedPayments))], renewalRecords, cancellations);
+                row.EarningsTrackedPayments))];
     }
 
     private static int GetSkipCount(AdminBillingListFilter filter) =>

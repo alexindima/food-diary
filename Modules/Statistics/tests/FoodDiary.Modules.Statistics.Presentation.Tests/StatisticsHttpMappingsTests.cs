@@ -58,6 +58,8 @@ public sealed class StatisticsHttpMappingsTests {
         var httpQuery = new GetStatisticsSummaryHttpQuery(from, to, 7, new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31));
 
         GetStatisticsSummaryQuery query = httpQuery.ToSummaryQuery(userId);
+        Assert.True(query.IncludeBodyMetrics);
+        Assert.False((httpQuery with { IncludeBodyMetrics = false }).ToSummaryQuery(userId).IncludeBodyMetrics);
 
         Assert.Multiple(
             () => Assert.Equal(userId, query.UserId),

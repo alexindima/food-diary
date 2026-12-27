@@ -6,6 +6,8 @@ using FoodDiary.Modules.Dashboard.Application.Models;
 using FoodDiary.Modules.Dashboard.Application.Services;
 using FoodDiary.Modules.DailyAdvices.Contracts.Queries.GetDailyAdvice;
 using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalories;
+using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalorieTotals;
+using FoodDiary.Modules.Exercises.Contracts.Models;
 using FoodDiary.Modules.Cycles.Contracts.Queries.GetCurrentCycle;
 using FoodDiary.Modules.Cycles.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -93,6 +95,30 @@ public sealed class DashboardCalendarTests {
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Context_WithoutTdee_OnlyReadsTheSelectedDayWhenExerciseIsVisible(bool includeExercise) {
+        var user = User.Create("sections@example.com", "hash");
+        var date = new DateTime(2026, 10, 25, 0, 0, 0, DateTimeKind.Utc);
+        var request = new DashboardSnapshotRequest(user.Id.Value, date, DateTo: null, "en", 7, 1, 10,
+            Sections: DashboardSnapshotSections.All with { IncludeExercise = includeExercise, IncludeTdee = false },
+            UserContext: new DashboardUserContextModel(user.Id.Value, user.DashboardLayoutJson,
+                user.DesiredWeightKg, user.DesiredWaistCm, user.HydrationGoal, user.WaterGoal, user.ProteinTarget,
+                user.FatTarget, user.CarbTarget, user.FiberTarget, default), TimeZoneId: "Europe/Berlin");
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(Arg.Any<ReadExerciseCaloriesQuery>(), CancellationToken.None).Returns(250d);
+        var loader = new DashboardSectionDataLoader(sender, Substitute.For<IDashboardUserContextService>(), Substitute.For<IDashboardReadService>());
+        DashboardBuildContext context = ResultAssert.Success(await loader.CreateBuildContextAsync(request, CancellationToken.None));
+
+        ExerciseCalorieTotals totals = await loader.LoadCaloriesBurnedAsync(context, CancellationToken.None);
+
+        Assert.Null(context.Calendar.AnalysisDateFrom);
+        Assert.Equal(includeExercise ? 250 : 0, totals.Day);
+        await sender.Received(includeExercise ? 1 : 0).Send(Arg.Is<ReadExerciseCaloriesQuery>(query => query.DateUtc == date), CancellationToken.None);
+        await sender.DidNotReceive().Send(Arg.Any<ReadExerciseCalorieTotalsQuery>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
     [MemberData(nameof(CalendarCases))]
     public async Task Context_SeparatesCalendarDateFromInstant_AndForwardsDateToSections(string zoneId, string dateText) {
         var day = DateOnly.ParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -115,10 +141,16 @@ public sealed class DashboardCalendarTests {
         Assert.Equal(date.AddDays(-29), context.Calendar.TrendDateFrom);
         Assert.Equal(1, context.PeriodDays);
         await loader.LoadAdviceAsync(context, cancellation.Token);
-        await loader.LoadCaloriesBurnedAsync(context, cancellation.Token);
+        Assert.Equal(date.AddDays(-28), context.Calendar.AnalysisDateFrom);
+        sender.Send(Arg.Any<ReadExerciseCalorieTotalsQuery>(), cancellation.Token).Returns(new ExerciseCalorieTotals(220, 520));
+        ExerciseCalorieTotals totals = await loader.LoadCaloriesBurnedAsync(context, cancellation.Token);
+        Assert.Equal(220, totals.Day);
+        Assert.Equal(520, totals.Period);
         await loader.LoadCycleAsync(request, context, cancellation.Token);
         await sender.Received(1).Send(Arg.Is<GetDailyAdviceQuery>(query => query.Date == date), cancellation.Token);
-        await sender.Received(1).Send(Arg.Is<ReadExerciseCaloriesQuery>(query => query.DateUtc == date), cancellation.Token);
+        await sender.Received(1).Send(Arg.Is<ReadExerciseCalorieTotalsQuery>(query =>
+            query.UserId == user.Id && query.DateFrom == date.AddDays(-28) && query.DateTo == date), cancellation.Token);
+        await sender.DidNotReceive().Send(Arg.Any<ReadExerciseCaloriesQuery>(), Arg.Any<CancellationToken>());
         await sender.Received(1).Send(Arg.Is<GetCurrentCycleQuery>(query => query.CurrentDate == day), cancellation.Token);
     }
 }

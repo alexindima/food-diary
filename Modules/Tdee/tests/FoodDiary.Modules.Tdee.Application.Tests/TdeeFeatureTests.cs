@@ -4,10 +4,8 @@ using System.Globalization;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseCalories;
-using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseEntries;
-using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseEntries;
-using FoodDiary.Modules.Exercises.Domain.Entities.Tracking;
+using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseCalorieTotals;
+using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalorieTotals;
 using FoodDiary.Testing;
 using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Models;
@@ -40,8 +38,8 @@ public class TdeeFeatureTests {
         IReadOnlyList<WeightEntryModel> weights = [
             new(Guid.NewGuid(), user.Id.Value, Today.AddDays(-60), 80),
         ];
-        sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult(weights));
-        sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
+        sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(
+            call => Task.FromResult<IReadOnlyList<WeightEntryModel>>(call.Arg<ReadWeightEntriesQuery>().DateFrom is null ? weights : []));
         var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, CreateStatisticsReadService(),
             new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
 
@@ -151,8 +149,8 @@ public class TdeeFeatureTests {
         sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>())
             .Returns(call => Task.FromResult<IReadOnlyList<WeightEntryModel>>(
                 call.Arg<ReadWeightEntriesQuery>().Limit == 1 ? [weights[^1]] : weights));
-        sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
+        sender.Send(Arg.Any<ReadExerciseCalorieTotalsQuery>(), Arg.Any<CancellationToken>())
+            .Returns(new ExerciseCalorieTotals(100, 1400));
         IReadOnlyList<MealDailyCalories> buckets = [
             .. Enumerable.Range(0, nutritionDays - 1).Select(day => new MealDailyCalories(start.AddDays(day), 2100)),
             new(end.AddDays(-1), 0),
@@ -181,8 +179,86 @@ public class TdeeFeatureTests {
         Assert.Equal(2, tracking.WeightCounts[7]);
         Assert.Equal(1, tracking.WeightCounts[^1]);
         Assert.Equal(weights.Count, tracking.WeightCounts.Sum());
-        Assert.Equal(nutritionDays == 14 ? 2100d : null, result.Value.AdaptiveTdee);
+        Assert.Equal(nutritionDays == 14 ? 2200d : null, result.Value.AdaptiveTdee);
+        await sender.Received(1).Send(Arg.Any<ReadWeightEntriesQuery>(), CancellationToken.None);
+        await sender.Received(nutritionDays == 14 ? 1 : 0).Send(
+            Arg.Is<ReadExerciseCalorieTotalsQuery>(query => query.UserId == user.Id && query.DateFrom == start && query.DateTo == end),
+            CancellationToken.None);
         Assert.Equal(nutritionDays == 14 ? 14 : 0, result.Value.DataDaysUsed);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task GetTdeeInsight_ReusesEvenAnEmptySnapshotAndExcludesProfileFallbackFromTracking(int count) {
+        var user = User.Create("snapshot@example.com", "hash");
+        ISender sender = Substitute.For<ISender>();
+        IUserTdeeProfileReadService profiles = CreateProfileService(user);
+        var day = DateOnly.FromDateTime(Today);
+        TdeeWeightSample[] samples = count switch {
+            0 => [],
+            1 => [new(Today.AddDays(-35), 75)],
+            _ => [new(Today.AddDays(-28), 70), new(Today.AddDays(-7), 70), new(Today.AddDays(-7), 70), new(Today, 70)],
+        };
+        var request = new GetTdeeInsightQuery(user.Id.Value, day, "Europe/Berlin") {
+            Measurements = new TdeeMeasurementSnapshot(user.Id.Value, day, samples, 1400),
+        };
+        MealDailyCalories[] calories = [.. Enumerable.Range(0, 14).Select(index => new MealDailyCalories(Today.AddDays(-index), 1900))];
+        var handler = new GetTdeeInsightQueryHandler(profiles, sender, CreateStatisticsReadService(calories),
+            new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
+
+        TdeeInsightModel insight = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+
+        Assert.Empty(sender.ReceivedCalls());
+        double? expectedWeight = count == 0 ? null : samples[^1].WeightKg;
+        await profiles.Received(1).GetTdeeProfileWithWeightAsync(user.Id, expectedWeight, CancellationToken.None);
+        TdeeTrackingModel tracking = Assert.IsType<TdeeTrackingModel>(insight.Tracking);
+        Assert.Equal(count == 4 ? 4 : 0, tracking.WeightCounts.Sum());
+        Assert.Equal(count == 4 ? 2 : 0, tracking.WeightCounts[21]);
+        Assert.Equal(count == 4 ? 2000d : null, insight.AdaptiveTdee);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetTdeeInsight_RejectsMeasurementsFromAnotherUserOrDay(bool otherUser) {
+        var user = User.Create("wrong-snapshot@example.com", "hash");
+        var day = DateOnly.FromDateTime(Today);
+        var request = new GetTdeeInsightQuery(user.Id.Value, day) {
+            Measurements = new TdeeMeasurementSnapshot(
+                otherUser ? Guid.NewGuid() : user.Id.Value, otherUser ? day : day.AddDays(-1), [], 0),
+        };
+        IUserTdeeProfileReadService profiles = CreateProfileService(user);
+        GetTdeeInsightQueryHandler handler = CreateHandler(
+            profileService: profiles, currentUserAccessService: CreateCurrentUserAccessService(user));
+
+        Result<TdeeInsightModel> response = await handler.Handle(request, CancellationToken.None);
+
+        ResultAssert.Failure(response);
+        Assert.Equal("Validation.Invalid", response.Error.Code);
+        Assert.Empty(profiles.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(13, false)]
+    [InlineData(14, true)]
+    public async Task GetTdeeInsight_ReadsExerciseTotalsOnlyWhenWeightSpanQualifies(int span, bool eligible) {
+        var user = User.Create("weight-span@example.com", "hash");
+        ISender sender = Substitute.For<ISender>();
+        var day = DateOnly.FromDateTime(Today);
+        var request = new GetTdeeInsightQuery(user.Id.Value, day) {
+            Measurements = new TdeeMeasurementSnapshot(user.Id.Value, day,
+                [new(Today.AddDays(-span), 70), new(Today.AddDays(-3), 70), new(Today, 70)], ExerciseCalories: null),
+        };
+        MealDailyCalories[] calories = [.. Enumerable.Range(0, 14).Select(index => new MealDailyCalories(Today.AddDays(-index), 2000))];
+        var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, CreateStatisticsReadService(calories),
+            new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
+
+        TdeeInsightModel insight = ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+
+        Assert.Equal(eligible ? 2000d : null, insight.AdaptiveTdee);
+        await sender.Received(eligible ? 1 : 0).Send(Arg.Any<ReadExerciseCalorieTotalsQuery>(), CancellationToken.None);
     }
 
     [Fact]
@@ -217,13 +293,12 @@ public class TdeeFeatureTests {
         DateTime to = TimeZoneInfo.ConvertTimeToUtc(day.AddDays(1).ToDateTime(TimeOnly.MinValue), zone).AddTicks(-1);
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<WeightEntryModel>>([]));
-        sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
         IMealDailyCalorieReadService nutrition = CreateStatisticsReadService();
         var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, nutrition, new StubDateTimeProvider(), CreateCurrentUserAccessService(user), CreateCalendar());
         using var cancellation = new CancellationTokenSource();
         ResultAssert.Success(await handler.Handle(new GetTdeeInsightQuery(user.Id.Value, day, zoneId), cancellation.Token));
         await sender.Received(1).Send(Arg.Is<ReadWeightEntriesQuery>(q => q.DateFrom == date.AddDays(-28) && q.DateTo == date), cancellation.Token);
-        await sender.Received(1).Send(Arg.Is<ReadExerciseEntriesQuery>(q => q.DateFrom == date.AddDays(-28) && q.DateTo == date), cancellation.Token);
+        await sender.DidNotReceive().Send(Arg.Any<ReadExerciseCalorieTotalsQuery>(), Arg.Any<CancellationToken>());
         await nutrition.Received(1).GetDailyCaloriesAsync(user.Id, from, to, cancellation.Token, Arg.Is<TimeZoneInfo>(z => string.Equals(z.Id, zoneId, StringComparison.Ordinal)));
     }
 
@@ -237,7 +312,6 @@ public class TdeeFeatureTests {
         calendar.GetTimeZoneAsync(user.Id, CancellationToken.None).Returns(zone);
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<ReadWeightEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<WeightEntryModel>>([]));
-        sender.Send(Arg.Any<ReadExerciseEntriesQuery>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<IReadOnlyList<ExerciseEntryModel>>([]));
         IMealDailyCalorieReadService nutrition = CreateStatisticsReadService();
         var handler = new GetTdeeInsightQueryHandler(CreateProfileService(user), sender, nutrition, new StubDateTimeProvider(), CreateCurrentUserAccessService(user), calendar);
         DateOnly? selectedDay = standalone ? null : DateOnly.FromDateTime(Today);
@@ -250,7 +324,7 @@ public class TdeeFeatureTests {
         DateTime to = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(today.AddDays(1), DateTimeKind.Unspecified), expectedZone).AddTicks(-1);
         await calendar.Received(standalone ? 1 : 0).GetTimeZoneAsync(user.Id, CancellationToken.None);
         await sender.Received(1).Send(Arg.Is<ReadWeightEntriesQuery>(q => q.DateFrom == null && q.DateTo == today), CancellationToken.None);
-        await sender.Received(1).Send(Arg.Is<ReadExerciseEntriesQuery>(q => q.DateTo == today), CancellationToken.None);
+        await sender.DidNotReceive().Send(Arg.Any<ReadExerciseCalorieTotalsQuery>(), Arg.Any<CancellationToken>());
         await nutrition.Received(1).GetDailyCaloriesAsync(user.Id, from, to, CancellationToken.None, expectedZone);
     }
 
@@ -262,7 +336,8 @@ public class TdeeFeatureTests {
             profileService ?? CreateProfileService(user: null),
             RequestTestSender.Route(
                 (RequestTestSender.Create(new ReadWeightEntriesQueryHandler(CreateWeightEntryRepository())), [typeof(ReadWeightEntriesQuery)]),
-                (CreateExerciseEntryReadService(), [typeof(ReadExerciseEntriesQuery)])),
+                (RequestTestSender.Create(new ReadExerciseCalorieTotalsQueryHandler(Substitute.For<IExerciseEntryReadRepository>())),
+                    [typeof(ReadExerciseCalorieTotalsQuery)])),
             statisticsReadService ?? CreateStatisticsReadService(),
             new StubDateTimeProvider(),
             currentUserAccessService ?? CreateCurrentUserAccessService(user: null),
@@ -345,19 +420,6 @@ public class TdeeFeatureTests {
             .GetDailyCaloriesAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>(), Arg.Any<TimeZoneInfo>())
             .Returns(Task.FromResult(Result.Failure<IReadOnlyList<MealDailyCalories>>(error)));
         return service;
-    }
-
-    private static IExerciseEntryRepository CreateExerciseEntryRepository() {
-        IExerciseEntryRepository repository = Substitute.For<IExerciseEntryRepository>();
-        repository
-            .GetByDateRangeAsync(Arg.Any<UserId>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<ExerciseEntry>>([]));
-        return repository;
-    }
-
-    private static ISender CreateExerciseEntryReadService() {
-        IExerciseEntryRepository repository = CreateExerciseEntryRepository();
-        return RequestTestSender.Create(new ReadExerciseEntriesQueryHandler(repository), new ReadExerciseCaloriesQueryHandler(repository));
     }
 
     [ExcludeFromCodeCoverage]

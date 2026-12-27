@@ -28,14 +28,14 @@ sources:
 | --- | --- | --- |
 | Dashboard | `BodyMetrics.Contracts` | `Modules/Dashboard/Application/Services/DashboardBodyMapper.cs:3` |
 | Dashboard | `Cycles.Contracts` | `Modules/Dashboard/Application/Services/DashboardCycleProjection.cs:1` |
-| Dashboard | `DailyAdvices.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:12` |
+| Dashboard | `DailyAdvices.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:14` |
 | Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:2` |
 | Dashboard | `Exercises.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:2` |
-| Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:3` |
+| Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:5` |
 | Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:3` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
 | Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:3` |
-| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:16` |
+| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:18` |
 | Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:12` |
 | Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:4` |
 

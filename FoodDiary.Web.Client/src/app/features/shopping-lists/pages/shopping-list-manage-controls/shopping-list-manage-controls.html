@@ -25,9 +25,9 @@
                             #renameInput
                             class="shopping-list__list-card-rename-input"
                             enterkeyhint="done"
-                            maxlength="128"
                             fdUiFocusSelect
                             type="text"
+                            [maxLength]="maxNameLength"
                             [fdUiFocusWhen]="true"
                             [value]="renameDraft()"
                             [attr.aria-label]="'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate"
@@ -131,6 +131,9 @@
                         variant="ghost"
                         fill="text"
                         class="shopping-list__list-tab"
+                        fdUiHintPosition="right"
+                        [fdUiHint]="tabHints()[$index] ?? null"
+                        [fdUiHintDisabled]="isBusy()"
                         [fullWidth]="true"
                         [stretchContent]="true"
                         [class.shopping-list__list-tab--active]="list.id === selectedListId()"
@@ -143,7 +146,7 @@
                             <span class="shopping-list__nav-icon"
                                 ><fd-ui-icon size="sm" [name]="list.completed ? 'task_alt' : 'shopping_bag'"
                             /></span>
-                            <span class="shopping-list__tab-name">{{ list.name }}</span>
+                            <span #tabName class="shopping-list__tab-name">{{ list.name }}</span>
                             <span
                                 class="shopping-list__tab-count"
                                 [class.shopping-list__tab-count--done]="list.completed"

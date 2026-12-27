@@ -73,6 +73,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/cycles/current', createResponse: () => null },
     { path: '/tdee', createResponse: createTdeeInsight },
     { path: '/usda/daily-micronutrients', createResponse: createDailyMicronutrients },
+    { path: '/notifications/overview', createResponse: () => ({ items: [], unreadCount: 2 }) },
     { path: '/notifications/unread-count', createResponse: () => ({ count: 2 }) },
     { path: '/notifications', createResponse: () => [] },
     {

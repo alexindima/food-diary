@@ -132,6 +132,10 @@
         color: var(--fd-color-accent);
     }
     &__tab-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
         overflow-wrap: anywhere;
         min-width: 0;
     }

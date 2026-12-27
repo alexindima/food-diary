@@ -74,7 +74,7 @@ export class NotificationService {
     private notificationsReloadRequested = false;
     private sessionOwner = this.readSessionOwner();
     private sessionVersion = 0;
-    private readonly unreadCountRequest = signal<{ session: number } | undefined>(undefined);
+    private readonly unreadCountRequest = signal<{ session: number; countRevision: number } | undefined>(undefined);
     private readonly unreadCountResource = rxResource({
         params: this.unreadCountRequest,
         stream: ({ params, abortSignal }) =>
@@ -88,29 +88,44 @@ export class NotificationService {
                 .pipe(
                     map(value => requireSdkFields(value, ['count'])),
                     tap(response => {
-                        if (!abortSignal.aborted && this.isCurrentSession(params.session) && this.unreadCountRequest() === params) {
+                        if (
+                            !abortSignal.aborted &&
+                            this.isCurrentSession(params.session) &&
+                            this.unreadCountRequest() === params &&
+                            this.unreadCountRevision === params.countRevision
+                        ) {
                             this.setServerUnreadCount(response.count);
                         }
                     }),
                 ),
     });
-    private readonly notificationsRequest = signal<{ session: number } | undefined>(undefined);
+    private readonly notificationsRequest = signal<{ session: number; countRevision: number } | undefined>(undefined);
     private readonly notificationsResource = rxResource({
         params: this.notificationsRequest,
         stream: ({ params, abortSignal }) =>
             this.sdk.client
-                .getNotifications({ version: this.sdk.version }, 'body', false, sdkRequestOptions(undefined, this.silentLoadingContext))
+                .getNotificationsOverview(
+                    { version: this.sdk.version },
+                    'body',
+                    false,
+                    sdkRequestOptions(undefined, this.silentLoadingContext),
+                )
                 .pipe(
-                    map(values => values.map(notificationFromSdk)),
-                    tap(notifications => {
+                    map(value => requireSdkFields(value, ['items', 'unreadCount'])),
+                    map(({ items, unreadCount }) => ({ items: items.map(notificationFromSdk), unreadCount })),
+                    tap(({ items, unreadCount }) => {
                         if (
                             !abortSignal.aborted &&
                             this.notificationsRequest() === params &&
                             this.isCurrentSession(params.session) &&
                             !this.notificationsReloadRequested
                         ) {
-                            this.notifications.set(notifications);
+                            this.notifications.set(items);
                             this.notificationsLoaded.set(true);
+                            // A newer SignalR count can arrive while this snapshot is in flight.
+                            if (this.unreadCountRevision === params.countRevision) {
+                                this.setServerUnreadCount(unreadCount);
+                            }
                         }
                     }),
                     finalize(() => {
@@ -147,6 +162,12 @@ export class NotificationService {
             return;
         }
 
+        if (this.notificationsLoading()) {
+            if (options.supersedePending === true) {
+                this.notificationsReloadRequested = true;
+            }
+            return;
+        }
         if (
             (untracked(this.unreadCountResource.isLoading) && options.supersedePending !== true) ||
             (this.unreadCountLoaded() && options.force !== true)
@@ -155,7 +176,7 @@ export class NotificationService {
         }
 
         this.unreadCountResource.set(undefined);
-        this.unreadCountRequest.set({ session });
+        this.unreadCountRequest.set({ session, countRevision: this.unreadCountRevision });
     }
 
     public readState(): NotificationState {
@@ -355,14 +376,14 @@ export class NotificationService {
         this.setServerUnreadCount(count);
     }
 
-    public notifyNotificationsChanged(options: { supersedePending?: boolean } = {}): void {
+    public notifyNotificationsChanged(): void {
         this.synchronizeSession();
         if (this.sessionOwner === null) {
             return;
         }
         this.notificationsChangedVersion.update(version => version + 1);
         this.readStateChanged.next();
-        this.refreshNotifications(options);
+        this.refreshNotifications({ supersedePending: true });
     }
 
     private setServerUnreadCount(count: number): void {
@@ -375,11 +396,10 @@ export class NotificationService {
     private acknowledgeReadState({ refreshCount, refreshFeed }: { refreshCount: boolean; refreshFeed?: boolean }): void {
         // Reads started before the successful write may still contain the previous unread state.
         // A count received during the write may already include it, so reconcile from the server.
-        if (refreshCount || untracked(this.unreadCountResource.isLoading)) {
-            this.fetchUnreadCount({ force: true, supersedePending: true });
-        }
         if (refreshFeed === true || this.notificationsLoading()) {
             this.refreshNotifications({ supersedePending: true });
+        } else if (refreshCount || untracked(this.unreadCountResource.isLoading)) {
+            this.fetchUnreadCount({ force: true, supersedePending: true });
         }
         this.readStateChanged.next();
     }
@@ -390,9 +410,12 @@ export class NotificationService {
             return;
         }
 
+        // The overview supersedes any badge-only request for this account.
+        this.unreadCountRequest.set(undefined);
+        this.unreadCountResource.set(undefined);
         this.notificationsRequested.set(true);
         this.notificationsLoading.set(true);
-        this.notificationsRequest.set({ session });
+        this.notificationsRequest.set({ session, countRevision: this.unreadCountRevision });
     }
 
     private readSessionOwner(): string | null {

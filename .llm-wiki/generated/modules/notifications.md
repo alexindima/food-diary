@@ -52,6 +52,12 @@ Source: `Modules/Notifications/Presentation/Controllers/AdminNotificationsContro
 
 - `POST /api/v{version:apiVersion}/admin/users/{id:guid}/notifications/test`
 
+### NotificationOverviewController
+
+Source: `Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs`
+
+- `GET /api/v{version:apiVersion}/notifications/overview`
+
 ### NotificationPushController
 
 Source: `Modules/Notifications/Presentation/Controllers/NotificationPushController.cs`

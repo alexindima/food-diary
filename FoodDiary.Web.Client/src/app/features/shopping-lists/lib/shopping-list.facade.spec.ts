@@ -78,6 +78,60 @@ describe('ShoppingListFacade navigation and consolidation', () => {
     });
 });
 
+describe('ShoppingListFacade repeat purchases', () => {
+    const milk = {
+        id: entityId<'shopping-list-item'>('milk'),
+        shoppingListId: entityId<'shopping-list'>('list-1'),
+        productId: entityId<'product'>('product-1'),
+        name: 'Milk',
+        amount: 1.5,
+        unit: MeasurementUnit.ML,
+        category: 'Dairy',
+        aisle: 'Chilled',
+        note: 'Whole milk',
+        isChecked: true,
+        checkedOnUtc: utcInstant('2026-01-01T01:00:00Z'),
+        sortOrder: 1,
+    };
+
+    it('refuses to repeat an empty, incomplete, stale or conflicted list', () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        facade.initialize();
+        TestBed.tick();
+        facade.repeatPurchases(list.id);
+        facade.items.set([{ ...milk, isChecked: false }]);
+        facade.repeatPurchases(list.id);
+        facade.items.set([milk]);
+        facade.repeatPurchases(entityId<'shopping-list'>('other'));
+        facade.conflictListId.set(list.id);
+        facade.repeatPurchases(list.id);
+        expect(shoppingListService.create).not.toHaveBeenCalled();
+    });
+
+    it('preserves product details, ignores a double click and leaves the source intact on failure', () => {
+        const { facade, list, shoppingListService, toastService } = setupShoppingListFacade();
+        const creating = new Subject<ShoppingList>();
+        shoppingListService.create.mockReturnValueOnce(creating);
+        facade.initialize();
+        TestBed.tick();
+        facade.items.set([milk]);
+        facade.repeatPurchases(list.id);
+        facade.repeatPurchases(list.id);
+        const { shoppingListId, ...details } = milk;
+        expect(shoppingListService.create).toHaveBeenCalledExactlyOnceWith({
+            name: 'Main list (2)',
+            items: [{ ...details, id: null, isChecked: false, checkedOnUtc: null }],
+        });
+        creating.error(new Error('Offline'));
+        expect(toastService.error).toHaveBeenCalledWith('SHOPPING_LIST.CREATE_ERROR');
+        expect(facade.list()?.id).toBe(shoppingListId);
+        expect(facade.items()).toEqual([milk]);
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.isCreating()).toBe(false);
+        expect(shoppingListService.update).not.toHaveBeenCalled();
+    });
+});
+
 describe('ShoppingListFacade loading and selection', () => {
     it('refreshes a known list name and totals from its detail response without moving it in the directory', () => {
         const { facade, list, shoppingListService } = setupShoppingListFacade();

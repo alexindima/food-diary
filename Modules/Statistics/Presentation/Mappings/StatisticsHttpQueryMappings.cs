@@ -14,7 +14,7 @@ public static class StatisticsHttpQueryMappings {
 
     extension(GetStatisticsSummaryHttpQuery query) {
         public GetStatisticsSummaryQuery ToSummaryQuery(Guid userId) {
-            return new GetStatisticsSummaryQuery(userId, query.DateFrom, query.DateTo, query.QuantizationDays, query.BodyDateFrom, query.BodyDateTo, query.TimeZoneId);
+            return new GetStatisticsSummaryQuery(userId, query.DateFrom, query.DateTo, query.QuantizationDays, query.BodyDateFrom, query.BodyDateTo, query.TimeZoneId, query.IncludeBodyMetrics);
         }
     }
 }

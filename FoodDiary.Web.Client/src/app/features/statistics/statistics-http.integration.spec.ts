@@ -81,6 +81,8 @@ it('loads measurements and calendar goals with the current report even when comp
     harness.detectChanges();
     const prev = request(http);
     expect(prev.request.params.get('bodyDateFrom')).toBe('2025-10-23');
+    expect(current.request.params.get('includeBodyMetrics')).not.toBe('false');
+    expect(prev.request.params.get('includeBodyMetrics')).toBe('false');
     const overview = harness.routeNativeElement?.querySelector('fd-statistics-overview-card');
     assert.exists(overview);
     expect(overview.textContent).toContain('STATISTICS.PANELS.COMPARISON_LOADING');

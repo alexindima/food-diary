@@ -28,13 +28,13 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "4788d4a55018dacc36c9b92f7c72353f11404e6837f871222a7906dedede0302",
-          "reviewReason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries."
+          "sha256": "757a4c0541dfbfff20bc79541b32b174bed15716089f1fcebb3255c34a9eacf4",
+          "reviewReason": "Reviewed the weekly nutrition rollout and erasure sections in the backend module map. They remain under WeeklyCheckIn and the existing index points to the correct backend ownership and recovery references."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
           "sha256": "17b4c64ede3735b49315c992bddf0b04dda1486e068db1f6c577e8d24a36f490",
-          "reviewReason": "The backend module map and observability baseline still point to the canonical weekly ownership and AI signals. Navigation in the root index remains accurate."
+          "reviewReason": "Reviewed the weekly nutrition rollout and erasure sections in the backend module map. They remain under WeeklyCheckIn and the existing index points to the correct backend ownership and recovery references."
         },
         {
           "path": "docs/backend/PRODUCTION_RUNTIME_DIAGNOSTICS.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries.",
-      "baseRef": "515ed76ab3",
-      "gitHead": "bb24c344c4cadb8535a05f7aa54ee595b85482f2",
-      "reviewedAtUtc": "2026-12-27T20:31:59.3315940Z"
+      "reason": "Reviewed the weekly nutrition rollout and erasure sections in the backend module map. They remain under WeeklyCheckIn and the existing index points to the correct backend ownership and recovery references.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:31:52.9443848Z"
     },
     {
       "pageId": "module.frontend",
@@ -75,7 +75,7 @@
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
           "sha256": "be0d4a4c33c69b84e378ad67db2bd0ba3282c5203614b7ae9c971c0ec4513c65",
-          "reviewReason": "Reviewed the weekly history and detail endpoints, mark-viewed operation and notification preference in the merged user and bot specifications. SDK ownership and regeneration paths are unchanged."
+          "reviewReason": "Verified the generated user SDK includes the weekly history, report, deletion and viewed operations alongside the notification overview and statistics options. The adapter still owns date and status mapping. No client generation workflow changed."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "b5737d71598cfda910a61d0af1818c9d010dc9578c99f506ab04c50d3492699a",
-          "reviewReason": "Reviewed the weekly history and detail endpoints, mark-viewed operation and notification preference in the merged user and bot specifications. SDK ownership and regeneration paths are unchanged."
+          "sha256": "3cf631bea78980a57a2409f5c4bf2bab62b8992545ea1ee500770ffc187f731e",
+          "reviewReason": "Verified the generated user SDK includes the weekly history, report, deletion and viewed operations alongside the notification overview and statistics options. The adapter still owns date and status mapping. No client generation workflow changed."
         }
       ],
-      "reason": "Reviewed the weekly history and detail endpoints, mark-viewed operation and notification preference in the merged user and bot specifications. SDK ownership and regeneration paths are unchanged.",
-      "baseRef": "4de60d86b0",
-      "gitHead": "ae14417a506f0d524a5719672e1ac92921b093d7",
-      "reviewedAtUtc": "2026-12-27T19:53:19.5295526Z"
+      "reason": "Verified the generated user SDK includes the weekly history, report, deletion and viewed operations alongside the notification overview and statistics options. The adapter still owns date and status mapping. No client generation workflow changed.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:31:54.0695390Z"
     },
     {
       "pageId": "module.mail-services",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "4788d4a55018dacc36c9b92f7c72353f11404e6837f871222a7906dedede0302",
-          "reviewReason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries."
+          "sha256": "757a4c0541dfbfff20bc79541b32b174bed15716089f1fcebb3255c34a9eacf4",
+          "reviewReason": "Checked the pilot dates, recovery and erasure guidance added to the backend module map. Weekly delivery stays in the notification feed and web push pipeline with no new mail service ownership or client integration."
         }
       ],
-      "reason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries.",
-      "baseRef": "515ed76ab3",
-      "gitHead": "bb24c344c4cadb8535a05f7aa54ee595b85482f2",
-      "reviewedAtUtc": "2026-12-27T20:32:00.4110141Z"
+      "reason": "Checked the pilot dates, recovery and erasure guidance added to the backend module map. Weekly delivery stays in the notification feed and web push pipeline with no new mail service ownership or client integration.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:31:54.5904501Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -132,12 +132,12 @@
         {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "The manifest and module map register the weekly analysis projects with the existing hosts. The primary backend ownership and discovery instructions remain accurate."
+          "reviewReason": "The module map describes the pilot admission floor, bounded rotating sweeps and deletion while preserving the established WeeklyCheckIn ownership. Claims stay in persistence and owner operations route through the application."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "4788d4a55018dacc36c9b92f7c72353f11404e6837f871222a7906dedede0302",
-          "reviewReason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries."
+          "sha256": "757a4c0541dfbfff20bc79541b32b174bed15716089f1fcebb3255c34a9eacf4",
+          "reviewReason": "The module map describes the pilot admission floor, bounded rotating sweeps and deletion while preserving the established WeeklyCheckIn ownership. Claims stay in persistence and owner operations route through the application."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries.",
-      "baseRef": "515ed76ab3",
-      "gitHead": "bb24c344c4cadb8535a05f7aa54ee595b85482f2",
-      "reviewedAtUtc": "2026-12-27T20:32:01.0025177Z"
+      "reason": "The module map describes the pilot admission floor, bounded rotating sweeps and deletion while preserving the established WeeklyCheckIn ownership. Claims stay in persistence and owner operations route through the application.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:31:55.1999633Z"
     },
     {
       "pageId": "system.architecture",
@@ -173,17 +173,17 @@
         {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "fcacfe99b9ec0d2c515705a7c6e55467ae4a7e3718fc29bc67f62fd089ed39fa",
-          "reviewReason": "Reviewed the WeeklyCheckIn dependency graph against the merged access contract and producer-owned AI and notification contracts. The monitoring projection adds no project reference or foreign writes."
+          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "34e7cb5f21006345523d4a07fd995a4ef5a7b216c0e0310d96ec23ae7a6153eb",
-          "reviewReason": "Reviewed the WeeklyCheckIn dependency graph against the merged access contract and producer-owned AI and notification contracts. The monitoring projection adds no project reference or foreign writes."
+          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "4788d4a55018dacc36c9b92f7c72353f11404e6837f871222a7906dedede0302",
-          "reviewReason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries."
+          "sha256": "757a4c0541dfbfff20bc79541b32b174bed15716089f1fcebb3255c34a9eacf4",
+          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -193,13 +193,13 @@
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "462cddcba0b13b2265df3d4de31dcf25e8e18bbd0967f2d15dda4b283a76adaf",
-          "reviewReason": "Reviewed the WeeklyCheckIn dependency graph against the merged access contract and producer-owned AI and notification contracts. The monitoring projection adds no project reference or foreign writes."
+          "reviewReason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries."
         }
       ],
-      "reason": "The module map adds weekly pilot configuration and recovery instructions. No changes to module ownership, mail transport, top-level navigation or the referenced architecture boundaries.",
-      "baseRef": "515ed76ab3",
-      "gitHead": "bb24c344c4cadb8535a05f7aa54ee595b85482f2",
-      "reviewedAtUtc": "2026-12-27T20:32:13.7821657Z"
+      "reason": "Checked the module map against the merged scheduler, AI request handlers, user coverage reader and notification outbox. The updated pilot and retention rules keep the existing module transaction and provider boundaries.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:31:55.7283849Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -454,33 +454,58 @@
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "dd71c24119ee7eeecf85bf537e1bb8017fe7d2d6621336a32e51b0cd9d28b538",
+      "pageSha256": "4c69dc9e1daed05e4b489c01b7b86cb73398b0cdb5f590a6ca42ecbbd75cd1fc",
       "sources": [
         {
+          "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+          "sha256": "63649506475a896dd7647500b2727a18c3b173863024e3bcee4af5092451cc4f",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+        },
+        {
+          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+          "sha256": "4c37cd6668ecfef07682ce946ad029f86fab464ec8683b360066c51cb4c687d2",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+        },
+        {
+          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisProcessingJob.cs",
+          "sha256": "c66bc0db18c628eed012734ef8d226bacd99fab44bee0057920a1ff91d4af8cb",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+        },
+        {
+          "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
+          "sha256": "89e291578d7693e720eb4caea6b1fd9a775de5457aab8e88e9b31895c44b8000",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+        },
+        {
+          "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+          "sha256": "b37757c02c15e9cd6c5244a039ff7dd7ed8080609db84e717fd317ee60407e83",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+        },
+        {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
-          "sha256": "f4ab2fecd20c884943b3966b6a446458fefff4ef257dda9e66b81dcedd1db58d",
-          "reviewReason": "Updated weekly topology with the cohort controls and 15-minute deferral. Scheduler, processor and notification sender retain their existing ticks, leases and owner checks."
+          "sha256": "7637cd9246a45f53a6daeccb1c6fbed8bef9a3b4477b036e3a49413c639a11b7",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         },
         {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
-          "sha256": "56858daf9c90b8d8bf6e826b7ad451522d8f6efb126e7d234e1349e9befa8e9f",
-          "reviewReason": "Updated weekly topology with the cohort controls and 15-minute deferral. Scheduler, processor and notification sender retain their existing ticks, leases and owner checks."
+          "sha256": "17ae9ad3aaa9404f9f7007702b0549ac77e601c4ccf03dbf5762b9045477b999",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         },
         {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
-          "sha256": "4f57e57a083f15e64485bc8265a4a129840c4eae51fbccc4fbbcd8c04dd14a51",
-          "reviewReason": "Updated weekly topology with the cohort controls and 15-minute deferral. Scheduler, processor and notification sender retain their existing ticks, leases and owner checks."
+          "sha256": "fed7388996eb71f11db5593ab7b95f0167eb45ada77cda9f0cf6fb266f3fecd2",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         },
         {
           "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
-          "sha256": "6fefad681a2821d1b9a255cf941ab0f5496b47a0fd63ecdc084ada5a5a60fa7f",
-          "reviewReason": "Updated weekly topology with the cohort controls and 15-minute deferral. Scheduler, processor and notification sender retain their existing ticks, leases and owner checks."
+          "sha256": "2e5ff0b261563ac8c5fe6f8ed8086ed07a4b670eefffd32d2c41d59f9a25022f",
+          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         }
       ],
-      "reason": "Updated weekly topology with the cohort controls and 15-minute deferral. Scheduler, processor and notification sender retain their existing ticks, leases and owner checks.",
-      "baseRef": "515ed76ab3",
-      "gitHead": "26f41178f9c7bee872296f236ab1eac13db9b9d9",
-      "reviewedAtUtc": "2026-12-27T20:34:21.5459290Z"
+      "reason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:31:56.2731575Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -597,14 +622,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "440c68bb0641b9fca28cb23fa61e05ab774920022d4251a14d42abbce3e84885",
-          "reviewReason": "Verified the merged OpenAPI snapshot includes the weekly reporting operations from earlier stages. Stage seven adds no HTTP operation and uses the same snapshot workflow."
+          "sha256": "1a750bd71dce2df628acd95d99554f9002e6e1868b886724bc247bb35df78637",
+          "reviewReason": "Compared the merged full OpenAPI snapshot with the weekly routes and generated SDK. Deletion adds a DELETE operation for an existing owner report path. History, detail and viewed operations coexist with notification overview and optional statistics parameters. The compatibility procedure still applies."
         }
       ],
-      "reason": "Verified the merged OpenAPI snapshot includes the weekly reporting operations from earlier stages. Stage seven adds no HTTP operation and uses the same snapshot workflow.",
-      "baseRef": "4de60d86b0",
-      "gitHead": "ae14417a506f0d524a5719672e1ac92921b093d7",
-      "reviewedAtUtc": "2026-12-27T19:53:28.0024826Z"
+      "reason": "Compared the merged full OpenAPI snapshot with the weekly routes and generated SDK. Deletion adds a DELETE operation for an existing owner report path. History, detail and viewed operations coexist with notification overview and optional statistics parameters. The compatibility procedure still applies.",
+      "baseRef": "b2dd7603b4",
+      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
+      "reviewedAtUtc": "2026-12-27T21:32:03.3309888Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

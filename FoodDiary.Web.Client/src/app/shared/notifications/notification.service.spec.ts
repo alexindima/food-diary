@@ -130,24 +130,40 @@ describe('NotificationService loading', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
 
-        const req = httpMock.expectOne(baseUrl);
+        const req = httpMock.expectOne(`${baseUrl}/overview`);
         expect(req.request.method).toBe('GET');
         expect(req.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
-        req.flush([
-            {
-                id: 'n1',
-                type: 'info',
-                title: 'Title',
-                body: null,
-                targetUrl: null,
-                referenceId: null,
-                isRead: false,
-                createdAtUtc: '2026-01-01T00:00:00Z',
-            },
-        ]);
+        req.flush({
+            items: [
+                {
+                    id: 'n1',
+                    type: 'info',
+                    title: 'Title',
+                    body: null,
+                    targetUrl: null,
+                    referenceId: null,
+                    isRead: false,
+                    createdAtUtc: '2026-01-01T00:00:00Z',
+                },
+            ],
+            unreadCount: UNREAD_COUNT_INITIAL,
+        });
 
         expect(service.notificationsLoaded()).toBe(true);
+        expect(service.unreadCount()).toBe(UNREAD_COUNT_INITIAL);
+        httpMock.expectNone(`${baseUrl}/unread-count`);
         expect(service.notifications()).toHaveLength(1);
+    });
+
+    it('preserves a newer realtime count while applying an in-flight feed', () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        const pending = httpMock.expectOne(`${baseUrl}/overview`);
+        service.updateCount(UNREAD_COUNT_FORCED);
+        pending.flush({ items: [], unreadCount: 0 });
+
+        expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
+        expect(service.notificationsLoaded()).toBe(true);
     });
 
     it('should update unread count when fetchUnreadCount succeeds', () => {
@@ -219,11 +235,26 @@ describe('NotificationService loading errors', () => {
         expect(service.unreadCount()).toBe(0);
     });
 
+    it('retains both parts of the last overview if the replacement is missing a count', () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        const item = { ...notificationForSession('Current'), type: 'info' };
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ items: [item], unreadCount: 1 });
+
+        service.refreshNotifications();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ items: [] });
+
+        expect(service.unreadCount()).toBe(1);
+        expect(service.notifications().map(notification => notification.title)).toEqual(['Current']);
+        expect(service.notificationsLoading()).toBe(false);
+    });
+
     it('should allow retry after notifications loading fails', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
 
-        const failedReq = httpMock.expectOne(baseUrl);
+        const failedReq = httpMock.expectOne(`${baseUrl}/overview`);
         failedReq.flush(null, { status: 500, statusText: 'Server Error' });
 
         expect(service.notificationsLoaded()).toBe(false);
@@ -232,9 +263,9 @@ describe('NotificationService loading errors', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
 
-        const retryReq = httpMock.expectOne(baseUrl);
+        const retryReq = httpMock.expectOne(`${baseUrl}/overview`);
         expect(retryReq.request.method).toBe('GET');
-        retryReq.flush([]);
+        retryReq.flush({ items: [], unreadCount: 0 });
 
         expect(service.notificationsLoaded()).toBe(true);
     });
@@ -273,14 +304,14 @@ describe('NotificationService acknowledgement refresh', () => {
     it('discards a pre-click feed and reloads it after the pending read finishes', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const stale = httpMock.expectOne(baseUrl);
-        service.notifyNotificationsChanged({ supersedePending: true });
+        const stale = httpMock.expectOne(`${baseUrl}/overview`);
+        service.notifyNotificationsChanged();
         TestBed.tick();
-        stale.flush([notificationForSession('Clicked notification')]);
+        stale.flush({ items: [notificationForSession('Clicked notification')], unreadCount: 1 });
         expect(service.notifications(), 'a pre-click feed must not restore an unread notification').toEqual([]);
         TestBed.tick();
-        const fresh = httpMock.expectOne(baseUrl);
-        fresh.flush([{ ...notificationForSession('Clicked notification'), isRead: true }]);
+        const fresh = httpMock.expectOne(`${baseUrl}/overview`);
+        fresh.flush({ items: [{ ...notificationForSession('Clicked notification'), isRead: true }], unreadCount: 0 });
         expect(requiredItem(service.notifications(), 0).isRead).toBe(true);
     });
 });
@@ -293,7 +324,7 @@ describe('NotificationService session ownership', () => {
         expect(service.readState()).toMatchObject({ unreadCount: UNREAD_COUNT_INITIAL, loaded: true });
         authService.getUserId.mockReturnValue('user-b');
         expect(service.readState()).toMatchObject({ unreadCount: null, items: [], loaded: false, requested: false });
-        httpMock.expectNone(baseUrl);
+        httpMock.expectNone(`${baseUrl}/overview`);
         httpMock.expectNone(`${baseUrl}/unread-count`);
     });
 
@@ -301,8 +332,8 @@ describe('NotificationService session ownership', () => {
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const oldCount = httpMock.expectOne(`${baseUrl}/unread-count`);
-        const oldList = httpMock.expectOne(baseUrl);
+        httpMock.expectNone(`${baseUrl}/unread-count`);
+        const oldList = httpMock.expectOne(`${baseUrl}/overview`);
 
         if (boundary === 'authentication') {
             sessionEvents.notifyAuthenticated();
@@ -314,10 +345,8 @@ describe('NotificationService session ownership', () => {
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const currentCount = httpMock.expectOne(`${baseUrl}/unread-count`);
-        const currentList = httpMock.expectOne(baseUrl);
+        const currentList = httpMock.expectOne(`${baseUrl}/overview`);
 
-        expect(oldCount.cancelled).toBe(true);
         expect(oldList.cancelled).toBe(true);
 
         expect(service.unreadCount()).toBe(0);
@@ -328,10 +357,9 @@ describe('NotificationService session ownership', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
         httpMock.expectNone(`${baseUrl}/unread-count`);
-        httpMock.expectNone(baseUrl);
+        httpMock.expectNone(`${baseUrl}/overview`);
 
-        currentCount.flush({ count: UNREAD_COUNT_FORCED });
-        currentList.flush([notificationForSession('Current session')]);
+        currentList.flush({ items: [notificationForSession('Current session')], unreadCount: UNREAD_COUNT_FORCED });
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
         expect(requiredItem(service.notifications(), 0).title).toBe('Current session');
@@ -343,18 +371,17 @@ describe('NotificationService session ownership', () => {
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const oldCount = httpMock.expectOne(`${baseUrl}/unread-count`);
-        const oldList = httpMock.expectOne(baseUrl);
+        const oldList = httpMock.expectOne(`${baseUrl}/overview`);
 
         sessionEvents.notifySessionEnded();
         sessionEvents.notifyAuthenticated();
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: UNREAD_COUNT_FORCED });
-        httpMock.expectOne(baseUrl).flush([notificationForSession('Relogged-in session')]);
+        httpMock
+            .expectOne(`${baseUrl}/overview`)
+            .flush({ items: [notificationForSession('Relogged-in session')], unreadCount: UNREAD_COUNT_FORCED });
 
-        expect(oldCount.cancelled).toBe(true);
         expect(oldList.cancelled).toBe(true);
 
         expect(service.unreadCount()).toBe(UNREAD_COUNT_FORCED);
@@ -388,13 +415,11 @@ describe('NotificationService mutation session ownership', () => {
         service.notifyNotificationsChanged();
         service.fetchUnreadCount({ force: true });
         TestBed.tick();
-        const pendingList = httpMock.expectOne(baseUrl);
-        const pendingCount = httpMock.expectOne(`${baseUrl}/unread-count`);
+        const pendingList = httpMock.expectOne(`${baseUrl}/overview`);
 
         sessionEvents.notifySessionEnded();
         authService.isAuthenticated.mockReturnValue(false);
         expect(pendingList.cancelled).toBe(true);
-        expect(pendingCount.cancelled).toBe(true);
 
         expect(service.notifications()).toEqual([]);
         expect(service.unreadCount()).toBe(0);
@@ -404,7 +429,7 @@ describe('NotificationService mutation session ownership', () => {
         service.ensureNotificationsLoaded();
         service.fetchUnreadCount();
         TestBed.tick();
-        httpMock.expectNone(baseUrl);
+        httpMock.expectNone(`${baseUrl}/overview`);
         httpMock.expectNone(`${baseUrl}/unread-count`);
     });
 });
@@ -430,25 +455,20 @@ describe('NotificationService read acknowledgement ordering', () => {
         const unreadResponse = unread.map(item => ({ ...item, type: 'info' }));
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        httpMock.expectOne(baseUrl).flush(unreadResponse);
-        service.updateCount(unread.length);
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ items: unreadResponse, unreadCount: unread.length });
 
         service.fetchUnreadCount({ force: true });
         service.refreshNotifications();
         TestBed.tick();
-        const staleCount = httpMock.expectOne(`${baseUrl}/unread-count`);
-        const staleFeed = httpMock.expectOne(baseUrl);
+        const staleFeed = httpMock.expectOne(`${baseUrl}/overview`);
 
         const write = action === 'one' ? service.markAsRead(first.id) : service.markAllRead();
         write.subscribe();
         httpMock.expectOne(`${baseUrl}/${action === 'one' ? `${first.id}/read` : 'read-all'}`).flush(null);
 
-        // Try delivering the older replies before Angular starts the replacement requests.
-        if (!staleCount.cancelled) {
-            staleCount.flush({ count: unread.length });
-        }
+        // Try delivering the older overview before Angular starts the replacement request.
         if (!staleFeed.cancelled) {
-            staleFeed.flush(unreadResponse);
+            staleFeed.flush({ items: unreadResponse, unreadCount: unread.length });
         }
         const remaining = action === 'one' ? 1 : 0;
         const acknowledged = [
@@ -460,8 +480,9 @@ describe('NotificationService read acknowledgement ordering', () => {
 
         TestBed.tick();
         const newest = { ...notificationForSession('New notification'), id: entityId<'notification'>('n3') };
-        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: remaining + 1 });
-        httpMock.expectOne(baseUrl).flush([newest, ...acknowledged].map(item => ({ ...item, type: 'info' })));
+        httpMock
+            .expectOne(`${baseUrl}/overview`)
+            .flush({ items: [newest, ...acknowledged].map(item => ({ ...item, type: 'info' })), unreadCount: remaining + 1 });
         expect(service.unreadCount()).toBe(remaining + 1);
         expect(service.notifications()).toEqual([newest, ...acknowledged]);
     });
@@ -601,15 +622,14 @@ describe('NotificationService new notifications during a bulk read', () => {
         TestBed.tick();
         const refreshed = [newest, ...previous.map(item => ({ ...item, isRead: true }))];
         const response = refreshed.map(item => ({ ...item, type: 'info' }));
-        httpMock.expectOne(baseUrl).flush(response);
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ items: response, unreadCount: 1 });
         write.flush(null);
 
-        expect(service.unreadCount()).toBe(incomingCount ?? previous.length);
+        expect(service.unreadCount()).toBe(1);
         expect(service.notifications()).toEqual(refreshed);
 
         TestBed.tick();
-        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: 1 });
-        httpMock.expectOne(baseUrl).flush(response);
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ items: response, unreadCount: 1 });
         expect(service.unreadCount()).toBe(1);
         expect(service.notifications()).toEqual(refreshed);
     });
@@ -628,7 +648,7 @@ describe('NotificationService new notifications during a bulk read', () => {
         expect(service.notifications()).toEqual([{ ...original, isRead: true }]);
         TestBed.tick();
         httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: 1 });
-        httpMock.expectNone(baseUrl);
+        httpMock.expectNone(`${baseUrl}/overview`);
     });
 
     it('reconciles the badge if only a feed request is pending when the write succeeds', () => {
@@ -638,17 +658,16 @@ describe('NotificationService new notifications during a bulk read', () => {
         service.updateCount(1);
         service.refreshNotifications();
         TestBed.tick();
-        const staleFeed = httpMock.expectOne(baseUrl);
+        const staleFeed = httpMock.expectOne(`${baseUrl}/overview`);
 
         service.markAllRead().subscribe();
         httpMock.expectOne(`${baseUrl}/read-all`).flush(null);
-        staleFeed.flush([{ ...original, type: 'info' }]);
+        staleFeed.flush({ items: [{ ...original, type: 'info' }], unreadCount: 1 });
         expect(service.notifications()).toEqual([{ ...original, isRead: true }]);
 
         TestBed.tick();
         const refreshed = [newest, { ...original, isRead: true }];
-        httpMock.expectOne(baseUrl).flush(refreshed.map(item => ({ ...item, type: 'info' })));
-        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: 1 });
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ items: refreshed.map(item => ({ ...item, type: 'info' })), unreadCount: 1 });
         expect(service.notifications()).toEqual(refreshed);
         expect(service.unreadCount()).toBe(1);
     });
@@ -868,9 +887,9 @@ describe('NotificationService settings endpoints', () => {
         TestBed.tick();
 
         expect(service.notificationsChangedVersion()).toBe(1);
-        const req = httpMock.expectOne(baseUrl);
+        const req = httpMock.expectOne(`${baseUrl}/overview`);
         expect(req.request.method).toBe('GET');
-        req.flush([]);
+        req.flush({ items: [], unreadCount: 0 });
     });
 });
 
@@ -1013,10 +1032,13 @@ describe('NotificationService scheduling and acknowledgement contracts', () => {
         const unrelated = { ...notificationForSession('Unopened notification'), id: entityId<'notification'>('n2') };
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        httpMock.expectOne(baseUrl).flush([
-            { ...marked, type: 'info' },
-            { ...unrelated, type: 'info' },
-        ]);
+        httpMock.expectOne(`${baseUrl}/overview`).flush({
+            items: [
+                { ...marked, type: 'info' },
+                { ...unrelated, type: 'info' },
+            ],
+            unreadCount: 2,
+        });
         service.updateCount(2);
 
         const pending = firstValueFrom(service.markAsRead(marked.id));
@@ -1043,7 +1065,7 @@ describe('NotificationService events before an owner is established', () => {
             expect(service.unreadCount()).toBe(0);
             expect(service.notifications()).toEqual([]);
             expect(readStateChanged).not.toHaveBeenCalled();
-            httpMock.expectNone(baseUrl);
+            httpMock.expectNone(`${baseUrl}/overview`);
             httpMock.expectNone(`${baseUrl}/unread-count`);
         } finally {
             subscription.unsubscribe();
@@ -1054,15 +1076,15 @@ describe('NotificationService events before an owner is established', () => {
         authService.getUserId.mockReturnValue(null);
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const unowned = httpMock.expectOne(baseUrl);
+        const unowned = httpMock.expectOne(`${baseUrl}/overview`);
         authService.getUserId.mockReturnValue('user-a');
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const account = httpMock.expectOne(baseUrl);
+        const account = httpMock.expectOne(`${baseUrl}/overview`);
 
         expect(unowned.cancelled).toBe(true);
         expect(service.notifications()).toEqual([]);
-        account.flush([{ ...notificationForSession('Account notification'), type: 'info' }]);
+        account.flush({ items: [{ ...notificationForSession('Account notification'), type: 'info' }], unreadCount: 1 });
 
         expect(service.notifications().map(item => item.title)).toEqual(['Account notification']);
     });
@@ -1070,13 +1092,13 @@ describe('NotificationService events before an owner is established', () => {
     it('isolates an impersonated feed from the same account’s earlier ordinary request', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const ordinary = httpMock.expectOne(baseUrl);
+        const ordinary = httpMock.expectOne(`${baseUrl}/overview`);
         authService.isImpersonating.mockReturnValue(true);
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const impersonated = httpMock.expectOne(baseUrl);
+        const impersonated = httpMock.expectOne(`${baseUrl}/overview`);
 
-        impersonated.flush([{ ...notificationForSession('Current session notification'), type: 'info' }]);
+        impersonated.flush({ items: [{ ...notificationForSession('Current session notification'), type: 'info' }], unreadCount: 1 });
         expect(ordinary.cancelled).toBe(true);
 
         expect(service.notifications().map(item => item.title)).toEqual(['Current session notification']);

@@ -147,7 +147,7 @@ public sealed class SharedIdentityContextIntegrationTests(PostgresDatabaseFixtur
             Assert.True(await provider.GetRequiredService<ITelegramAssertionReplayGuard>().TryConsumeAsync("synthetic assertion", assertionDate.AddMinutes(5), assertionDate));
             Assert.NotNull(await provider.GetRequiredService<ITelegramOperationStore>().RegisterAsync(123, 1, user.Id, 0, "synthetic operation", CancellationToken.None));
             ITelegramOperationStore operations = provider.GetRequiredService<ITelegramOperationStore>();
-            TelegramOperationId operationId = Assert.Single(await operations.ListReadyAsync(123, CancellationToken.None));
+            TelegramOperationId operationId = Assert.Single((await operations.ListReadyAsync(123, CancellationToken.None)).Ids);
             TelegramOperationLease? lease = await operations.AcquireAsync(123, operationId, CancellationToken.None);
             Assert.NotNull(lease);
             Assert.True(await operations.CheckpointAsync(123, operationId, lease.LeaseId, "checkpoint", completed: true, DateTime.UtcNow, CancellationToken.None));

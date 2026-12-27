@@ -14,8 +14,7 @@ using FoodDiary.Modules.Products.Application.Models;
 using FluentValidation.Results;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Models;
-using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavoriteProductOverview;
+using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavoriteProductIds;
 
 namespace FoodDiary.Modules.Products.Application.Tests;
 
@@ -23,8 +22,8 @@ public partial class ProductsFeatureTests {
 
     private static ISender CreateProductFavoritesSender() {
         ISender sender = Substitute.For<ISender>();
-        sender.Send(Arg.Any<ReadFavoriteProductOverviewQuery>(), Arg.Any<CancellationToken>())
-            .Returns(new FavoriteProductOverviewModel([], [], 0));
+        sender.Send(Arg.Any<ReadFavoriteProductIdsQuery>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<ProductId, Guid>());
         return sender;
     }
 
@@ -34,14 +33,9 @@ public partial class ProductsFeatureTests {
         Product favoriteProduct = CreateProduct(user.Id, "Favorite oats");
         Product ordinaryProduct = CreateProduct(user.Id, "Ordinary oats");
         var favoriteId = Guid.NewGuid();
-        var favorite = new FavoriteProductModel(Id: favoriteId, ProductId: favoriteProduct.Id.Value, Name: null,
-            CreatedAtUtc: DateTime.UtcNow, ProductName: favoriteProduct.Name, Brand: null, Barcode: null,
-            Comment: null, ImageUrl: null, CaloriesPerBase: 80, ProteinsPerBase: 5, FatsPerBase: 2,
-            CarbsPerBase: 10, FiberPerBase: 1, AlcoholPerBase: 0, QualityScore: 50, QualityGrade: "C",
-            IsOwnedByCurrentUser: true, BaseUnit: "G", PreferredPortionAmount: 100, DefaultPortionAmount: 100);
         ISender sender = CreateProductFavoritesSender();
-        sender.Send(Arg.Any<ReadFavoriteProductOverviewQuery>(), Arg.Any<CancellationToken>())
-            .Returns(new FavoriteProductOverviewModel([favorite], [], 1));
+        sender.Send(Arg.Any<ReadFavoriteProductIdsQuery>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<ProductId, Guid> { [favoriteProduct.Id] = favoriteId });
         var snapshots = new TestReadSnapshot();
         var handler = new GetProductsQueryHandler(
             new OverviewProductReadService([(favoriteProduct, 0), (ordinaryProduct, 0)]),
@@ -60,8 +54,8 @@ public partial class ProductsFeatureTests {
             () => Assert.Equal(favoriteId, favoriteItem.FavoriteProductId),
             () => Assert.False(ordinaryItem.IsFavorite),
             () => Assert.Null(ordinaryItem.FavoriteProductId));
-        await sender.Received(1).Send(Arg.Is<ReadFavoriteProductOverviewQuery>(query =>
-            query.UserId == user.Id && query.PreviewLimit == 0 && query.ProductIds.Count == 2 &&
+        await sender.Received(1).Send(Arg.Is<ReadFavoriteProductIdsQuery>(query =>
+            query.UserId == user.Id && query.ProductIds.Count == 2 &&
             query.ProductIds.Contains(favoriteProduct.Id) && query.ProductIds.Contains(ordinaryProduct.Id)), snapshots.ReadToken);
     }
 

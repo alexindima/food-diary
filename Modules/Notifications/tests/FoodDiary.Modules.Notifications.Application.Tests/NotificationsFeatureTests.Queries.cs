@@ -1,3 +1,5 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationOverview;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
@@ -16,6 +18,57 @@ using FoodDiary.Modules.Notifications.Application.Models;
 namespace FoodDiary.Modules.Notifications.Application.Tests;
 
 public partial class NotificationsFeatureTests {
+    [ExcludeFromCodeCoverage]
+    private sealed class OverviewSnapshot : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+    }
+
+    [Fact]
+    public async Task GetNotificationOverview_RejectsAnotherOwnerBeforeReadingTheFeed() {
+        INotificationUserContextService contexts = Substitute.For<INotificationUserContextService>();
+        contexts.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new NotificationUserContext(UserId.New(), HasPassword: true, Language: "en")));
+        INotificationReadModelRepository repository = Substitute.For<INotificationReadModelRepository>();
+        var handler = new GetNotificationOverviewQueryHandler(
+            contexts, repository, new RecordingNotificationTextRenderer(), new OverviewSnapshot());
+
+        Result<NotificationOverviewModel> result = await handler.Handle(
+            new GetNotificationOverviewQuery(Guid.NewGuid()), CancellationToken.None);
+
+        ResultAssert.Failure(result, "Authentication.InvalidToken");
+        Assert.Empty(repository.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(50)]
+    [InlineData(53)]
+    public async Task GetNotificationOverview_OnlyCountsVisibleUnreadItemsIncludingThoseBeyondThePage(int visible) {
+        User user = CreateUser();
+        var repository = new InMemoryNotificationRepository();
+        repository.Seed(Notification.Create(UserId.New(), NotificationTypes.FastingCompleted, "{}"));
+        repository.Seed(Notification.Create(user.Id, NotificationTypes.PasswordSetupSuggested, "{}"));
+        var read = Notification.Create(user.Id, NotificationTypes.FastingCompleted, "{}");
+        read.MarkAsRead();
+        repository.Seed(read);
+        for (int i = 1; i < visible; i++) {
+            repository.Seed(Notification.Create(user.Id, NotificationTypes.FastingCompleted, "{}"));
+        }
+        var renderer = new RecordingNotificationTextRenderer();
+        var handler = new GetNotificationOverviewQueryHandler(
+            CreateNotificationUserContextService(user), repository, renderer, new OverviewSnapshot());
+
+        Result<NotificationOverviewModel> result = await handler.Handle(
+            new GetNotificationOverviewQuery(user.Id.Value), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Multiple(
+            () => Assert.Equal(visible - 1, result.Value.UnreadCount),
+            () => Assert.Equal(Math.Min(visible, 50), result.Value.Items.Count),
+            () => Assert.Equal(result.Value.Items.Count, renderer.RenderedTypes.Count),
+            () => Assert.All(result.Value.Items, item => Assert.Equal(NotificationTypes.FastingCompleted, item.Type)));
+    }
 
     [Fact]
     public async Task GetUnreadCount_WhenContextHasDifferentOwner_DoesNotReadFeed() {

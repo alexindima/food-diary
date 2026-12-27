@@ -44,7 +44,7 @@ public sealed class BotPhotoPipelineTests {
         var factory = new Factory(handler);
         using var telegramHttp = new HttpClient(handler, disposeHandler: false);
         var worker = new TelegramOperationWorker(factory, options, new TelegramBotClient("123:test", telegramHttp), TimeProvider.System,
-            NullLogger<TelegramOperationWorker>.Instance);
+            NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         using HttpClient operationHttp = factory.CreateClient(BotOperationClient.ClientName);
 
         await worker.ProcessAsync(new BotOperationClient(operationHttp, options), new BotOperationId(operationId), CancellationToken.None);
@@ -115,7 +115,7 @@ public sealed class BotPhotoPipelineTests {
         var factory = new Factory(handler);
         using var telegramHttp = new HttpClient(handler, disposeHandler: false);
         var worker = new TelegramOperationWorker(factory, options, new TelegramBotClient("123:test", telegramHttp), TimeProvider.System,
-            NullLogger<TelegramOperationWorker>.Instance);
+            NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         using HttpClient operationHttp = factory.CreateClient(BotOperationClient.ClientName);
         var operations = new BotOperationClient(operationHttp, options);
         if (!notificationOnly) {
@@ -185,7 +185,7 @@ public sealed class BotPhotoPipelineTests {
         var factory = new Factory(handler);
         using var telegramHttp = new HttpClient(handler, disposeHandler: false);
         var worker = new TelegramOperationWorker(factory, options, new TelegramBotClient("123:test", telegramHttp), TimeProvider.System,
-            NullLogger<TelegramOperationWorker>.Instance);
+            NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         using HttpClient operationHttp = factory.CreateClient(BotOperationClient.ClientName);
         await worker.ProcessAsync(new BotOperationClient(operationHttp, options), new BotOperationId(operationId), CancellationToken.None);
         Assert.Equal(notificationOnly ? 0 : 1, mutations);
@@ -240,7 +240,7 @@ public sealed class BotPhotoPipelineTests {
         var factory = new Factory(handler);
         using var telegramHttp = new HttpClient(handler, disposeHandler: false);
         var worker = new TelegramOperationWorker(factory, options, new TelegramBotClient("123:test", telegramHttp), TimeProvider.System,
-            NullLogger<TelegramOperationWorker>.Instance);
+            NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         using HttpClient operationHttp = factory.CreateClient(BotOperationClient.ClientName);
 
         await worker.ProcessAsync(new BotOperationClient(operationHttp, options), new BotOperationId(operationId), CancellationToken.None);
@@ -313,7 +313,7 @@ public sealed class BotPhotoPipelineTests {
         var factory = new Factory(handler);
         using var telegramHttp = new HttpClient(handler, disposeHandler: false);
         var worker = new TelegramOperationWorker(factory, options, new TelegramBotClient("123:test", telegramHttp),
-            TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance);
+            TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         using HttpClient operationHttp = factory.CreateClient(BotOperationClient.ClientName);
 
         if (loseFirstSaveResponse) {
@@ -321,7 +321,7 @@ public sealed class BotPhotoPipelineTests {
             Assert.Null(saved);
             Assert.Equal(0, notices);
             worker = new TelegramOperationWorker(factory, options, new TelegramBotClient("123:test", telegramHttp),
-                TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance);
+                TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         }
         await worker.ProcessAsync(new BotOperationClient(operationHttp, options), new BotOperationId(operationId), CancellationToken.None);
 
@@ -378,7 +378,7 @@ public sealed class BotPhotoPipelineTests {
         var factory = new Factory(handler);
         using var telegramHttp = new HttpClient(handler, disposeHandler: false);
         var bot = new TelegramBotClient("123:test", telegramHttp);
-        var worker = new TelegramOperationWorker(factory, options, bot, TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance);
+        var worker = new TelegramOperationWorker(factory, options, bot, TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
         using HttpClient operationHttp = factory.CreateClient(BotOperationClient.ClientName);
         await worker.ProcessAsync(new BotOperationClient(operationHttp, options), new BotOperationId(operationId), CancellationToken.None);
         Assert.Equal(1, reads);

@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3346,
-    "symbols": 1045,
+    "typescriptFiles": 3350,
+    "symbols": 1046,
     "routes": 120,
     "features": 47,
-    "specs": 1057,
+    "specs": 1058,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 629,
+      "Component": 630,
       "Directive": 24,
       "Facade": 98,
       "Other": 49,
@@ -1682,6 +1682,7 @@
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-item.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-merge.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-options.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-repeat.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.spec.ts",
@@ -1815,6 +1816,7 @@
       "symbols": [
         "AnalysisAdviceComponent",
         "AnalysisHistoryComponent",
+        "AnalysisRemovalComponent",
         "AnalysisReportComponent",
         "AnalysisTrialComponent",
         "WeeklyAnalysisComponent",
@@ -2531,14 +2533,14 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 61
+      "line": 64
     },
     {
       "name": "FdUiToastService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast.service.ts",
-      "line": 101
+      "line": 104
     },
     {
       "name": "ToastTimer",
@@ -7585,7 +7587,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-browser",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/components/shopping-list-browser/shopping-list-browser.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "ShoppingItemEditComponent",
@@ -7606,7 +7608,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-picker",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-list-picker/shopping-list-picker.ts",
-      "line": 41
+      "line": 40
     },
     {
       "name": "ShoppingMergePreviewComponent",
@@ -7634,7 +7636,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "line": 46
+      "line": 48
     },
     {
       "name": "ShoppingAmountEditorComponent",
@@ -7655,7 +7657,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-manage-controls",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.ts",
-      "line": 59
+      "line": 65
     },
     {
       "name": "ShoppingListPageComponent",
@@ -7917,11 +7919,18 @@
       "line": 16
     },
     {
+      "name": "AnalysisRemovalComponent",
+      "role": "Component",
+      "selector": "fd-analysis-removal",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
+      "line": 13
+    },
+    {
       "name": "AnalysisReportComponent",
       "role": "Component",
       "selector": "fd-analysis-report",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
-      "line": 18
+      "line": 31
     },
     {
       "name": "AnalysisTrialComponent",
@@ -7970,7 +7979,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-analysis.facade.ts",
-      "line": 23
+      "line": 36
     },
     {
       "name": "WeeklyCheckInFacade",
@@ -8411,7 +8420,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/notifications.service.ts",
-      "line": 103
+      "line": 109
     },
     {
       "name": "OpenFoodFactsSdk",
@@ -8460,7 +8469,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/statistics.service.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "TdeeSdk",
@@ -8516,7 +8525,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/weekly-check-in.service.ts",
-      "line": 50
+      "line": 55
     },
     {
       "name": "WeeklyGoalsSdk",
@@ -9812,8 +9821,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4968,
-      "russianProperties": 4968,
+      "englishProperties": 4980,
+      "russianProperties": 4980,
       "countsMatch": true
     },
     {

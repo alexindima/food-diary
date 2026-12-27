@@ -125,6 +125,9 @@ export class ShoppingListItemsPanelComponent {
     public readonly itemForm = input.required<FieldTree<ShoppingListItemFormModel>>();
     public readonly items = input.required<readonly ShoppingListItem[]>();
     public readonly isWorkspaceBusy = input(false);
+    public readonly amountEditingBlocked = input(false);
+    public readonly repeatBlocked = input(false);
+    protected readonly amountDisabled = computed(() => this.isWorkspaceBusy() || this.amountEditingBlocked());
     protected readonly unitOptions = computed(() => {
         this.activeLang();
         return buildShoppingListUnitOptions(key => this.translateService.instant(key));
@@ -139,6 +142,7 @@ export class ShoppingListItemsPanelComponent {
     protected readonly departments = computed(() => groupShoppingItems(this.pendingItems(), key => this.translateService.instant(key)));
 
     public readonly itemAdd = output();
+    public readonly repeatPurchases = output();
     public readonly itemRemove = output<ShoppingListItemId>();
     public readonly itemEdit = output<ShoppingListItemId>();
     public readonly itemQuantityChange = output<{ itemId: ShoppingListItemId; amount: number | null }>();
@@ -189,7 +193,7 @@ export class ShoppingListItemsPanelComponent {
     }
 
     protected editQuantity(item: ShoppingListItemViewModel): void {
-        if (this.isWorkspaceBusy() || item.id.startsWith('temp-') || !this.commitDraftAmount()) {
+        if (this.amountDisabled() || item.id.startsWith('temp-') || !this.commitDraftAmount()) {
             return;
         }
         if ((item.amount ?? null) === null && (item.quantity.length > 0 || (item.unit?.trim() ?? '').length === 0)) {
@@ -212,6 +216,11 @@ export class ShoppingListItemsPanelComponent {
         if (id === null) {
             return true;
         }
+        const item = this.itemViewModels().find(entry => entry.id === id);
+        if (item === undefined) {
+            this.editingId.set(null);
+            return true;
+        }
         const amount = this.amountEditor()?.draftAmount();
         if (amount === undefined) {
             this.amountEditor()?.focus();
@@ -220,10 +229,7 @@ export class ShoppingListItemsPanelComponent {
         if (this.isWorkspaceBusy()) {
             return false;
         }
-        const item = this.itemViewModels().find(entry => entry.id === id);
-        if (item !== undefined) {
-            this.closeQuantity(item, amount, false);
-        }
+        this.closeQuantity(item, amount, false);
         return true;
     }
 

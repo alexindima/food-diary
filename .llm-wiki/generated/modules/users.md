@@ -79,8 +79,8 @@ sources:
 | Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
 | Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandHandler.cs:5` |
 | Wearables | `Users.Domain.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:9` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:5` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommandHandler.cs:4` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommandHandler.cs:5` |
 | WeeklyGoals | `Users.Domain.Contracts` | `Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommandHandler.cs:11` |
 
 ## Source Areas
@@ -164,13 +164,13 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 152
+- Public contract files: 153
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 152
+- Public contract types: 153
 - Interfaces: 60
 - DTO/read-model/projection types: 49
 - Enums: 3
@@ -182,6 +182,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `IUserPremiumActivationService` references `Role`, `User` in `Modules/Users/Application.Abstractions/Common/IUserPremiumActivationService.cs`
 - `IUserRoleCatalogService` references `Role` in `Modules/Users/Application.Abstractions/Common/IUserRoleCatalogService.cs`
 - `IUserWriteRepository` references `User`, `UserRoleAuditEvent` in `Modules/Users/Application.Abstractions/Common/IUserWriteRepository.cs`
+- `class AnalysisCoverageLimitException`
 - `class PersonalDataArchiveLimitException`
 - `class UserAdministrationRoles`
 - `class UserAuthenticationErrors`
@@ -211,8 +212,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCalendarProfileReadService`
 - `interface IUserCleanupService`
 - `interface IUserClientGoalsReadService`
-- `interface IUserCommentAuthorReadService`
-- ... 122 more type(s)
+- ... 123 more type(s)
 
 ## Extraction Readiness
 

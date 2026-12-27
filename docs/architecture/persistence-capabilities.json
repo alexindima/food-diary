@@ -335,7 +335,7 @@
         "write:TelegramOperation"
       ],
       "reason": "Identity-owned Telegram operation journal. Parameterized insert deduplicates bot/update pairs. Conditional updates enforce leases and cancellation. Resumption compares the protected checkpoint within the current bot, user and security version and invalidates the previous lease. Pending payloads and checkpoints are protected per operation. Terminal content is erased immediately; bounded bot-scoped cleanup removes legacy completed content while retaining deduplication identities. User cancellation clears terminal content too. No foreign aggregate access or shared SaveChanges. Diary transfer checks for pending operations using the exact source owner.",
-      "technicalSourceSha256": "5ad95a40e3980252e211109a218137df3c7592946cce15d2b6be759ad077ec0d"
+      "technicalSourceSha256": "dbd3b50efea10ee71b9917473676251e0f593fbd5bc3c41ba6f400aed0d8d9a2"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/PasskeyStore.cs": {
       "module": "Identity",
@@ -1663,7 +1663,7 @@
         "write:FoodRecognitionJob"
       ],
       "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. A fresh server-generated ClaimId is committed with Running. Both values fence checkpoints and completion against old workers even when a deleted job ID is reused. Maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "c42b975d5f4ae17f687287c4fbba5a62bff67fc1b41d0ce5d135ed67f415c964"
+      "technicalSourceSha256": "b0dc58e38c82a70af5ebac46b296a90f4744005415ac076f5fb7eb82a097bde5"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",

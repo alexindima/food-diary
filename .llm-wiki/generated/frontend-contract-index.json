@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 641,
-    "componentsWithoutDirectSpecs": 214,
-    "inputs": 2321,
-    "outputs": 749,
-    "apiCalls": 362,
-    "templatesWithTranslations": 465,
-    "translationKeys": 2656,
-    "consumerEdges": 1735,
-    "consumedComponents": 442,
+    "components": 642,
+    "componentsWithoutDirectSpecs": 215,
+    "inputs": 2323,
+    "outputs": 750,
+    "apiCalls": 363,
+    "templatesWithTranslations": 466,
+    "translationKeys": 2667,
+    "consumerEdges": 1737,
+    "consumedComponents": 443,
     "unconsumedComponents": 198
   },
   "components": [
@@ -22456,11 +22456,25 @@
           "name": "isWorkspaceBusy",
           "type": "",
           "required": false
+        },
+        {
+          "name": "amountEditingBlocked",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "repeatBlocked",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
         {
           "name": "itemAdd",
+          "type": ""
+        },
+        {
+          "name": "repeatPurchases",
           "type": ""
         },
         {
@@ -23259,6 +23273,17 @@
           "type": "CalendarDate"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisRemovalComponent",
+      "selector": "fd-analysis-removal",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -27311,13 +27336,13 @@
       "feature": "shell",
       "method": "GET",
       "responseType": null,
-      "urlExpression": "/api/v{version}/notifications",
+      "urlExpression": "/api/v{version}/notifications/overview",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 101,
+      "line": 106,
       "publicMethod": null,
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
-      "resolvedUrlExpression": "/api/v{version}/notifications"
+      "resolvedUrlExpression": "/api/v{version}/notifications/overview"
     },
     {
       "feature": "shell",
@@ -27325,7 +27350,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/{notificationId}/read",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 196,
+      "line": 217,
       "publicMethod": "markAsRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27337,7 +27362,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/read-all",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 218,
+      "line": 239,
       "publicMethod": "markAllRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27349,7 +27374,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/test/schedule",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 238,
+      "line": 259,
       "publicMethod": "scheduleTestNotification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27361,7 +27386,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/read-status",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 244,
+      "line": 265,
       "publicMethod": "getReadNotificationIds",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27373,7 +27398,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/preferences",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 265,
+      "line": 286,
       "publicMethod": "getNotificationPreferences",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27385,7 +27410,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/preferences",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 269,
+      "line": 290,
       "publicMethod": "updateNotificationPreferences",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27397,7 +27422,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscriptions",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 275,
+      "line": 296,
       "publicMethod": "getWebPushSubscriptions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27409,7 +27434,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/config",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 281,
+      "line": 302,
       "publicMethod": "getWebPushConfiguration",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27421,7 +27446,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 291,
+      "line": 312,
       "publicMethod": "upsertWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27433,7 +27458,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 314,
+      "line": 335,
       "publicMethod": "removeWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -27801,11 +27826,23 @@
     },
     {
       "feature": "weekly-check-in",
+      "method": "DELETE",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-analysis.service.ts",
+      "line": 22,
+      "publicMethod": "remove",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}"
+    },
+    {
+      "feature": "weekly-check-in",
       "method": "PUT",
       "responseType": null,
       "urlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}/viewed",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-analysis.service.ts",
-      "line": 22,
+      "line": 25,
       "publicMethod": "markViewed",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -33459,10 +33496,12 @@
         "SHOPPING_LIST.CLEAR_DETAILS",
         "SHOPPING_LIST.EDIT_AMOUNT",
         "SHOPPING_LIST.EDIT_ITEM",
+        "SHOPPING_LIST.EMPTY",
         "SHOPPING_LIST.EMPTY_COPY",
-        "SHOPPING_LIST.EMPTY_TITLE",
         "SHOPPING_LIST.PURCHASED",
         "SHOPPING_LIST.REMOVE_ITEM",
+        "SHOPPING_LIST.REPEAT_HINT",
+        "SHOPPING_LIST.REPEAT_PURCHASES",
         "SHOPPING_LIST.SET_AMOUNT",
         "SHOPPING_LIST.UNDO_CHECK",
         "SHOPPING_LIST.UNDO_CHECK_LABEL"
@@ -33743,15 +33782,28 @@
     },
     {
       "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.html",
+      "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.CANCEL",
+        "WEEKLY_CHECK_IN.ANALYSIS.CONFIRM",
+        "WEEKLY_CHECK_IN.ANALYSIS.DELETE",
+        "WEEKLY_CHECK_IN.ANALYSIS.DELETE_FAILED",
+        "WEEKLY_CHECK_IN.ANALYSIS.ERASE"
+      ]
+    },
+    {
+      "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
       "keys": [
         "WEEKLY_CHECK_IN.ANALYSIS.CHANGED",
         "WEEKLY_CHECK_IN.ANALYSIS.COVERAGE",
         "WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER",
+        "WEEKLY_CHECK_IN.ANALYSIS.EXPORT",
         "WEEKLY_CHECK_IN.ANALYSIS.FACT",
         "WEEKLY_CHECK_IN.ANALYSIS.FACTS",
         "WEEKLY_CHECK_IN.ANALYSIS.LIMITED",
-        "WEEKLY_CHECK_IN.ANALYSIS.RETRY"
+        "WEEKLY_CHECK_IN.ANALYSIS.RETRY",
+        "WEEKLY_CHECK_IN.ANALYSIS.UPGRADE"
       ]
     },
     {
@@ -33761,6 +33813,7 @@
         "WEEKLY_CHECK_IN.ANALYSIS.END",
         "WEEKLY_CHECK_IN.ANALYSIS.LOGGED",
         "WEEKLY_CHECK_IN.ANALYSIS.PROGRESS",
+        "WEEKLY_CHECK_IN.ANALYSIS.REQUIREMENTS",
         "WEEKLY_CHECK_IN.ANALYSIS.TRIAL"
       ]
     },
@@ -33769,6 +33822,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "keys": [
         "WEEKLY_CHECK_IN.ANALYSIS.PREVIOUS",
+        "WEEKLY_CHECK_IN.ANALYSIS.REFRESH",
         "WEEKLY_CHECK_IN.ANALYSIS.RETRY",
         "WEEKLY_CHECK_IN.ANALYSIS.UNAVAILABLE_LINK"
       ]
@@ -35389,6 +35443,16 @@
       "outputsHandled": [
         "chooseWeek"
       ]
+    },
+    {
+      "component": "AnalysisRemovalComponent",
+      "selector": "fd-analysis-removal",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "AnalysisReportComponent",
@@ -43313,7 +43377,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
-      "occurrences": 7,
+      "occurrences": 8,
       "inputsUsed": [
         "appearance",
         "ariaControls",
@@ -43576,8 +43640,20 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-removal.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "variant"
       ],
@@ -43601,7 +43677,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
-      "occurrences": 2,
+      "occurrences": 4,
       "inputsUsed": [
         "fullWidth",
         "icon",
@@ -58731,16 +58807,19 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "amountEditingBlocked",
         "isWorkspaceBusy",
         "itemForm",
-        "items"
+        "items",
+        "repeatBlocked"
       ],
       "outputsHandled": [
         "itemAdd",
         "itemCheckedChange",
         "itemEdit",
         "itemQuantityChange",
-        "itemRemove"
+        "itemRemove",
+        "repeatPurchases"
       ]
     },
     {

@@ -32,6 +32,7 @@ export type GetStatisticsDto = {
 export type GetStatisticsSummaryDto = GetStatisticsDto & {
     bodyDateFrom?: string;
     bodyDateTo?: string;
+    includeBodyMetrics?: boolean;
 };
 
 export type StatisticsSummary = {

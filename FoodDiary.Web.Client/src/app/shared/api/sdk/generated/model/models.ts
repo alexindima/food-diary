@@ -154,6 +154,7 @@ export * from './meal-plan-summary-http-response-paged-http-response';
 export * from './menstrual-episode-http-response';
 export * from './micronutrient-http-response';
 export * from './notification-http-response';
+export * from './notification-overview-http-response';
 export * from './notification-preferences-http-response';
 export * from './notification-read-status-http-request';
 export * from './notification-read-status-http-response';

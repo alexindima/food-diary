@@ -71,8 +71,8 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         IReadSnapshotExecutor snapshots = scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>();
         ISender sender = scope.ServiceProvider.GetRequiredService<ISender>();
         ICurrentUserAccessService access = AccessFor(owner);
-        // After the count for the plain page, or after both count and page for the overview.
-        gate.Arm(overview ? 3 : 2, async token => {
+        // Delete just before the next read. A short first page needs no separate count.
+        gate.Arm(2, async token => {
             writer.RemoveRange(favorite, recent, product);
             await writer.SaveChangesAsync(token);
         });
@@ -97,7 +97,12 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
             var handler = new GetProductsQueryHandler(reader, access, sender, snapshots);
             var query = new GetProductsQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: false);
             during = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+            Assert.DoesNotContain(gate.Reads, sql => sql.StartsWith("SELECT count(", StringComparison.OrdinalIgnoreCase));
+            string favoriteSql = Assert.Single(gate.Reads, sql => sql.Contains("\"FavoriteProducts\"", StringComparison.Ordinal));
+            Assert.DoesNotContain("\"ProductImages\"", favoriteSql, StringComparison.Ordinal);
+            gate.Reads.Clear();
             after = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+            Assert.DoesNotContain(gate.Reads, sql => sql.Contains("\"FavoriteProducts\"", StringComparison.Ordinal));
         }
 
         Assert.True(gate.Triggered);
@@ -268,6 +273,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         private int _remainingReads;
         private Func<CancellationToken, Task>? _change;
         public bool Triggered { get; private set; }
+        public List<string> Reads { get; } = [];
 
         public void Arm(int readNumber, Func<CancellationToken, Task> change) {
             _remainingReads = readNumber;
@@ -277,6 +283,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result,
             CancellationToken cancellationToken = default) {
+            Reads.Add(command.CommandText);
             if (_change is not null && --_remainingReads == 0) {
                 await _change(cancellationToken);
                 Triggered = true;

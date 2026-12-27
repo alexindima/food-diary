@@ -1,15 +1,18 @@
 import {
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
     DestroyRef,
     effect,
+    type ElementRef,
     inject,
     input,
     linkedSignal,
     output,
     signal,
     untracked,
+    viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,6 +20,7 @@ import { FdUiFocusWhenDirective, FdUiTextEnterDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiHintDirective } from 'fd-ui-kit/hint/fd-ui-hint.directive';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiMenuComponent } from 'fd-ui-kit/menu/fd-ui-menu';
 import { FdUiMenuDividerComponent } from 'fd-ui-kit/menu/fd-ui-menu-divider';
@@ -32,6 +36,7 @@ import {
     ShoppingListBrowserDialogComponent,
     type ShoppingListBrowserResult,
 } from '../../dialogs/shopping-list-browser-dialog/shopping-list-browser-dialog';
+import { SHOPPING_LIST_NAME_LIMIT } from '../../lib/shopping-list-input.constants';
 
 const QUICK_LIST_LIMIT = 6;
 const LIST_SEARCH_THRESHOLD = 3;
@@ -46,6 +51,7 @@ const PERCENT_SCALE = 100;
         ShoppingListBrowserComponent,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiHintDirective,
         FdUiIconComponent,
         FdUiMenuComponent,
         FdUiMenuDividerComponent,
@@ -61,9 +67,12 @@ export class ShoppingListManageControlsComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly slots = signal<ShoppingListId[]>([]);
     private readonly recency = signal<ShoppingListId[]>([]);
+    private readonly tabNames = viewChildren<ElementRef<HTMLElement>>('tabName');
+    protected readonly tabHints = signal<ReadonlyArray<string | null>>([]);
 
     public readonly selectedListId = input.required<ShoppingListId | null>();
     public readonly initialPage = input<ShoppingListPage | null>(null);
+    protected readonly maxNameLength = SHOPPING_LIST_NAME_LIMIT;
     public readonly lists = input.required<readonly ShoppingListSummary[]>();
     public readonly isLoading = input.required<boolean>();
     public readonly hasConflict = input(false);
@@ -118,6 +127,30 @@ export class ShoppingListManageControlsComponent {
     public readonly renameRequestHandled = output<ShoppingListId>();
 
     public constructor() {
+        afterRenderEffect({
+            read: onCleanup => {
+                if (this.isMobile()) {
+                    return;
+                }
+                const lists = this.quickLists();
+                const labels = this.tabNames().map(label => label.nativeElement);
+                const measure = (): void => {
+                    this.tabHints.set(
+                        labels.map((label, index) => (label.scrollHeight > label.clientHeight ? (lists[index]?.name ?? null) : null)),
+                    );
+                };
+                measure();
+                if (typeof ResizeObserver !== 'undefined') {
+                    const observer = new ResizeObserver(measure);
+                    for (const label of labels) {
+                        observer.observe(label);
+                    }
+                    onCleanup(() => {
+                        observer.disconnect();
+                    });
+                }
+            },
+        });
         effect(() => {
             const id = this.selectedListId();
             const available = this.lists();

@@ -65,8 +65,8 @@ public sealed class DashboardCancellationIntegrationTests(PostgresApiWebApplicat
 
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
             CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default) {
+            // Dashboard resolves access and the profile in the same read. Keep authentication outside the delay.
             if (Entered is { } entered && command.Transaction?.IsolationLevel == IsolationLevel.RepeatableRead &&
-                command.CommandText.StartsWith("SELECT EXISTS (", StringComparison.Ordinal) &&
                 command.CommandText.Contains("FROM \"Users\"", StringComparison.Ordinal)) {
                 command.CommandText = $"SELECT delayed.* FROM pg_sleep(30) CROSS JOIN LATERAL ({command.CommandText.Trim().TrimEnd(';')}) AS delayed";
                 entered.TrySetResult();

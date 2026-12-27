@@ -36,7 +36,12 @@ public sealed class TelegramOperationsController(ISender mediator) : BaseApiCont
 
     [HttpGet("ready")]
     [ProducesResponseType<IReadOnlyList<Guid>>(StatusCodes.Status200OK)]
-    public Task<IActionResult> ListReady() => HandleOk(TelegramOperationHttpMappings.ToReadyQuery(), static ids => ids.Select(id => id.Value).ToArray());
+    public Task<IActionResult> ListReady() => HandleOk(TelegramOperationHttpMappings.ToReadyQuery(), page => {
+        if (page.IsIdle) {
+            Response.Headers["X-FoodDiary-Queue-Idle"] = "1";
+        }
+        return page.Ids.Select(id => id.Value).ToArray();
+    });
 
     [HttpPost("{operationId:guid}/lease")]
     [ProducesResponseType<TelegramOperationLeaseHttpResponse>(StatusCodes.Status200OK)]
