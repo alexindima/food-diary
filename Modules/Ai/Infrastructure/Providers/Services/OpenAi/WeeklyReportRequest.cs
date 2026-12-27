@@ -4,7 +4,9 @@ namespace FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
 
 internal static class WeeklyReportRequest {
     public static object Build(string model, string system, string data) => new {
-        model, store = false, max_output_tokens = WeeklyReportFormat.MaxOutputTokens,
+        model,
+        store = false,
+        max_output_tokens = WeeklyReportFormat.MaxOutputTokens,
         input = new[] { Message("system", system), Message("user", data) },
         text = WeeklyReportFormat.Build(),
     };

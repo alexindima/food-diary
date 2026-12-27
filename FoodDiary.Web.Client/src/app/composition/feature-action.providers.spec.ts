@@ -17,6 +17,7 @@ import { RecipeService } from '../features/recipes/api/recipe.service';
 import { RECIPE_LOOKUP } from '../features/recipes/contracts/recipe-lookup';
 import { UsdaService } from '../features/usda/api/usda.service';
 import { USDA_PRODUCT_LINK } from '../features/usda/contracts/usda-product-link';
+import { READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import { utcInstant } from '../shared/models/semantics/date-value';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { usdaFoodId } from '../shared/models/semantics/usda-food-id';
@@ -160,6 +161,9 @@ describe('Lazy entitlement and nutrition actions', () => {
         TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: PremiumBillingService, useValue: owner }] });
         const actions = TestBed.inject(PREMIUM_TRIAL_ACTIONS);
 
+        const lookup = TestBed.inject(READ_SUBSCRIPTION_PLAN);
+        expect(owner.getOverview).not.toHaveBeenCalled();
+        expect(await firstValueFrom(lookup())).toEqual({ canStartPremiumTrial: true });
         expect(await firstValueFrom(actions.canStart())).toBe(true);
         expect(owner.startPremiumTrial).not.toHaveBeenCalled();
         expect(await firstValueFrom(actions.start())).toBe(created);

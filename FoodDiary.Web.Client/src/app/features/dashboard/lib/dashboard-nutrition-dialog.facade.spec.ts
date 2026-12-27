@@ -74,3 +74,27 @@ describe('Dashboard nutrition dialog facade', () => {
         expect(dialog.open).not.toHaveBeenCalled();
     });
 });
+
+it('does not create a dialog after navigation during the lazy import', async () => {
+    const { dialog, facade } = setup();
+    const pending = facade.openAsync('protein');
+    TestBed.resetTestingModule();
+    await pending;
+    expect(dialog.open).not.toHaveBeenCalled();
+});
+
+it('closes the active dialog when the dashboard is destroyed and ignores late actions', async () => {
+    const { dialog, facade, navigation } = setup();
+    const closed = new Subject<NutritionDetailsAction | undefined>();
+    const close = vi.fn();
+    dialog.open.mockReturnValue({ close, afterClosed: () => closed });
+    const pending = facade.openAsync('calories');
+    await vi.waitFor(() => {
+        expect(dialog.open).toHaveBeenCalledOnce();
+    });
+    TestBed.resetTestingModule();
+    closed.next({ kind: 'diary' });
+    await pending;
+    expect(close).toHaveBeenCalledOnce();
+    expect(navigation.navigateToMealListAsync).not.toHaveBeenCalled();
+});

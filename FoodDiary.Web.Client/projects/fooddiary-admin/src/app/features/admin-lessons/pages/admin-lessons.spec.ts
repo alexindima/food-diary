@@ -347,6 +347,28 @@ async function setupImportAsync(): Promise<{
     return { fixture, host: fixture.nativeElement as HTMLElement, getAll, importLessons };
 }
 
+describe('AdminLessonsComponent category and import lifecycle', () => {
+    it('sorts custom labels with the original code when the category is missing from the catalogue', async () => {
+        const { fixture } = await setupImportAsync();
+        const table = fixture.componentInstance['lessonsTable'];
+        table.select('category-asc');
+        const unknown = { ...LESSON, category: 'Travel' };
+        const labelled = { ...LESSON, category: 'Winter', categoryLabel: 'Alpine' };
+        expect(table.rows([unknown, labelled, LESSON])).toEqual([labelled, LESSON, unknown]);
+    });
+
+    it('ignores a missing file list and a file read that finishes after the page closes', async () => {
+        const { fixture, importLessons } = await setupImportAsync();
+        fixture.componentInstance['importLessons'](document.createElement('input'));
+        expect(fixture.componentInstance['isImporting']()).toBe(false);
+        selectFile(fixture, JSON.stringify(importPayload));
+        expect(fixture.componentInstance['isImporting']()).toBe(true);
+        fixture.destroy();
+        await fixture.whenStable();
+        expect(importLessons).not.toHaveBeenCalled();
+    });
+});
+
 describe('AdminLessonsComponent batch import', () => {
     it('validates every file before submitting any of them', async () => {
         const { fixture, host, importLessons } = await setupImportAsync();

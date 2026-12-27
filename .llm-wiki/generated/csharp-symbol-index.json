@@ -35027,7 +35027,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
-      "line": 22
+      "line": 18
     },
     {
       "name": "WeeklyCheckInPresentationServiceCollectionExtensions",
@@ -35041,7 +35041,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
-      "line": 6
+      "line": 11
     },
     {
       "name": "WeeklyCheckInHttpMappings",

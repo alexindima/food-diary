@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
+    dashboardDayQuery,
     getDashboardDateUtc,
     getHydrationDateUtc,
     getWeightTrendRange,
@@ -162,3 +163,20 @@ function registerWeightTrendRangeTests(): void {
         });
     });
 }
+
+it('uses signed offsets at the profile midnight including fractional hours', () => {
+    const day = new Date(YEAR, JANUARY, DAY_5);
+    const kathmandu = 345;
+    const newYork = -300;
+    expect(dashboardDayQuery(day, 'Asia/Kathmandu').timeZoneOffsetMinutes).toBe(kathmandu);
+    expect(dashboardDayQuery(day, 'America/New_York').timeZoneOffsetMinutes).toBe(newYork);
+});
+
+it('falls back to UTC if the runtime omits the zone name', () => {
+    const parts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValue([]);
+    try {
+        expect(dashboardDayQuery(new Date(YEAR, JANUARY, DAY_5), 'UTC').timeZoneOffsetMinutes).toBe(0);
+    } finally {
+        parts.mockRestore();
+    }
+});

@@ -9,6 +9,25 @@ import { DIETOLOGIST_INVITATION_PRESETS } from '../../../lib/user-manage-dietolo
 import { createDietologistFormModel } from '../../../lib/user-manage-form.mapper';
 import { UserManageDietologistCardComponent } from './user-manage-dietologist-card';
 
+it('ignores repeated actions and permission changes while a confirmation is open', async () => {
+    const fixture = await createComponentAsync();
+    const component = fixture.componentInstance;
+    const action = vi.fn();
+    component.dietologistInvite.subscribe(action);
+    component.invitationPreset.subscribe(action);
+    component.dietologistPermissionChange.subscribe(action);
+    component['choosePreset']('nutrition');
+    expect(component['confirmation']()?.kind).toBe('nutrition');
+    component['executeAction']();
+    component['choosePreset']('nutrition');
+    component['changeDietologistPermission']({ controlName: 'shareProfile', value: false });
+    expect(component['confirmation']()?.kind).toBe('nutrition');
+    component['cancelConfirmation']();
+    component['cancelConfirmation']();
+    expect(component['confirmation']()).toBeNull();
+    expect(action).not.toHaveBeenCalled();
+});
+
 describe('UserManageDietologistCardComponent', () => {
     it('confirms hiding the profile before applying the nutrition preset, and reflects manual changes', async () => {
         const fixture = await createComponentAsync();

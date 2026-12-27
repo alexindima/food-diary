@@ -60,10 +60,25 @@ internal static class WeeklyAnalysisMetrics {
 
     internal static Snapshot Calculate(IReadOnlyList<AnalysisMonitoringRow> rows, DateTime now) {
         Dictionary<string, long> counts = new(StringComparer.Ordinal) {
-            ["entitled"] = 0, ["scheduled"] = 0, ["queued"] = 0, ["processing"] = 0, ["retry"] = 0,
-            ["failed"] = 0, ["published"] = 0, ["viewed"] = 0, ["insufficient"] = 0, ["linked"] = 0,
-            ["cancelled"] = 0, ["unassessed"] = 0, ["due_0900"] = 0, ["ready_0900"] = 0,
-            ["assessed_0900"] = 0, ["assessed_0915"] = 0, ["due_0915"] = 0, ["ready_0915"] = 0, ["unknown_zone"] = 0,
+            ["entitled"] = 0,
+            ["scheduled"] = 0,
+            ["queued"] = 0,
+            ["processing"] = 0,
+            ["retry"] = 0,
+            ["failed"] = 0,
+            ["published"] = 0,
+            ["viewed"] = 0,
+            ["insufficient"] = 0,
+            ["linked"] = 0,
+            ["cancelled"] = 0,
+            ["unassessed"] = 0,
+            ["due_0900"] = 0,
+            ["ready_0900"] = 0,
+            ["assessed_0900"] = 0,
+            ["assessed_0915"] = 0,
+            ["due_0915"] = 0,
+            ["ready_0915"] = 0,
+            ["unknown_zone"] = 0,
         };
         double oldest = 0;
         DateTime since = now.AddHours(-48);

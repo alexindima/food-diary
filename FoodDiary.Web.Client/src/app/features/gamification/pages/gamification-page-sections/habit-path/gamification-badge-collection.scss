@@ -104,7 +104,7 @@ header span,
         top: 28%;
         left: 50%;
         transform: translate(-50%, -50%);
-        font-size: 33cqi;
+        font-size: clamp(var(--fd-text-helper-size), 33cqi, var(--fd-text-title-md-size));
     }
 }
 

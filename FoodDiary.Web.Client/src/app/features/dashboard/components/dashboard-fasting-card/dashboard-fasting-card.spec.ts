@@ -9,6 +9,7 @@ import { HOURS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from '../../../../shared/li
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { FASTING_CHECK_IN_ACTIONS } from '../../../fasting/contracts/fasting-check-in-actions';
 import { shouldPrioritizeDashboardFasting } from '../../lib/dashboard-fasting-priority';
 import { DashboardFastingCardComponent } from './dashboard-fasting-card';
 import { buildDashboardFastingCycle, buildDashboardFastingTimeline, buildFastingScale } from './dashboard-fasting-timeline';
@@ -299,7 +300,7 @@ function createRenderedCard(): ComponentFixture<DashboardFastingCardComponent> {
     vi.setSystemTime(new Date('2026-04-12T12:00:00Z'));
     TestBed.configureTestingModule({
         imports: [DashboardFastingCardComponent],
-        providers: [provideTranslateTesting()],
+        providers: [provideTranslateTesting(), { provide: FASTING_CHECK_IN_ACTIONS, useValue: { save: vi.fn() } }],
     });
     const fixture = TestBed.createComponent(DashboardFastingCardComponent);
     fixture.componentRef.setInput('session', createSession());
@@ -388,6 +389,12 @@ function verifyCycleScrolling(fixture: ComponentFixture<DashboardFastingCardComp
     fixture.detectChanges();
     expect(cycleList.querySelector('[aria-current="step"]')).toBe(days[4]);
     expect(cycleList.scrollTop).toBe(centeredFifthDayScroll);
+    // A pending recenter may run between removing old rows and attaching the next plan.
+    const missingRow = vi.spyOn(cycleList.children, 'item').mockReturnValueOnce(null);
+    fixture.componentRef.setInput('session', initial);
+    fixture.detectChanges();
+    expect(cycleList.scrollTop).toBe(centeredFifthDayScroll);
+    missingRow.mockRestore();
 }
 
 function verifyPhaseTransitions(fixture: ComponentFixture<DashboardFastingCardComponent>): void {
@@ -421,3 +428,64 @@ function verifyPhaseTransitions(fixture: ComponentFixture<DashboardFastingCardCo
     expect(remaining()).toBe('16:00:00');
     expect(host.querySelector('h3')?.textContent).not.toContain('FASTING.EATING_WINDOW');
 }
+
+describe('Fasting card panel transitions', () => {
+    let fixture: ComponentFixture<DashboardFastingCardComponent>;
+    beforeEach(() => {
+        fixture = createRenderedCard();
+    });
+    afterEach(() => {
+        fixture.destroy();
+        vi.useRealTimers();
+    });
+
+    it('keeps the target before the current time in the plan once the fast is overdue', () => {
+        fixture.componentRef.setInput('session', { ...createSession(), startedAtUtc: utcInstant('2026-04-06T12:00:00Z') });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const timer = requiredItem(host.querySelectorAll<HTMLButtonElement>('.dashboard-fasting-card__timer'), 0);
+        expect(timer.textContent).toContain('DASHBOARD.FASTING_CARD.OVER');
+        timer.click();
+        fixture.detectChanges();
+        expect(timer.getAttribute('aria-label')).toContain('DASHBOARD.FASTING_CARD.SHOW_OVERTIME');
+        expect(host.querySelector('.dashboard-fasting-card__mark')?.textContent).toContain('DASHBOARD.FASTING_CARD.DATE_AT');
+        openPlan(fixture);
+        const steps = host.querySelectorAll('li');
+        expect(requiredItem(steps, 1).textContent).toContain('DASHBOARD.FASTING_CARD.TARGET');
+        expect(requiredItem(steps, 2).getAttribute('aria-current')).toBe('step');
+    });
+
+    it('restores focus to the recorded check-in button and drops a malformed timestamp', () => {
+        fixture.componentRef.setInput('session', { ...createSession(), checkInAtUtc: utcInstant('2026-04-12T09:00:00Z') });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const trigger = requiredItem(host.querySelectorAll<HTMLButtonElement>('.dashboard-fasting-card__check-in'), 0);
+        expect(trigger.textContent).toContain('DASHBOARD.FASTING_CARD.RECORDED');
+        trigger.click();
+        fixture.detectChanges();
+        requiredItem(host.querySelectorAll('fd-fasting-quick-check'), 0).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(host.querySelector('.dashboard-fasting-card__check-in'));
+        fixture.componentRef.setInput('session', { ...createSession(), checkInAtUtc: utcInstant('invalid') });
+        fixture.detectChanges();
+        expect(host.textContent).not.toContain('DASHBOARD.FASTING_CARD.RECORDED');
+    });
+    it('keeps the eating phase aligned to the start of the daily plan and omits unreadable dates', () => {
+        const session = {
+            ...createSession(),
+            planType: 'Intermittent',
+            initialPlannedDurationHours: 16,
+            plannedDurationHours: 16,
+            startedAtUtc: utcInstant('2026-04-11T18:00:00Z'),
+        };
+        fixture.componentRef.setInput('session', session);
+        fixture.detectChanges();
+        openPlan(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('li[aria-current="step"]')?.textContent).toContain('FASTING.EATING_WINDOW');
+        expect(host.querySelector('li .stamp')?.textContent).toMatch(/\d\d:\d\d/u);
+        fixture.componentRef.setInput('session', { ...session, startedAtUtc: utcInstant('bad') });
+        fixture.detectChanges();
+        expect(host.querySelector('li .stamp')?.textContent).not.toMatch(/\d\d:\d\d/u);
+    });
+});

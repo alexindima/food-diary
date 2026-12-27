@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiWeekPickerComponent } from 'fd-ui-kit';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
@@ -17,8 +19,11 @@ import {
     setupWeeklyPage,
     WEEK,
 } from '../../../../../testing/weekly-check-in-page.test-helpers';
+import { calendarDate } from '../../../../shared/models/semantics/date-value';
+import { analysisHistoryFromSdk, analysisReportFromSdk } from '../../api/weekly-analysis.mapper';
 import { WeeklyGoalDialogComponent } from '../../dialogs/weekly-goal-dialog/weekly-goal-dialog';
 import { WeeklyReviewDialogComponent } from '../../dialogs/weekly-review-dialog/weekly-review-dialog';
+import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
 import { buildWeeklyReview } from '../../lib/weekly-review.mapper';
 import type { UpsertWeeklyGoalPayload } from '../../models/weekly-goal.data';
 
@@ -395,5 +400,66 @@ describe('WeeklyCheckInPageComponent closed goal periods', () => {
         expect(element.querySelector(`${NEXT_GOAL} .check-in__focus-copy`)?.textContent).toContain('WEEKLY_CHECK_IN.GOAL.CLOSED_COPY');
         expect(element.querySelector(`${CURRENT_GOAL} .check-in__focus-copy`)?.textContent).toContain('WEEKLY_CHECK_IN.GOAL.CLOSED_COPY');
         expect(element.querySelectorAll(`${NEXT_GOAL} .check-in__focus-segment--filled`)).toHaveLength(GOAL.progressDays);
+    });
+});
+
+describe('Report week and analysis precedence', () => {
+    it.each([
+        ['2025-01-06', '2025-01-06'],
+        ['2025-01-07', CURRENT_WEEK_START],
+        ['2099-01-05', CURRENT_WEEK_START],
+    ])('checks the requested week %s before loading', (weekStart, expected) => {
+        const queryParamMap = convertToParamMap({ weekStart });
+        TestBed.configureTestingModule({
+            providers: [{ provide: ActivatedRoute, useValue: { snapshot: { queryParamMap }, queryParamMap: of(queryParamMap) } }],
+        });
+        const fixture = renderWeeklyPage();
+        const page = fixture.componentInstance;
+        expect(context.facade.selectedWeek()).toEqual(new Date(`${expected}T00:00:00`));
+        page['selectStart'](calendarDate('invalid'));
+        expect(context.facade.selectedWeek()).toEqual(new Date(`${expected}T00:00:00`));
+        page['selectStart'](calendarDate('2025-02-03'));
+        expect(context.facade.selectedWeek()).toEqual(new Date('2025-02-03T00:00:00'));
+    });
+
+    it('hides duplicate hints and tells the detail view when an AI report is ready', () => {
+        const fixture = renderWeeklyPage();
+        const page = fixture.componentInstance;
+        const vm = fixture.debugElement.injector.get(WeeklyAnalysisFacade);
+        const period = {
+            id: 'ready',
+            status: 'ready',
+            startUtc: '2026-03-16T00:00:00Z',
+            endUtc: '2026-03-23T00:00:00Z',
+            localStart: '2026-03-16',
+            localEnd: '2026-03-23',
+            timeZoneId: 'UTC',
+            trial: false,
+            viewed: true,
+        };
+        context.facade.isSelectedWeekPast.set(true);
+        vm.history.set(analysisHistoryFromSdk({ selected: period, weeks: [period] }));
+        vm.details.set(
+            analysisReportFromSdk({
+                period,
+                loggedDays: 5,
+                comparableDays: 5,
+                diaryChanged: false,
+                limited: false,
+                strengths: [],
+                observations: [],
+                recommendations: [],
+                comparisons: [],
+            }),
+        );
+        context.facade.review.set({
+            ...REVIEW,
+            insights: REVIEW.insights.map(item => ({ ...item, key: item.key === 'first' ? 'protein' : item.key })),
+        });
+        expect(page['report']()?.review.insights).toHaveLength(REVIEW.insights.length - 1);
+        fixture.detectChanges();
+        getButton(getElement(fixture), '.check-in__report-action button').click();
+        expect(context.dialog.open.mock.calls[0]?.[0]).toBe(WeeklyReviewDialogComponent);
+        expect(context.dialog.open.mock.calls[0]?.[1]).toMatchObject({ data: { hasAnalysis: true } });
     });
 });

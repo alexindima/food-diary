@@ -160,8 +160,7 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
             },
         };
         GitProcessEnvironment.ClearLocalRepositoryVariables(process.StartInfo);
-        if (_standbyLifetime.HasValue) { process.StartInfo.Environment[CheckpointVariable] = "1"; }
-        else { process.StartInfo.Environment.Remove(CheckpointVariable); }
+        if (_standbyLifetime.HasValue) { process.StartInfo.Environment[CheckpointVariable] = "1"; } else { process.StartInfo.Environment.Remove(CheckpointVariable); }
 
         process.StartInfo.ArgumentList.Add("-NoLogo");
         process.StartInfo.ArgumentList.Add("-NoProfile");
@@ -215,8 +214,12 @@ public sealed class PowerShellWikiCommandExecutor : IWikiCommandExecutor, IDispo
                 if (_disposed || _pendingCheckpoint is not null) { return; }
             }
             ProcessStartInfo start = new("node") {
-                WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+                WorkingDirectory = root,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
             };
             GitProcessEnvironment.ClearLocalRepositoryVariables(start);
             start.ArgumentList.Add(Path.Combine(root, ".llm-wiki", "tools", "code-graph-checkpoint.mjs"));

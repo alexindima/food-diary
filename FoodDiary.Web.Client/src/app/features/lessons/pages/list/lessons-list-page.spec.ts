@@ -7,11 +7,42 @@ import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
 import { type LessonListQuery, readLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LessonListRouteStateFacade } from '../../lib/list/lesson-list-route-state.facade';
 import type { LessonSummary } from '../../models/lesson.data';
 import { LessonsListPageComponent } from './lessons-list-page';
+
+it('keeps the list visible when appending, but shows loading on an empty later page', () => {
+    const facade = createFacadeStub([createSummary()]);
+    const component = createComponent(facade);
+    facade.isLoading.set(true);
+    facade.pageIndex.set(1);
+    expect(component['loading']()).toBe(false);
+    facade.lessons.set([]);
+    expect(component['loading']()).toBe(true);
+});
+
+it('keeps a mobile search visible for a committed term and resets the expanded filters together', () => {
+    const facade = createFacadeStub();
+    const component = createComponent(facade);
+    expect(component['showMobileSearch']()).toBe(false);
+    facade.searchQuery.set('salt');
+    expect(component['showMobileSearch']()).toBe(true);
+    component['searchExpanded'].set(true);
+    component['filtersExpanded'].set(true);
+    component['resetFilters']();
+    expect(component['searchExpanded']()).toBe(false);
+    expect(component['filtersExpanded']()).toBe(false);
+    expect(facade.updateFilters).toHaveBeenCalledExactlyOnceWith({
+        category: null,
+        difficulty: null,
+        search: '',
+        sort: 'recommended',
+        unreadOnly: false,
+    });
+});
 
 describe('LessonsListPageComponent', () => {
     it('uses the first value from a repeated search parameter in the bound list query', () => {
@@ -109,6 +140,7 @@ function createComponent(
         providers: [
             provideTranslateTesting(),
             { provide: LessonListFacade, useValue: { ...facade, catalogue: facade.page } },
+            { provide: ViewportService, useValue: { isMobile: signal(true) } },
             { provide: LessonListRouteStateFacade, useValue: { bind: vi.fn(), current: signal(query) } },
             { provide: Router, useValue: router },
         ],

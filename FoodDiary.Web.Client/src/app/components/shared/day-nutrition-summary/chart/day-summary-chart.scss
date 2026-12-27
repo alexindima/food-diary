@@ -61,7 +61,7 @@
         }
 
         > span {
-            font-size: clamp(calc(var(--fd-text-helper-size) - 1px), 7.8cqi, var(--fd-text-body-xs-size));
+            font-size: clamp(calc(var(--fd-text-helper-size) - 0.0625rem), 7.8cqi, var(--fd-text-body-xs-size));
         }
     }
 
@@ -194,7 +194,7 @@
         color: var(--secondary);
 
         strong {
-            font-size: clamp(var(--fd-text-page-title-mobile-size), 3.6cqi, calc(var(--fd-text-metric-md-size) + 2px));
+            font-size: clamp(var(--fd-text-page-title-mobile-size), 3.6cqi, calc(var(--fd-text-metric-md-size) + 0.125rem));
             line-height: 1;
             color: var(--ink);
             letter-spacing: -0.03em;
@@ -304,7 +304,7 @@
         }
 
         &__figures {
-            font-size: calc(var(--fd-text-helper-size) - 1px);
+            font-size: calc(var(--fd-text-helper-size) - 0.0625rem);
         }
 
         &__nutrient-value strong {

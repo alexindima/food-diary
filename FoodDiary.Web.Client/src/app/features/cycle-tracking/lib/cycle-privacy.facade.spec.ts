@@ -170,3 +170,12 @@ it('only forwards a password to an explicitly confirmed sensitive export', () =>
     expect(downloads.exportSensitiveCycle).toHaveBeenCalledWith({ ...range, currentPassword });
     expect(facade.busy()).toBe(false);
 });
+
+it('rejects a foreign consent response and treats absent consents as inactive', () => {
+    const facade = TestBed.inject(CyclePrivacyFacade);
+    cycles.updateConsent.mockReturnValueOnce(of({ id: 'foreign' })).mockReturnValueOnce(of({ id: profile.id }));
+    facade.setNutrition(false);
+    expect(facade.profile()).toEqual(profile);
+    facade.setNutrition(false);
+    expect(facade.profile()).toEqual({ ...profile, nutritionInsightsConsentGranted: false });
+});

@@ -541,3 +541,14 @@ describe('Static weekly nutrition chart', () => {
         expect(root.querySelector('.nutrition-trend__day')).toBeNull();
     });
 });
+
+it('keeps an empty range anchored to today without a goal line', async () => {
+    const fixture = await setupInteractiveAsync();
+    fixture.componentRef.setInput('points', []);
+    fixture.componentRef.setInput('dailyGoal', 0);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component['changeVisibleDays'](String(SHORT_TREND_DAYS));
+    expect(component['selectedDate']()).toBe(component['currentDateKey']());
+    expect(component['barChartReferenceLines']()).toEqual([]);
+});

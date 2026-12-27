@@ -297,7 +297,10 @@ function registerNavigationTests(context: TestContext): void {
 
 function registerGroupingTests(context: TestContext): void {
     describe('grouping', () => {
-        it('should group meals by date', () => {
+        it.each([
+            { goal: 2000, expected: '2500/2000' },
+            { goal: null, expected: '2500' },
+        ])('groups meals by date with calorie goal $goal', ({ goal, expected }) => {
             const meal1 = createMockMeal({
                 id: entityId<'meal'>('1'),
                 date: utcInstant(new Date(LOCAL_GROUP_YEAR, LOCAL_GROUP_MONTH, LOCAL_GROUP_DAY_15, MORNING_HOUR).toISOString()),
@@ -314,7 +317,7 @@ function registerGroupingTests(context: TestContext): void {
             context.mockMealService.queryOverview.mockReturnValue(
                 of({
                     ...createOverview([meal1, meal2, meal3]),
-                    daySummaries: [{ date: '2024-03-15', totalCalories: 2500, mealCount: 8 }],
+                    daySummaries: [{ date: '2024-03-15', totalCalories: 2500, mealCount: 8, calorieGoal: goal }],
                 }),
             );
             context.component()['reloadCurrentPage']();
@@ -338,7 +341,7 @@ function registerGroupingTests(context: TestContext): void {
             expect(march16Group).toBeDefined();
             expect(march15Group).toBeDefined();
             expect(march15Group?.items.length).toBe(NEXT_PAGE_NUMBER);
-            expect(march15Group?.totalCalories?.replaceAll(/\D/g, '')).toBe('2500');
+            expect(march15Group?.totalCalories?.replaceAll(/[^0-9/]/g, '')).toBe(expected);
             expect(march16Group?.totalCalories).toBeUndefined();
             expect(march16Group?.items.length).toBe(1);
         });

@@ -7,6 +7,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { HydrationCardComponent } from './hydration-card';
 import { HYDRATION_CARD_ADD_AMOUNTS_ML, HYDRATION_CARD_FEEDBACK_MS, HYDRATION_MAX_AMOUNT_ML } from './hydration-card.config';
+import { HydrationPortionComponent } from './hydration-portion/hydration-portion';
 
 const TOTAL_ML = 1500;
 const GOAL_ML = 2000;
@@ -431,5 +432,78 @@ describe('Hydration card custom portion', () => {
         confirmEntry(fixture, 'from-alice');
         expect(storage.setJson).not.toHaveBeenCalled();
         expect(getButton(host, '.hydration-card__quick-action').textContent).toContain(String(VALID_ADD_AMOUNT_ML));
+    });
+});
+
+describe('Hydration editor lifecycle', () => {
+    it('only closes an idle portion editor on escape and returns focus to the trigger', async () => {
+        const { fixture } = await setupComponentAsync();
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const escape = (): void => {
+            host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            fixture.detectChanges();
+        };
+        escape();
+        getButton(host, '.hydration-card__custom-action').click();
+        fixture.detectChanges();
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        escape();
+        expect(host.querySelector('input')).toBeInstanceOf(HTMLInputElement);
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        escape();
+        expect(host.querySelector('input')).toBeNull();
+        expect(document.activeElement).toBe(getButton(host, '.hydration-card__custom-action'));
+    });
+
+    it('accepts a custom portion without persisting a preference for an unknown user', async () => {
+        const { fixture, storage, component } = await setupComponentAsync();
+        const append = vi.fn();
+        component.addClick.subscribe(append);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        getButton(host, '.hydration-card__custom-action').click();
+        fixture.detectChanges();
+        fillAmount(fixture, String(TOTAL_ML));
+        getButton(host, '.hydration-portion__save').click();
+        confirmEntry(fixture, 'saved');
+        expect(append).toHaveBeenCalledExactlyOnceWith(TOTAL_ML);
+        expect(storage.setJson).not.toHaveBeenCalled();
+    });
+
+    it('rejects late add and deletion events when the panel is no longer editable', async () => {
+        const { fixture, component } = await setupComponentAsync({ canAdd: false });
+        const deleted = vi.fn();
+        component.deleteEntries.subscribe(deleted);
+        const ids = [entityId<'hydration-entry'>('water')];
+        fixture.detectChanges();
+        component['openPanel']('portion');
+        component['onDelete'](ids);
+        expect(component['panel']()).toBe('overview');
+        component['openPanel']('history');
+        component['onDelete'](ids);
+        fixture.componentRef.setInput('canAdd', true);
+        component['openPanel']('history');
+        component['onDelete']([]);
+        fixture.componentRef.setInput('isLoading', true);
+        component['onDelete'](ids);
+        component['openPanel']('portion');
+        expect(deleted).not.toHaveBeenCalled();
+        expect(component['panel']()).toBe('history');
+    });
+
+    it('shows a preset validation error only after leaving the field', () => {
+        TestBed.configureTestingModule({ imports: [HydrationPortionComponent], providers: [provideTranslateTesting()] });
+        const fixture = TestBed.createComponent(HydrationPortionComponent);
+        fixture.componentRef.setInput('initialAmount', 0);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const input = host.querySelector('input');
+        expect(input?.getAttribute('aria-invalid')).toBe('false');
+        input?.blur();
+        fixture.detectChanges();
+        expect(input?.getAttribute('aria-invalid')).toBe('true');
     });
 });

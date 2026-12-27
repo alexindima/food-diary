@@ -235,6 +235,9 @@ async function chooseDestinationAsync(
     trigger.click();
     const available = await vi.waitFor(() => http.expectOne(request => request.method === 'GET' && request.url === `${LIST_URL}/page`));
     available.flush([{ ...destination, itemsCount: 0, remainingCount: 0 }]);
+    // Wait for the real lazy dialog import before polling its rendered controls.
+    await waitForAsyncTasksAsync();
+    await vi.dynamicImportSettled();
     const picker = await vi.waitFor(() => {
         fixture.detectChanges();
         const dialog = document.querySelector(SHOPPING_PICKER);

@@ -290,3 +290,30 @@ function getEditButton(): HTMLButtonElement {
 
     return button;
 }
+
+it('uses the supplied display date and badge when a day has no supported detail', () => {
+    fixture.componentRef.setInput('isLoading', false);
+    fixture.componentRef.setInput('items', [
+        {
+            ...requiredItem(ITEMS, 0),
+            date: calendarDate('invalid'),
+            dateLabel: 'Imported',
+            notes: null,
+            badgeLabelKey: 'CYCLE_TRACKING.BADGE_OTHER',
+            symptomSummaryItems: [],
+            fertilitySignalItems: [],
+            bleedingSummaryItems: [],
+        },
+    ]);
+    fixture.detectChanges();
+    expect(getText()).toContain('Imported');
+    expect(getText()).toContain('CYCLE_TRACKING.BADGE_OTHER');
+});
+it('uses a sleep icon for a sleep-first symptom day', () => {
+    fixture.componentRef.setInput('isLoading', false);
+    fixture.componentRef.setInput('items', [
+        { ...requiredItem(ITEMS, 0), badgeLabelKey: 'CYCLE_TRACKING.BADGE_OTHER', bleedingSummaryItems: [] },
+    ]);
+    fixture.detectChanges();
+    expect(getText()).toContain('bedtime');
+});

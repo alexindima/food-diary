@@ -7,7 +7,11 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { type DashboardMeasurement, DashboardMeasurementFacade } from '../../lib/dashboard-measurement.facade';
+import {
+    DASHBOARD_MEASUREMENT_LIMITS,
+    type DashboardMeasurement,
+    DashboardMeasurementFacade,
+} from '../../lib/dashboard-measurement.facade';
 import { MeasurementPanelComponent } from './measurement-panel';
 
 const DAY = '2026-12-22';
@@ -73,6 +77,11 @@ describe('Measurement panel', () => {
         expect(host.textContent).toContain('WEIGHT_TREND_CARD.CONFLICT');
         expect(host.querySelector('input')?.disabled).toBe(true);
         expect(host.querySelector('button[type="submit"]')).toBeNull();
+        const increase = host.querySelector('.measurement-entry fd-ui-button[icon="add"]');
+        assert.instanceOf(increase, HTMLElement);
+        increase.dispatchEvent(new MouseEvent('click'));
+        await settleAsync();
+        expect(host.querySelector('input')?.value).toBe(String(UPDATED));
         expect(dismiss).not.toHaveBeenCalled();
 
         const fresh = { ...ORIGINAL, revision: 'fresh' };
@@ -103,7 +112,12 @@ type Setup = {
     dismiss: Mock;
 };
 
-async function setupAsync(entries?: DashboardMeasurement[], imperial = false): Promise<Setup> {
+async function setupAsync(
+    entries?: DashboardMeasurement[],
+    imperial = false,
+    kind: DashboardMeasurement['kind'] = 'length',
+    mode: 'entry' | 'history' = 'entry',
+): Promise<Setup> {
     const api = {
         historyAsync: vi.fn<DashboardMeasurementFacade['historyAsync']>().mockResolvedValue(entries ?? []),
         saveAsync: vi.fn<DashboardMeasurementFacade['saveAsync']>().mockResolvedValue(ORIGINAL),
@@ -116,12 +130,12 @@ async function setupAsync(entries?: DashboardMeasurement[], imperial = false): P
         .compileComponents();
     TestBed.inject(MeasurementSystemService).setSystem(imperial ? 'imperial' : 'metric');
     const fixture = TestBed.createComponent(MeasurementPanelComponent);
-    fixture.componentRef.setInput('kind', 'length');
-    fixture.componentRef.setInput('mode', 'entry');
+    fixture.componentRef.setInput('kind', kind);
+    fixture.componentRef.setInput('mode', mode);
     fixture.componentRef.setInput('day', DAY);
     fixture.componentRef.setInput('initial', null);
-    fixture.componentRef.setInput('unit', imperial ? 'in' : 'cm');
-    fixture.componentRef.setInput('route', '/waist-history');
+    fixture.componentRef.setInput('unit', kind === 'weight' ? 'kg' : imperial ? 'in' : 'cm');
+    fixture.componentRef.setInput('route', kind === 'weight' ? '/weight-history' : '/waist-history');
     fixture.componentRef.setInput('hasEntry', entries !== undefined);
     const host = fixture.nativeElement as HTMLElement;
     const dismiss = vi.fn();
@@ -144,3 +158,58 @@ async function setupAsync(entries?: DashboardMeasurement[], imperial = false): P
     }
     return { api, host, settleAsync, submit, dismiss };
 }
+
+describe('Measurement entry controls', () => {
+    it('starts from the lower bound on a blank step and clamps a step beyond the upper bound', async () => {
+        const { api, host, submit, settleAsync } = await setupAsync();
+        const { min, max } = DASHBOARD_MEASUREMENT_LIMITS.length;
+        const decrease = host.querySelector('.measurement-entry fd-ui-button[icon="remove"] button');
+        const increase = host.querySelector('.measurement-entry fd-ui-button[icon="add"] button');
+        assert.instanceOf(decrease, HTMLButtonElement);
+        assert.instanceOf(increase, HTMLButtonElement);
+        decrease.click();
+        await settleAsync();
+        const input = host.querySelector('input');
+        assert.instanceOf(input, HTMLInputElement);
+        expect(input.value).toBe(String(min));
+        input.value = String(max);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        increase.click();
+        await settleAsync();
+        expect(input.value).toBe(String(max));
+        submit();
+        expect(api.saveAsync).toHaveBeenCalledExactlyOnceWith('length', DAY, max, null);
+        await settleAsync();
+    });
+
+    it('submits metric weight and keeps the panel open during the save', async () => {
+        const { api, host, submit, settleAsync, dismiss } = await setupAsync(undefined, false, 'weight');
+        submit(String(UPDATED));
+        host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(dismiss).not.toHaveBeenCalled();
+        expect(api.saveAsync).toHaveBeenCalledExactlyOnceWith('weight', DAY, UPDATED, null);
+        await settleAsync();
+        expect(dismiss).toHaveBeenCalledOnce();
+    });
+
+    it('steps from the original value after clearing an edit and escapes back to history', async () => {
+        const { host, settleAsync, dismiss } = await setupAsync([ORIGINAL], false, 'length', 'history');
+        const row = host.querySelector('.measurement-history__row');
+        assert.instanceOf(row, HTMLButtonElement);
+        row.click();
+        await settleAsync();
+        const input = host.querySelector('input');
+        assert.instanceOf(input, HTMLInputElement);
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const increase = host.querySelector('.measurement-entry fd-ui-button[icon="add"] button');
+        assert.instanceOf(increase, HTMLButtonElement);
+        increase.click();
+        await settleAsync();
+        expect(input.value).toBe('82.47');
+        host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await settleAsync();
+        expect(host.querySelector('.measurement-history__row')).toBeInstanceOf(HTMLButtonElement);
+        expect(dismiss).not.toHaveBeenCalled();
+    });
+});

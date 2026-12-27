@@ -41,46 +41,47 @@ const summary: StatisticsSummary = {
     waist: [],
 };
 
-describe('live statistics audit context', () => {
-    let facade: StatisticsFacade;
-    let screen: DevelopmentScreen;
-    const getSummary = vi.fn();
-    beforeEach(() => {
-        getSummary.mockReset().mockReturnValue(of(summary));
-        TestBed.configureTestingModule({
-            providers: [
-                StatisticsFacade,
-                { provide: StatisticsService, useValue: { getSummary } },
-                { provide: UserService, useValue: { user: signal(null) } },
-                { provide: ExportService, useValue: {} },
-                {
-                    provide: TranslateService,
-                    useValue: {
-                        onLangChange: new Subject(),
-                        getCurrentLang: vi.fn().mockReturnValue('en'),
-                        getFallbackLang: vi.fn().mockReturnValue('en'),
+let facade: StatisticsFacade;
+let screen: DevelopmentScreen;
+const getSummary = vi.fn();
+beforeEach(() => {
+    getSummary.mockReset().mockReturnValue(of(summary));
+    TestBed.configureTestingModule({
+        providers: [
+            StatisticsFacade,
+            { provide: StatisticsService, useValue: { getSummary } },
+            { provide: UserService, useValue: { user: signal(null) } },
+            { provide: ExportService, useValue: {} },
+            {
+                provide: TranslateService,
+                useValue: {
+                    onLangChange: new Subject(),
+                    getCurrentLang: vi.fn().mockReturnValue('en'),
+                    getFallbackLang: vi.fn().mockReturnValue('en'),
+                },
+            },
+            {
+                provide: DEVELOPMENT_SCREENS,
+                useValue: {
+                    attach: (value: DevelopmentScreen): (() => void) => {
+                        screen = value;
+                        return (): void => {};
                     },
                 },
-                {
-                    provide: DEVELOPMENT_SCREENS,
-                    useValue: {
-                        attach: (value: DevelopmentScreen): (() => void) => {
-                            screen = value;
-                            return (): void => {};
-                        },
-                    },
-                },
-            ],
-        });
-        facade = TestBed.inject(StatisticsFacade);
-        TestBed.runInInjectionContext(() => {
-            connectStatisticsDevelopmentScreen(facade);
-        });
-        facade.initialize();
-        TestBed.tick();
-        screen.setFilters?.({ dateFrom: '2025-01-01', dateTo: '2025-01-25' });
-        TestBed.tick();
+            },
+        ],
     });
+    facade = TestBed.inject(StatisticsFacade);
+    TestBed.runInInjectionContext(() => {
+        connectStatisticsDevelopmentScreen(facade);
+    });
+    facade.initialize();
+    TestBed.tick();
+    screen.setFilters?.({ dateFrom: '2025-01-01', dateTo: '2025-01-25' });
+    TestBed.tick();
+});
+
+describe('live statistics audit context', () => {
     it('uses owner recorded-day aggregates instead of treating one bucket as one recorded day', () => {
         expect(screen.read()).toMatchObject({
             range: 'custom',
@@ -112,6 +113,22 @@ describe('live statistics audit context', () => {
         pending.error(new Error('failure'));
         TestBed.tick();
         expect(screen.read()).toMatchObject({ loading: false, error: true, available: false, aggregates: null });
+    });
+    it('applies a metric alone and rejects unsupported or conflicting filters without changing the period', () => {
+        const period = facade.currentRange();
+        screen.setFilters?.({ nutritionTab: 'water' });
+        expect(facade.selectedNutritionTab()).toBe('water');
+        expect(facade.currentRange()).toEqual(period);
+        expect(() => screen.setFilters?.({ range: 'week', dateFrom: '2025-01-01', dateTo: '2025-01-02' })).toThrow('ordered custom');
+        expect(() => screen.setFilters?.({ nutritionTab: 'invalid' })).toThrow('Unsupported');
+        expect(facade.currentRange()).toEqual(period);
+        expect(facade.selectedNutritionTab()).toBe('water');
+    });
+    it('does not report an energy average for an unlogged day', () => {
+        getSummary.mockReturnValue(of({ ...summary, nutrition: [calorieFreeDay('2025-02-01', 0)] }));
+        screen.setFilters?.({ dateFrom: '2025-02-01', dateTo: '2025-02-01' });
+        TestBed.tick();
+        expect(screen.read()).toMatchObject({ aggregates: { trackedDays: 0, averageCalories: null } });
     });
     it('rejects an invalid range before changing any selected filter', () => {
         const original = facade.currentRange();

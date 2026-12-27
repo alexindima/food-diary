@@ -32,6 +32,7 @@ const DAY: DayNutritionSummaryData = {
 function render(
     data = DAY,
     interactive = true,
+    demo = false,
 ): {
     fixture: ComponentFixture<DayNutritionSummaryComponent>;
     host: HTMLElement;
@@ -42,6 +43,7 @@ function render(
     TestBed.configureTestingModule({ imports: [DayNutritionSummaryComponent], providers: [provideTranslateTesting()] });
     const fixture = TestBed.createComponent(DayNutritionSummaryComponent);
     fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('demo', demo);
     fixture.componentRef.setInput('interactive', interactive);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -220,4 +222,89 @@ describe('Day breakdown', () => {
         fixture.destroy();
         expect(() => vi.advanceTimersByTime(AFTER_REPLAY_MS)).not.toThrow();
     });
+});
+
+describe('Day summary display and input fallbacks', () => {
+    it('scrolls the opened panel into view and shows a finite zero share for a rounded total', () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        const protein = requiredItem(DAY.nutrientBars ?? [], 0);
+        const { get, click } = render({ ...DAY, nutrientBars: [{ ...protein, current: 0, unitKey: 'GENERAL.UNITS.G' }] });
+        const side = get('.day-summary__details');
+        const scroll = vi.fn();
+        side.scrollIntoView = scroll;
+        vi.spyOn(side, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, document.documentElement.clientHeight, 1, 1));
+        click('.day-summary__nutrient--protein');
+        expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+        expect(get('.current').textContent).toContain('GENERAL.UNITS.G');
+        expect(get('.source .percent').textContent).toBe('0%');
+        expect(get('.source .bar div').style.width).toBe('0%');
+    });
+
+    it('ignores a stale replay click when only one meal remains and does not swallow escape on the main view', () => {
+        const { click, get, host, mode } = render({ ...DAY, meals: MEALS.slice(0, 1) });
+        click('.control button');
+        expect(mode()).toBe('REPLAY');
+        expect(get('.meal-heading').textContent).toContain('Meal 0');
+        const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+        const stop = vi.spyOn(escape, 'stopPropagation');
+        host.dispatchEvent(escape);
+        expect(stop).not.toHaveBeenCalled();
+    });
+
+    it('ignores stale playback actions in a passive layout', () => {
+        const { click, get, mode } = render(DAY, false);
+        click('.control button');
+        expect(mode()).toBe('REPLAY');
+        expect(get('.meal-heading').textContent).toContain('Meal 3');
+    });
+
+    it('steps through meals without animated interpolation in reduced motion mode', () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('matchMedia', () => ({ matches: true }));
+        const { click, get, fixture, mode } = render();
+        click('.control button');
+        expect(get('.meal-heading').textContent).toContain('Meal 0');
+        vi.advanceTimersByTime(MID_TRANSITION_MS);
+        fixture.detectChanges();
+        expect(get('.meal-heading').textContent).toContain('Meal 0');
+        const firstStepMs = 1000;
+        vi.advanceTimersByTime(firstStepMs - MID_TRANSITION_MS);
+        fixture.detectChanges();
+        expect(get('.day-summary__calorie-value').textContent).toContain('300');
+        vi.advanceTimersByTime(AFTER_STEP_MS + 1);
+        fixture.detectChanges();
+        expect(get('.meal-heading').textContent).toContain('Meal 3');
+        expect(mode()).toBe('REPLAY');
+    });
+});
+
+it('animates the demo only when it first enters the viewport', () => {
+    vi.useFakeTimers();
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const observers: DemoObserver[] = [];
+    class DemoObserver {
+        public readonly observe = observe;
+        public readonly disconnect = disconnect;
+        public constructor(private readonly notify: (entries: Array<{ isIntersecting: boolean }>) => void) {
+            observers.push(this);
+        }
+        public intersect(isIntersecting: boolean): void {
+            this.notify([{ isIntersecting }]);
+        }
+    }
+    vi.stubGlobal('IntersectionObserver', DemoObserver);
+    const { fixture, host, get } = render(DAY, true, true);
+    const observer = requiredItem(observers, 0);
+    expect(observe).toHaveBeenCalledWith(host);
+    observer.intersect(false);
+    expect(disconnect).not.toHaveBeenCalled();
+    const total = get('.day-summary__calorie-value').textContent;
+    observer.intersect(true);
+    fixture.detectChanges();
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(get('.day-summary__calorie-value').textContent).not.toBe(total);
+    vi.advanceTimersByTime(AFTER_STEP_MS);
+    fixture.detectChanges();
+    expect(get('.day-summary__calorie-value').textContent).toBe(total);
 });

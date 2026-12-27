@@ -70,9 +70,14 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         var page = await query.OrderBy(occurrence => occurrence.StartedAtUtc).ThenBy(occurrence => occurrence.Id)
             .Take(limit)
             .Select(occurrence => new {
-                occurrence.Id, occurrence.UserId, occurrence.StartedAtUtc, occurrence.NotificationsProcessedThroughUtc,
+                occurrence.Id,
+                occurrence.UserId,
+                occurrence.StartedAtUtc,
+                occurrence.NotificationsProcessedThroughUtc,
                 Target = occurrence.InitialTargetHours + occurrence.AddedTargetHours,
-                occurrence.Plan.Type, occurrence.Plan.IntermittentFastHours, occurrence.Plan.IntermittentEatingWindowHours,
+                occurrence.Plan.Type,
+                occurrence.Plan.IntermittentFastHours,
+                occurrence.Plan.IntermittentEatingWindowHours,
                 HasCheckIn = occurrence.CheckInAtUtc.HasValue,
             }).ToListAsync(cancellationToken);
         if (page.Count == 0) {

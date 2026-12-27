@@ -53,7 +53,12 @@ describe('Dashboard trend navigation', () => {
         const host = fixture.nativeElement as HTMLElement;
         host.querySelector<HTMLButtonElement>('.weight-trend-card__action button')?.click();
         fixture.detectChanges();
-        expect(host.querySelector('.measurement-entry input')).not.toBeNull();
+        const input = host.querySelector('.measurement-entry input');
+        assert.instanceOf(input, HTMLInputElement);
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(host.querySelector('.measurement-entry input')).toBeNull();
+        expect(document.activeElement).toBe(host.querySelector('.weight-trend-card__action button'));
         expect(navigate).not.toHaveBeenCalled();
     });
 

@@ -188,6 +188,74 @@ beforeEach(() => {
     facade = TestBed.inject(ProfileManageFacade);
 });
 
+describe('ProfileManageFacade session changes', () => {
+    it('ignores a notification preference write after the session changes', async () => {
+        initializeFacade();
+        const pending = new Subject<typeof overview.notificationPreferences>();
+        notificationService.updateNotificationPreferences.mockReturnValueOnce(pending);
+        const saving = facade.updateNotificationPreferencesAsync({ pushNotificationsEnabled: false });
+        TestBed.inject(SessionEventsService).notifyAuthenticated();
+        pending.next({ ...overview.notificationPreferences, pushNotificationsEnabled: false });
+        expect(await saving).toBeNull();
+        expect(facade.user()?.pushNotificationsEnabled).toBe(true);
+    });
+
+    it('does not complete a detached preference update without a profile', async () => {
+        const scope = createEnvironmentInjector([ProfileManageFacade], TestBed.inject(EnvironmentInjector));
+        const profile = scope.get(ProfileManageFacade);
+        const saving = profile.updateNotificationPreferencesAsync({ pushNotificationsEnabled: false });
+        scope.destroy();
+        expect(await saving).toBeNull();
+    });
+
+    it('requires a profile before removing an avatar and ignores repeated clicks during the request', async () => {
+        expect(await facade.saveAvatarAsync(null)).toBeUndefined();
+        expect(userService.update).not.toHaveBeenCalled();
+        initializeFacade();
+        const pending = new Subject<User>();
+        userService.update.mockReturnValueOnce(pending);
+        const saving = facade.saveAvatarAsync(null);
+        expect(await facade.saveAvatarAsync(null)).toBeUndefined();
+        expect(userService.update).toHaveBeenCalledOnce();
+        pending.next(user);
+        expect(await saving).toBe(true);
+    });
+
+    it.each([true, false])('ignores late avatar changes after account replacement (success=%s)', async success => {
+        initializeFacade();
+        const pending = new Subject<User>();
+        userService.update.mockReturnValueOnce(pending);
+        const saving = facade.saveAvatarAsync(null);
+        facade.user.set(null);
+        if (success) {
+            pending.next(user);
+        } else {
+            pending.error(new Error('offline'));
+        }
+        expect(await saving).toBeUndefined();
+        expect(facade.user()).toBeNull();
+        expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('suppresses late avatar errors on a destroyed page', async () => {
+        const scope = createEnvironmentInjector([ProfileManageFacade], TestBed.inject(EnvironmentInjector));
+        const profile = scope.get(ProfileManageFacade);
+        profile.user.set(user);
+        const pending = new Subject<User>();
+        userService.update.mockReturnValueOnce(pending);
+        const saving = profile.saveAvatarAsync(null);
+        scope.destroy();
+        pending.error(new Error('offline'));
+        expect(await saving).toBe(false);
+        expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('previews the app defaults for an unconfigured theme and UI style', () => {
+        facade.previewAppearance({ theme: null, uiStyle: null, surfaceStyle: 'normal' });
+        expect(syncProfileTheme).toHaveBeenCalledWith('ocean', 'classic', 'normal');
+    });
+});
+
 describe('ProfileManageFacade Google linking', () => {
     it('updates the current user and confirms successful linking', () => {
         initializeFacade();
@@ -687,6 +755,20 @@ describe('ProfileManageFacade save session ownership', () => {
         expect(localizationService.applyLanguagePreferenceAsync).toHaveBeenLastCalledWith('en');
         expect(syncProfileTheme).toHaveBeenLastCalledWith('dark', undefined, undefined);
     });
+});
+
+it('discards pending goals when the local profile is removed', async () => {
+    initializeFacade();
+    const patch = { expectedRevision: '1', desiredWeightKg: 68 };
+    facade.user.set({ ...user, goalsRevision: patch.expectedRevision });
+    const pending = new Subject<GoalsResponse>();
+    updateGoals.mockReturnValueOnce(pending);
+    const saving = facade.saveProfileAsync(new UpdateUserDto({ heightCm: 170 }), patch);
+    facade.user.set(null);
+    pending.next({ revision: '2', desiredWeightKg: 68, waterGoal: 2500, calorieCyclingEnabled: true });
+    expect(await saving).toBe(false);
+    expect(facade.user()).toBeNull();
+    expect(userService.update).not.toHaveBeenCalled();
 });
 
 describe('ProfileManageFacade profile goals', () => {

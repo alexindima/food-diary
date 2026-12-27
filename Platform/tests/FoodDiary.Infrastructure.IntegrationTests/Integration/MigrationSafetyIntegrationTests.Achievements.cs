@@ -36,7 +36,8 @@ public sealed partial class MigrationSafetyIntegrationTests {
         var custom = AchievementDefinition.Create("meals_1", "meals", AchievementMetric.TotalMeals, 3,
             "Три записи", "Three entries", "Добавьте три записи.", "Add three entries.", "restaurant", 1);
         var earned = UserAchievement.Create(diarist.Id, custom.Key, now, 3, custom.Version);
-        context.AddRange(diarist, drinker, cook, inactive, User.Create("empty@example.test", "hash"),
+        await InitialBaselineUserFixture.InsertAccountsAsync(context, diarist, drinker, cook, inactive, User.Create("empty@example.test", "hash"));
+        context.AddRange(
             Meal.Create(diarist.Id, now), HydrationEntry.Create(drinker.Id, now, 250),
             Recipe.Create(cook.Id, "Soup", 1), Meal.Create(inactive.Id, now),
             pending, processed, custom, earned);

@@ -4,6 +4,7 @@ import type { MealAiItemHttpResponse } from '../../src/app/shared/api/sdk/genera
 import type { MealHttpResponse } from '../../src/app/shared/api/sdk/generated/model/meal-http-response';
 import { consentingPrivacyFixture, userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
+import { createBillingOverview } from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const contract = new OpenApiFixtures();
@@ -119,6 +120,9 @@ async function authenticateRecognitionOrderAsync(page: Page, baseURL: string | u
         await route.fulfill(
             jsonFixture(contract, 'POST', route.request().url(), { sessionId: SESSION_ID, roles: ['User', 'Premium'], user }),
         );
+    });
+    await page.route('**/api/v1/billing/overview', async route => {
+        await route.fulfill(jsonFixture(contract, 'GET', route.request().url(), { ...createBillingOverview(), isPremium: true }));
     });
     await page.route('**/api/v1/users/privacy', async route => {
         await route.fulfill(

@@ -1,7 +1,7 @@
 import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -123,6 +123,17 @@ describe('GoalsService', () => {
 });
 
 describe('GoalsService atomic body targets', () => {
+    it('keeps the confirmed revision when refreshing the profile fails', async () => {
+        const saved = { dailyCalorieTarget: UPDATED_CALORIE_TARGET, revision: '2', calorieCyclingEnabled: false };
+        const profile = vi
+            .spyOn(TestBed.inject(UserService), 'getInfoSilently')
+            .mockReturnValueOnce(throwError(() => new Error('unavailable')));
+        const updated = firstValueFrom(service.updateGoalsStrict({ dailyCalorieTarget: UPDATED_CALORIE_TARGET, expectedRevision: '1' }));
+        httpMock.expectOne(`${baseUrl}?expectedRevision=1`).flush(saved);
+        expect(profile).toHaveBeenCalledExactlyOnceWith({ fresh: true });
+        expect(await updated).toEqual(saved);
+    });
+
     it('sends both explicit clears once with the version that was displayed', () => {
         const cleared = { desiredWeightKg: null, desiredWaistCm: null };
         const saved = { ...cleared, revision: '2', calorieCyclingEnabled: false };

@@ -7,7 +7,7 @@ import { isUncertainCreateFailure } from 'fd-api/replayable-create';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
-import { catchError, finalize, firstValueFrom, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { catchError, defer, finalize, firstValueFrom, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
@@ -392,8 +392,8 @@ export class DashboardFacade {
 
         const restoreUndo = this.hydrationToast !== null && this.hydrationToast.undo !== null;
         this.dismissHydrationToast();
-        const requests = selected.map(id => this.deleteHydrationEntry(id).pipe(catchError(() => of(null))));
-        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, forkJoin(requests), {
+        const batch = defer(() => forkJoin(selected.map(id => this.deleteHydrationEntry(id).pipe(catchError(() => of(null))))));
+        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, batch, {
             next: results => {
                 const removed = new Set(results.filter(id => id !== null));
                 if (removed.size < selected.length && day === formatDateInputValue(this.selectedDate())) {

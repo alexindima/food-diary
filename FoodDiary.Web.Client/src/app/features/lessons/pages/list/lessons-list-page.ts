@@ -18,7 +18,7 @@ import type { LessonId } from '../../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
-import { buildLessonCategoryOptions, buildLessonListItems, buildLessonProgress } from '../../lib/lesson-view.mapper';
+import { buildLessonCategoryOptions, buildLessonListItem, buildLessonListItems, buildLessonProgress } from '../../lib/lesson-view.mapper';
 import { LessonListFacade } from '../../lib/list/lesson-list.facade';
 import { readLessonListQuery, writeLessonListQuery } from '../../lib/list/lesson-list-query';
 import { LESSON_LIST_QUERY_STATE } from '../../lib/list/lesson-list-query-state';
@@ -124,7 +124,12 @@ export class LessonsListPageComponent {
     protected readonly hasFilters = computed(() => this.difficultyFilter() !== null || this.sortOrder() !== 'recommended');
     protected readonly nextLesson = computed(() => {
         const next = this.facade.page().nextLesson;
-        return next !== null && next !== undefined ? (buildLessonListItems([next], this.categories())[0] ?? null) : null;
+        return next !== null && next !== undefined
+            ? buildLessonListItem(
+                  next,
+                  this.categories().find(option => option.value === next.category),
+              )
+            : null;
     });
     protected readonly selectedProgress = computed(
         () => this.categories().find(option => option.value === this.selectedCategory())?.progress ?? null,

@@ -54,12 +54,22 @@ public sealed class CycleExportConfirmationApiTests(TestAuthApiWebApplicationFac
             using HttpResponseMessage tooSoon = await client.PostAsJsonAsync(Issue, request);
             Assert.Equal(HttpStatusCode.TooManyRequests, tooSoon.StatusCode);
 
-            var proof = new { channel, request.dateFrom, request.dateTo, request.timeZoneOffsetMinutes,
-                challenge.ChallengeId, confirmationCode = code,
+            var proof = new {
+                channel,
+                request.dateFrom,
+                request.dateTo,
+                request.timeZoneOffsetMinutes,
+                challenge.ChallengeId,
+                confirmationCode = code,
             };
             using HttpResponseMessage mixed = await client.PostAsJsonAsync(Export, new {
-                proof.channel, proof.dateFrom, proof.dateTo, proof.timeZoneOffsetMinutes,
-                proof.ChallengeId, proof.confirmationCode, currentPassword = "fixture-password",
+                proof.channel,
+                proof.dateFrom,
+                proof.dateTo,
+                proof.timeZoneOffsetMinutes,
+                proof.ChallengeId,
+                proof.confirmationCode,
+                currentPassword = "fixture-password",
             });
             Assert.Equal(HttpStatusCode.BadRequest, mixed.StatusCode);
             using HttpClient wrongClient = CreateClient(app, other);
@@ -100,8 +110,12 @@ public sealed class CycleExportConfirmationApiTests(TestAuthApiWebApplicationFac
         Assert.Contains("CycleExport.Unavailable", await issue.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Empty(_delivery.ReceivedCalls());
         using HttpResponseMessage mixed = await client.PostAsJsonAsync(Export, new {
-            dateFrom = From, dateTo = To, currentPassword = "fixture-password",
-            challengeId = Guid.NewGuid(), confirmationCode = "123456", channel = "email",
+            dateFrom = From,
+            dateTo = To,
+            currentPassword = "fixture-password",
+            challengeId = Guid.NewGuid(),
+            confirmationCode = "123456",
+            channel = "email",
         });
         Assert.Equal(HttpStatusCode.BadRequest, mixed.StatusCode);
         using HttpResponseMessage password = await client.PostAsJsonAsync(Export,

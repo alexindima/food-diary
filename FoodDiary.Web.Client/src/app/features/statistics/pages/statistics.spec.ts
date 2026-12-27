@@ -254,3 +254,44 @@ describe('Statistics report recovery and navigation', () => {
         expect(getSummary).toHaveBeenCalledTimes(2);
     });
 });
+
+describe('Period actions', () => {
+    it('retains the selected preset on reselect and closes a custom draft when choosing another preset', async () => {
+        setup();
+        const harness = await RouterTestingHarness.create('/statistics?range=week');
+        const period = element(harness.routeNativeElement, 'fd-statistics-period');
+        element(period, '[value="week"]').click();
+        harness.detectChanges();
+        expect(period.querySelector('.dates')).toBeNull();
+        element(period, '[value="custom"]').click();
+        harness.detectChanges();
+        expect(period.querySelector('.dates')).toBeInstanceOf(HTMLElement);
+        element(period, '[value="month"]').click();
+        harness.detectChanges();
+        expect(period.querySelector('.dates')).toBeNull();
+        expect(harness.routeDebugElement?.injector.get(StatisticsFacade).selectedRange()).toBe('month');
+    });
+
+    it('rejects applying a future period supplied in the URL', async () => {
+        const { getSummary } = setup();
+        const harness = await RouterTestingHarness.create('/statistics?range=custom&dateFrom=2099-01-01&dateTo=2099-01-02');
+        const period = element(harness.routeNativeElement, 'fd-statistics-period');
+        element(period, '[value="custom"]').click();
+        harness.detectChanges();
+        expect(element(period, '[role="alert"]').textContent).toContain('STATISTICS.DATES.FUTURE');
+        element(period, '.actions fd-ui-button:last-child').click();
+        harness.detectChanges();
+        expect(period.querySelector('.dates')).toBeInstanceOf(HTMLElement);
+        expect(getSummary).not.toHaveBeenCalled();
+    });
+
+    it('exports the visible range from the CSV menu item', async () => {
+        const { exportDiary } = setup();
+        const harness = await RouterTestingHarness.create(initial);
+        element(harness.routeNativeElement, 'fd-ui-button[icon="download"] button').click();
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        element(document.body, '[role="menuitem"]').click();
+        expect(exportDiary).toHaveBeenCalledOnce();
+    });
+});

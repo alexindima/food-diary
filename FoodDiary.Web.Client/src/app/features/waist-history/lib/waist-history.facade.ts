@@ -56,11 +56,8 @@ export class WaistHistoryFacade {
     private lastLoadedRangeKey: string | null = null;
     private pageRequestVersion = 0;
     private readonly requestedPage = signal<PageRead | undefined>(undefined);
-    private readonly summary = createHistorySummary<WaistEntrySummaryFilters, WaistEntrySummaryPoint>(
-        filters => this.waistEntriesService.getSummary(filters),
-        () => {
-            this.pageLoadError.set(true);
-        },
+    private readonly summary = createHistorySummary<WaistEntrySummaryFilters, WaistEntrySummaryPoint>(filters =>
+        this.waistEntriesService.getSummary(filters),
     );
     private currentMeasurementSystem: MeasurementSystem = this.measurements.system();
 
@@ -438,7 +435,7 @@ export class WaistHistoryFacade {
         }
 
         this.lastLoadedRangeKey = rangeKey;
-        this.summary.load(summaryParams, false);
+        this.summary.load(summaryParams);
     }
 
     private loadPageSummary(): void {
@@ -448,7 +445,7 @@ export class WaistHistoryFacade {
         this.pageLoadError.set(false);
         this.isLoading.set(true);
         this.requestedPage.set({
-            ...this.summary.beginPage(summaryParams, false),
+            ...this.summary.beginPage(summaryParams),
             pageVersion: pageRequestVersion,
         });
     }

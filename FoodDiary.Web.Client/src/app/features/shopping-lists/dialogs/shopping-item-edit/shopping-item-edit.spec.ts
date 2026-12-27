@@ -82,6 +82,35 @@ describe('shopping item editing', () => {
 });
 
 describe('Shopping item sources', () => {
+    it('keeps source labels without an assigned day or a translation for a legacy meal code', () => {
+        const data: ShoppingItemEditData = {
+            productId: null,
+            initial: { name: 'Tomatoes', amount: 3, unit: 'G', category: null, note: null },
+            sources: [
+                { id: 'a', sourceType: 'Recipe', label: 'Soup', amount: 1 },
+                { id: 'b', sourceType: 'MealPlan', label: 'Salad', amount: 2, mealType: 'legacy' },
+            ],
+            saveBlocked: signal(false),
+        };
+        TestBed.configureTestingModule({
+            imports: [ShoppingItemEditComponent],
+            providers: [
+                provideTranslateTesting(),
+                { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
+                { provide: FD_UI_DIALOG_DATA, useValue: data },
+            ],
+        });
+        const fixture = TestBed.createComponent(ShoppingItemEditComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const rows = host.querySelector('.item-edit__sources')?.textContent;
+        expect(rows).toContain('Soup');
+        expect(rows).toContain('Salad');
+        expect(rows).not.toContain('MEAL_PLANS.');
+    });
+});
+
+describe('Shopping item original quantities', () => {
     it('shows original quantities for each meal while editing the purchase amount and changing language', async () => {
         const ref = { close: vi.fn() };
         const data: ShoppingItemEditData = {

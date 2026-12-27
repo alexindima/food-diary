@@ -4,7 +4,6 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    DOCUMENT,
     effect,
     type ElementRef,
     inject,
@@ -51,7 +50,6 @@ import { LessonReaderContentsComponent, TAKEAWAY_INDEX } from '../lesson-reader-
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonDetailContentComponent {
-    private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
     private readonly root = viewChild<ElementRef<HTMLElement>>('readingArea');
     private readonly takeaway = viewChild<ElementRef<HTMLDetailsElement>>('takeaway');
@@ -70,7 +68,7 @@ export class LessonDetailContentComponent {
     protected readonly takeawayIndex = TAKEAWAY_INDEX;
     private readonly lessonId = computed(() => this.lesson()?.id);
     private readonly html = computed(() => this.lesson()?.content ?? '');
-    protected readonly article = computed(() => parseLessonArticle(this.document, this.html()));
+    protected readonly article = computed(() => parseLessonArticle(this.html()));
     protected readonly hasContents = computed(() => this.article().sections.length > 0 || this.article().takeaway !== null);
     private readonly firstSection = computed(() => (this.article().takeaway === null ? 0 : TAKEAWAY_INDEX));
     protected readonly position = linkedSignal<ReadingPosition>(() => ({

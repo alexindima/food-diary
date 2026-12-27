@@ -163,3 +163,43 @@ describe('CycleQuickCheckComponent', () => {
         expect(dismissed).toHaveBeenCalledOnce();
     });
 });
+
+describe('Cycle draft boundaries', () => {
+    it('does not add another preset when the draft is full, but allows removal of an existing one', () => {
+        const { fixture, chip, note, typeNote } = createEditor();
+        typeNote('');
+        chip.click();
+        fixture.detectChanges();
+        expect(note.value).toBe('CYCLE_CARD.CALM');
+        const maxLength = 1024;
+        const text = 'x'.repeat(maxLength - note.value.length - ' · '.length);
+        typeNote(`${note.value} · ${text}`);
+        fixture.componentInstance['choose'](['CYCLE_CARD.CALM', 'CYCLE_CARD.TIRED']);
+        fixture.detectChanges();
+        expect(note.value).toHaveLength(maxLength);
+        chip.click();
+        fixture.detectChanges();
+        expect(note.value).toBe(text);
+    });
+    it('respects withdrawn confirmation access and ignores a late response after the date changes', () => {
+        const { fixture, submit, confirmPeriodStart, saved } = createEditor();
+        fixture.componentRef.setInput('canConfirm', false);
+        fixture.detectChanges();
+        fixture.componentInstance['toggleStart']();
+        fixture.detectChanges();
+        expect(submit.disabled).toBe(true);
+        fixture.componentRef.setInput('canConfirm', true);
+        fixture.detectChanges();
+        const request = new Subject<CycleResponse>();
+        confirmPeriodStart.mockReturnValueOnce(request);
+        fixture.componentInstance['toggleStart']();
+        fixture.detectChanges();
+        submit.click();
+        expect(confirmPeriodStart).toHaveBeenCalledOnce();
+        fixture.componentRef.setInput('date', calendarDate('2027-01-01'));
+        fixture.detectChanges();
+        request.next(cycle);
+        request.complete();
+        expect(saved).not.toHaveBeenCalled();
+    });
+});

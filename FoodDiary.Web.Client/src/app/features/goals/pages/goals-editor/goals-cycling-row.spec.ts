@@ -2,7 +2,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FdUiTrendChartComponent } from 'fd-ui-kit';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -178,6 +178,16 @@ describe('GoalsCyclingRowComponent weekly macro settings', () => {
 });
 
 describe('GoalsCyclingRowComponent day selection', () => {
+    it('keeps the current day if the chart sends an out-of-range index', () => {
+        const row = createComponent(createDayCalories(BASE_CALORIES)).componentInstance;
+        const selected = row.selectedKey();
+        const activated = vi.fn();
+        row.dayActivated.subscribe(activated);
+        row['selectDay'](DAYS_PER_WEEK);
+        expect(row.selectedKey()).toBe(selected);
+        expect(activated).not.toHaveBeenCalled();
+    });
+
     it('opens today and edits the selected day by 50 kcal, including a zero day', () => {
         const fixture = createComponent({ ...createDayCalories(CHANGED_WEDNESDAY_CALORIES), sundayCalories: 0 });
         const host = fixture.nativeElement as HTMLElement;

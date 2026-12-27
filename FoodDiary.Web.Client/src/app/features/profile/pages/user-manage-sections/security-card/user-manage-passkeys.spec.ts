@@ -106,6 +106,9 @@ describe('UserManagePasskeysComponent overview', () => {
         expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.UNSUPPORTED');
         expect(root.querySelector('[data-testid="passkey-add"]')).toBeNull();
         expect(button(root, 'remove').disabled).toBe(false);
+        fixture.componentRef.setInput('expanded', false);
+        fixture.detectChanges();
+        expect(root.textContent).toContain('USER_MANAGE.PASSKEYS.UNSUPPORTED');
     });
 
     it('omits the overview and skips the request in an embedded context', () => {
@@ -240,7 +243,10 @@ describe('UserManagePasskeysComponent passkey name', () => {
 });
 
 describe('UserManagePasskeysComponent', () => {
-    it('registers only after an explicit action and reloads the authoritative list', async () => {
+    it.each([
+        [' Laptop ', 'Laptop'],
+        ['   ', 'USER_MANAGE.PASSKEYS.DEFAULT_NAME'],
+    ])('registers draft "%s" only after an explicit action and reloads the authoritative list', async (draft, expected) => {
         const fixture = createDetails();
         http.expectOne({ url, method: 'GET' }).flush([]);
         fixture.detectChanges();
@@ -249,14 +255,14 @@ describe('UserManagePasskeysComponent', () => {
         button(root, 'add').click();
         fixture.detectChanges();
         const input = nameInput(root);
-        input.value = ' Laptop ';
+        input.value = draft;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
         button(root, 'create').click();
         http.expectOne({ url: `${url}/register/options`, method: 'POST' }).flush(options);
         const request = await vi.waitFor(() => http.expectOne({ url: `${url}/register/verify`, method: 'POST' }));
         expect(registerAsync).toHaveBeenCalledOnce();
-        expect(request.request.body).toEqual({ ...proof, name: 'Laptop' });
+        expect(request.request.body).toEqual({ ...proof, name: expected });
         request.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
         http.expectOne({ url, method: 'GET' }).flush([key]);
         fixture.detectChanges();

@@ -221,3 +221,10 @@ function calendarDay(calendar: ComponentFixture<CycleCalendarCardComponent>, dat
     }
     return day;
 }
+
+it('ignores a calendar selection beyond today', () => {
+    const selected = vi.fn();
+    component.dateSelected.subscribe(selected);
+    component['selectDate'](new Date('2025-04-13T00:00:00'));
+    expect(selected).not.toHaveBeenCalled();
+});

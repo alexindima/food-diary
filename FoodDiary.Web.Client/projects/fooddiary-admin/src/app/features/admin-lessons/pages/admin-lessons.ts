@@ -296,7 +296,7 @@ export class AdminLessonsComponent {
         fileInput.value = '';
         this.importMessage.set(null);
         this.isImporting.set(true);
-        this.pendingTasks.run(() => this.importLessonFilesAsync(files));
+        this.pendingTasks.run(async () => this.importLessonFilesAsync(files));
     }
 
     private async importLessonFilesAsync(files: File[]): Promise<void> {

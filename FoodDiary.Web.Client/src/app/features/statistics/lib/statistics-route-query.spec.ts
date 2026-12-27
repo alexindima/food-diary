@@ -59,3 +59,7 @@ describe('Statistics report URL query', () => {
         expect(writeStatisticsRouteQuery(query)['stepDays']).toBeNull();
     });
 });
+
+it('omits the offset when a caller only supplies the current preset', () => {
+    expect(writeStatisticsRouteQuery({ range: 'week', nutritionTab: 'macros', customRange: null })['periodOffset']).toBeNull();
+});

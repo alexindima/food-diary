@@ -2,7 +2,7 @@ import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../../testing/async-testing';
@@ -447,6 +447,7 @@ type ProfileManageFacadeMock = {
 
 function setup(options: TestSetupOptions = {}): {
     facade: ProfileManageFacadeMock;
+    notificationService: ReturnType<typeof createNotificationServiceMock>;
     pushNotifications: ReturnType<typeof createPushNotificationServiceMock>;
     toast: ReturnType<typeof createToastServiceMock>;
     observability: ReturnType<typeof createFrontendObservabilityServiceMock>;
@@ -489,7 +490,7 @@ function setup(options: TestSetupOptions = {}): {
     translateService.setFallbackLang('en');
     translateService.use('en');
 
-    return { facade, pushNotifications, toast, observability, browserNotifications };
+    return { facade, pushNotifications, toast, observability, browserNotifications, notificationService };
 }
 
 function createProfileManageFacadeMock(options: TestSetupOptions): ProfileManageFacadeMock {
@@ -601,3 +602,68 @@ function createSubscription(endpoint: string): WebPushSubscriptionItem {
         updatedAtUtc: null,
     };
 }
+
+describe('Notification requests across account changes', () => {
+    it('bounds the countdown when the response has no usable date and stops it after sign-out', () => {
+        const { facade, notificationService } = setup();
+        notificationService.scheduleTestNotification.mockReturnValue(
+            of({ scheduledAtUtc: 'invalid', delaySeconds: TEST_NOTIFICATION_DELAY_SECONDS }),
+        );
+        const service = TestBed.inject(UserManageNotificationsFacade);
+        vi.useFakeTimers();
+        try {
+            service.scheduleTestNotification();
+            expect(service.testNotificationSeconds()).toBe(TEST_NOTIFICATION_DELAY_SECONDS);
+            const oneSecond = 1000;
+            vi.advanceTimersByTime(oneSecond);
+            expect(service.testNotificationSeconds()).toBe(TEST_NOTIFICATION_DELAY_SECONDS - 1);
+            facade.user.set(null);
+            vi.advanceTimersByTime(oneSecond);
+            expect(service.testNotificationSeconds()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('suppresses the scheduling error after the original account signed out', () => {
+        const { facade, toast, notificationService } = setup();
+        const result = new Subject<never>();
+        notificationService.scheduleTestNotification.mockReturnValue(result);
+        const service = TestBed.inject(UserManageNotificationsFacade);
+        service.scheduleTestNotification();
+        expect(service.isSchedulingTestNotification()).toBe(true);
+        facade.user.set(null);
+        result.error(new Error('unavailable'));
+        expect(service.isSchedulingTestNotification()).toBe(false);
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it('ignores incomplete and competing subscription removals', async () => {
+        const { facade, pushNotifications } = setup();
+        const service = TestBed.inject(UserManageNotificationsFacade);
+        await service.removeConnectedDeviceAsync(createSubscription(''));
+        facade.removingWebPushSubscriptionEndpoint.set('other');
+        await service.removeConnectedDeviceAsync(createSubscription('current'));
+        facade.removingWebPushSubscriptionEndpoint.set(null);
+        pushNotifications.isBusy.set(true);
+        await service.removeConnectedDeviceAsync(createSubscription('current'));
+        pushNotifications.isBusy.set(false);
+        facade.user.set(null);
+        await service.removeConnectedDeviceAsync(createSubscription('current'));
+        expect(pushNotifications.removeSubscriptionAsync).not.toHaveBeenCalled();
+        expect(facade.removeWebPushSubscriptionAsync).not.toHaveBeenCalled();
+    });
+
+    it('keeps the draft on a failed first save when there is no prior reminder snapshot', async () => {
+        const { facade, observability } = setup();
+        facade.updateNotificationPreferencesAsync.mockResolvedValue(null);
+        const service = TestBed.inject(UserManageNotificationsFacade);
+        service.fastingCheckInReminderHours.set(MANUAL_FIRST_REMINDER_HOURS);
+        service.fastingCheckInFollowUpReminderHours.set(MANUAL_FOLLOW_UP_REMINDER_HOURS);
+        await service.saveFastingReminderHoursAsync();
+        expect(facade.updateNotificationPreferencesAsync).toHaveBeenCalledOnce();
+        expect(service.fastingCheckInReminderHours()).toBe(MANUAL_FIRST_REMINDER_HOURS);
+        expect(service.fastingCheckInFollowUpReminderHours()).toBe(MANUAL_FOLLOW_UP_REMINDER_HOURS);
+        expect(observability.recordFastingReminderTimingSaved).not.toHaveBeenCalled();
+    });
+});

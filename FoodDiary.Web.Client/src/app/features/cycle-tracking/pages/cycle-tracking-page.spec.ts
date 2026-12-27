@@ -2,6 +2,7 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component, getDebugNode } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
@@ -52,8 +53,11 @@ import {
 import { type CalendarDate, calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId, type MenstrualEpisodeId } from '../../../shared/models/semantics/entity-id';
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
+import { ViewportService } from '../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { CyclesService } from '../api/cycles.service';
+import { CyclePreferencesComponent } from '../components/cycle-preferences/cycle-preferences';
+import { CycleSetupComponent } from '../components/cycle-setup/cycle-setup';
 import {
     CYCLE_SYMPTOM_FIELDS,
     MAX_BASAL_BODY_TEMPERATURE,
@@ -61,6 +65,7 @@ import {
     MAX_CYCLE_NOTES_LENGTH,
 } from '../lib/cycle-tracking.config';
 import { CycleTrackingFacade } from '../lib/cycle-tracking.facade';
+import { CycleTrackingStateFacade } from '../lib/cycle-tracking-state.facade';
 import { CycleCalendarCardComponent } from './cycle-calendar-card/cycle-calendar-card';
 import { CycleTrackingPageComponent } from './cycle-tracking-page';
 import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-tour';
@@ -4786,3 +4791,187 @@ function expectNoLoadToast(): void {
     expect(activePageLoadToasts()).toHaveLength(0);
     expect(document.querySelector(JOURNAL_LOAD_TOAST)).toBeNull();
 }
+
+describe('Setup draft transitions', () => {
+    it('focuses the invalid setup step, keeps partial lengths and locks transitions during submission', async () => {
+        getCurrent.mockReturnValue(of(null));
+        await renderAsync();
+        expect(fixture.componentInstance['journal']()).toBeNull();
+        const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+        const editor = fixture.debugElement.query(By.directive(CycleSetupComponent));
+        const setup = editor.injector.get(CycleSetupComponent);
+        const calendar = editor.query(By.css('fd-ui-date-input')).injector.get(CurrentLocalDayService);
+        expect(calendar.today).toBe(state.today);
+        const form = setup.startForm();
+        const preferences = editor.query(By.directive(CyclePreferencesComponent)).injector.get(CyclePreferencesComponent);
+        const cycleDays = 28;
+        const periodDays = 5;
+        form.averageCycleLength().markAsDirty();
+        form.averageCycleLength().value.set(null);
+        form.averagePeriodLength().value.set(null);
+        expect(preferences['lengthSummary']()).toBeNull();
+        form.averagePeriodLength().value.set(periodDays);
+        expect(preferences['lengthSummary']()).toEqual({ cycle: '—', period: periodDays });
+        form.averageCycleLength().value.set(1);
+        setup['next']();
+        await stabilizeAsync();
+        expect(form.averageCycleLength().touched()).toBe(true);
+        expect(setup['onConsentStep']()).toBe(false);
+        form.averageCycleLength().value.set(cycleDays);
+        form.averagePeriodLength().value.set(null);
+        expect(preferences['lengthSummary']()).toEqual({ cycle: cycleDays, period: '—' });
+        form.averagePeriodLength().value.set(periodDays);
+        setup['next']();
+        state.isSavingCycle.set(true);
+        await stabilizeAsync();
+        const original = form.isRegular().value();
+        preferences['setSwitch'](form.isRegular, !original);
+        expect(form.isRegular().value()).toBe(original);
+        setup['back']();
+        setup['next']();
+        expect(setup['onConsentStep']()).toBe(true);
+    });
+});
+describe('Cycle dialog dismissal and stale actions', () => {
+    it('dismisses settings through the dialog service only once the save finishes', async () => {
+        await renderAsync();
+        const component = fixture.componentInstance;
+        const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+        component['openSettings']();
+        await stabilizeAsync();
+        state.isSavingSettings.set(true);
+        component['closeSettings']();
+        TestBed.inject(FdUiDialogService).closeAll();
+        expect(component['isSettingsOpen']()).toBe(true);
+        state.isSavingSettings.set(false);
+        TestBed.inject(FdUiDialogService).closeAll();
+        await stabilizeAsync();
+        expect(component['isSettingsOpen']()).toBe(false);
+    });
+    it('ignores stale calendar and period actions, then opens today and releases the editor on dismissal', async () => {
+        await renderAsync();
+        const component = fixture.componentInstance;
+        const stale = entityId<'cycle-profile'>('old');
+        component['openCalendarDay']('2026-08-18', CYCLE_ID);
+        component['editDay'](TODAY, stale);
+        component['showPeriodEntry'](stale, TODAY);
+        component['startPeriodFromDay']();
+        component['deleteMenstrualEpisode'](EPISODE_ID, CYCLE_ID);
+        expect(component['periodAction']()).toBeNull();
+        expect(component['isDayEditorOpen']()).toBe(false);
+        expect(document.body.querySelector(CONFIRM_DIALOG)).toBeNull();
+        component['openCalendarDay'](TODAY, CYCLE_ID);
+        await stabilizeAsync();
+        expect(component['isDayEditorOpen']()).toBe(true);
+        TestBed.inject(FdUiDialogService).closeAll();
+        await stabilizeAsync();
+        expect(component['isDayEditorOpen']()).toBe(false);
+    });
+    it('keeps a day while a save starts during the discard confirmation', async () => {
+        await renderAsync();
+        const component = fixture.componentInstance;
+        const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+        const facade = fixture.debugElement.injector.get(CycleTrackingFacade);
+        component['logToday'](CYCLE_ID);
+        await stabilizeAsync();
+        facade.dayModel.update(model => ({ ...model, notes: 'edited' }));
+        component['requestDayClose']();
+        await stabilizeAsync();
+        state.isSavingDay.set(true);
+        click('UNSAVED_CHANGES.DISCARD', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
+        expect(component['isDayEditorOpen']()).toBe(true);
+        expect(facade.dayModel().notes).toBe('edited');
+        state.isSavingDay.set(false);
+    });
+});
+describe('Journal panel ownership', () => {
+    it('blocks a second panel, protects pending drafts and only discards after confirmation', async () => {
+        await renderAsync();
+        const component = fixture.componentInstance;
+        const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+        const facade = fixture.debugElement.injector.get(CycleTrackingFacade);
+        const card = showJournalPanel(page, 'FACTORS');
+        component['openPanel'](component['factorsDialog'](), 'CYCLE_TRACKING.FACTORS');
+        state.isSavingFactor.set(true);
+        component['cancelFactorEdit']();
+        component['closePanel']();
+        expect(card.isConnected).toBe(true);
+        state.isSavingFactor.set(false);
+        facade.factorModel.update(model => ({ ...model, notes: 'draft' }));
+        component['cancelFactorEdit']();
+        component['closePanel']();
+        await stabilizeAsync();
+        expect(document.body.querySelectorAll(CONFIRM_DIALOG)).toHaveLength(1);
+        click('CYCLE_TRACKING.KEEP_EDITING', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
+        expect(facade.factorModel().notes).toBe('draft');
+        component['closePanel']();
+        await stabilizeAsync();
+        click('UNSAVED_CHANGES.DISCARD', requiredElement(document.body, CONFIRM_DIALOG));
+        await stabilizeAsync();
+        expect(card.isConnected).toBe(false);
+        expect(facade.hasUnsavedFactorChanges()).toBe(false);
+    });
+    it('does not open history after a deferred panel close if the profile changed', async () => {
+        await renderAsync();
+        const component = fixture.componentInstance;
+        const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+        const card = showJournalPanel(page, 'FACTORS');
+        state.isSavingFactor.set(true);
+        component['showHistory']();
+        expect(card.isConnected).toBe(true);
+        state.acceptProfileWrite(cycleProfile({ id: entityId<'cycle-profile'>('new') }));
+        state.isSavingFactor.set(false);
+        component['closePanel']();
+        await stabilizeAsync();
+        expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    });
+    it('protects period-only rows and warns that clearing a diary entry keeps its confirmed period', async () => {
+        const profile = profileWithEpisode();
+        const next = '2026-08-02';
+        const episode = requiredItem(profile.menstrualEpisodes ?? [], 0);
+        getCurrent.mockReturnValue(
+            of({
+                ...profile,
+                menstrualEpisodes: [{ ...episode, endDate: calendarDate(next) }],
+                dayNotes: [{ date: calendarDate(next), notes: 'saved' }],
+            }),
+        );
+        await renderAsync();
+        const component = fixture.componentInstance;
+        const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+        state.isSavingEpisode.set(true);
+        component['changeEpisodeEditor'](EPISODE_ID);
+        expect(state.editingEpisodeId()).toBeNull();
+        state.isSavingEpisode.set(false);
+        component['clearDay'](TRACKING_START, CYCLE_ID);
+        expect(document.body.querySelector(CONFIRM_DIALOG)).toBeNull();
+        component['clearDay'](next, CYCLE_ID);
+        await stabilizeAsync();
+        expect(requiredElement(document.body, CONFIRM_DIALOG).textContent).toContain('CYCLE_TRACKING.CLEAR_DAY_KEEP_PERIOD_MESSAGE');
+    });
+});
+it('positions mobile refresh errors above the active journal', async () => {
+    TestBed.overrideProvider(ViewportService, { useValue: { isMobile: () => true } });
+    await renderAsync();
+    const journal = openJournal(page);
+    const service = getDebugNode(journal)?.injector.get(FdUiToastService);
+    const state = fixture.debugElement.injector.get(CycleTrackingStateFacade);
+    state.setRefreshError('CYCLE_TRACKING.DAY_CLEARED_REFRESH_FAILED');
+    await stabilizeAsync();
+    expect(service?.toasts()).toContainEqual(expect.objectContaining({ verticalPosition: 'top', action: RETRY_LOAD }));
+});
+it('keeps retry available after the action dismisses a load error', async () => {
+    getCurrent.mockReturnValueOnce(throwError(() => API_ERROR));
+    await renderAsync();
+    const toast = expectPageLoadToast('CYCLE_TRACKING.LOAD_FAILED');
+    const service = TestBed.inject(FdUiToastService);
+    service.dismiss(toast.id, true);
+    await vi.waitFor(() => {
+        expect(service.toasts()).toHaveLength(0);
+    });
+    fixture.componentInstance['retryLoad']();
+    await stabilizeAsync();
+    expect(getCurrent).toHaveBeenCalledTimes(2);
+});

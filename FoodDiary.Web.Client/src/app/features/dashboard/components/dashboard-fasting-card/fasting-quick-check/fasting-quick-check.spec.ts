@@ -136,6 +136,8 @@ describe('FastingQuickCheckComponent', () => {
         fixture.detectChanges();
         host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         expect(button(0).disabled).toBe(true);
+        fixture.componentInstance['select']('HUNGER', 1);
+        expect(fixture.componentInstance['ratings']()).toEqual(ratings);
         expect(close).not.toHaveBeenCalled();
         expect(refresh).not.toHaveBeenCalled();
         expect(save).toHaveBeenCalledExactlyOnceWith(ratings, session.id, session.checkIns.length);
@@ -200,4 +202,16 @@ describe('Fasting quick check recovery', () => {
         expect(save).toHaveBeenCalledTimes(2);
         expect(close).toHaveBeenCalledOnce();
     });
+});
+
+it('does not submit to a replacement session when the host changes just before the submit event', () => {
+    const { fixture, save, toast, close, refresh, button, completeDraft } = createPanel();
+    completeDraft();
+    fixture.componentRef.setInput('session', { ...session, id: entityId<'fasting-session'>('replacement') });
+    button(1).click();
+    fixture.detectChanges();
+    expect(save).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith('FASTING.SESSION_CHANGED');
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
 });

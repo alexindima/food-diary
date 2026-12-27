@@ -93,10 +93,18 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
 
     private static TelegramOperation CreateOperation(int index, DateTime due, bool completed = false, DateTime? leaseUntil = null) =>
         new() {
-            Id = Guid.NewGuid(), BotId = 123, UpdateId = index, UserId = UserId.New().Value,
-            CreatedAtUtc = Now.AddHours(-1), NextAttemptAtUtc = due, Completed = completed,
-            LeaseId = leaseUntil.HasValue ? Guid.NewGuid() : null, LeaseExpiresAtUtc = leaseUntil,
-            PayloadHash = "hash", ProtectedPayload = "legacy-payload", ProtectedCheckpoint = "legacy-checkpoint",
+            Id = Guid.NewGuid(),
+            BotId = 123,
+            UpdateId = index,
+            UserId = UserId.New().Value,
+            CreatedAtUtc = Now.AddHours(-1),
+            NextAttemptAtUtc = due,
+            Completed = completed,
+            LeaseId = leaseUntil.HasValue ? Guid.NewGuid() : null,
+            LeaseExpiresAtUtc = leaseUntil,
+            PayloadHash = "hash",
+            ProtectedPayload = "legacy-payload",
+            ProtectedCheckpoint = "legacy-checkpoint",
         };
 
     [RequiresDockerFact]

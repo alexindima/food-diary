@@ -6,6 +6,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { finalize, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { stubScrollIntoView } from '../../../../../../../src/testing/dom-testing';
 import { requiredItem } from '../../../../../../../src/testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../src/testing/translate-testing.module';
 import { provideAdminTranslateTesting } from '../../../../testing/admin-translate-testing';
@@ -30,6 +31,7 @@ const LESSON: AdminLesson = {
 };
 
 async function chooseOptionAsync(fixture: ComponentFixture<AdminLessonEditDialogComponent>, index: number, label: string): Promise<void> {
+    stubScrollIntoView();
     const host = fixture.nativeElement as HTMLElement;
     requiredItem(host.querySelectorAll<HTMLButtonElement>('fd-ui-select button'), index).click();
     fixture.detectChanges();
@@ -43,6 +45,20 @@ async function chooseOptionAsync(fixture: ComponentFixture<AdminLessonEditDialog
     option.click();
     fixture.detectChanges();
 }
+
+it('keeps a stored custom icon available even if it is not a built-in token', () => {
+    TestBed.configureTestingModule({
+        imports: [AdminLessonEditDialogComponent],
+        providers: [
+            provideAdminTranslateTesting(),
+            { provide: FD_UI_DIALOG_DATA, useValue: { ...LESSON, categoryIcon: 'legacy-icon' } },
+            { provide: FdUiDialogRef, useValue: { close: vi.fn() } },
+            { provide: AdminLessonsFacade, useValue: {} },
+        ],
+    });
+    const fixture = TestBed.createComponent(AdminLessonEditDialogComponent);
+    expect(fixture.componentInstance['iconOptions']()).toContainEqual({ value: 'legacy-icon', label: 'legacy-icon' });
+});
 
 describe('Admin lesson category editing', () => {
     it('selects a category by locale, with translated built-ins and no metadata leaking to another language', async () => {

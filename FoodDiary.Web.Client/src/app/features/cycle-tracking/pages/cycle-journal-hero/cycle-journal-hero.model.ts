@@ -122,11 +122,9 @@ function predictionRange(input: HeroInput, today: string): string {
     if (range === null || range.end < today || input.prediction?.hasPredictionRanges !== true) {
         return '';
     }
-    const from = parseCalendarDateUtc(range.start);
-    const to = parseCalendarDateUtc(range.end);
-    if (from === null || to === null) {
-        return '';
-    }
+    // resolveCyclePredictionRange already validated and normalized both UTC calendar dates.
+    const from = new Date(range.start);
+    const to = new Date(range.end);
     const dates = new Intl.DateTimeFormat(input.locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
     return from.getUTCFullYear() === to.getUTCFullYear() ? dates.formatRange(from, to) : `${dates.format(from)} – ${dates.format(to)}`;
 }

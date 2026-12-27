@@ -13,7 +13,7 @@
     "financial": 211,
     "privateContent": 427,
     "boundaryFiles": 277,
-    "potentialLoggingLeads": 7,
+    "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
   "fields": [
@@ -16378,6 +16378,13 @@
     }
   ],
   "potentialLogging": [
+    {
+      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "line": 217,
+      "fieldNames": [
+        "SubscriptionId"
+      ]
+    },
     {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
       "line": 20,

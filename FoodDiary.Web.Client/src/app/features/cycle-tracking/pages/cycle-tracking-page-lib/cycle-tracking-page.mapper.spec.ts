@@ -46,6 +46,7 @@ import {
     buildCycleObservationsView,
     buildCycleOverviewView,
     buildCyclePredictionView,
+    confirmedPeriodLabel,
 } from './cycle-tracking-page.mapper';
 
 const CYCLE: CycleResponse = {
@@ -932,4 +933,29 @@ describe('cycle prediction history and spread localization', () => {
         expect(view?.consistencyKey).toBe('CYCLE_TRACKING.LENGTHS_VARY');
         expect(view?.dataSufficiencyKey).toBe(`CYCLE_TRACKING.${key}`);
     });
+});
+
+it('skips invalid episode boundaries and absent selections', () => {
+    const invalid = {
+        id: entityId<'menstrual-episode'>('invalid'),
+        cycleProfileId: CYCLE.id,
+        startDate: calendarDate('invalid'),
+        status: MENSTRUAL_EPISODE_STATUS_CONFIRMED,
+        excludedFromPredictions: false,
+    };
+    const view = buildCycleOverviewView(
+        { ...CYCLE, menstrualEpisodes: [invalid], bleedingEntries: [] },
+        'en-US',
+        new Date('2026-04-10T00:00:00'),
+    );
+    expect(view?.days.every(day => !day.isBleeding)).toBe(true);
+    expect(confirmedPeriodLabel([invalid], null, 'en-US')).toBeNull();
+});
+it('labels consistent cycle lengths', () => {
+    const view = buildCyclePredictionView(
+        { patternConsistency: 'Consistent', confidence: 'Low', rationale: '' },
+        'en-US',
+        new Date('2026-04-10T00:00:00'),
+    );
+    expect(view?.consistencyKey).toBe('CYCLE_TRACKING.LENGTHS_SIMILAR');
 });

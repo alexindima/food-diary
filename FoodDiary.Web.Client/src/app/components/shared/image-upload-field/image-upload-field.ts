@@ -309,7 +309,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
         this.errorSource.set(error);
         if (this.errorDisplay() === 'toast') {
             const message = this.errorMessage();
-            if (message !== null) {
+            if (message !== null && message.trim().length > 0) {
                 this.errorToast = this.injector.get(FdUiToastService).error(message, { key: this.errorId });
             }
         }

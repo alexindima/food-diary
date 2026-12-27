@@ -49,6 +49,18 @@ async function setupManageControlsAsync(lists: ShoppingListSummary[] = LISTS): P
 }
 
 describe('ShoppingListManageControlsComponent sidebar labels', () => {
+    it('renders no progress or mobile picker on an empty desktop without resize observation', async () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        try {
+            const { component, openDialog } = await setupManageControlsAsync([]);
+            component['openMobileLists']();
+            expect(openDialog).not.toHaveBeenCalled();
+            expect(component['progress']()).toBeNull();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('reveals only clipped sidebar names and keeps the full name and count in the button', async () => {
         const { fixture } = await setupManageControlsAsync();
         const host = fixture.nativeElement as HTMLElement;
@@ -187,6 +199,14 @@ describe('ShoppingListManageControlsComponent', () => {
         expect(component['quickLists']().map(list => list.id)).toEqual(['list-1', 'list-2', 'list-3', 'list-4', 'list-7', 'list-8']);
     });
 
+    it('evicts the oldest used tab after every visible slot has been visited', async () => {
+        const lists = Array.from({ length: 7 }, (_, index) => ({ ...LISTS[0], id: entityId<'shopping-list'>(String(index)) }));
+        const { component } = await setupManageControlsAsync(lists);
+        for (const list of lists) {
+            component['selectList'](list.id);
+        }
+        expect(component['quickLists']().map(list => list.id)).toEqual(['6', '1', '2', '3', '4', '5']);
+    });
     it('tracks list count and selected list card state', async () => {
         const { component } = await setupManageControlsAsync();
 

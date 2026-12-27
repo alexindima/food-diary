@@ -4,6 +4,13 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import type { LessonDetail, LessonSummary } from '../models/lesson.data';
 import { buildLessonCategoryOptions, buildLessonDetailView, buildLessonListItems, buildLessonProgress } from './lesson-view.mapper';
 
+it('uses catalogue translations for known categories and safe defaults for unrecognized topic artwork', () => {
+    const custom = { category: 'New', icon: 'unknown', color: 'unknown', label: 'New category', totalCount: 1, readCount: 0 };
+    const options = buildLessonCategoryOptions(['Hydration', 'New'], [custom], null, key => `Translated ${key}`);
+    expect(options[1]?.label).toBe('Translated LESSONS.CATEGORY.Hydration');
+    expect(options[2]).toMatchObject({ icon: 'menu_book', color: 'var(--fd-color-primary-600)' });
+});
+
 describe('lesson view mapper', () => {
     it('builds category options from locale totals and new server metadata with a plain fallback for old responses', () => {
         const category = { category: 'New-Topic', icon: 'eco', color: 'green', label: 'New category', totalCount: 4, readCount: 3 };

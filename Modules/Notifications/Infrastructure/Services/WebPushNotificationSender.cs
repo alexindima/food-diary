@@ -208,11 +208,19 @@ public sealed class WebPushNotificationSender(
                             _ => null,
                         };
                         RecordWeekly(notification, "failed");
-                        logger.LogWarning(
-                            "Failed to send web push notification {NotificationId} ({ErrorType}). HttpStatusCode={HttpStatusCode}.",
-                            notification.Id.Value,
-                            ex.GetType().Name,
-                            httpStatusCode);
+                        if (notification.Type is NotificationTypes.WeeklyNutritionAnalysisReady) {
+                            logger.LogWarning(
+                                "Failed to send weekly web push ({ErrorType}). HttpStatusCode={HttpStatusCode}.",
+                                ex.GetType().Name,
+                                httpStatusCode);
+                        } else {
+                            logger.LogWarning(
+                                "Failed to send web push notification {NotificationId} to subscription {SubscriptionId} ({ErrorType}). HttpStatusCode={HttpStatusCode}.",
+                                notification.Id.Value,
+                                subscription.Id,
+                                ex.GetType().Name,
+                                httpStatusCode);
+                        }
                     }
                 });
         } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested) {

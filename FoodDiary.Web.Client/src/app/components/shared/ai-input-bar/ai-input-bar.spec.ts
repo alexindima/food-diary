@@ -657,11 +657,17 @@ describe('AiInputActionBarComponent meal entry', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         expect(input.placeholder).toBe('AI_INPUT_BAR.FULL_EXAMPLE');
+        fixture.componentRef.setInput('inlineMeal', 'Lunch');
+        fixture.detectChanges();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.LUNCH_PLACEHOLDER');
 
         inputRect.mockReturnValue(new DOMRect(0, 0, narrowInput));
         fixture.componentRef.setInput('historyLabelKey', null);
         fixture.detectChanges();
         await fixture.whenStable();
+        expect(input.placeholder).toBe('AI_INPUT_BAR.COMPACT_LUNCH');
+        fixture.componentRef.setInput('inlineMeal', null);
+        fixture.detectChanges();
         expect(input.placeholder).toBe('AI_INPUT_BAR.EXAMPLE');
         expect(input.getAttribute('aria-label')).toBe('MEAL_LIST.VOICE_PLACEHOLDER');
         input.blur();
@@ -2112,4 +2118,14 @@ describe('AI input history label space', () => {
         expect(disconnect).toHaveBeenCalledTimes(2);
         resize.complete();
     });
+});
+
+it('ignores speech errors from a collapsed composer', async () => {
+    const { fixture, component, speechRecognition } = await setupAiInputBarAsync('emit', { speechSupported: true });
+    fixture.detectChanges();
+    await component['toggleMicAsync']();
+    fixture.componentRef.setInput('active', false);
+    fixture.detectChanges();
+    reportSpeechFailure(speechRecognition, 'network');
+    expect(component['speechErrorKey']()).toBeNull();
 });

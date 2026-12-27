@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3355,
-    "symbols": 1050,
+    "typescriptFiles": 3357,
+    "symbols": 1049,
     "routes": 120,
     "features": 47,
-    "specs": 1059,
+    "specs": 1062,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 632,
+      "Component": 631,
       "Directive": 24,
       "Facade": 99,
       "Other": 49,
@@ -755,6 +755,7 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-chart.spec.ts",
@@ -1040,6 +1041,7 @@
         "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list-route-state.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-page.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-settings/lesson-reader-settings.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-reader-position.spec.ts",
         "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.spec.ts",
@@ -4370,13 +4372,6 @@
       "line": 11
     },
     {
-      "name": "UnsavedChangesBarComponent",
-      "role": "Component",
-      "selector": "fd-unsaved-changes-bar",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
-      "line": 11
-    },
-    {
       "name": "UnsavedChangesDialogComponent",
       "role": "Component",
       "selector": "fd-unsaved-changes-dialog",
@@ -4689,7 +4684,7 @@
       "role": "Component",
       "selector": "fd-cycle-setup",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.ts",
-      "line": 60
+      "line": 64
     },
     {
       "name": "CycleDayChoicesComponent",
@@ -5907,7 +5902,7 @@
       "role": "Component",
       "selector": "fd-lesson-detail-content",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "line": 53
+      "line": 52
     },
     {
       "name": "LessonDetailSkeletonComponent",
@@ -7657,7 +7652,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "ShoppingAmountEditorComponent",

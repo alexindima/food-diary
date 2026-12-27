@@ -13,7 +13,7 @@ import { NotificationService } from '../../../shared/notifications/notification.
 import { NotificationsDialogComponent } from './notifications-dialog';
 
 const FEED_URL = environment.apiUrls.auth.replace('/auth', '/notifications');
-const FEED_REQUEST = { method: 'GET', url: FEED_URL };
+const FEED_REQUEST = { method: 'GET', url: `${FEED_URL}/overview` };
 const SAVED_ITEM = {
     id: 'existing-notification',
     type: 'info',
@@ -48,7 +48,7 @@ it.each([false, true])('allows in-place recovery from a failed notification requ
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     if (cached) {
-        http.expectOne(FEED_REQUEST).flush([SAVED_ITEM]);
+        http.expectOne(FEED_REQUEST).flush({ items: [SAVED_ITEM], unreadCount: 0 });
         fixture.detectChanges();
         expect(host.textContent).toContain(SAVED_ITEM.title);
         TestBed.inject(NotificationService).refreshNotifications();
@@ -72,7 +72,7 @@ it.each([false, true])('allows in-place recovery from a failed notification requ
     retry.click();
     fixture.detectChanges();
     expect(document.activeElement).toBe(host.querySelector('.notifications-dialog__body'));
-    http.expectOne(FEED_REQUEST).flush([]);
+    http.expectOne(FEED_REQUEST).flush({ items: [], unreadCount: 0 });
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(host.querySelector('.notifications-dialog__state--empty')?.textContent ?? '').toContain('NOTIFICATIONS.EMPTY_TITLE');

@@ -1,7 +1,8 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../../testing/translate-testing.module';
 import { entityId } from '../../../../../../shared/models/semantics/entity-id';
 import type { LessonDetailViewModel } from '../../../../lib/lesson-view.mapper';
@@ -13,6 +14,53 @@ function setup(): void {
         providers: [provideTranslateTesting()],
     });
 }
+describe('Lesson reader navigation and scroll anchoring', () => {
+    beforeEach(setup);
+
+    it('keeps the active heading fixed when the font size changes inside the app viewport', () => {
+        const fixture = createComponent({ lesson: createLesson({ content: '<h2>Hydration</h2><p>First</p>' }) });
+        const viewport = getElement(fixture);
+        viewport.classList.add('fd-root__viewport');
+        const heading = requiredItem(viewport.querySelectorAll('h3'), 0);
+        const shift = 12;
+        vi.spyOn(heading, 'getBoundingClientRect').mockReturnValueOnce(new DOMRect()).mockReturnValue(new DOMRect(0, shift));
+        const largerFontSize = 20;
+        fixture.componentRef.setInput('fontSize', largerFontSize);
+        fixture.detectChanges();
+        expect(viewport.scrollTop).toBe(shift);
+        fixture.componentRef.setInput('serif', true);
+        fixture.componentRef.setInput('lesson', null);
+        fixture.detectChanges();
+        expect(viewport.scrollTop).toBe(shift);
+    });
+
+    it('retains progress for identical frames and ignores a stale chapter index', () => {
+        const callbacks: FrameRequestCallback[] = [];
+        vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => callbacks.push(callback));
+        onTestFinished(() => {
+            vi.unstubAllGlobals();
+        });
+        const fixture = createComponent({ lesson: createLesson({ content: '<h2>Hydration</h2><p>First</p>' }) });
+        const element = getElement(fixture);
+        const heading = requiredItem(element.querySelectorAll('h3'), 0);
+        const focus = vi.spyOn(heading, 'focus');
+        const staleIndex = 5;
+        fixture.componentInstance['jump'](staleIndex);
+        expect(focus).not.toHaveBeenCalled();
+        for (const time of [0, 1]) {
+            window.dispatchEvent(new Event('scroll'));
+            for (const callback of callbacks.splice(0)) {
+                callback(time);
+            }
+            fixture.detectChanges();
+        }
+        const fullyRead = 100;
+        expect(fixture.componentInstance['position']().progress).toBe(fullyRead);
+        fixture.componentInstance['jump'](0);
+        expect(focus).toHaveBeenCalledOnce();
+    });
+});
+
 describe('LessonDetailContentComponent', () => {
     beforeEach(setup);
 

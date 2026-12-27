@@ -29,7 +29,7 @@
 @media #{variables.$media-tablet} {
     .lesson-detail {
         --fd-page-actions-gap: var(--fd-space-xs);
-        --fd-page-header-gap: var(--fd-space-sm);
+
         &__toolbar::before {
             background: var(--fd-color-surface-raised);
             box-shadow: none;

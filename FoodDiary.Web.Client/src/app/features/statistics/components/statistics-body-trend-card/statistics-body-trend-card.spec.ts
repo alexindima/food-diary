@@ -77,3 +77,10 @@ describe('StatisticsBodyTrendCardComponent', () => {
         expect(root.querySelectorAll('a')).toHaveLength(0);
     });
 });
+
+it('centers a single day water reading on the graph', () => {
+    const volume = 350;
+    const { root } = setup({ weight: [], waist: [], water: [volume] });
+    expect(root.querySelector('[data-measure="water"] path')?.getAttribute('d')).toBe('M50.00 20.00');
+    expect(root.textContent).toContain('350 ml');
+});

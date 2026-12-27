@@ -23,11 +23,16 @@ internal static partial class WeeklyDiaryContent {
         }
 
         byte[] data = JsonSerializer.SerializeToUtf8Bytes(new {
-            locale = diary.Locale, period = trial ? "trial" : "weekly",
+            locale = diary.Locale,
+            period = trial ? "trial" : "weekly",
             coverage = new { level = diary.Limited ? "limited" : "full", diary.LoggedDays, diary.ComparableDays, metrics = diary.Coverage },
             metrics = new[] { "kcal", "protein_g", "fat_g", "carbs_g", "fiber_g" },
             days = diary.Days.Select(d => new {
-                day = d.Number, weekday = d.Weekday.ToString()[..3].ToLowerInvariant(), d.Partial, d.Target, d.Recorded,
+                day = d.Number,
+                weekday = d.Weekday.ToString()[..3].ToLowerInvariant(),
+                d.Partial,
+                d.Target,
+                d.Recorded,
                 meals = d.Meals.Select(m => new object?[] {
                     m.Time.ToString("HH:mm", CultureInfo.InvariantCulture), m.Type?.ToLowerInvariant(), m.Totals,
                     m.Foods.Select(f => new object[] { f.Name, f.Amount, f.Unit }),

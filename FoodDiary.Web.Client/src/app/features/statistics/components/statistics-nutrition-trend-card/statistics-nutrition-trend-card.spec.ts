@@ -250,3 +250,11 @@ describe('Statistics trend date labels', () => {
         expect(requiredItem(monthly.categories, 0).label).toBe('Dec');
     });
 });
+
+it('leaves a missing macro at zero and preserves the full logged energy when making stacked bars', () => {
+    const bucket = { ...day, values: { ...day.values, fat: null, carbs: null } };
+    const report = statisticsReportFixture({ metric: 'macros', buckets: [bucket] });
+    const { categories } = trendCategories(report, 'en', key => key);
+    expect(requiredItem(categories, 0).values.map(segment => segment.value)).toEqual([day.values.calories, 0, 0]);
+    expect(trendCategories({ ...report, buckets: [] }, 'en', key => key).categories).toEqual([]);
+});

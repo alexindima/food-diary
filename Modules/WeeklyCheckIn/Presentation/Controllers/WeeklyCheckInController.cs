@@ -1,7 +1,3 @@
-using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.DeleteWeeklyAnalysis;
-using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.MarkWeeklyAnalysisViewed;
-using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalysis;
-using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Mappings;
 using FoodDiary.Presentation.Api.Controllers;
@@ -32,24 +28,24 @@ public sealed class WeeklyCheckInController(ISender mediator) : AuthorizedContro
     [ProducesResponseType<WeeklyAnalysisHistoryHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> GetAnalyses([FromCurrentUser] Guid userId, [FromQuery] GetWeeklyAnalysesHttpQuery query) =>
-        HandleOk(new GetWeeklyAnalysesQuery(userId, query.WeekStart, query.Before), static page => page.ToHttpResponse());
+        HandleOk(query.ToQuery(userId), static page => page.ToHttpResponse());
 
     [HttpGet("analyses/{reportId:guid}")]
     [EnableRateLimiting(PresentationPolicyNames.FoodDataRateLimitPolicyName)]
     [ProducesResponseType<WeeklyAnalysisReportHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> GetAnalysis([FromCurrentUser] Guid userId, [FromRoute] Guid reportId) =>
-        HandleOk(new GetWeeklyAnalysisQuery(userId, reportId), static report => report.ToHttpResponse());
+        HandleOk(WeeklyAnalysisHttpMappings.ToReportQuery(userId, reportId), static report => report.ToHttpResponse());
 
     [HttpPut("analyses/{reportId:guid}/viewed")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> MarkViewed([FromCurrentUser] Guid userId, [FromRoute] Guid reportId) =>
-        HandleNoContent(new MarkWeeklyAnalysisViewedCommand(userId, reportId));
+        HandleNoContent(WeeklyAnalysisHttpMappings.ToMarkViewedCommand(userId, reportId));
 
     [HttpDelete("analyses/{reportId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> DeleteAnalysis([FromCurrentUser] Guid userId, [FromRoute] Guid reportId) =>
-        HandleNoContent(new DeleteWeeklyAnalysisCommand(userId, reportId));
+        HandleNoContent(WeeklyAnalysisHttpMappings.ToDeleteCommand(userId, reportId));
 }

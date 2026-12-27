@@ -1,5 +1,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../../testing/required-item';
@@ -30,6 +32,40 @@ describe('LessonsListFiltersComponent', () => {
         expect(component['matches']().map(card => card.value)).toEqual(['Food safety']);
         component['search']('unknown');
         expect(component['matches']()).toEqual([]);
+    });
+
+    it('counts hidden categories in the current language and restores focus after Escape', async () => {
+        const language = TestBed.inject(TranslateService);
+        await firstValueFrom(language.use('en'));
+        const fixture = createComponent(['Hydration', 'Energy', 'Cooking', 'Outdoor'], null);
+        const component = fixture.componentInstance;
+        expect(component['moreCount']()).toBe(2);
+        expect(component['moreKey']()).toBe('LESSONS.MORE_CATEGORIES.many');
+        await firstValueFrom(language.use('ru'));
+        expect(component['moreKey']()).toBe('LESSONS.MORE_CATEGORIES.few');
+        component['expanded'].set(true);
+        component['search']('Cook');
+        const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        component['closeFromKeyboard'](escape);
+        expect(escape.defaultPrevented).toBe(true);
+        expect(component['expanded']()).toBe(false);
+        expect(component['restoreFocus']()).toBe(true);
+        expect(component['query']()).toBe('');
+    });
+
+    it('closes the search after a choice and restores focus only for in-panel actions', () => {
+        const fixture = createComponent(['Hydration', 'Energy', 'Cooking', 'Safety'], null);
+        const component = fixture.componentInstance;
+        const selected = vi.fn();
+        component.filterChange.subscribe(selected);
+        component['expanded'].set(true);
+        component['search']('Cook');
+        component['select']('Cooking');
+        expect(selected).toHaveBeenCalledExactlyOnceWith('Cooking');
+        expect(component['expanded']()).toBe(false);
+        expect(component['query']()).toBe('');
+        component['close'](false);
+        expect(component['restoreFocus']()).toBe(false);
     });
 
     it('renders only available categories and exposes the selected button', () => {

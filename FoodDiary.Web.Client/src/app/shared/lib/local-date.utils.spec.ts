@@ -165,3 +165,10 @@ function createStartOfDayDate(): Date {
 function createEndOfDayDate(): Date {
     return new Date(YEAR, MAY, DAY, END_OF_DAY_HOURS, END_OF_DAY_MINUTES, END_OF_DAY_SECONDS, END_OF_DAY_MS);
 }
+
+it('rejects invalid Date objects and normalizes a local date without mutating the input', () => {
+    expect(parseLocalDateInputValue(new Date(Number.NaN))).toBeNull();
+    const date = new Date('2026-03-04T15:12:20');
+    expect(parseLocalDateInputValue(date)).toEqual(new Date('2026-03-04T00:00:00'));
+    expect(date).toEqual(new Date('2026-03-04T15:12:20'));
+});

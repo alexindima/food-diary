@@ -15,7 +15,7 @@ internal static class UserPrivacyHttpMappings {
     public static UserPrivacyHttpResponse ToHttpResponse(this UserPrivacyStateModel value) =>
         new(value.NoticeVersion, value.HealthAcceptedAtUtc, value.AiAcceptedAtUtc, value.MarketingAcceptedAtUtc, value.HealthDeclinedAtUtc,
             value.WeeklyAnalysisAcceptedAtUtc, value.WeeklyAnalysisNoticeVersion) {
-                WeeklyAnalysisAvailable = value.WeeklyAnalysisAvailable,
-                WeeklyAnalysisPushAvailable = value.WeeklyAnalysisPushAvailable,
-            };
+            WeeklyAnalysisAvailable = value.WeeklyAnalysisAvailable,
+            WeeklyAnalysisPushAvailable = value.WeeklyAnalysisPushAvailable,
+        };
 }

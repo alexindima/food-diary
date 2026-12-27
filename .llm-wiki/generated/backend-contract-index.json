@@ -3,8 +3,8 @@
   "summary": {
     "contracts": 1977,
     "ambiguousContracts": 36,
-    "consumerEdges": 20393,
-    "productionConsumerEdges": 11409,
+    "consumerEdges": 20394,
+    "productionConsumerEdges": 11410,
     "testConsumerEdges": 8984,
     "consumedContracts": 1977,
     "unconsumedContracts": 0
@@ -65932,7 +65932,7 @@
         "Modules/WeeklyCheckIn/Application/Commands/DeleteWeeklyAnalysis/DeleteWeeklyAnalysisCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -92642,6 +92642,19 @@
       "referenceCount": 1
     },
     {
+      "contract": "GetWeeklyAnalysesHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyAnalysesHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "GetWeeklyAnalysesQuery",
       "roles": [
         "Query"
@@ -92663,7 +92676,7 @@
         "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -92702,7 +92715,7 @@
         "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQuery.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -209549,7 +209562,7 @@
         "Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommand.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
+      "consumerPath": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -219210,7 +219223,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "NotificationTypes",

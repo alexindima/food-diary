@@ -184,8 +184,10 @@ public sealed class CreateMealFromRecognitionTests {
         ISender reader = Substitute.For<ISender>();
         reader.Send(new GetCompletedFoodRecognitionQuery(UserId: owner.Value, JobId: job.Id), Arg.Any<CancellationToken>()).Returns(unavailable
             ? Result.Failure<CompletedFoodRecognitionModel>(new Error("Ai.RecognitionNotReady", "Not ready.", ErrorKind.Conflict))
-            : Result.Success(job with { Items = [new CompletedFoodRecognitionItemModel(
-                new FoodNutritionItemModel("Apple", -1, "g", 52, 0, 0, 14, 2, 0), [])], }));
+            : Result.Success(job with {
+                Items = [new CompletedFoodRecognitionItemModel(
+                new FoodNutritionItemModel("Apple", -1, "g", 52, 0, 0, 14, 2, 0), [])],
+            }));
         IRequestHandler<CreateMealCommand, Result<MealModel>> create = Substitute.For<IRequestHandler<CreateMealCommand, Result<MealModel>>>();
         var handler = new CreateMealFromRecognitionCommandHandler(new InlineTransactions(), Substitute.For<IMealRecognitionReceiptRepository>(), reader,
             create, Substitute.For<ICurrentUserAccessService>(), TimeProvider.System);

@@ -38,7 +38,7 @@ beforeEach(() => {
     });
 });
 
-function renderBadges(badges: Badge[] = BADGES): { host: HTMLElement; update: () => void } {
+function renderBadges(badges: Badge[] = BADGES): { host: HTMLElement; update: () => void; percentage: () => number } {
     const fixture = TestBed.createComponent(GamificationHabitPathComponent);
     fixture.componentRef.setInput('currentStreak', STREAK_DAYS);
     fixture.componentRef.setInput('longestStreak', STREAK.threshold);
@@ -46,6 +46,7 @@ function renderBadges(badges: Badge[] = BADGES): { host: HTMLElement; update: ()
     fixture.componentRef.setInput('collection', buildBadgeCollection(badges, STREAK_DAYS, TOTAL_MEALS, 'en'));
     fixture.detectChanges();
     return {
+        percentage: fixture.componentInstance['percentage'],
         host: fixture.nativeElement as HTMLElement,
         update: (): void => {
             fixture.detectChanges();
@@ -154,7 +155,8 @@ describe('Collection scrolling and empty states', () => {
         { badges: [ACADEMY], label: 'IN_PROGRESS' },
         { badges: [{ ...WATER, progress: WATER.threshold }], label: 'PENDING' },
     ])('shows $label with no invented milestone or percentage', ({ badges, label }) => {
-        const { host } = renderBadges(badges);
+        const { host, percentage } = renderBadges(badges);
+        expect(percentage()).toBe(0);
         expect(host.querySelector('.habit-path__next h2')?.textContent).toContain(`GAMIFICATION.${label}`);
         expect(host.querySelector('[role="progressbar"]')).toBeNull();
         expect(host.querySelectorAll('[data-badge]')).toHaveLength(badges.length);

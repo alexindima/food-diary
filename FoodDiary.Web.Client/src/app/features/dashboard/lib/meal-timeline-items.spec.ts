@@ -99,3 +99,13 @@ describe('Meal timeline contents', () => {
         expect(buildMealTimelineItems(nutritionMealFixture(), 'en')).toEqual([]);
     });
 });
+
+it('uses the English name and omits attribution for a manual total with unlocalized AI items', () => {
+    const meal = nutritionMealFixture({
+        isNutritionAutoCalculated: false,
+        aiSessions: [
+            { id: 'recognition', mealId: 'meal-1', recognizedAtUtc: '2026-10-28T09:00:00Z', items: [{ ...apple, nameLocal: null }] },
+        ],
+    });
+    expect(buildMealTimelineItems(meal, 'ru')).toMatchObject([{ name: 'Apple', calories: null }]);
+});

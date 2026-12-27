@@ -272,3 +272,43 @@ describe('StatisticsFacade export', () => {
         expect(toasts.toasts()).toHaveLength(1);
     });
 });
+
+describe('Report navigation boundaries', () => {
+    it('keeps the current week and selected day when navigation has no destination', () => {
+        facade.changeRange('week');
+        facade.changeNutritionTab('distribution');
+        facade.initialize();
+        TestBed.tick();
+        expect(facade.report().metric).toBe('macros');
+        facade.selectBucket(0);
+        facade.move(-1);
+        facade.drill();
+        facade.shift(1);
+        facade.retryComparison();
+        TestBed.tick();
+        expect(facade.periodOffset()).toBe(0);
+        expect(facade.report()).toMatchObject({ selectedIndex: 0, drilled: false });
+        expect(getSummary).toHaveBeenCalledTimes(2);
+    });
+
+    it('steps back from an unconfigured custom period using the displayed dates', () => {
+        facade.changeRange('custom');
+        const start = facade.currentRange().start;
+        facade.shift(-1);
+        expect(facade.currentRange().end.getTime()).toBeLessThan(start.getTime());
+    });
+
+    it('renders only today before a future range can be loaded', () => {
+        const tomorrow = new Date('2026-12-14T00:00:00');
+        facade.applyCustom({ start: tomorrow, end: tomorrow });
+        expect(facade.report().overall.start).toEqual(today());
+        expect(facade.periodValidationError()).toBe('STATISTICS.DATES.FUTURE');
+        expect(getSummary).not.toHaveBeenCalled();
+    });
+});
+
+it('restores the chart mode on returning to statistics for the same account', () => {
+    prefs.set('fd_statistics_mode:test-id', 'line');
+    const restored = TestBed.runInInjectionContext(() => new StatisticsFacade());
+    expect(restored.mode()).toBe('line');
+});

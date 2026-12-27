@@ -74,6 +74,8 @@ type ShoppingListFacadeMock = {
     discardDeletedDraft: ReturnType<typeof vi.fn>;
     reloadConflict: ReturnType<typeof vi.fn>;
     retrySave: ReturnType<typeof vi.fn>;
+    repeatPurchases: ReturnType<typeof vi.fn>;
+    saveBeforeRepeatAsync: ReturnType<typeof vi.fn>;
     saveBeforeLeaveAsync: ReturnType<typeof vi.fn>;
     items: ReturnType<typeof signal<ShoppingListItem[]>>;
     list: ReturnType<typeof signal<ShoppingList | null>>;
@@ -114,6 +116,8 @@ async function setupShoppingListPageAsync(initialUnsaved = false): Promise<Shopp
         discardDeletedDraft: vi.fn(),
         reloadConflict: vi.fn(),
         retrySave: vi.fn(),
+        repeatPurchases: vi.fn(),
+        saveBeforeRepeatAsync: vi.fn().mockResolvedValue(true),
         saveBeforeLeaveAsync: vi.fn().mockResolvedValue(true),
         isCreating: signal(false),
         isChangingList: signal(false),
@@ -782,5 +786,49 @@ describe('Shopping list conflict confirmation', () => {
         facade.conflictListId.set(SHOPPING_LIST.id);
         component['resolveConflict']();
         expect(facade.reloadConflict).toHaveBeenCalledExactlyOnceWith(SHOPPING_LIST.id);
+    });
+});
+
+describe('Shopping list actions across saves', () => {
+    it('ignores a redundant empty quantity and allows adding the first amount', async () => {
+        const { fixture, facade } = await setupShoppingListPageAsync();
+        facade.items.set([{ ...SHOPPING_LIST_ITEM, amount: null }]);
+        fixture.componentInstance['changeQuantity'](SHOPPING_LIST_ITEM.id, null);
+        expect(facade.editItem).not.toHaveBeenCalled();
+        fixture.componentInstance['changeQuantity'](SHOPPING_LIST_ITEM.id, 1);
+        expect(facade.editItem).toHaveBeenCalledOnce();
+    });
+
+    it.each([false, true])('skips the merge preview when a save fails or the list changes after saving (%s)', async saved => {
+        const { fixture, facade, dialogService } = await setupShoppingListPageAsync(true);
+        enterInlineAmount(fixture, EDITED_EGG_QUANTITY);
+        facade.saveBeforeLeaveAsync.mockResolvedValueOnce(saved);
+        const pending = fixture.componentInstance['mergeDuplicatesAsync']();
+        if (saved) {
+            facade.list.set(null);
+        }
+        await pending;
+        expect(facade.saveBeforeLeaveAsync).toHaveBeenCalledOnce();
+        expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it('does not repeat purchases if the active list changes while saving', async () => {
+        const { fixture, facade } = await setupShoppingListPageAsync(true);
+        const pending = fixture.componentInstance['repeatPurchasesAsync']();
+        facade.list.set(null);
+        await pending;
+        await fixture.componentInstance['repeatPurchasesAsync']();
+        expect(facade.saveBeforeRepeatAsync).toHaveBeenCalledOnce();
+        expect(facade.repeatPurchases).not.toHaveBeenCalled();
+    });
+
+    it('blocks both deletion recovery actions during an active save', async () => {
+        const { fixture, facade, dialogService } = await setupShoppingListPageAsync();
+        facade.deletedListId.set(SHOPPING_LIST.id);
+        facade.isSaving.set(true);
+        fixture.componentInstance['confirmDiscardDraft']();
+        fixture.componentInstance['resolveConflict']();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(facade.saveDraftAsCopy).not.toHaveBeenCalled();
     });
 });

@@ -8,8 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { UnsavedChangesService } from '../../../services/unsaved-changes.service';
+import { PROTEIN_CALORIES_PER_GRAM } from '../../../shared/lib/nutrition.constants';
 import type { DayCalorieKey } from '../../../shared/models/goals.data';
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
+import { ViewportService } from '../../../shared/platform/viewport.service';
 import { GoalPresetPreference } from '../lib/goal-preset-preference';
 import { GoalsFacade, MACRO_PRESETS, type MacroPresetCatalog } from '../lib/goals.facade';
 import { createDayCalories } from '../lib/goals-state.mapper';
@@ -887,7 +889,7 @@ type GoalsFacadeMock = {
     currentBody: Signal<{ weight: number | null; waist: number | null }>;
     initialize: ReturnType<typeof vi.fn>;
     reload: ReturnType<typeof vi.fn>;
-    saveAsync: ReturnType<typeof vi.fn>;
+    saveAsync: ReturnType<typeof vi.fn<GoalsFacade['saveAsync']>>;
 };
 
 function createFacadeMock(): GoalsFacadeMock {
@@ -917,7 +919,7 @@ function createFacadeMock(): GoalsFacadeMock {
         currentBody: signal({ weight: null, waist: null }),
         initialize: vi.fn(),
         reload: vi.fn(),
-        saveAsync: vi.fn().mockResolvedValue(true),
+        saveAsync: vi.fn<GoalsFacade['saveAsync']>().mockResolvedValue(true),
     };
 }
 
@@ -933,3 +935,166 @@ function createMacroState(key: MacroState['key']): MacroState {
         gradient: 'linear-gradient(90deg, green, red)',
     };
 }
+
+describe('Goals balance correction menu', () => {
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('previews both signs, disables impossible choices and undoes a correction', () => {
+        TestBed.overrideProvider(ViewportService, { useValue: { isMobile: signal(false) } });
+        const fixture = createComponent();
+        const editor = getEditor(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        function trigger(): void {
+            requiredItem(host.querySelectorAll<HTMLButtonElement>('.balance-action button'), 0).click();
+            fixture.detectChanges();
+        }
+        trigger();
+        const single = '.choices__single button';
+        expect(document.querySelectorAll(single)).toHaveLength(1);
+        expect(document.querySelector(single)?.textContent).toContain('+');
+        requiredItem(document.querySelectorAll<HTMLButtonElement>(single), 0).click();
+        fixture.detectChanges();
+        expect(editor['draft']().macros.protein).toBe(CALORIE_TARGET / PROTEIN_CALORIES_PER_GRAM);
+        expect(document.querySelector('.choices')).toBeNull();
+        trigger();
+        expect(editor['draft']().macros.protein).toBe(PROTEIN_TARGET);
+        const belowProteinCalories = 400;
+        editor['updateCalories'](belowProteinCalories);
+        fixture.detectChanges();
+        trigger();
+        expect(document.querySelector(single)?.textContent).toContain('−');
+        editor['updateCalories'](0);
+        fixture.detectChanges();
+        expect(document.querySelector<HTMLButtonElement>(single)?.disabled).toBe(true);
+    });
+
+    it('closes the mobile sheet after applying the calorie target from grams', async () => {
+        TestBed.overrideProvider(ViewportService, { useValue: { isMobile: signal(true) } });
+        const fixture = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        requiredItem(host.querySelectorAll<HTMLButtonElement>('.balance-action button'), 0).click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        requiredItem(document.querySelectorAll<HTMLButtonElement>('.choices--sheet .choices__main button'), 1).click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(getEditor(fixture)['draft']().calories).toBe(PROTEIN_TARGET * PROTEIN_CALORIES_PER_GRAM);
+        expect(document.querySelector('.choices--sheet')).toBeNull();
+    });
+
+    it('ignores stale actions after the plan or correction changes', () => {
+        const editor = getEditor(createComponent());
+        editor['recalculate']('day');
+        editor['recalculate']('undo');
+        editor['updateCalories'](0);
+        editor['recalculate']('fit');
+        expect(editor['draft']().macros.protein).toBe(PROTEIN_TARGET);
+        expect(editor['undoNutrition']()).toBeNull();
+    });
+});
+
+describe('Goals input boundaries', () => {
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it('seeds an empty cycling week on the first valid base entry', () => {
+        facade.calorieCyclingEnabled.set(true);
+        facade.dayCalories.set(createDayCalories(0));
+        facade.calorieTarget.set(0);
+        const editor = getEditor(createComponent());
+        editor['toggleBase']();
+        editor['updateCalories'](0);
+        editor['updateCalories'](-1);
+        expect(editor['draft']().dayCalories).toEqual(createDayCalories(0));
+        editor['updateCalories'](CALORIE_TARGET);
+        expect(editor['draft']().dayCalories).toEqual(createDayCalories(CALORIE_TARGET));
+        const changed = editor['draft']();
+        editor['changeDays']('reset');
+        expect(editor['draft']()).toBe(changed);
+    });
+
+    it('retains exact ratios through a zero starting target and a round trip', () => {
+        facade.calorieTarget.set(0);
+        const editor = getEditor(createComponent());
+        editor['setPercentMode'](true);
+        editor['updateCalories'](CALORIE_TARGET);
+        expect(editor['draft']().macros.protein).toBe(PROTEIN_TARGET);
+        editor['updateCalories'](EDITED_CALORIE_TARGET);
+        editor['updateCalories'](CALORIE_TARGET);
+        expect(editor['draft']().macros.protein).toBe(PROTEIN_TARGET);
+    });
+
+    it('handles focus leaving an empty calorie field without a matching edit start', () => {
+        const fixture = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        const field = requiredItem(host.querySelectorAll<HTMLInputElement>('#goals-editor-calories'), 0);
+        field.value = '';
+        field.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        field.dispatchEvent(escape);
+        expect(escape.defaultPrevented).toBe(false);
+        expect(getEditor(fixture)['draft']().calories).toBe(CALORIE_TARGET);
+    });
+
+    it('restores a remembered preset when the saved energy targets still match', () => {
+        vi.spyOn(GoalPresetPreference.prototype, 'read').mockReturnValue('classic');
+        // Classic is 30% protein, 40% carbs and 30% fat at 2100 kcal.
+        const grams = { protein: 157.5, carbs: 210, fats: 70 };
+        facade.macroStates.set(
+            (['protein', 'carbs', 'fats'] as const).map(key => ({
+                ...createMacroState(key),
+                value: grams[key],
+            })),
+        );
+        expect(getEditor(createComponent())['draft']().preset).toBe('classic');
+    });
+});
+
+describe('Goals save actions', () => {
+    beforeEach(setupGoalsPageAsync);
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it('ignores retry after leaving a failed editor', async () => {
+        facade.saveAsync.mockResolvedValueOnce(false);
+        const fixture = createComponent();
+        getEditor(fixture)['updateWater'](RETRY_WATER_TARGET);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.save();
+        const retry = facade.saveAsync.mock.calls[0]?.[1];
+        fixture.destroy();
+        if (typeof retry !== 'function') {
+            throw new Error('Expected retry action');
+        }
+        retry();
+        expect(facade.saveAsync).toHaveBeenCalledOnce();
+    });
+
+    it('keeps a newer day edit when an earlier week undo is clicked', async () => {
+        facade.calorieCyclingEnabled.set(true);
+        facade.dayCalories.set({ ...createDayCalories(CALORIE_TARGET), saturdayCalories: EDITED_CALORIE_TARGET });
+        const editor = getEditor(createComponent());
+        const success = vi.spyOn(TestBed.inject(FdUiToastService), 'success');
+        vi.useFakeTimers();
+        editor['selectedKey'].set('saturdayCalories');
+        editor['changeDays']('copy');
+        await TestBed.inject(UnsavedChangesService).getHandler()?.save();
+        const feedbackDelay = 1000;
+        await vi.advanceTimersByTimeAsync(feedbackDelay);
+        const undo = requiredItem(success.mock.results, 0);
+        if (undo.type !== 'return') {
+            throw new Error('Expected undo action');
+        }
+        editor['updateDayCalories']({ key: 'sundayCalories', value: CALORIE_TARGET });
+        // The toast can emit an already-dispatched click while it is being dismissed.
+        undo.value.notifyAction();
+        expect(editor['draft']().dayCalories.sundayCalories).toBe(CALORIE_TARGET);
+    });
+});

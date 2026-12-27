@@ -239,12 +239,18 @@ public sealed class ProtocolCompactionTests {
         ModuleContractLink user = new("Users", "UserId", "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs",
             [store, "Reader.cs", "Writer.cs", "Job.cs"], [], ConsumerCount: 868, ConsumerAreaCount: 38);
         ModuleContractLink image = user with {
-            OwnerModule = "Images", Symbol = "ImageAssetId",
-            DeclarationPath = "Modules/Images/Contracts/ValueObjects/Ids/ImageAssetId.cs", ConsumerCount = 75, ConsumerAreaCount = 6,
+            OwnerModule = "Images",
+            Symbol = "ImageAssetId",
+            DeclarationPath = "Modules/Images/Contracts/ValueObjects/Ids/ImageAssetId.cs",
+            ConsumerCount = 75,
+            ConsumerAreaCount = 6,
         };
         ModuleContractLink meal = user with {
-            OwnerModule = "Meals", Symbol = "MealId",
-            DeclarationPath = "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs", ConsumerCount = 20, ConsumerAreaCount = 4,
+            OwnerModule = "Meals",
+            Symbol = "MealId",
+            DeclarationPath = "Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs",
+            ConsumerCount = 20,
+            ConsumerAreaCount = 4,
         };
         ModuleContractLink port = user with { Symbol = "IResolveUserId", DeclarationPath = "Modules/Users/Contracts/IResolveUserId.cs" };
         ModuleContractScope contracts = new(Ready: true, [reservation, user, image, meal, port], Truncated: true,
@@ -269,7 +275,9 @@ public sealed class ProtocolCompactionTests {
         ModuleContractLink user = new("Users", "UserId", "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs",
             [store, "Reader.cs", "Writer.cs", "Job.cs"], [], ConsumerCount: 868, ConsumerAreaCount: 38);
         ModuleContractLink image = user with {
-            Symbol = "ImageAssetId", OwnerModule = "Images", DeclarationPath = "Modules/Images/Contracts/ValueObjects/Ids/ImageAssetId.cs",
+            Symbol = "ImageAssetId",
+            OwnerModule = "Images",
+            DeclarationPath = "Modules/Images/Contracts/ValueObjects/Ids/ImageAssetId.cs",
         };
         ModuleContractScope ids = new(Ready: true, [user, image], Truncated: true, AmbiguousContracts: 0, MatchingContracts: 2);
         DevelopmentContext context = CreateNavigation(store, ids) with { ExactFileNameMatch = null };

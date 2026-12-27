@@ -291,6 +291,40 @@ describe('LessonListFacade refresh state', () => {
     });
 });
 
+describe('Catalogue paging and reading context', () => {
+    it('uses the original search term when requesting the following unread lesson', async () => {
+        setupFacade();
+        lessonService.getById.mockReturnValue(of({ ...createDetail(), isRead: true }));
+        facade.loadLesson(entityId<'lesson'>('lesson-1'), {
+            page: 1,
+            search: 'water',
+            category: null,
+            difficulty: null,
+            sort: 'recommended',
+        });
+        await waitForAsync(() => lessonService.getAll.mock.calls.length > 0);
+        expect(lessonService.getAll).toHaveBeenCalledWith(expect.objectContaining({ search: 'water', unreadOnly: true }));
+    });
+
+    it('does not append a partial previous page or request the same page twice', async () => {
+        setupListFacade();
+        const pending = new Subject<LessonPage>();
+        const page = { ...createPage(), totalCount: 11, totalPages: 2 };
+        lessonService.getAll.mockReturnValueOnce(of(page)).mockReturnValueOnce(pending);
+        await waitForAsync(() => listFacade.remaining() > 0);
+        listFacade.loadMore();
+        await waitForAsync(() => pending.observed);
+        listFacade.loadMore();
+        expect(lessonService.getAll).toHaveBeenCalledTimes(2);
+        const next = createSummary();
+        const final = { ...next, title: 'Later chapter', id: entityId<'lesson'>('later') };
+        pending.next({ ...page, page: 2, items: [final] });
+        pending.complete();
+        await waitForAsync(() => !listFacade.isLoading());
+        expect(listFacade.page().items).toEqual([final]);
+    });
+});
+
 function setupFacade(): void {
     setupLessonProviders();
     facade = TestBed.inject(LessonFacade);

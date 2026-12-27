@@ -47,7 +47,8 @@ export class LessonsListFiltersComponent {
     protected readonly moreCount = computed(() => this.categories().length - this.cards().length);
     protected readonly moreKey = computed(() => {
         const count = this.moreCount();
-        const plural = this.language().startsWith('ru') ? resolveRussianPluralCategory(count) : count === 1 ? 'one' : 'many';
+        // The menu is shown only when at least two topics are hidden.
+        const plural = this.language().startsWith('ru') ? resolveRussianPluralCategory(count) : 'many';
         return `LESSONS.MORE_CATEGORIES.${plural}`;
     });
     protected readonly matches = computed(() => {

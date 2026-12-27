@@ -260,6 +260,13 @@ describe('AppBootstrapService', () => {
         expect(TestBed.inject(MeasurementSystemService).system()).toBe('imperial');
     });
 
+    it('uses metric units for profiles created before measurement preferences', async () => {
+        TestBed.inject(MeasurementSystemService).setSystem('imperial');
+        userService.getInfoSilently.mockReturnValueOnce(of({ id: 'user-1', language: 'ru' }));
+        await service.initializeSessionAsync();
+        expect(TestBed.inject(MeasurementSystemService).system()).toBe('metric');
+    });
+
     it('ignores preferences returned for a previous account', async () => {
         authService.getUserId.mockReturnValue('user-2');
         await service.initializeSessionAsync();

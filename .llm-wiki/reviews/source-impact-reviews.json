@@ -208,8 +208,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e485594602763c4fbb6a34b727b6c7132d658bcdc2011beb15a03cc80e9a6866",
-          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
+          "sha256": "c85eec32410a741c54cfaf873b1c3bef0c1ca207a065d4c496269b78c71fbcaa",
+          "reviewReason": "Retiring the unused changes bar reduced unreferenced component selectors to 120. With new direct tests the number of components lacking a direct spec dropped to 213. The architecture review still distinguishes selector references from route usage."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -222,10 +222,10 @@
           "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
         }
       ],
-      "reason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:34.4944476Z"
+      "reason": "Retiring the unused changes bar reduced unreferenced component selectors to 120. With new direct tests the number of components lacking a direct spec dropped to 213. The architecture review still distinguishes selector references from route usage.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:19.7842388Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -234,19 +234,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "2a8d98be32d3b3250207a67d1442923e71183908f3c248f2d797f4d69aa08f1b",
-          "reviewReason": "The regenerated contract file changes reference counts for ProtocolCompactionTests and WikiQueryServiceTests only. The ownership and contract consumer workflow remains accurate."
+          "sha256": "a7669929f93a61c32c728b2de6c162548fc88844becbbb93bce02bcb42378bea",
+          "reviewReason": "The rebuilt index changes two reference counts from 4 to 6 and 40 to 42 for the additional usage examples in MCP tests. It retains both sets of declarations and the current master provider boundaries."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "06762501dfa670149b3b8173d2838d69ea883de015b5d644833b02ccd700ba9e",
-          "reviewReason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules."
+          "sha256": "c507d13ac5acfe5c00d27073dec70f59e1149fb95907572870e95fc2d67d49e7",
+          "reviewReason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged."
         }
       ],
-      "reason": "The regenerated contract file changes reference counts for ProtocolCompactionTests and WikiQueryServiceTests only. The ownership and contract consumer workflow remains accurate.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:49.7127792Z"
+      "reason": "The rebuilt index changes two reference counts from 4 to 6 and 40 to 42 for the additional usage examples in MCP tests. It retains both sets of declarations and the current master provider boundaries.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:04.9917276Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -313,8 +313,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "ba2247f395b6bbae3b2478c483dc72b3f491c7b3817ba09a4807cd350b61b817",
-          "reviewReason": "The new weekly review card has a selector, active input and neighboring spec in the existing component projection. Translation usage, API calls and selector consumer edges have the same structure."
+          "sha256": "557f33131788ceef0151302fa693550a1a0bb6e4c1f6ffdbff60fadbe05210af",
+          "reviewReason": "The retired unsaved changes bar has no production consumers after profile and goals adopted autosave. The component count drops to 643 and the new direct specs are discovered by the existing selector and spec projection."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -322,10 +322,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The new weekly review card has a selector, active input and neighboring spec in the existing component projection. Translation usage, API calls and selector consumer edges have the same structure.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:38.1275636Z"
+      "reason": "The retired unsaved changes bar has no production consumers after profile and goals adopted autosave. The component count drops to 643 and the new direct specs are discovered by the existing selector and spec projection.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:24.5948227Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -396,19 +396,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "06762501dfa670149b3b8173d2838d69ea883de015b5d644833b02ccd700ba9e",
-          "reviewReason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage."
+          "sha256": "c507d13ac5acfe5c00d27073dec70f59e1149fb95907572870e95fc2d67d49e7",
+          "reviewReason": "The quality projection reflects the changed test suites and code locations. CI still checks all four coverage measures separately. The quality index continues to identify review candidates without certifying execution."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "754f403641d6956a5e56703379f1355d7500aab2c509634e2049a23ae9634397",
-          "reviewReason": "The reader, writer and tests now contain the named source lookup, failure categories and concurrency guard. Structural counts change with these edits. The quality metrics and interpretation remain the same."
+          "sha256": "beeb96509c2621714e6698be23f5a0c99cd5c7858eac1b3cb2e7e632b1c72ac3",
+          "reviewReason": "The generated list reorders size and decision counts for the changed MCP readers and tests. No generated scoring rule or documented threshold changed."
         }
       ],
-      "reason": "The reader, writer and tests now contain the named source lookup, failure categories and concurrency guard. Structural counts change with these edits. The quality metrics and interpretation remain the same.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:46.3916933Z"
+      "reason": "The generated list reorders size and decision counts for the changed MCP readers and tests. No generated scoring rule or documented threshold changed.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:03.2490168Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -463,8 +463,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "50e020f46d4b69b5f54a76e1ce78dd5c2cef5fc616a10ea3042dc852a1b72a99",
-          "reviewReason": "Only the scanned source fingerprint changed. The same 5613 source files yield the same job, service and runtime edges."
+          "sha256": "3eadaea0036f44b8e112025c55c7b2f800d7a0db86a9515adb2a42b01e165345",
+          "reviewReason": "The generated topology changes the source fingerprint only relative to e0de78905d. Hosts, processes and graph edges are unchanged."
         },
         {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
@@ -488,13 +488,13 @@
         },
         {
           "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-          "sha256": "b37757c02c15e9cd6c5244a039ff7dd7ed8080609db84e717fd317ee60407e83",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+          "sha256": "58bcd522a6456f1439b1f356083a1da4b455278dd00f515afd9207d5d1f4de22",
+          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
         },
         {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
-          "sha256": "7637cd9246a45f53a6daeccb1c6fbed8bef9a3b4477b036e3a49413c639a11b7",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+          "sha256": "927bdf56034f7c00e9faab6f779805b6ee4035b48e844297639bc085b77e441c",
+          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
         },
         {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
@@ -512,10 +512,10 @@
           "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         }
       ],
-      "reason": "Only the scanned source fingerprint changed. The same 5613 source files yield the same job, service and runtime edges.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:42.2775059Z"
+      "reason": "The generated topology changes the source fingerprint only relative to e0de78905d. Hosts, processes and graph edges are unchanged.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:05.5840689Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -524,14 +524,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
-          "reviewReason": "Candidate fields still cover credentials, identity, health, financial and private content. Boundary files, logging leads and external transfers remain separate review inputs without runtime payloads."
+          "sha256": "dc414fac80a123c61799a8f07d90f539a92eaaa97f43a6c42aefd44b9d7deaad",
+          "reviewReason": "The eighth possible logging site is SubscriptionId for failed ordinary web push delivery. Weekly analysis failures take a separate path that logs only the error type and status. The documented candidate review remains applicable."
         }
       ],
-      "reason": "Candidate fields still cover credentials, identity, health, financial and private content. Boundary files, logging leads and external transfers remain separate review inputs without runtime payloads.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:39.5720423Z"
+      "reason": "The eighth possible logging site is SubscriptionId for failed ordinary web push delivery. Weekly analysis failures take a separate path that logs only the error type and status. The documented candidate review remains applicable.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:27.6054949Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -648,8 +648,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e485594602763c4fbb6a34b727b6c7132d658bcdc2011beb15a03cc80e9a6866",
-          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
+          "sha256": "c85eec32410a741c54cfaf873b1c3bef0c1ca207a065d4c496269b78c71fbcaa",
+          "reviewReason": "The corrected test and component counts reflect two new direct specs and the retired unsaved changes bar. No new category, dependency exception or project boundary was introduced. The existing review criteria still apply."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -662,10 +662,10 @@
           "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
         }
       ],
-      "reason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:39.9264659Z"
+      "reason": "The corrected test and component counts reflect two new direct specs and the retired unsaved changes bar. No new category, dependency exception or project boundary was introduced. The existing review criteria still apply.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:28.7339944Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -684,9 +684,9 @@
         }
       ],
       "reason": "The graph still records the same contract declarations and consumer evidence. The explicit source probes change candidate order only for lists and do not replace the contract-consumers command.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:02.4523361Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:26.6030838Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -777,9 +777,9 @@
         }
       ],
       "reason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:04.2958664Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:26.8414053Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1050,9 +1050,9 @@
         }
       ],
       "reason": "WikiQueryService keeps planned paths in the existing verification scope. Additional source names and sampled contract hints affect navigation only. Graph waiters still verify the local snapshot before accepting another publication.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:05.7532042Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.0658493Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1202,9 +1202,9 @@
         }
       ],
       "reason": "The input guard rejects a changed large batch before SQL staging. The final snapshot check, typed edges, ownership, impact queries and their output bounds are preserved.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:07.2200701Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.2950569Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1360,9 +1360,9 @@
         }
       ],
       "reason": "Independent TypeScript batches share the existing byte budget. The single-process command path still owns its timeout, cancellation, and output limit. Index generator ordering and transaction recovery are unchanged.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:08.4752603Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.5890434Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1569,8 +1569,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
-          "reviewReason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports."
+          "sha256": "dc414fac80a123c61799a8f07d90f539a92eaaa97f43a6c42aefd44b9d7deaad",
+          "reviewReason": "Verified the SubscriptionId logging lead in WebPushNotificationSender against the conditional branch and logging tests. Weekly report failure events omit both identifiers and content. Existing instructions for reviewing diagnostic identifiers still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1584,9 +1584,9 @@
         }
       ],
       "reason": "No new personal fields are read or retained. Search reads repository filenames, and usage counters store only known error and component categories without query, arguments, or exception contents.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:09.8099686Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:27.8320243Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1792,8 +1792,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "50e020f46d4b69b5f54a76e1ce78dd5c2cef5fc616a10ea3042dc852a1b72a99",
-          "reviewReason": "The runtime topology records the current source fingerprint. No host registration, recurring job or impact lookup changed."
+          "sha256": "3eadaea0036f44b8e112025c55c7b2f800d7a0db86a9515adb2a42b01e165345",
+          "reviewReason": "The new fingerprint covers reader and telemetry changes. The rebuilt runtime inventory adds no deployable service and the impact traversal is unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1806,10 +1806,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The runtime topology records the current source fingerprint. No host registration, recurring job or impact lookup changed.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:44.0698176Z"
+      "reason": "The new fingerprint covers reader and telemetry changes. The rebuilt runtime inventory adds no deployable service and the impact traversal is unchanged.",
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:51:06.7064658Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2085,8 +2085,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
-          "reviewReason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here."
+          "sha256": "dc414fac80a123c61799a8f07d90f539a92eaaa97f43a6c42aefd44b9d7deaad",
+          "reviewReason": "The source delta records the agreed compatibility decision and an ordinary push logging candidate. Both fit the current API compatibility and privacy review categories. No owner rules or path exclusions changed."
         },
         {
           "path": "AGENTS.md",
@@ -2094,10 +2094,10 @@
           "reviewReason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here."
         }
       ],
-      "reason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:40.5047584Z"
+      "reason": "The source delta records the agreed compatibility decision and an ordinary push logging candidate. Both fit the current API compatibility and privacy review categories. No owner rules or path exclusions changed.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:29.6447571Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2219,9 +2219,9 @@
         }
       ],
       "reason": "Documented exact lookups for C# lists, bounded navigation and omitted contract hints. Usage counters include allowlisted failures and unclassified legacy errors without collecting raw requests.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:11.3077985Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:28.0814367Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2281,9 +2281,9 @@
         }
       ],
       "reason": "The writer drains local parsers before staging larger batches. The tests exercise the shared output ceiling, rollback, missing mirrors and final publication checks. The repair and ownership commands retain their previous meaning.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "21f81ef0e9ae83f9b890e296eb90dd2f8d6c0b34",
-      "reviewedAtUtc": "2026-12-27T23:15:12.9036919Z"
+      "baseRef": "e0de78905d",
+      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
+      "reviewedAtUtc": "2026-12-27T23:50:28.6155374Z"
     }
   ]
 }

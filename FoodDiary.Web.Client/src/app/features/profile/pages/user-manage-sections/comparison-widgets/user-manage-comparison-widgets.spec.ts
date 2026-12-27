@@ -58,6 +58,9 @@ beforeEach(() => {
         if ('desiredWeightKg' in patch && patch.desiredWeightKg !== undefined) {
             userForm.desiredWeightKg().value.set(patch.desiredWeightKg);
         }
+        if ('desiredWaistCm' in patch && patch.desiredWaistCm !== undefined) {
+            userForm.desiredWaistCm().value.set(patch.desiredWaistCm);
+        }
         if ('heightCm' in patch && patch.heightCm !== undefined) {
             userForm.heightCm().value.set(patch.heightCm);
         }
@@ -66,6 +69,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     if (originalScrollIntoView === undefined) {
         Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
@@ -485,3 +489,153 @@ function editImperialPart(index: number, value: string): void {
     control.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
 }
+
+describe('Profile completion shortcuts', () => {
+    function advance(): void {
+        fixture.componentRef.setInput('savedProfile', userForm().value());
+        fixture.detectChanges();
+        const button = (fixture.nativeElement as HTMLElement).querySelector('.cover__action button');
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected the next profile step');
+        }
+        button.click();
+        fixture.detectChanges();
+    }
+
+    it('opens the relevant personal field and then switches to metric editing', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('genderOptions', [{ label: 'Female', value: Gender.Female }]);
+        advance();
+        expect(document.activeElement).toBe(personalInput('fd-ui-date-input'));
+        userForm.birthDate().value.set('1990-02-01');
+        advance();
+        expect(document.activeElement).toBe(host.querySelector('[data-profile-gender] button'));
+        userForm.gender().value.set(Gender.Female);
+        advance();
+        expect(document.activeElement).toBe(host.querySelector('[data-profile-height-field] input'));
+    });
+
+    it('opens the activity selector for the last missing personal detail', async () => {
+        fixture.componentRef.setInput('activityLevelOptions', [{ label: 'Light', value: 'LIGHT' }]);
+        userForm.birthDate().value.set('1990-02-01');
+        userForm.gender().value.set(Gender.Female);
+        userForm.heightCm().value.set(originalHeightCm);
+        advance();
+        await fixture.whenStable();
+        expect(document.querySelector('[role="option"]')?.textContent).toContain('Light');
+    });
+
+    it('uses a short label for the minimal activity level', () => {
+        const label = (fixture.nativeElement as HTMLElement).querySelector('.metrics__activity b');
+        userForm.activityLevel().value.set('MINIMAL');
+        fixture.detectChanges();
+        expect(label?.textContent).toContain('USER_MANAGE.METRICS.MINIMAL');
+        userForm.activityLevel().value.set('LIGHT');
+        fixture.detectChanges();
+        expect(label?.textContent).toContain('USER_MANAGE.ACTIVITY_LEVEL_OPTIONS.LIGHT');
+    });
+});
+
+it('converts waist goals from inches while keeping daily goals and cleared values in their own units', () => {
+    const measurements = TestBed.inject(MeasurementSystemService);
+    measurements.setSystem('imperial');
+    const waistCm = 80;
+    const inches = 32;
+    const calories = 1920;
+    userForm.desiredWaistCm().value.set(waistCm);
+    userForm.dailyCalorieTarget().value.set(calories);
+    fixture.componentRef.setInput('editing', true);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const waist = host.querySelector('[data-profile-goal="desiredWaistCm"] input');
+    const target = host.querySelector('[data-profile-goal="dailyCalorieTarget"] input');
+    if (!(waist instanceof HTMLInputElement) || !(target instanceof HTMLInputElement)) {
+        throw new Error('Expected waist and calorie goals');
+    }
+    expect(Number(waist.value.replace(',', '.'))).toBe(measurements.displayLength(waistCm, 1));
+    expect(target.value).toBe(String(calories));
+    type(waist, String(inches));
+    expect(patched).toHaveBeenLastCalledWith({ desiredWaistCm: measurements.canonicalLength(inches) });
+    type(waist, '');
+    expect(patched).toHaveBeenLastCalledWith({ desiredWaistCm: null });
+    type(target, '2000');
+    expect(patched).toHaveBeenLastCalledWith({ dailyCalorieTarget: 2000 });
+});
+
+describe('Scrolling between profile sections', () => {
+    function sections(): { previous: HTMLDetailsElement; next: HTMLElement } {
+        const host = fixture.nativeElement as HTMLElement;
+        const previous = host.querySelector('details[data-profile-settings="personal"]');
+        const next = host.querySelector('details[data-profile-settings="security"] > summary');
+        if (!(previous instanceof HTMLDetailsElement) || !(next instanceof HTMLElement)) {
+            throw new Error('Expected two settings sections');
+        }
+        previous.open = true;
+        return { previous, next };
+    }
+
+    it('keeps switching sections when resize observation is unavailable', () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        const { previous, next } = sections();
+        next.click();
+        expect(previous.open).toBe(false);
+    });
+
+    it('keeps the next heading visible while the previous panel collapses and releases the observer', () => {
+        const { previous, next } = sections();
+        const disconnect = vi.fn();
+        const listeners = new Map<Element, () => void>();
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                public disconnect = disconnect;
+                public constructor(private readonly callback: () => void) {}
+                public observe(element: Element): void {
+                    listeners.set(element, this.callback);
+                }
+            },
+        );
+        const scroll = vi.fn();
+        Object.defineProperty(next, 'scrollIntoView', { value: scroll });
+        Object.defineProperty(previous, 'clientHeight', { configurable: true, value: 1 });
+        vi.spyOn(next, 'getBoundingClientRect').mockReturnValueOnce(new DOMRect(0, -1)).mockReturnValue(new DOMRect());
+        next.click();
+        const resize = listeners.get(previous);
+        if (resize === undefined) {
+            throw new Error('Expected to observe the closing section');
+        }
+        resize();
+        expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        expect(disconnect).not.toHaveBeenCalled();
+        Object.defineProperty(previous, 'clientHeight', { value: 0 });
+        resize();
+        expect(disconnect).toHaveBeenCalledOnce();
+        expect(scroll).toHaveBeenCalledOnce();
+    });
+
+    it('skips scroll adjustment if the closing panel no longer has a heading', () => {
+        const { previous, next } = sections();
+        const observe = vi.fn();
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                public observe = observe;
+            },
+        );
+        previous.querySelector('summary')?.remove();
+        next.click();
+        expect(previous.open).toBe(false);
+        expect(observe).not.toHaveBeenCalled();
+    });
+});
+
+it('focuses the selected daily goal when opening the metrics editor', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const goal = host.querySelector('button[data-kind="dailyCalorieTarget"]');
+    if (!(goal instanceof HTMLButtonElement)) {
+        throw new Error('Expected the calorie target button');
+    }
+    goal.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(host.querySelector('[data-profile-goal="dailyCalorieTarget"] input'));
+});

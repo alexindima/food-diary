@@ -85,7 +85,7 @@
                         [ariaDescribedBy]="descriptionId"
                         [loading]="activeSessions.revokingSessionId() === session.id"
                         [disabled]="activeSessions.isBusy() || pending() !== null"
-                        [disabledReason]="pending() ? confirmation() : sessionBusyReason()"
+                        [disabledReason]="confirmation() ?? sessionBusyReason()"
                         [fdUiFocusWhen]="restoreFocus() === session"
                         (fdUiFocused)="restoreFocus.set(null)"
                         (click)="pending.set(session)"
