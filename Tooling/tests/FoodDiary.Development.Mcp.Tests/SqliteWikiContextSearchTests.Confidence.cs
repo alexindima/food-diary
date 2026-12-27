@@ -5,6 +5,44 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
+    [InlineData("GetAppleQueryHandler GetBerryQueryHandler GetPeachQueryHandler", "Any", false, null)]
+    [InlineData("GetAppleQueryHandler, GetBerryQueryHandler GetPeachQueryHandler", "Database", false, null)]
+    [InlineData("GetAppleQueryHandler GetBerryQueryHandler GetPeachQueryHandler", "Any", true, "top-score-margin")]
+    [InlineData("GetAppleQueryHandler GetBerryQueryHandler GetPeachQueryHandler missing", "Any", false, "top-score-margin")]
+    [InlineData("GetAppleQueryHandler GetBerryQueryHandler GetMissingQueryHandler", "Any", false, "unmatched-query-identifier")]
+    public async Task SearchAsync_CloseScoresRequireDistinctRequestedFilesAcrossTheFullPool(
+        string query, string changeType, bool duplicate, string? ambiguity) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','apple','Area/GetAppleQueryHandler.cs','','csharp','GetAppleQueryHandler',''),
+                ('code','berry','Area/GetBerryQueryHandler.cs','','csharp','GetBerryQueryHandler',''),
+                ('code','peach','Area/GetPeachQueryHandler.cs','','csharp','GetPeachQueryHandler','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        if (duplicate) {
+            // The duplicate of the third source falls outside the one-result window.
+            ExecuteBatchFixtureSql("""
+                INSERT INTO context_search VALUES
+                    ('code','other','Other/GetPeachQueryHandler.cs','','csharp','GetPeachQueryHandler','');
+                INSERT INTO context_search_identity(rowid,path,title)
+                    SELECT rowid,path,title FROM context_search WHERE path = 'Other/GetPeachQueryHandler.cs';
+                """);
+        }
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, 1, changeType, module: null, scopePaths: changeType is "Database" ? ["Area/Store.cs"] : null,
+            CancellationToken.None, "fixture-change-set");
+        WikiContextSearchCandidate first = Assert.Single(result.Candidates);
+        Assert.Multiple(
+            () => Assert.InRange(first.ScoreMargin ?? -1, 0, 15),
+            () => Assert.Equal(ambiguity is not null, first.Ambiguous),
+            () => Assert.Equal(ambiguity, first.AmbiguityReason),
+            () => Assert.Equal(ambiguity is null ? "medium" : "low", first.Confidence),
+            () => Assert.Equal(ambiguity is null, first.Reasons.Contains("distinct requested source files", StringComparer.Ordinal)));
+    }
+
+    [Theory]
     [InlineData("astral orchard session", "Backend", true)]
     [InlineData("refresh astral orchard session", "Backend", false)]
     [InlineData("calculate astral orchard progress", "Backend", false)]

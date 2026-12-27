@@ -296,7 +296,7 @@ public sealed class WikiQueryService(
             string[] seeds = [.. candidates.Where(SqliteModuleContractReader.SupportsSeed)
                 .Distinct(StringComparer.Ordinal).Take(seedBudget)];
             if (seeds.Length > 0) {
-                moduleContracts = await new SqliteModuleContractReader(repositoryRoot, explicitPath)
+                moduleContracts = await new SqliteModuleContractReader(repositoryRoot, explicitPath, sqlContext!.QueryTerms)
                     .ReadAsync(seeds, fullSnapshot.Fingerprint, cancellationToken);
                 if (!moduleContracts.Ready) {
                     errors.Add(new DevelopmentContextComponentError("module-contracts",

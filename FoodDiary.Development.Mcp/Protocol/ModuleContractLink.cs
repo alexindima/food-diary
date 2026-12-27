@@ -16,4 +16,13 @@ public sealed record ModuleContractLink(
     int ImplementationCount = 0,
     ModuleContractBridge? Via = null,
     IReadOnlyList<string>? OwnerReferencePaths = null,
-    int OwnerReferenceCount = 0);
+    int OwnerReferenceCount = 0) {
+    internal static bool IsPortSymbol(string symbol) => symbol.Length > 2 && symbol[0] == 'I' && char.IsUpper(symbol[1]);
+
+    // An identifier is incidental only when the sample cannot show even one
+    // consumer per area. A port such as IResolveUserId still represents behavior.
+    internal static bool IsIdentifier(string symbol) =>
+        symbol.EndsWith("Id", StringComparison.Ordinal) && !IsPortSymbol(symbol);
+
+    internal bool IsBroadIdentifier => ConsumerAreaCount > ConsumerPaths.Count && IsIdentifier(Symbol);
+}

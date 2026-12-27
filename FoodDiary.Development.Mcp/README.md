@@ -181,11 +181,15 @@ the checkout produces `invalid_repository_path`.
   These hints do not expand the edit or test-planning scope.
   For a unique exact contract file, compact navigation keeps the links
   declared in that file and links reached through its implementation.
-  When it omits dependencies such as `UserId`,
+  For broader navigation it favors specific operations over incidental IDs
+  such as `UserId` when the sample cannot cover every consumer area.
+  Name the ID explicitly or anchor its declaration to keep it in view.
+  A sample consisting solely of common IDs stays visible.
+  When compact navigation omits dependencies,
   `truncated` is true and `matchingContracts` retains the original count.
   `compactOmittedLinks` counts the sampled links recoverable by passing
   `includeDetailedContext: true`. Other limits still apply.
-  Handler lookups still show the contracts the handler consumes.
+  Handler lookups still show the specific contracts the handler consumes.
   Compare `consumerCount`, `consumerAreaCount`, `testCount` and
   `handlerTestCount` before assuming a list is complete. These static
   references are examples. Inspect the test behavior before claiming coverage.
@@ -438,6 +442,11 @@ Development-context `retrievalAssessment` distinguishes ranked candidates, an
 ambiguous leader, a low-confidence leader, and unavailable fresh retrieval.
 `retrievalWarnings` makes weak evidence explicit without treating it as an
 execution failure or proof that a requested feature exists or is absent.
+For a list of two to eight PascalCase source names, a small score gap
+between two explicitly requested C# files can still support medium confidence.
+Each requested name must identify a single file in the candidate pool.
+Missing names, duplicate filenames, unexpected alternatives and cross-layer
+queries retain their normal checks. Scores and candidate order stay unchanged.
 
 Explicit guidance questions recall long agent guides by named subjects in
 their body, with a bounded candidate pool, before applying the shared ranking.

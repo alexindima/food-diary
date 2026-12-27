@@ -556,6 +556,34 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_WidelyUsedIdCannotDisplaceALaterSpecificContractUnlessRequested() {
+        const string first = "Modules/Ai/Infrastructure/FoodRecognitionJobStore.cs";
+        const string later = "Modules/Dashboard/Application/DashboardLoader.cs";
+        const string id = "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs";
+        AddEdge(first, "UserId", [id]);
+        for (int i = 0; i < 5; i++) {
+            string symbol = FormattableString.Invariant($"IRecognitionReader{i}");
+            AddEdge(first, symbol, [$"Modules/Meals/Contracts/{symbol}.cs"]);
+            AddEdge(FormattableString.Invariant($"Modules/Other{i}/Application/Reader.cs"), "UserId", [id]);
+        }
+        AddEdge(later, "MealId", ["Modules/Meals/Domain.Contracts/ValueObjects/Ids/MealId.cs"]);
+
+        ModuleContractScope broad = await _reader.ReadAsync([first, later], "current", CancellationToken.None);
+        ModuleContractScope named = await _reader.ReadAsync([first, later, id], "current", CancellationToken.None);
+        var requested = new SqliteModuleContractReader(_root, queryTerms: ["userid"]);
+        ModuleContractScope bySymbol = await requested.ReadAsync([first, later], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.True(broad.Truncated),
+            () => Assert.Equal(7, broad.MatchingContracts),
+            () => Assert.Equal(6, broad.Links.Count),
+            () => Assert.Equal("MealId", broad.Links[^1].Symbol),
+            () => Assert.DoesNotContain(broad.Links, link => string.Equals(link.Symbol, "UserId", StringComparison.Ordinal)),
+            () => Assert.Equal("UserId", named.Links[0].Symbol),
+            () => Assert.Equal(6, named.Links[0].ConsumerAreaCount),
+            () => Assert.Equal("UserId", bySymbol.Links[0].Symbol));
+    }
+
+    [Fact]
     public async Task ReadAsync_PrefersEarlierConsumersAndBoundsTheAreaSummary() {
         const string secondary = "Modules/Recipes/Application/UnrelatedHandler.cs";
         for (int i = 0; i < 15; i++) {

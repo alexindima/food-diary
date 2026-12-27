@@ -3254,6 +3254,15 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     const key = basename(String(item.path ?? '')).toLowerCase();
     fileNameCounts.set(key, (fileNameCounts.get(key) ?? 0) + 1);
   }
+  // As in SqliteContextSearchReader, count names before the limit. Two files
+  // requested together need not compete for the same identity.
+  const sourceWords = trimmedQuery.split(/[ ,\t\n\r]+/).filter(Boolean);
+  const completeSourceList = !explicitlyRequestsTest && sourceWords.length >= 2 && sourceWords.length <= 8 &&
+    ['any', 'backend', 'database'].includes(changeType) &&
+    sourceWords.every(name => /^[A-Z][A-Za-z0-9]+$/.test(name) &&
+      /[a-z0-9][A-Z]/.test(name) && fileNameCounts.get(name.toLowerCase() + '.cs') === 1);
+  const isListedSource = item => item.recordType === 'code' && /\.cs$/i.test(item.path) &&
+    !/(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)/i.test(item.path) && sourceNames.has(basename(item.path).slice(0, -3).toLowerCase());
   const exactCount = records.filter(candidate => exactFileIdentity(candidate.path, query)).length;
   const confidenceCalibration = contextSearchRanking.confidenceCalibration ?? {};
   const ambiguityMaximumMargin = Number(confidenceCalibration.ambiguityMaximumMargin ?? 15);
@@ -3281,16 +3290,21 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       && documentationRecordTypes.includes(String(item.recordType ?? '').toLowerCase());
     const exact = exactFileIdentity(item.path, query);
     const multiLayerRequest = !exact && queryRequestsMultipleLayers();
-    const ambiguous = multiLayerRequest || unmatchedIdentifier || (exact && exactCount > 1) || (!exact && ((scoreMargin !== null && scoreMargin <= ambiguityMaximumMargin) || recordTypeMismatch));
+    const requestedPair = completeSourceList && scoreMargin !== null &&
+      isListedSource(item) && isListedSource(records[originalIndex + 1]);
+    const closeAlternatives = !requestedPair && scoreMargin !== null && scoreMargin <= ambiguityMaximumMargin;
+    const ambiguous = multiLayerRequest || unmatchedIdentifier || (exact && exactCount > 1) ||
+      (!exact && (recordTypeMismatch || closeAlternatives));
     const confidence = ambiguous
       ? 'low'
       : exact ? 'high' : scoreMargin === null
         ? 'unknown'
         : scoreMargin >= highMinimumMargin
           ? 'high'
-          : scoreMargin >= mediumMinimumMargin ? 'medium' : 'low';
+          : requestedPair || scoreMargin >= mediumMinimumMargin ? 'medium' : 'low';
     return {
       ...item,
+      reasons: requestedPair && !ambiguous ? [...item.reasons, 'distinct requested source files'] : item.reasons,
       rank: index + 1,
       scoreMargin,
       confidence,

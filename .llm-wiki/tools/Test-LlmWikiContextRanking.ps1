@@ -164,7 +164,7 @@ $ownerCases = @(
         'Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs',
         'Modules/Ai/Application/Services/OpenAiFoodService.cs'
     ); maxRank = 3 },
-    @{ query = 'IFastingOccurrenceWriteRepository StageNotificationProgress GetActiveAsync'; paths = @(
+    @{ query = 'IFastingOccurrenceWriteRepository StageNotificationProgress GetNotificationPageAsync'; paths = @(
         'Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs'
     ); maxRank = 1 },
     @{ query = 'Где выбирается маршрут разработки Wiki и где собирается план тестов'; paths = $workflowOwners; maxRank = 6 },
@@ -260,4 +260,26 @@ foreach ($case in $interfaceCases) {
     }
 }
 
-Write-Host 'LLM Wiki SQLite context ranking passed: exact identity, scope, focused tests, contextual normalization, SSR composition and generated SDK roles with reader parity.'
+# A scoped architecture review can name several handlers with nearly equal scores.
+# The first two can trade places as the corpus changes.
+$handlerNames = @(
+    'ProcessNextFoodRecognitionCommandHandler', 'ListReadyTelegramOperationsQueryHandler',
+    'GetDashboardSnapshotQueryHandler', 'SendFastingNotificationsCommandHandler',
+    'SendPersonalRemindersCommandHandler', 'BulkCreateRecommendationsCommandHandler', 'UpdateRecipeCommandHandler'
+)
+$handlerQuery = $handlerNames -join ' '
+$handlerScope = 'Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs'
+$nodeResult = & $manager search -Query $handlerQuery -ChangeType Database -ChangedPath $handlerScope -Limit 10 -SkipRefresh -Format Json | ConvertFrom-Json
+$readerResult = [LlmWiki.SqliteReader.ContextSearchReader]::Search(
+    $repositoryRoot, $handlerQuery, 10, 'Database', '', [string[]]@($handlerScope), [string]$graphStatus.currentChangeSetFingerprint
+) | ConvertFrom-Json
+foreach ($result in @($nodeResult, $readerResult)) {
+    $leader = @($result.records)[0]
+    if (-not $result.ready -or $leader.ambiguous -or $leader.confidence -notin @('medium', 'high') -or
+        [IO.Path]::GetFileNameWithoutExtension($leader.path) -cnotin $handlerNames -or
+        $leader.reasons -cnotcontains 'distinct requested source files') {
+        throw "Explicit handlers lost confidence in scoped search: $($leader.path) $($leader.ambiguityReason)"
+    }
+}
+
+Write-Host 'LLM Wiki SQLite context ranking passed: exact identity, scoped handler confidence, focused tests, contextual normalization, SSR composition and generated SDK roles with reader parity.'

@@ -849,8 +849,8 @@ public sealed class SqliteContextSearchReader {
             (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
              string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
             terms.Overlaps(["form", "component"]);
-        HashSet<string> sourceNames = [with(StringComparer.OrdinalIgnoreCase),
-            .. trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
+        string[] sourceWords = trimmedQuery.Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+        HashSet<string> sourceNames = [with(sourceWords, StringComparer.OrdinalIgnoreCase)];
         bool frontendFiles = (string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(changeType, "Tests", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
@@ -1509,6 +1509,15 @@ public sealed class SqliteContextSearchReader {
         var fileNameCounts = result
             .GroupBy(candidate => Path.GetFileName(candidate.Path), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+        // The margin between two requested files measures their order, not uncertainty
+        // about which one was meant. Account for duplicates before applying the result limit.
+        bool completeSourceList = !explicitlyRequestsTest && sourceWords.Length is >= 2 and <= 8 &&
+            changeType.ToLowerInvariant() is "any" or "backend" or "database" &&
+            sourceWords.All(name => name[0] is >= 'A' and <= 'Z' && name.All(char.IsAsciiLetterOrDigit) &&
+                CamelBoundary.IsMatch(name) && fileNameCounts.GetValueOrDefault(name + ".cs") == 1);
+        bool IsListedSource(WikiContextSearchCandidate item) =>
+            item.RecordType is "code" && item.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
+            !TestPath.IsMatch(item.Path) && sourceNames.Contains(Path.GetFileNameWithoutExtension(item.Path));
         bool requestsMultipleLayers = policy.ConfidenceCalibration.MultiLayerQueryPattern is { Length: > 0 } pattern &&
             Regex.IsMatch(query, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
                 TimeSpan.FromMilliseconds(100));
@@ -1525,8 +1534,11 @@ public sealed class SqliteContextSearchReader {
                     string.Equals(recordType, candidate.RecordType, StringComparison.OrdinalIgnoreCase));
             bool exact = ExactFileIdentity(candidate.Path, query);
             bool multiLayerRequest = requestsMultipleLayers && !exact;
-            bool ambiguous = multiLayerRequest || unmatchedIdentifier || (exact && exactCount > 1) || (!exact && (recordTypeMismatch || (scoreMargin is not null &&
-                scoreMargin <= policy.ConfidenceCalibration.AmbiguityMaximumMargin)));
+            bool requestedPair = completeSourceList && scoreMargin is not null &&
+                IsListedSource(candidate) && IsListedSource(result[index + 1]);
+            bool closeAlternatives = !requestedPair && scoreMargin <= policy.ConfidenceCalibration.AmbiguityMaximumMargin;
+            bool ambiguous = multiLayerRequest || unmatchedIdentifier || (exact && exactCount > 1) ||
+                (!exact && (recordTypeMismatch || closeAlternatives));
             string? ambiguityReason = null;
             if (multiLayerRequest) {
                 ambiguityReason = "multi-layer-request";
@@ -1549,9 +1561,10 @@ public sealed class SqliteContextSearchReader {
             } else if (scoreMargin >= policy.ConfidenceCalibration.HighMinimumMargin) {
                 confidence = "high";
             } else {
-                confidence = scoreMargin >= policy.ConfidenceCalibration.MediumMinimumMargin ? "medium" : "low";
+                confidence = requestedPair || scoreMargin >= policy.ConfidenceCalibration.MediumMinimumMargin ? "medium" : "low";
             }
             return candidate with {
+                Reasons = requestedPair && !ambiguous ? [.. candidate.Reasons, "distinct requested source files"] : candidate.Reasons,
                 ScoreMargin = scoreMargin,
                 Confidence = confidence,
                 Ambiguous = ambiguous,

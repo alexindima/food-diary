@@ -90,6 +90,14 @@ directory discovery runs only on a cache miss.
 
 CLI and MCP context ranking share `FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs`. The CLI adapter restores indexed layer, module, role, and test features while preserving its response shape. Identical concurrent MCP command-cache misses share a bounded gate; cancelling a waiter leaves the running command intact.
 
+For an architecture review, list two to eight distinct PascalCase source names.
+If each maps to a single C# file in the candidate pool, close scores between
+the named production files can support medium confidence. An unexpected
+alternative, missing name or duplicate still calls for a closer look.
+Compact MCP navigation favors a specific cross-module operation over shared
+IDs with more consumer areas than the sample can show. Check
+`compactOmittedLinks` and use `includeDetailedContext` to inspect those links.
+
 One- and two-character query terms use exact FTS tokens in both lexical and
 path/title recall. Longer terms retain prefix matching. This keeps framework
 acronyms such as `EF` from recalling unrelated identifiers such as `EffectiveFrom`;
