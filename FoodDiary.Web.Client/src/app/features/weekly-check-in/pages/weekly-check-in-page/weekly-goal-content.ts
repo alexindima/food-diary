@@ -17,6 +17,7 @@ export class WeeklyGoalContentComponent {
     public readonly closed = input.required<boolean>();
     public readonly loading = input.required<boolean>();
     public readonly failed = input.required<boolean>();
+    public readonly hideSuggestion = input(false);
     public readonly suggestion = input<WeeklyReviewViewModel>();
     public readonly retry = output();
     public readonly editGoal = output();
@@ -39,5 +40,7 @@ export class WeeklyGoalContentComponent {
         }
         return this.suggestion() === undefined ? 'WEEKLY_CHECK_IN.GOAL.CREATE_CURRENT' : 'WEEKLY_CHECK_IN.GOAL.CREATE_NEXT';
     });
-    protected readonly progress = computed(() => this.goal()?.progressDays ?? this.suggestion()?.focusTarget);
+    protected readonly progress = computed(
+        () => this.goal()?.progressDays ?? (this.hideSuggestion() ? undefined : this.suggestion()?.focusTarget),
+    );
 }

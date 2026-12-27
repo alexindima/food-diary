@@ -14,6 +14,7 @@ export type WeeklyReviewDialogData = {
     review: WeeklyReviewViewModel;
     week: WeekSummary;
     goal?: WeeklyGoal | null;
+    hasAnalysis?: boolean;
 };
 
 @Component({

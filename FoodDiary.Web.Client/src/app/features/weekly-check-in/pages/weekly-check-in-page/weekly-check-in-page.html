@@ -24,9 +24,11 @@
             [previousWeekAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.PREVIOUS' | translate"
             [nextWeekAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.NEXT' | translate"
             [openCalendarAriaLabel]="'WEEKLY_CHECK_IN.WEEK_PICKER.OPEN' | translate"
-            [(value)]="selectedWeek"
+            [value]="selectedWeek()"
+            (valueChange)="selectWeek($event)"
         />
 
+        <fd-weekly-analysis (chooseWeek)="selectStart($event)" />
         <div [hidden]="!hasDataError()">
             <fd-error-state (retry)="retryData()" />
         </div>
@@ -116,6 +118,7 @@
                         [goal]="weeklyGoal()"
                         [closed]="isGoalPeriodClosed()"
                         [suggestion]="review"
+                        [hideSuggestion]="analysisReady()"
                         [loading]="isGoalLoading()"
                         [failed]="hasGoalError()"
                         (retry)="retryNextWeekGoal()"

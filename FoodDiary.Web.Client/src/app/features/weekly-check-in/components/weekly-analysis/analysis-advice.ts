@@ -1,0 +1,14 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
+@Component({
+    selector: 'fd-analysis-advice',
+    imports: [TranslatePipe],
+    templateUrl: './analysis-advice.html',
+    styleUrl: './weekly-analysis.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AnalysisAdviceComponent {
+    protected readonly vm = inject(WeeklyAnalysisFacade);
+}

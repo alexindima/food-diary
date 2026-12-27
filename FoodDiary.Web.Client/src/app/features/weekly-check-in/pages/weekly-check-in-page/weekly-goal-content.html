@@ -13,8 +13,8 @@
             }}
         </p>
     } @else {
-        <strong class="check-in__focus-title">{{ emptyTitle() | translate }}</strong>
-        <p class="check-in__focus-copy fd-ui-body-sm">{{ emptyCopy() | translate }}</p>
+        <strong class="check-in__focus-title" [hidden]="hideSuggestion() && !closed()">{{ emptyTitle() | translate }}</strong>
+        <p class="check-in__focus-copy fd-ui-body-sm" [hidden]="hideSuggestion() && !closed()">{{ emptyCopy() | translate }}</p>
     }
     @let progressDays = progress();
     @if (progressDays !== undefined) {

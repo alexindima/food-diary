@@ -3523,6 +3523,47 @@
         "BADGE_MEALS_500": "500 meals"
     },
     "WEEKLY_CHECK_IN": {
+        "ANALYSIS": {
+            "TITLE": "AI nutrition analysis",
+            "PREVIOUS": "Last week’s AI analysis is ready",
+            "TRIAL": "Trial period",
+            "TRIAL_REPORT": "Trial AI analysis",
+            "END": "Trial ends on {{date}}",
+            "LOGGED": "Dates with entries · {{count}}",
+            "PROGRESS": "Trial time elapsed",
+            "OPEN": "Show trial analysis",
+            "CLOSE": "Hide trial analysis",
+            "STATUS": {
+                "ready": "Ready",
+                "pending": "Pending",
+                "processing": "Preparing",
+                "insufficient": "Not enough data",
+                "unavailable": "Temporarily unavailable"
+            },
+            "RETRY": "AI analysis could not load. Retry",
+            "COVERAGE": "Dates with entries · {{logged}}. Days compared with goals · {{compared}}",
+            "LIMITED": "These findings are preliminary because only a few entries were available.",
+            "CHANGED": "Your diary has changed. This report reflects the entries and goals at the time of analysis.",
+            "FACTS": "Daily averages for days with goals",
+            "FACT": "{{value}} against a goal of {{target}} (days · {{days}})",
+            "METRICS": {
+                "kcal": "Energy, kcal",
+                "protein_g": "Protein, g",
+                "fat_g": "Fat, g",
+                "carbs_g": "Carbs, g",
+                "fiber_g": "Fiber, g"
+            },
+            "STRENGTHS": "What went well",
+            "OBSERVATIONS": "What to watch",
+            "RECOMMENDATIONS": "What to try",
+            "FOCUS": "Focus for next week",
+            "FOODS": "Foods to try",
+            "TARGET": "Days this week · {{count}}",
+            "DISCLAIMER": "AI prepared this analysis from your diary entries. It may contain errors and does not replace advice from a doctor or dietitian.",
+            "HISTORY": "AI analysis history",
+            "OLDER": "Older weeks",
+            "RECENT": "Back to recent weeks"
+        },
         "TITLE": "Weekly insights",
         "SUBTITLE": "Weekly progress and next step",
         "LOADING": "Loading weekly review...",

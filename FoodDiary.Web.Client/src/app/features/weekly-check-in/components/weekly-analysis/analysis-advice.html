@@ -1,0 +1,20 @@
+@let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
+@for (section of vm.sections(); track section.key) {
+    <section [class.notice]="section.key === 'FOCUS'">
+        <h3 class="fd-ui-section-title">{{ key + section.key | translate }}</h3>
+        @for (item of section.items; track $index) {
+            <div>
+                <strong>{{ item.title }}</strong>
+                @if (item.description) {
+                    <p>{{ item.description }}</p>
+                }
+                @if (item.suggestedFoods?.length) {
+                    <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.FOODS' | translate }} · {{ item.suggestedFoods?.join(', ') }}</p>
+                }
+                @if (item.targetDays) {
+                    <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.TARGET' | translate: { count: item.targetDays } }}</p>
+                }
+            </div>
+        }
+    </section>
+}

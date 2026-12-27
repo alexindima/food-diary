@@ -8,6 +8,7 @@ import type { FavoriteRecipeHttpResponse } from '../../src/app/shared/api/sdk/ge
 import type { GoalsHttpResponse } from '../../src/app/shared/api/sdk/generated/model/goals-http-response';
 import type { ProductHttpResponse } from '../../src/app/shared/api/sdk/generated/model/product-http-response';
 import type { UserHttpResponse } from '../../src/app/shared/api/sdk/generated/model/user-http-response';
+import type { WeeklyAnalysisSummaryHttpResponse } from '../../src/app/shared/api/sdk/generated/model/weekly-analysis-summary-http-response';
 import { hydrationEntryFixture } from '../../src/testing/api-fixtures';
 import { installNotificationHubAsync, installVerificationHubAsync } from '../support/auth-flow-fixtures';
 import {
@@ -54,7 +55,7 @@ const MOBILE_NAVIGATION_DIALOG_COUNT = 4;
 const NETWORK_AUDIT_REQUEST_BUDGETS: Readonly<Record<string, number>> = {
     '/profile': 9,
     '/statistics': 9,
-    '/weekly-check-in': 9,
+    '/weekly-check-in': 10,
     '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03': 11,
 };
 const ACCESSIBILITY_STABILITY_CSS = `
@@ -274,6 +275,103 @@ test.describe('dashboard cycle navigation', () => {
             await toggleDashboardSettingsAsync(page);
             await page.getByRole('button', { name: 'Cycle', exact: true }).click();
             await expect(page).toHaveURL(/\/dashboard$/u);
+        });
+    }
+});
+
+async function mockWeeklyReportAsync(page: Page): Promise<{ views: number; monday: string }> {
+    const state = { views: 0, monday: '' };
+    const dayMs = 86_400_000;
+    const daysPerWeek = 7;
+    const dateLength = 10;
+    const id = '00000000-0000-4000-8000-000000000721';
+    const base = '**/api/v1/weekly-check-in/analyses';
+    const period = (): WeeklyAnalysisSummaryHttpResponse => ({
+        id,
+        status: 'ready',
+        trial: false,
+        viewed: state.views > 0,
+        localStart: state.monday,
+        localEnd: new Date(Date.parse(state.monday) + (daysPerWeek - 1) * dayMs).toISOString().slice(0, dateLength),
+        startUtc: `${state.monday}T00:00:00Z`,
+        endUtc: new Date(Date.parse(state.monday) + daysPerWeek * dayMs).toISOString(),
+        timeZoneId: 'UTC',
+    });
+    await page.route(`${base}?*`, async route => {
+        const params = new URL(route.request().url()).searchParams;
+        state.monday = params.get('WeekStart') ?? params.get('weekStart') ?? '';
+        await route.fulfill(jsonResponse({ selected: period(), weeks: [period()] }));
+    });
+    await page.route(`${base}/${id}`, async route =>
+        route.fulfill(
+            jsonResponse({
+                period: period(),
+                diaryChanged: true,
+                summary: '<i>Food Diary</i>',
+                strengths: [],
+                recommendations: [],
+                observations: [],
+                focus: { title: 'Test focus' },
+                loggedDays: 5,
+                comparableDays: 3,
+                limited: false,
+                comparisons: [],
+            }),
+        ),
+    );
+    await page.route(`${base}/${id}/viewed`, async route => {
+        expect(route.request().method()).toBe('PUT');
+        state.views++;
+        await route.fulfill({ status: 204 });
+    });
+    return state;
+}
+
+test.describe('weekly AI', () => {
+    for (const language of ['ru', 'en'] as const) {
+        test(`opens last week by keyboard and preserves it on reload in ${language}`, async ({ page }) => {
+            await page.setViewportSize({ width: 320, height: 568 });
+            await authenticateUserAsync(page);
+            await mockAuthenticatedClientApiAsync(page);
+            await page.addInitScript(locale => {
+                localStorage.setItem('fd_language', locale);
+            }, language);
+            const user = { ...createUser(), language };
+            await page.route('**/api/v1/auth/session', async route =>
+                route.fulfill(
+                    jsonResponse({
+                        sessionId: '00000000-0000-4000-8000-000000000002',
+                        roles: ['User'],
+                        user,
+                    }),
+                ),
+            );
+            await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
+            const state = await mockWeeklyReportAsync(page);
+            await page.goto('/weekly-check-in');
+            const panel = page.locator('fd-weekly-analysis');
+            const previous = panel.getByRole('button', {
+                name: language === 'ru' ? 'Готов ИИ-анализ прошлой недели' : 'Last week’s AI analysis is ready',
+            });
+            await expect(previous).toBeVisible();
+            expect(state.views).toBe(0);
+            await previous.focus();
+            await expect(previous).toBeFocused();
+            await page.keyboard.press('Enter');
+            await expect(panel.locator('footer')).toContainText(
+                language === 'ru' ? 'не заменяет консультацию врача' : 'does not replace advice',
+            );
+            await expect(panel).toContainText('<i>Food Diary</i>');
+            await expect.poll(() => state.views).toBe(1);
+            await expect(page).toHaveURL(url => url.searchParams.get('weekStart') === state.monday);
+            await page.reload();
+            await expect(panel.locator('article')).toContainText('Test focus');
+            expect(
+                await panel.evaluate(
+                    node => node.scrollWidth <= node.clientWidth && node.getBoundingClientRect().right <= window.innerWidth,
+                ),
+            ).toBe(true);
+            expect(state.views).toBe(1);
         });
     }
 });

@@ -81,6 +81,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     },
     { path: '/weekly-goals', createResponse: () => null },
     { path: '/weekly-check-in', createResponse: createEmptyWeeklyCheckIn },
+    { path: '/weekly-check-in/analyses', createResponse: () => ({ weeks: [] }) },
     {
         path: '/gamification',
         createResponse: () => ({ currentStreak: 0, longestStreak: 0, totalMealsLogged: 0, healthScore: 0, weeklyAdherence: 0, badges: [] }),

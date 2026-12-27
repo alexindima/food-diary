@@ -1,0 +1,50 @@
+@let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
+@if (vm.active(); as selection) {
+    <fd-ui-card>
+        <article class="analysis">
+            <h2 class="fd-ui-card-title">{{ key + (selection.trial ? 'TRIAL_REPORT' : 'TITLE') | translate }}</h2>
+            <p>
+                {{ selection.localStart | calendarDate: 'mediumDate' : language() }} –
+                {{ selection.localEnd | calendarDate: 'mediumDate' : language() }}
+            </p>
+            @if (vm.details.error()) {
+                <fd-ui-button variant="secondary" (click)="vm.details.reload()">{{
+                    'WEEKLY_CHECK_IN.ANALYSIS.RETRY' | translate
+                }}</fd-ui-button>
+            } @else if (vm.report(); as result) {
+                <strong class="status">{{ 'WEEKLY_CHECK_IN.ANALYSIS.STATUS.ready' | translate }}</strong>
+                <span class="meta">{{
+                    'WEEKLY_CHECK_IN.ANALYSIS.COVERAGE' | translate: { logged: result.loggedDays, compared: result.comparableDays }
+                }}</span>
+                <p [hidden]="!result.limited">{{ 'WEEKLY_CHECK_IN.ANALYSIS.LIMITED' | translate }}</p>
+                <p class="notice" [hidden]="!result.diaryChanged">{{ 'WEEKLY_CHECK_IN.ANALYSIS.CHANGED' | translate }}</p>
+                <p [hidden]="!result.summary">{{ result.summary }}</p>
+                @if (result.comparisons.length) {
+                    <section>
+                        <h3 class="fd-ui-section-title">{{ 'WEEKLY_CHECK_IN.ANALYSIS.FACTS' | translate }}</h3>
+                        @for (fact of result.comparisons; track fact.metric) {
+                            <p>
+                                {{ `WEEKLY_CHECK_IN.ANALYSIS.METRICS.${fact.metric}` | translate }} ·
+                                {{
+                                    'WEEKLY_CHECK_IN.ANALYSIS.FACT'
+                                        | translate
+                                            : {
+                                                  value: (fact.recorded | localizedNumber: language() : 0 : 1),
+                                                  target: (fact.goal | localizedNumber: language() : 0 : 1),
+                                                  days: fact.days,
+                                              }
+                                }}
+                            </p>
+                        }
+                    </section>
+                }
+                <fd-analysis-advice />
+                <footer class="meta fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER' | translate }}</footer>
+            } @else {
+                <span role="status">{{
+                    `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${vm.details.isLoading() ? 'processing' : selection.status}` | translate
+                }}</span>
+            }
+        </article>
+    </fd-ui-card>
+}

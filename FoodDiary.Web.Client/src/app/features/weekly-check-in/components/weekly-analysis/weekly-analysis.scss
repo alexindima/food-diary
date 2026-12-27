@@ -1,0 +1,39 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-page-card-gap);
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &:empty {
+        display: none;
+    }
+}
+.analysis,
+.analysis section {
+    display: grid;
+    gap: var(--fd-space-sm);
+    min-width: 0;
+}
+h2,
+h3,
+p {
+    margin: 0;
+}
+.meta {
+    color: var(--fd-color-text-muted);
+}
+.notice {
+    padding: var(--fd-space-sm);
+    background: var(--fd-bg-muted-tint-strong);
+    border-radius: var(--fd-radius-md);
+}
+progress {
+    width: 100%;
+}
+summary {
+    cursor: pointer;
+    padding: var(--fd-space-sm) 0;
+}
+details fd-ui-button {
+    display: block;
+}

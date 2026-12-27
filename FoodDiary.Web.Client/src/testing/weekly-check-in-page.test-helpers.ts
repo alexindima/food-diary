@@ -3,10 +3,13 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { FdTourService } from 'fd-tour';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { type Observable, of } from 'rxjs';
 import { vi } from 'vitest';
 
+import { WeeklyAnalysisService } from '../app/features/weekly-check-in/api/weekly-analysis.service';
 import type { WeeklyGoalDialogData } from '../app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog';
 import type { WeeklyReviewDialogData } from '../app/features/weekly-check-in/dialogs/weekly-review-dialog/weekly-review-dialog';
+import { WeeklyAnalysisFacade } from '../app/features/weekly-check-in/lib/weekly-analysis.facade';
 import { WeeklyCheckInFacade } from '../app/features/weekly-check-in/lib/weekly-check-in.facade';
 import type { WeeklyReviewViewModel } from '../app/features/weekly-check-in/lib/weekly-check-in.types';
 import type { WeekSummary } from '../app/features/weekly-check-in/models/weekly-check-in.data';
@@ -133,12 +136,13 @@ export function setupWeeklyPage(): {
         imports: [WeeklyCheckInPageComponent],
         providers: [
             provideTranslateTesting(),
+            { provide: WeeklyAnalysisService, useValue: { history: (): Observable<{ weeks: never[] }> => of({ weeks: [] }) } },
             { provide: FdUiDialogService, useValue: dialog },
             { provide: FdTourService, useValue: tour },
             { provide: MeasurementSystemService, useValue: { system: measurements, displayWeight: kilogramsToPounds } },
         ],
     }).overrideComponent(WeeklyCheckInPageComponent, {
-        set: { providers: [{ provide: WeeklyCheckInFacade, useValue: facade }] },
+        set: { providers: [WeeklyAnalysisFacade, { provide: WeeklyCheckInFacade, useValue: facade }] },
     });
     return { facade, dialog, tour, measurements };
 }
