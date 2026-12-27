@@ -40,6 +40,11 @@
                 }
                 <fd-analysis-advice />
                 <footer class="meta fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER' | translate }}</footer>
+                @if (selection.trial && !premium()) {
+                    <a routerLink="/premium">{{ 'WEEKLY_CHECK_IN.ANALYSIS.UPGRADE' | translate }}</a>
+                }
+                <fd-ui-button variant="secondary" (click)="download()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.EXPORT' | translate }}</fd-ui-button>
+                <fd-analysis-removal />
             } @else {
                 <span role="status">{{
                     `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${vm.details.isLoading() ? 'processing' : selection.status}` | translate

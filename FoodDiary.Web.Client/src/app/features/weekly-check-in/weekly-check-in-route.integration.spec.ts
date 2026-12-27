@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
+import { AuthService } from '../../services/auth.service';
 import type { WeekSummaryHttpResponse } from '../../shared/api/sdk/generated/model/week-summary-http-response';
 import type { WeeklyCheckInHttpResponse } from '../../shared/api/sdk/generated/model/weekly-check-in-http-response';
 import type { WeeklyGoalHttpResponse } from '../../shared/api/sdk/generated/model/weekly-goal-http-response';
@@ -76,6 +77,7 @@ async function renderWeeklyPageAsync(): Promise<WeeklyFixture> {
             provideRouter([{ path: 'weekly-check-in', children: weeklyCheckInRoutes }]),
             provideHttpClient(),
             provideHttpClientTesting(),
+            { provide: AuthService, useValue: { isPremium: (): boolean => false } },
             provideTranslateTesting(),
         ],
     });
@@ -86,7 +88,11 @@ async function renderWeeklyPageAsync(): Promise<WeeklyFixture> {
     if (page === null) {
         throw new Error('Expected the weekly check-in route');
     }
-    return { harness, http: TestBed.inject(HttpTestingController), page };
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(request => request.url === `${CHECK_IN_URL}/analyses` && request.params.get('weekStart') === PREVIOUS_WEEK).flush({
+        weeks: [],
+    });
+    return { harness, http, page };
 }
 
 function makeReport(daysLogged: number): WeeklyCheckInHttpResponse {
@@ -320,6 +326,9 @@ describe('Rendered weekly goal ownership', () => {
         expect(openDialog).not.toHaveBeenCalled();
 
         redraw(harness);
+        http.expectOne(request => request.url === `${CHECK_IN_URL}/analyses` && request.params.get('weekStart') === CLOSED_WEEK).flush({
+            weeks: [],
+        });
         const [closedReport, closedGoal, followingGoal] = expectSelectionReads(http, CLOSED_WEEK, PREVIOUS_WEEK);
         closedReport.flush(makeReport(PREVIOUS_DAYS_LOGGED));
         closedGoal.flush(null);

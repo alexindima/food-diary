@@ -2,7 +2,7 @@ import type { CalendarDate, UtcInstant } from '../../../shared/models/semantics/
 import type { EntityId } from '../../../shared/models/semantics/entity-id';
 
 export type WeeklyAnalysisId = EntityId<'weekly-analysis'>;
-export const ANALYSIS_STATUSES = ['ready', 'pending', 'processing', 'insufficient', 'unavailable'] as const;
+export const ANALYSIS_STATUSES = ['ready', 'pending', 'processing', 'insufficient', 'input_changed', 'unavailable'] as const;
 export const ANALYSIS_METRICS = ['kcal', 'protein_g', 'fat_g', 'carbs_g', 'fiber_g'] as const;
 export type AnalysisPeriod = {
     id: WeeklyAnalysisId;

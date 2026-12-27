@@ -1,11 +1,11 @@
 {
     "PRIVACY_CHOICES": {
         "WEEKLY_TITLE": "Weekly nutrition analysis",
-        "WEEKLY_ENABLED": "AI reviews your diary entries once a week.",
+        "WEEKLY_ENABLED": "Consent recorded. Access is rolling out gradually.",
         "WEEKLY_GOALS": "Nutrition goals",
         "WEEKLY_OPTIONAL": "Your regular weekly summary is still available without consent.",
         "WEEKLY_REQUIRES": "Allow health data processing and AI recognition first.",
-        "WEEKLY_DETAILS": "With your permission, FoodDiary sends meal times, food names and amounts, calories, nutrients and daily goals to OpenAI. Premium includes a weekly report that may compare results with the previous week. One trial report is prepared after the seven days end, even if you don’t subscribe.",
+        "WEEKLY_DETAILS": "AI reviews are available to pilot participants with Premium or a trial. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
         "WEEKLY_WARNING": "You can withdraw consent here at any time. New requests will stop. Data already sent cannot be recalled.",
         "WITHDRAW_WEEKLY": "Turn off weekly analysis?",
         "WEEKLY_CONFIRM": "Allow diary analysis",
@@ -6603,7 +6603,7 @@
     },
     "WEEKLY_ANALYSIS_CONSENT": {
         "TITLE": "Weekly AI nutrition analysis",
-        "TEXT": "I allow Food Diary to send food and recipe names, quantities, meal times, calories, nutrients and goals to OpenAI once a week for a personal review. At the end of my trial, Food Diary will prepare one report covering the seven days. Processing may finish after access expires. I can turn off automatic analysis in settings at any time.",
+        "TEXT": "AI reviews are available to pilot participants with Premium or a trial. With your permission Food Diary sends meal times, food and dish names and amounts, calories, nutrients and daily goals to OpenAI. With sufficient data you get a weekly review or one review of the seven-day trial, even if access has ended. Turning this off stops new requests. Reports are kept until you delete them or your account.",
         "ACCEPT": "Enable automatic analysis"
     },
     "AI_CONSENT": {
@@ -8658,6 +8658,15 @@
     },
     "WEEKLY_CHECK_IN": {
         "ANALYSIS": {
+            "REFRESH": "Refresh status",
+            "REQUIREMENTS": "A report needs 4 logged days and at least one goal comparison or repeated food. A full review needs 6 comparable days for the same metric.",
+            "UPGRADE": "Get weekly reviews with Premium",
+            "DELETE": "Delete report",
+            "CONFIRM": "Delete this report and its saved data? This cannot be undone. Your diary entries will stay.",
+            "CANCEL": "Cancel",
+            "ERASE": "Delete permanently",
+            "DELETE_FAILED": "Could not delete the report. Try again.",
+            "EXPORT": "Download report as JSON",
             "UNAVAILABLE_LINK": "This report is unavailable. You can choose another week.",
             "TITLE": "AI nutrition analysis",
             "PREVIOUS": "Last week’s AI analysis is ready",
@@ -8672,6 +8681,7 @@
                 "ready": "Ready",
                 "pending": "Pending",
                 "processing": "Preparing",
+                "input_changed": "Your diary changed before the retry. Analysis stopped for this period.",
                 "insufficient": "Not enough data",
                 "unavailable": "Temporarily unavailable"
             },

@@ -1,7 +1,19 @@
-import { afterRenderEffect, computed, DestroyRef, effect, inject, Injectable, linkedSignal } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import {
+    afterNextRender,
+    afterRenderEffect,
+    computed,
+    DestroyRef,
+    DOCUMENT,
+    effect,
+    inject,
+    Injectable,
+    linkedSignal,
+    signal,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, EMPTY, map, of } from 'rxjs';
+import { catchError, EMPTY, finalize,fromEvent, interval, map, of } from 'rxjs';
 
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
@@ -10,6 +22,7 @@ import { WeeklyAnalysisService } from '../api/weekly-analysis.service';
 import { WeeklyCheckInFacade } from './weekly-check-in.facade';
 
 const DAYS_PER_WEEK = 7;
+const REFRESH_MS = 60_000;
 function previousWeek(week: CalendarDate): CalendarDate {
     const date = parseLocalDateInputValue(week);
     if (date === null) {
@@ -21,11 +34,14 @@ function previousWeek(week: CalendarDate): CalendarDate {
 
 @Injectable()
 export class WeeklyAnalysisFacade {
+    private readonly document = inject(DOCUMENT);
     private readonly checkIn = inject(WeeklyCheckInFacade);
     private readonly service = inject(WeeklyAnalysisService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly route = inject(ActivatedRoute, { optional: true });
     private readonly router = inject(Router, { optional: true });
+    public readonly deleting = signal(false);
+    public readonly deleteFailed = signal(false);
     private readonly requested = toSignal(this.route?.queryParamMap.pipe(map(params => params.get('analysisId'))) ?? of(null), {
         initialValue: null,
     });
@@ -74,10 +90,28 @@ export class WeeklyAnalysisFacade {
         return period?.id === this.linkId() ? period : null;
     });
     public readonly active = computed(() => (this.linked() ? this.linkedPeriod() : this.selection()));
+    public readonly confirming = linkedSignal({ source: this.active, computation: () => false });
     public readonly linkProblem = computed(() => this.linked() && !this.details.isLoading() && this.linkedPeriod() === null);
+    public readonly retryLink = computed(() => {
+        const error = this.details.error();
+        return (
+            this.linkProblem() &&
+            this.linkId() !== undefined &&
+            error !== undefined &&
+            !(error instanceof HttpErrorResponse && [HttpStatusCode.NotFound, HttpStatusCode.Forbidden].includes(error.status))
+        );
+    });
+    public readonly waiting = computed(() =>
+        [this.active(), this.data()?.selected, this.data()?.trial].some(
+            period => period?.status === 'pending' || period?.status === 'processing',
+        ),
+    );
+    private readonly erased = signal<string | null>(null);
     public readonly report = computed(() => {
         const report = this.details.hasValue() ? this.details.value() : undefined;
-        return report?.period.status === 'ready' && report.period.id === this.active()?.id ? report : null;
+        return report?.period.status === 'ready' && report.period.id !== this.erased() && report.period.id === this.active()?.id
+            ? report
+            : null;
     });
     public readonly ready = computed(() => this.report() !== null);
     public readonly sections = computed(() => {
@@ -103,7 +137,66 @@ export class WeeklyAnalysisFacade {
         }
     }
 
+    public refresh(): void {
+        this.history.reload();
+        if (this.linked() && !this.ready()) {
+            this.details.reload();
+        }
+    }
+
+    public remove(): void {
+        const id = this.report()?.period.id;
+        if (id === undefined || !this.confirming() || this.deleting()) {
+            return;
+        }
+        this.deleting.set(true);
+        this.deleteFailed.set(false);
+        this.service
+            .remove(id)
+            .pipe(
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.deleting.set(false);
+                }),
+            )
+            .subscribe({
+                next: () => {
+                    if (this.linkId() === id) {
+                        void this.router?.navigate([], {
+                            relativeTo: this.route,
+                            queryParams: { analysisId: null },
+                            queryParamsHandling: 'merge',
+                            replaceUrl: true,
+                        });
+                    }
+                    this.confirming.set(false);
+                    this.history.reload();
+                    this.older.reload();
+                    this.erased.set(id);
+                },
+                error: () => {
+                    this.deleteFailed.set(true);
+                },
+            });
+    }
+
     public constructor() {
+        afterNextRender(() => {
+            fromEvent(this.document, 'visibilitychange')
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(() => {
+                    if (!this.document.hidden) {
+                        this.refresh();
+                    }
+                });
+            interval(REFRESH_MS)
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(() => {
+                    if (!this.document.hidden && this.waiting()) {
+                        this.refresh();
+                    }
+                });
+        });
         effect(() => {
             const period = this.linkedPeriod();
             if (period !== null && !period.trial) {

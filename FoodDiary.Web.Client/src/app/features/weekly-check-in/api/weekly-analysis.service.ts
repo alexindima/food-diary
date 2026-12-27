@@ -18,6 +18,9 @@ export class WeeklyAnalysisService {
     public report(reportId: WeeklyAnalysisId): Observable<AnalysisReport> {
         return this.sdk.client.getWeeklyAnalysis({ version: this.sdk.version, reportId }).pipe(map(analysisReportFromSdk));
     }
+    public remove(reportId: WeeklyAnalysisId): Observable<unknown> {
+        return this.sdk.client.deleteWeeklyAnalysis({ version: this.sdk.version, reportId });
+    }
     public markViewed(reportId: WeeklyAnalysisId): Observable<unknown> {
         return this.sdk.client.markWeeklyAnalysisViewed({ version: this.sdk.version, reportId });
     }

@@ -11,6 +11,9 @@
             @if (vm.data()?.trialLoggedDays !== null) {
                 <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.LOGGED' | translate: { count: vm.data()?.trialLoggedDays } }}</span>
             }
+            @if (trial.status === 'pending') {
+                <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.REQUIREMENTS' | translate }}</p>
+            }
             <progress max="100" [value]="trialProgress()" [attr.aria-label]="'WEEKLY_CHECK_IN.ANALYSIS.PROGRESS' | translate"></progress>
             <strong>{{ `WEEKLY_CHECK_IN.ANALYSIS.STATUS.${trial.status}` | translate }}</strong>
             @if (trial.status === 'ready') {

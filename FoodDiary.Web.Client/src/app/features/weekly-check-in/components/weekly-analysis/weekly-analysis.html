@@ -1,4 +1,6 @@
-@if (vm.linkProblem()) {
+@if (vm.retryLink()) {
+    <fd-ui-button variant="secondary" (click)="vm.refresh()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.RETRY' | translate }}</fd-ui-button>
+} @else if (vm.linkProblem()) {
     <p role="status">{{ 'WEEKLY_CHECK_IN.ANALYSIS.UNAVAILABLE_LINK' | translate }}</p>
 }
 <fd-analysis-report />
@@ -9,6 +11,9 @@
         <fd-ui-button variant="secondary" icon="auto_awesome" [fullWidth]="true" (click)="select(vm.lookup())">{{
             'WEEKLY_CHECK_IN.ANALYSIS.PREVIOUS' | translate
         }}</fd-ui-button>
+    }
+    @if (vm.waiting()) {
+        <fd-ui-button variant="secondary" (click)="vm.refresh()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.REFRESH' | translate }}</fd-ui-button>
     }
     <fd-analysis-trial />
     @if (records.weeks.length) {
