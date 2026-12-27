@@ -5,7 +5,7 @@ using Hangfire;
 namespace FoodDiary.JobManager.Services;
 
 public sealed class WeeklyNutritionAnalysisProcessingJob(WeeklyAnalysisOptions options, WeeklyAnalysisProcessor recovery,
-    IServiceScopeFactory scopes, WeeklyAnalysisJobRunner runner) {
+    IServiceScopeFactory scopes, WeeklyAnalysisJobRunner runner, ILogger<WeeklyNutritionAnalysisProcessingJob> logger) {
     internal const string JobName = "weekly_analysis.processing";
 
     [AutomaticRetry(Attempts = 0)]
@@ -16,9 +16,13 @@ public sealed class WeeklyNutritionAnalysisProcessingJob(WeeklyAnalysisOptions o
         await recovery.RecoverAsync(cancellationToken);
         return await DrainAsync(async token => {
             await using AsyncServiceScope scope = scopes.CreateAsyncScope();
-            return await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisProcessor>().ProcessOneAsync(token);
+            return await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisProcessor>().ProcessOneAsync(LogAttempt, token);
         }, cancellationToken);
     }
+
+    private void LogAttempt(AnalysisAttemptLog attempt) =>
+        logger.LogInformation("Weekly AI {OperationId} attempt={Attempt} state={State} code={Code} model={Model} retryMs={RetryMs}",
+            attempt.OperationId, attempt.Attempt, attempt.State, attempt.Code, attempt.Model, attempt.RetryMs);
 
     internal static async Task<int> DrainAsync(Func<CancellationToken, Task<bool>> process, CancellationToken cancellationToken) {
         var timer = Stopwatch.StartNew();

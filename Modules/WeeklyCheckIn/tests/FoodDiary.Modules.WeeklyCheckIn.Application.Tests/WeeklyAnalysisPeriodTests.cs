@@ -1,9 +1,39 @@
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
+using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Tests;
 
 public sealed class WeeklyAnalysisPeriodTests {
     private static readonly DateOnly Monday = new(2026, 12, 28);
+
+    [Fact]
+    public void ReadinessUsesLocalDeadlinesAndKeepsFailuresInTheDenominator() {
+        var morning = new DateTime(2027, 1, 4, 6, 0, 0, DateTimeKind.Utc);
+        var row = new AnalysisMonitoringRow(AnalysisKind.Week, AnalysisStatus.Completed, Monday, "Europe/Moscow",
+            morning.AddHours(-9), morning.AddHours(-2), Retry: null, morning, Prepared: true, Viewed: true, 1);
+        AnalysisMonitoringRow pending = row with { Status = AnalysisStatus.Pending, Completed = null, Viewed = false };
+        AnalysisMonitoringRow[] rows = [
+            row, row with { Completed = morning.AddMinutes(15) }, row with { Completed = morning.AddMinutes(17) },
+            row with { Kind = AnalysisKind.Trial }, row with { Zone = "UTC" },
+            pending with { Status = AnalysisStatus.Cancelled }, pending with { Status = AnalysisStatus.LinkedToTrial },
+            pending with { Status = AnalysisStatus.InsufficientData }, pending with { Status = AnalysisStatus.Failed },
+            pending with { Prepared = false }, pending with { Status = AnalysisStatus.RetryScheduled, Retry = morning.AddHours(1) },
+        ];
+        WeeklyAnalysisMetrics.Snapshot before = WeeklyAnalysisMetrics.Calculate(rows, morning.AddMinutes(14));
+        Assert.Equal(0, before.Counts.Single(x => Equals(x.Tags[0].Value, "due_0915")).Value);
+        WeeklyAnalysisMetrics.Snapshot after = WeeklyAnalysisMetrics.Calculate(rows, morning.AddMinutes(18));
+        Dictionary<string, long> counts = after.Counts.ToDictionary(x => (string)x.Tags[0].Value!, x => x.Value, StringComparer.Ordinal);
+        Assert.Equal(5, counts["due_0900"]);
+        Assert.Equal(1, counts["ready_0900"]);
+        Assert.Equal(5, counts["due_0915"]);
+        Assert.Equal(2, counts["ready_0915"]);
+        Assert.Equal(1, counts["failed"]);
+        Assert.Equal(1, counts["unassessed"]);
+        Assert.Equal(1, counts["queued"]);
+        Assert.Equal(1, counts["retry"]);
+        Assert.Equal(TimeSpan.FromMinutes(138).TotalSeconds, after.Oldest);
+    }
 
     [Theory]
     [InlineData(100)]

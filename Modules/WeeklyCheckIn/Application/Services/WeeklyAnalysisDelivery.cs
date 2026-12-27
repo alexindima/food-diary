@@ -42,15 +42,15 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
         store.NotificationsDueAsync(clock.GetUtcNow().UtcDateTime, afterUtc, afterId, cancellationToken);
 
     // Stage the feed entry and any eligible push in the same owner transaction.
-    public Task<bool> DeliverAsync(UserId owner, Guid reportId, Func<NotificationRequest, bool, CancellationToken, Task> enqueue,
-        CancellationToken cancellationToken) =>
-        store.ExecuteAsync(async token => {
+    public async Task<bool> DeliverAsync(UserId owner, Guid reportId, Func<NotificationRequest, bool, CancellationToken, Task> enqueue,
+        CancellationToken cancellationToken) {
+        string outcome = await store.ExecuteAsync(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(owner, token);
             WeeklyNutritionAnalysis? report = await store.FindAsync(owner, reportId, token);
             DateTime now = clock.GetUtcNow().UtcDateTime;
             if (report is not { Status: AnalysisStatus.Completed, VerifiedResultJson: not null, NextAttemptAtUtc: { } due } ||
                 due > now) {
-                return false;
+                return "ignored";
             }
             bool allowed = HasConsent(profile, report);
             if (allowed) {
@@ -58,6 +58,15 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
                 await enqueue(new NotificationRequest(owner, intent), report.ViewedAtUtc is null, token);
             }
             report.CloseNotification(now);
-            return allowed;
+            string feed = report.ViewedAtUtc.HasValue ? "skip_viewed" : "feed";
+            return allowed ? feed : "skip_consent";
         }, cancellationToken);
+        if (outcome is not "ignored") {
+            WeeklyAnalysisMetrics.Record(outcome);
+            if (outcome is "skip_viewed") {
+                WeeklyAnalysisMetrics.Record("feed");
+            }
+        }
+        return outcome is "feed" or "skip_viewed";
+    }
 }

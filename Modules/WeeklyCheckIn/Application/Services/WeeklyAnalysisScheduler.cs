@@ -6,7 +6,7 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
 public sealed class WeeklyAnalysisScheduler(
     WeeklyAnalysisOptions options, TimeProvider clock, IUserAnalysisAccess access,
-    IWeeklyAnalysisStore store, WeeklyAnalysisRegistry registry) {
+    IWeeklyAnalysisStore store, WeeklyAnalysisRegistry registry, IWeeklyAnalysisReader reader) {
     public async Task RunAsync(CancellationToken cancellationToken) {
         DateTime now = clock.GetUtcNow().UtcDateTime;
         if (options.EnabledFromUtc is not { } rollout || rollout.UtcDateTime > now) {
@@ -23,6 +23,8 @@ public sealed class WeeklyAnalysisScheduler(
             await ScanAsync(close.AddDays(-7), since, now, cancellationToken);
             close = close.AddDays(7);
         }
+        DateTime sampled = clock.GetUtcNow().UtcDateTime;
+        WeeklyAnalysisMetrics.Refresh(await reader.MonitoringAsync(sampled, cancellationToken), sampled);
     }
 
     private async Task ScanAsync(DateOnly? monday, DateTime since, DateTime now, CancellationToken token) {

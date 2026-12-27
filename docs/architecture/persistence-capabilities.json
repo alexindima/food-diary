@@ -1597,13 +1597,14 @@
         "context:Database",
         "context:ExecuteAsync",
         "entity:AnalysisBasis",
+        "entity:AnalysisKind",
         "entity:AnalysisStatus",
         "entity:WeeklyNutritionAnalysis",
         "tracked:WeeklyNutritionAnalysis",
         "write:WeeklyNutritionAnalysis"
       ],
-      "reason": "Enlists the owner context in the shared coordinator. Serializes queue admission with a transaction advisory lock and claims a single due row. Uses bounded work projections and locks the owner before transfer and publication. Commit and retries remain with the coordinator.",
-      "technicalSourceSha256": "683e98158f1a687d09c4e21cda5ac92809aa1741be0787d701a574323dac8e65"
+      "reason": "Enlists the owner context in the shared coordinator. Serializes queue admission with a transaction advisory lock and claims a single due row. Projects report kind for aggregate monitoring without reading diary content. Uses bounded work projections and locks the owner before transfer and publication. Commit and retries remain with the coordinator.",
+      "technicalSourceSha256": "366cfe09b528e4a48ae5a79e264f11bed3c9211b6bfbccb93dac73091993789f"
     },
     "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs": {
       "module": "WeeklyCheckIn",

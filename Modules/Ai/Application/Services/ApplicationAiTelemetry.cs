@@ -10,7 +10,11 @@ internal static class ApplicationAiTelemetry {
     private static readonly Meter Meter = new(MeterName);
 
     private static readonly Counter<long> Operations = Meter.CreateCounter<long>("fooddiary.ai.operations");
-    private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("fooddiary.ai.operation.duration", "ms");
+    private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>(
+        "fooddiary.ai.operation.duration", unit: "ms",
+        advice: new InstrumentAdvice<double> {
+            HistogramBucketBoundaries = [100, 250, 500, 1000, 2500, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 900000, 3600000, 7200000],
+        });
 
     public static IDisposable Begin(string operation) => new Measurement(operation);
 

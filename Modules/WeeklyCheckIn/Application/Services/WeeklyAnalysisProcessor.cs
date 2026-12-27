@@ -19,11 +19,14 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
             bool released = !claim.Dispatching ||
                 await generator.WasReleasedAsync(claim.Owner.Value, claim.ReportId, claim.Attempt, cancellationToken);
             await FinishAsync(claim, new WeeklyReportOutcome(released ? "expired" : "ambiguous_charge"),
-                expired: true, cancellationToken);
+                expired: true, observe: null, cancellationToken);
         }
     }
 
-    public async Task<bool> ProcessOneAsync(CancellationToken cancellationToken) {
+    public Task<bool> ProcessOneAsync(CancellationToken cancellationToken) =>
+        ProcessOneAsync(observe: null, cancellationToken);
+
+    public async Task<bool> ProcessOneAsync(Action<AnalysisAttemptLog>? observe, CancellationToken cancellationToken) {
         if (!options.IsEnabled(clock.GetUtcNow())) {
             return false;
         }
@@ -37,31 +40,42 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
             !await generator.WasReleasedAsync(claim.Owner.Value, claim.ReportId, claim.Attempt, cancellationToken)) {
             result = new WeeklyReportOutcome("ambiguous_charge");
         }
-        await FinishAsync(claim, result, expired: false, cancellationToken);
+        await FinishAsync(claim, result, expired: false, observe, cancellationToken);
         return true;
     }
 
-    private Task<bool> FinishAsync(AnalysisClaim claim, WeeklyReportOutcome result, bool expired, CancellationToken cancellationToken) =>
-        store.ExecuteAsync(async token => {
+    private async Task FinishAsync(AnalysisClaim claim, WeeklyReportOutcome result, bool expired,
+        Action<AnalysisAttemptLog>? observe, CancellationToken cancellationToken) {
+        (string state, WeeklyNutritionAnalysis? settled) = await store.ExecuteAsync<(string, WeeklyNutritionAnalysis?)>(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(claim.Owner, token);
             WeeklyNutritionAnalysis? report = await store.FindAsync(claim.Owner, claim.ReportId, token);
             DateTime now = clock.GetUtcNow().UtcDateTime;
             if (report is null || report.Status != AnalysisStatus.Processing || report.Attempt != claim.Attempt ||
                 expired != (report.LeaseUntilUtc <= now)) {
-                return false;
+                return ("ignored", null);
             }
             if (profile is null || report.ConsentId != profile.ConsentId ||
                 !string.Equals(report.ConsentVersion, profile.NoticeVersion, StringComparison.Ordinal)) {
                 report.Cancel(now);
-                return false;
+                return ("cancelled", report);
             }
             if (result is { Failure: null, VerifiedJson: not null }) {
                 DateTime notify = report.Kind == AnalysisKind.Trial ? now : WeeklyAnalysisPeriod.Restore(report)!.MondayAtUtc(9);
-                return report.Complete(claim.Attempt, now, result.VerifiedJson, notify);
+                return report.Complete(claim.Attempt, now, result.VerifiedJson, notify) ? ("published", report) : ("ignored", null);
             }
 
-            return report.Fail(claim.Attempt, now, result.Failure ?? "invalid_response", RetryAt(result, claim.Attempt, now), expired);
+            DateTime? retry = RetryAt(result, claim.Attempt, now);
+            return report.Fail(claim.Attempt, now, result.Failure ?? "invalid_response", retry, expired)
+                ? (retry.HasValue ? "retry" : "failed", report) : ("ignored", null);
         }, cancellationToken);
+        if (settled is { } report) {
+            DateTime observed = clock.GetUtcNow().UtcDateTime;
+            WeeklyAnalysisMetrics.Settled(state, report, observed);
+            double? delay = state is "retry" && report.NextAttemptAtUtc is { } next
+                ? Math.Max(0, (next - observed).TotalMilliseconds) : null;
+            observe?.Invoke(new AnalysisAttemptLog(report.Id, claim.Attempt, state, report.FailureCode, report.Model, delay));
+        }
+    }
 
     internal static DateTime? RetryAt(WeeklyReportOutcome result, int attempt, DateTime now) {
         if (attempt > RetryMinutes.Length ||

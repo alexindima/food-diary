@@ -11,7 +11,11 @@ internal static class IntegrationsTelemetry {
         "fooddiary.ai.requests");
 
     public static readonly Counter<long> AiHttpAttempts = Meter.CreateCounter<long>("fooddiary.ai.http.attempts");
-    public static readonly Histogram<double> AiHttpDuration = Meter.CreateHistogram<double>("fooddiary.ai.http.duration", "ms");
+    public static readonly Histogram<double> AiHttpDuration = Meter.CreateHistogram<double>(
+        "fooddiary.ai.http.duration", unit: "ms",
+        advice: new InstrumentAdvice<double> {
+            HistogramBucketBoundaries = [100, 250, 500, 1000, 2500, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 900000, 3600000, 7200000],
+        });
 
     public static readonly Counter<long> AiFallbackCounter = Meter.CreateCounter<long>(
         "fooddiary.ai.fallbacks");

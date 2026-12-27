@@ -18,6 +18,20 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
                 row.Language, detail || row.Basis == AnalysisBasis.Trial ? row.FactsJson : null,
                 detail && row.Status == AnalysisStatus.Completed ? row.VerifiedResultJson : null));
 
+    public async Task<IReadOnlyList<AnalysisMonitoringRow>> MonitoringAsync(DateTime nowUtc, CancellationToken cancellationToken) {
+        const int maximum = 10000;
+        DateTime since = nowUtc.AddHours(-48);
+        // One bounded snapshot, including older outstanding work. Never fetch facts, results or owner IDs.
+        List<AnalysisMonitoringRow> rows = await context.Reports.AsNoTracking().Where(row => row.EndUtc <= nowUtc &&
+                (row.EndUtc >= since || row.Status == AnalysisStatus.Pending || row.Status == AnalysisStatus.Processing ||
+                    row.Status == AnalysisStatus.RetryScheduled))
+            .Select(row => new AnalysisMonitoringRow(row.Kind, row.Status, row.LocalStart, row.TimeZoneId, row.EndUtc,
+                row.ScheduledAtUtc, row.NextAttemptAtUtc, row.CompletedAtUtc, row.DataVersion != null,
+                row.ViewedAtUtc != null, row.Attempt))
+            .Take(maximum + 1).ToListAsync(cancellationToken);
+        return rows.Count <= maximum ? rows : throw new InvalidOperationException("Weekly analysis monitoring limit exceeded.");
+    }
+
     public Task<AnalysisReadRow?> FindReportAsync(UserId owner, Guid id, CancellationToken cancellationToken) =>
         Project(Visible(owner).Where(row => row.Id == id), detail: true).SingleOrDefaultAsync(cancellationToken);
 
