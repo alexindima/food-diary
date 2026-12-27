@@ -49,7 +49,10 @@ export class AdminAiPromptWorkbenchComponent {
     protected readonly result = linkedSignal({ source: this.draft, computation: () => '' });
     protected readonly errorKey = linkedSignal({ source: this.draft, computation: () => '' });
     protected readonly requiresImage = computed(() => this.scenarioKey() === 'vision' || this.scenarioKey() === 'product-label');
-    protected readonly canTest = computed(() => this.checkedPreview() !== null && (!this.requiresImage() || Boolean(this.imageAssetId())));
+    protected readonly synthetic = computed(() => this.scenarioKey() === 'weekly_nutrition_analysis');
+    protected readonly canTest = computed(
+        () => !this.synthetic() && this.checkedPreview() !== null && (!this.requiresImage() || Boolean(this.imageAssetId())),
+    );
 
     protected async inspectAsync(run: boolean): Promise<void> {
         if (this.busy() || (run && !this.canTest())) {

@@ -19,8 +19,10 @@ import type { AdminAiPrompt } from '../models/admin-ai-prompt';
 import type { AdminAiPromptKey, AdminAiPromptScenario } from '../models/admin-ai-prompt-scenario';
 import { AdminAiPromptsPageComponent } from './admin-ai-prompts';
 
-const scenarios: AdminAiPromptScenario[] = (['vision', 'text-parse', 'nutrition', 'product-label'] as AdminAiPromptKey[]).flatMap(key =>
-    ['en', 'ru'].map(locale => ({
+const scenarios: AdminAiPromptScenario[] = (
+    ['vision', 'text-parse', 'nutrition', 'product-label', 'weekly_nutrition_analysis'] as AdminAiPromptKey[]
+).flatMap(key =>
+    (key === 'weekly_nutrition_analysis' ? ['en'] : ['en', 'ru']).map(locale => ({
         key,
         locale,
         promptText: 'Built-in {{languageHint}}',
@@ -61,6 +63,36 @@ async function setupPromptPageAsync(): Promise<void> {
     }).compileComponents();
 }
 
+describe('Weekly nutrition prompt preview', () => {
+    beforeEach(setupPromptPageAsync);
+
+    it('keeps a shared English template while changing the synthetic diary language', async () => {
+        const fixture = TestBed.createComponent(AdminAiPromptsPageComponent);
+        fixture.detectChanges();
+        const page = fixture.componentInstance;
+        page['selectScenario']('weekly_nutrition_analysis', 'ru');
+        fixture.detectChanges();
+        const workbench: AdminAiPromptWorkbenchComponent = fixture.debugElement
+            .query(By.directive(AdminAiPromptWorkbenchComponent))
+            .injector.get(AdminAiPromptWorkbenchComponent);
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.textContent).toContain('ADMIN_PROMPTS.SYNTHETIC_WEEK');
+        expect(page['editor']()?.item.locale).toBe('en');
+        page['setCustom'](true);
+        page['formModel'].update(value => ({ ...value, promptText: 'Review the completed diary' }));
+        fixture.detectChanges();
+        await workbench['inspectAsync'](false);
+        expect(promptPageApi.preview).toHaveBeenCalledWith(expect.objectContaining({ locale: 'ru' }));
+        await workbench['inspectAsync'](true);
+        expect(promptPageApi.test).not.toHaveBeenCalled();
+        page['selectScenario']('weekly_nutrition_analysis', 'en');
+        fixture.detectChanges();
+        expect(page['editor']()?.promptText).toBe('Review the completed diary');
+        expect(workbench['preview']()).toBe('');
+        expect(confirmDiscard).not.toHaveBeenCalled();
+    });
+});
+
 describe('AdminAiPromptsPageComponent', () => {
     beforeEach(setupPromptPageAsync);
 
@@ -68,7 +100,9 @@ describe('AdminAiPromptsPageComponent', () => {
         const fixture = TestBed.createComponent(AdminAiPromptsPageComponent);
         fixture.detectChanges();
         const page = fixture.componentInstance;
-        expect((fixture.nativeElement as HTMLElement).querySelectorAll('nav fd-ui-button')).toHaveLength(scenarios.length / 2);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('nav fd-ui-button')).toHaveLength(
+            new Set(scenarios.map(item => item.key)).size,
+        );
         expect((fixture.nativeElement as HTMLElement).textContent).toContain('ADMIN_PROMPTS.SOURCE_built-in');
         page['setCustom'](true);
         fixture.detectChanges();

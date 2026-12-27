@@ -32,7 +32,7 @@ export function adminAiPromptScenarioFromSdk(response: AdminAiPromptScenarioHttp
     ]);
     return {
         ...value,
-        key: sdkEnum(value.key, ['vision', 'text-parse', 'nutrition', 'product-label'] as const),
+        key: sdkEnum(value.key, ['vision', 'text-parse', 'nutrition', 'product-label', 'weekly_nutrition_analysis'] as const),
         source: sdkEnum(value.source, ['custom', 'english', 'built-in'] as const),
         inheritedSource: sdkEnum(value.inheritedSource, ['custom', 'english', 'built-in'] as const),
         template: sdkOptional(value.template, adminAiPromptFromSdk),

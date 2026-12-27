@@ -29,7 +29,7 @@
             </div>
             <fd-ui-select
                 #localeSelect
-                [label]="'ADMIN_PROMPTS.LOCALE' | translate"
+                [label]="(weekly() ? 'ADMIN_PROMPTS.REPORT_LANGUAGE' : 'ADMIN_PROMPTS.LOCALE') | translate"
                 [value]="locale()"
                 [options]="[
                     { value: 'en', label: 'English' },
@@ -90,7 +90,7 @@
             kind="ai-prompts"
             [hidden]="item.template === null || saving()"
             [templateKey]="item.template ? key() : ''"
-            [locale]="locale()"
+            [locale]="item.locale"
             [refreshToken]="item.template?.updatedOnUtc"
             (restored)="restoreRevision($event)"
         />

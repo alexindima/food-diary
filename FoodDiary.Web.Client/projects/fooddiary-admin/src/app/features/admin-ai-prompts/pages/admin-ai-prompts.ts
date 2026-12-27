@@ -65,11 +65,15 @@ export class AdminAiPromptsPageComponent {
                 }),
             ),
     });
-    protected readonly keys: AdminAiPromptKey[] = ['vision', 'text-parse', 'nutrition', 'product-label'];
+    protected readonly keys: AdminAiPromptKey[] = ['vision', 'text-parse', 'nutrition', 'product-label', 'weekly_nutrition_analysis'];
     protected readonly items = signal<AdminAiPromptScenario[]>([]);
     protected readonly key = signal<AdminAiPromptKey>('vision');
     protected readonly locale = signal('en');
-    private readonly selected = computed(() => this.items().find(item => item.key === this.key() && item.locale === this.locale()));
+    protected readonly weekly = computed(() => this.key() === 'weekly_nutrition_analysis');
+    private readonly selected = computed(() => {
+        const templateLocale = this.weekly() ? 'en' : this.locale();
+        return this.items().find(item => item.key === this.key() && item.locale === templateLocale);
+    });
     protected readonly loading = this.scenariosResource.isLoading;
     protected readonly failed = computed(() => this.scenariosResource.error() !== undefined);
     protected readonly saving = signal(false);
@@ -126,6 +130,10 @@ export class AdminAiPromptsPageComponent {
             });
     }
     protected selectScenario(key: AdminAiPromptKey, locale: string, localeSelect?: FdUiSelectComponent<string>): void {
+        if (this.weekly() && key === this.key()) {
+            this.locale.set(locale);
+            return;
+        }
         if (key === this.key() && locale === this.locale()) {
             return;
         }

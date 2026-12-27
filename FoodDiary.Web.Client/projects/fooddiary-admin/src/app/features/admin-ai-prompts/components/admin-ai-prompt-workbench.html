@@ -1,6 +1,6 @@
 <section class="fd-grid fd-gap-md" [attr.aria-label]="'ADMIN_PROMPTS.WORKBENCH' | translate">
     <h2 class="fd-ui-section-title">{{ 'ADMIN_PROMPTS.WORKBENCH' | translate }}</h2>
-    <p class="fd-ui-body-sm">{{ 'ADMIN_PROMPTS.SAMPLE_HINT' | translate }}</p>
+    <p class="fd-ui-body-sm">{{ (synthetic() ? 'ADMIN_PROMPTS.SYNTHETIC_WEEK' : 'ADMIN_PROMPTS.SAMPLE_HINT') | translate }}</p>
     @if (scenarioKey() === 'nutrition') {
         <fd-ui-input
             [label]="'ADMIN_PROMPTS.FOOD_NAME' | translate"
@@ -24,7 +24,7 @@
                 (valueChange)="unit.set($event?.toString() || 'g')"
             />
         </div>
-    } @else {
+    } @else if (!synthetic()) {
         <fd-ui-textarea
             [label]="(requiresImage() ? 'ADMIN_PROMPTS.PHOTO_HINT' : 'ADMIN_PROMPTS.FOOD_TEXT') | translate"
             [rows]="3"
@@ -56,13 +56,14 @@
         >
         <fd-ui-button
             variant="secondary"
+            [hidden]="synthetic()"
             [disabled]="!canTest() || busy() || uploading()"
             [disabledReason]="'ADMIN_PROMPTS.PREVIEW_FIRST' | translate"
             (click)="inspectAsync(true)"
             >{{ 'ADMIN_PROMPTS.TEST' | translate }}</fd-ui-button
         >
     </div>
-    <p class="fd-ui-caption">{{ 'ADMIN_PROMPTS.TEST_COST' | translate }}</p>
+    <p class="fd-ui-caption" [hidden]="synthetic()">{{ 'ADMIN_PROMPTS.TEST_COST' | translate }}</p>
     @if (errorKey()) {
         <p role="alert">{{ errorKey() | translate }}</p>
     }

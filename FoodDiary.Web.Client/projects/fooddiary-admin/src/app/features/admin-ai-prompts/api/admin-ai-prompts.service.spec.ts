@@ -131,8 +131,12 @@ describe('AdminAiPromptsService editor API', () => {
         };
 
         const scenarios = firstValueFrom(service.getScenarios());
-        http.expectOne({ method: 'GET', url: `${promptsUrl}/scenarios` }).flush([inherited]);
-        expect(await scenarios).toEqual([{ ...inherited, template: null }]);
+        const weekly = { ...inherited, key: 'weekly_nutrition_analysis', locale: 'en' };
+        http.expectOne({ method: 'GET', url: `${promptsUrl}/scenarios` }).flush([inherited, weekly]);
+        expect(await scenarios).toEqual([
+            { ...inherited, template: null },
+            { ...weekly, template: null },
+        ]);
 
         const promptText = 'Оцени пищевую ценность';
         const draft = { key: 'nutrition', locale: 'ru', promptText };
