@@ -1,3 +1,8 @@
+using FoodDiary.Modules.Ai.Contracts.Commands.GenerateWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Queries.GetWeeklyReportVersion;
+using FoodDiary.Modules.Ai.Contracts.Queries.WasWeeklyReportReleased;
+using FoodDiary.Modules.Ai.Contracts.Commands.PrepareWeeklyReport;
+using FoodDiary.Modules.Ai.Contracts.Commands.RenewWeeklyReportLease;
 using System.Diagnostics.Metrics;
 using System.Reflection;
 using System.Reflection.Metadata;
@@ -82,7 +87,12 @@ public sealed class DependencyInjectionTests {
             .Select(handle => host.ManifestModule.ResolveType(MetadataTokens.GetToken(handle)))
             .Where(type => !type.IsAbstract && type.IsClass && type.GetInterfaces().Any(IsRequest))];
         Assert.Contains(typeof(CleanupAdminMcpDraftsCommand), requests);
-        foreach (Type request in requests) {
+        // These requests are dispatched inside the weekly modules, outside the compiled host.
+        Type[] weekly = [
+            typeof(GetWeeklyReportVersionQuery), typeof(GenerateWeeklyReportCommand), typeof(WasWeeklyReportReleasedQuery),
+            typeof(PrepareWeeklyReportCommand), typeof(RenewWeeklyReportLeaseCommand),
+        ];
+        foreach (Type request in requests.Union(weekly)) {
             Type response = request.GetInterfaces().Single(IsRequest).GenericTypeArguments[0];
             Type handler = typeof(IRequestHandler<,>).MakeGenericType(request, response);
             if (services.GetServices(handler).Count() != 1) {

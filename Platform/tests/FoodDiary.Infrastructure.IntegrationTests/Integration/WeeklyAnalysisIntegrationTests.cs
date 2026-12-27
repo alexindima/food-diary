@@ -50,6 +50,82 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     private static readonly DateOnly Week = DateOnly.FromDateTime(Monday);
 
     [RequiresDockerFact]
+    public async Task Rollout_PaidWeekAndSaturdayTrialProduceOneReportAndNoticeEachAfterRestart() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User paid, _) = await SeedDiaryAsync(db);
+        DateTime saturday = Monday.AddDays(5);
+        (User trial, _) = await SeedDiaryAsync(db, trial: true, diaryStart: saturday);
+        var clock = new Clock(saturday.AddDays(7).AddHours(10));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        CancellationToken token = CancellationToken.None;
+        for (int pass = 0; pass < 2; pass++) {
+            await using ServiceProvider provider = CreateServices(db, clock, Monday, weeklyClient: client);
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisScheduler>().RunAsync(token);
+            int expected = pass == 0 ? 2 : 0;
+            for (int index = 0; index < expected; index++) {
+                Assert.True(await ProcessAsync(provider));
+            }
+            Assert.False(await ProcessAsync(provider));
+            WeeklyAnalysisDelivery delivery = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
+            INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
+            IReadOnlyList<(UserId Owner, Guid ReportId, DateTime Due)> due = await delivery.DueAsync(afterUtc: null, Guid.Empty, token);
+            Assert.Equal(expected, due.Count);
+            foreach ((UserId owner, Guid reportId, _) in due) {
+                Assert.True(await delivery.DeliverAsync(owner, reportId, writer.AddAsync, token));
+            }
+        }
+
+        WeeklyNutritionAnalysis[] reports = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToArrayAsync(token);
+        Assert.Equal(2, reports.Length);
+        Assert.All(reports, report => Assert.Equal(AnalysisStatus.Completed, report.Status));
+        Assert.Equal(Monday, Assert.Single(reports, r => r.UserId == paid.Id).StartUtc);
+        WeeklyNutritionAnalysis expired = Assert.Single(reports, r => r.UserId == trial.Id);
+        Assert.Equal(AnalysisKind.Trial, expired.Kind);
+        Assert.Equal(saturday, expired.StartUtc);
+        Assert.Equal(saturday.AddDays(7), expired.EndUtc);
+        Assert.True(expired.CompletedAtUtc > expired.EndUtc);
+        Assert.Equal(2, await db.Notifications.CountAsync(token));
+        Assert.Single(await db.Notifications.Where(n => n.UserId == trial.Id).ToListAsync(token));
+        Assert.Single(await db.Notifications.Where(n => n.UserId == paid.Id).ToListAsync(token));
+        await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default);
+    }
+
+    [RequiresDockerFact]
+    public async Task Rollout_WithdrawalEmptyDiaryAndProviderRejectionNeverPublish() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User withdrawn, _) = await SeedDiaryAsync(db);
+        (User rejected, _) = await SeedDiaryAsync(db);
+        User empty = Enroll();
+        empty.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
+        db.Users.Add(empty);
+        await db.SaveChangesAsync();
+        var clock = new Clock(Monday.AddDays(7).AddHours(10));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse("rejected"));
+        await using ServiceProvider provider = CreateServices(db, clock, Monday, weeklyClient: client);
+        CancellationToken token = CancellationToken.None;
+        foreach (User user in new[] { withdrawn, rejected, empty }) {
+            Assert.NotNull((await ReserveAsync(provider, user, Week)).WeekId);
+        }
+        withdrawn.RecordPrivacyConsent(PrivacyConsentPurpose.WeeklyNutritionAnalysis, granted: false,
+            PrivacyNoticeVersions.ForPurpose(PrivacyConsentPurpose.WeeklyNutritionAnalysis), clock.Now);
+        await db.SaveChangesAsync(token);
+        for (int index = 0; index < 3 && await ProcessAsync(provider); index++) {
+            // At most three due claims. Revocation can cancel before the claim.
+        }
+        Assert.False(await ProcessAsync(provider));
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+        await client.ReceivedWithAnyArgs(1).CountWeeklyAsync(default!, default!, default);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>().DueAsync(afterUtc: null, Guid.Empty, token));
+        Assert.All(await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToListAsync(token), row => Assert.Null(row.VerifiedResultJson));
+        Assert.Empty(await db.Notifications.ToListAsync(token));
+        Assert.Empty(await db.NotificationWebPushOutbox.ToListAsync(token));
+    }
+
+    [RequiresDockerFact]
     public async Task Scheduler_ReplaysMissedLocalClosesAndMidweekTrialOnceAfterNine() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         User paid = Enroll();
@@ -683,18 +759,20 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             .Send(new GenerateWeeklyReportCommand(owner.Id.Value, id, 1), CancellationToken.None);
     }
 
-    private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db, bool trial = false) {
+    private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db, bool trial = false,
+        DateTime? diaryStart = null) {
+        DateTime start = diaryStart ?? Monday;
         User user = Enroll();
         if (trial) {
-            user.StartPremiumTrial(Monday, TimeSpan.FromDays(7));
+            user.StartPremiumTrial(start, TimeSpan.FromDays(7));
         } else {
             user.SetManualPremiumGrant(Monday.AddDays(7), "Access at close");
         }
-        using (DomainTime.Override(new Clock(Monday))) {
+        using (DomainTime.Override(new Clock(start))) {
             user.UpdateGoals(new UserGoalUpdate(DailyCalorieTarget: 2000));
         }
         db.Users.Add(user);
-        Meal[] meals = [.. Enumerable.Range(0, 12).Select(i => Meal.Create(user.Id, Monday.AddDays(i / 2).AddHours(8 + (8 * (i % 2)))))];
+        Meal[] meals = [.. Enumerable.Range(0, 12).Select(i => Meal.Create(user.Id, start.AddDays(i / 2).AddHours(8 + (8 * (i % 2)))))];
         foreach (Meal meal in meals) {
             meal.ApplyNutrition(new MealNutritionUpdate(500, 20, 25, 40, 5, 0, IsAutoCalculated: false));
         }
