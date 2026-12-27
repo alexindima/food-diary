@@ -1611,7 +1611,7 @@
         "context:CreateModuleContext"
       ],
       "reason": "Creates the scoped WeeklyCheckIn context through the shared factory without taking ownership of the transaction.",
-      "technicalSourceSha256": "3b161d6d0b4ff48f66d99683e6f51ff9e8637927d2097bf70cf44965672a15c5"
+      "technicalSourceSha256": "f677208b9ae9e44b0ebe505ec0f97d1927612639bf7faca675f979ee1c9bda78"
     },
     "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalTransactionRunner.cs": {
       "module": "WeeklyGoals",
@@ -2451,7 +2451,7 @@
       "capabilities": [
         "context:CreateModuleContext"
       ],
-      "reason": "The shared context factory creates the dedicated rollout context in the callerâ€™s transaction.",
+      "reason": "The shared context factory creates the dedicated rollout context in the callerÃ¢â‚¬â„¢s transaction.",
       "technicalSourceSha256": "5cadbfb1ac242177175153aa697ddb4a674362060c4ed3b0a4f7bf273aca79b3"
     },
     "Modules/FeatureRollouts/Infrastructure/Persistence/FeatureTesterPurgeGuard.cs": {
