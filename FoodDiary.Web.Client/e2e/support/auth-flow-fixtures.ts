@@ -129,6 +129,7 @@ export async function installClientAuthApiAsync(
                 webPushSubscriptions: [],
                 dietologistRelationship: null,
             }),
+            '/api/v1/notifications/overview': () => ({ items: [], unreadCount: 0 }),
             '/api/v1/notifications/unread-count': () => ({ count: 0 }),
             '/api/v1/notifications': () => [],
             '/api/v1/dashboard': dashboardFixture,

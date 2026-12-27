@@ -28,7 +28,6 @@ let sessions: SessionEventsService;
 let events: Subject<NavigationEnd>;
 let notifications: {
     markAsRead: ReturnType<typeof vi.fn>;
-    fetchUnreadCount: ReturnType<typeof vi.fn>;
     notifyNotificationsChanged: ReturnType<typeof vi.fn>;
 };
 
@@ -72,7 +71,6 @@ beforeEach(() => {
     impersonating = signal(false);
     notifications = {
         markAsRead: vi.fn(() => of(void 0)),
-        fetchUnreadCount: vi.fn(),
         notifyNotificationsChanged: vi.fn(),
     };
 });
@@ -139,12 +137,12 @@ describe('Push notification read retries', () => {
         await vi.waitFor(() => {
             expect(notifications.markAsRead).toHaveBeenCalledOnce();
         });
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.notifyNotificationsChanged).not.toHaveBeenCalled();
         expect(localStorage.getItem('webPushPendingReads:user-a')).toContain(firstId);
         notifications.markAsRead.mockReturnValue(of(void 0));
         window.dispatchEvent(new Event('online'));
         await vi.waitFor(() => {
-            expect(notifications.fetchUnreadCount).toHaveBeenCalledWith({ force: true, supersedePending: true });
+            expect(notifications.notifyNotificationsChanged).toHaveBeenCalledExactlyOnceWith();
         });
         expect(localStorage.getItem('webPushPendingReads:user-a')).toBeNull();
     });
@@ -161,7 +159,7 @@ describe('Push notification read retries', () => {
         sessions.notifyAuthenticated();
         pending.next();
         await waitForAsyncTasksAsync();
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.notifyNotificationsChanged).not.toHaveBeenCalled();
         expect(localStorage.getItem('webPushPendingReads:user-a')).toContain(firstId);
     });
 
@@ -204,13 +202,13 @@ describe('Push notification invalid and expired receipts', () => {
         expect(TestBed.inject(Router).url).toBe(initialUrl);
         expect(harness.routeNativeElement?.textContent).toBe('Fasting');
         expect(notifications.markAsRead).not.toHaveBeenCalled();
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.notifyNotificationsChanged).not.toHaveBeenCalled();
         expect(localStorage.getItem('webPushPendingReads:user-a')).toBeNull();
 
         await harness.navigateByUrl(destination(firstId), NotificationDestinationComponent);
         await vi.waitFor(() => {
             expect(notifications.markAsRead).toHaveBeenCalledExactlyOnceWith(firstId);
-            expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
+            expect(notifications.notifyNotificationsChanged).toHaveBeenCalledOnce();
         });
     });
 

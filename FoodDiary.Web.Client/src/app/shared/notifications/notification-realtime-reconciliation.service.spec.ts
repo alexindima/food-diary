@@ -51,10 +51,10 @@ describe('NotificationRealtimeService reconciliation', () => {
         expect(service.connected()).toBe(true);
 
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS - 1);
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.refreshNotifications).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(1);
 
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
         expect(notifications.ensureNotificationsLoaded).not.toHaveBeenCalled();
     });
@@ -66,7 +66,7 @@ describe('NotificationRealtimeService reconciliation', () => {
 
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS * 2);
 
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(2);
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.refreshNotifications).toHaveBeenCalledTimes(2);
     });
 
@@ -78,7 +78,7 @@ describe('NotificationRealtimeService reconciliation', () => {
         TestBed.tick();
         await vi.advanceTimersByTimeAsync(1);
 
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
     });
 
@@ -97,7 +97,7 @@ describe('NotificationRealtimeService reconciliation', () => {
 
         notifications.notificationsLoading.set(false);
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(MISSED_INTERVALS);
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
         expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
     });
 });
@@ -141,15 +141,16 @@ describe('NotificationRealtimeService first feed failure recovery', () => {
         await vi.advanceTimersByTimeAsync(0);
         notifications.ensureNotificationsLoaded();
         TestBed.tick();
-        http.expectOne(baseUrl).flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'unavailable' });
+        http.expectOne(`${baseUrl}/overview`).flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'unavailable' });
         expect(notifications.notificationsLoaded()).toBe(false);
 
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
         TestBed.tick();
-        http.expectOne(`${baseUrl}/unread-count`).flush({ count: 1 });
-        http.expectOne(baseUrl).flush([
-            { id: 'recovered', type: 'info', title: 'Recovered', isRead: false, createdAtUtc: '2026-10-22T10:00:00Z' },
-        ]);
+        http.expectOne(`${baseUrl}/overview`).flush({
+            items: [{ id: 'recovered', type: 'info', title: 'Recovered', isRead: false, createdAtUtc: '2026-10-22T10:00:00Z' }],
+            unreadCount: 1,
+        });
+        http.expectNone(`${baseUrl}/unread-count`);
 
         expect(notifications.notifications().map(item => item.title)).toEqual(['Recovered']);
         expect(notifications.notificationsLoaded()).toBe(true);
@@ -164,18 +165,18 @@ describe('NotificationRealtimeService visibility reconciliation', () => {
         documentRef.visibilityState = 'hidden';
         documentRef.dispatchEvent(new Event('visibilitychange'));
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS * MISSED_INTERVALS);
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.refreshNotifications).not.toHaveBeenCalled();
 
         documentRef.visibilityState = 'visible';
         documentRef.dispatchEvent(new Event('visibilitychange'));
         documentRef.dispatchEvent(new Event('visibilitychange'));
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
 
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS - 1);
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
         await vi.advanceTimersByTimeAsync(1);
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(2);
+        expect(notifications.refreshNotifications).toHaveBeenCalledTimes(2);
     });
 
     it('retries an already opened feed after a failed refresh clears its loaded flag', async () => {
@@ -184,7 +185,7 @@ describe('NotificationRealtimeService visibility reconciliation', () => {
         notifications.notificationsLoaded.set(false);
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
 
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(2);
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.refreshNotifications).toHaveBeenCalledTimes(2);
     });
 });
@@ -207,20 +208,20 @@ describe('NotificationRealtimeService reconciliation lifetime', () => {
         authenticated.set(false);
         TestBed.tick();
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.refreshNotifications).not.toHaveBeenCalled();
 
         authenticated.set(true);
         impersonating.set(true);
         TestBed.tick();
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.refreshNotifications).not.toHaveBeenCalled();
 
         impersonating.set(false);
         TestBed.tick();
         await vi.advanceTimersByTimeAsync(0);
         notifications.fetchUnreadCount.mockClear();
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
+        expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
     });
 
     it('removes timers and visibility listeners when destroyed', async () => {

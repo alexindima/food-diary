@@ -11,5 +11,6 @@ public sealed record GetStatisticsSummaryQuery(
     int QuantizationDays,
     DateOnly? BodyDateFrom = null,
     DateOnly? BodyDateTo = null,
-    string? TimeZoneId = null
+    string? TimeZoneId = null,
+    bool IncludeBodyMetrics = true
 ) : IQuery<Result<StatisticsSummaryModel>>, IUserRequest;

@@ -57,13 +57,13 @@ Source: `Modules/Exercises/Presentation/Controllers/ExercisesController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ExerciseEntry
-- Public contract files: 9
+- Public contract files: 11
 - Observed external consumer groups: 5
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 9
+- Public contract types: 11
 - Interfaces: 4
 - DTO/read-model/projection types: 2
 - Enums: 0
@@ -79,7 +79,9 @@ Source: `Modules/Exercises/Presentation/Controllers/ExercisesController.cs`
 - `record ExerciseEntryModel`
 - `record ExerciseEntryReadModel`
 - `record ReadExerciseCaloriesQuery`
+- `record ReadExerciseCalorieTotalsQuery`
 - `record ReadExerciseEntriesQuery`
+- `record struct ExerciseCalorieTotals`
 
 ## Focused Tests
 

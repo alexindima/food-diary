@@ -181,13 +181,13 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: UserRefreshTokenSession, UserLoginEvent
-- Public contract files: 64
+- Public contract files: 65
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 64
+- Public contract types: 65
 - Interfaces: 29
 - DTO/read-model/projection types: 2
 - Enums: 2
@@ -226,7 +226,7 @@ Source: `Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperati
 - `interface ITelegramOidcProvider`
 - `interface ITelegramOidcTokenValidator`
 - `interface ITelegramOperationPolicy`
-- ... 34 more type(s)
+- ... 35 more type(s)
 
 ## Focused Tests
 

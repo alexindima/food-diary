@@ -19,8 +19,8 @@ public sealed class TelegramOperationsControllerTests {
     [Fact]
     public async Task ListReady_PreservesEveryOperationIdentityAndTheOwnerOrdering() {
         IReadOnlyList<TelegramOperationId> ids = [TelegramOperationId.New(), TelegramOperationId.New()];
-        IRequest<Result<IReadOnlyList<TelegramOperationId>>>? sent = null;
-        ISender sender = SubstituteSender.Create(Result.Success(ids), request => sent = request);
+        IRequest<Result<TelegramReadyOperations>>? sent = null;
+        ISender sender = SubstituteSender.Create(Result.Success(new TelegramReadyOperations(ids, IsIdle: false)), request => sent = request);
         var controller = new TelegramOperationsController(sender) {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
@@ -31,6 +31,19 @@ public sealed class TelegramOperationsControllerTests {
         OkObjectResult response = Assert.IsType<OkObjectResult>(result);
         Guid[] body = Assert.IsType<Guid[]>(response.Value);
         Assert.Equal([ids[0].Value, ids[1].Value], body);
+        Assert.False(controller.Response.Headers.ContainsKey("X-FoodDiary-Queue-Idle"));
+    }
+
+    [Fact]
+    public async Task ListReady_AdvertisesIdleOnlyWhenNoWorkIsPending() {
+        ISender sender = SubstituteSender.Create(Result.Success(new TelegramReadyOperations([], IsIdle: true)), _ => { });
+        var controller = new TelegramOperationsController(sender) {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+
+        OkObjectResult response = Assert.IsType<OkObjectResult>(await controller.ListReady());
+        Assert.Empty(Assert.IsType<Guid[]>(response.Value));
+        Assert.Equal("1", controller.Response.Headers["X-FoodDiary-Queue-Idle"].ToString());
     }
 
     [Fact]

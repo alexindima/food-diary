@@ -215,7 +215,7 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         Assert.Equal(0, await verificationContext.Database.SqlQuery<int>($"""
             SELECT count(*)::int AS "Value" FROM "TelegramOperations" WHERE "UserId" = {deletedUser.Id.Value}
             """).SingleAsync());
-        Assert.Equal(survivorOperation.Value, Assert.Single(await telegram.ListReadyAsync(123, CancellationToken.None)));
+        Assert.Equal(survivorOperation.Value, Assert.Single((await telegram.ListReadyAsync(123, CancellationToken.None)).Ids));
         Assert.False(await verificationContext.Users.AnyAsync(user => user.Id == deletedUser.Id));
         Assert.False(await verificationContext.MarketingAttributionEvents.AnyAsync(item => item.UserId == deletedUser.Id));
         Assert.True(await verificationContext.MarketingAttributionEvents.AnyAsync(item => item.UserId == survivingUser.Id));
@@ -356,7 +356,7 @@ public sealed partial class UserCleanupServiceIntegrationTests(PostgresDatabaseF
         await context.SaveChangesAsync();
         await using FoodDiaryDbContext verification = CreateVerificationContext(context);
         Assert.True(await verification.Users.AnyAsync(user => user.Id == deleted.Id));
-        Assert.Equal(operation.Value, Assert.Single(await telegram.ListReadyAsync(123, CancellationToken.None)));
+        Assert.Equal(operation.Value, Assert.Single((await telegram.ListReadyAsync(123, CancellationToken.None)).Ids));
         TelegramOperationLease? lease = await telegram.AcquireAsync(123, operation.Value, CancellationToken.None);
         Assert.NotNull(lease);
         Assert.Equal("recoverable-photo", lease.Payload);

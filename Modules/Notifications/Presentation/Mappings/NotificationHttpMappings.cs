@@ -4,6 +4,7 @@ using FoodDiary.Modules.Notifications.Application.Commands.ScheduleTestNotificat
 using FoodDiary.Modules.Notifications.Application.Commands.ScheduleAdminTestNotification;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationPreferences;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotifications;
+using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationOverview;
 using FoodDiary.Modules.Notifications.Application.Queries.GetUnreadCount;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationReadStatus;
 using FoodDiary.Modules.Notifications.Application.Queries.GetWebPushConfiguration;
@@ -25,6 +26,7 @@ public static class NotificationHttpMappings {
 
     extension(Guid id) {
         public GetNotificationsQuery ToNotificationsQuery() => new(id);
+        public GetNotificationOverviewQuery ToNotificationOverviewQuery() => new(id);
         public GetUnreadCountQuery ToUnreadCountQuery() => new(id);
         public MarkNotificationReadCommand ToMarkReadCommand(Guid userId) => new(userId, id);
         public MarkAllNotificationsReadCommand ToMarkAllReadCommand() => new(id);
@@ -79,6 +81,11 @@ public static class NotificationHttpMappings {
     extension(NotificationModel model) {
         public NotificationHttpResponse ToHttpResponse() =>
                 new(model.Id, model.Type, model.Title, model.Body, model.TargetUrl, model.ReferenceId, model.IsRead, model.CreatedAtUtc);
+    }
+
+    extension(NotificationOverviewModel model) {
+        public NotificationOverviewHttpResponse ToHttpResponse() =>
+            new([.. model.Items.Select(static item => item.ToHttpResponse())], model.UnreadCount);
     }
 
     extension(ScheduledNotificationModel model) {

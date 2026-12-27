@@ -45,6 +45,7 @@ export interface GetStatisticsSummaryRequestParams {
     bodyDateFrom?: string;
     bodyDateTo?: string;
     timeZoneId?: string;
+    includeBodyMetrics?: boolean;
 }
 
 @Injectable()
@@ -279,6 +280,7 @@ export class StatisticsSdk extends BaseService {
         const bodyDateFrom = requestParameters?.bodyDateFrom;
         const bodyDateTo = requestParameters?.bodyDateTo;
         const timeZoneId = requestParameters?.timeZoneId;
+        const includeBodyMetrics = requestParameters?.includeBodyMetrics;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -305,6 +307,14 @@ export class StatisticsSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'BodyDateTo', <any>bodyDateTo, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'TimeZoneId', <any>timeZoneId, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'IncludeBodyMetrics',
+            <any>includeBodyMetrics,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 

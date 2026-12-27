@@ -22,7 +22,8 @@ public sealed partial class TelegramBotWorker(
     ILogger<TelegramBotWorker> logger,
     IHttpClientFactory httpClientFactory,
     TimeProvider timeProvider,
-    TelegramReplyQueue replies)
+    TelegramReplyQueue replies,
+    TelegramOperationSignal operationSignal)
     : BackgroundService {
     private static readonly TimeSpan StartupErrorInitialRetryDelay = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan StartupErrorMaxRetryDelay = TimeSpan.FromSeconds(30);
@@ -163,6 +164,7 @@ public sealed partial class TelegramBotWorker(
         bool needsLinkInstruction = false;
         try {
             await client.RegisterAsync(updateId, operation.TelegramUserId, JsonSerializer.Serialize(operation), cancellationToken);
+            operationSignal.Notify();
         } catch (BotOperationApiException error) when (error.ErrorCode is "Authentication.TelegramNotLinked" or
             "Authentication.InvalidToken" or "Authentication.AccountDeleted") {
             needsLinkInstruction = true;

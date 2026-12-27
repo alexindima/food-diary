@@ -31,7 +31,7 @@ sources:
 | Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:15` |
 | Tdee | `Users.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:6` |
 | Tdee | `Users.Domain.Contracts` | `Modules/Tdee/Application/Common/CalculationDesiredWeight.cs:1` |
-| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:16` |
+| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:18` |
 
 ## Source Areas
 
@@ -53,13 +53,13 @@ Source: `Modules/Tdee/Presentation/Controllers/TdeeController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: not yet enumerated
-- Public contract files: 4
+- Public contract files: 6
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 4
+- Public contract types: 6
 - Interfaces: 0
 - DTO/read-model/projection types: 2
 - Enums: 1
@@ -68,7 +68,9 @@ Source: `Modules/Tdee/Presentation/Controllers/TdeeController.cs`
 - `enum TdeeConfidence`
 - `record GetTdeeInsightQuery`
 - `record TdeeInsightModel`
+- `record TdeeMeasurementSnapshot`
 - `record TdeeTrackingModel`
+- `record struct TdeeWeightSample`
 
 ## Focused Tests
 

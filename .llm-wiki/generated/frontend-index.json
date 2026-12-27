@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3331,
+    "typescriptFiles": 3332,
     "symbols": 1038,
     "routes": 120,
     "features": 47,
@@ -8354,7 +8354,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/notifications.service.ts",
-      "line": 103
+      "line": 109
     },
     {
       "name": "OpenFoodFactsSdk",
@@ -8403,7 +8403,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/statistics.service.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "TdeeSdk",

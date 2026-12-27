@@ -28,9 +28,13 @@ internal sealed class DashboardBodyReadService(ICompositionReadContext context) 
         DateTime normalizedDayEndStart = calendar?.DateTo ?? NormalizeUtcDate(dayEndStart);
         DateTime normalizedTrendStart = calendar?.TrendDateFrom ?? NormalizeUtcDate(trendStart);
 
+        DateTime? analysisStart = includeWeight ? calendar?.AnalysisDateFrom : null;
+        DateTime weightStart = analysisStart is { } from && from < normalizedTrendStart ? from : normalizedTrendStart;
+
         (IReadOnlyList<DashboardWeightPointReadModel> latestWeightEntries, IReadOnlyList<DashboardWeightPointReadModel> weightTrendEntries) =
             includeWeight
-                ? await GetWeightDataAsync(userId, normalizedDayEndStart, normalizedTrendStart, normalizedDayStart, cancellationToken)
+                ? await GetWeightDataAsync(userId, normalizedDayEndStart, weightStart, normalizedDayStart,
+                    includeEarlierWeight: analysisStart.HasValue && normalizedDayEndStart != normalizedDayStart, cancellationToken)
                 : ([], []);
         (IReadOnlyList<DashboardWaistPointReadModel> latestWaistEntries, IReadOnlyList<DashboardWaistPointReadModel> waistTrendEntries) =
             includeWaist
@@ -58,7 +62,25 @@ internal sealed class DashboardBodyReadService(ICompositionReadContext context) 
             hydrationTotalMl,
             includeHydration ? new DashboardHydrationHistoryModel(
                 hydrationEntries.Take(DashboardHydrationHistoryModel.EntryLimit).ToList(),
-                hydrationEntries.Count > DashboardHydrationHistoryModel.EntryLimit) : null);
+                hydrationEntries.Count > DashboardHydrationHistoryModel.EntryLimit) : null) {
+            AnalysisWeights = analysisStart.HasValue
+                ? GetAnalysisWeights(weightTrendEntries, latestWeightEntries, normalizedDayStart, analysisStart.Value)
+                : null,
+        };
+    }
+
+    private static IReadOnlyList<DashboardWeightPointReadModel> GetAnalysisWeights(
+        IReadOnlyList<DashboardWeightPointReadModel> trend,
+        IReadOnlyList<DashboardWeightPointReadModel> latest,
+        DateTime day,
+        DateTime from) {
+        if (trend.Count > 0 && trend[^1].Date >= from) {
+            return [.. trend.Where(entry => entry.Date >= from)];
+        }
+
+        // A weight outside the analysis window still supplies the profile's current weight.
+        DashboardWeightPointReadModel? fallback = trend.Count > 0 ? trend[^1] : latest.FirstOrDefault(entry => entry.Date <= day);
+        return fallback is null ? [] : [fallback];
     }
 
     private async Task<(IReadOnlyList<DashboardWeightPointReadModel> Latest, IReadOnlyList<DashboardWeightPointReadModel> Trend)> GetWeightDataAsync(
@@ -66,6 +88,7 @@ internal sealed class DashboardBodyReadService(ICompositionReadContext context) 
         DateTime dayEndStart,
         DateTime trendStart,
         DateTime dayStart,
+        bool includeEarlierWeight,
         CancellationToken cancellationToken) {
         var latestQuery = context.WeightEntries
             .AsNoTracking()
@@ -78,6 +101,16 @@ internal sealed class DashboardBodyReadService(ICompositionReadContext context) 
             .AsNoTracking()
             .Where(entry => entry.UserId == userId && entry.Date >= trendStart && entry.Date <= dayStart)
             .Select(entry => new { entry.Date, entry.CreatedOnUtc, entry.WeightKg, IsLatest = false });
+        if (includeEarlierWeight) {
+            // On a multi-day Dashboard both latest measurements may be after the TDEE anchor.
+            trendQuery = trendQuery.Concat(context.WeightEntries
+                .AsNoTracking()
+                .Where(entry => entry.UserId == userId && entry.Date < trendStart)
+                .OrderByDescending(entry => entry.Date)
+                .ThenByDescending(entry => entry.CreatedOnUtc)
+                .Take(1)
+                .Select(entry => new { entry.Date, entry.CreatedOnUtc, entry.WeightKg, IsLatest = false }));
+        }
 
         var entries = await latestQuery
             .Concat(trendQuery)

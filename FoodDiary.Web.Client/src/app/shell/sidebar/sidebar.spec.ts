@@ -394,7 +394,7 @@ function createComponent(options: SidebarViewportOptions = {}): {
                 provide: NotificationService,
                 useValue: {
                     unreadCount: signal(0),
-                    fetchUnreadCount: vi.fn(),
+                    notificationsRequested: signal(false),
                     ensureNotificationsLoaded: vi.fn(),
                 },
             },

@@ -101,7 +101,9 @@ internal sealed class NotificationWebPushOutboxProcessor(
             // Plan after the shared scope guard, then check availability again before each fenced claim.
             recipients ??= await LoadRecipientsAsync(nowUtc, batchSize, token);
             while (recipients.TryDequeue(out Recipient recipient)) {
-                Guid? id = await DueAt(nowUtc)
+                // The plan carries one ID per recipient. Only later turns need a fresh lookup.
+                // The scoped claim still verifies readiness and the lease under a row lock.
+                Guid? id = recipient.FirstMessageId ?? await DueAt(nowUtc)
                     .Where(message => message.Notification.UserId == recipient.UserId)
                     .OrderBy(message => message.CreatedOnUtc).ThenBy(message => message.Id)
                     .Select(message => (Guid?)message.Id)
@@ -110,7 +112,7 @@ internal sealed class NotificationWebPushOutboxProcessor(
                     continue;
                 }
                 if (recipient.Remaining > 1) {
-                    recipients.Enqueue(recipient with { Remaining = recipient.Remaining - 1 });
+                    recipients.Enqueue(recipient with { Remaining = recipient.Remaining - 1, FirstMessageId = null });
                 }
                 return [id.Value];
             }
@@ -132,6 +134,8 @@ internal sealed class NotificationWebPushOutboxProcessor(
                 UserId = group.Key,
                 Oldest = group.Min(message => message.CreatedOnUtc),
                 Remaining = group.Count(),
+                FirstMessageId = group.OrderBy(message => message.CreatedOnUtc).ThenBy(message => message.Id)
+                    .Select(message => message.Id).First(),
             });
         var history = messages.AsNoTracking()
             .Where(message => activeUsers.Contains(message.Notification.UserId))
@@ -144,12 +148,12 @@ internal sealed class NotificationWebPushOutboxProcessor(
             from recipient in eligible
             join userHistory in history on recipient.UserId equals userHistory.UserId
             orderby userHistory.LastAttemptOnUtc.HasValue, userHistory.LastAttemptOnUtc, recipient.Oldest, recipient.UserId
-            select new Recipient(recipient.UserId, recipient.Remaining))
+            select new Recipient(recipient.UserId, recipient.Remaining, recipient.FirstMessageId))
             .Take(batchSize)
             .ToListAsync(cancellationToken);
         return new Queue<Recipient>(recipients);
     }
 
     [StructLayout(LayoutKind.Auto)]
-    private readonly record struct Recipient(UserId UserId, int Remaining);
+    private readonly record struct Recipient(UserId UserId, int Remaining, Guid? FirstMessageId);
 }

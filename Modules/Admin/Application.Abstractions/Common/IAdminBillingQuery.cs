@@ -17,6 +17,11 @@ public interface IAdminBillingQuery {
         AdminBillingListFilter filter,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<AdminBillingRevenueCurrencyReadModel>> GetRevenueCurrenciesAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        CancellationToken cancellationToken = default);
+
     Task<AdminBillingRevenueSummaryReadModel> GetRevenueSummaryAsync(
         DateTime fromUtc,
         DateTime toUtc,

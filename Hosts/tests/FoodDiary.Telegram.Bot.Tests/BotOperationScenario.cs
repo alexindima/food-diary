@@ -25,7 +25,7 @@ internal sealed class BotOperationScenario : IDisposable {
         IOptions<TelegramBotOptions> options = Options.Create(new TelegramBotOptions { ApiBaseUrl = "https://diary.example", ApiSecret = "test-secret", WebAppUrl = "https://diary.example" });
         _operations = new BotOperationClient(_operationHttp, options);
         _worker = new TelegramOperationWorker(new ScenarioFactory(_handler), options,
-            new TelegramBotClient("123:test", _telegramHttp), TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance);
+            new TelegramBotClient("123:test", _telegramHttp), TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
     }
 
     public Guid Id { get; } = Guid.NewGuid();

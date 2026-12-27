@@ -19,8 +19,8 @@
     "applicationModules": 0,
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
-    "controllers": 123,
-    "endpoints": 418,
+    "controllers": 124,
+    "endpoints": 419,
     "agentGuides": 304,
     "documentationPages": 265
   },
@@ -18203,17 +18203,17 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/auth/telegram/bot/operations/{operationId:guid}/lease",
-            "line": 41
+            "line": 46
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/auth/telegram/bot/operations/{operationId:guid}/checkpoint",
-            "line": 47
+            "line": 52
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/auth/telegram/bot/operations/{operationId:guid}/resume",
-            "line": 52
+            "line": 57
           }
         ]
       },
@@ -18457,6 +18457,18 @@
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/admin/users/{id:guid}/notifications/test",
             "line": 22
+          }
+        ]
+      },
+      {
+        "name": "NotificationOverviewController",
+        "path": "Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs",
+        "routePrefix": "api/v{version:apiVersion}/notifications/overview",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/notifications/overview",
+            "line": 14
           }
         ]
       },

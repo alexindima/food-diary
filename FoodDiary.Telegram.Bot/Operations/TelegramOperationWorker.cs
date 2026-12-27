@@ -11,7 +11,9 @@ using Telegram.Bot.Types.ReplyMarkups;
 namespace FoodDiary.Telegram.Bot.Operations;
 
 internal sealed class TelegramOperationWorker(IHttpClientFactory clients, IOptions<TelegramBotOptions> options,
-    ITelegramBotClient bot, TimeProvider timeProvider, ILogger<TelegramOperationWorker> logger) : BackgroundService {
+    ITelegramBotClient bot, TimeProvider timeProvider, ILogger<TelegramOperationWorker> logger,
+    TelegramOperationSignal operationSignal) : BackgroundService {
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
@@ -20,11 +22,14 @@ internal sealed class TelegramOperationWorker(IHttpClientFactory clients, IOptio
         }
         var telemetry = new TelegramLoopTelemetry(TelegramLoopKind.Discovery, timeProvider, logger);
         while (!stoppingToken.IsCancellationRequested) {
+            operationSignal.ClearPending();
             long started = timeProvider.GetTimestamp();
+            TimeSpan interval = PollInterval;
             try {
                 using HttpClient http = clients.CreateClient(BotOperationClient.ClientName);
                 var operations = new BotOperationClient(http, options);
-                IReadOnlyList<BotOperationId> ready = await operations.ListReadyAsync(stoppingToken);
+                (IReadOnlyList<BotOperationId> ready, bool idle) = await operations.ListReadyAsync(stoppingToken);
+                interval = idle ? IdleInterval : PollInterval;
                 telemetry.Observe(success: true, timeProvider.GetElapsedTime(started));
                 foreach (BotOperationId id in ready) {
                     try {
@@ -44,8 +49,11 @@ internal sealed class TelegramOperationWorker(IHttpClientFactory clients, IOptio
             } catch (Exception error) {
                 telemetry.Observe(success: false, timeProvider.GetElapsedTime(started));
                 logger.LogWarning("Telegram work discovery failed with {ErrorType}.", error.GetType().Name);
+                // New registrations must not bypass the retry delay during an API outage.
+                await Task.Delay(PollInterval, timeProvider, stoppingToken);
+                continue;
             }
-            await Task.Delay(PollInterval, timeProvider, stoppingToken);
+            await operationSignal.WaitAsync(interval, timeProvider, stoppingToken);
         }
     }
 

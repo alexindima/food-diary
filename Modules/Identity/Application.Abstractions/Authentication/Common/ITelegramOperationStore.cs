@@ -4,7 +4,7 @@ namespace FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Com
 
 public interface ITelegramOperationStore {
     Task<TelegramOperationId?> RegisterAsync(long botId, long updateId, UserId userId, long securityVersion, string payload, CancellationToken cancellationToken);
-    Task<IReadOnlyList<TelegramOperationId>> ListReadyAsync(long botId, CancellationToken cancellationToken);
+    Task<TelegramReadyOperations> ListReadyAsync(long botId, CancellationToken cancellationToken);
     Task<TelegramOperationLease?> AcquireAsync(long botId, TelegramOperationId operationId, CancellationToken cancellationToken);
     Task<TelegramOperationLease?> GetLeaseAsync(long botId, TelegramOperationId operationId, TelegramLeaseId leaseId, CancellationToken cancellationToken);
     Task<bool> CheckpointAsync(long botId, TelegramOperationId operationId, TelegramLeaseId leaseId, string checkpoint, bool completed,

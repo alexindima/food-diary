@@ -15,6 +15,7 @@ using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Models;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Exercises.Contracts.Models;
 using Microsoft.Extensions.Logging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 
@@ -69,8 +70,8 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
         DashboardLayoutModel? layout = context.Sections.IncludeLayout
             ? ParseDashboardLayout(context.CurrentUser.DashboardLayoutJson, context.UserId)
             : null;
-        double caloriesBurned = await _dataLoader.LoadCaloriesBurnedAsync(context, cancellationToken);
-        Result<TdeeInsightModel>? tdeeInsightResult = await _dataLoader.LoadTdeeAsync(request, context, cancellationToken);
+        ExerciseCalorieTotals exercise = await _dataLoader.LoadCaloriesBurnedAsync(context, cancellationToken);
+        Result<TdeeInsightModel>? tdeeInsightResult = await _dataLoader.LoadTdeeAsync(request, context, readModel.Body, exercise, cancellationToken);
         Result<CycleModel?>? currentCycleResult = await _dataLoader.LoadCycleAsync(request, context, cancellationToken);
         UserDailyGoals[] dailyGoals = GetDailyGoals(context);
 
@@ -90,7 +91,7 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
             BuildWeightTrend(readModel.Body, context),
             BuildWaistTrend(readModel.Body, context),
             layout,
-            Math.Round(caloriesBurned, 1, MidpointRounding.ToEven),
+            Math.Round(exercise.Day, 1, MidpointRounding.ToEven),
             tdeeInsightResult?.IsSuccess == true ? tdeeInsightResult.Value : null,
             currentCycleResult?.IsSuccess == true
                 ? DashboardCycleProjection.ForWeek(currentCycleResult.Value, DateOnly.FromDateTime(context.Calendar.Date))

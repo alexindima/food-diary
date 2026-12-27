@@ -1,4 +1,5 @@
 using FoodDiary.Results;
+using FoodDiary.Modules.Exercises.Contracts.Models;
 using FoodDiary.Modules.Dashboard.Application.Abstractions.Models;
 using FoodDiary.Modules.Cycles.Contracts.Models;
 using FoodDiary.Modules.DailyAdvices.Contracts.Models;
@@ -24,13 +25,15 @@ internal interface IDashboardSectionDataLoader {
         DashboardBuildContext context,
         CancellationToken cancellationToken);
 
-    Task<double> LoadCaloriesBurnedAsync(
+    Task<ExerciseCalorieTotals> LoadCaloriesBurnedAsync(
         DashboardBuildContext context,
         CancellationToken cancellationToken);
 
     Task<Result<TdeeInsightModel>?> LoadTdeeAsync(
         DashboardSnapshotRequest request,
         DashboardBuildContext context,
+        DashboardBodyReadModel body,
+        ExerciseCalorieTotals exercise,
         CancellationToken cancellationToken);
 
     Task<Result<CycleModel?>?> LoadCycleAsync(

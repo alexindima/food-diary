@@ -111,7 +111,7 @@ describe('NotificationRealtimeService connection guards', () => {
         const options = withUrlCall?.[1] as { accessTokenFactory: () => Promise<string> };
         expect(await options.accessTokenFactory()).toBe(AUTH_TOKEN);
         expect(service.connected()).toBe(true);
-        expect(notificationService.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledOnce();
     });
 
@@ -132,8 +132,8 @@ describe('NotificationRealtimeService connection guards', () => {
         await waitForAsync(() => service.connected());
         signalrMock.triggerReconnected();
 
-        expect(notificationService.fetchUnreadCount).toHaveBeenLastCalledWith({ force: true });
-        expect(notificationService.refreshNotifications).toHaveBeenCalledOnce();
+        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notificationService.refreshNotifications).toHaveBeenCalledExactlyOnceWith({ supersedePending: true });
         expect(service.connected()).toBe(true);
 
         signalrMock.triggerClose();
@@ -390,11 +390,10 @@ describe('NotificationRealtimeService visibility reconciliation', () => {
         const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
         const schedule = vi.spyOn(window, 'setInterval');
         const { notificationService, service } = setup(true, AUTH_TOKEN);
-        const countAfterPoll = 3;
         try {
             await waitForAsync(() => service.connected());
             expect(schedule.mock.calls.some(([, delay]) => delay === RECONCILIATION_INTERVAL_MS)).toBe(false);
-            expect(notificationService.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith();
+            expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledExactlyOnceWith();
 
             schedule.mockRestore();
             vi.useFakeTimers();
@@ -402,18 +401,18 @@ describe('NotificationRealtimeService visibility reconciliation', () => {
             visibility.mockReturnValue('visible');
             document.dispatchEvent(new Event('visibilitychange'));
             document.dispatchEvent(new Event('visibilitychange'));
-            expect(notificationService.fetchUnreadCount).toHaveBeenCalledTimes(2);
+            expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
             expect(notificationService.refreshNotifications).toHaveBeenCalledOnce();
 
             notificationService.notificationsLoading.set(true);
             await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-            expect(notificationService.fetchUnreadCount).toHaveBeenCalledTimes(countAfterPoll);
+            expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
             expect(notificationService.refreshNotifications).toHaveBeenCalledOnce();
 
             visibility.mockReturnValue('hidden');
             document.dispatchEvent(new Event('visibilitychange'));
             await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-            expect(notificationService.fetchUnreadCount).toHaveBeenCalledTimes(countAfterPoll);
+            expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
         } finally {
             TestBed.resetTestingModule();
             vi.useRealTimers();
@@ -503,7 +502,7 @@ describe('NotificationRealtimeService view and refreshed credentials', () => {
             await waitForAsync(() => service.connected());
 
             expect(service.connected()).toBe(true);
-            expect(notificationService.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith();
+            expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledExactlyOnceWith();
             expect(schedule.mock.calls.some(([, delay]) => delay === RECONCILIATION_INTERVAL_MS)).toBe(false);
         } finally {
             schedule.mockRestore();

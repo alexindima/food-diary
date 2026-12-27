@@ -866,6 +866,12 @@ public partial class AdminFeatureTests {
             return Task.FromResult(WebhookEventsResponse);
         }
 
+        public Task<IReadOnlyList<AdminBillingRevenueCurrencyReadModel>> GetRevenueCurrenciesAsync(
+            DateTime fromUtc,
+            DateTime toUtc,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<AdminBillingRevenueCurrencyReadModel>>([]);
+
         public Task<AdminBillingRevenueSummaryReadModel> GetRevenueSummaryAsync(
             DateTime fromUtc,
             DateTime toUtc,

@@ -7,6 +7,7 @@ using FoodDiary.Modules.Notifications.Application.Commands.UpdateNotificationPre
 using FoodDiary.Modules.Notifications.Application.Models;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationPreferences;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotifications;
+using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationOverview;
 using FoodDiary.Modules.Notifications.Application.Queries.GetUnreadCount;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationReadStatus;
 using FoodDiary.Mediator;
@@ -37,6 +38,30 @@ public sealed class NotificationsControllerTests {
         GetNotificationReadStatusQuery query = Assert.IsType<GetNotificationReadStatusQuery>(sentRequest);
         Assert.Equal(userId, query.UserId);
         Assert.Equal(ids, query.NotificationIds);
+    }
+
+    [Fact]
+    public async Task GetNotificationOverview_ReturnsTheOrderedFeedAndTotalForTheCurrentUserAsync() {
+        var item = new NotificationModel(Guid.NewGuid(), "info", "First", Body: null, TargetUrl: null, ReferenceId: null,
+            IsRead: false, CreatedAtUtc: DateTime.UtcNow);
+        NotificationModel older = item with { Id = Guid.NewGuid(), Title = "Second", IsRead = true };
+        var overview = new NotificationOverviewModel([item, older], 7);
+        IRequest<Result<NotificationOverviewModel>>? sent = null;
+        ISender sender = SubstituteSender.Create(Result.Success(overview), request => sent = request);
+        var userId = Guid.NewGuid();
+
+        var controller = new NotificationOverviewController(sender) {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+        IActionResult result = await controller.GetNotificationOverview(userId);
+
+        OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
+        NotificationOverviewHttpResponse response = Assert.IsType<NotificationOverviewHttpResponse>(ok.Value);
+        GetNotificationOverviewQuery query = Assert.IsType<GetNotificationOverviewQuery>(sent);
+        Assert.Multiple(
+            () => Assert.Equal(userId, query.UserId),
+            () => Assert.Equal(new[] { item.Id, older.Id }, response.Items.Select(row => row.Id)),
+            () => Assert.Equal(overview.UnreadCount, response.UnreadCount));
     }
 
     [Fact]

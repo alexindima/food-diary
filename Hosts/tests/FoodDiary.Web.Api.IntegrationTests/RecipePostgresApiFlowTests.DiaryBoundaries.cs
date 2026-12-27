@@ -81,6 +81,12 @@ public sealed partial class RecipePostgresApiFlowTests {
             Assert.Equal(new DateTime(2025, 1, 2, 0, 0, 0, DateTimeKind.Utc), one.GetProperty(series)[0].GetProperty("startDate").GetDateTime());
         }
 
+        JsonElement comparison = await client.GetFromJsonAsync<JsonElement>(day + "2025-01-02T19:59:59.999Z&includeBodyMetrics=false");
+        Assert.Multiple(
+            () => Assert.True(JsonElement.DeepEquals(one.GetProperty("days"), comparison.GetProperty("days"))),
+            () => Assert.Empty(comparison.GetProperty("weight").EnumerateArray()),
+            () => Assert.Empty(comparison.GetProperty("waist").EnumerateArray()));
+
         const string year = day + "2026-01-02T19:59:59.999Z";
         JsonElement full = await client.GetFromJsonAsync<JsonElement>(year);
         Assert.Equal(366, full.GetProperty("weight").GetArrayLength());

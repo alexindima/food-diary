@@ -22,7 +22,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public Task<Result<FoodRecognitionJobModel>> CreateAsync(FoodRecognitionJobModel job, CancellationToken cancellationToken) =>
-        InTransactionAsync((context, token) => CreateCoreAsync(context, job, token), cancellationToken);
+        InTransactionAsync((context, token) => CreateCoreAsync(context, job, token), static _ => true, cancellationToken);
 
     private async Task<Result<FoodRecognitionJobModel>> CreateCoreAsync(
         AiDbContext context, FoodRecognitionJobModel job, CancellationToken cancellationToken) {
@@ -96,7 +96,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
     }
 
     public Task<FoodRecognitionClaim?> ClaimAsync(CancellationToken cancellationToken) =>
-        InTransactionAsync(ClaimCoreAsync, cancellationToken);
+        InTransactionAsync(ClaimCoreAsync, static claim => claim is not null, cancellationToken);
 
     private async Task<FoodRecognitionClaim?> ClaimCoreAsync(AiDbContext context, CancellationToken cancellationToken) {
         // Persist Running before any provider call. SKIP LOCKED permits independent worker replicas.
@@ -201,7 +201,8 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         job.ErrorCode, job.NutritionErrorCode, job.IsProductLabel,
         job.AdditionalImages.OrderBy(x => x.Position).Select(x => new FoodRecognitionImageModel(x.ImageAssetId.Value, x.ImageUrl)).ToArray());
 
-    private async Task<T> InTransactionAsync<T>(Func<AiDbContext, CancellationToken, Task<T>> action, CancellationToken cancellationToken) {
+    private async Task<T> InTransactionAsync<T>(
+        Func<AiDbContext, CancellationToken, Task<T>> action, Func<T, bool> requiresCommit, CancellationToken cancellationToken) {
         var strategyContext = new AiDbContext(options);
         await using IAsyncDisposable strategyDisposal = strategyContext;
         IExecutionStrategy strategy = strategyContext.Database.CreateExecutionStrategy();
@@ -211,7 +212,12 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
             IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(cancellationToken);
             await using IAsyncDisposable transactionDisposal = transaction;
             T result = await action(context, cancellationToken);
-            await VerifiedTransactionCommit.CommitAsync(transaction, cancellationToken);
+            if (requiresCommit(result)) {
+                await VerifiedTransactionCommit.CommitAsync(transaction, cancellationToken);
+            } else {
+                // Only an empty claim has no writes. Avoid allocating a PostgreSQL transaction ID to verify it.
+                await transaction.RollbackAsync(cancellationToken);
+            }
             return result;
         });
     }

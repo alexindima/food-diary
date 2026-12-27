@@ -42,11 +42,62 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
             commands = 0;
             await using var context = new IdentityDbContext(options);
             var store = new TelegramOperationStore(context, protection, clock, maintenanceCache: cache);
-            IReadOnlyList<TelegramOperationId> ready = await store.ListReadyAsync(bot, CancellationToken.None);
+            TelegramReadyOperations page = await store.ListReadyAsync(bot, CancellationToken.None);
+            Assert.Equal(page.Ids.Count == 0, page.IsIdle);
             Assert.Equal(expectedCommands, commands);
-            return ready;
+            return page.Ids;
         }
     }
+
+    [RequiresDockerFact]
+    public async Task ReadyPoll_FullLegacySweepKeepsShortPollingUntilBacklogIsErased() {
+        await using IdentityDbContext context = await IdentityContextTestFactory.CreateAsync(databaseFixture);
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var store = new TelegramOperationStore(context, new EphemeralDataProtectionProvider(), new Clock(), maintenanceCache: cache);
+        context.Set<TelegramOperation>().AddRange(Enumerable.Range(1, 101)
+            .Select(index => CreateOperation(index, Now, completed: true)));
+        await context.SaveChangesAsync();
+
+        TelegramReadyOperations first = await store.ListReadyAsync(123, CancellationToken.None);
+        Assert.Empty(first.Ids);
+        Assert.False(first.IsIdle);
+        Assert.Equal(1, await context.Set<TelegramOperation>().CountAsync(item =>
+            item.ProtectedPayload != string.Empty || item.ProtectedCheckpoint != null));
+
+        TelegramReadyOperations second = await store.ListReadyAsync(123, CancellationToken.None);
+        Assert.Empty(second.Ids);
+        Assert.True(second.IsIdle);
+        Assert.Equal(101, await context.Set<TelegramOperation>().CountAsync(item =>
+            item.Completed && item.ProtectedPayload == string.Empty && item.ProtectedCheckpoint == null));
+    }
+
+    [RequiresDockerFact]
+    public async Task ReadyPoll_LeasedAndDelayedWorkCannotDisplaceReadyRowsOrReorderTies() {
+        await using IdentityDbContext context = await IdentityContextTestFactory.CreateAsync(databaseFixture);
+        var store = new TelegramOperationStore(context, new EphemeralDataProtectionProvider(), new Clock());
+        TelegramOperation[] ready = [.. Enumerable.Range(1, 51)
+            .Select(index => CreateOperation(index, Now.AddSeconds(-(index % 2))))];
+        context.Set<TelegramOperation>().AddRange(ready);
+        context.Set<TelegramOperation>().AddRange(Enumerable.Range(101, 60)
+            .Select(index => CreateOperation(index, Now.AddMinutes(-1), leaseUntil: Now.AddMinutes(1))));
+        context.Set<TelegramOperation>().AddRange(Enumerable.Range(201, 60)
+            .Select(index => CreateOperation(index, Now.AddMinutes(1))));
+        await context.SaveChangesAsync();
+
+        TelegramReadyOperations page = await store.ListReadyAsync(123, CancellationToken.None);
+
+        Assert.False(page.IsIdle);
+        Assert.Equal(ready.OrderBy(item => item.NextAttemptAtUtc).ThenBy(item => item.Id)
+            .Take(50).Select(item => new TelegramOperationId(item.Id)), page.Ids);
+    }
+
+    private static TelegramOperation CreateOperation(int index, DateTime due, bool completed = false, DateTime? leaseUntil = null) =>
+        new() {
+            Id = Guid.NewGuid(), BotId = 123, UpdateId = index, UserId = UserId.New().Value,
+            CreatedAtUtc = Now.AddHours(-1), NextAttemptAtUtc = due, Completed = completed,
+            LeaseId = leaseUntil.HasValue ? Guid.NewGuid() : null, LeaseExpiresAtUtc = leaseUntil,
+            PayloadHash = "hash", ProtectedPayload = "legacy-payload", ProtectedCheckpoint = "legacy-checkpoint",
+        };
 
     [RequiresDockerFact]
     public async Task InvalidRegistrationOrRetryInput_DoesNotPersistOrLeaseWork() {
@@ -76,7 +127,7 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
         TelegramOperation stored = await context.Set<TelegramOperation>().AsNoTracking().SingleAsync(item => item.Id == original.Value.Value);
         Assert.False(stored.Completed);
         Assert.NotEmpty(stored.ProtectedPayload);
-        Assert.DoesNotContain(original.Value, await replacementStore.ListReadyAsync(123, CancellationToken.None));
+        Assert.DoesNotContain(original.Value, (await replacementStore.ListReadyAsync(123, CancellationToken.None)).Ids);
         TelegramOperationLease? otherLease = await replacementStore.AcquireAsync(123, other.Value, CancellationToken.None);
         Assert.NotNull(otherLease);
         Assert.Equal("other-photo", otherLease.Payload);
@@ -113,6 +164,9 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
         Assert.NotNull(first);
         Assert.Equal(Now, first.CreatedAtUtc);
         Assert.Null(await store.AcquireAsync(123, id.Value, CancellationToken.None));
+        TelegramReadyOperations leased = await store.ListReadyAsync(123, CancellationToken.None);
+        Assert.Empty(leased.Ids);
+        Assert.False(leased.IsIdle);
         clock.UtcNow = first.LeaseExpiresAtUtc;
         TelegramOperationLease? recovered = await store.AcquireAsync(123, id.Value, CancellationToken.None);
         Assert.NotNull(recovered);
@@ -120,7 +174,7 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
         Assert.False(await store.CheckpointAsync(123, id.Value, first.LeaseId, "stale", completed: false, clock.UtcNow, CancellationToken.None));
         Assert.True(await store.CheckpointAsync(123, id.Value, recovered.LeaseId, "meal-saved", completed: true, clock.UtcNow, CancellationToken.None));
         Assert.Null(await store.AcquireAsync(123, id.Value, CancellationToken.None));
-        Assert.Empty(await store.ListReadyAsync(123, CancellationToken.None));
+        Assert.True((await store.ListReadyAsync(123, CancellationToken.None)).IsIdle);
         TelegramOperation stored = await context.Set<TelegramOperation>().AsNoTracking().SingleAsync();
         Assert.Empty(stored.ProtectedPayload);
         Assert.Null(stored.ProtectedCheckpoint);
@@ -165,7 +219,9 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
         Assert.NotNull(lease);
         DateTime expiry = Now.AddMinutes(15);
         Assert.True(await store.CheckpointAsync(123, id.Value, lease.LeaseId, "offered", completed: false, expiry, CancellationToken.None));
-        Assert.Empty(await store.ListReadyAsync(123, CancellationToken.None));
+        TelegramReadyOperations deferred = await store.ListReadyAsync(123, CancellationToken.None);
+        Assert.Empty(deferred.Ids);
+        Assert.False(deferred.IsIdle);
 
         clock.UtcNow = expiry;
 
@@ -190,7 +246,7 @@ public sealed class TelegramOperationStoreIntegrationTests(PostgresDatabaseFixtu
         await context.Set<TelegramOperation>().Where(item => item.Id == done.Value.Value)
             .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.ProtectedCheckpoint, "legacy-encrypted-content"));
 
-        IReadOnlyList<TelegramOperationId> ready = await store.ListReadyAsync(123, CancellationToken.None);
+        IReadOnlyList<TelegramOperationId> ready = (await store.ListReadyAsync(123, CancellationToken.None)).Ids;
 
         Assert.Equal(pending.Value, Assert.Single(ready));
         TelegramOperation record = await context.Set<TelegramOperation>().AsNoTracking().SingleAsync(item => item.Id == done.Value.Value);

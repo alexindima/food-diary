@@ -83,13 +83,13 @@ Source: `Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/Fav
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FavoriteMeal, FavoriteProduct, FavoriteRecipe
-- Public contract files: 46
+- Public contract files: 47
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 46
+- Public contract types: 47
 - Interfaces: 18
 - DTO/read-model/projection types: 12
 - Enums: 0
@@ -131,7 +131,7 @@ Source: `Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/Fav
 - `record FavoriteProductSourceModel`
 - `record FavoriteRecipeModel`
 - `record FavoriteRecipeOverviewModel`
-- ... 16 more type(s)
+- ... 17 more type(s)
 
 ## Focused Tests
 
