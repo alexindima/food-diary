@@ -2150,48 +2150,33 @@
     {
       "pageId": "workflow.query-context",
       "pagePath": ".llm-wiki/workflows/query-context.md",
-      "pageSha256": "fecc8d89a51c48ef1d96d15b21a8eb380990e2b8a5ae8b43274f3a1abd778ab1",
+      "pageSha256": "159718dcbdd63dbfe5d622327ce9a65fe3b7f20ec8280b871bd08465234b5b60",
       "sources": [
         {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "01dacbc78a3c86a48c3b6515f7e2f1ddbf50ec4ab47c95b1e58c356aa9afe181",
-          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
-        },
-        {
-          "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "1f1471e6cd8a0c8a18daf3bd4a57cf8b50f5743459b5e945b7cb0c4479287d63",
-          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
-          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
+          "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
+          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "500abfaa881f324888732b166c0311f9ec669b6a2eff51b1e9640ca1426fb4d1",
-          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
-        },
-        {
-          "path": "AGENTS.md",
-          "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
-          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
+          "sha256": "a496808ae9bffbb3f7c8a05d79829d7c74c3513022fb1c68919cdf85de08f1b7",
+          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "b5f8fc25a2013c80ff2662282e1ebda55c5da2215bf064111367a080fa4d2f85",
-          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
+          "sha256": "95f6b6bc8f2393a1c492f76753e9ee344ec87361afb4636e233ffbfa67a30d10",
+          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "f63413c3bae30bdbaeebe0aad3b4b7dc19b7c9863b7c121cab9c3c2c6622d70d",
-          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
+          "sha256": "a6fca2aa33c3963e734037a45ecfa491ea107b679c978c10c488e5e8b66d11c1",
+          "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
         }
       ],
-      "reason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds.",
-      "baseRef": "HEAD",
-      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
-      "reviewedAtUtc": "2026-12-27T11:50:50.3278373Z"
+      "reason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links.",
+      "baseRef": "a7ef20b67e",
+      "gitHead": "357cc6492e34ef718f9a4a4968fde0b4b3d2a12e",
+      "reviewedAtUtc": "2026-12-27T18:49:18.9763150Z"
     },
     {
       "pageId": "workflow.review-diff",
