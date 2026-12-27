@@ -451,6 +451,53 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
     }
 
+    [RequiresDockerFact]
+    public async Task Queue_ThrottlingPausesBackgroundClaimsAndStopsAfterFiveAttempts() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        var clock = new Clock(Monday.AddDays(8));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse("rate_limited"));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        for (int i = 0; i < 4; i++) {
+            (User owner, _) = await SeedDiaryAsync(db, trial: true);
+            await ReserveAsync(provider, owner, Week);
+        }
+        for (int i = 0; i < 3; i++) {
+            Assert.True(await ProcessAsync(provider));
+        }
+        Assert.False(await ProcessAsync(provider));
+        await client.ReceivedWithAnyArgs(3).CountWeeklyAsync(default!, default!, default);
+        Assert.Equal(1, await db.Set<WeeklyNutritionAnalysis>().CountAsync(row => row.Status == AnalysisStatus.Pending));
+        foreach (int minutes in new[] { 5, 15, 30, 60, 60, 60, 60, 60 }) {
+            clock.Now = clock.Now.AddMinutes(minutes + 1);
+            for (int i = 0; i < 4 && await ProcessAsync(provider); i++) {
+                // Drain eligible work until the background circuit pauses again.
+            }
+        }
+        Assert.Equal(4, await db.Set<WeeklyNutritionAnalysis>().CountAsync(row =>
+            row.Status == AnalysisStatus.Failed && row.Attempt == 5));
+        await client.ReceivedWithAnyArgs(20).CountWeeklyAsync(default!, default!, default);
+        await client.DidNotReceiveWithAnyArgs().SendWeeklyAsync(default!, default!, default);
+    }
+
+    [RequiresDockerFact]
+    public async Task Notification_PaidReportIsReadyBeforeNineButNoticeWaitsForLocalMorning() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(7).AddHours(9).AddTicks(-10));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: WeeklyClient());
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
+        Assert.True(await ProcessAsync(provider));
+        WeeklyNutritionAnalysis row = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync();
+        Assert.Equal(AnalysisStatus.Completed, row.Status);
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        WeeklyAnalysisDelivery delivery = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
+        Assert.Empty(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None));
+        clock.Now = clock.Now.AddTicks(10);
+        Assert.Equal(id, Assert.Single(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None)).ReportId);
+    }
+
     private static IWeeklyAnalysisClient WeeklyClient() {
         IWeeklyAnalysisClient client = Substitute.For<IWeeklyAnalysisClient>();
         client.WeeklyModel.Returns("test-model");
