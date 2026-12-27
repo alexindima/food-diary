@@ -1,0 +1,61 @@
+using FoodDiary.Application.Contracts.Common.Validation;
+
+namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+
+/// <summary>A half-open reporting interval. Its instants stay fixed after a change of profile zone.</summary>
+internal sealed record WeeklyAnalysisPeriod {
+    private const int TrialPriorityDays = 4;
+
+    private WeeklyAnalysisPeriod(DateOnly localStart, TimeZoneInfo zone, DateTime startUtc, DateTime endUtc) {
+        LocalStart = localStart;
+        Zone = zone;
+        StartUtc = startUtc;
+        EndUtc = endUtc;
+    }
+
+    public DateOnly LocalStart { get; }
+    public TimeZoneInfo Zone { get; }
+    public DateTime StartUtc { get; }
+    public DateTime EndUtc { get; }
+
+    public static WeeklyAnalysisPeriod? Week(DateOnly monday, string? zoneId) {
+        if (monday.DayOfWeek != DayOfWeek.Monday) {
+            throw new ArgumentException("Expected a local Monday.", nameof(monday));
+        }
+        if (zoneId is null || !LocalCalendar.TryResolve(zoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
+            return null;
+        }
+
+        return new WeeklyAnalysisPeriod(monday, zone,
+            LocalCalendar.StartOfDayUtc(monday, zone), LocalCalendar.StartOfDayUtc(monday.AddDays(7), zone));
+    }
+
+    public static WeeklyAnalysisPeriod? Trial(DateTime startUtc, DateTime endUtc, string? zoneId) {
+        if (startUtc.Kind != DateTimeKind.Utc || endUtc.Kind != DateTimeKind.Utc || endUtc <= startUtc) {
+            throw new ArgumentException("Expected an ordered UTC trial interval.", nameof(endUtc));
+        }
+        if (zoneId is null || !LocalCalendar.TryResolve(zoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
+            return null;
+        }
+
+        return new WeeklyAnalysisPeriod(LocalCalendar.DateAt(startUtc, zone), zone, startUtc, endUtc);
+    }
+
+    // A grant ending at Monday midnight covers Sunday. One starting then cannot cover it.
+    public bool CoveredAtClose(DateTime grantedAtUtc, DateTime? expiresAtUtc) =>
+        grantedAtUtc < EndUtc && (expiresAtUtc is null || expiresAtUtc >= EndUtc);
+
+    public bool IsCoveredByTrial(WeeklyAnalysisPeriod trial) {
+        int completeDays = 0;
+        DateTime start = StartUtc;
+        for (int day = 1; day <= 7; day++) {
+            DateTime end = LocalCalendar.StartOfDayUtc(LocalStart.AddDays(day), Zone);
+            if (end > start && trial.StartUtc <= start && trial.EndUtc >= end) {
+                completeDays++;
+            }
+            start = end;
+        }
+
+        return completeDays >= TrialPriorityDays;
+    }
+}
