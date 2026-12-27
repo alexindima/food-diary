@@ -25,11 +25,14 @@ internal sealed class BotOperationClient(HttpClient client, IOptions<TelegramBot
         return new BotOperationId(registered.OperationId);
     }
 
-    internal async Task<IReadOnlyList<BotOperationId>> ListReadyAsync(CancellationToken cancellationToken) {
+    internal async Task<(IReadOnlyList<BotOperationId> Ids, bool IsIdle)> ListReadyAsync(CancellationToken cancellationToken) {
         using HttpResponseMessage response = await CreateSdk().ListReadyAsync("1", RequestContext(), cancellationToken);
         response.EnsureSuccessStatusCode();
         Guid[] ids = await ReadAsync<Guid[]>(response, cancellationToken);
-        return ids.Select(id => new BotOperationId(id)).ToArray();
+        // Older servers omit the hint. Treat a leased or delayed queue as active.
+        bool idle = ids.Length == 0 && response.Headers.TryGetValues("X-FoodDiary-Queue-Idle", out IEnumerable<string>? values)
+            && values.SequenceEqual(["1"], StringComparer.Ordinal);
+        return (ids.Select(id => new BotOperationId(id)).ToArray(), idle);
     }
 
     internal async Task<BotOperationLease?> AcquireAsync(BotOperationId operationId, CancellationToken cancellationToken) {

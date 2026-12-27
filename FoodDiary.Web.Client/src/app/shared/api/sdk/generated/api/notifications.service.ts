@@ -16,6 +16,8 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 import { NotificationHttpResponse } from '../model/notification-http-response';
 
+import { NotificationOverviewHttpResponse } from '../model/notification-overview-http-response';
+
 import { NotificationPreferencesHttpResponse } from '../model/notification-preferences-http-response';
 
 import { NotificationReadStatusHttpRequest } from '../model/notification-read-status-http-request';
@@ -49,6 +51,10 @@ export interface DeleteNotificationsPushSubscriptionRequestParams {
 }
 
 export interface GetNotificationsRequestParams {
+    version: string;
+}
+
+export interface GetNotificationsOverviewRequestParams {
     version: string;
 }
 
@@ -277,6 +283,83 @@ export class NotificationsSdk extends BaseService {
         let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/notifications`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<Array<NotificationHttpResponse>>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint get /api/v{version}/notifications/overview
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getNotificationsOverview(
+        requestParameters: GetNotificationsOverviewRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<NotificationOverviewHttpResponse>;
+    public getNotificationsOverview(
+        requestParameters: GetNotificationsOverviewRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<NotificationOverviewHttpResponse>>;
+    public getNotificationsOverview(
+        requestParameters: GetNotificationsOverviewRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<NotificationOverviewHttpResponse>>;
+    public getNotificationsOverview(
+        requestParameters: GetNotificationsOverviewRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getNotificationsOverview.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/notifications/overview`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<NotificationOverviewHttpResponse>('get', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),

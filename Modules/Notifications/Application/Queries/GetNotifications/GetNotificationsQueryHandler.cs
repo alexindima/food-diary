@@ -24,7 +24,6 @@ public sealed class GetNotificationsQueryHandler(
         NotificationUserContext context = contextResult.Value;
         IReadOnlyList<NotificationReadModel> notifications = await notificationReadModelRepository
             .GetByUserReadModelsAsync(context.UserId, context.ExcludedType, cancellationToken: cancellationToken);
-        return Result.Success<IReadOnlyList<NotificationModel>>([.. notifications.Select(notification => notification.ToModel(
-            notificationTextRenderer.RenderFromPayload(notification.Type, notification.PayloadJson, context.Language)))]);
+        return Result.Success(notifications.ToFeed(notificationTextRenderer, context.Language));
     }
 }

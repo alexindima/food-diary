@@ -41,6 +41,7 @@ public static class OutboxProcessingEngine {
         var stopwatch = Stopwatch.StartNew();
         try {
             int processed = 0;
+            OutboxPendingSnapshot? pending = null;
             for (int i = 0; i < batchSize; i++) {
                 cancellationToken.ThrowIfCancellationRequested();
                 ensureCleanEntry?.Invoke();
@@ -71,6 +72,7 @@ public static class OutboxProcessingEngine {
                     if (selectMessageIdsAsync is not null) {
                         continue;
                     }
+                    pending = claim.PendingSnapshot;
                     break;
                 }
 
@@ -93,11 +95,13 @@ public static class OutboxProcessingEngine {
             }
 
             DateTime observedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-            DateTime? oldestCreatedOnUtc = await messages
-                .AsNoTracking()
-                .Where(message => message.ProcessedOnUtc == null && message.DeadLetteredOnUtc == null)
-                .MinAsync(message => (DateTime?)message.CreatedOnUtc, cancellationToken)
-                .ConfigureAwait(false);
+            DateTime? oldestCreatedOnUtc = pending is { } snapshot
+                ? snapshot.OldestCreatedOnUtc
+                : await messages
+                    .AsNoTracking()
+                    .Where(message => message.ProcessedOnUtc == null && message.DeadLetteredOnUtc == null)
+                    .MinAsync(message => (DateTime?)message.CreatedOnUtc, cancellationToken)
+                    .ConfigureAwait(false);
             OutboxTelemetry.RecordOutboxOldestPendingAge(outboxName, observedAtUtc, oldestCreatedOnUtc);
             return processed;
         } finally {

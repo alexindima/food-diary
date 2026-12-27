@@ -53,6 +53,7 @@ type SidebarIntegrationContext = {
     notifications: {
         unreadCount: WritableSignal<number>;
         fetchUnreadCount: ReturnType<typeof vi.fn>;
+        notificationsRequested: WritableSignal<boolean>;
         ensureNotificationsLoaded: ReturnType<typeof vi.fn>;
         notifications: WritableSignal<NotificationItem[]>;
         markAsRead: ReturnType<typeof vi.fn<NotificationService['markAsRead']>>;
@@ -91,6 +92,7 @@ async function setupSidebarAsync(
     const notifications = {
         unreadCount: signal(0),
         fetchUnreadCount: vi.fn(),
+        notificationsRequested: signal(false),
         ensureNotificationsLoaded: vi.fn(),
         notifications: signal<NotificationItem[]>([]),
         notificationsLoading: signal(false),
@@ -232,7 +234,7 @@ describe('rendered sidebar account status', () => {
 
         expect(role.textContent).toBe('SIDEBAR.STATUS_USER');
         expect(plan.textContent).toBe('SIDEBAR.PLAN_FREE');
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
 
         auth.isDietologist.set(true);
@@ -249,23 +251,38 @@ describe('rendered sidebar account status', () => {
         expect(desktopElement(fixture, '.fd-ui-sidebar__brand-notifications-dot').getAttribute('aria-hidden')).toBe('true');
     });
 
+    it('requests an overview only when the current account still needs its initial read', async () => {
+        const { fixture, auth, notifications } = await setupSidebarAsync();
+        notifications.notificationsRequested.set(true);
+        auth.isAuthenticated.set(false);
+        fixture.detectChanges();
+        auth.isAuthenticated.set(true);
+        fixture.detectChanges();
+        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+
+        notifications.notificationsRequested.set(false);
+        fixture.detectChanges();
+        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledTimes(2);
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+    });
+
     it('stops issuing notification reads while the mounted sidebar loses its session', async () => {
         const { fixture, auth, notifications } = await setupSidebarAsync();
         const clearAccount = vi.spyOn(TestBed.inject(UserService), 'clearUser');
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
 
         auth.isAuthenticated.set(false);
         fixture.detectChanges();
 
         expect(clearAccount).toHaveBeenCalledOnce();
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
 
         auth.isAuthenticated.set(true);
         fixture.detectChanges();
 
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(2);
+        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledTimes(2);
     });
 });

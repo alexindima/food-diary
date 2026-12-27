@@ -108,8 +108,9 @@ export class NotificationRealtimeService {
         }
 
         // SignalR is a hint: jobs and other API replicas can commit without reaching this connection.
-        this.notificationService.fetchUnreadCount({ force: true });
-        if (refreshFeed && !this.notificationService.notificationsLoading()) {
+        if (!refreshFeed) {
+            this.notificationService.fetchUnreadCount({ force: true });
+        } else if (!this.notificationService.notificationsLoading()) {
             this.notificationService.refreshNotifications();
         }
     }
@@ -177,8 +178,7 @@ export class NotificationRealtimeService {
             if (!this.isCurrentConnection(connection, userId)) {
                 return;
             }
-            this.notificationService.fetchUnreadCount({ force: true });
-            this.notificationService.refreshNotifications();
+            this.notificationService.refreshNotifications({ supersedePending: true });
             this.connectedSignal.set(true);
         });
 
@@ -198,7 +198,6 @@ export class NotificationRealtimeService {
                 return;
             }
             this.connectedSignal.set(true);
-            this.notificationService.fetchUnreadCount();
             this.notificationService.ensureNotificationsLoaded();
         } catch (error) {
             this.handleConnectionFailure(error, connection, userId);

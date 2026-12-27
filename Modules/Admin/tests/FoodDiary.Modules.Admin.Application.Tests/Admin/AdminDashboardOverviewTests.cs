@@ -15,9 +15,9 @@ public sealed class AdminDashboardOverviewTests {
         IAdminBillingQuery billing = Substitute.For<IAdminBillingQuery>();
         IAdminDashboardReadService dashboard = Substitute.For<IAdminDashboardReadService>();
         reader.GetAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(new AdminDashboardMetrics(0, 0, 0, []));
-        billing.GetRevenueSummaryAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(new AdminBillingRevenueSummaryReadModel(DateTime.UnixEpoch, DateTime.UnixEpoch, []));
+        billing.GetRevenueCurrenciesAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(Array.Empty<AdminBillingRevenueCurrencyReadModel>());
         var error = new Error("dashboard.unavailable", "Unavailable", ErrorKind.Internal);
-        dashboard.GetSummaryAsync(1, Arg.Any<CancellationToken>()).Returns(Result.Failure<AdminDashboardSummaryModel>(error));
+        dashboard.GetSummaryAsync(0, Arg.Any<CancellationToken>()).Returns(Result.Failure<AdminDashboardSummaryModel>(error));
         var service = new GetAdminDashboardOverviewQueryHandler(reader, billing, dashboard, new Clock());
 
         Result<AdminDashboardOverviewModel> result = await service.Handle(new GetAdminDashboardOverviewQuery(AllTime: true), CancellationToken.None);
@@ -33,12 +33,14 @@ public sealed class AdminDashboardOverviewTests {
         IAdminDashboardReadService dashboard = Substitute.For<IAdminDashboardReadService>();
         reader.GetAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(new AdminDashboardMetrics(3, 2, 900, []));
-        billing.GetRevenueSummaryAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
-            .Returns(new AdminBillingRevenueSummaryReadModel(DateTime.UnixEpoch, DateTime.UnixEpoch, []));
-        dashboard.GetSummaryAsync(1, Arg.Any<CancellationToken>()).Returns(Result.Success(new AdminDashboardSummaryModel(40, 40, 10, 0, 2, [])));
+        billing.GetRevenueCurrenciesAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(Array.Empty<AdminBillingRevenueCurrencyReadModel>());
+        dashboard.GetSummaryAsync(0, Arg.Any<CancellationToken>()).Returns(Result.Success(new AdminDashboardSummaryModel(40, 40, 10, 0, 2, [])));
         var handler = new GetAdminDashboardOverviewQueryHandler(reader, billing, dashboard, new Clock());
         Result<AdminDashboardOverviewModel> result = await handler.Handle(new GetAdminDashboardOverviewQuery(new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 7)), CancellationToken.None);
         Assert.True(result.IsSuccess);
+        await billing.Received(2).GetRevenueCurrenciesAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
+        await billing.DidNotReceive().GetRevenueSummaryAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
         Assert.Equal(new DateTime(2026, 9, 8, 0, 0, 0, DateTimeKind.Utc), result.Value.ToUtc);
         Assert.NotNull(result.Value.Previous);
         Assert.Equal(new DateTime(2026, 8, 25, 0, 0, 0, DateTimeKind.Utc), result.Value.Previous.FromUtc);

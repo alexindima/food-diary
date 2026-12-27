@@ -2080,7 +2080,7 @@ describe('PushNotificationService notification clicks', () => {
             expect(notificationService.markAsRead).toHaveBeenCalledWith(notificationId);
         });
         await vi.waitFor(() => {
-            expect(notificationService.fetchUnreadCount).toHaveBeenCalled();
+            expect(notificationService.notifyNotificationsChanged).toHaveBeenCalledExactlyOnceWith();
         });
     });
 
@@ -2098,7 +2098,7 @@ describe('PushNotificationService notification clicks', () => {
         notificationClicks$.next({ notification: { data: { targetUrl: '/fasting?intent=check-in' } } });
 
         expect(router.navigateByUrl).toHaveBeenCalledWith('/fasting?intent=check-in');
-        expect(notificationService.fetchUnreadCount).toHaveBeenCalledTimes(1);
+        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notificationService.notifyNotificationsChanged).toHaveBeenCalledTimes(1);
     });
 
@@ -2106,14 +2106,14 @@ describe('PushNotificationService notification clicks', () => {
         notificationClicks$.next({ notification: { data: { url: '/fasting?intent=check-in' } } });
 
         expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith('/fasting?intent=check-in');
-        expect(notificationService.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
+        expect(notificationService.notifyNotificationsChanged).toHaveBeenCalledExactlyOnceWith();
     });
 
     it('refreshes the inbox without changing pages when a notification has no destination', () => {
         notificationClicks$.next({ notification: {} });
 
         expect(router.navigateByUrl).not.toHaveBeenCalled();
-        expect(notificationService.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
+        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
         expect(notificationService.notifyNotificationsChanged).toHaveBeenCalledOnce();
     });
 });

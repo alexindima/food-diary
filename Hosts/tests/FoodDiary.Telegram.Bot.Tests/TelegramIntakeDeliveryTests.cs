@@ -42,6 +42,27 @@ public sealed class TelegramIntakeDeliveryTests {
     }
 
     [Fact]
+    public async Task Discovery_WakesOnlyAfterSuccessfulRegistrationAndCoalescesTheBatch() {
+        using var scenario = new IntakeScenario { RegistrationError = "Authentication.TelegramNotLinked" };
+        var clock = new ControlledBotTimeProvider();
+        Task waiting = scenario.OperationSignal.WaitAsync(TimeSpan.FromSeconds(30), clock, CancellationToken.None);
+        await scenario.Receiver.ProcessBatchAsync([MessageUpdate(10, 100, "/today")], CancellationToken.None);
+        Assert.False(waiting.IsCompleted);
+        await scenario.Receiver.ProcessBatchAsync([MessageUpdate(11, 200, "/today")], CancellationToken.None);
+        await waiting.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, CancellationToken.None);
+
+        await scenario.Receiver.ProcessBatchAsync(
+            [MessageUpdate(12, 300, "/today"), MessageUpdate(13, 400, "/today")], CancellationToken.None);
+        await scenario.OperationSignal.WaitAsync(TimeSpan.FromSeconds(30), clock, CancellationToken.None)
+            .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, CancellationToken.None);
+        using var stop = new CancellationTokenSource();
+        Task next = scenario.OperationSignal.WaitAsync(TimeSpan.FromSeconds(30), clock, stop.Token);
+        Assert.False(next.IsCompleted);
+        await stop.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => next);
+    }
+
+    [Fact]
     public async Task LegacyWater_IsPersistedDespiteAPendingReplyAndIsNotRetriedWithTheReply() {
         using var scenario = new IntakeScenario(operationsEnabled: false) { AuthorizeLegacy = true, TelegramErrorCode = 503, ErrorMethod = "answerCallbackQuery" };
         await scenario.Receiver.ProcessBatchAsync([MessageUpdate(10, 100, "/water"), CallbackUpdate(11, "water:250")], CancellationToken.None);
@@ -340,6 +361,7 @@ public sealed class TelegramIntakeDeliveryTests {
         public List<string> TelegramMethods { get; } = [];
         public List<string> Events { get; } = [];
         private readonly TelegramReplyQueue _replies = new(TimeProvider.System, NullLogger<TelegramReplyQueue>.Instance);
+        public TelegramOperationSignal OperationSignal { get; } = new();
         public DurableTelegramReceiver Receiver { get; }
 
         public IntakeScenario(bool operationsEnabled = true) {
@@ -353,7 +375,7 @@ public sealed class TelegramIntakeDeliveryTests {
                 ApiBaseUrl = "https://api.example.test",
                 ApiSecret = "test-operation-secret",
                 WebAppUrl = "https://app.example.test",
-            }), NullLogger<TelegramBotWorker>.Instance, new Factory(_apiHandler), TimeProvider.System, _replies);
+            }), NullLogger<TelegramBotWorker>.Instance, new Factory(_apiHandler), TimeProvider.System, _replies, OperationSignal);
             MethodInfo method = typeof(TelegramBotWorker).GetMethod("PersistOrHandleUpdateAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
             Func<Update, CancellationToken, Task> process = method.CreateDelegate<Func<Update, CancellationToken, Task>>(_worker);
             Receiver = new DurableTelegramReceiver(bot, process, TimeProvider.System, NullLogger.Instance);

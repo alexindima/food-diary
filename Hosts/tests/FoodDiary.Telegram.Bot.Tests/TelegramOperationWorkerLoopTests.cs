@@ -25,7 +25,7 @@ public sealed class TelegramOperationWorkerLoopTests {
         using var handler = new Handler((_, _) => throw new InvalidOperationException("Shutdown must prevent API polling."));
         using var telegramHttp = new HttpClient(handler);
         using var worker = new TelegramOperationWorker(new Factory(handler), options,
-            new TelegramBotClient("123:test", telegramHttp), TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance);
+            new TelegramBotClient("123:test", telegramHttp), TimeProvider.System, NullLogger<TelegramOperationWorker>.Instance, new TelegramOperationSignal());
 
         await worker.StartAsync(cancellation.Token);
         await worker.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, CancellationToken.None);
@@ -34,14 +34,41 @@ public sealed class TelegramOperationWorkerLoopTests {
     }
 
     [Fact]
-    public async Task DiscoveryFailure_RetriesAndHandlesCompetingLease() {
+    public async Task IdleQueue_WakesImmediatelyAndFallsBackWhenNoSignalArrives() {
         var clock = new ControlledBotTimeProvider();
+        var signal = new TelegramOperationSignal();
+        int discoveries = 0;
+        using var handler = new Handler((_, _) => {
+            HttpResponseMessage response = BotOperationScenario.Json(Array.Empty<Guid>());
+            if (Interlocked.Increment(ref discoveries) <= 2) {
+                response.Headers.Add("X-FoodDiary-Queue-Idle", "1");
+            }
+            return Task.FromResult(response);
+        });
+        using var telegramHttp = new HttpClient(handler);
+        using TelegramOperationWorker worker = CreateWorker(handler, telegramHttp, clock, signal: signal);
+        await worker.StartAsync(CancellationToken.None);
+        Assert.Equal(TimeSpan.FromSeconds(30), (await clock.NextDelayAsync()).DueTime);
+        signal.Notify();
+        ControlledBotTimeProvider.ScheduledDelay fallback = await clock.NextDelayAsync();
+        Assert.Equal(TimeSpan.FromSeconds(30), fallback.DueTime);
+        fallback.Fire();
+        Assert.Equal(TimeSpan.FromSeconds(5), (await clock.NextDelayAsync()).DueTime);
+        await worker.StopAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System);
+        Assert.Equal(3, discoveries);
+    }
+
+    [Fact]
+    public async Task DiscoveryFailure_RespectsBackoffDespiteSignalThenHandlesCompetingLease() {
+        var clock = new ControlledBotTimeProvider();
+        var signal = new TelegramOperationSignal();
         int discoveries = 0;
         int leases = 0;
         var id = Guid.NewGuid();
         using var handler = new Handler((request, _) => {
             if (request.RequestUri!.AbsolutePath.EndsWith("/ready", StringComparison.Ordinal)) {
                 if (Interlocked.Increment(ref discoveries) == 1) {
+                    signal.Notify();
                     throw new HttpRequestException("Discovery unavailable");
                 }
                 return Task.FromResult(BotOperationScenario.Json(new[] { id }));
@@ -50,9 +77,10 @@ public sealed class TelegramOperationWorkerLoopTests {
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Conflict));
         });
         using var telegramHttp = new HttpClient(handler);
-        using TelegramOperationWorker worker = CreateWorker(handler, telegramHttp, clock);
+        using TelegramOperationWorker worker = CreateWorker(handler, telegramHttp, clock, signal: signal);
         await worker.StartAsync(CancellationToken.None);
         ControlledBotTimeProvider.ScheduledDelay first = await clock.NextDelayAsync();
+        Assert.Equal(1, discoveries);
         Assert.Equal(TimeSpan.FromSeconds(5), first.DueTime);
         first.Fire();
         await clock.NextDelayAsync();
@@ -199,9 +227,9 @@ public sealed class TelegramOperationWorkerLoopTests {
             () => Assert.Equal(new[] { ("photo-notified", false), ("photo-notified", true) }, committed));
     }
 
-    private static TelegramOperationWorker CreateWorker(HttpMessageHandler handler, HttpClient telegramHttp, TimeProvider clock, bool enabled = true) =>
+    private static TelegramOperationWorker CreateWorker(HttpMessageHandler handler, HttpClient telegramHttp, TimeProvider clock, bool enabled = true, TelegramOperationSignal? signal = null) =>
         new(new Factory(handler), Options.Create(new TelegramBotOptions { OperationsEnabled = enabled, ApiBaseUrl = "https://diary.example", ApiSecret = "test-secret" }),
-            new TelegramBotClient("123:test", telegramHttp), clock, NullLogger<TelegramOperationWorker>.Instance);
+            new TelegramBotClient("123:test", telegramHttp), clock, NullLogger<TelegramOperationWorker>.Instance, signal ?? new TelegramOperationSignal());
 
     [ExcludeFromCodeCoverage]
     private sealed class CancellingOptions(CancellationTokenSource cancellation) : IOptions<TelegramBotOptions> {

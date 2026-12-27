@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2045,
+    "candidateFields": 2047,
     "credential": 199,
     "identity": 241,
-    "health": 969,
+    "health": 971,
     "financial": 211,
     "privateContent": 425,
     "boundaryFiles": 277,
@@ -3109,7 +3109,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 219
+      "line": 221
     },
     {
       "category": "health",
@@ -4559,6 +4559,13 @@
       "type": "DashboardHydrationHistoryModel?",
       "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardBodyReadModel.cs",
       "line": 11
+    },
+    {
+      "category": "health",
+      "name": "AnalysisWeights",
+      "type": "IReadOnlyList<DashboardWeightPointReadModel>?",
+      "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardBodyReadModel.cs",
+      "line": 13
     },
     {
       "category": "health",
@@ -7334,20 +7341,6 @@
     },
     {
       "category": "health",
-      "name": "WeightKg",
-      "type": "double",
-      "path": "Modules/Tdee/Application/Services/TdeeCalculator.cs",
-      "line": 180
-    },
-    {
-      "category": "health",
-      "name": "CaloriesBurned",
-      "type": "double",
-      "path": "Modules/Tdee/Application/Services/TdeeCalculator.cs",
-      "line": 182
-    },
-    {
-      "category": "health",
       "name": "EstimatedTdee",
       "type": "double?",
       "path": "Modules/Tdee/Contracts/Models/TdeeInsightModel.cs",
@@ -7366,6 +7359,20 @@
       "type": "double?",
       "path": "Modules/Tdee/Contracts/Models/TdeeInsightModel.cs",
       "line": 9
+    },
+    {
+      "category": "health",
+      "name": "Weights",
+      "type": "IReadOnlyList<TdeeWeightSample>?",
+      "path": "Modules/Tdee/Contracts/Models/TdeeMeasurementSnapshot.cs",
+      "line": 11
+    },
+    {
+      "category": "health",
+      "name": "ExerciseCalories",
+      "type": "double?",
+      "path": "Modules/Tdee/Contracts/Models/TdeeMeasurementSnapshot.cs",
+      "line": 12
     },
     {
       "category": "health",
@@ -7401,6 +7408,13 @@
       "type": "int",
       "path": "Modules/Tdee/Contracts/Models/TdeeTrackingModel.cs",
       "line": 10
+    },
+    {
+      "category": "health",
+      "name": "WeightKg",
+      "type": "double",
+      "path": "Modules/Tdee/Contracts/Models/TdeeWeightSample.cs",
+      "line": 6
     },
     {
       "category": "health",
@@ -11467,21 +11481,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 213
+      "line": 215
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 214
+      "line": 216
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 215
+      "line": 217
     },
     {
       "category": "privateContent",

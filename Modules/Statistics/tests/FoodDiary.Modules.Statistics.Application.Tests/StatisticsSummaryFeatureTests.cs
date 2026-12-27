@@ -90,6 +90,18 @@ public sealed class StatisticsSummaryFeatureTests {
             () => Assert.Equal(1800, Assert.Single(result.Value.Nutrition).TotalCalories),
             () => Assert.Equal(75.3, Assert.Single(result.Value.Weight).AverageWeightKg),
             () => Assert.Equal(82.1, Assert.Single(result.Value.Waist).AverageCircumferenceCm));
+
+        weightReadService.ClearReceivedCalls();
+        waistReadService.ClearReceivedCalls();
+        Result<StatisticsSummaryModel> comparison = await handler.Handle(
+            new GetStatisticsSummaryQuery(user.Id.Value, from, to, 1, IncludeBodyMetrics: false),
+            CancellationToken.None);
+        ResultAssert.Success(comparison);
+        Assert.Equal(result.Value.Nutrition, comparison.Value.Nutrition);
+        Assert.Empty(comparison.Value.Weight);
+        Assert.Empty(comparison.Value.Waist);
+        Assert.Empty(weightReadService.ReceivedCalls());
+        Assert.Empty(waistReadService.ReceivedCalls());
     }
 
     [Fact]

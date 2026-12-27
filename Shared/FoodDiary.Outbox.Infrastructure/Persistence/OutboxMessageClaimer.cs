@@ -81,7 +81,7 @@ internal static class OutboxMessageClaimer {
         IReadOnlyCollection<Guid>? allowedMessageIds)
         where TMessage : class, IOutboxMessage {
         IExecutionStrategy strategy = context.Database.CreateExecutionStrategy();
-        int reclaimedCount = await strategy.ExecuteAsync(() => ExecuteClaimTransactionAsync(
+        (int? reclaimedCount, OutboxPendingSnapshot? pending) = await strategy.ExecuteAsync(() => ExecuteClaimTransactionAsync(
             context,
             tableName,
             batchSize,
@@ -90,8 +90,8 @@ internal static class OutboxMessageClaimer {
             workerId,
             cancellationToken, allowedMessageIds)).ConfigureAwait(false);
 
-        if (reclaimedCount < 0) {
-            return new OutboxClaimBatch<TMessage>([], ReclaimedCount: 0);
+        if (reclaimedCount is null) {
+            return new OutboxClaimBatch<TMessage>([], ReclaimedCount: 0, pending);
         }
 
         IQueryable<TMessage> query = claimedQuery ?? messages;
@@ -100,10 +100,12 @@ internal static class OutboxMessageClaimer {
             .OrderBy(message => EF.Property<DateTime>(message, "CreatedOnUtc"))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
-        return new OutboxClaimBatch<TMessage>(claimed, reclaimedCount);
+        return new OutboxClaimBatch<TMessage>(claimed, reclaimedCount.Value);
     }
 
-    private static async Task<int> ExecuteClaimTransactionAsync(
+    private sealed record ClaimCandidate(Guid? Id, bool Reclaimed, DateTime? OldestCreatedOnUtc);
+
+    private static async Task<(int? ReclaimedCount, OutboxPendingSnapshot? Pending)> ExecuteClaimTransactionAsync(
         DbContext context,
         string tableName,
         int batchSize,
@@ -117,19 +119,30 @@ internal static class OutboxMessageClaimer {
             .ConfigureAwait(false);
         await using (transaction.ConfigureAwait(false)) {
 #pragma warning disable EF1002
-            IReadOnlyList<Guid> ids = await context.Database
-                .SqlQueryRaw<Guid>(
+            // Only an empty unscoped poll ends the batch. Return its pending-age sample with the same
+            // statement, including delayed and locked messages, without aggregating history per claim.
+            List<ClaimCandidate> candidates = await context.Database
+                .SqlQueryRaw<ClaimCandidate>(
                     $"""
-                    SELECT "Id" AS "Value"
-                    FROM {tableName}
-                    WHERE "ProcessedOnUtc" IS NULL
-                      AND "DeadLetteredOnUtc" IS NULL
-                      AND "NextAttemptOnUtc" <= @nowUtc
-                      AND ("LockedUntilUtc" IS NULL OR "LockedUntilUtc" <= @nowUtc)
-                      AND (@scopeAll OR "Id" = ANY(@allowedIds))
-                    ORDER BY "CreatedOnUtc"
-                    LIMIT @batchSize
-                    FOR UPDATE SKIP LOCKED
+                    WITH due AS MATERIALIZED (
+                        SELECT "Id", "LockedUntilUtc" IS NOT NULL AS "Reclaimed"
+                        FROM {tableName}
+                        WHERE "ProcessedOnUtc" IS NULL
+                          AND "DeadLetteredOnUtc" IS NULL
+                          AND "NextAttemptOnUtc" <= @nowUtc
+                          AND ("LockedUntilUtc" IS NULL OR "LockedUntilUtc" <= @nowUtc)
+                          AND (@scopeAll OR "Id" = ANY(@allowedIds))
+                        ORDER BY "CreatedOnUtc", "Id"
+                        LIMIT @batchSize
+                        FOR UPDATE SKIP LOCKED
+                    )
+                    SELECT "Id", "Reclaimed", NULL::timestamptz AS "OldestCreatedOnUtc" FROM due
+                    UNION ALL
+                    SELECT NULL::uuid, false, (
+                        SELECT MIN("CreatedOnUtc") FROM {tableName}
+                        WHERE "ProcessedOnUtc" IS NULL AND "DeadLetteredOnUtc" IS NULL
+                    )
+                    WHERE @scopeAll AND NOT EXISTS (SELECT 1 FROM due)
                     """,
                     new NpgsqlParameter<DateTime>("nowUtc", nowUtc),
                     new NpgsqlParameter<int>("batchSize", batchSize),
@@ -139,16 +152,13 @@ internal static class OutboxMessageClaimer {
                 .ConfigureAwait(false);
 #pragma warning restore EF1002
 
-            if (ids.Count == 0) {
-                await VerifiedTransactionCommit.CommitAsync(transaction, cancellationToken).ConfigureAwait(false);
-                return -1;
+            if (candidates.Count == 0 || candidates[0].Id is null) {
+                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                return (null, candidates.Count == 0 ? null : new OutboxPendingSnapshot(candidates[0].OldestCreatedOnUtc));
             }
 
-            int reclaimedCount = await CountReclaimedAsync(
-                context,
-                tableName,
-                ids,
-                cancellationToken).ConfigureAwait(false);
+            Guid[] ids = [.. candidates.Select(static candidate => candidate.Id!.Value)];
+            int reclaimedCount = candidates.Count(static candidate => candidate.Reclaimed);
 
 #pragma warning disable EF1002
             await context.Database
@@ -161,35 +171,15 @@ internal static class OutboxMessageClaimer {
                     [
                         new NpgsqlParameter<DateTime>("lockedUntilUtc", lockedUntilUtc),
                         new NpgsqlParameter<string>("workerId", workerId),
-                        new NpgsqlParameter<Guid[]>("ids", [.. ids]),
+                        new NpgsqlParameter<Guid[]>("ids", ids),
                     ],
                     cancellationToken)
                 .ConfigureAwait(false);
 #pragma warning restore EF1002
 
             await VerifiedTransactionCommit.CommitAsync(transaction, cancellationToken).ConfigureAwait(false);
-            return reclaimedCount;
+            return (reclaimedCount, null);
         }
-    }
-
-    private static async Task<int> CountReclaimedAsync(
-        DbContext context,
-        string tableName,
-        IReadOnlyCollection<Guid> ids,
-        CancellationToken cancellationToken) {
-#pragma warning disable EF1002
-        return await context.Database
-            .SqlQueryRaw<int>(
-                $"""
-                SELECT COUNT(*)::int AS "Value"
-                FROM {tableName}
-                WHERE "Id" = ANY(@ids)
-                  AND "LockedUntilUtc" IS NOT NULL
-                """,
-                new NpgsqlParameter<Guid[]>("ids", [.. ids]))
-            .SingleAsync(cancellationToken)
-            .ConfigureAwait(false);
-#pragma warning restore EF1002
     }
 
     private static string ValidateTableName(string tableName) =>

@@ -12,6 +12,15 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Favorites;
 
 public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFavoriteProductQuery {
+    public async Task<IReadOnlyDictionary<ProductId, Guid>> GetIdsByProductAsync(UserId userId, IReadOnlyCollection<ProductId> productIds, CancellationToken cancellationToken = default) {
+        if (productIds.Count == 0) { return new Dictionary<ProductId, Guid>(); }
+        ProductId[] ids = [.. productIds];
+        return await BuildFavoritesQuery(userId, search: null).AsNoTracking()
+            .Where(row => Enumerable.Contains(ids, row.ProductId))
+            .Select(row => new { row.ProductId, row.Id })
+            .ToDictionaryAsync(row => row.ProductId, row => row.Id.Value, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<FavoriteProductId>> GetAccessibleIdsAsync(
         UserId userId, FavoriteProductId? favoriteId = null,
         IReadOnlyCollection<ProductId>? sourceIds = null, CancellationToken cancellationToken = default) {

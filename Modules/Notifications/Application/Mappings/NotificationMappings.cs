@@ -7,6 +7,10 @@ using FoodDiary.Modules.Notifications.Domain.Entities;
 namespace FoodDiary.Modules.Notifications.Application.Mappings;
 
 public static class NotificationMappings {
+    public static IReadOnlyList<NotificationModel> ToFeed(
+        this IReadOnlyList<NotificationReadModel> notifications, INotificationTextRenderer renderer, string? language) =>
+        [.. notifications.Select(item => item.ToModel(renderer.RenderFromPayload(item.Type, item.PayloadJson, language)))];
+
     public static NotificationModel ToModel(this Notification notification, NotificationText notificationText) =>
         new(
             notification.Id.Value,

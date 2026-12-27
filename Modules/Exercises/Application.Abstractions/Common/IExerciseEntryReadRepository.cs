@@ -17,6 +17,12 @@ public interface IExerciseEntryReadRepository {
         DateTime dateTo,
         CancellationToken cancellationToken = default);
 
+    Task<(double Day, double Period)> GetCalorieTotalsAsync(
+        UserId userId,
+        DateTime dateFrom,
+        DateTime dateTo,
+        CancellationToken cancellationToken = default);
+
     Task<double> GetTotalCaloriesBurnedAsync(
         UserId userId,
         DateTime date,

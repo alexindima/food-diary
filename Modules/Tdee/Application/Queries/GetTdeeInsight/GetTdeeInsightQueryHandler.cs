@@ -8,13 +8,12 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Tdee.Application.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Tdee.Contracts.Queries.GetTdeeInsight;
-using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseEntries;
+using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalorieTotals;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Contracts.Models;
-using FoodDiary.Modules.Exercises.Contracts.Models;
 using FoodDiary.Modules.Tdee.Contracts.Models;
 using FoodDiary.Modules.Tdee.Application.Services;
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
@@ -29,7 +28,7 @@ public sealed class GetTdeeInsightQueryHandler(
     ICurrentUserAccessService currentUserAccessService,
     IUserLocalDayReader calendar)
     : IQueryHandler<GetTdeeInsightQuery, Result<TdeeInsightModel>> {
-    private const int AnalysisPeriodDays = 28;
+    private const int AnalysisPeriodDays = TdeeMeasurementSnapshot.AnalysisPeriodDays;
 
     public async Task<Result<TdeeInsightModel>> Handle(
         GetTdeeInsightQuery query,
@@ -64,16 +63,22 @@ public sealed class GetTdeeInsightQueryHandler(
             return Result.Failure<TdeeInsightModel>(Errors.Validation.Invalid(nameof(query.CurrentDate), "Date range is outside supported boundaries."));
         }
 
-        IReadOnlyList<WeightEntryModel> latestWeights = await sender.Send(
-            new ReadWeightEntriesQuery(UserId: userId, DateFrom: null, DateTo: today, Limit: 1, Descending: true), cancellationToken);
-        double? currentWeightKg = latestWeights.Count > 0 ? latestWeights[0].WeightKg : null;
+        TdeeMeasurementSnapshot? measurements = query.Measurements;
+        if (measurements is not null && (measurements.UserId != userId.Value || measurements.EndDate != calendarDate)) {
+            return Result.Failure<TdeeInsightModel>(Errors.Validation.Invalid(nameof(query.Measurements), "Measurements must match the user and selected date."));
+        }
+
+        IReadOnlyList<TdeeWeightSample> samples = measurements?.Weights ??
+            await ReadWeightsAsync(userId, periodStart, today, cancellationToken);
+        double? currentWeightKg = samples.Count == 0 ? null : samples[^1].WeightKg;
         Result<TdeeUserProfile> profileResult = await GetProfileAsync(userId, currentWeightKg, cancellationToken);
         if (profileResult.IsFailure) {
             return Result.Failure<TdeeInsightModel>(profileResult.Error);
         }
         TdeeUserProfile profile = profileResult.Value;
 
-        IReadOnlyList<WeightEntryModel> weights = await sender.Send(new ReadWeightEntriesQuery(UserId: userId, DateFrom: periodStart, DateTo: today, Limit: null, Descending: false), cancellationToken);
+        // A profile fallback before the window must not affect tracking or the adaptive estimate.
+        TdeeWeightSample[] weights = [.. samples.Where(sample => sample.Date >= periodStart && sample.Date <= today)];
         Result<IReadOnlyList<MealDailyCalories>> dailyCaloriesResult = await statisticsReadService.GetDailyCaloriesAsync(
             userId,
             nutritionStart,
@@ -83,13 +88,16 @@ public sealed class GetTdeeInsightQueryHandler(
             return Result.Failure<TdeeInsightModel>(dailyCaloriesResult.Error);
         }
 
-        IReadOnlyList<ExerciseEntryModel> exercises = await sender.Send(new ReadExerciseEntriesQuery(userId, periodStart, today), cancellationToken);
-
         double? bmr = profile.Bmr?.Value;
         double? estimatedTdee = profile.EstimatedTdee?.Value;
 
         IReadOnlyDictionary<DateTime, double> dailyCalories = ToDailyCalories(dailyCaloriesResult.Value);
-        AdaptiveTdeeResult adaptiveResult = TdeeCalculator.CalculateAdaptive(weights, dailyCalories, AnalysisPeriodDays, exercises);
+        double exerciseCalories = 0;
+        if (TdeeCalculator.HasSufficientData(weights, dailyCalories.Count, AnalysisPeriodDays)) {
+            exerciseCalories = measurements?.ExerciseCalories ??
+                (await sender.Send(new ReadExerciseCalorieTotalsQuery(userId, periodStart, today), cancellationToken)).Period;
+        }
+        AdaptiveTdeeResult adaptiveResult = TdeeCalculator.CalculateFromMeasurements(weights, dailyCalories, AnalysisPeriodDays, exerciseCalories);
 
         double? effectiveTdee = adaptiveResult.HasData ? adaptiveResult.AdaptiveTdee : estimatedTdee;
         double? suggestedTarget = effectiveTdee.HasValue
@@ -113,6 +121,17 @@ public sealed class GetTdeeInsightQueryHandler(
             Tracking: BuildTracking(calendarDate, periodStart, dailyCalories, weights)));
     }
 
+    private async Task<IReadOnlyList<TdeeWeightSample>> ReadWeightsAsync(
+        UserId userId, DateTime start, DateTime end, CancellationToken cancellationToken) {
+        IReadOnlyList<WeightEntryModel> entries = await sender.Send(
+            new ReadWeightEntriesQuery(userId, start, end, Limit: null, Descending: false), cancellationToken);
+        if (entries.Count == 0) {
+            entries = await sender.Send(
+                new ReadWeightEntriesQuery(userId, DateFrom: null, DateTo: end, Limit: 1, Descending: true), cancellationToken);
+        }
+        return [.. entries.Select(entry => new TdeeWeightSample(entry.Date, entry.WeightKg))];
+    }
+
     private static IReadOnlyDictionary<DateTime, double> ToDailyCalories(IReadOnlyList<MealDailyCalories> buckets) =>
         buckets
             .Where(static bucket => bucket.TotalCalories > 0)
@@ -122,14 +141,14 @@ public sealed class GetTdeeInsightQueryHandler(
         DateOnly endDate,
         DateTime periodStart,
         IReadOnlyDictionary<DateTime, double> dailyCalories,
-        IReadOnlyList<WeightEntryModel> weights) {
+        IReadOnlyList<TdeeWeightSample> weights) {
         // Both endpoints count. A 28-day span covers 29 calendar dates.
         bool[] nutritionDays = new bool[AnalysisPeriodDays + 1];
         int[] weightCounts = new int[nutritionDays.Length];
         for (int day = 0; day < nutritionDays.Length; day++) {
             nutritionDays[day] = dailyCalories.ContainsKey(periodStart.AddDays(day));
         }
-        foreach (WeightEntryModel weight in weights) {
+        foreach (TdeeWeightSample weight in weights) {
             int day = (weight.Date.Date - periodStart).Days;
             if (day >= 0 && day < weightCounts.Length) {
                 weightCounts[day]++;

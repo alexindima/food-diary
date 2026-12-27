@@ -745,6 +745,7 @@ public sealed class AdditionalPersistenceRepositoryIntegrationTests(PostgresData
             occurredAtUtc.AddDays(-1),
             occurredAtUtc.AddDays(1));
 
+        Assert.Equal(summary.Currencies, await repository.GetRevenueCurrenciesAsync(occurredAtUtc.AddDays(-1), occurredAtUtc.AddDays(1)));
         AdminBillingRevenueCurrencyReadModel usd = Assert.Single(summary.Currencies);
         Assert.Multiple(
             () => Assert.Equal(100m, usd.Gross),

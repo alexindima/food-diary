@@ -2,6 +2,8 @@ using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Testing;
 using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseCalories;
+using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseCalorieTotals;
+using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalorieTotals;
 using FoodDiary.Modules.Exercises.Application.Queries.ReadExerciseEntries;
 using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseEntries;
 using FoodDiary.Modules.Exercises.Domain.ValueObjects.Ids;
@@ -257,6 +259,23 @@ public class ExercisesFeatureTests {
     }
 
     [Fact]
+    public async Task ReadExerciseCalorieTotals_RespectsUserRangeAndDailySubset() {
+        var owner = UserId.New();
+        var day = new DateTime(2026, 4, 15, 0, 0, 0, DateTimeKind.Utc);
+        var repository = new InMemoryExerciseEntryRepository();
+        repository.Seed(ExerciseEntry.Create(owner, day.AddDays(-28), ExerciseType.Cardio, 15, 110));
+        repository.Seed(ExerciseEntry.Create(owner, day, ExerciseType.Cycling, 30, 210));
+        repository.Seed(ExerciseEntry.Create(owner, day.AddDays(-29), ExerciseType.Cardio, 20, 100));
+        repository.Seed(ExerciseEntry.Create(UserId.New(), day, ExerciseType.Cardio, 45, 330));
+        var handler = new ReadExerciseCalorieTotalsQueryHandler(repository);
+
+        ExerciseCalorieTotals totals = await handler.Handle(new ReadExerciseCalorieTotalsQuery(owner, day.AddDays(-28), day), CancellationToken.None);
+
+        Assert.Equal(210, totals.Day);
+        Assert.Equal(320, totals.Period);
+    }
+
+    [Fact]
     public async Task ExerciseEntryReadService_MapsReadModels() {
         var userId = UserId.New();
         var entry = ExerciseEntry.Create(userId, new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc), ExerciseType.Cycling, 45, 320, "Bike", "Outdoor");
@@ -328,6 +347,13 @@ public class ExercisesFeatureTests {
                     entry.DurationMinutes,
                     entry.CaloriesBurned,
                     entry.Notes))]);
+
+        public Task<(double Day, double Period)> GetCalorieTotalsAsync(
+            UserId userId, DateTime dateFrom, DateTime dateTo, CancellationToken cancellationToken = default) {
+            ExerciseEntry[] entries = [.. _entries.Where(entry => entry.UserId == userId && entry.Date >= dateFrom.Date && entry.Date <= dateTo.Date)];
+            return Task.FromResult((entries.Where(entry => entry.Date == dateTo.Date).Sum(entry => entry.CaloriesBurned),
+                entries.Sum(entry => entry.CaloriesBurned)));
+        }
 
         public Task<double> GetTotalCaloriesBurnedAsync(UserId userId, DateTime dateUtc, CancellationToken cancellationToken = default) => Task.FromResult(0.0);
 

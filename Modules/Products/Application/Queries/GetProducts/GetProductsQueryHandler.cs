@@ -13,8 +13,8 @@ using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Models;
-using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavoriteProductOverview;
+using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFavoriteProductIds;
+using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Products.Application.Queries.GetProducts;
 
@@ -60,15 +60,14 @@ public sealed class GetProductsQueryHandler(
                 query.HasImage) { Language = query.Language },
             cancellationToken);
 
-        FavoriteProductOverviewModel favorites = items.Count == 0
-            ? new([], [], 0)
-            : await sender.Send(new ReadFavoriteProductOverviewQuery(userId, [.. items.Select(product => product.Id)]), cancellationToken);
-        var favoritesByProductId = favorites.Items.ToDictionary(favorite => favorite.ProductId);
+        IReadOnlyDictionary<ProductId, Guid> favorites = items.Count == 0
+            ? new Dictionary<ProductId, Guid>()
+            : await sender.Send(new ReadFavoriteProductIdsQuery(userId, [.. items.Select(product => product.Id)]), cancellationToken);
         int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
         var response = new PagedResponse<ProductModel>(
             items.Select(product => {
-                FavoriteProductModel? favorite = favoritesByProductId.GetValueOrDefault(product.Id.Value);
-                return product.ToModel(favorite is not null, favorite?.Id);
+                bool isFavorite = favorites.TryGetValue(product.Id, out Guid favoriteId);
+                return product.ToModel(isFavorite, isFavorite ? favoriteId : null);
             }).ToList(),
             pageNumber,
             pageSize,

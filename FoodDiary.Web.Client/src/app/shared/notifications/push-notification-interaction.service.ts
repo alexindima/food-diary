@@ -159,8 +159,7 @@ export class PushNotificationInteractionService {
             changed = true;
         }
         if (changed && this.isCurrentSession(session)) {
-            this.notifications.fetchUnreadCount({ force: true, supersedePending: true });
-            this.notifications.notifyNotificationsChanged({ supersedePending: true });
+            this.notifications.notifyNotificationsChanged();
         }
     }
 

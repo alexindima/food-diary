@@ -1146,7 +1146,10 @@ it('keeps a newer dietologist acceptance when the initial profile overview finis
     // The current notification connection emits this service event when a dietologist accepts.
     TestBed.inject(NotificationService).notifyNotificationsChanged();
     TestBed.tick();
-    http.expectOne({ method: 'GET', url: environment.apiUrls.auth.replace('/auth', '/notifications') }).flush([]);
+    http.expectOne({ method: 'GET', url: environment.apiUrls.auth.replace('/auth', '/notifications/overview') }).flush({
+        items: [],
+        unreadCount: 0,
+    });
     router.detectChanges();
     const latest = await vi.waitFor(() => http.expectOne(relationshipRequest));
     latest.flush(acceptedInvitation);

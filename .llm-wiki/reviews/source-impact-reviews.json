@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "d271250b22ba8ad8e2e9f104eeea9ebf147db8555a2d285140826a9461752776",
-          "reviewReason": "The frontend SDK schema from master now includes StatisticsDayHttpResponse with calorie and macronutrient goals, waterGoalMl, waterMl and waterByTimeMl. The frontend still consumes its generated API contract."
+          "sha256": "eb8200e1ef7c6434c9e6cadfbc76d44120e5ad6f83e4ebe0ada4c9a46a47ff09",
+          "reviewReason": "Reviewed the generated user OpenAPI export. The new notification overview and optional statistics series switch use the existing SDK and HttpClient. The export also aligns the two sensitive cycle 403 formats with the existing common response convention. The SDK workflow and ownership documented here are unchanged."
         }
       ],
-      "reason": "The frontend SDK schema from master now includes StatisticsDayHttpResponse with calorie and macronutrient goals, waterGoalMl, waterMl and waterByTimeMl. The frontend still consumes its generated API contract.",
-      "baseRef": "6bccb8bd68",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T05:02:28.754494Z"
+      "reason": "Reviewed the generated user OpenAPI export. The new notification overview and optional statistics series switch use the existing SDK and HttpClient. The export also aligns the two sensitive cycle 403 formats with the existing common response convention. The SDK workflow and ownership documented here are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "4de60d86b09c54f2647493a3458f2cc7d27c333e",
+      "reviewedAtUtc": "2026-12-27T20:00:52.6732852Z"
     },
     {
       "pageId": "module.mail-services",
@@ -627,14 +627,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "457a07246fe7a050a36ad3aa10fe123a7d59231b7b97d474f4b53cab94fab3b8",
-          "reviewReason": "Retained the statistics summary schema and snapshot from master. Its daily target, time-band water and meal type fields correspond to the new trend view. Diary-summary retains its separate one-week data contract."
+          "sha256": "89d7bb7063e2f20b4e0cb257db0421edeebc6fd3a7c3acb9d6844c675e465c74",
+          "reviewReason": "The notification overview route and response and the optional IncludeBodyMetrics parameter extend the snapshot without new required headers or preconditions. Existing notification operations and the default statistics response remain compatible. The comparison policy still applies."
         }
       ],
-      "reason": "Retained the statistics summary schema and snapshot from master. Its daily target, time-band water and meal type fields correspond to the new trend view. Diary-summary retains its separate one-week data contract.",
-      "baseRef": "6bccb8bd68",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T05:02:30.4601573Z"
+      "reason": "The notification overview route and response and the optional IncludeBodyMetrics parameter extend the snapshot without new required headers or preconditions. Existing notification operations and the default statistics response remain compatible. The comparison policy still applies.",
+      "baseRef": "HEAD",
+      "gitHead": "4de60d86b09c54f2647493a3458f2cc7d27c333e",
+      "reviewedAtUtc": "2026-12-27T20:00:53.8781302Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

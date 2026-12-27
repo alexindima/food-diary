@@ -67,6 +67,25 @@ internal sealed class ExerciseEntryRepository(DbSet<ExerciseEntry> entries) : IE
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<(double Day, double Period)> GetCalorieTotalsAsync(
+        UserId userId,
+        DateTime dateFrom,
+        DateTime dateTo,
+        CancellationToken cancellationToken = default) {
+        DateTime start = dateFrom.Date;
+        DateTime end = dateTo.Date;
+        var totals = await entries
+            .AsNoTracking()
+            .Where(entry => entry.UserId == userId && entry.Date >= start && entry.Date <= end)
+            .GroupBy(_ => 1)
+            .Select(group => new {
+                Day = group.Sum(entry => entry.Date == end ? entry.CaloriesBurned : 0d),
+                Period = group.Sum(entry => entry.CaloriesBurned),
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        return (totals?.Day ?? 0d, totals?.Period ?? 0d);
+    }
+
     public async Task<double> GetTotalCaloriesBurnedAsync(
         UserId userId,
         DateTime date,

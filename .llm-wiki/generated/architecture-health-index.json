@@ -13,8 +13,8 @@
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
     "componentsWithoutDirectSpecs": 208,
-    "criticalSymbolsWithoutTestReferences": 60,
-    "explicitDebtMarkers": 13
+    "criticalSymbolsWithoutTestReferences": 61,
+    "explicitDebtMarkers": 12
   },
   "projectDependencyViolations": [],
   "unusedProjectAllowances": [],
@@ -9045,6 +9045,16 @@
       "coveredThrough": []
     },
     {
+      "name": "ReadFavoriteProductIdsQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Favorites/Application/FavoriteProducts/Queries/ReadFavoriteProductIds/ReadFavoriteProductIdsQueryHandler.cs",
+      "line": 8,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
       "name": "BeginTelegramMiniAppCommandValidator",
       "role": "Validator",
       "path": "Modules/Identity/Application/Authentication/Commands/BeginTelegramMiniApp/BeginTelegramMiniAppCommandValidator.cs",
@@ -9328,17 +9338,12 @@
     },
     {
       "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxMessageClaimer.cs",
-      "line": 119,
+      "line": 121,
       "marker": "#pragma warning disable"
     },
     {
       "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxMessageClaimer.cs",
-      "line": 153,
-      "marker": "#pragma warning disable"
-    },
-    {
-      "path": "Shared/FoodDiary.Outbox.Infrastructure/Persistence/OutboxMessageClaimer.cs",
-      "line": 180,
+      "line": 163,
       "marker": "#pragma warning disable"
     }
   ]

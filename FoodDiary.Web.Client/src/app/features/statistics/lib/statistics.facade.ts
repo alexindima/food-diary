@@ -112,7 +112,7 @@ export class StatisticsFacade {
         params: () => (this.isLoading() ? undefined : (this.statisticsRequest.data() ?? undefined)),
         stream: ({ params }) =>
             this.statisticsService
-                .getSummary(buildStatisticsSummaryRequest(shiftPeriod(params.range, -1), params.zone))
+                .getSummary({ ...buildStatisticsSummaryRequest(shiftPeriod(params.range, -1), params.zone), includeBodyMetrics: false })
                 .pipe(map(summary => ({ id: params.id, summary }))),
     });
     private readonly previousSummary = computed(() => {

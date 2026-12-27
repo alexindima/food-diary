@@ -12,6 +12,7 @@ namespace FoodDiary.Modules.Identity.Infrastructure.Persistence.Authentication;
 public sealed class TelegramOperationStore(IdentityDbContext context, IDataProtectionProvider protectionProvider,
     TimeProvider timeProvider, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, IMemoryCache? maintenanceCache = null) : ITelegramOperationStore {
     private static readonly TimeSpan LegacySweepInterval = TimeSpan.FromMinutes(1);
+    private const int LegacySweepBatchSize = 100;
     private const int MaximumPayloadBytes = 32768;
     private readonly IDataProtector _protector = protectionProvider.CreateProtector("FoodDiary.Telegram.Operations.v1");
 
@@ -40,18 +41,29 @@ public sealed class TelegramOperationStore(IdentityDbContext context, IDataProte
             string.Equals(record.PayloadHash, hash, StringComparison.Ordinal) ? new TelegramOperationId(record.Id) : null;
     }
 
-    public async Task<IReadOnlyList<TelegramOperationId>> ListReadyAsync(long botId, CancellationToken cancellationToken) {
+    public async Task<TelegramReadyOperations> ListReadyAsync(long botId, CancellationToken cancellationToken) {
         if (synchronizeTransactionAsync is not null) {
             await synchronizeTransactionAsync(cancellationToken);
         }
-        await ClearCompletedContentAsync(botId, cancellationToken);
+        bool fullSweep = await ClearCompletedContentAsync(botId, cancellationToken);
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
-        List<Guid> ids = await context.Set<TelegramOperation>().AsNoTracking()
-            .Where(item => item.BotId == botId && !item.Completed && item.NextAttemptAtUtc <= now &&
+        IQueryable<TelegramOperation> pending = context.Set<TelegramOperation>().AsNoTracking()
+            .Where(item => item.BotId == botId && !item.Completed);
+        var ready = pending.Where(item => item.NextAttemptAtUtc <= now &&
                 (item.LeaseExpiresAtUtc == null || item.LeaseExpiresAtUtc <= now))
             .OrderBy(item => item.NextAttemptAtUtc).ThenBy(item => item.Id).Take(50)
-            .Select(item => item.Id).ToListAsync(cancellationToken);
-        return ids.Select(id => new TelegramOperationId(id)).ToArray();
+            .Select(item => new { item.Id, item.NextAttemptAtUtc, Ready = true });
+        // Probe the first pending timestamp in the same statement. Deferred and leased rows
+        // keep polling fast without sorting the entire backlog or taking a ready slot.
+        var probe = pending.OrderBy(item => item.NextAttemptAtUtc).Take(1)
+            .Select(item => new { item.Id, item.NextAttemptAtUtc, Ready = false });
+        var page = await ready.Concat(probe)
+            .OrderBy(item => item.NextAttemptAtUtc).ThenBy(item => item.Id)
+            .Select(item => new { item.Id, item.Ready })
+            .ToListAsync(cancellationToken);
+        return new TelegramReadyOperations(
+            [.. page.Where(item => item.Ready).Select(item => new TelegramOperationId(item.Id))],
+            IsIdle: !fullSweep && page.Count == 0);
     }
 
     public async Task<TelegramOperationLease?> AcquireAsync(long botId, TelegramOperationId operationId, CancellationToken cancellationToken) {
@@ -165,14 +177,14 @@ public sealed class TelegramOperationStore(IdentityDbContext context, IDataProte
                 .SetProperty(item => item.LeaseId, (Guid?)null).SetProperty(item => item.LeaseExpiresAtUtc, (DateTime?)null), cancellationToken);
     }
 
-    private async Task ClearCompletedContentAsync(long botId, CancellationToken cancellationToken) {
+    private async Task<bool> ClearCompletedContentAsync(long botId, CancellationToken cancellationToken) {
         // Only throttle empty legacy sweeps. Terminal writes erase content immediately, and a
         // backlog continues draining on each poll. Never cache ready IDs or lease state.
         (Type Store, long BotId) key = (typeof(TelegramOperationStore), botId);
         DateTimeOffset now = timeProvider.GetUtcNow();
         if (maintenanceCache is not null && maintenanceCache.TryGetValue(key, out DateTimeOffset lastEmpty) &&
             now >= lastEmpty && now - lastEmpty < LegacySweepInterval) {
-            return;
+            return false;
         }
 
         // Keep the deduplication identity; only terminal private content is no longer needed.
@@ -180,15 +192,17 @@ public sealed class TelegramOperationStore(IdentityDbContext context, IDataProte
         List<Guid> ids = await context.Set<TelegramOperation>().AsNoTracking()
             .Where(item => item.BotId == botId && item.Completed &&
                 (item.ProtectedPayload != string.Empty || item.ProtectedCheckpoint != null))
-            .OrderBy(item => item.Id).Take(100).Select(item => item.Id)
+            .OrderBy(item => item.Id).Take(LegacySweepBatchSize).Select(item => item.Id)
             .ToListAsync(cancellationToken);
         if (ids.Count == 0) {
             maintenanceCache?.Set(key, now, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = LegacySweepInterval, Size = 1 });
-            return;
+            return false;
         }
         await context.Set<TelegramOperation>().Where(item => item.BotId == botId && item.Completed && ids.Contains(item.Id))
             .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.ProtectedPayload, string.Empty)
                 .SetProperty(item => item.ProtectedCheckpoint, (string?)null), cancellationToken);
+        // A full sweep may have left more terminal content to erase. Keep the short cadence.
+        return ids.Count == LegacySweepBatchSize;
     }
 
     public async Task CancelOperationAsync(long botId, TelegramOperationId operationId, CancellationToken cancellationToken) {

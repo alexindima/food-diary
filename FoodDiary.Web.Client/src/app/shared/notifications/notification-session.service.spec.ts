@@ -47,13 +47,12 @@ describe('NotificationService session isolation', () => {
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const count = http.expectOne(`${baseUrl}/unread-count`);
-        const feed = http.expectOne(baseUrl);
+        http.expectNone(`${baseUrl}/unread-count`);
+        const feed = http.expectOne(`${baseUrl}/overview`);
 
         sessions.notifySessionEnded();
         authenticated.set(false);
         TestBed.tick();
-        expect(count.cancelled).toBe(true);
         expect(feed.cancelled).toBe(true);
 
         expect(service.unreadCount()).toBe(0);
@@ -67,16 +66,13 @@ describe('NotificationService session isolation', () => {
         service.fetchUnreadCount();
         service.refreshNotifications();
         TestBed.tick();
-        const oldCount = http.expectOne(`${baseUrl}/unread-count`);
-        const oldFeed = http.expectOne(baseUrl);
+        const oldFeed = http.expectOne(`${baseUrl}/overview`);
 
         userId.set('user-b');
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const currentCount = http.expectOne(`${baseUrl}/unread-count`);
-        const currentFeed = http.expectOne(baseUrl);
-        expect(oldCount.cancelled).toBe(true);
+        const currentFeed = http.expectOne(`${baseUrl}/overview`);
         expect(oldFeed.cancelled).toBe(true);
         expect(service.notificationsLoading()).toBe(true);
         expect(service.notifications()).toEqual([]);
@@ -85,10 +81,9 @@ describe('NotificationService session isolation', () => {
         service.refreshNotifications();
         TestBed.tick();
         http.expectNone(`${baseUrl}/unread-count`);
-        http.expectNone(baseUrl);
+        http.expectNone(`${baseUrl}/overview`);
 
-        currentCount.flush({ count: SECOND_COUNT });
-        currentFeed.flush([notification('current')]);
+        currentFeed.flush({ items: [notification('current')], unreadCount: SECOND_COUNT });
         expect(service.unreadCount()).toBe(SECOND_COUNT);
         expect(service.notifications().map(item => item.title)).toEqual(['current']);
         expect(service.notificationsLoading()).toBe(false);
@@ -118,23 +113,23 @@ describe('NotificationService session generations', () => {
     it('resets the feed when impersonation starts and prevents its late response after impersonation ends', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        http.expectOne(baseUrl).flush([notification('normal')]);
+        http.expectOne(`${baseUrl}/overview`).flush({ items: [notification('normal')], unreadCount: 1 });
         impersonating.set(true);
         TestBed.tick();
         expect(service.notificationsRequested()).toBe(false);
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const impersonated = http.expectOne(baseUrl);
+        const impersonated = http.expectOne(`${baseUrl}/overview`);
         expect(service.notifications()).toEqual([]);
 
         impersonating.set(false);
         TestBed.tick();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        const current = http.expectOne(baseUrl);
+        const current = http.expectOne(`${baseUrl}/overview`);
         expect(impersonated.cancelled).toBe(true);
         expect(service.notificationsLoading()).toBe(true);
-        current.flush([notification('normal again')]);
+        current.flush({ items: [notification('normal again')], unreadCount: 1 });
         expect(service.notifications().map(item => item.title)).toEqual(['normal again']);
     });
 
@@ -157,7 +152,7 @@ describe('NotificationService background refresh', () => {
         http.expectOne(`${baseUrl}/unread-count`).flush({ count: FIRST_COUNT });
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        http.expectOne(baseUrl).flush([notification('retained')]);
+        http.expectOne(`${baseUrl}/overview`).flush({ items: [notification('retained')], unreadCount: FIRST_COUNT });
         await waitForAsyncTasksAsync();
 
         service.fetchUnreadCount({ force: true });
@@ -165,8 +160,7 @@ describe('NotificationService background refresh', () => {
         service.fetchUnreadCount({ force: true });
         service.refreshNotifications();
         TestBed.tick();
-        http.expectOne(`${baseUrl}/unread-count`).flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'unavailable' });
-        http.expectOne(baseUrl).flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'unavailable' });
+        http.expectOne(`${baseUrl}/overview`).flush(null, { status: HttpStatusCode.InternalServerError, statusText: 'unavailable' });
 
         expect(service.unreadCount()).toBe(FIRST_COUNT);
         expect(service.notifications().map(item => item.title)).toEqual(['retained']);
@@ -176,8 +170,7 @@ describe('NotificationService background refresh', () => {
         service.fetchUnreadCount({ force: true });
         service.refreshNotifications();
         TestBed.tick();
-        http.expectOne(`${baseUrl}/unread-count`).flush({ count: SECOND_COUNT });
-        http.expectOne(baseUrl).flush([notification('recovered')]);
+        http.expectOne(`${baseUrl}/overview`).flush({ items: [notification('recovered')], unreadCount: SECOND_COUNT });
         expect(service.unreadCount()).toBe(SECOND_COUNT);
         expect(service.notifications().map(item => item.title)).toEqual(['recovered']);
     });

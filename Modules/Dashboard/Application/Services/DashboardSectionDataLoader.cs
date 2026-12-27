@@ -1,5 +1,7 @@
 using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalories;
+using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalorieTotals;
+using FoodDiary.Modules.Exercises.Contracts.Models;
 using FoodDiary.Modules.Fasting.Contracts.Queries.ReadCurrentFasting;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
@@ -97,7 +99,11 @@ internal sealed class DashboardSectionDataLoader(
             if (LocalCalendar.DateAt(dayStart, timeZone) != date || dayEndExclusive <= dayEndStart) {
                 return Result.Failure<DashboardBuildContext>(Errors.Validation.Invalid(nameof(request.Date), "Calendar day does not exist in this time zone."));
             }
-            calendar = new DashboardCalendarRange(normalizedDate, normalizedDateTo, trendDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), timeZone);
+            calendar = new DashboardCalendarRange(normalizedDate, normalizedDateTo, trendDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), timeZone) {
+                AnalysisDateFrom = (request.Sections ?? DashboardSnapshotSections.All).IncludeTdee &&
+                    TemporalRangePolicy.TryAddDays(normalizedDate, -TdeeMeasurementSnapshot.AnalysisPeriodDays, out DateTime start)
+                    ? start : null,
+            };
         } catch (ArgumentOutOfRangeException) {
             return Result.Failure<DashboardBuildContext>(Errors.Validation.Invalid(nameof(request.Date), "Date range is outside supported boundaries."));
         }
@@ -181,20 +187,37 @@ internal sealed class DashboardSectionDataLoader(
             ? sender.Send(new ReadCurrentFastingQuery(context.UserId), cancellationToken)
             : Task.FromResult<FastingSessionModel?>(null);
 
-    public Task<double> LoadCaloriesBurnedAsync(
+    public async Task<ExerciseCalorieTotals> LoadCaloriesBurnedAsync(
         DashboardBuildContext context,
-        CancellationToken cancellationToken) =>
-        context.Sections.IncludeExercise
-            ? sender.Send(new ReadExerciseCaloriesQuery(context.UserId, context.Calendar.Date), cancellationToken)
-            : Task.FromResult(0d);
+        CancellationToken cancellationToken) {
+        if (!context.Sections.IncludeExercise) {
+            return default;
+        }
+        if (context.Calendar.AnalysisDateFrom is { } start) {
+            return await sender.Send(new ReadExerciseCalorieTotalsQuery(context.UserId, start, context.Calendar.Date), cancellationToken);
+        }
+        double day = await sender.Send(new ReadExerciseCaloriesQuery(context.UserId, context.Calendar.Date), cancellationToken);
+        return new ExerciseCalorieTotals(day, day);
+    }
 
     public async Task<Result<TdeeInsightModel>?> LoadTdeeAsync(
         DashboardSnapshotRequest request,
         DashboardBuildContext context,
+        DashboardBodyReadModel body,
+        ExerciseCalorieTotals exercise,
         CancellationToken cancellationToken) {
-        return context.Sections.IncludeTdee
-            ? await sender.Send(new GetTdeeInsightQuery(request.UserId, DateOnly.FromDateTime(context.Calendar.Date), request.TimeZoneId, request.TimeZoneOffsetMinutes), cancellationToken)
-            : null;
+        if (!context.Sections.IncludeTdee) {
+            return null;
+        }
+
+        var day = DateOnly.FromDateTime(context.Calendar.Date);
+        var query = new GetTdeeInsightQuery(request.UserId, day, request.TimeZoneId, request.TimeZoneOffsetMinutes) {
+            Measurements = new TdeeMeasurementSnapshot(context.UserId.Value, day,
+                context.Sections.IncludeWeight && body.AnalysisWeights is { } weights
+                    ? [.. weights.Select(point => new TdeeWeightSample(point.Date, point.WeightKg))] : null,
+                context.Sections.IncludeExercise ? exercise.Period : null),
+        };
+        return await sender.Send(query, cancellationToken);
     }
 
     public async Task<Result<CycleModel?>?> LoadCycleAsync(

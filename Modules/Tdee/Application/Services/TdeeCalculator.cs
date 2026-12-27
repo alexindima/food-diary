@@ -18,30 +18,33 @@ public static class TdeeCalculator {
         IReadOnlyDictionary<DateTime, double> dailyCalories,
         int periodDays,
         IReadOnlyList<ExerciseEntryModel>? exerciseEntries = null) {
-        return CalculateAdaptiveCore(
-            [.. weightEntries.Select(entry => new WeightSample(entry.Date, entry.WeightKg))],
+        return CalculateFromMeasurements(
+            [.. weightEntries.OrderBy(entry => entry.Date).Select(entry => new TdeeWeightSample(entry.Date, entry.WeightKg))],
             dailyCalories,
             periodDays,
-            exerciseEntries?.Select(entry => new ExerciseSample(entry.CaloriesBurned)).ToArray());
+            exerciseEntries?.Sum(entry => entry.CaloriesBurned) ?? 0d);
     }
 
-    private static AdaptiveTdeeResult CalculateAdaptiveCore(
-        IReadOnlyList<WeightSample> weightEntries,
+    internal static bool HasSufficientData(
+        IReadOnlyList<TdeeWeightSample> sortedWeights,
+        int daysWithCalories,
+        int periodDays) =>
+        sortedWeights.Count >= MinWeightEntries && periodDays >= MinDaysForAdaptive &&
+        daysWithCalories >= MinDaysForAdaptive &&
+        (sortedWeights[^1].Date - sortedWeights[0].Date).TotalDays >= MinDaysForAdaptive;
+
+    internal static AdaptiveTdeeResult CalculateFromMeasurements(
+        IReadOnlyList<TdeeWeightSample> sortedWeights,
         IReadOnlyDictionary<DateTime, double> dailyCalories,
         int periodDays,
-        IReadOnlyList<ExerciseSample>? exerciseEntries) {
-        var sortedWeights = weightEntries.OrderBy(static w => w.Date).ToList();
-        if (sortedWeights.Count < MinWeightEntries || periodDays < MinDaysForAdaptive) {
-            return AdaptiveTdeeResult.InsufficientData.Instance;
-        }
-
+        double totalExerciseCalories) {
         int daysWithCalories = dailyCalories.Count;
-        if (daysWithCalories < MinDaysForAdaptive) {
+        if (!HasSufficientData(sortedWeights, daysWithCalories, periodDays)) {
             return AdaptiveTdeeResult.InsufficientData.Instance;
         }
 
         double avgDailyIntake = dailyCalories.Values.Average();
-        double avgDailyExercise = CalculateAvgDailyExercise(exerciseEntries, dailyCalories.Count);
+        double avgDailyExercise = totalExerciseCalories / daysWithCalories;
 
         double smoothedStart = GetEmaWeight(sortedWeights, fromStart: true);
         double smoothedEnd = GetEmaWeight(sortedWeights, fromStart: false);
@@ -49,9 +52,6 @@ public static class TdeeCalculator {
         DateTime firstDate = sortedWeights[0].Date;
         DateTime lastDate = sortedWeights[^1].Date;
         double actualDays = (lastDate - firstDate).TotalDays;
-        if (actualDays < MinDaysForAdaptive) {
-            return AdaptiveTdeeResult.InsufficientData.Instance;
-        }
 
         double weightChange = smoothedEnd - smoothedStart;
         double weightChangePerDay = weightChange / actualDays;
@@ -129,24 +129,13 @@ public static class TdeeCalculator {
         };
     }
 
-    private static double CalculateAvgDailyExercise(
-        IReadOnlyList<ExerciseSample>? exerciseEntries,
-        int daysWithCalories) {
-        if (exerciseEntries is null || exerciseEntries.Count == 0 || daysWithCalories <= 0) {
-            return 0;
-        }
-
-        double totalBurned = exerciseEntries.Sum(e => e.CaloriesBurned);
-        return totalBurned / daysWithCalories;
-    }
-
     /// <summary>
     /// Exponential Moving Average weight smoothing.
     /// When fromStart=true, runs EMA forward and returns the value at the midpoint.
     /// When fromStart=false, runs EMA backward (from end) and returns the value at the midpoint.
     /// This gives a smoothed estimate of weight at the beginning and end of the period.
     /// </summary>
-    private static double GetEmaWeight(IReadOnlyList<WeightSample> sorted, bool fromStart) {
+    private static double GetEmaWeight(IReadOnlyList<TdeeWeightSample> sorted, bool fromStart) {
         // Keep distinct endpoints even at the minimum of three measurements.
         int half = sorted.Count / 2;
         if (fromStart) {
@@ -176,8 +165,4 @@ public static class TdeeCalculator {
             _ => TdeeConfidence.Low,
         };
     }
-
-    private sealed record WeightSample(DateTime Date, double WeightKg);
-
-    private sealed record ExerciseSample(double CaloriesBurned);
 }

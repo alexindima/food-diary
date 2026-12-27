@@ -9,4 +9,5 @@ public sealed record GetStatisticsSummaryHttpQuery(
     [OpenApiNumericRange(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumQuantizationDays)] int QuantizationDays = 1,
     DateOnly? BodyDateFrom = null,
     DateOnly? BodyDateTo = null,
-    [MaxLength(100)] string? TimeZoneId = null);
+    [MaxLength(100)] string? TimeZoneId = null,
+    bool IncludeBodyMetrics = true);
