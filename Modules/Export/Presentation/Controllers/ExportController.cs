@@ -61,7 +61,6 @@ public sealed class ExportController(ISender mediator) : AuthorizedController(me
     [HttpPost("cycle/sensitive/code")]
     [ProducesResponseType<CycleExportCodeHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]
     [ProducesApiErrorResponse(StatusCodes.Status502BadGateway)]
@@ -78,7 +77,6 @@ public sealed class ExportController(ISender mediator) : AuthorizedController(me
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]
     [EnableRateLimiting(PresentationPolicyNames.SecretVerificationRateLimitPolicyName)]
-    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [BlockImpersonatedAccess]
     public Task<IActionResult> ExportSensitiveCycle(
