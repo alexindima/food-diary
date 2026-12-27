@@ -370,8 +370,8 @@
         },
         {
           "path": "docs/adr/README.md",
-          "sha256": "ec77cbc10baa2b6e63317d742e8ec0d22e85f6184171445eaf3fa0877b812c7c",
-          "reviewReason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged."
+          "sha256": "01a57fbf44980aea405c1ca44058d5c10a1e7b6a273d91945e7934e182a0bacb",
+          "reviewReason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged."
         },
         {
           "path": "docs/README.md",
@@ -379,10 +379,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Optional pseudonymous usefulness events stay in the common Git directory. They do not alter the source of truth, compiled pages or knowledge model.",
+      "reason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:06:19.3239535Z"
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T03:32:27.9187988Z"
     },
     {
       "pageId": "system.quality-index",
@@ -963,14 +963,14 @@
       "sources": [
         {
           "path": "docs/adr/README.md",
-          "sha256": "ec77cbc10baa2b6e63317d742e8ec0d22e85f6184171445eaf3fa0877b812c7c",
-          "reviewReason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged."
+          "sha256": "01a57fbf44980aea405c1ca44058d5c10a1e7b6a273d91945e7934e182a0bacb",
+          "reviewReason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged."
         }
       ],
-      "reason": "The ADR catalog adds the MailRelay production decision as proposed, keeping 0057 intact for Job Manager. ADR authority, lookup and proposal rules are unchanged.",
+      "reason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:24.3241294Z"
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T03:32:28.7583072Z"
     },
     {
       "pageId": "workflow-dependency-rollout",
@@ -2128,6 +2128,11 @@
       "pageSha256": "fecc8d89a51c48ef1d96d15b21a8eb380990e2b8a5ae8b43274f3a1abd778ab1",
       "sources": [
         {
+          "path": ".llm-wiki/generated/repository-catalog.json",
+          "sha256": "eddc69db436901366b71a6726143eb63d507f548c2931a3c4a59a6a9b61ac634",
+          "reviewReason": "The documentation inventory adds ADR 0069 and its weekly AI nutrition plan. The route catalog, query ranking, project inventory and context lookup behavior are unchanged."
+        },
+        {
           "path": ".llm-wiki/policies/context-search-ranking.json",
           "sha256": "eb1d73953b8ca08033792c052a4185e11a38d02ca7d242091e7e36ff716cfbd5",
           "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
@@ -2148,10 +2153,10 @@
           "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
         }
       ],
-      "reason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply.",
+      "reason": "The documentation inventory adds ADR 0069 and its weekly AI nutrition plan. The route catalog, query ranking, project inventory and context lookup behavior are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:44:26.1155573Z"
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T03:41:35.0434979Z"
     },
     {
       "pageId": "workflow.review-diff",

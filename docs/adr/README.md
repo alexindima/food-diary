@@ -100,3 +100,4 @@ Architecture Decision Records (ADRs) capture significant decisions that constrai
 - [0066. Ownership and replay across asynchronous operations](0066-ownership-and-replay.md) (Proposed)
 - [0067. Durable ownership and message lifecycle](0067-durable-ownership-and-message-lifecycle.md) (Proposed)
 - [0068. Production MailRelay crash capture](0068-production-mailrelay-diagnostics.md) (Proposed)
+- [0069. Weekly AI nutrition analysis and the trial report](0069-weekly-ai-nutrition-analysis.md) (Proposed)
