@@ -319,8 +319,9 @@ rollout instant. A rolling restart can leave requests in flight until the old wo
 
 | Setting | Effect |
 | --- | --- |
-| `AllEligibleUsers` | Defaults to false. Set true only after pilot review. Account, period, consent and budget rules still apply. |
-| `PilotUserIds` | Deployment-only list of account UUIDs while broad rollout is false. Empty admits nobody. Never commit a real list. It restricts new reservations, existing claims and delivery. It does not filter owner history. |
+| `EnabledFromUtc` | Original UTC deployment instant. Null disables the feature. |
+| `PilotFromUtc` | Deployment-only map from canonical UUID strings to first admission instants in UTC. Empty admits nobody to the pilot. Preserve original dates across pauses. |
+| `AllEligibleUsers` and `AllEligibleFromUtc` | Both the flag and the public start instant are required. Retain earlier pilot entries for recovery. A closed period must end strictly after admission. Existing claims and deliveries also require active membership. History remains owner-only. |
 | `SchedulerEnabled` | Discover periods and reserve eligible rights every five minutes. No provider calls in this job. |
 | `ProcessingEnabled` | Claim and recover every minute. A disabled processor cannot start new weekly token counts or generations. |
 | `NotificationEnabled` | Stage due notices every five minutes. Disabled or out-of-pilot weekly pushes are deferred for 15 minutes and checked again on each device. Other notification types continue. |
@@ -330,7 +331,7 @@ rollout instant. A rolling restart can leave requests in flight until the old wo
 2. Configure the timestamp and consenting test accounts. Enable only the scheduler. Compare
    the reserved trial periods, local weekly closes, linked reports and 06:00–09:00 slots with
    the expected cohort. Confirm zero weekly provider calls. Inspect pending work before widening
-   the cohort because the scheduler catches up from the original timestamp.
+   the cohort. Recovery starts at the later of deployment and individual admission.
 3. Enable processing for the pilot and inspect AI Monitoring. Enable notifications after verifying
    completed reports. Confirm one feed item per report, opt-in push only, and no duplicate on replay.
    Review the [pilot checklist](plans/weekly-nutrition-ai-analysis-plan.md#этап-8-проверки-и-выпуск)
@@ -344,6 +345,16 @@ rollout instant. A rolling restart can leave requests in flight until the old wo
    provider records. Do not clear reservations, change attempt counters or replay a batch manually.
    Restore a small cohort first. Check queue age, duplicate notices, provider usage and 429s before
    expanding. Review uncertain external effects individually.
+
+Each five-minute scan covers trials, the two latest weekly closes and a rotating
+pair of historical weeks. A skipped slot recurs. A user with more than 128 changes
+in the requested window raises `coverage_limit` without blocking other accounts.
+The owner can download the displayed report as JSON. `DELETE /api/v1/weekly-check-in/analyses/{reportId}`
+erases saved facts, report, input fingerprint and pending delivery. A cancelled
+period key prevents regeneration. Generic notification links then return 404.
+Before enabling processing, verify the active English template matches `weekly-v2`.
+A circuit breaker refusal uses the normal retry delay after quota release. A diary
+edit on retry terminates the run as `input_changed` without a new generation.
 
 ## Dashboard logical extraction
 

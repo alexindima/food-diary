@@ -46,12 +46,13 @@ infrastructure remain authoritative.
 JobManager registers three UTC Hangfire ticks. The `WeeklyNutritionAnalysis`
 configuration section controls them independently. Set `EnabledFromUtc` to the
 rollout instant before enabling generation. All three switches default to off.
-Configure the same scope on JobManager and Web.Api. An empty `PilotUserIds` list
-admits nobody unless `AllEligibleUsers` is explicitly enabled. The cohort
+Configure the same scope on JobManager and Web.Api. An empty `PilotFromUtc` map
+admits nobody unless `AllEligibleUsers` and `AllEligibleFromUtc` enable public
+access. Keep earlier individual admission dates to recover missed pilot closes. The cohort
 restricts reservations, claims and delivery, while existing owner history remains
 readable. See the [rollout and recovery steps](../../docs/BACKEND_MODULE_MAP.md#weekly-analysis-rollout-and-recovery).
 
-- `SchedulerEnabled` scans earned periods every five minutes. Paid reports
+- `SchedulerEnabled` scans trials, the two latest closes and up to two rotating older closes every five minutes. Paid reports
   receive stable Monday slots between 06:00 and 09:00 in the saved time zone.
   Trial reports become eligible at the original trial expiry.
 - `ProcessingEnabled` drains due reports every minute. PostgreSQL admits up to

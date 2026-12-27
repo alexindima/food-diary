@@ -52,7 +52,9 @@ bounds. Use half-open intervals. A trial alone earns one report for the exact
 interval from trial start to expiry. Do not align it to Mondays. Resolve any
 overlap with a paid report before dispatch and retain the winning identity
 across retries. Capture coverage durably so a missed scheduler run can be
-recovered from historical facts.
+recovered from historical facts. Track admission per pilot member and separately
+for public rollout. Never backfill a period that ended before or at admission.
+A trial takes precedence when it covers at least four full local days of a paid week.
 
 A worker may consume only that specific entitlement with the corresponding
 budget. An expired trial cannot authorize unrelated requests. A subscription
@@ -67,13 +69,23 @@ before every external attempt, including token counting. Withdrawal stops
 pending transfers. Suppress publication if authorization is withdrawn during
 a call. Push permission is independent.
 
+Keep the saved report and display facts until the owner deletes the report or
+the account is erased. Expiry and withdrawal of the weekly opt-in preserve history
+subject to health-data access rules. Allow an owner to download the display data.
+Erasing a report clears its content, input fingerprint and pending delivery.
+Retain a cancelled period key for deduplication until account erasure. Existing
+generic notices cannot open or regenerate erased content.
+
 Build a bounded, consistent snapshot of effective meal items, local times,
 recorded totals and the goals applicable on each date. Exclude photos, notes,
 account identifiers and unrelated health data. Compute comparisons in FoodDiary.
 Preserve unknown values and partial days. The model selects evidence-backed
 observations and suggests a small optional action. It cannot prescribe care,
 modify goals or write to the diary. Validate structured output and evidence
-references before publishing. Keep deterministic weekly statistics available
+references before publishing. In `weekly-v2` the provider selects only fact IDs,
+approved action codes and an optional number of practice days. The server renders
+the selected evidence in the user's language at first preparation and freezes
+that locale on retry. An edited input terminates the retry. Keep deterministic weekly statistics available
 independently.
 
 ### Recovery and delivery
@@ -116,6 +128,6 @@ reports and transport outcomes separately. Keep diary data out of telemetry.
 ## Follow-up
 
 Deliver through the [phased implementation plan](../plans/weekly-nutrition-ai-analysis-plan.md).
-Review the purpose notice, retention, overlap policy and operational thresholds
+Review the purpose notice, overlap policy and operational thresholds
 before rollout. Replace this planning link with the maintained guidance when
 the plan is retired.
