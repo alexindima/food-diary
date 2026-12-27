@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261227042128_AddWeeklyAnalysisConsent";
+        public override string LastMigrationId => "20261227044152_StoreWeeklyAnalysisRights";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5691,6 +5691,53 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("UserRoleAuditEvents");
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.Users.PersistenceModel.Persistence.Configurations.Users.WeeklyAnalysisWindow", b =>
+                {
+                    var id = b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                    b.Property<Guid>("ConsentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HasPremiumRole")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ManualEndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PremiumEndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TimeZoneId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("TrialStartUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"UntilUtc\" IS NULL");
+
+                    b.HasIndex("UserId", "ConsentId", "FromUtc", "Id");
+
+                    b.ToTable("UserWeeklyAnalysisWindows");
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Users.PersistenceModel.Persistence.Entities.TelegramPremiumTrialRedemption", b =>
                 {
                     b.Property<long>("TelegramUserId")
@@ -5803,6 +5850,142 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("WearableSyncEntries");
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.WeeklyNutritionAnalysis", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Basis")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConsentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConsentVersion")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DataVersion")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FactsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime?>("LeaseUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("LocalStart")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("ScheduledAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SchemaVersion")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("TrialReportId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UsageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("VerifiedResultJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("ViewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "LocalStart")
+                        .IsUnique()
+                        .HasFilter("\"Basis\" <> 'Trial'");
+
+                    b.HasIndex("UserId", "StartUtc")
+                        .IsUnique()
+                        .HasFilter("\"Basis\" = 'Trial'");
+
+                    b.HasIndex("UserId", "TrialReportId");
+
+                    b.HasIndex("Status", "ScheduledAtUtc", "Id");
+
+                    b.ToTable("WeeklyNutritionAnalyses", t =>
+                        {
+                            t.HasCheckConstraint("CK_WeeklyNutritionAnalyses_Kind", "(\"Kind\" = 'Trial' AND \"Basis\" = 'Trial') OR (\"Kind\" = 'Week' AND \"Basis\" IN ('ManualPremium', 'Premium'))");
+
+                            t.HasCheckConstraint("CK_WeeklyNutritionAnalyses_Period", "(\"StartUtc\" < \"EndUtc\" AND (\"Basis\" = 'Trial' OR EXTRACT(ISODOW FROM \"LocalStart\") = 1))");
+
+                            t.HasCheckConstraint("CK_WeeklyNutritionAnalyses_TrialLink", "(\"TrialReportId\" IS NOT NULL) = (\"Status\" = 'LinkedToTrial') AND (\"TrialReportId\" IS NULL OR \"Basis\" <> 'Trial')");
+                        });
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.WeeklyGoals.Domain.Entities.WeeklyGoal", b =>
@@ -7326,6 +7509,15 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("FoodDiary.Modules.Users.PersistenceModel.Persistence.Configurations.Users.WeeklyAnalysisWindow", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FoodDiary.Modules.Wearables.Domain.Entities.WearableConnection", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
@@ -7342,6 +7534,21 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.WeeklyNutritionAnalysis", b =>
+                {
+                    b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FoodDiary.Modules.WeeklyCheckIn.Domain.Entities.WeeklyNutritionAnalysis", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "TrialReportId")
+                        .HasPrincipalKey("UserId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.WeeklyGoals.Domain.Entities.WeeklyGoal", b =>

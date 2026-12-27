@@ -37,6 +37,7 @@ public sealed class ModuleContextFactoryBoundaryTests {
         "Usda",
         "Users",
         "Wearables",
+        "WeeklyCheckIn",
         "WeeklyGoals",
     ];
 

@@ -1,0 +1,29 @@
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
+using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
+using FoodDiary.Persistence.Abstractions;
+using Microsoft.EntityFrameworkCore;
+
+namespace FoodDiary.Modules.WeeklyCheckIn.Infrastructure.Persistence;
+
+internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModuleTransactionCoordinator coordinator)
+    : IWeeklyAnalysisStore {
+    public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken) =>
+        coordinator.ExecuteAsync(async (transaction, token) => {
+            await context.Database.UseTransactionAsync(transaction, token);
+            return await operation(token);
+        }, cancellationToken);
+
+    public Task<WeeklyNutritionAnalysis?> FindWeekAsync(UserId owner, DateOnly monday, CancellationToken cancellationToken) =>
+        context.Reports.AsNoTracking().SingleOrDefaultAsync(report => report.UserId == owner &&
+            report.Basis != AnalysisBasis.Trial && report.LocalStart == monday, cancellationToken);
+
+    public Task<WeeklyNutritionAnalysis?> FindTrialAsync(UserId owner, DateTime startUtc, CancellationToken cancellationToken) =>
+        context.Reports.AsNoTracking().SingleOrDefaultAsync(report => report.UserId == owner &&
+            report.Basis == AnalysisBasis.Trial && report.StartUtc == startUtc, cancellationToken);
+
+    public Task<WeeklyNutritionAnalysis?> FindAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) =>
+        context.Reports.SingleOrDefaultAsync(report => report.UserId == owner && report.Id == reportId, cancellationToken);
+
+    public void Add(WeeklyNutritionAnalysis report) => context.Reports.Add(report);
+}

@@ -14,15 +14,17 @@ public sealed class WeeklyCheckInModuleExtractionTests {
     public void ExtractedWeeklyCheckInAssembly_HasOnlyApprovedProjectReferences() {
         string[] references = ProjectReferenceReader.ReadProjectReferences(
             "Modules/WeeklyCheckIn/Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj");
-        Assert.Equal(["FoodDiary.Application.Contracts", "FoodDiary.Mediator", "FoodDiary.Modules.BodyMetrics.Contracts", "FoodDiary.Modules.Hydration.Contracts", "FoodDiary.Modules.Meals.Contracts", "FoodDiary.Modules.Users.Contracts", "FoodDiary.Modules.Users.Domain.Contracts"], references);
+        Assert.Equal(["FoodDiary.Application.Contracts", "FoodDiary.Mediator", "FoodDiary.Modules.BodyMetrics.Contracts", "FoodDiary.Modules.Hydration.Contracts", "FoodDiary.Modules.Meals.Contracts", "FoodDiary.Modules.Users.Contracts", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions", "FoodDiary.Modules.WeeklyCheckIn.Domain"], references);
     }
 
     [Fact]
-    public void WeeklyCheckInModule_DoesNotCreateUnownedLayers() {
+    public void WeeklyCheckInModule_OwnsAnalysisWithoutIntroducingUnneededContracts() {
         string moduleRoot = ArchitectureTestPaths.FromRoot("Modules", "WeeklyCheckIn");
         Assert.False(Directory.Exists(Path.Combine(moduleRoot, "Contracts")));
-        Assert.False(Directory.Exists(Path.Combine(moduleRoot, "Domain")));
-        Assert.False(Directory.Exists(Path.Combine(moduleRoot, "Infrastructure")));
+        Assert.True(File.Exists(Path.Combine(moduleRoot, "Domain", "Entities", "WeeklyNutritionAnalysis.cs")));
+        Assert.True(File.Exists(Path.Combine(moduleRoot, "Application.Abstractions", "IWeeklyAnalysisStore.cs")));
+        Assert.True(File.Exists(Path.Combine(moduleRoot, "Infrastructure", "Persistence", "WeeklyAnalysisStore.cs")));
+        Assert.True(File.Exists(Path.Combine(moduleRoot, "PersistenceModel", "Configurations", "WeeklyNutritionAnalysisConfiguration.cs")));
     }
 
     [Theory]

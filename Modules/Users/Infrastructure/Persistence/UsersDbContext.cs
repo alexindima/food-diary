@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Users.PersistenceModel;
+using FoodDiary.Modules.Users.PersistenceModel.Persistence.Configurations.Users;
 using FoodDiary.Modules.Users.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ public sealed class UsersDbContext(DbContextOptions<UsersDbContext> options) : D
     public DbSet<WeightGoal> WeightGoals => Set<WeightGoal>();
     public DbSet<WaistGoal> WaistGoals => Set<WaistGoal>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<WeeklyAnalysisWindow> WeeklyAnalysisWindows => Set<WeeklyAnalysisWindow>();
     public DbSet<UserActivity> UserActivities => Set<UserActivity>();
     public DbSet<UserPrivacyConsentEvent> UserPrivacyConsentEvents => Set<UserPrivacyConsentEvent>();
     public DbSet<Role> Roles => Set<Role>();

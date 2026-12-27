@@ -11,7 +11,8 @@ Rules for `Modules/WeeklyCheckIn/`.
 - Read hydration through `Modules/Hydration/Contracts` and meal nutrition statistics through Meals.Contracts and body-metric/user-profile data through their owner contracts.
 - Do not load Hydration or Meal aggregates.
 - Register through `AddWeeklyCheckInModule`; executable hosts remain composition roots.
-- Do not add Contracts, Domain, Application Abstractions, or Infrastructure projects unless WeeklyCheckIn gains a proven owned contract, domain type, port, or adapter.
+- WeeklyCheckIn owns the weekly nutrition analysis record, its reservation port and its EF adapter. Register the adapter through `AddWeeklyAnalysisPersistence`.
+- Serialize reservations through Users' account lock and read historical coverage through Users.Contracts. Keep ordinary weekly summaries independent of consent and AI availability.
 
 ## Tests
 

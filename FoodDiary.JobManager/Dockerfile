@@ -198,6 +198,8 @@ COPY Modules/WeeklyGoals/Application.Abstractions/*.csproj Modules/WeeklyGoals/A
 COPY Modules/WeeklyGoals/Contracts/*.csproj Modules/WeeklyGoals/Contracts/
 COPY Modules/WeeklyGoals/Domain/*.csproj Modules/WeeklyGoals/Domain/
 COPY Modules/WeeklyGoals/Infrastructure/*.csproj Modules/WeeklyGoals/Infrastructure/
+COPY Modules/WeeklyCheckIn/Domain/*.csproj Modules/WeeklyCheckIn/Domain/
+COPY Modules/WeeklyCheckIn/PersistenceModel/*.csproj Modules/WeeklyCheckIn/PersistenceModel/
 COPY Modules/WeeklyGoals/PersistenceModel/*.csproj Modules/WeeklyGoals/PersistenceModel/
 COPY Modules/Usda/Application/*.csproj Modules/Usda/Application/
 COPY Modules/Usda/Application.Abstractions/*.csproj Modules/Usda/Application.Abstractions/
@@ -448,6 +450,8 @@ COPY Modules/WeeklyGoals/Application.Abstractions/ Modules/WeeklyGoals/Applicati
 COPY Modules/WeeklyGoals/Contracts/ Modules/WeeklyGoals/Contracts/
 COPY Modules/WeeklyGoals/Domain/ Modules/WeeklyGoals/Domain/
 COPY Modules/WeeklyGoals/Infrastructure/ Modules/WeeklyGoals/Infrastructure/
+COPY Modules/WeeklyCheckIn/Domain/ Modules/WeeklyCheckIn/Domain/
+COPY Modules/WeeklyCheckIn/PersistenceModel/ Modules/WeeklyCheckIn/PersistenceModel/
 COPY Modules/WeeklyGoals/PersistenceModel/ Modules/WeeklyGoals/PersistenceModel/
 COPY Modules/Usda/Application/ Modules/Usda/Application/
 COPY Modules/Usda/Application.Abstractions/ Modules/Usda/Application.Abstractions/

@@ -431,6 +431,10 @@
   </Folder>
   <Folder Name="/Modules/WeeklyCheckIn/">
     <Project Path="Modules/WeeklyCheckIn/Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj" />
+    <Project Path="Modules/WeeklyCheckIn/Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj" />
+    <Project Path="Modules/WeeklyCheckIn/PersistenceModel/FoodDiary.Modules.WeeklyCheckIn.PersistenceModel.csproj" />
+    <Project Path="Modules/WeeklyCheckIn/Application.Abstractions/FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions.csproj" />
+    <Project Path="Modules/WeeklyCheckIn/Infrastructure/FoodDiary.Modules.WeeklyCheckIn.Infrastructure.csproj" />
     <Project Path="Modules/WeeklyCheckIn/Presentation/FoodDiary.Modules.WeeklyCheckIn.Presentation.csproj" />
   </Folder>
   <Folder Name="/Modules/WeeklyCheckIn/tests/">

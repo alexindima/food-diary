@@ -1089,6 +1089,8 @@
           "FoodDiary.Modules.Users.PersistenceModel": "[1.0.0, )",
           "FoodDiary.Modules.Wearables.Domain": "[1.0.0, )",
           "FoodDiary.Modules.Wearables.PersistenceModel": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.PersistenceModel": "[1.0.0, )",
           "FoodDiary.Modules.WeeklyGoals.Domain": "[1.0.0, )",
           "FoodDiary.Modules.WeeklyGoals.PersistenceModel": "[1.0.0, )",
           "FoodDiary.Outbox.PersistenceModel": "[1.0.0, )",
@@ -3994,7 +3996,46 @@
           "FoodDiary.Modules.Hydration.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Meals.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Users.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.weeklycheckin.application.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Application.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.weeklycheckin.domain": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Domain.Primitives": "[1.0.0, )",
           "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.weeklycheckin.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Application": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.PersistenceModel": "[1.0.0, )",
+          "FoodDiary.Persistence.Abstractions": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[11.0.0, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )"
+        }
+      },
+      "fooddiary.modules.weeklycheckin.persistencemodel": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[11.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, )"
         }
       },
       "fooddiary.modules.weeklycheckin.presentation": {
@@ -4335,6 +4376,7 @@
           "FoodDiary.Modules.Wearables.Infrastructure": "[1.0.0, )",
           "FoodDiary.Modules.Wearables.Presentation": "[1.0.0, )",
           "FoodDiary.Modules.WeeklyCheckIn.Application": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Infrastructure": "[1.0.0, )",
           "FoodDiary.Modules.WeeklyCheckIn.Presentation": "[1.0.0, )",
           "FoodDiary.Modules.WeeklyGoals.Infrastructure": "[1.0.0, )",
           "FoodDiary.Modules.WeeklyGoals.Presentation": "[1.0.0, )",

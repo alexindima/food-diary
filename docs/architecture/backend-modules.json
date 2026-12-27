@@ -1103,14 +1103,28 @@
       }
     },
     "WeeklyCheckIn": {
-      "role": "read-composer",
+      "role": "aggregate-owner",
       "physicalIsolation": "project",
       "enforcement": "project-reference-matrix",
-      "ownedEntities": [],
+      "ownedEntities": [
+        "WeeklyNutritionAnalysis"
+      ],
       "sourceMappings": {
         "logicalRoot": "Modules/WeeklyCheckIn",
         "applicationProjects": [
           "Modules/WeeklyCheckIn/Application"
+        ],
+        "abstractionAreas": [
+          "Modules/WeeklyCheckIn/Application.Abstractions"
+        ],
+        "domainAreas": [
+          "Modules/WeeklyCheckIn/Domain"
+        ],
+        "persistenceAreas": [
+          "Modules/WeeklyCheckIn/Infrastructure"
+        ],
+        "persistenceModelProjects": [
+          "Modules/WeeklyCheckIn/PersistenceModel"
         ]
       }
     },

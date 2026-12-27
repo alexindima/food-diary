@@ -1568,6 +1568,39 @@
       "reason": "Reload selected WeeklyGoal rows under the same user/week locks as edits and commit reminders with notifications through the shared coordinator.",
       "technicalSourceSha256": "1b24276bd3efbc9d5db2297824548a904a2f419adef23d379f1692f789d495c0"
     },
+    "Modules/Users/Infrastructure/Persistence/Users/UserAnalysisAccessService.cs": {
+      "module": "Users",
+      "capabilities": [
+        "context:CurrentTransaction",
+        "context:Database",
+        "context:WeeklyAnalysisWindows",
+        "entity:User",
+        "entity:UserPreferences"
+      ],
+      "reason": "Joins the caller transaction and locks one Users row with a parameterized identifier. Reads the current grant and bounded historical coverage without tracking or independent saves.",
+      "technicalSourceSha256": "d8af3ca858e16c1d4727ef92dd6aeee018b3321d8f01efd78001cc2aca82dca7"
+    },
+    "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs": {
+      "module": "WeeklyCheckIn",
+      "capabilities": [
+        "context:Database",
+        "context:ExecuteAsync",
+        "entity:AnalysisBasis",
+        "entity:WeeklyNutritionAnalysis",
+        "tracked:WeeklyNutritionAnalysis",
+        "write:WeeklyNutritionAnalysis"
+      ],
+      "reason": "Enlists the owner context in the shared coordinator. Reads and stages only the requested owner’s report under the Users account lock. Commit and retries remain with the coordinator.",
+      "technicalSourceSha256": "21d5730dabba1c25b8f310ae32c7895159267f18b4274580bb61fca04dcbdd34"
+    },
+    "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs": {
+      "module": "WeeklyCheckIn",
+      "capabilities": [
+        "context:CreateModuleContext"
+      ],
+      "reason": "Creates the scoped WeeklyCheckIn context through the shared factory without taking ownership of the transaction.",
+      "technicalSourceSha256": "edd480e3fe515c7c7492488c29899caab8e31ceec6bd6fb7ce73f2677a2a685f"
+    },
     "Modules/WeeklyGoals/Infrastructure/Persistence/EfWeeklyGoalTransactionRunner.cs": {
       "module": "WeeklyGoals",
       "capabilities": [
@@ -2065,7 +2098,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "a4d16c0a33ace4b94e37ccecadf0ba391405d3a1915c636c88f22a9369ad6a02"
+      "technicalSourceSha256": "867e082b1a57ea604d2352c5464068596559703dfd7cc356e4f8302e99a7c5d5"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

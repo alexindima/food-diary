@@ -1,6 +1,7 @@
 using FoodDiary.Outbox.PersistenceModel;
 using FoodDiary.Modules.Users.PersistenceModel;
 using FoodDiary.Modules.Wearables.PersistenceModel;
+using FoodDiary.Modules.WeeklyCheckIn.PersistenceModel;
 using FoodDiary.Modules.WeeklyGoals.PersistenceModel;
 using FoodDiary.Modules.Usda.PersistenceModel;
 using FoodDiary.Modules.RecentItems.PersistenceModel;
@@ -73,6 +74,7 @@ public sealed partial class FoodDiaryDbContext(DbContextOptions<FoodDiaryDbConte
         modelBuilder.ApplyContentReportsPersistenceModel();
         modelBuilder.ApplyFavoritesPersistenceModel();
         modelBuilder.ApplyFeatureRolloutsPersistenceModel();
+        modelBuilder.ApplyWeeklyCheckInPersistenceModel();
         modelBuilder.ApplyWeeklyGoalsPersistenceModel();
         modelBuilder.ApplyGamificationPersistenceModel();
         modelBuilder.ApplyImagesPersistenceModel();
@@ -99,6 +101,7 @@ public sealed partial class FoodDiaryDbContext(DbContextOptions<FoodDiaryDbConte
         HydrationCrossModuleRelationships.Configure(modelBuilder);
         RecentItemsCrossModuleRelationships.Configure(modelBuilder);
         ExercisesCrossModuleRelationships.Configure(modelBuilder);
+        WeeklyCheckInCrossModuleRelationships.Configure(modelBuilder);
         WeeklyGoalsCrossModuleRelationships.Configure(modelBuilder);
         ImagesCrossModuleRelationships.Configure(modelBuilder);
         CyclesCrossModuleRelationships.Configure(modelBuilder);

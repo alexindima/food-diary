@@ -89,6 +89,8 @@ using FoodDiary.Modules.Tdee.Application;
 using FoodDiary.Modules.Notifications.Application;
 
 using FoodDiary.Modules.WeeklyCheckIn.Application;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+using FoodDiary.Modules.WeeklyCheckIn.Infrastructure;
 using FoodDiary.Modules.DailyAdvices.Infrastructure;
 using FoodDiary.Modules.Images.Infrastructure;
 
@@ -149,6 +151,8 @@ public static class ApiServiceCollectionExtensions {
                 .AddWeeklyGoalsModule()
                 .AddUsdaModule()
                 .AddWeeklyCheckInModule()
+                .AddWeeklyAnalysisPersistence(
+                    configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions())
                 .AddDailyAdvicesModule()
                 .AddContentReportsModule()
                 .AddGamificationModule()

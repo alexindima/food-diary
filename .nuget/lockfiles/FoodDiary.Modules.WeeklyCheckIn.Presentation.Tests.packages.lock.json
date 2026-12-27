@@ -260,6 +260,23 @@
           "FoodDiary.Modules.Hydration.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Meals.Contracts": "[1.0.0, )",
           "FoodDiary.Modules.Users.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.weeklycheckin.application.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Application.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )",
+          "FoodDiary.Modules.WeeklyCheckIn.Domain": "[1.0.0, )"
+        }
+      },
+      "fooddiary.modules.weeklycheckin.domain": {
+        "type": "Project",
+        "dependencies": {
+          "FoodDiary.Domain.Primitives": "[1.0.0, )",
           "FoodDiary.Modules.Users.Domain.Contracts": "[1.0.0, )"
         }
       },

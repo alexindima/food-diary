@@ -48,6 +48,10 @@ public sealed partial class DatabaseNormalizationGuardrailTests {
         "RecipePublicationRevision.ShadowResult",
         // User-owned display preferences moved with their existing opaque layout document in ADR 0052.
         "UserPreferences.DashboardLayoutJson",
+        // Immutable, versioned report documents preserve exactly the reviewed response and
+        // display evidence. Period identity, authorization and scheduling remain relational.
+        "WeeklyNutritionAnalysis.FactsJson",
+        "WeeklyNutritionAnalysis.VerifiedResultJson",
     ];
 
     private static readonly HashSet<string> AllowedSnapshotColumns = [with(StringComparer.Ordinal),

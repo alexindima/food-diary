@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
@@ -45,12 +46,16 @@ internal sealed record WeeklyAnalysisPeriod {
     public bool CoveredAtClose(DateTime grantedAtUtc, DateTime? expiresAtUtc) =>
         grantedAtUtc < EndUtc && (expiresAtUtc is null || expiresAtUtc >= EndUtc);
 
-    public bool IsCoveredByTrial(WeeklyAnalysisPeriod trial) {
+    public AnalysisPeriod ToPeriod() => new(LocalStart, Zone.Id, StartUtc, EndUtc);
+
+    public bool IsCoveredByTrial(WeeklyAnalysisPeriod trial) => IsCoveredByTrial(trial.StartUtc, trial.EndUtc);
+
+    public bool IsCoveredByTrial(DateTime trialStart, DateTime trialEnd) {
         int completeDays = 0;
         DateTime start = StartUtc;
         for (int day = 1; day <= 7; day++) {
             DateTime end = LocalCalendar.StartOfDayUtc(LocalStart.AddDays(day), Zone);
-            if (end > start && trial.StartUtc <= start && trial.EndUtc >= end) {
+            if (end > start && trialStart <= start && trialEnd >= end) {
                 completeDays++;
             }
             start = end;

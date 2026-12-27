@@ -110,6 +110,7 @@ Use this file when deciding where backend code belongs.
 | Wearables use cases | `Modules/Wearables/Application` | Connection, disconnect, explicit sync, auth URL, daily summary, validation, and legacy application assembly identity | Provider adapters, persistence, HTTP transport |
 | Wearables persistence model | `Modules/Wearables/PersistenceModel` | Wearables EF configurations and model-builder registration seam | Shared `DbContext`, migrations, repository behavior |
 | Wearables infrastructure | `Modules/Wearables/Infrastructure` | Repositories, token/OAuth protection, transaction runner, and complete module registration | Provider HTTP adapters, HTTP presentation, central migrations |
+| WeeklyCheckIn analysis | `Modules/WeeklyCheckIn/{Domain,Application.Abstractions,PersistenceModel,Infrastructure}` | Trial and weekly report identity, reservation, period snapshots, persistence | User consent and subscription ownership, scheduling |
 | WeeklyCheckIn use cases | `Modules/WeeklyCheckIn/Application` | Weekly check-in query, summaries, trends, suggestions, user-profile composition, and module registration | Domain entities, persistence, adapters, HTTP transport, or empty wrapper layers |
 | TDEE use cases | `Modules/Tdee/Application` | TDEE calculation, insight query/model, user-profile composition, validation, and module registration | Domain entities, persistence, provider adapters, HTTP transport, or empty wrapper layers |
 | Export application contracts | `Modules/Export/Application.Abstractions` | Export-specific input limits, diary projection, PDF generator, and report-text provider contracts consumed by adapters and presentation | Export handlers, PDF rendering, HTTP transport, provider networking |
@@ -266,6 +267,26 @@ The `Application/RecipeImport` area groups text and video import commands.
 `Application.Abstractions/RecipeImport` owns the source ports and `RecipeSourceUrlPolicy`.
 A link supplied with recipe text is attribution only. Download targets and redirects
 use the download rules. DNS, connection checks and media limits stay in Infrastructure.
+
+## Weekly nutrition analysis
+
+`WeeklyNutritionAnalysis:EnabledFromUtc` is the rollout instant, expressed as an ISO 8601 timestamp with an offset.
+Leave it unset to keep scheduling and processing disabled. Preserve the original instant when re-enabling
+the feature. The registry only considers periods ending after rollout, including trials already in progress.
+Registering the persistence adapter does not start a job or send data to a provider.
+
+A versioned weekly choice is separate from ordinary AI consent. Users captures access evidence in the
+transaction that changes a grant, trial, role or time zone, including direct SQL writes by billing.
+The trial start in this evidence identifies the original trial even if no worker ran before it expired.
+`WeeklyAnalysisRegistry.ReserveAsync` materializes the right on reconciliation. Pass a null Monday for
+trial-only enrollment. Use a fresh scope per reservation. WeeklyCheckIn stores one report per trial or
+local Monday. A paid week sharing four whole local days links to the trial and cannot run separately.
+
+Withdrawal or account closure cancels pending work in the same database transaction. Hard account
+deletion cascades to coverage evidence and reports. Subscription expiry alone does not delete reports.
+Before pilot, agree on retention and export of results and coverage, deletion after withdrawal of health
+consent, and queue cleanup with Users and Export. Future workers must recheck authorization at each
+provider attempt and inside the publication transaction. See [ADR 0069](adr/0069-weekly-ai-nutrition-analysis.md).
 
 ## Dashboard logical extraction
 

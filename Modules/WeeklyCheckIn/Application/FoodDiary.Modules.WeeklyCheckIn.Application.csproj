@@ -6,6 +6,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions.csproj" />
+    <ProjectReference Include="../Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj" />
     <ProjectReference Include="../../BodyMetrics/Contracts/FoodDiary.Modules.BodyMetrics.Contracts.csproj" />
     <ProjectReference Include="../../Hydration/Contracts/FoodDiary.Modules.Hydration.Contracts.csproj" />
     <ProjectReference Include="../../Meals/Contracts/FoodDiary.Modules.Meals.Contracts.csproj" />

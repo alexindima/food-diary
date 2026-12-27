@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Application.Abstractions/FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions.csproj" />
+    <ProjectReference Include="../Application/FoodDiary.Modules.WeeklyCheckIn.Application.csproj" />
+    <ProjectReference Include="../Domain/FoodDiary.Modules.WeeklyCheckIn.Domain.csproj" />
+    <ProjectReference Include="../PersistenceModel/FoodDiary.Modules.WeeklyCheckIn.PersistenceModel.csproj" />
+    <ProjectReference Include="../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />
+    <ProjectReference Include="../../../Shared/FoodDiary.Persistence.Abstractions/FoodDiary.Persistence.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+</Project>
