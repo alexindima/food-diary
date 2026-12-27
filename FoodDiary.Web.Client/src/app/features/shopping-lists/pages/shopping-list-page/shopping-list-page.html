@@ -99,6 +99,8 @@
                             [items]="items()"
                             [isWorkspaceBusy]="isItemWorkspaceBusy()"
                             [amountEditingBlocked]="amountEditingBlocked()"
+                            [repeatBlocked]="repeatBlocked()"
+                            (repeatPurchases)="repeatPurchasesAsync()"
                             (itemAdd)="addItem()"
                             (itemRemove)="removeItem($event)"
                             (itemEdit)="editItem($event)"

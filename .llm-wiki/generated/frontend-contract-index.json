@@ -3,11 +3,11 @@
   "summary": {
     "components": 636,
     "componentsWithoutDirectSpecs": 210,
-    "inputs": 2320,
-    "outputs": 746,
+    "inputs": 2321,
+    "outputs": 747,
     "apiCalls": 359,
     "templatesWithTranslations": 460,
-    "translationKeys": 2642,
+    "translationKeys": 2644,
     "consumerEdges": 1724,
     "consumedComponents": 437,
     "unconsumedComponents": 198
@@ -22452,11 +22452,20 @@
           "name": "amountEditingBlocked",
           "type": "",
           "required": false
+        },
+        {
+          "name": "repeatBlocked",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
         {
           "name": "itemAdd",
+          "type": ""
+        },
+        {
+          "name": "repeatPurchases",
           "type": ""
         },
         {
@@ -33348,6 +33357,8 @@
         "SHOPPING_LIST.EMPTY_COPY",
         "SHOPPING_LIST.PURCHASED",
         "SHOPPING_LIST.REMOVE_ITEM",
+        "SHOPPING_LIST.REPEAT_HINT",
+        "SHOPPING_LIST.REPEAT_PURCHASES",
         "SHOPPING_LIST.SET_AMOUNT",
         "SHOPPING_LIST.UNDO_CHECK",
         "SHOPPING_LIST.UNDO_CHECK_LABEL"
@@ -43106,7 +43117,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.html",
-      "occurrences": 7,
+      "occurrences": 8,
       "inputsUsed": [
         "appearance",
         "ariaControls",
@@ -58456,14 +58467,16 @@
         "amountEditingBlocked",
         "isWorkspaceBusy",
         "itemForm",
-        "items"
+        "items",
+        "repeatBlocked"
       ],
       "outputsHandled": [
         "itemAdd",
         "itemCheckedChange",
         "itemEdit",
         "itemQuantityChange",
-        "itemRemove"
+        "itemRemove",
+        "repeatPurchases"
       ]
     },
     {

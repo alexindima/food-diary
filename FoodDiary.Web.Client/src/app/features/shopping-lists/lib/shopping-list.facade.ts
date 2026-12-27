@@ -14,6 +14,7 @@ import type { ShoppingListId, ShoppingListItemId } from '../../../shared/models/
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import type {
     ShoppingList,
+    ShoppingListCreateDto,
     ShoppingListItem,
     ShoppingListOverview,
     ShoppingListPage,
@@ -23,6 +24,7 @@ import { acceptCurrentResourceResult } from '../../../shared/state/resource-resu
 import { isMissingShoppingList, ShoppingListService } from '../api/shopping-list.service';
 import type { ShoppingListRow } from './shopping-list-form.types';
 import { mapShoppingListItemToDto, normalizeShoppingListAmount, rebuildShoppingListSortOrder } from './shopping-list-item.mapper';
+import { repeatedListName } from './shopping-list-repeat';
 
 type SelectedListRead = { id: ShoppingListId; conflict: boolean };
 type PendingRemoval = {
@@ -324,27 +326,39 @@ export class ShoppingListFacade {
         this.performCreate();
     }
 
-    private performCreate(copyOf?: ShoppingList): void {
+    public repeatPurchases(listId: ShoppingListId): void {
+        const list = this.list();
+        const items = this.items();
+        if (list?.id !== listId || this.isLoading() || this.isChangingList() || this.hasUnsavedChanges()) {
+            return;
+        }
+        if (items.length === 0 || items.some(item => !item.isChecked)) {
+            return;
+        }
+        this.dismissRemoval();
+        this.performCreate({
+            name: repeatedListName(list.name, this.lists()),
+            items: items.map((item, index) => ({
+                ...mapShoppingListItemToDto(item, index),
+                id: null,
+                isChecked: false,
+                checkedOnUtc: null,
+            })),
+        });
+    }
+
+    private performCreate(data?: ShoppingListCreateDto, deletedDraftId?: ShoppingListId): void {
         this.creating.set(true);
-        const explicitName = copyOf?.name ?? this.requestedCreateName;
+        const explicitName = data?.name ?? this.requestedCreateName;
         this.requestedCreateName = undefined;
-        const name = explicitName ?? this.buildNewListName();
-        // Item IDs belong to the deleted list. Copy the latest draft including any edits made during the failed PATCH.
-        const data =
-            copyOf === undefined
-                ? { name }
-                : {
-                      name,
-                      items: this.items().map((item, index) => ({ ...mapShoppingListItemToDto(item, index), id: null })),
-                  };
         this.isLoading.set(true);
         this.shoppingListService
-            .create(data)
+            .create(data ?? { name: explicitName ?? this.buildNewListName() })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: list => {
-                    if (copyOf !== undefined) {
-                        this.finishDeletedDraft(copyOf.id);
+                    if (deletedDraftId !== undefined) {
+                        this.finishDeletedDraft(deletedDraftId);
                     }
                     this.overviewLoadError.set(false);
                     this.creating.set(false);
@@ -937,7 +951,9 @@ export class ShoppingListFacade {
         const current = this.list();
         if (current !== null && this.canResolveDeletedDraft(current.id)) {
             this.dismissRemoval();
-            this.performCreate(current);
+            // Keep checkmarks and edits made during the failed PATCH, but not the deleted list's item IDs.
+            const items = this.items().map((item, index) => ({ ...mapShoppingListItemToDto(item, index), id: null }));
+            this.performCreate({ name: current.name, items }, current.id);
         }
     }
 

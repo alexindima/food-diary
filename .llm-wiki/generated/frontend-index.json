@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3332,
+    "typescriptFiles": 3334,
     "symbols": 1038,
     "routes": 120,
     "features": 47,
-    "specs": 1056,
+    "specs": 1057,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -1682,6 +1682,7 @@
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-item.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-merge.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-options.mapper.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list-repeat.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel.spec.ts",
         "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.spec.ts",
@@ -7577,7 +7578,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-browser",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/components/shopping-list-browser/shopping-list-browser.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "ShoppingItemEditComponent",
@@ -7598,7 +7599,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-picker",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-list-picker/shopping-list-picker.ts",
-      "line": 41
+      "line": 40
     },
     {
       "name": "ShoppingMergePreviewComponent",
@@ -7626,7 +7627,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "line": 46
+      "line": 48
     },
     {
       "name": "ShoppingAmountEditorComponent",
@@ -7647,7 +7648,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-manage-controls",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.ts",
-      "line": 64
+      "line": 65
     },
     {
       "name": "ShoppingListPageComponent",
@@ -9755,8 +9756,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4922,
-      "russianProperties": 4922,
+      "englishProperties": 4924,
+      "russianProperties": 4924,
       "countsMatch": true
     },
     {

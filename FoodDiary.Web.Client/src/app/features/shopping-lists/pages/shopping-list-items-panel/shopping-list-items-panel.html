@@ -136,6 +136,18 @@
                     (click)="undoPurchase()"
                     >{{ 'SHOPPING_LIST.UNDO_CHECK' | translate }}</fd-ui-button
                 >
+                <fd-ui-button
+                    class="shopping-list__repeat"
+                    variant="ghost"
+                    icon="replay"
+                    [hidden]="pendingItems().length > 0"
+                    [disabled]="repeatBlocked()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    [fdUiHint]="'SHOPPING_LIST.REPEAT_HINT' | translate"
+                    [fdUiHintDisabled]="repeatBlocked()"
+                    (click)="repeatPurchases.emit()"
+                    >{{ 'SHOPPING_LIST.REPEAT_PURCHASES' | translate }}</fd-ui-button
+                >
             </div>
             <ng-container *ngTemplateOutlet="rows; context: { $implicit: purchasedOpen() ? purchasedItems() : [], purchased: true }" />
         }

@@ -25,9 +25,9 @@
                             #renameInput
                             class="shopping-list__list-card-rename-input"
                             enterkeyhint="done"
-                            maxlength="128"
                             fdUiFocusSelect
                             type="text"
+                            [maxLength]="maxNameLength"
                             [fdUiFocusWhen]="true"
                             [value]="renameDraft()"
                             [attr.aria-label]="'SHOPPING_LIST.RENAME_LIST_BUTTON' | translate"

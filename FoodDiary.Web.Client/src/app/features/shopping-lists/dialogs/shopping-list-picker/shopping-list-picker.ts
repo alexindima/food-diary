@@ -10,6 +10,7 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import type { ShoppingListId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItemDto, ShoppingListSummary } from '../../../../shared/models/shopping-list.data';
+import { SHOPPING_LIST_NAME_LIMIT } from '../../lib/shopping-list-input.constants';
 
 export type ShoppingListTarget = { id: ShoppingListId | null; name: string };
 export type ShoppingListPickerData = {
@@ -19,8 +20,6 @@ export type ShoppingListPickerData = {
     item?: ShoppingListItemDto;
     countForList?: (id: ShoppingListId | null) => number;
 };
-
-const LIST_NAME_MAX_LENGTH = 128;
 
 @Component({
     selector: 'fd-shopping-list-picker',
@@ -58,11 +57,11 @@ export class ShoppingListPickerComponent {
     });
     protected readonly draft = signal<{ id: string; name: string }>({
         id: this.data.selected?.id ?? '',
-        name: (this.data.selected?.name ?? this.data.name).slice(0, LIST_NAME_MAX_LENGTH),
+        name: (this.data.selected?.name ?? this.data.name).slice(0, SHOPPING_LIST_NAME_LIMIT),
     });
     protected readonly fields = form(this.draft, path => {
         validate(path.name, ({ value }) => (this.draft().id === '' && value().trim().length === 0 ? { kind: 'required' } : undefined));
-        maxLength(path.name, LIST_NAME_MAX_LENGTH);
+        maxLength(path.name, SHOPPING_LIST_NAME_LIMIT);
     });
     protected readonly options = computed(() => {
         this.language();

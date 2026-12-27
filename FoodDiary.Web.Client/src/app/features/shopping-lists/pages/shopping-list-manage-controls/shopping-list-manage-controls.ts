@@ -36,6 +36,7 @@ import {
     ShoppingListBrowserDialogComponent,
     type ShoppingListBrowserResult,
 } from '../../dialogs/shopping-list-browser-dialog/shopping-list-browser-dialog';
+import { SHOPPING_LIST_NAME_LIMIT } from '../../lib/shopping-list-input.constants';
 
 const QUICK_LIST_LIMIT = 6;
 const LIST_SEARCH_THRESHOLD = 3;
@@ -71,6 +72,7 @@ export class ShoppingListManageControlsComponent {
 
     public readonly selectedListId = input.required<ShoppingListId | null>();
     public readonly initialPage = input<ShoppingListPage | null>(null);
+    protected readonly maxNameLength = SHOPPING_LIST_NAME_LIMIT;
     public readonly lists = input.required<readonly ShoppingListSummary[]>();
     public readonly isLoading = input.required<boolean>();
     public readonly hasConflict = input(false);

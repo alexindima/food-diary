@@ -92,6 +92,9 @@ export class ShoppingListPageComponent {
     );
     protected readonly saveError = this.facade.saveError;
     protected readonly conflictListId = this.facade.conflictListId;
+    protected readonly repeatBlocked = computed(
+        () => this.amountEditingBlocked() || this.isItemWorkspaceBusy() || this.conflictListId() !== null,
+    );
     protected readonly isCreating = this.facade.isCreating;
     protected readonly initialPage = this.facade.initialPage;
     protected readonly lists = this.facade.navigationLists;
@@ -371,6 +374,19 @@ export class ShoppingListPageComponent {
             }
         }
         change();
+    }
+
+    protected async repeatPurchasesAsync(): Promise<void> {
+        const listId = this.list()?.id;
+        if (listId === undefined || this.repeatBlocked() || !this.commitDraftAmount()) {
+            return;
+        }
+        if (this.facade.hasUnsavedChanges() && !(await this.flushEditsAsync())) {
+            return;
+        }
+        if (this.canApplyBulkAction(listId)) {
+            this.facade.repeatPurchases(listId);
+        }
     }
 
     protected async clearPurchasedAsync(): Promise<void> {

@@ -1441,6 +1441,83 @@ async function expandPurchasedAsync(harness: RouterTestingHarness): Promise<void
     }
 }
 
+describe('Repeating shopping purchases', () => {
+    const repeat = '.shopping-list__repeat:not([hidden]) button:not([hidden])';
+    const market = makeList('market', 'Market', ['Apples', 'Pears']);
+    const source = {
+        ...market,
+        items: market.items.map(item => ({ ...item, amount: 2, unit: MeasurementUnit.PCS, isChecked: true, checkedOnUtc: CREATED_AT })),
+    };
+    const copy = makeList('copy', 'Market (2)', ['Apples', 'Pears']);
+
+    async function renderCompletedAsync(): Promise<ShoppingFixture> {
+        const lists = { items: [summary(source)], hasMore: false, nextPage: null };
+        const fixture = await renderShoppingAsync({ selectedList: source, lists });
+        fixture.api.create.mockReturnValueOnce(of(copy));
+        fixture.api.getPage.mockReturnValueOnce(of([summary(copy), summary(source)]));
+        return fixture;
+    }
+
+    it.each([makeList('empty', 'Empty'), GROCERIES])('hides repeat for an unfinished or empty list ($name)', async selectedList => {
+        const lists = { items: [summary(selectedList)], hasMore: false, nextPage: null };
+        const { harness } = await renderShoppingAsync({ selectedList, lists });
+        expect(page(harness).querySelector(repeat)).toBeNull();
+    });
+
+    it('opens a fresh unchecked copy in one click and keeps the original completed', async () => {
+        const { harness, api } = await renderCompletedAsync();
+        const host = page(harness);
+        const button = requiredElement(host, repeat);
+        expect(button.textContent).toContain('SHOPPING_LIST.REPEAT_PURCHASES');
+        button.click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(requiredElement(host, '.shopping-list__summary-title').textContent).toBe(copy.name);
+        });
+        expect(api.create).toHaveBeenCalledOnce();
+        expect(requiredItem(api.create.mock.calls, 0)[0]).toMatchObject({
+            name: copy.name,
+            items: source.items.map(({ name, amount, unit }) => ({ id: null, name, amount, unit, isChecked: false, checkedOnUtc: null })),
+        });
+        expect(api.getPage).toHaveBeenCalledOnce();
+        expect(api.update).not.toHaveBeenCalled();
+        expect(host.querySelector(repeat)).toBeNull();
+        expect(requiredInput(host, 'fd-shopping-list-items-panel input[type="checkbox"]').checked).toBe(false);
+        const original = requiredElement(host, '.shopping-list__list-tab:not(.shopping-list__list-tab--active)');
+        expect(requiredElement(original, '.shopping-list__tab-name').textContent).toBe(source.name);
+        expect(requiredElement(original, '.shopping-list__tab-count').textContent).toBe('✓');
+    });
+
+    it.each(['saved', 'rejected'])('waits for a purchased quantity edit before repeating (%s)', async outcome => {
+        const { harness, api, toastError } = await renderCompletedAsync();
+        const saving = new Subject<ShoppingList>();
+        api.update.mockReturnValueOnce(saving);
+        await expandPurchasedAsync(harness);
+        editSecondAmount(harness, '3');
+        requiredElement(page(harness), repeat).click();
+        await waitForShoppingAutosaveAsync(harness, api.update, 1);
+        expect(requiredItem(requiredItem(api.update.mock.calls, 0)[1].items, 1)).toMatchObject({ amount: 3 });
+        expect(api.create).not.toHaveBeenCalled();
+        if (outcome === 'rejected') {
+            saving.error(new Error('Unable to save quantity'));
+            await vi.waitFor(() => {
+                harness.detectChanges();
+                expect(toastError).toHaveBeenCalledOnce();
+            });
+            expect(api.create).not.toHaveBeenCalled();
+            return;
+        }
+        const items = source.items.map((item, index) => (index === 1 ? { ...item, amount: 3 } : item));
+        saving.next({ ...source, revision: SAVED_REVISION, items });
+        saving.complete();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(api.create).toHaveBeenCalledOnce();
+        });
+        expect(requiredItem(requiredItem(api.create.mock.calls, 0)[0].items, 1)).toMatchObject({ name: 'Pears', amount: 3 });
+    });
+});
+
 describe('Shopping purchased items', () => {
     it('moves a newly checked item into the purchased section and keeps it checked when the section is collapsed', async () => {
         const { harness, api } = await renderShoppingAsync();

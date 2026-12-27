@@ -5,6 +5,7 @@ import { FdUiButtonComponent, fdUiCoerceInputTextValue, FdUiFocusWhenDirective, 
 import type { ShoppingListId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListPage, ShoppingListSummary } from '../../../../shared/models/shopping-list.data';
 import { ShoppingListBrowserFacade } from '../../lib/shopping-list-browser.facade';
+import { SHOPPING_LIST_NAME_LIMIT } from '../../lib/shopping-list-input.constants';
 
 @Component({
     selector: 'fd-shopping-list-browser',
@@ -21,7 +22,7 @@ export class ShoppingListBrowserComponent {
     public readonly selectedId = input<ShoppingListId | null>(null);
     public readonly focusSearch = input(true);
     public readonly createRequested = output<string | void>();
-    protected readonly maxNameLength = 128;
+    protected readonly maxNameLength = SHOPPING_LIST_NAME_LIMIT;
     protected readonly search = signal<string | number | null>('');
     private readonly searchText = computed(() => fdUiCoerceInputTextValue(this.search()).trim());
     protected readonly createName = computed(() =>

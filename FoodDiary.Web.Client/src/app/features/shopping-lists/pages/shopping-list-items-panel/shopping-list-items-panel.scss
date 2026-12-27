@@ -145,6 +145,12 @@
         flex-wrap: wrap;
     }
 
+    &__repeat {
+        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
+        margin-inline-start: auto;
+    }
+
     &__department ~ &__purchased-actions {
         padding-top: var(--fd-space-xs);
         margin-top: var(--fd-space-xs);
@@ -154,6 +160,11 @@
 
 @container shopping-items (width <= 30rem) {
     .shopping-list {
+        &__repeat {
+            --fd-button-width: 100%;
+            width: 100%;
+        }
+
         // Let the label's intrinsic width decide when to move the amount below it.
         &__item:not(:where(.shopping-list__item--editing)) {
             --label-indent: calc(var(--fd-size-control-xs) + var(--fd-space-xs));

@@ -126,6 +126,7 @@ export class ShoppingListItemsPanelComponent {
     public readonly items = input.required<readonly ShoppingListItem[]>();
     public readonly isWorkspaceBusy = input(false);
     public readonly amountEditingBlocked = input(false);
+    public readonly repeatBlocked = input(false);
     protected readonly amountDisabled = computed(() => this.isWorkspaceBusy() || this.amountEditingBlocked());
     protected readonly unitOptions = computed(() => {
         this.activeLang();
@@ -141,6 +142,7 @@ export class ShoppingListItemsPanelComponent {
     protected readonly departments = computed(() => groupShoppingItems(this.pendingItems(), key => this.translateService.instant(key)));
 
     public readonly itemAdd = output();
+    public readonly repeatPurchases = output();
     public readonly itemRemove = output<ShoppingListItemId>();
     public readonly itemEdit = output<ShoppingListItemId>();
     public readonly itemQuantityChange = output<{ itemId: ShoppingListItemId; amount: number | null }>();
