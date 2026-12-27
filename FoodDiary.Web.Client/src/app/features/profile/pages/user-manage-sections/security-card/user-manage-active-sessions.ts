@@ -68,11 +68,11 @@ export class UserManageActiveSessionsComponent {
             ? device
             : this.translateService.instant('USER_MANAGE.ACTIVE_SESSIONS_MORE', { device, count: sessions.length - 1 });
     });
-    protected readonly confirmation = computed<string>(() => {
+    protected readonly confirmation = computed<string | null>(() => {
         const target = this.pending();
         this.locale();
         if (target === null) {
-            return '';
+            return null;
         }
         if (target === 'others') {
             return this.translateService.instant('USER_MANAGE.REVOKE_OTHER_SESSIONS_CONFIRM');

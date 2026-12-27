@@ -1041,3 +1041,14 @@ describe('UserService unset targets in older successful responses', () => {
         await expect(pending).resolves.toBeNull();
     });
 });
+
+it('does not activate global loading for an invitation privacy read', () => {
+    service.getPrivacy(true).subscribe();
+    const request = httpMock.expectOne(`${BASE_URL}/privacy`);
+    expect(request.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
+    request.flush({ noticeVersion: PRIVACY_NOTICE_VERSION });
+});
+it('preserves an external profile URL without sending an empty asset id', () => {
+    const url = 'https://example.test/avatar.png';
+    expect(JSON.parse(JSON.stringify(new UpdateUserDto({ profileImage: { url, assetId: null } })))).toEqual({ profileImage: url });
+});

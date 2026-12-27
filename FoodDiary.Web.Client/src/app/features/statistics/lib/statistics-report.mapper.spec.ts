@@ -195,3 +195,53 @@ describe('Daily statistics projections', () => {
         });
     });
 });
+
+describe('Statistics for partial and legacy diaries', () => {
+    it('uses meals and energy when older summaries omit the tracked day count', () => {
+        const summary = journal([0, meal.calories, null]);
+        delete summary.days;
+        for (const day of summary.nutrition) {
+            delete day.trackedDayCount;
+        }
+        const first = summary.nutrition.at(0);
+        if (first === undefined) {
+            throw new Error('Missing first daily entry');
+        }
+        first.mealCount = 1;
+        const days = buildStatisticsDays({ start, end: addCalendarDays(start, 2) }, summary, null, null);
+        const legacy = buildStatisticsReport({
+            days,
+            selection: { ...INITIAL_SELECTION, mean: true },
+            mode: 'line',
+            metric: 'protein',
+            compare: false,
+            comparisonAvailable: false,
+        });
+        expect(legacy.overall.tracked).toBe(2);
+        expect(legacy.selected.values.protein).toBe(meal.proteins / 2);
+        expect(legacy.selected.parts).toEqual([]);
+    });
+
+    it('preserves unknown meal types in Other and joins waist measurements by date', () => {
+        const summary = journal([meal.calories]);
+        const entry = summary.days?.at(0);
+        if (entry === undefined) {
+            throw new Error('Missing daily detail');
+        }
+        entry.meals = [{ ...meal, type: 'Custom' }];
+        const date = calendarDate(entry.date);
+        const waist = 73;
+        summary.waist = [{ startDate: date, endDate: date, averageCircumferenceCm: waist }];
+        const days = buildStatisticsDays({ start, end: start }, summary, null, null);
+        expect(buildStatisticsMeasures(days, summary).waist).toEqual([waist]);
+        const result = buildStatisticsReport({
+            days,
+            selection: INITIAL_SELECTION,
+            metric: 'calories',
+            mode: 'bars',
+            compare: false,
+            comparisonAvailable: false,
+        });
+        expect(result.selected.parts).toEqual([0, 0, 0, 0, meal.calories]);
+    });
+});

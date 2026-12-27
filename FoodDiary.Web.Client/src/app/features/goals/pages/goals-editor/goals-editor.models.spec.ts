@@ -28,6 +28,13 @@ const CLASSIC_PRESET: MacroPreset = {
 };
 
 describe('weekly macro plan', () => {
+    it('preserves fiber when the energy ratio is undefined', () => {
+        const draft = createDraft();
+        draft.cyclingEnabled = true;
+        draft.scaleMacros = true;
+        draft.macros = { protein: 0, carbs: 0, fats: 0, fiber: draft.macros.fiber };
+        expect(macrosForDay(draft, 'wednesdayCalories')).toEqual(draft.macros);
+    });
     it('rounds a half-hundredth up in the same way as the API', () => {
         const draft = createDraft();
         draft.cyclingEnabled = true;

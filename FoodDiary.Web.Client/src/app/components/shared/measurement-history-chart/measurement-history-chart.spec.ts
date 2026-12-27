@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +15,7 @@ import {
 import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
 import { MeasurementHistoryChartComponent } from './measurement-history-chart';
+import { MeasurementHistoryPlotComponent } from './measurement-history-plot';
 
 const PLOT_WIDTH = 100;
 const LAST_X = 96;
@@ -221,3 +223,48 @@ function clickEmptyAction(root: HTMLElement): void {
     expect(button).toBeInstanceOf(HTMLButtonElement);
     button?.click();
 }
+
+describe('Measurement plot interactions', () => {
+    it('keeps the last touch selection, ignores unrelated keys and clears a mouse preview on exit', async () => {
+        const { fixture, root, component } = await setupComponentAsync(POINTS);
+        const plot = root.querySelector<HTMLElement>('[role=slider]');
+        if (plot === null) {
+            throw new Error('Missing plot');
+        }
+        const change = vi.fn();
+        component.highlightDate.subscribe(change);
+        plot.dispatchEvent(new MouseEvent('pointermove'));
+        plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+        plot.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }));
+        expect(change).not.toHaveBeenCalled();
+        fixture.componentRef.setInput('highlightedDate', DAY_TWO);
+        fixture.detectChanges();
+        vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, PLOT_WIDTH, PLOT_WIDTH));
+        plot.dispatchEvent(new MouseEvent('pointermove', { clientX: LAST_X }));
+        expect(change).not.toHaveBeenCalled();
+        plot.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+        expect(change).toHaveBeenCalledExactlyOnceWith(null);
+    });
+
+    it('shows direction for a goal above or below the series and none for an unset goal', async () => {
+        const { fixture } = await setupComponentAsync(POINTS);
+        const plot = fixture.debugElement
+            .query(By.directive(MeasurementHistoryPlotComponent))
+            .injector.get(MeasurementHistoryPlotComponent);
+        const aboveRange = 200;
+        for (const [goal, direction] of [
+            [aboveRange, '↑'],
+            [1, '↓'],
+            [null, ''],
+        ] as const) {
+            fixture.componentRef.setInput('goalValue', goal);
+            fixture.detectChanges();
+            expect(plot['goalDirection']()).toBe(direction);
+        }
+    });
+
+    it('uses zero for an empty chart count', async () => {
+        const { component } = await setupComponentAsync([]);
+        expect(component['countKey']()).toBe('MEASUREMENT_HISTORY.MEASUREMENT_COUNT.other');
+    });
+});

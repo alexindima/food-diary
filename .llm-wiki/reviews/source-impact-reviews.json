@@ -208,8 +208,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e485594602763c4fbb6a34b727b6c7132d658bcdc2011beb15a03cc80e9a6866",
-          "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
+          "sha256": "c85eec32410a741c54cfaf873b1c3bef0c1ca207a065d4c496269b78c71fbcaa",
+          "reviewReason": "Retiring the unused changes bar reduced unreferenced component selectors to 120. With new direct tests the number of components lacking a direct spec dropped to 213. The architecture review still distinguishes selector references from route usage."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -222,10 +222,10 @@
           "reviewReason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses."
         }
       ],
-      "reason": "The updated project matrix and module edges still feed the same health categories. The new graph has 1889 production edges with zero dependency violations, unused allowances or untracked production projects. The page still directs readers to verify actual uses.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:34.4944476Z"
+      "reason": "Retiring the unused changes bar reduced unreferenced component selectors to 120. With new direct tests the number of components lacking a direct spec dropped to 213. The architecture review still distinguishes selector references from route usage.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:19.7842388Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -234,19 +234,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "3176717671f86c71b68ee3186d7e77a13520865973d80451fb28f1b6f8fdfc1b",
-          "reviewReason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules."
+          "sha256": "3a08451b790152dd4edcbecb4c93a0e3b73cc5ed5358da4ccec839d3d76a9028",
+          "reviewReason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "06762501dfa670149b3b8173d2838d69ea883de015b5d644833b02ccd700ba9e",
-          "reviewReason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules."
+          "sha256": "c507d13ac5acfe5c00d27073dec70f59e1149fb95907572870e95fc2d67d49e7",
+          "reviewReason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged."
         }
       ],
-      "reason": "The refreshed contract and C# indexes preserve consumer edges, handler tests, implementation links and DI registrations. The new weekly offer policy connects the Users query to WeeklyCheckIn without changing the described lookup or ownership rules.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:36.3019744Z"
+      "reason": "Weekly report query and command construction moved from the controller to WeeklyAnalysisHttpMappings. The additional consumer of GetWeeklyAnalysesHttpQuery is a mapping reference. The index format, contracts and lookup instructions are unchanged.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:23.0526025Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -313,8 +313,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "ba2247f395b6bbae3b2478c483dc72b3f491c7b3817ba09a4807cd350b61b817",
-          "reviewReason": "The new weekly review card has a selector, active input and neighboring spec in the existing component projection. Translation usage, API calls and selector consumer edges have the same structure."
+          "sha256": "557f33131788ceef0151302fa693550a1a0bb6e4c1f6ffdbff60fadbe05210af",
+          "reviewReason": "The retired unsaved changes bar has no production consumers after profile and goals adopted autosave. The component count drops to 643 and the new direct specs are discovered by the existing selector and spec projection."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -322,10 +322,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The new weekly review card has a selector, active input and neighboring spec in the existing component projection. Translation usage, API calls and selector consumer edges have the same structure.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:38.1275636Z"
+      "reason": "The retired unsaved changes bar has no production consumers after profile and goals adopted autosave. The component count drops to 643 and the new direct specs are discovered by the existing selector and spec projection.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:24.5948227Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -396,19 +396,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "06762501dfa670149b3b8173d2838d69ea883de015b5d644833b02ccd700ba9e",
-          "reviewReason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage."
+          "sha256": "c507d13ac5acfe5c00d27073dec70f59e1149fb95907572870e95fc2d67d49e7",
+          "reviewReason": "The quality projection reflects the changed test suites and code locations. CI still checks all four coverage measures separately. The quality index continues to identify review candidates without certifying execution."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "cf76a8f389dbd0adfc754a4c33d887a33bae085b6040c59bc5140df4b377e7cb",
-          "reviewReason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage."
+          "sha256": "37a85015f204cc14de97c279b84cda1b3c392db9a37056648c3f3649336350ca",
+          "reviewReason": "The quality projection reflects the changed test suites and code locations. CI still checks all four coverage measures separately. The quality index continues to identify review candidates without certifying execution."
         }
       ],
-      "reason": "The refreshed quality and C# projections retain hotspots, critical symbol references and debt markers. Their counts remain review leads and do not establish execution coverage.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:39.1838184Z"
+      "reason": "The quality projection reflects the changed test suites and code locations. CI still checks all four coverage measures separately. The quality index continues to identify review candidates without certifying execution.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:26.2567713Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -462,6 +462,11 @@
       "pageSha256": "4c69dc9e1daed05e4b489c01b7b86cb73398b0cdb5f590a6ca42ecbbd75cd1fc",
       "sources": [
         {
+          "path": ".llm-wiki/generated/runtime-topology.json",
+          "sha256": "54b1451082c330bf4c423b39590543d41cc9af0bf55d77b4e3bd07413509389b",
+          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
+        },
+        {
           "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
           "sha256": "63649506475a896dd7647500b2727a18c3b173863024e3bcee4af5092451cc4f",
           "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
@@ -483,13 +488,13 @@
         },
         {
           "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-          "sha256": "b37757c02c15e9cd6c5244a039ff7dd7ed8080609db84e717fd317ee60407e83",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+          "sha256": "58bcd522a6456f1439b1f356083a1da4b455278dd00f515afd9207d5d1f4de22",
+          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
         },
         {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
-          "sha256": "7637cd9246a45f53a6daeccb1c6fbed8bef9a3b4477b036e3a49413c639a11b7",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+          "sha256": "927bdf56034f7c00e9faab6f779805b6ee4035b48e844297639bc085b77e441c",
+          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
         },
         {
           "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
@@ -507,10 +512,10 @@
           "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
         }
       ],
-      "reason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:31:56.2731575Z"
+      "reason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:26.8241303Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -519,14 +524,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
-          "reviewReason": "Candidate fields still cover credentials, identity, health, financial and private content. Boundary files, logging leads and external transfers remain separate review inputs without runtime payloads."
+          "sha256": "dc414fac80a123c61799a8f07d90f539a92eaaa97f43a6c42aefd44b9d7deaad",
+          "reviewReason": "The eighth possible logging site is SubscriptionId for failed ordinary web push delivery. Weekly analysis failures take a separate path that logs only the error type and status. The documented candidate review remains applicable."
         }
       ],
-      "reason": "Candidate fields still cover credentials, identity, health, financial and private content. Boundary files, logging leads and external transfers remain separate review inputs without runtime payloads.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:39.5720423Z"
+      "reason": "The eighth possible logging site is SubscriptionId for failed ordinary web push delivery. Weekly analysis failures take a separate path that logs only the error type and status. The documented candidate review remains applicable.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:27.6054949Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -643,8 +648,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "e485594602763c4fbb6a34b727b6c7132d658bcdc2011beb15a03cc80e9a6866",
-          "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
+          "sha256": "c85eec32410a741c54cfaf873b1c3bef0c1ca207a065d4c496269b78c71fbcaa",
+          "reviewReason": "The corrected test and component counts reflect two new direct specs and the retired unsaved changes bar. No new category, dependency exception or project boundary was introduced. The existing review criteria still apply."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -657,10 +662,10 @@
           "reviewReason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs."
         }
       ],
-      "reason": "User access moved to dedicated contracts and the project dependency matrix changed with it. The health index reports no unused allowances or disallowed edges. The workflow still requires checking actual consumers and runtime lock graphs.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:39.9264659Z"
+      "reason": "The corrected test and component counts reflect two new direct specs and the retired unsaved changes bar. No new category, dependency exception or project boundary was introduced. The existing review criteria still apply.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:28.7339944Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -728,28 +733,18 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "f5778b8bd8f88a655b66226c9919551524f7baff05ca1da0ebf98df120c699d1",
+      "pageSha256": "e41d9fe5d4520d15230194fb079bd59daeb054a48bdf19164bff700f0741d82b",
       "sources": [
         {
-          "path": ".llm-wiki/evals/context-search-holdout-100.json",
-          "sha256": "61e59ee736863f73a034721157c54de9a272ab9d692f898df80f4d60228c0ed2",
-          "reviewReason": "The project inventory, project-reference matrix, test manifests and prompt source links follow the new owner. Existing architecture, source review and test selection procedures apply unchanged."
-        },
-        {
-          "path": ".llm-wiki/evals/context-search-holdout.json",
-          "sha256": "b3a66354563e3c88544022254c63a453add190685941afa3560848e9d66d10d3",
-          "reviewReason": "The project inventory, project-reference matrix, test manifests and prompt source links follow the new owner. Existing architecture, source review and test selection procedures apply unchanged."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "35f2ca0b59303164b1a6b491021341e0337ed52410942f4868f7e262cdd874b6",
-          "reviewReason": "The local flag isEndToEndSpec still requires the same browser request, e2e directory and spec suffix. Scoring, file matching and the shared CLI reader are unchanged."
+          "path": "FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs",
+          "sha256": "6a977add135fbe8de8bc79957c62aaedc604574f89f00426a08177c60160e14b",
+          "reviewReason": "Verified that PowerShellWikiCommandExecutor changed only in whitespace. Command selection, graph invocation and output handling still follow the existing code graph instructions."
         }
       ],
-      "reason": "The project inventory, project-reference matrix, test manifests and prompt source links follow the new owner. Existing architecture, source review and test selection procedures apply unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "3d42bc4989a3a40aff3af36cb6ac127eba86639e",
-      "reviewedAtUtc": "2026-12-26T00:31:17.0898578Z"
+      "reason": "Verified that PowerShellWikiCommandExecutor changed only in whitespace. Command selection, graph invocation and output handling still follow the existing code graph instructions.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:30.7514799Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1539,8 +1534,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
-          "reviewReason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports."
+          "sha256": "dc414fac80a123c61799a8f07d90f539a92eaaa97f43a6c42aefd44b9d7deaad",
+          "reviewReason": "Verified the SubscriptionId logging lead in WebPushNotificationSender against the conditional branch and logging tests. Weekly report failure events omit both identifiers and content. Existing instructions for reviewing diagnostic identifiers still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1553,10 +1548,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The graph changes retain Node graph publication. Privacy candidates are still indexed as fields, boundaries, logging and transfers. The existing review of consent, sharing and deletion remains necessary for weekly AI reports.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:41.6741836Z"
+      "reason": "Verified the SubscriptionId logging lead in WebPushNotificationSender against the conditional branch and logging tests. Weekly report failure events omit both identifiers and content. Existing instructions for reviewing diagnostic identifiers still apply.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:31.8236447Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1762,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "960e80f7a3df94311991d15b2cb5f0949d86c739080eebba54539eaf4123b593",
-          "reviewReason": "WeeklyAnalysisScheduler, WeeklyAnalysisProcessing and WeeklyAnalysisNotification appear as recurring registrations in the new topology. The existing workflow still covers worker ownership and runtime activation separately."
+          "sha256": "54b1451082c330bf4c423b39590543d41cc9af0bf55d77b4e3bd07413509389b",
+          "reviewReason": "Runtime topology changed only in the source fingerprint. The manifest now accounts for the offer policy and push eligibility ports already registered at runtime. Weekly job scheduling and registration did not change."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1776,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "WeeklyAnalysisScheduler, WeeklyAnalysisProcessing and WeeklyAnalysisNotification appear as recurring registrations in the new topology. The existing workflow still covers worker ownership and runtime activation separately.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:42.0368308Z"
+      "reason": "Runtime topology changed only in the source fingerprint. The manifest now accounts for the offer policy and push eligibility ports already registered at runtime. Weekly job scheduling and registration did not change.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:33.7550394Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2055,8 +2050,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "c12403c5b07fb05a37d84b2cb819ee037f0c5af7a75859a54e595d0e4660e7c0",
-          "reviewReason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here."
+          "sha256": "dc414fac80a123c61799a8f07d90f539a92eaaa97f43a6c42aefd44b9d7deaad",
+          "reviewReason": "The source delta records the agreed compatibility decision and an ordinary push logging candidate. Both fit the current API compatibility and privacy review categories. No owner rules or path exclusions changed."
         },
         {
           "path": "AGENTS.md",
@@ -2064,10 +2059,10 @@
           "reviewReason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here."
         }
       ],
-      "reason": "The updated repository instructions retain scoped guides, ownership checks and affected Wiki review. The sensitive data index preserves its boundary and logging categories used for privacy matches. No path rule or exclusion changes are needed here.",
-      "baseRef": "e3f1feca402a24a907765754603b996cb4cf9988",
-      "gitHead": "776b305c922660589f90547f88ab7c44afcab667",
-      "reviewedAtUtc": "2026-12-27T22:36:40.5047584Z"
+      "reason": "The source delta records the agreed compatibility decision and an ordinary push logging candidate. Both fit the current API compatibility and privacy review categories. No owner rules or path exclusions changed.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:29.6447571Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2158,6 +2153,11 @@
       "pageSha256": "159718dcbdd63dbfe5d622327ce9a65fe3b7f20ec8280b871bd08465234b5b60",
       "sources": [
         {
+          "path": ".llm-wiki/generated/repository-catalog.json",
+          "sha256": "ea41c64c8adc1b73aeb1b51b689aea1ebb507e1042c3da8b418ddaab8a726b1a",
+          "reviewReason": "Moving application imports to WeeklyAnalysisHttpMappings shifted the five controller route lines by four. The catalog still exposes the same endpoints, methods and ownership for query context lookup."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "bb8d4198a233c530bdf38a1ced4e5747d3f70d3bcc6294e183052f9066160f43",
           "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
@@ -2178,10 +2178,10 @@
           "reviewReason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links."
         }
       ],
-      "reason": "Node and MCP now agree about close scores for distinct requested source files. WikiQueryService passes the requested terms to the contract reader. In the seven-handler probe the compact view disclosed two omitted IDs and preserved the operation link. Detailed navigation retains those links.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "357cc6492e34ef718f9a4a4968fde0b4b3d2a12e",
-      "reviewedAtUtc": "2026-12-27T18:49:18.9763150Z"
+      "reason": "Moving application imports to WeeklyAnalysisHttpMappings shifted the five controller route lines by four. The catalog still exposes the same endpoints, methods and ownership for query context lookup.",
+      "baseRef": "e2b8293c70",
+      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
+      "reviewedAtUtc": "2026-12-27T23:32:32.9291017Z"
     },
     {
       "pageId": "workflow.review-diff",

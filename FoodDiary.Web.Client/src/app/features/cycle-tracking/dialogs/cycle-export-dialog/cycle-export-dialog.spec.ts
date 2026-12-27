@@ -277,3 +277,33 @@ describe('Cycle export code availability', () => {
         expect(close).toHaveBeenCalledExactlyOnceWith(null);
     });
 });
+
+describe('Cycle export challenge ownership', () => {
+    it.each(['success', 'failure'])('ignores stale %s after switching channels', outcome => {
+        const { flow, requestCode } = setup({}, { ...owner, hasTelegramIdentity: true });
+        const result = new Subject<CycleExportChallenge>();
+        requestCode.mockReturnValueOnce(result);
+        flow.sendCode();
+        flow.channel.set('telegram');
+        if (outcome === 'success') {
+            result.next(challenge);
+            result.complete();
+        } else {
+            result.error(new Error('offline'));
+        }
+        expect(flow.challenge()).toBeNull();
+        expect(flow.error()).toBeNull();
+        expect(flow.pending()).toBe(false);
+    });
+    it('rechecks actual expiry before download when the countdown has not yet ticked', () => {
+        vi.useFakeTimers();
+        const { flow, fixture, download } = setup();
+        submit(fixture);
+        flow.codeForm.confirmationCode().value.set('012345');
+        vi.setSystemTime(Date.now() + challenge.expiresInSeconds * MS_PER_SECOND);
+        expect(flow.awaitingCode()).toBe(true);
+        submit(fixture);
+        expect(download).not.toHaveBeenCalled();
+        expect(flow.error()).toBe('CYCLE_TRACKING.EXPORT_CODE_EXPIRED');
+    });
+});

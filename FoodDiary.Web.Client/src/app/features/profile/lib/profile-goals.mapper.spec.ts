@@ -24,6 +24,13 @@ const user: User = {
 };
 
 describe('profile goals', () => {
+    it('clears missing hydration targets without introducing an alias on older profiles', () => {
+        const cleared = { waterGoal: null, calorieCyclingEnabled: false };
+        expect(withSavedProfileGoals(user, cleared)).toMatchObject({ waterGoal: undefined, hydrationGoal: undefined });
+        const legacy = { ...user, hydrationGoal: undefined };
+        expect(withSavedProfileGoals(legacy, { ...cleared, waterGoal: 2100 })).toMatchObject({ waterGoal: 2100, hydrationGoal: undefined });
+    });
+
     it('uses the canonical values and treats zero or absent targets as empty', () => {
         expect(profileGoals(user)).toEqual({ desiredWeightKg: 62.75, desiredWaistCm: 74.25, dailyCalorieTarget: 1800, waterGoal: 2200 });
         expect(profileGoals({ ...user, waterGoal: 0, dailyCalorieTarget: 0, desiredWeightKg: 0, desiredWaistCm: 0 })).toEqual(

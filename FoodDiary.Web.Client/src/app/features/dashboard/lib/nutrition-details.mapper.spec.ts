@@ -326,3 +326,21 @@ describe('Historical recipe nutrition attribution', () => {
         ]);
     });
 });
+
+it('does not display a blank product label even if the item fully accounts for the calories', () => {
+    const meal = nutritionMealFixture({
+        items: [
+            {
+                id: 'item',
+                mealId: 'meal-1',
+                productId: 'product',
+                productName: '  ',
+                productBaseAmount: 1,
+                amount: 1,
+                productCaloriesPerBase: SMALLER_CALORIES,
+                productProteinsPerBase: 10,
+            },
+        ],
+    });
+    expect(buildDaySummaryProducts(meal, 'en')).toEqual([]);
+});

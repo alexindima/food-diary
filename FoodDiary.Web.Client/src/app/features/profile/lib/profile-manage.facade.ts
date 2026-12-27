@@ -377,27 +377,27 @@ export class ProfileManageFacade {
         }
         this.isSavingProfile.set(true);
         const sessionChange = this.sessionChanges.pipe(take(1)).subscribe();
-        const ownsSave = (): boolean => !sessionChange.closed && this.user()?.id === owner.id;
+        const currentOwner = (): User | null => {
+            const current = this.user();
+            return !sessionChange.closed && current?.id === owner.id ? current : null;
+        };
         try {
             const updated = await firstValueFrom(this.userService.update(new UpdateUserDto({ profileImage: image })));
-            if (!ownsSave()) {
+            const current = currentOwner();
+            if (current === null) {
                 return;
             }
             if (updated?.id === owner.id) {
                 // Only acknowledge the avatar. Other fields may still have unsaved edits.
-                this.user.update(current =>
-                    current === null
-                        ? null
-                        : {
-                              ...current,
-                              profileImage: updated.profileImage,
-                              profileImageAssetId: updated.profileImageAssetId,
-                          },
-                );
+                this.user.set({
+                    ...current,
+                    profileImage: updated.profileImage,
+                    profileImageAssetId: updated.profileImageAssetId,
+                });
                 return true;
             }
         } catch {
-            if (!ownsSave()) {
+            if (currentOwner() === null) {
                 return;
             }
         } finally {

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,4 +33,24 @@ describe('Profile calendar day for measurement history', () => {
         expect(delay).toBeGreaterThanOrEqual(hours * MS_PER_HOUR);
         expect(delay).toBeLessThan(hours * MS_PER_HOUR + MS_PER_SECOND);
     });
+});
+
+it('rolls the calendar forward at local midnight', () => {
+    vi.useFakeTimers();
+    try {
+        vi.setSystemTime(new Date('2026-10-01T14:59:59Z'));
+        const today = TestBed.runInInjectionContext(() => injectProfileCalendarDay(signal('Asia/Tokyo')));
+        TestBed.tick();
+        expect(formatDateInputValue(today())).toBe('2026-10-01');
+        vi.advanceTimersByTime(MS_PER_SECOND * 2);
+        TestBed.tick();
+        expect(formatDateInputValue(today())).toBe('2026-10-02');
+    } finally {
+        vi.useRealTimers();
+    }
+});
+it('can render the profile date on a server without a midnight timer', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const today = TestBed.runInInjectionContext(() => injectProfileCalendarDay(signal('UTC')));
+    expect(formatDateInputValue(today())).toBe(new Date().toISOString().split('T')[0]);
 });

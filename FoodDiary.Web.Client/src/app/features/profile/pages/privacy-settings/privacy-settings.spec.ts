@@ -250,3 +250,15 @@ describe('PrivacySettingsComponent health withdrawal', () => {
         expect(deletion.confirmAsync).not.toHaveBeenCalled();
     });
 });
+
+it('retries a failed privacy read without reloading available cycle settings', async () => {
+    await setupAsync();
+    privacy.loadFailed.set(true);
+    fixture.detectChanges();
+    const toasts = TestBed.inject(FdUiToastService);
+    const [toast] = toasts.toasts();
+    assert.isDefined(toast);
+    toasts.triggerAction(toast.id);
+    expect(privacy.loadAsync).toHaveBeenCalledTimes(2);
+    expect(cycle.retry).not.toHaveBeenCalled();
+});

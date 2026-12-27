@@ -233,3 +233,9 @@ describe('Nutrition detail labels for recorded sources', () => {
         expect(close).toHaveBeenCalledExactlyOnceWith({ kind: 'meal', meal });
     });
 });
+
+it('dismisses from the header without choosing a destination', async () => {
+    const { host, close } = await setupAsync();
+    host.querySelector<HTMLButtonElement>('.nutrition-details__header fd-ui-button[icon="close"] button')?.click();
+    expect(close).toHaveBeenCalledExactlyOnceWith();
+});

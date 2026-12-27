@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -261,6 +262,15 @@ function registerLoadTests(): void {
 }
 
 function registerManualSaveTests(): void {
+    it('leaves the previous plan intact and reports conflicts without a retry action', async () => {
+        facade.initialize();
+        await settleReadAsync();
+        goalsService.updateGoalsStrict.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        expect(await facade.saveAsync({ waterGoal: SAVED_MANUAL_WATER }, vi.fn())).toBe(false);
+        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('GOALS_PAGE.CONFLICT', { duration: 0 });
+        expect(facade.waterValue()).toBe(SAVED_WATER);
+        expect(reportChange).not.toHaveBeenCalled();
+    });
     describe('manual save', () => {
         it.each(['error', 'null'] as const)('keeps the latest manual save after a previous %s response', async failure => {
             facade.initialize();

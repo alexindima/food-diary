@@ -6,6 +6,7 @@ import en from '../../../../../../assets/i18n/en/app.json';
 import ru from '../../../../../../assets/i18n/ru/app.json';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import {
+    CYCLE_REPRODUCTIVE_STATE_PERIMENOPAUSE,
     CYCLE_TRACKING_MODE_NO_PERIOD,
     CYCLE_TRACKING_MODE_PERIOD_TRACKING,
     type CyclePredictions,
@@ -204,4 +205,21 @@ describe('Cycle journal hero', () => {
         expect(host.querySelector('.cycle-hero__period')).toBeNull();
         expect(button('note').disabled).toBe(false);
     });
+});
+
+it('reports a same-year range without claiming completed cycles and blocks pending edits', () => {
+    const { fixture } = render({
+        reproductiveState: CYCLE_REPRODUCTIVE_STATE_PERIMENOPAUSE,
+        menstrualEpisodes: [episode('2026-12-03', '2026-12-07')],
+        predictions: { ...forecast, completedCycleCount: 0, nextPeriodStartTo: calendarDate('2026-12-31') },
+    });
+    const view = fixture.componentInstance['view']();
+    expect(view.forecast.hint).toBe('CYCLE_HERO.BY_HISTORY');
+    expect(view.params.range).toContain('29');
+    expect(view.params.range).toContain('31');
+    const start = vi.fn();
+    fixture.componentInstance.startPeriod.subscribe(start);
+    fixture.componentRef.setInput('pending', true);
+    fixture.componentInstance['recordPeriod']();
+    expect(start).not.toHaveBeenCalled();
 });

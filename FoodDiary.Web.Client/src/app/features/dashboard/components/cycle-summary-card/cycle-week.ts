@@ -41,7 +41,7 @@ function loggedDates(cycle: CycleResponse): Set<string | null> {
     ]);
 }
 
-function formatDates(start: string, end: string, locale: string, today: string): string {
+function formatDates(start: string | null, end: string | null, locale: string, today: string): string {
     const from = parseCalendarDateUtc(start);
     const to = parseCalendarDateUtc(end);
     if (from === null || to === null) {
@@ -187,7 +187,7 @@ function describeWeek(input: WeekInput, start: string | null, range: Forecast, s
         return {
             ...summary,
             number: null,
-            lastStart: start === null ? '' : formatDates(start, start, locale, today),
+            lastStart: formatDates(start, start, locale, today),
             title: 'CYCLE_CARD.NO_FORECAST',
             description: 'CYCLE_CARD.EXPIRED',
         };

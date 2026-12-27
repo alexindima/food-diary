@@ -19177,27 +19177,27 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weekly-check-in",
-            "line": 23
+            "line": 19
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weekly-check-in/analyses",
-            "line": 30
+            "line": 26
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}",
-            "line": 37
+            "line": 33
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}/viewed",
-            "line": 44
+            "line": 40
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/weekly-check-in/analyses/{reportId:guid}",
-            "line": 50
+            "line": 46
           }
         ]
       },

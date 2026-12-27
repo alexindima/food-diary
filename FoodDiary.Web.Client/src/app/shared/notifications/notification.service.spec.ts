@@ -1104,3 +1104,14 @@ describe('NotificationService events before an owner is established', () => {
         expect(service.notifications().map(item => item.title)).toEqual(['Current session notification']);
     });
 });
+
+it('queues a superseding badge refresh while the notifications feed is loading', () => {
+    service.ensureNotificationsLoaded();
+    TestBed.tick();
+    const original = httpMock.expectOne(`${baseUrl}/overview`);
+    service.fetchUnreadCount({ force: true, supersedePending: true });
+    original.flush({ items: [], unreadCount: 0 });
+    TestBed.tick();
+    httpMock.expectOne(`${baseUrl}/overview`).flush({ items: [], unreadCount: 2 });
+    expect(service.unreadCount()).toBe(2);
+});

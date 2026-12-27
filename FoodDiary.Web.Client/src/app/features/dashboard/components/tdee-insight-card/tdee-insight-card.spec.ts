@@ -168,3 +168,43 @@ describe('TdeeInsightCardComponent goal actions', () => {
         expect(host.querySelector('fd-tdee-balance')).toBeNull();
     });
 });
+
+describe('TDEE details and goal panel', () => {
+    it.each([
+        { expected: 'MISSING_BOTH', requirements: { requiredWeightEntries: 4 } },
+        { expected: 'MISSING_WEIGHT', requirements: { requiredNutritionDays: 2, requiredWeightEntries: 4 } },
+        { expected: 'SPAN', requirements: { requiredNutritionDays: 2 } },
+        { expected: 'ESTIMATE_ONLY', requirements: { requiredNutritionDays: 2, requiredWeightSpanDays: 2 } },
+    ])('explains $expected when the expanded rule is collapsed', async ({ expected, requirements }) => {
+        const { click, host } = await setupComponentAsync({ ...INSIGHT, tracking: { ...TRACKING, ...requirements } });
+        click(DETAILS);
+        click('.tdee-tracking__row--weight button');
+        expect(host.textContent).toContain('TDEE_CARD.WEIGHT_RULE');
+        click('.tdee-tracking__row--weight button');
+        expect(host.textContent).toContain(`TDEE_CARD.${expected}`);
+    });
+
+    it('restores focus to the goal after escape and leaves subsequent escape for the parent', async () => {
+        const { click, fixture, button, host } = await setupComponentAsync();
+        click(GOAL);
+        host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(button(GOAL));
+        const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+        const stop = vi.spyOn(escape, 'stopPropagation');
+        host.dispatchEvent(escape);
+        expect(stop).not.toHaveBeenCalled();
+    });
+
+    it('ignores late application events during a save or without a current target', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const applied = vi.fn();
+        component.applyGoal.subscribe(applied);
+        fixture.componentRef.setInput('isApplyingGoal', true);
+        component['onApplyGoal']();
+        fixture.componentRef.setInput('isApplyingGoal', false);
+        fixture.componentRef.setInput('insight', { ...INSIGHT, currentCalorieTarget: null });
+        component['onApplyGoal']();
+        expect(applied).not.toHaveBeenCalled();
+    });
+});

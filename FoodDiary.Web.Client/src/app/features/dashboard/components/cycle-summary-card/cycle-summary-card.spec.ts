@@ -251,3 +251,62 @@ describe('Calendar labels on the dashboard', () => {
         },
     );
 });
+
+describe('Cycle dates and separate daily logs', () => {
+    it('keeps a bleeding log separate from a confirmed period start and marks the other logged days', () => {
+        const cycle: CycleResponse = {
+            ...CYCLE,
+            bleedingEntries: [
+                { id: entityId<'bleeding-entry'>('bleeding'), cycleProfileId: CYCLE.id, date: calendarDate(TODAY), type: 0, flow: 1 },
+            ],
+            symptoms: [
+                {
+                    id: entityId<'cycle-symptom-entry'>('symptom'),
+                    cycleProfileId: CYCLE.id,
+                    date: calendarDate('2026-05-26'),
+                    category: 0,
+                    intensity: 1,
+                    tags: [],
+                },
+            ],
+            fertilitySignals: [{ id: entityId<'fertility-signal'>('signal'), cycleProfileId: CYCLE.id, date: calendarDate('2026-05-25') }],
+        };
+        delete cycle.menstrualEpisodes;
+        const result = week(TODAY, cycle, null);
+        expect(result?.description).toBe('CYCLE_CARD.PERIOD');
+        expect(result?.days.filter(day => day.hasEntry).map(day => day.key)).toEqual(['2026-05-25', '2026-05-26', TODAY]);
+        expect(result?.days.find(day => day.current)).toMatchObject({ period: true, confirmed: false });
+        expect(result?.value).toBe('');
+    });
+
+    it('asks for a journal check when history is ambiguous and the forecast is unavailable', () => {
+        expect(week(TODAY, CYCLE, { confidence: 'Moderate', rationale: '', reasonCodes: ['ambiguous_episode_history'] })).toMatchObject({
+            title: 'CYCLE_CARD.NO_FORECAST',
+            description: 'CYCLE_CARD.CHECK_JOURNAL',
+        });
+    });
+
+    it.each(['2026-02-30', '2026-05-27T00:00:00Z'])('rejects invalid or noncanonical selection %s', selected => {
+        expect(week(selected)).toBeNull();
+    });
+
+    it('closes a cancelled note without refreshing and refuses to reopen during a reload', async () => {
+        const { fixture, button, root } = await renderAsync();
+        const refresh = vi.fn();
+        fixture.componentInstance.refresh.subscribe(refresh);
+        button('.cycle-summary-card__footer button').click();
+        fixture.detectChanges();
+        const editor = root.querySelector('fd-cycle-quick-check');
+        expect(editor).toBeInstanceOf(HTMLElement);
+        editor?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(root.querySelector('textarea')).toBeNull();
+        expect(refresh).not.toHaveBeenCalled();
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        fixture.componentInstance['openEditor']();
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(root.querySelector('textarea')).toBeNull();
+    });
+});

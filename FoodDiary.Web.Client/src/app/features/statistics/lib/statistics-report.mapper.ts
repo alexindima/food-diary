@@ -158,11 +158,11 @@ function calorieParts(record: AggregatedStatistics): number[] {
     ];
 }
 function getParts(day: RecordDay, metric: DailyMetric): readonly number[] {
-    if (metric === 'water') {
-        return day.detail?.waterByTimeMl ?? [];
-    }
     if (day.detail === undefined) {
         return metric === 'calories' && day.food !== undefined ? calorieParts(day.food) : [];
+    }
+    if (metric === 'water') {
+        return day.detail.waterByTimeMl;
     }
     const field = metric === 'protein' ? 'proteins' : metric === 'fat' ? 'fats' : metric;
     return sumByMealType(day.detail.meals, field);
@@ -173,7 +173,7 @@ function sumByMealType(meals: StatisticsDay['meals'], field: 'proteins' | 'fats'
     for (const meal of meals) {
         const pos = PARTS.indexOf(meal.type);
         const index = pos === -1 ? PARTS.length - 1 : pos;
-        result[index] = (result[index] ?? 0) + meal[field];
+        result[index] = requiredAt(result, index) + meal[field];
     }
     return result;
 }

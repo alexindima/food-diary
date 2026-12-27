@@ -109,6 +109,11 @@ beforeEach(async () => {
     context = await setupAsync();
 });
 
+it('ignores a future date from the calendar without creating a new entry', () => {
+    context.component['selectDate']('9999-12-31');
+    expect(context.open).not.toHaveBeenCalled();
+});
+
 describe('Weight entry navigation action', () => {
     it('opens the owner editor once and consumes the query action', () => {
         const navigation = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

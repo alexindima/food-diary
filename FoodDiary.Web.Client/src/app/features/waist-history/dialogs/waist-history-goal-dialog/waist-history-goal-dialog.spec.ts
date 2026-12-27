@@ -75,6 +75,16 @@ function setup(initialError: string | null = null): {
     fixture.detectChanges();
     return { fixture, facade, component: fixture.componentInstance, close };
 }
+it('opens goal history only after the active save has finished', () => {
+    const { facade, component, close } = setup();
+    facade.isDesiredWaistSaving.set(true);
+    component['openHistory']();
+    expect(close).not.toHaveBeenCalled();
+    facade.isDesiredWaistSaving.set(false);
+    component['openHistory']();
+    expect(close).toHaveBeenCalledExactlyOnceWith('history');
+});
+
 describe('Waist goal limit precision', () => {
     it.each([
         ['metric', FIXTURE_METRIC_LIMIT],

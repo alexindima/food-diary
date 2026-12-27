@@ -1,7 +1,8 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, type ParamMap,provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, type ParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
@@ -13,6 +14,8 @@ import { WeeklyAnalysisService } from '../../api/weekly-analysis.service';
 import { WeeklyAnalysisFacade } from '../../lib/weekly-analysis.facade';
 import { WeeklyCheckInFacade } from '../../lib/weekly-check-in.facade';
 import type { AnalysisHistory, AnalysisReport } from '../../models/weekly-analysis.data';
+import { AnalysisReportComponent } from './analysis-report';
+import { AnalysisTrialComponent } from './analysis-trial';
 import { WeeklyAnalysisComponent } from './weekly-analysis';
 
 const period = {
@@ -46,6 +49,7 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
     week: WritableSignal<CalendarDate>;
     route: BehaviorSubject<ParamMap>;
     selectedWeek: WritableSignal<Date>;
+    past: WritableSignal<boolean>;
     api: {
         history: Mock<() => Observable<AnalysisHistory>>;
         report: Mock<() => Observable<AnalysisReport>>;
@@ -59,6 +63,7 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
         report: vi.fn(() => of(report)),
         markViewed: vi.fn(() => of(undefined)),
     };
+    const past = signal(true);
     const week = signal(calendarDate(period.localStart));
     const selectedWeek = signal(new Date('2026-03-23T00:00:00'));
     const route = new BehaviorSubject(convertToParamMap({}));
@@ -70,7 +75,7 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
             { provide: AuthService, useValue: { isPremium: signal(false) } },
             WeeklyAnalysisFacade,
             { provide: ActivatedRoute, useValue: { queryParamMap: route } },
-            { provide: WeeklyCheckInFacade, useValue: { selectedWeek, selectedWeekStartIso: week, isSelectedWeekPast: signal(true) } },
+            { provide: WeeklyCheckInFacade, useValue: { selectedWeek, selectedWeekStartIso: week, isSelectedWeekPast: past } },
             { provide: WeeklyAnalysisService, useValue: api },
         ],
     });
@@ -79,7 +84,7 @@ function setup(history: AnalysisHistory = analysisHistoryFromSdk({ selected: per
     if (!(host instanceof HTMLElement)) {
         throw new Error('Expected a rendered weekly analysis component');
     }
-    return { fixture, api, host, week, route, selectedWeek };
+    return { fixture, api, host, week, route, selectedWeek, past };
 }
 describe('Weekly report links', () => {
     const id = '00000000-0000-4000-8000-000000000721';
@@ -249,5 +254,151 @@ describe('Weekly trial and retry states', () => {
         host.querySelector<HTMLButtonElement>('article button')?.click();
         await fixture.whenStable();
         expect(host.textContent).toContain('One focus');
+    });
+});
+
+const linkedId = '00000000-0000-4000-8000-000000000722';
+
+describe('Weekly history navigation', () => {
+    it('queries the previous completed week, pages backward and resets the cursor on date change', async () => {
+        const { fixture, week, api, past } = setup();
+        past.set(false);
+        await fixture.whenStable();
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        expect(vm.previousReady()).toBe(true);
+        expect(vm.lookup()).toBe('2026-03-09');
+        const older = analysisHistoryFromSdk({ weeks: [] });
+        api.history.mockReturnValueOnce(of(older));
+        vm.before.set(calendarDate(period.localStart));
+        await fixture.whenStable();
+        expect(vm.page()).toBe(older);
+        week.set(calendarDate('bad-date'));
+        expect(vm.before()).toBeUndefined();
+        expect(vm.lookup()).toBe('bad-date');
+    });
+    it('returns to the week picker from trial details', async () => {
+        const { fixture } = setup();
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        const selected = vi.fn();
+        fixture.componentInstance.chooseWeek.subscribe(selected);
+        await fixture.whenStable();
+        vm.toggleTrial();
+        expect(vm.trialOpen()).toBe(true);
+        fixture.componentInstance['select'](calendarDate(period.localStart));
+        expect(vm.trialOpen()).toBe(false);
+        expect(selected).toHaveBeenCalledExactlyOnceWith(period.localStart);
+    });
+    it('keeps the selected week for an invalid report date and clears the deep link on trial switch', async () => {
+        const { fixture, route, api, selectedWeek } = setup();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        route.next(convertToParamMap({ analysisId: linkedId }));
+        api.report.mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: { ...period, id: linkedId, localStart: 'bad' } })));
+        const original = selectedWeek();
+        await fixture.whenStable();
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        expect(selectedWeek()).toBe(original);
+        vm.toggleTrial();
+        expect(navigate).toHaveBeenCalledWith(
+            [],
+            expect.objectContaining({ queryParams: { analysisId: null, weekStart: period.localStart } }),
+        );
+    });
+    it('retries a linked report and removes the link only after a confirmed deletion', async () => {
+        const { fixture, route, api } = setup();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        route.next(convertToParamMap({ analysisId: linkedId }));
+        api.report
+            .mockReturnValueOnce(throwError(() => new Error('offline')))
+            .mockReturnValueOnce(of(analysisReportFromSdk({ ...report, period: { ...period, id: linkedId }, focus: null, summary: null })));
+        const vm = TestBed.inject(WeeklyAnalysisFacade);
+        await fixture.whenStable();
+        expect(vm.sections()).toEqual([]);
+        vm.refresh();
+        await fixture.whenStable();
+        expect(vm.ready()).toBe(true);
+        expect(vm.sections().some(row => row.key === 'FOCUS')).toBe(false);
+        vm.refresh();
+        await fixture.whenStable();
+        api.remove.mockReturnValueOnce(throwError(() => new Error('offline')));
+        vm.confirming.set(true);
+        vm.remove();
+        expect(vm.deleteFailed()).toBe(true);
+        expect(navigate).not.toHaveBeenCalled();
+        vm.remove();
+        expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { analysisId: null } }));
+    });
+});
+
+describe('Report lifecycle', () => {
+    it('exports only a loaded report and releases its download URL', async () => {
+        const { fixture } = setup();
+        const create = vi.fn(() => 'blob:local');
+        const revoke = vi.fn();
+        class DownloadURL extends URL {
+            public static override createObjectURL = create;
+            public static override revokeObjectURL = revoke;
+        }
+        vi.stubGlobal('URL', DownloadURL);
+        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+        try {
+            const view = TestBed.createComponent(AnalysisReportComponent);
+            view.componentInstance['download']();
+            expect(create).not.toHaveBeenCalled();
+            await fixture.whenStable();
+            view.componentInstance['download']();
+            expect(click).toHaveBeenCalledOnce();
+            expect(create).toHaveBeenCalledWith(expect.any(Blob));
+            expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:local');
+        } finally {
+            vi.unstubAllGlobals();
+            click.mockRestore();
+        }
+    });
+    it('keeps the timer idle while hidden and falls back to UTC for an unavailable trial zone', async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        try {
+            const trial = { ...period, status: 'pending', trial: true, timeZoneId: 'Invalid/City' };
+            const { fixture, api } = setup(analysisHistoryFromSdk({ trial, weeks: [] }));
+            const card = TestBed.createComponent(AnalysisTrialComponent);
+            expect(card.componentInstance['trialProgress']()).toBe(0);
+            expect(card.componentInstance['trialEnd']()).toBe('');
+            await fixture.whenStable();
+            expect(card.componentInstance['trialEnd']()).toContain('UTC');
+            const minute = 60_000;
+            document.dispatchEvent(new Event('visibilitychange'));
+            vi.advanceTimersByTime(minute);
+            expect(api.history).toHaveBeenCalledOnce();
+            hidden.mockReturnValue(false);
+            api.history.mockReturnValue(of(analysisHistoryFromSdk({ weeks: [] })));
+            vi.advanceTimersByTime(minute);
+            await fixture.whenStable();
+            expect(api.history).toHaveBeenCalledTimes(2);
+            vi.advanceTimersByTime(minute);
+            await fixture.whenStable();
+            expect(api.history).toHaveBeenCalledTimes(2);
+        } finally {
+            hidden.mockRestore();
+            vi.useRealTimers();
+        }
+    });
+});
+
+describe('Weekly report client', () => {
+    it('uses the report id for download, read acknowledgement and removal', () => {
+        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+        const http = TestBed.inject(HttpTestingController);
+        const api = TestBed.inject(WeeklyAnalysisService);
+        const received = vi.fn();
+        const id = report.period.id;
+        api.report(id).subscribe(received);
+        const read = http.expectOne(r => r.method === 'GET' && r.url.endsWith(`/analyses/${id}`));
+        read.flush(report);
+        expect(received).toHaveBeenCalledWith(report);
+        api.markViewed(id).subscribe();
+        http.expectOne({ method: 'PUT', url: `${read.request.url}/viewed` }).flush(null);
+        api.remove(id).subscribe();
+        http.expectOne({ method: 'DELETE', url: read.request.url }).flush(null);
+        http.verify();
     });
 });

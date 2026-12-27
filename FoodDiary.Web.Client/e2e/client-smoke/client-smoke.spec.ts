@@ -201,6 +201,43 @@ test.describe('client auth smoke', () => {
     });
 });
 
+function configuredCycle(): Record<string, unknown> {
+    return {
+        id: '00000000-0000-4000-8000-000000000010',
+        userId: '00000000-0000-4000-8000-000000000001',
+        mode: 0,
+        goal: 0,
+        reproductiveState: 0,
+        confidence: 1,
+        hideFromDashboard: false,
+        trackingStartDate: '2026-04-01T00:00:00.000Z',
+        averageCycleLength: 28,
+        averagePeriodLength: 5,
+        lutealLength: 14,
+        isRegular: true,
+        isOnboardingComplete: true,
+        showFertilityEstimates: false,
+        discreetNotifications: true,
+        bleedingEntries: [],
+        symptoms: [],
+        factors: [],
+        fertilitySignals: [],
+        menstrualEpisodes: [],
+        predictions: null,
+    };
+}
+
+async function mockConfiguredCycleAsync(page: Page): Promise<void> {
+    await page.route(
+        url => url.pathname === '/api/v1/cycles/current/nutrition-summary',
+        async route => route.fulfill({ status: 204 }),
+    );
+    await page.route(
+        url => url.pathname === '/api/v1/cycles/current',
+        async route => route.fulfill(jsonFixture(fixtureContract, 'GET', '/api/v1/cycles/current', configuredCycle())),
+    );
+}
+
 test.describe('dashboard cycle navigation', () => {
     for (const viewport of [
         { width: 1440, height: 900 },
@@ -210,29 +247,8 @@ test.describe('dashboard cycle navigation', () => {
             await page.setViewportSize(viewport);
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
-            const cycle = {
-                id: '00000000-0000-4000-8000-000000000010',
-                userId: '00000000-0000-4000-8000-000000000001',
-                mode: 0,
-                goal: 0,
-                reproductiveState: 0,
-                confidence: 1,
-                hideFromDashboard: false,
-                trackingStartDate: '2026-04-01T00:00:00.000Z',
-                averageCycleLength: 28,
-                averagePeriodLength: 5,
-                lutealLength: 14,
-                isRegular: true,
-                isOnboardingComplete: true,
-                showFertilityEstimates: false,
-                discreetNotifications: true,
-                bleedingEntries: [],
-                symptoms: [],
-                factors: [],
-                fertilitySignals: [],
-                menstrualEpisodes: [],
-                predictions: null,
-            };
+            await mockConfiguredCycleAsync(page);
+            const cycle = configuredCycle();
             await page.route('**/api/v1/dashboard?**', async route =>
                 route.fulfill(
                     jsonFixture(fixtureContract, 'GET', '/api/v1/dashboard', {
@@ -243,7 +259,7 @@ test.describe('dashboard cycle navigation', () => {
             );
             await page.goto('/dashboard');
             const card = page.locator('fd-cycle-summary-card');
-            await page.locator('fd-dashboard-cycle-block').scrollIntoViewIfNeeded();
+            await page.locator('fd-dashboard-cycle-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             const link = card.getByRole('link', { name: 'Journal', exact: true });
             const week = card.getByRole('group', { name: 'Cycle week' });
             await expect(week.getByRole('button')).toHaveCount(DASHBOARD_WEEK_DAYS);
@@ -254,9 +270,9 @@ test.describe('dashboard cycle navigation', () => {
             const selectedJournal = await link.getAttribute('href');
             await link.click();
             await expect(page).toHaveURL(url => `${url.pathname}${url.search}` === selectedJournal);
-            await expect(page.locator('main h1')).toBeVisible();
+            await expect(page.getByRole('heading', { name: 'Cycle', level: 1, exact: true })).toBeVisible();
             await page.goto('/dashboard');
-            await page.locator('fd-dashboard-cycle-block').scrollIntoViewIfNeeded();
+            await page.locator('fd-dashboard-cycle-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             await expect(link).toBeVisible();
             const edit = card.getByRole('button', { name: 'Log', exact: true });
             await edit.press('Enter');
@@ -270,7 +286,7 @@ test.describe('dashboard cycle navigation', () => {
             await link.press('Enter');
             await expect(page).toHaveURL(/\/cycle-tracking\?date=\d{4}-\d{2}-\d{2}$/u);
             await page.goto('/dashboard');
-            await page.locator('fd-dashboard-cycle-block').scrollIntoViewIfNeeded();
+            await page.locator('fd-dashboard-cycle-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             await expect(link).toBeVisible();
             await toggleDashboardSettingsAsync(page);
             await page.getByRole('button', { name: 'Cycle', exact: true }).click();
@@ -669,6 +685,14 @@ test.describe('authenticated accessibility', () => {
     }
 });
 
+async function prepareResponsivePageAsync(page: Page, routePath: string): Promise<void> {
+    await authenticateUserAsync(page, routePath.startsWith('/dietologist') ? 'Dietologist' : 'User');
+    await mockAuthenticatedClientApiAsync(page);
+    if (routePath === '/cycle-tracking') {
+        await mockConfiguredCycleAsync(page);
+    }
+}
+
 test.describe('shared responsive density', () => {
     for (const viewport of [
         { name: 'mobile', width: 393, height: 852, touch: true },
@@ -682,11 +706,10 @@ test.describe('shared responsive density', () => {
             try {
                 for (const routePath of NETWORK_AUDIT_ROUTES) {
                     const page = await context.newPage();
-                    await authenticateUserAsync(page, routePath.startsWith('/dietologist') ? 'Dietologist' : 'User');
-                    await mockAuthenticatedClientApiAsync(page);
+                    await prepareResponsivePageAsync(page, routePath);
                     await page.goto(routePath);
                     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'en');
-                    await expect(page.locator('main h1').first()).toBeVisible();
+                    await expect(page.locator('main h1').first(), routePath).toBeVisible();
                     await expect(page).toHaveURL(url => url.pathname === routePath);
                     const observation = await page.evaluate(() => {
                         const heading = document.querySelector('main h1');
@@ -755,6 +778,7 @@ test.describe('shared page content spacing', () => {
                 await page.setViewportSize(viewport);
                 await authenticateUserAsync(page, 'Dietologist');
                 await mockAuthenticatedClientApiAsync(page);
+                await mockConfiguredCycleAsync(page);
                 const user = { ...createUser(), uiStyle };
                 await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
                 await page.route('**/api/v1/users/overview', async route => route.fulfill(jsonResponse({ ...createUserOverview(), user })));
@@ -764,7 +788,7 @@ test.describe('shared page content spacing', () => {
                 const observations = [];
                 for (const routePath of NETWORK_AUDIT_ROUTES) {
                     await page.goto(routePath);
-                    await expect(page.locator('main h1').first()).toBeVisible();
+                    await expect(page.locator('main h1').first(), routePath).toBeVisible();
                     await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
                     await expect(page).toHaveURL(url => url.pathname === routePath);
                     // The invitation is a standalone card with its heading inside the content.
@@ -2053,7 +2077,7 @@ test.describe('dashboard regression eating phases', () => {
                     : { ...session, startedAtUtc: '2026-04-18T18:00:00Z' };
             await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
             await page.goto('/dashboard');
-            await page.locator('fd-dashboard-fasting-block').scrollIntoViewIfNeeded();
+            await page.locator('fd-dashboard-fasting-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             const card = page.locator('fd-dashboard-fasting-card');
             await expect(card.locator('.dashboard-fasting-card-shell--eating')).toBeVisible();
             await expectDashboardFastingTimerAsync(card, '06:00:00', '02:00:00');
@@ -2514,16 +2538,16 @@ test.describe('dashboard regression interactions', () => {
             route.fulfill(jsonResponse(createDashboardRegressionSnapshot())),
         );
         await page.goto('/dashboard');
-        await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
+        await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
         await expect(page.locator('fd-hydration-card')).toHaveCount(1);
         await expect(page.locator('.dashboard__column:not(.dashboard__column--aside) fd-hydration-card')).toBeVisible();
         await expect(page.locator('fd-hydration-card .hydration-card__quick-action')).toHaveCount(DASHBOARD_WATER_ACTIONS);
         await expectStableHydrationPanelsAsync(page);
         await page.goto('/dashboard?date=2026-04-18');
         await expect(page.locator('fd-dashboard-quick-add')).toHaveCount(0);
-        await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
+        await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
         await expect(page.locator('fd-hydration-card')).toHaveCount(1);
-        await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
+        await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
         await expect(page.locator('fd-hydration-card .hydration-card__quick-action')).toHaveCount(0);
         const energy = page.locator('fd-tdee-insight-card');
         await energy.locator('.tdee-balance__goal button').click();
@@ -3673,7 +3697,7 @@ async function expectStableMeasurementEditorAsync(page: Page, kind: DashboardMea
     const { writes, previousCount } = await mockDashboardMeasurementsAsync(page, kind, populated);
     const { field, initial, adjusted } = DASHBOARD_MEASUREMENTS[kind];
     await page.goto('/dashboard');
-    const block = page.locator('fd-dashboard-trend-block').nth(kind === 'weight' ? 0 : 1);
+    const block = page.locator('fd-dashboard-trend-block:not(fd-page-skeleton *)').nth(kind === 'weight' ? 0 : 1);
     await block.scrollIntoViewIfNeeded();
     const add = block.getByRole('button', { name: kind === 'weight' ? 'Add weight' : 'Add waist measurement' });
     await expect(add).toBeVisible();
@@ -3739,7 +3763,7 @@ for (const kind of ['weight', 'waist'] as const) {
                 route.fulfill(jsonResponse(createDashboardRegressionSnapshot())),
             );
             await page.goto('/dashboard');
-            const block = page.locator('fd-dashboard-trend-block').nth(kind === 'weight' ? 0 : 1);
+            const block = page.locator('fd-dashboard-trend-block:not(fd-page-skeleton *)').nth(kind === 'weight' ? 0 : 1);
             await block.scrollIntoViewIfNeeded();
             const chart = block.locator('.weight-trend-card__chart');
             await expect(chart).toBeVisible();
@@ -3794,7 +3818,7 @@ for (const kind of ['weight', 'waist'] as const) {
             }));
             await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
             await page.goto('/dashboard');
-            const block = page.locator('fd-dashboard-trend-block').nth(kind === 'weight' ? 0 : 1);
+            const block = page.locator('fd-dashboard-trend-block:not(fd-page-skeleton *)').nth(kind === 'weight' ? 0 : 1);
             await block.scrollIntoViewIfNeeded();
             await expect(block.locator('fd-ui-line-chart')).toBeVisible();
             await expect(block.locator('.fd-ui-line-chart__point')).toHaveCount(2);
@@ -3847,7 +3871,7 @@ test.describe('dashboard regression writes', () => {
             await route.fulfill(jsonFixture(fixtureContract, 'POST', route.request().url(), hydrationEntryFixture(), HTTP_CREATED_STATUS));
         });
         await page.goto('/dashboard');
-        await page.locator('fd-dashboard-hydration-block').scrollIntoViewIfNeeded();
+        await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
         const card = page.locator('fd-hydration-card');
         await expect(card.locator('.hydration-card__total')).toHaveText('800');
         await expectStableHydrationPanelsAsync(page);
@@ -4437,7 +4461,7 @@ test.describe('dashboard TDEE accessibility regression', () => {
             snapshot['tdeeInsight'] = createTrackedTdeeInsight();
             await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
             await page.goto('/dashboard');
-            const block = page.locator('fd-dashboard-tdee-block');
+            const block = page.locator('fd-dashboard-tdee-block:not(fd-page-skeleton *)');
             await block.scrollIntoViewIfNeeded();
             const card = block.locator('fd-tdee-insight-card');
             const toggle = card.locator('.tdee-card__details button');

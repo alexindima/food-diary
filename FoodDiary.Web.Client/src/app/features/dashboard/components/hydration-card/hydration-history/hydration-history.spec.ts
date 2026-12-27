@@ -216,3 +216,21 @@ describe('HydrationHistoryComponent snapshot and permission changes', () => {
         expect(confirm).not.toHaveBeenCalled();
     });
 });
+
+it('ignores removals for other pages, read-only days and pending updates', async () => {
+    const { fixture } = await setupAsync();
+    const component = fixture.componentInstance;
+    const confirm = vi.fn();
+    component.confirm.subscribe(confirm);
+    const current = entityId<'hydration-entry'>('water-0');
+    component['toggleRemoval'](entityId<'hydration-entry'>('water-4'));
+    fixture.componentRef.setInput('canDelete', false);
+    component['toggleRemoval'](current);
+    fixture.componentRef.setInput('canDelete', true);
+    fixture.componentRef.setInput('isLoading', true);
+    component['toggleRemoval'](current);
+    fixture.componentRef.setInput('isLoading', false);
+    component['saveChanges']();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(component['hasChanges']()).toBe(false);
+});

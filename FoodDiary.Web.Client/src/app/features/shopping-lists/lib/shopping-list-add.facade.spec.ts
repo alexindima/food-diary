@@ -316,6 +316,18 @@ describe('shopping list selection and request lifetime', () => {
 });
 
 describe('shopping list add recovery', () => {
+    it('keeps the chosen destination after a temporary read failure', async () => {
+        dialogs.open.mockReturnValueOnce({ afterClosed: () => of({ id: list.id, name: list.name }) });
+        api.getById.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable })));
+        await facade.addAsync(0, { name: 'Rice' });
+        expect(facade.message()).toBe('PUBLIC_RECIPES.SHOPPING_ERROR');
+        expect(facade.target()?.id).toBe(list.id);
+        expect(api.update).not.toHaveBeenCalled();
+        await facade.addAsync(0, { name: 'Rice' });
+        expect(api.update).toHaveBeenCalledOnce();
+        expect(dialogs.open).toHaveBeenCalledOnce();
+    });
+
     it('waits for the sign-in dialog to finish before creating a destination', async () => {
         authenticated.set(false);
         TestBed.tick();

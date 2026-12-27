@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8141,
+    "productionFiles": 8140,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1140,
@@ -103,20 +103,20 @@
       "structuralRiskScore": 284.92
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "nonBlankLines": 935,
-      "decisionPoints": 166,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 267.7
-    },
-    {
       "path": ".llm-wiki/tools/Invoke-LlmWikiAffectedSmoke.ps1",
       "nonBlankLines": 519,
       "decisionPoints": 170,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 267.38
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
+      "nonBlankLines": 936,
+      "decisionPoints": 165,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 266.22
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
@@ -313,10 +313,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.ts",
       "nonBlankLines": 729,
-      "decisionPoints": 108,
+      "decisionPoints": 109,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 176.58
+      "structuralRiskScore": 178.08
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/meals.service.ts",
@@ -3258,11 +3258,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/PowerShellWikiCommandExecutor.cs",
-      "nonBlankLines": 433,
+      "nonBlankLines": 436,
       "decisionPoints": 54,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 89.66
+      "structuralRiskScore": 89.72
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -12091,10 +12091,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.ts",
       "nonBlankLines": 729,
-      "decisionPoints": 108,
+      "decisionPoints": 109,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 176.58
+      "structuralRiskScore": 178.08
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.utils.ts",
@@ -12471,14 +12471,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 6.88
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
-      "nonBlankLines": 19,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-dialog/unsaved-changes-dialog.ts",
@@ -13066,11 +13058,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.ts",
-      "nonBlankLines": 101,
+      "nonBlankLines": 104,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.52
+      "structuralRiskScore": 9.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/contracts/cycle-check-in-actions.ts",
@@ -13402,11 +13394,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.model.ts",
-      "nonBlankLines": 155,
-      "decisionPoints": 32,
+      "nonBlankLines": 153,
+      "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 51.1
+      "structuralRiskScore": 48.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.ts",
@@ -13450,11 +13442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations.mapper.ts",
-      "nonBlankLines": 120,
-      "decisionPoints": 22,
+      "nonBlankLines": 121,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.4
+      "structuralRiskScore": 33.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.ts",
@@ -15162,19 +15154,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson-article.ts",
-      "nonBlankLines": 63,
-      "decisionPoints": 11,
+      "nonBlankLines": 83,
+      "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.76
+      "structuralRiskScore": 27.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson-view.mapper.ts",
-      "nonBlankLines": 123,
+      "nonBlankLines": 126,
       "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.96
+      "structuralRiskScore": 16.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/lesson.facade.ts",
@@ -15234,11 +15226,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "nonBlankLines": 147,
+      "nonBlankLines": 145,
       "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.44
+      "structuralRiskScore": 25.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.ts",
@@ -15290,19 +15282,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.ts",
-      "nonBlankLines": 182,
-      "decisionPoints": 26,
+      "nonBlankLines": 187,
+      "decisionPoints": 25,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 42.64
+      "structuralRiskScore": 41.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.ts",
-      "nonBlankLines": 73,
+      "nonBlankLines": 74,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.46
+      "structuralRiskScore": 10.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.ts",
@@ -18450,11 +18442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/lib/shopping-list.facade.ts",
-      "nonBlankLines": 935,
-      "decisionPoints": 166,
+      "nonBlankLines": 936,
+      "decisionPoints": 165,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 267.7
+      "structuralRiskScore": 266.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-amount-editor.ts",
@@ -18474,11 +18466,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.ts",
-      "nonBlankLines": 242,
-      "decisionPoints": 30,
+      "nonBlankLines": 241,
+      "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 49.84
+      "structuralRiskScore": 48.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.ts",
@@ -18651,26 +18643,26 @@
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-report.mapper.ts",
       "nonBlankLines": 286,
-      "decisionPoints": 51,
+      "decisionPoints": 49,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 82.22
+      "structuralRiskScore": 79.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-route-query.ts",
-      "nonBlankLines": 53,
+      "nonBlankLines": 56,
       "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.06
+      "structuralRiskScore": 19.12
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-route-state.ts",
       "nonBlankLines": 76,
-      "decisionPoints": 11,
+      "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.02
+      "structuralRiskScore": 16.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics-statistics.mapper.ts",
@@ -18930,11 +18922,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.facade.ts",
-      "nonBlankLines": 500,
+      "nonBlankLines": 497,
       "decisionPoints": 44,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 76
+      "structuralRiskScore": 75.94
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.types.ts",
@@ -19354,11 +19346,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts",
-      "nonBlankLines": 501,
+      "nonBlankLines": 498,
       "decisionPoints": 44,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 76.02
+      "structuralRiskScore": 75.96
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.types.ts",
@@ -24346,11 +24338,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/state/history-summary.ts",
-      "nonBlankLines": 136,
-      "decisionPoints": 7,
+      "nonBlankLines": 85,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.22
+      "structuralRiskScore": 10.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/state/nutrition-data-invalidation.service.ts",
@@ -29146,11 +29138,11 @@
     },
     {
       "path": "Modules/Ai/Application.Abstractions/Prompts/WeeklyReportFormat.cs",
-      "nonBlankLines": 33,
+      "nonBlankLines": 42,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.66
+      "structuralRiskScore": 0.84
     },
     {
       "path": "Modules/Ai/Application.Abstractions/RecipeImport/IRecipeSourceReader.cs",
@@ -29562,11 +29554,11 @@
     },
     {
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyDiaryContent.cs",
-      "nonBlankLines": 40,
+      "nonBlankLines": 45,
       "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.3
+      "structuralRiskScore": 17.4
     },
     {
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyPromptResolver.cs",
@@ -29586,11 +29578,11 @@
     },
     {
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportRenderer.cs",
-      "nonBlankLines": 96,
+      "nonBlankLines": 103,
       "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.92
+      "structuralRiskScore": 26.06
     },
     {
       "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportValidation.cs",
@@ -30162,11 +30154,11 @@
     },
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/WeeklyReportRequest.cs",
-      "nonBlankLines": 20,
+      "nonBlankLines": 22,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.44
     },
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/Recipes/RecipeSourceReader.cs",
@@ -35210,11 +35202,11 @@
     },
     {
       "path": "Modules/Dashboard/Application/Services/DashboardCycleProjection.cs",
-      "nonBlankLines": 41,
+      "nonBlankLines": 44,
       "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.82
+      "structuralRiskScore": 12.88
     },
     {
       "path": "Modules/Dashboard/Application/Services/DashboardMapping.cs",
@@ -39738,11 +39730,11 @@
     },
     {
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs",
-      "nonBlankLines": 251,
+      "nonBlankLines": 256,
       "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.52
+      "structuralRiskScore": 36.62
     },
     {
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingPlanRepository.cs",
@@ -49898,11 +49890,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
-      "nonBlankLines": 87,
+      "nonBlankLines": 99,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.24
+      "structuralRiskScore": 27.48
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs",
@@ -51514,11 +51506,11 @@
     },
     {
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "nonBlankLines": 261,
-      "decisionPoints": 39,
+      "nonBlankLines": 269,
+      "decisionPoints": 40,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 63.72
+      "structuralRiskScore": 65.38
     },
     {
       "path": "Modules/Notifications/Infrastructure/Services/WebPushSocketsHttpHandlerFactory.cs",
@@ -60930,19 +60922,19 @@
     },
     {
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
-      "nonBlankLines": 76,
+      "nonBlankLines": 78,
       "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.02
+      "structuralRiskScore": 24.06
     },
     {
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisMetrics.cs",
-      "nonBlankLines": 119,
+      "nonBlankLines": 134,
       "decisionPoints": 31,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 48.88
+      "structuralRiskScore": 49.18
     },
     {
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOfferPolicy.cs",
@@ -61098,11 +61090,11 @@
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 44,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.96
+      "structuralRiskScore": 2.88
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Extensions/WeeklyCheckInPresentationServiceCollectionExtensions.cs",
@@ -61114,11 +61106,11 @@
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
-      "nonBlankLines": 19,
+      "nonBlankLines": 29,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.58
     },
     {
       "path": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyCheckInHttpMappings.cs",
@@ -71311,7 +71303,7 @@
       "name": "WeeklyCheckInController",
       "role": "Controller",
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
-      "line": 22,
+      "line": 18,
       "testReferenceCount": 3,
       "testReferences": [
         "Platform/tests/FoodDiary.Presentation.Api.Tests/AdditionalFeatureControllerTests.cs",

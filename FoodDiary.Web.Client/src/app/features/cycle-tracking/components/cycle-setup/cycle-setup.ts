@@ -30,6 +30,10 @@ import { CycleTrackingStateFacade } from '../../lib/cycle-tracking-state.facade'
 import { CyclePreferencesComponent } from '../cycle-preferences/cycle-preferences';
 import { CycleSceneComponent } from '../cycle-scene/cycle-scene';
 
+function setupCalendar(): Pick<CurrentLocalDayService, 'today'> {
+    return { today: inject(CycleTrackingStateFacade).today };
+}
+
 @Component({
     selector: 'fd-cycle-setup',
     imports: [
@@ -53,7 +57,7 @@ import { CycleSceneComponent } from '../cycle-scene/cycle-scene';
     viewProviders: [
         {
             provide: CurrentLocalDayService,
-            useFactory: (): Pick<CurrentLocalDayService, 'today'> => ({ today: inject(CycleTrackingStateFacade).today }),
+            useFactory: setupCalendar,
         },
     ],
 })

@@ -165,3 +165,10 @@ describe('CycleHistoryCardComponent long intervals', () => {
         expect(root.querySelectorAll('.strip span')).toHaveLength(0);
     });
 });
+
+it('preserves a confirmed start when an inferred duplicate arrives later and skips malformed bleeding dates', () => {
+    const start = episode('2026-11-05');
+    const { root } = render([start, { ...start, status: MENSTRUAL_EPISODE_STATUS_INFERRED }, episode('2026-12-03')], [bleeding('invalid')]);
+    expect(root.querySelectorAll('.history-row')).toHaveLength(1);
+    expect(root.querySelector('.dates')?.textContent).toContain('5 ноября');
+});

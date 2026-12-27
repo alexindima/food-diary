@@ -132,12 +132,11 @@ export class ShoppingListManageControlsComponent {
                 if (this.isMobile()) {
                     return;
                 }
-                const lists = this.quickLists();
+                // Track renames even when Angular reuses the same tab elements.
+                this.quickLists();
                 const labels = this.tabNames().map(label => label.nativeElement);
                 const measure = (): void => {
-                    this.tabHints.set(
-                        labels.map((label, index) => (label.scrollHeight > label.clientHeight ? (lists[index]?.name ?? null) : null)),
-                    );
+                    this.tabHints.set(labels.map(label => (label.scrollHeight > label.clientHeight ? label.textContent : null)));
                 };
                 measure();
                 if (typeof ResizeObserver !== 'undefined') {

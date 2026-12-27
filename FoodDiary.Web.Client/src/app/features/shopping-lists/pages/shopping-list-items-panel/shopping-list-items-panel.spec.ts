@@ -11,6 +11,7 @@ import { MeasurementUnit } from '../../../../shared/models/product.data';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItem } from '../../../../shared/models/shopping-list.data';
 import type { ShoppingListItemFormModel } from '../../lib/shopping-list-form.types';
+import { ShoppingAmountEditorComponent } from './shopping-amount-editor';
 import { ShoppingListItemsPanelComponent } from './shopping-list-items-panel';
 
 const CHECKED_SETTLE_MS = 300;
@@ -435,3 +436,84 @@ function checkboxIn(selector: string, host: HTMLElement): HTMLInputElement {
     }
     return checkbox;
 }
+
+describe('Shopping quantity limits and recovery', () => {
+    const item = { ...CHECKED_ITEM, isChecked: false };
+    it.each([
+        { unit: MeasurementUnit.G, amount: 20, expected: 30 },
+        { unit: MeasurementUnit.ML, amount: 100, expected: 150 },
+        { unit: MeasurementUnit.G, amount: null, expected: 1 },
+    ])('uses the unit and current amount for an increment from $amount $unit', async ({ unit, amount, expected }) => {
+        const { component, fixture } = await setupItemsPanelAsync([{ ...item, unit, amount }]);
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.itemQuantityChange.subscribe(save);
+        buttonIn('.shopping-list__item-quantity button', host).click();
+        fixture.detectChanges();
+        buttonIn('fd-shopping-amount-editor button[aria-label="SHOPPING_LIST.INCREASE"]', host).click();
+        fixture.detectChanges();
+        expect(component.commitDraftAmount()).toBe(true);
+        expect(save).toHaveBeenCalledExactlyOnceWith({ itemId: item.id, amount: expected });
+    });
+
+    it('preserves the editor when the workspace becomes busy and drops a vanished row without saving', async () => {
+        const { component, fixture } = await setupItemsPanelAsync([item]);
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.itemQuantityChange.subscribe(save);
+        buttonIn('.shopping-list__item-quantity button', host).click();
+        fixture.detectChanges();
+        fixture.componentRef.setInput('isWorkspaceBusy', true);
+        fixture.detectChanges();
+        const open = component['purchasedOpen']();
+        component['togglePurchased']();
+        expect(component['purchasedOpen']()).toBe(open);
+        expect(component.commitDraftAmount()).toBe(false);
+        fixture.componentRef.setInput('items', []);
+        expect(component.commitDraftAmount()).toBe(true);
+        expect(save).not.toHaveBeenCalled();
+    });
+
+    it('ignores stale quantity clicks and undo after a checked item is removed during the animation', async () => {
+        const { component, fixture } = await setupItemsPanelAsync([item]);
+        const row = requiredItem(component['itemViewModels'](), 0);
+        const changed = vi.fn();
+        component.itemCheckedChange.subscribe(changed);
+        fixture.componentRef.setInput('amountEditingBlocked', true);
+        component['editQuantity'](row);
+        expect(component['editingId']()).toBeNull();
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+        component['toggleChecked'](row, true);
+        fixture.componentRef.setInput('items', []);
+        vi.advanceTimersByTime(CHECKED_SETTLE_MS);
+        component['undoPurchase']();
+        expect(changed).toHaveBeenCalledOnce();
+    });
+});
+
+it('drops a stale draft if the edited row disappeared before list navigation', async () => {
+    const { component, fixture } = await setupItemsPanelAsync([{ ...CHECKED_ITEM, isChecked: false }]);
+    const save = vi.fn();
+    component.itemQuantityChange.subscribe(save);
+    buttonIn('.shopping-list__item-quantity button', fixture.nativeElement as HTMLElement).click();
+    fixture.detectChanges();
+    expect(component['editingId']()).toBe(CHECKED_ITEM.id);
+    const replacement = { ...CHECKED_ITEM, id: entityId<'shopping-list-item'>('replacement') };
+    fixture.componentRef.setInput('items', [replacement]);
+    expect(component.commitDraftAmount()).toBe(true);
+    expect(component['editingId']()).toBeNull();
+    expect(save).not.toHaveBeenCalled();
+});
+it('ignores a stale decrement once the minimum amount is reached', () => {
+    TestBed.configureTestingModule({ imports: [ShoppingAmountEditorComponent], providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(ShoppingAmountEditorComponent);
+    fixture.componentRef.setInput('amount', 1);
+    fixture.detectChanges();
+    const editor = fixture.componentInstance;
+    expect(editor['previous']()).toBeNull();
+    editor['adjust'](editor['previous']());
+    expect(editor.draftAmount()).toBe(1);
+});

@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
@@ -197,4 +198,72 @@ describe('TimeZonePickerComponent selection', () => {
         expect(host.querySelector('.zone-picker__trigger')?.getAttribute('aria-expanded')).toBe('false');
         expect(selected).not.toHaveBeenCalled();
     });
+});
+
+describe('Time zone input boundaries', () => {
+    it('supports whole-hour queries and skips a missing timezone part', () => {
+        const search = createTimeZoneSearch('Asia/Tbilisi', null, 'en', winter);
+        expect(search('+4', previewSize).rows[0]?.id).toBe('Asia/Tbilisi');
+        expect(search('+0400', previewSize).rows[0]?.id).toBe('Asia/Tbilisi');
+        const parts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValueOnce([]);
+        try {
+            expect(timeZoneOption('Europe/London', 'en', winter)).toBeNull();
+        } finally {
+            parts.mockRestore();
+        }
+    });
+
+    it('can search without a device zone and clear a draft before the panel mounts', () => {
+        TestBed.configureTestingModule({ providers: [provideTranslateService(), { provide: PLATFORM_ID, useValue: 'server' }] });
+        const fixture = TestBed.createComponent(TimeZonePickerComponent);
+        const picker = fixture.componentInstance;
+        expect(picker['device']()).toBeNull();
+        expect(picker['matches']()).toEqual({ rows: [], more: false });
+        picker['toggle']();
+        picker['setQuery'](null);
+        expect(picker['matches']().rows.length).toBeGreaterThan(0);
+        picker['toggle']();
+        expect(picker['searching']()).toBe(false);
+    });
+
+    it('leaves on Tab and ignores delayed actions after the picker becomes disabled', () => {
+        const { fixture, open, selected, host } = createPicker();
+        const input = open();
+        press(input, 'Tab');
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(host.querySelector('.zone-picker__trigger'));
+        fixture.componentRef.setInput('disabled', true);
+        const picker = fixture.componentInstance;
+        picker['select']('Asia/Tbilisi');
+        picker['toggle']();
+        expect(picker['searching']()).toBe(false);
+        expect(selected).not.toHaveBeenCalled();
+    });
+
+    it('moves between results without consuming other keys or wrapping past the end', () => {
+        const { open } = createPicker();
+        const input = open();
+        const rows = document.querySelectorAll<HTMLButtonElement>('[data-zone-id]');
+        const first = requireElement(rows.item(0));
+        const second = requireElement(rows.item(1));
+        press(input, 'ArrowDown');
+        press(first, 'ArrowDown');
+        expect(document.activeElement).toBe(second);
+        press(second, 'x');
+        expect(document.activeElement).toBe(second);
+        press(second, 'ArrowUp');
+        expect(document.activeElement).toBe(first);
+        const last = requireElement(rows.item(rows.length - 1));
+        last.focus();
+        press(last, 'ArrowDown');
+        expect(document.activeElement).toBe(last);
+    });
+});
+it('formats the plain GMT zone identifier as a zero offset', () => {
+    const parts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValueOnce([{ type: 'timeZoneName', value: 'GMT' }]);
+    try {
+        expect(timeZoneOption('UTC', 'en', winter)?.offset).toBe('UTC+0');
+    } finally {
+        parts.mockRestore();
+    }
 });

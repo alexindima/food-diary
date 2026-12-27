@@ -33,7 +33,10 @@ function readOffset(range: StatisticsRange, value: string | null | undefined): n
     const offset = Number(value);
     return range !== 'custom' && Number.isInteger(offset) && offset >= -MAX_PERIOD_OFFSET && offset < 0 ? offset : 0;
 }
-export function readStatisticsRouteQuery(params: StatisticsRouteParams, fallback: StatisticsRange = 'month'): StatisticsRouteQuery {
+export function readStatisticsRouteQuery(
+    params: StatisticsRouteParams,
+    fallback: StatisticsRange = 'month',
+): Required<StatisticsRouteQuery> {
     const range = params['range'];
     const tab = params['nutritionTab'];
     const customRange = readCustomPeriod(readCalendarDate(params['dateFrom']), readCalendarDate(params['dateTo']), params['stepDays']);

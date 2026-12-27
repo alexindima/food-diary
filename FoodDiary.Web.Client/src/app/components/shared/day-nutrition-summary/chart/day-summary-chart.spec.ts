@@ -7,6 +7,7 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import type { DayNutritionSummaryData } from '../day-summary.types';
 import { DaySummaryChartComponent } from './day-summary-chart';
+import { measureDayChart } from './day-summary-chart.utils';
 
 const PROTEIN = { id: 'protein', label: 'Protein', current: 20, target: 100, unit: 'g', colorStart: 'green', colorEnd: 'green' };
 const DAY: DayNutritionSummaryData = {
@@ -194,4 +195,13 @@ describe('Day summary responsive geometry', () => {
         fixture.destroy();
         expect(observer.disconnect).toHaveBeenCalledOnce();
     });
+});
+
+it('connects labels on the right or below the plot at their nearest edges', () => {
+    const size = 416;
+    const wide = 640;
+    const chart = new DOMRect(0, 0, size, size);
+    const label = new DOMRect(size, size, 2, 2);
+    expect(measureDayChart(chart, wide, [label]).ends).toEqual([{ x: 369.5, y: 369 }]);
+    expect(measureDayChart(chart, size, [label]).ends).toEqual([{ x: 369, y: 369.5 }]);
 });

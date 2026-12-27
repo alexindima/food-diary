@@ -104,3 +104,8 @@ describe('history-range.utils', () => {
         expect(range.end.toISOString()).toBe('2026-05-15T12:00:00.000Z');
     });
 });
+
+it('uses daily buckets for one week and the configured width for longer presets', () => {
+    expect(buildHistoryFiltersForRange('week', null, CONFIG, NOW).summaryParams.quantizationDays).toBe(1);
+    expect(buildHistoryFiltersForRange('month', null, CONFIG, NOW).summaryParams.quantizationDays).toBe(CONFIG.monthQuantizationDays);
+});

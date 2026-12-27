@@ -15,6 +15,28 @@ describe('article reading position', () => {
         vi.restoreAllMocks();
     });
 
+    it('does nothing in a detached document with no browser', () => {
+        const article = document.implementation.createHTMLDocument().createElement('article');
+        const update = vi.fn();
+        const dispose = observeReadingPosition({ article, toolbar: undefined, headings: [], start: 0 }, update);
+        dispose();
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it('tracks a short article without a toolbar, scroll container or resize observer', () => {
+        const article = document.createElement('article');
+        const frame = vi.fn<(callback: FrameRequestCallback) => number>().mockReturnValue(1);
+        vi.stubGlobal('requestAnimationFrame', frame);
+        vi.stubGlobal('ResizeObserver', undefined);
+        const update = vi.fn();
+        const dispose = observeReadingPosition({ article, toolbar: undefined, headings: [], start: 0 }, update);
+        frame.mock.calls.at(-1)?.[0](0);
+        expect(update).toHaveBeenCalledWith(
+            expect.objectContaining({ progress: 100, toolbarHeight: 0, viewportHeight: window.innerHeight }),
+        );
+        dispose();
+    });
+
     it('starts below the cover, accounts for the sticky header and stops observing on teardown', () => {
         const viewport = document.createElement('div');
         viewport.className = 'fd-root__viewport';

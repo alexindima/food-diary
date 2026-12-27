@@ -93,6 +93,18 @@ function setup(initialError: string | null = null): {
     return { fixture, facade, component: fixture.componentInstance, close, attach };
 }
 
+it('requests removal only for an existing entry that is not being saved', () => {
+    const { facade, component, close } = setup();
+    component['requestRemoval']();
+    facade.isEditing.set(true);
+    facade.isSaving.set(true);
+    component['requestRemoval']();
+    expect(close).not.toHaveBeenCalled();
+    facade.isSaving.set(false);
+    component['requestRemoval']();
+    expect(close).toHaveBeenCalledExactlyOnceWith('remove');
+});
+
 describe('Waist entry WebMCP drafts', () => {
     it.each([
         ['metric', 'cm'],

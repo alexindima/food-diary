@@ -10,6 +10,20 @@ let fixture: ComponentFixture<UserManageConnectedDevicesComponent>;
 let component: UserManageConnectedDevicesComponent;
 
 describe('UserManageConnectedDevicesComponent state', () => {
+    it.each([
+        [null, 'desktop_windows'],
+        ['Firefox Android', 'smartphone'],
+    ])('identifies %s and ignores removal when another request is active', async (userAgent, icon) => {
+        const device = createConnectedDeviceItem();
+        const subscription = { ...device.subscription, userAgent };
+        await createComponentAsync({ items: [{ ...device, subscription }] });
+        fixture.componentRef.setInput('removingEndpoint', 'other');
+        fixture.detectChanges();
+        expect(component['rows']()[0]?.icon).toBe(icon);
+        component['requestRemoval'](subscription);
+        expect(component['confirming']()).toBeNull();
+    });
+
     it('derives loading, empty, and content states from inputs', async () => {
         await createComponentAsync({ isLoading: true, items: [] });
 

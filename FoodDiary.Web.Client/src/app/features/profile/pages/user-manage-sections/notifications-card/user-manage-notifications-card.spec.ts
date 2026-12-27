@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
@@ -286,3 +287,48 @@ async function createComponentAsync(overrides: Partial<NotificationsCardInputs> 
     fixture.componentRef.setInput('removingConnectedDeviceEndpoint', inputs.removingConnectedDeviceEndpoint);
     fixture.detectChanges();
 }
+
+describe('Reminder save safeguards', () => {
+    it.each([
+        ['Invalid/Zone', 'UTC'],
+        ['UTC', 'UTC'],
+        ['Europe/Paris', 'Paris'],
+    ])('shows the local schedule for %s and protects a pending change', async (zone, expected) => {
+        await createComponentAsync();
+        const meal = 'fd-personal-reminder[kind="meal"]';
+        const save = vi.fn();
+        component.personalReminderSave.subscribe(save);
+        fixture.componentRef.setInput('timeZoneId', zone);
+        fixture.componentRef.setInput('mealReminderEnabled', true);
+        fixture.detectChanges();
+        click(`${meal} .schedule button`);
+        const editor = (fixture.nativeElement as HTMLElement).querySelector(`${meal} .editor`);
+        expect(editor?.textContent).toContain(expected);
+        fixture.componentRef.setInput('isUpdatingNotifications', true);
+        fixture.detectChanges();
+        fixture.debugElement.query(By.css('fd-personal-reminder[kind="weight"] .setup')).triggerEventHandler('click');
+        fixture.debugElement.query(By.css(`${meal} .save`)).triggerEventHandler('click');
+        fixture.debugElement.query(By.css(`${meal} fd-ui-switch`)).triggerEventHandler('checkedChange', false);
+        fixture.detectChanges();
+        expect(editor?.isConnected).toBe(true);
+        expect((fixture.nativeElement as HTMLElement).querySelector('fd-personal-reminder[kind="weight"] .editor')).toBeNull();
+        expect(save).not.toHaveBeenCalled();
+    });
+
+    it('rejects reversed fasting reminder times even if save was already requested', async () => {
+        await createComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.fastingReminderHoursSave.subscribe(save);
+        click('fd-fasting-reminder .edit button');
+        const fields = host.querySelectorAll<HTMLInputElement>('.user-manage__notifications-reminders input');
+        const first = requiredItem(fields, 0);
+        first.value = '9';
+        first.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        expect(host.textContent).toContain('USER_MANAGE.NOTIFICATIONS_FASTING_REMINDER_ERROR');
+        const button = fixture.debugElement.query(By.css('.user-manage__notifications-reminder-save'));
+        button.triggerEventHandler('click');
+        expect(save).not.toHaveBeenCalled();
+    });
+});

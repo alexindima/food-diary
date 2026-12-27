@@ -117,3 +117,11 @@ function createPlanCard(
         })),
     };
 }
+
+it('explains why checkout is blocked during another operation', () => {
+    const { fixture, component } = setupComponent([createPlanCard()]);
+    fixture.componentRef.setInput('checkoutBlocked', true);
+    fixture.detectChanges();
+    expect(component['checkoutDisabled']()).toBe(true);
+    expect(component['checkoutDisabledReasonKey']()).toBe('DISABLED_HINTS.OPERATION_BUSY');
+});

@@ -90,13 +90,17 @@ export function buildLessonProgress(read: number, total: number): LessonProgress
 
 export function buildLessonListItems(lessons: LessonSummary[], options: readonly LessonCategoryOption[] = []): LessonListItemViewModel[] {
     const byCode = new Map(options.map(option => [option.value, option]));
-    return lessons.map(lesson => ({
+    return lessons.map(lesson => buildLessonListItem(lesson, byCode.get(lesson.category)));
+}
+
+export function buildLessonListItem(lesson: LessonSummary, topic: LessonCategoryOption | undefined): LessonListItemViewModel {
+    return {
         ...lesson,
-        topic: byCode.get(lesson.category),
+        topic,
         categoryLabelKey: buildLessonCategoryLabelKey(lesson.category),
         difficultyLabelKey: buildLessonDifficultyLabelKey(lesson.difficulty),
         difficultyLevel: buildLessonDifficultyLevel(lesson.difficulty),
-    }));
+    };
 }
 
 export function buildLessonDetailView(lesson: LessonDetail | null): LessonDetailViewModel | null {

@@ -34,6 +34,13 @@ afterEach(() => {
     environment.googleClientId = originalClientId;
 });
 
+it('keeps the sign-in panel closed while the Google link is pending', async () => {
+    const fixture = await createFixtureAsync(false);
+    fixture.componentRef.setInput('isLinkingGoogle', true);
+    fixture.componentInstance['toggleGoogle']();
+    expect(fixture.componentInstance['googleExpanded']()).toBe(false);
+});
+
 describe('UserManageSecurityCardComponent', () => {
     it('shows the linked Google account without initializing another sign-in button', async () => {
         const fixture = await createFixtureAsync(true);
@@ -209,6 +216,41 @@ describe('Active sessions', () => {
         expect(icon?.getAttribute('aria-label')).toBe(`USER_MANAGE.${label}`);
         expect(icon?.getAttribute('title')).toBe(`USER_MANAGE.${label}`);
         expect(row?.textContent).not.toContain(`USER_MANAGE.${label}`);
+    });
+});
+
+describe('Session revocation safeguards', () => {
+    it.each([null, ' '])('names a session with missing browser and OS (%s) and ignores confirmation after cancellation', async browser => {
+        const [, other] = sessionPair();
+        const session: ActiveSession = { ...other, browser, operatingSystem: browser, sessionKind: 'telegram-mini-app' };
+        const api = { getAll: vi.fn(() => of([session])), revoke: vi.fn(() => of(undefined)) };
+        const fixture = await createFixtureAsync(true, api);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('fd-user-manage-active-sessions')?.textContent).toContain(
+            'USER_MANAGE.UNKNOWN_BROWSER · USER_MANAGE.UNKNOWN_DEVICE',
+        );
+        const section = openSessions(fixture);
+        const translate = vi.spyOn(TestBed.inject(TranslateService), 'instant');
+        sessionButton(section, 'USER_MANAGE.REVOKE_SESSION').click();
+        fixture.detectChanges();
+        expect(translate).toHaveBeenCalledWith('USER_MANAGE.REVOKE_SESSION_CONFIRM', {
+            device: 'USER_MANAGE.UNKNOWN_BROWSER · USER_MANAGE.UNKNOWN_DEVICE · USER_MANAGE.SESSION_TELEGRAM_MINI_APP',
+        });
+        sessionButton(section, 'COMMON.CANCEL').click();
+        confirmSessionAction(section);
+        expect(api.revoke).not.toHaveBeenCalled();
+    });
+
+    it('does not send a revocation for a session that ended before the user confirmed', async () => {
+        const sessions = sessionPair();
+        const api = { getAll: vi.fn(() => of(sessions)), revoke: vi.fn(() => of(undefined)) };
+        const fixture = await createFixtureAsync(true, api);
+        const section = openSessions(fixture);
+        sessionButton(section, 'USER_MANAGE.REVOKE_SESSION').click();
+        fixture.detectChanges();
+        sessions.pop();
+        confirmSessionAction(section);
+        expect(api.revoke).not.toHaveBeenCalled();
     });
 });
 

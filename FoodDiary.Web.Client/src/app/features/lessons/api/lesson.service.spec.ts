@@ -27,7 +27,12 @@ afterEach(() => {
 
 describe('LessonService', () => {
     it('loads lessons with locale and optional category', async () => {
-        const page = createPage();
+        const page = {
+            ...createPage(),
+            categoryProgress: [
+                { category: 'NutritionBasics', icon: 'nutrition', color: 'green', label: 'Basics', totalCount: 5, readCount: 1 },
+            ],
+        };
 
         const pending = firstValueFrom(
             service.getAll({

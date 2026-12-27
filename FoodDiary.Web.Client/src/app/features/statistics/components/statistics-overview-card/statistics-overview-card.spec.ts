@@ -113,3 +113,19 @@ describe('StatisticsOverviewCardComponent', () => {
         expect(root.textContent).not.toContain('kcal');
     });
 });
+
+it('shows an achieved goal and zero coverage for an empty period without a division error', () => {
+    const { fixture, root } = setup();
+    const day = statisticsBucketFixture();
+    const overall = { ...day, goals: { ...day.goals, calories: day.values.calories } };
+    fixture.componentRef.setInput('data', statisticsReportFixture({ overall }));
+    fixture.detectChanges();
+    expect(root.textContent).toContain('NUTRITION_TREND.ON_TARGET');
+    fixture.componentRef.setInput(
+        'data',
+        statisticsReportFixture({ overall: { ...day, days: 0, tracked: 0 }, comparisonAvailable: false }),
+    );
+    fixture.detectChanges();
+    expect(root.textContent).toContain('0% coverage');
+    expect(root.textContent).not.toContain('NaN');
+});

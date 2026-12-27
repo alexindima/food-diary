@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 3,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 121,
+    "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 216,
+    "componentsWithoutDirectSpecs": 213,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1717,14 +1717,6 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/premium-required-dialog/premium-required-dialog.spec.ts"
-    },
-    {
-      "class": "UnsavedChangesBarComponent",
-      "selector": "fd-unsaved-changes-bar",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.html",
-      "specPath": null
     },
     {
       "class": "UnsavedChangesDialogComponent",
@@ -4076,58 +4068,6 @@
         {
           "name": "submitAmount",
           "type": "number"
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "MealTimelineComponent",
-      "selector": "fd-meal-timeline",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.scss"
-      ],
-      "inputs": [
-        {
-          "name": "entries",
-          "type": "readonly DashboardMealPreviewEntry[]",
-          "required": true
-        },
-        {
-          "name": "emptyKey",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "showDateActions",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "showEmptyState",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "favoriteLoadingIds",
-          "type": "ReadonlySet<string>",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "favoriteToggle",
-          "type": "{ id: string }"
-        },
-        {
-          "name": "open",
-          "type": "{ id: string }"
-        },
-        {
-          "name": "viewAll",
-          "type": ""
         }
       ],
       "specPath": null
@@ -6616,40 +6556,6 @@
       "specPath": null
     },
     {
-      "class": "LessonReaderContentsComponent",
-      "selector": "fd-lesson-reader-contents",
-      "feature": "lessons",
-      "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-reader-contents/lesson-reader-contents.scss"
-      ],
-      "inputs": [
-        {
-          "name": "article",
-          "type": "LessonArticle",
-          "required": true
-        },
-        {
-          "name": "active",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "autoFocus",
-          "type": "",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "navigate",
-          "type": "number"
-        }
-      ],
-      "specPath": null
-    },
-    {
       "class": "LessonsListSkeletonComponent",
       "selector": "fd-lessons-list-skeleton",
       "feature": "lessons",
@@ -8394,59 +8300,6 @@
       "stylePaths": [],
       "inputs": [],
       "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "UnsavedChangesBarComponent",
-      "selector": "fd-unsaved-changes-bar",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-bar/unsaved-changes-bar.scss"
-      ],
-      "inputs": [
-        {
-          "name": "message",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "discardLabel",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "saveLabel",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "saving",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "saveDisabled",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "saveDisabledReason",
-          "type": "string | null",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "save",
-          "type": ""
-        },
-        {
-          "name": "discard",
-          "type": ""
-        }
-      ],
       "specPath": null
     },
     {

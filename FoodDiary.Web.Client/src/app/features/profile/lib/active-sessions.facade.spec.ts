@@ -31,6 +31,7 @@ describe('ActiveSessionsFacade', () => {
         api.getAll.mockReturnValue(of([currentSession, otherSession]));
         await settleLoadAsync();
         expect(api.getAll).not.toHaveBeenCalled();
+        expect(facade.sessions()).toEqual([]);
 
         facade.load();
         await settleLoadAsync();

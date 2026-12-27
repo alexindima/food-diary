@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { firstValueFrom, Subject } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
 
@@ -22,7 +22,11 @@ const episode: MenstrualEpisode = {
     excludedFromPredictions: false,
 };
 
-function render(action: CyclePeriodAction): {
+function render(
+    action: CyclePeriodAction,
+    editing = false,
+): {
+    fixture: ComponentFixture<CyclePeriodEntryComponent>;
     host: HTMLElement;
     cancel: HTMLButtonElement;
     confirm: HTMLButtonElement;
@@ -38,7 +42,10 @@ function render(action: CyclePeriodAction): {
         providers: [
             provideTranslateTesting(),
             { provide: CycleEpisodeFacade, useValue: { recordPeriodBoundaryAsync: record } },
-            { provide: CycleTrackingFacade, useValue: { editingEpisodeId: signal(null), isProfileMutationPending: signal(false) } },
+            {
+                provide: CycleTrackingFacade,
+                useValue: { editingEpisodeId: signal(editing ? episode.id : null), isProfileMutationPending: signal(false) },
+            },
         ],
     });
     const fixture = TestBed.createComponent(CyclePeriodEntryComponent);
@@ -61,6 +68,7 @@ function render(action: CyclePeriodAction): {
     assert.instanceOf(confirm, HTMLButtonElement);
     assert.instanceOf(close, HTMLButtonElement);
     return {
+        fixture,
         host,
         cancel,
         confirm,
@@ -115,5 +123,31 @@ describe('Cycle period dialog', () => {
             expect(saved).toHaveBeenCalledExactlyOnceWith(date);
         });
         expect(record).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('period entry guards', () => {
+    it('blocks a second editor for the same episode', () => {
+        const { fixture, confirm } = render({ profileId, date, episode }, true);
+        expect(fixture.componentInstance['error']()).toBe('CYCLE_JOURNAL.EDIT_IN_PROGRESS');
+        expect(confirm.disabled).toBe(true);
+    });
+    it('also rejects a direct submission for a future date', async () => {
+        const { fixture, record } = render({ profileId, date, episode: null });
+        fixture.componentInstance['date'].set('2026-12-31');
+        await fixture.componentInstance['saveAsync']();
+        expect(fixture.componentInstance['error']()).toBe('CYCLE_JOURNAL.INVALID_DATE');
+        expect(record).not.toHaveBeenCalled();
+    });
+    it('normalizes a picked date and ignores completion after switching actions', async () => {
+        const { fixture, record, saved } = render({ profileId, date, episode: null });
+        fixture.componentRef.setInput('cycle', { id: profileId });
+        fixture.componentInstance['date'].set(new Date('2026-12-23T00:00:00'));
+        record.mockResolvedValueOnce(true);
+        const save = fixture.componentInstance['saveAsync']();
+        expect(record).toHaveBeenCalledWith(profileId, '2026-12-23', null);
+        fixture.componentRef.setInput('action', { profileId, date, episode });
+        await save;
+        expect(saved).not.toHaveBeenCalled();
     });
 });

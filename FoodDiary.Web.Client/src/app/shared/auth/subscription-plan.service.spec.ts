@@ -47,6 +47,7 @@ describe('Subscription plan labels', () => {
         await vi.waitFor(() => {
             expect(service.profileLabelKey()).toBe('PREMIUM_PAGE.STATUS.TRIALING');
         });
+        expect(service.isTrial()).toBe(true);
         expect(service.sidebarLabelKey()).toBe('PREMIUM_PAGE.STATUS.TRIALING');
         expect(lookup).toHaveBeenCalledOnce();
 

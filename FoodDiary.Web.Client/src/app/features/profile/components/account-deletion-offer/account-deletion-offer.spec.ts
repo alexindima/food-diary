@@ -76,13 +76,14 @@ describe('Account data archive', () => {
         expect(privacy.downloadAsync).not.toHaveBeenCalled();
     });
 
-    it('locks downloads during a consent change without indicating a download is in progress', () => {
+    it('locks downloads during a consent change without indicating a download is in progress', async () => {
         privacy.busy.set(true);
         fixture.detectChanges();
         const download = button(fixture.nativeElement as HTMLElement, 'PRIVACY_CHOICES.DOWNLOAD');
         expect(download.disabled).toBe(true);
         expect(download.getAttribute('aria-busy')).toBeNull();
         download.click();
+        await fixture.componentInstance['downloadAsync']();
         expect(privacy.downloadAsync).not.toHaveBeenCalled();
     });
 });

@@ -1,16 +1,19 @@
 import { NO_ERRORS_SCHEMA, type Type } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { AuthService } from '../../../../services/auth.service';
 import { buildDashboardBlockState } from '../dashboard-lib/dashboard-view-state.mapper';
 import { DashboardAdviceBlockComponent } from './dashboard-advice-block/dashboard-advice-block';
 import { DashboardBlockComponent } from './dashboard-block/dashboard-block';
 import { DashboardCycleBlockComponent } from './dashboard-cycle-block/dashboard-cycle-block';
 import { DashboardHydrationBlockComponent } from './dashboard-hydration-block/dashboard-hydration-block';
 import { DashboardQuickAddComponent } from './dashboard-quick-add/dashboard-quick-add';
+import { DashboardQuickAddSkeletonComponent } from './dashboard-quick-add/dashboard-quick-add-skeleton';
 import { DashboardTdeeBlockComponent } from './dashboard-tdee-block/dashboard-tdee-block';
 import { DashboardTrendBlockComponent } from './dashboard-trend-block/dashboard-trend-block';
 
@@ -77,3 +80,45 @@ async function configureSectionAsync(component: Type<unknown>): Promise<void> {
         .overrideComponent(component, { set: { imports: [TranslatePipe, DashboardBlockComponent], schemas: [NO_ERRORS_SCHEMA] } })
         .compileComponents();
 }
+
+it.each([DashboardTrendBlockComponent, DashboardTdeeBlockComponent])('only toggles %s while editing the layout', async section => {
+    const component: Type<DashboardTrendBlockComponent | DashboardTdeeBlockComponent> = section;
+    await configureSectionAsync(component);
+    const fixture = TestBed.createComponent(component);
+    const toggled = vi.fn();
+    fixture.componentInstance.blockToggle.subscribe(toggled);
+    const state = {
+        blockId: section === DashboardTrendBlockComponent ? ('weight' as const) : ('tdee' as const),
+        isVisible: true,
+        canToggle: true,
+        ariaLabel: null,
+    };
+    for (const [key, value] of Object.entries({
+        shouldRender: true,
+        isLoading: false,
+        ...sections.find(entry => entry.component === section)?.inputs,
+    })) {
+        fixture.componentRef.setInput(key, value);
+    }
+    fixture.componentRef.setInput('state', buildDashboardBlockState({ ...state, editing: false }));
+    fixture.detectChanges();
+    const block = fixture.debugElement.query(By.directive(DashboardBlockComponent));
+    block.triggerEventHandler('blockActivated', new Event('click'));
+    expect(toggled).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('state', buildDashboardBlockState({ ...state, editing: true }));
+    fixture.detectChanges();
+    (block.nativeElement as HTMLElement).click();
+    expect(toggled).toHaveBeenCalledOnce();
+});
+
+it.each([true, false])('reserves the correct quick-add controls when Premium is %s', isPremium => {
+    TestBed.configureTestingModule({
+        imports: [DashboardQuickAddSkeletonComponent],
+        providers: [{ provide: AuthService, useValue: { isPremium: (): boolean => isPremium } }],
+    });
+    const fixture = TestBed.createComponent(DashboardQuickAddSkeletonComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.actions') !== null).toBe(isPremium);
+    expect(host.querySelector('.manual') !== null).toBe(!isPremium);
+});

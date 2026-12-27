@@ -998,6 +998,19 @@ describe('ShoppingListFacade pending clear', () => {
 });
 
 describe('ShoppingListFacade autosave', () => {
+    it('updates a renamed list when the initial directory snapshot is no longer available', async () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        facade.initialize();
+        TestBed.tick();
+        await waitForAsyncTasksAsync();
+        facade.initialPage.set(null);
+        shoppingListService.update.mockReturnValueOnce(of({ ...list, name: 'Renamed' }));
+        facade.renameListById(list.id, 'Renamed');
+        expect(facade.list()?.name).toBe('Renamed');
+        expect(facade.initialPage()).toBeNull();
+        expect(await facade.saveBeforeRepeatAsync(entityId<'shopping-list'>('stale'))).toBe(false);
+    });
+
     it('should rename list by id immediately', async () => {
         const { facade, list, shoppingListService } = setupShoppingListFacade();
         shoppingListService.update.mockReturnValueOnce(of({ ...list, name: 'Inline rename' }));

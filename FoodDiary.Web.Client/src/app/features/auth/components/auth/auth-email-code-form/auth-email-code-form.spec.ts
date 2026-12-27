@@ -65,6 +65,7 @@ describe('AuthEmailCodeFormComponent', () => {
         field.form.requestSubmit();
         fixture.componentRef.setInput('active', false);
         fixture.detectChanges();
+        fixture.componentInstance['verifyCode']();
         fixture.componentRef.setInput('active', true);
         await fixture.whenStable();
         expect(verify).toHaveBeenCalledOnce();

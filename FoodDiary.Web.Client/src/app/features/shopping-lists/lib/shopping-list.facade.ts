@@ -16,6 +16,7 @@ import type {
     ShoppingList,
     ShoppingListCreateDto,
     ShoppingListItem,
+    ShoppingListItemDto,
     ShoppingListOverview,
     ShoppingListPage,
     ShoppingListSummary,
@@ -368,7 +369,7 @@ export class ShoppingListFacade {
         });
     }
 
-    private performCreate(data?: ShoppingListCreateDto, deletedDraftId?: ShoppingListId): void {
+    private performCreate(data?: ShoppingListCreateDto & { items: ShoppingListItemDto[] }, deletedDraftId?: ShoppingListId): void {
         this.creating.set(true);
         const explicitName = data?.name ?? this.requestedCreateName;
         this.requestedCreateName = undefined;
@@ -387,7 +388,7 @@ export class ShoppingListFacade {
                     this.renameRequestedListId.set(explicitName === undefined ? list.id : null);
                     this.applyList(list);
                     this.loadLists();
-                    if (data?.allowUnlinkedProducts === true && this.hasDetachedProducts(data, list)) {
+                    if (data?.allowUnlinkedProducts === true && this.hasDetachedProducts(data.items, list)) {
                         this.toastService.info(this.translateService.instant('SHOPPING_LIST.REPEAT_UNLINKED'));
                     }
                 },
@@ -399,8 +400,8 @@ export class ShoppingListFacade {
             });
     }
 
-    private hasDetachedProducts(request: ShoppingListCreateDto, list: ShoppingList): boolean {
-        const linked = request.items?.filter(item => item.productId !== null && item.productId !== undefined).length ?? 0;
+    private hasDetachedProducts(items: ShoppingListItemDto[], list: ShoppingList): boolean {
+        const linked = items.filter(item => item.productId !== null && item.productId !== undefined).length;
         return list.items.filter(item => item.productId !== null && item.productId !== undefined).length < linked;
     }
 

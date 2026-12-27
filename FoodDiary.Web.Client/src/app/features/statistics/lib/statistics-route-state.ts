@@ -62,7 +62,7 @@ export function connectStatisticsRouteState(facade: StatisticsRouteOwner, readPa
         const query = readStatisticsRouteQuery(readParams(), facade.preferredRange());
         untracked(() => {
             facade.selectedRange.set(query.range);
-            facade.periodOffset.set(query.periodOffset ?? 0);
+            facade.periodOffset.set(query.periodOffset);
             facade.selectedNutritionTab.set(query.nutritionTab);
             // Replacing the applied period also resets the open date editor's draft.
             if (query.customRange !== null && !samePeriod(facade.customRangeModel().range, query.customRange)) {

@@ -58,8 +58,10 @@ let cyclesService: {
 };
 
 const localDay = signal(new Date());
+const calendarUser = signal<{ timeZoneId: string } | null>(null);
 beforeEach(() => {
     localDay.set(new Date());
+    calendarUser.set(null);
     cyclesService = {
         getCurrent: vi.fn<CyclesService['getCurrent']>().mockReturnValue(of(createCycleResponse())),
         getNutritionSummary: vi.fn<CyclesService['getNutritionSummary']>().mockReturnValue(of(createNutritionSummary())),
@@ -117,7 +119,7 @@ beforeEach(() => {
     TestBed.configureTestingModule({
         providers: [
             { provide: CurrentLocalDayService, useValue: { today: localDay } },
-            { provide: UserService, useValue: { user: (): null => null } },
+            { provide: UserService, useValue: { user: calendarUser } },
             provideHttpClient(),
             provideHttpClientTesting(),
             CycleTrackingFacade,
@@ -2163,3 +2165,74 @@ function initializeFacade(): void {
     facade.initialize();
     TestBed.tick();
 }
+
+describe('Cycle mutation preconditions', () => {
+    it('requests nutrition for the saved time zone', () => {
+        calendarUser.set({ timeZoneId: 'Europe/Paris' });
+        initializeFacade();
+        expect(cyclesService.getNutritionSummary).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'Europe/Paris');
+    });
+    it('ignores a stale day confirmation once the draft is replaced', () => {
+        initializeFacade();
+        expect(facade.hasUnsavedDayChanges()).toBe(false);
+        const id = createCycleResponse().id;
+        facade.beginDayEntry(id);
+        const date = calendarDate('2026-04-02');
+        facade.dayModel.update(model => ({ ...model, notes: 'old', date }));
+        const confirm = facade.requestDayChange(date);
+        expect(confirm).not.toBeNull();
+        facade.beginDayEntry(id);
+        facade.dayModel.update(model => ({ ...model, notes: 'new', date }));
+        confirm?.(true);
+        expect(facade.dayModel().notes).toBe('new');
+    });
+    it('blocks duplicate creation and prevents new edits during a profile write', async () => {
+        initializeFacade();
+        facade.startCycleModel.update(value => ({ ...value, cycleTrackingConsentGranted: true }));
+        await submit(facade.startCycleForm);
+        expect(cyclesService.create).not.toHaveBeenCalled();
+        const factor = TestBed.inject(CycleFactorFacade);
+        factor.editFactor(entityId<'cycle-factor'>('absent'));
+        expect(facade.editingFactorId()).toBeNull();
+        TestBed.inject(CycleTrackingStateFacade).isSavingDay.set(true);
+        factor.addFactor();
+        expect(factor.isFactorEditorVisible()).toBe(false);
+        await submit(facade.settingsForm);
+        expect(cyclesService.updateSettings).not.toHaveBeenCalled();
+    });
+    it('refuses foreign, missing and already closed period actions', async () => {
+        initializeFacade();
+        const episodes = TestBed.inject(CycleEpisodeFacade);
+        const current = requiredItem(facade.menstrualEpisodes(), 0);
+        const absent = { ...current, id: entityId<'menstrual-episode'>('absent') };
+        const id = current.cycleProfileId;
+        const date = '2026-04-06';
+        expect(await episodes.recordPeriodBoundaryAsync(entityId<'cycle-profile'>('other'), date, null)).toBe(false);
+        expect(await episodes.recordPeriodBoundaryAsync(id, date, absent)).toBe(false);
+        expect(await episodes.recordPeriodBoundaryAsync(id, date, current)).toBe(false);
+        expect(cyclesService.confirmPeriodStart).not.toHaveBeenCalled();
+        expect(cyclesService.updateMenstrualEpisode).not.toHaveBeenCalled();
+    });
+});
+describe('Cycle failures after profile replacement', () => {
+    it.each(['save', 'end', 'toggle'])('does not attach an obsolete %s error to the current profile', async action => {
+        initializeFacade();
+        const result = new Subject<CycleResponse>();
+        const id = entityId<'cycle-factor'>('factor-1');
+        facade.editFactor(id);
+        cyclesService.upsertFactor.mockReturnValueOnce(result);
+        cyclesService.updateMenstrualEpisode.mockReturnValueOnce(result);
+        const pending =
+            action === 'toggle'
+                ? facade.toggleMenstrualEpisodePredictionAsync(entityId<'menstrual-episode'>('episode-1'))
+                : action === 'end'
+                  ? facade.endFactorTodayAsync(id)
+                  : facade.submitFactorAsync();
+        expect(result.observed).toBe(true);
+        result.error(new Error('offline'));
+        TestBed.inject(CycleTrackingStateFacade).acceptProfileWrite({ ...createCycleResponse(), id: entityId<'cycle-profile'>('new') });
+        await pending;
+        expect(facade.factorError()).toBeNull();
+        expect(facade.episodeError()).toBeNull();
+    });
+});

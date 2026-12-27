@@ -14,6 +14,10 @@ describe('goals state mapper', () => {
         expect(createDayCaloriesFromGoals({ ...goals, calorieCyclingEnabled: false })).toEqual(createDayCalories(0));
     });
 
+    it('starts an enabled schedule without a base target from zero', () => {
+        expect(createDayCaloriesFromGoals({ calorieCyclingEnabled: true })).toEqual(createDayCalories(0));
+    });
+
     it('creates independent weekly calorie records and maps partial API values', () => {
         const first = createDayCalories(CALORIE_TARGET);
         const second = createDayCalories(CALORIE_TARGET);

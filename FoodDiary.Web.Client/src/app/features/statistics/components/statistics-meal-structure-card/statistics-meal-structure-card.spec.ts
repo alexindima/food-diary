@@ -138,3 +138,18 @@ describe('Statistics meal details and loading', () => {
         expect(root.querySelectorAll('button')).toHaveLength(0);
     });
 });
+
+it('shows a trace contribution distinctly from an unrecorded macro', () => {
+    const day = statisticsBucketFixture();
+    const selected = { ...day, values: { ...day.values, fat: null, protein: 1, carbs: 300 } };
+    const { root } = setup({ metric: 'macros', selected });
+    expect(root.querySelector('.matrix')?.textContent).toContain('<1%');
+    expect(root.querySelector('.matrix')?.textContent).toContain('—');
+});
+
+it('labels the comparison year when the preceding day is in December', () => {
+    const start = new Date('2026-01-01T00:00:00');
+    const selected = statisticsBucketFixture({ start, end: start });
+    const { root } = setup({ compare: true, selected, overall: selected });
+    expect(root.querySelector('.detail__previous-date')?.textContent).toContain('Dec 31, 2025');
+});

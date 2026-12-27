@@ -98,6 +98,16 @@ describe('authentication recovery notice', () => {
         expect(root().querySelector('fd-ui-toast-item:not(.is-leaving)')).toBeNull();
     });
 
+    it('ignores the old retry action when a logout supersedes restoration before the toast is redrawn', () => {
+        recovery.restorationFailed(null);
+        fixture.detectChanges();
+        const retry = retryButton();
+        recovery.beginLogout({ sessionId: 'next', contextId: null, telegram: false });
+        retry.click();
+        expect(auth.retryPendingLogoutAsync).not.toHaveBeenCalled();
+        expect(auth.refreshSession).not.toHaveBeenCalled();
+    });
+
     it('retries pending sign-out rather than restoring authenticated access', async () => {
         recovery.beginLogout({ sessionId: 'public-session', contextId: null, telegram: false });
         fixture.detectChanges();

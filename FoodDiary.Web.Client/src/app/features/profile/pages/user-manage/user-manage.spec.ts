@@ -383,13 +383,24 @@ describe('UserManageComponent dietologist permissions', () => {
             acceptedAtUtc: utcInstant('2026-04-15T01:00:00Z'),
         });
 
-        component['updateDietologistPermission']('shareMeals', false);
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        try {
+            component['updateDietologistPermission']('shareMeals', false);
 
-        expect(dietologistService.getRelationship).not.toHaveBeenCalled();
-        expect(facade.dietologistRelationship()?.permissions.shareMeals).toBe(false);
-        fixture.detectChanges();
-        expect(openDietologistCard().textContent).toContain('USER_MANAGE.DIETOLOGIST_SAVED');
-        expect(component['isLoadingDietologist']()).toBe(false);
+            expect(dietologistService.getRelationship).not.toHaveBeenCalled();
+            expect(facade.dietologistRelationship()?.permissions.shareMeals).toBe(false);
+            fixture.detectChanges();
+            const card = openDietologistCard();
+            expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_SAVED');
+            expect(component['isLoadingDietologist']()).toBe(false);
+            const twoSeconds = 2000;
+            vi.advanceTimersByTime(twoSeconds);
+            fixture.detectChanges();
+            expect(card.textContent).not.toContain('USER_MANAGE.DIETOLOGIST_SAVED');
+            expect(facade.dietologistRelationship()?.permissions.shareMeals).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 
@@ -836,6 +847,15 @@ describe('Profile dietologist client profile sharing', () => {
     });
 });
 
+it('applies the nutrition invitation preset only after confirming and does not send the invitation', async () => {
+    await createComponentAsync(null);
+    const card = openDietologistCard();
+    confirmDietologistAction(card, '[data-preset="nutrition"] button');
+    fixture.detectChanges();
+    expect(dietologistButton(card, profileSharingSwitch).getAttribute('aria-checked')).toBe('false');
+    expect(dietologistService.invite).not.toHaveBeenCalled();
+});
+
 describe('Profile dietologist invitation draft controls', () => {
     it('keeps the permission draft stable and sends only one invitation before the controls lock', async () => {
         await createComponentAsync(null);
@@ -1093,6 +1113,7 @@ describe('UserManageComponent invalid birthday drafts', () => {
         editProfileBirthDate(VALID_PROFILE_BIRTH_DATE);
         editProfileBirthDate(FUTURE_PROFILE_BIRTH_DATE);
 
+        component['commitField']('birthDate');
         await component['onSubmit']();
 
         expect(component['userForm'].birthDate().value()).toBe(VALID_PROFILE_BIRTH_DATE);
@@ -1860,6 +1881,7 @@ type UserManageNotificationsFacadeMock = {
     pushNotificationsEnabled: ReturnType<typeof signal<boolean>>;
     fastingPushNotificationsEnabled: ReturnType<typeof signal<boolean>>;
     socialPushNotificationsEnabled: ReturnType<typeof signal<boolean>>;
+    weeklyAnalysisPushEnabled: ReturnType<typeof signal<boolean>>;
     fastingCheckInReminderHours: ReturnType<typeof signal<number>>;
     fastingCheckInFollowUpReminderHours: ReturnType<typeof signal<number>>;
     fastingReminderPresets: typeof FASTING_REMINDER_PRESETS;
@@ -1876,6 +1898,7 @@ type UserManageNotificationsFacadeMock = {
     enableDeviceNotificationsAsync: ReturnType<typeof vi.fn>;
     toggleFastingPushNotificationsAsync: ReturnType<typeof vi.fn>;
     toggleSocialPushNotificationsAsync: ReturnType<typeof vi.fn>;
+    toggleWeeklyAnalysisPushAsync: ReturnType<typeof vi.fn>;
     applyFastingReminderPreset: ReturnType<typeof vi.fn>;
     onFastingReminderHoursChange: ReturnType<typeof vi.fn>;
     saveFastingReminderHoursAsync: ReturnType<typeof vi.fn>;
@@ -1913,6 +1936,7 @@ type ProfileManageFacadeMock = {
     initialize: ReturnType<typeof vi.fn>;
     clearGlobalError: ReturnType<typeof vi.fn>;
     saveProfileAsync: ReturnType<typeof vi.fn<ProfileManageFacade['saveProfileAsync']>>;
+    saveAvatarAsync: ReturnType<typeof vi.fn<ProfileManageFacade['saveAvatarAsync']>>;
     openChangePasswordDialog: ReturnType<typeof vi.fn>;
     unlinkTelegramAsync: ReturnType<typeof vi.fn<ProfileManageFacade['unlinkTelegramAsync']>>;
     linkGoogle: ReturnType<typeof vi.fn>;
@@ -2033,6 +2057,7 @@ function createUserManageNotificationsFacadeMock(
         pushNotificationsEnabled: signal(false),
         fastingPushNotificationsEnabled: signal(true),
         socialPushNotificationsEnabled: signal(true),
+        weeklyAnalysisPushEnabled: signal(false),
         fastingCheckInReminderHours: signal(DEFAULT_FASTING_CHECK_IN_REMINDER_HOURS),
         fastingCheckInFollowUpReminderHours: signal(DEFAULT_FASTING_CHECK_IN_FOLLOW_UP_REMINDER_HOURS),
         fastingReminderPresets: FASTING_REMINDER_PRESETS,
@@ -2049,6 +2074,7 @@ function createUserManageNotificationsFacadeMock(
         enableDeviceNotificationsAsync: vi.fn().mockResolvedValue(void 0),
         toggleFastingPushNotificationsAsync: vi.fn().mockResolvedValue(void 0),
         toggleSocialPushNotificationsAsync: vi.fn().mockResolvedValue(void 0),
+        toggleWeeklyAnalysisPushAsync: vi.fn().mockResolvedValue(void 0),
         applyFastingReminderPreset: vi.fn(),
         onFastingReminderHoursChange: vi.fn(),
         saveFastingReminderHoursAsync: vi.fn().mockResolvedValue(void 0),
@@ -2126,6 +2152,7 @@ function createFacadeMock(relationship: DietologistRelationship | null, user: Us
         initialize: vi.fn(),
         clearGlobalError: vi.fn(),
         saveProfileAsync: vi.fn<ProfileManageFacade['saveProfileAsync']>().mockResolvedValue(true),
+        saveAvatarAsync: vi.fn<ProfileManageFacade['saveAvatarAsync']>().mockResolvedValue(true),
         openChangePasswordDialog: vi.fn(),
         unlinkTelegramAsync: vi.fn<ProfileManageFacade['unlinkTelegramAsync']>().mockResolvedValue(undefined),
         linkGoogle: vi.fn(),
@@ -2135,3 +2162,131 @@ function createFacadeMock(relationship: DietologistRelationship | null, user: Us
         openAdminPanel: vi.fn(),
     };
 }
+
+describe('Profile autosave ownership and conflicts', () => {
+    it('drops a commit delivered after signing out', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        component['onUserFormPatch']({ firstName: 'Stale' });
+        facade.user.set(null);
+        component['commitField']('firstName');
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        expect(facade.saveProfileAsync).not.toHaveBeenCalled();
+    });
+
+    it('uses the returned name while keeping newer text for an uncommitted field', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const finish = deferProfileSave({ firstName: 'Mira' });
+        component['onUserFormPatch']({ firstName: 'MIRA' });
+        component['commitField']('firstName');
+        component['onUserFormPatch']({ lastName: 'One' });
+        component['commitField']('lastName');
+        component['onUserFormPatch']({ lastName: 'Two' });
+        finish(true);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+        expect(component['userForm'].firstName().value()).toBe('Mira');
+        expect(component['userForm'].lastName().value()).toBe('Two');
+    });
+
+    it('skips a stale retry prompt when the rejected text already changed', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const finish = deferProfileSave({});
+        component['onUserFormPatch']({ firstName: 'Mira' });
+        component['commitField']('firstName');
+        component['onUserFormPatch']({ firstName: 'Newer' });
+        finish(false);
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        expect(toastService.error).not.toHaveBeenCalled();
+        expect(component['userForm'].firstName().value()).toBe('Newer');
+    });
+
+    it('dismisses the last failure when the user reverts the failed name manually', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const dismiss = vi.fn();
+        toastService.error.mockReturnValueOnce(new FdUiToastRef(dismiss));
+        facade.saveProfileAsync.mockResolvedValueOnce(false);
+        component['onUserFormPatch']({ firstName: 'Rejected' });
+        component['commitField']('firstName');
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        component['onUserFormPatch']({ firstName: 'Before' });
+        component['commitField']('firstName');
+        expect(dismiss).toHaveBeenCalledOnce();
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Profile autosaves ordered with other saves', () => {
+    it('waits for an earlier profile update and skips an unchanged field', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const finish = deferProfileSave({ heightCm: SUBMITTED_SAVE_HEIGHT });
+        component['onUserFormPatch']({ heightCm: SUBMITTED_SAVE_HEIGHT });
+        const saving = component['onSubmit']();
+        component['commitField']('firstName');
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+        finish(true);
+        await saving;
+        await TestBed.inject(UnsavedChangesService).getHandler()?.pendingAutosave?.();
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+    });
+
+    it('submits remaining edits after the pending name save', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const finish = deferProfileSave({ firstName: 'Mira' });
+        component['onUserFormPatch']({ firstName: 'Mira' });
+        component['commitField']('firstName');
+        component['onUserFormPatch']({ heightCm: SUBMITTED_SAVE_HEIGHT });
+        const submission = component['onSubmit']();
+        expect(facade.saveProfileAsync).toHaveBeenCalledOnce();
+        finish(true);
+        expect(await submission).toBe(true);
+        expect(facade.saveProfileAsync).toHaveBeenCalledTimes(2);
+        expect(facade.saveProfileAsync).toHaveBeenLastCalledWith(expect.objectContaining({ heightCm: SUBMITTED_SAVE_HEIGHT }));
+    });
+
+    it.each([true, false])(
+        'defers avatar removal until the name is saved and the account is rechecked (signed out: %s)',
+        async signedOut => {
+            await createComponentAsync(null, profileSaveUser());
+            const finish = deferProfileSave({ firstName: 'Mira' });
+            component['onUserFormPatch']({ firstName: 'Mira' });
+            component['commitField']('firstName');
+            const avatarSave = component['saveAvatarAsync'](null);
+            expect(facade.saveAvatarAsync).not.toHaveBeenCalled();
+            if (signedOut) {
+                facade.user.set(null);
+            }
+            finish(true);
+            await avatarSave;
+            expect(facade.saveAvatarAsync).toHaveBeenCalledTimes(signedOut ? 0 : 1);
+        },
+    );
+});
+
+it('respects an explicit close during a profile tour that started with no section open', async () => {
+    await createComponentAsync(null, profileSaveUser());
+    const host = fixture.nativeElement as HTMLElement;
+    const tour = TestBed.inject(FdTourService);
+    const help = host.querySelector('[data-tour-id="user-manage-tour-help"] button');
+    if (!(help instanceof HTMLButtonElement)) {
+        throw new Error('Expected the tour button');
+    }
+    help.click();
+    fixture.detectChanges();
+    const account = host.querySelector('details[data-profile-settings="personal"]');
+    if (!(account instanceof HTMLDetailsElement)) {
+        throw new Error('Expected a personal settings section');
+    }
+    expect(account.open).toBe(true);
+    account.open = false;
+    tour.next();
+    fixture.detectChanges();
+    expect(account.open).toBe(false);
+    tour.close();
+    fixture.detectChanges();
+    help.click();
+    fixture.detectChanges();
+    expect(account.open).toBe(true);
+    tour.close();
+    fixture.detectChanges();
+    expect(account.open).toBe(false);
+});

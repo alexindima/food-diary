@@ -215,3 +215,16 @@ function waist(day: string, circumferenceCm: number): WaistEntry {
         circumferenceCm,
     };
 }
+
+it('leaves focus in place for other keys, a missing previous day and a future date', () => {
+    const { button } = setup([entry(FIRST, FIRST_KG), entry(LATEST, LATEST_KG)]);
+    const first = button('[data-date="2026-12-01"]');
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    expect(document.activeElement).toBe(first);
+    const last = button(`[data-date="${TODAY}"]`);
+    last.focus();
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(document.activeElement).toBe(last);
+});

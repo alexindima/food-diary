@@ -1,5 +1,4 @@
 import { cycleDateKey } from '../../../../shared/lib/cycle-calendar.utils';
-import { formatDateValue } from '../../../../shared/lib/local-date.utils';
 import { MS_PER_DAY } from '../../../../shared/lib/time.constants';
 import {
     BLEEDING_TYPE_SPOTTING,
@@ -44,11 +43,13 @@ function rankSymptoms(byCategory: SymptomDays, tracked: number): WeeklyObservati
 }
 
 function previewDays(logs: Map<string, Set<string>>, locale: string): DayPreview[] {
+    // Keys were validated by cycleDateKey on insertion.
+    const dates = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
     return [...logs]
         .sort(([a], [b]) => b.localeCompare(a))
         .map(([date, keys]) => ({
             date,
-            dateLabel: formatDateValue(date, locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }) ?? date,
+            dateLabel: dates.format(new Date(date)),
             labelKeys: [...keys].slice(0, MAX_PREVIEW_LABELS),
             additional: Math.max(0, keys.size - MAX_PREVIEW_LABELS),
         }));

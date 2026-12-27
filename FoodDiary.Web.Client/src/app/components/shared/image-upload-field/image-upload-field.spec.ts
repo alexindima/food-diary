@@ -2067,3 +2067,12 @@ describe('ImageUploadFieldComponent JPEG crop dimensions', () => {
         expect(dialog.open).toBe(false);
     });
 });
+
+it('skips an empty error toast if the translation provider returns blank text', async () => {
+    const { fixture, translateService } = await setupImageUploadFieldAsync();
+    fixture.componentRef.setInput('errorDisplay', 'toast');
+    fixture.detectChanges();
+    vi.spyOn(translateService, 'instant').mockReturnValueOnce('  ');
+    selectFiles(fixture.nativeElement as HTMLElement, new File(['unsupported'], 'file.txt', { type: 'text/plain' }));
+    expect(TestBed.inject(FdUiToastService).toasts()).toEqual([]);
+});

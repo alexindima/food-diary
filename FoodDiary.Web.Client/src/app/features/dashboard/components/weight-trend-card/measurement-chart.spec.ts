@@ -4,6 +4,7 @@ import { assert, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementChartComponent } from './measurement-chart';
+import { measurementWindow } from './weight-trend-card.config';
 
 const POINTS = [
     { label: 'Mar 4', value: 78.5, xPosition: 0.1 },
@@ -100,4 +101,28 @@ describe('MeasurementChartComponent', () => {
         fixture.detectChanges();
         expect(slider.getAttribute('aria-valuetext')).toBe('Mar 25 · 77,5 кг');
     });
+});
+
+it('uses the epoch for an invalid measurement day', () => {
+    expect(measurementWindow('invalid', 'en').end).toBe(0);
+});
+
+it('skips gaps and non-finite values and clears the cursor when a series disappears', () => {
+    const { fixture, host, slider, plot, tip } = setupChart();
+    fixture.componentRef.setInput('points', [
+        { label: 'missing', value: null },
+        { label: 'invalid', value: Number.NaN },
+        { label: 'today', value: TARGET },
+    ]);
+    fixture.detectChanges();
+    expect(slider.getAttribute('aria-valuetext')).toBe('today · 77 kg');
+    expect(host.querySelector<HTMLElement>('.measurement-chart__cursor')?.style.getPropertyValue('--x')).toBe('100%');
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect());
+    plot.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    fixture.detectChanges();
+    expect(tip.hidden).toBe(true);
+    fixture.componentRef.setInput('points', []);
+    fixture.detectChanges();
+    expect(slider.hasAttribute('aria-valuetext')).toBe(false);
+    expect(host.querySelector('.measurement-chart__cursor')).toBeNull();
 });

@@ -842,3 +842,39 @@ function createOverview(): BillingOverview {
         availableProviders: ['paddle'],
     };
 }
+
+describe('Premium access invitation lifecycle', () => {
+    beforeEach(resetMocks);
+
+    it('ignores a trial response resolved just before the page is destroyed', async () => {
+        const { component } = setupComponent();
+        await settleAsync();
+        const pending = component['startTrialAsync']();
+        TestBed.resetTestingModule();
+        await pending;
+        expect(authService.refreshSession).not.toHaveBeenCalled();
+        expect(afterTrial).not.toHaveBeenCalled();
+    });
+
+    it('refreshes a paid subscription without showing a trial invitation', async () => {
+        const paid = { ...createOverview(), isPremium: true, premiumTrialActive: false };
+        billingService.startPremiumTrial.mockReturnValue(of(paid));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startTrialAsync']();
+        expect(component['overview']()).toEqual(paid);
+        expect(authService.refreshSession).toHaveBeenCalled();
+        expect(afterTrial).not.toHaveBeenCalled();
+    });
+
+    it('retains a newer billing update when an earlier overview arrives', async () => {
+        const { component } = setupComponent();
+        await settleAsync();
+        const pending = component['retryAfterErrorAsync']();
+        const paid = { ...createOverview(), isPremium: true };
+        component['applyBillingChange'](paid);
+        await pending;
+        expect(component['overview']()).toBe(paid);
+        expect(component['isLoading']()).toBe(false);
+    });
+});

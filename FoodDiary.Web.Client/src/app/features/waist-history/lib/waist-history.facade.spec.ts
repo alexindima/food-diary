@@ -1264,13 +1264,20 @@ describe('Waist history calendar month navigation', () => {
         }));
         const december = [{ ...latest, date: calendarDate('2025-12-03') }];
         waistEntriesService.getPageSummary.mockReturnValueOnce(of({ ...page, entries }));
-        waistEntriesService.getHistoryPage.mockReturnValueOnce(of(december));
+        waistEntriesService.getHistoryPage
+            .mockReturnValueOnce(throwError(() => new Error('Unavailable')))
+            .mockReturnValueOnce(of(december));
         facade.initialize();
         TestBed.tick();
         expect(waistEntriesService.getHistoryPage).not.toHaveBeenCalled();
         facade.shiftMonth(-1);
         TestBed.tick();
         expect(waistEntriesService.getHistoryPage).toHaveBeenCalledExactlyOnceWith('2025-12-31', limit);
+        expect(facade.calendarError()).toBe(true);
+        facade.retryCalendarLoad();
+        TestBed.tick();
+        expect(waistEntriesService.getHistoryPage).toHaveBeenLastCalledWith('2025-12-31', limit);
+        expect(facade.calendarError()).toBe(false);
         expect(facade.calendarEntries()).toEqual(december);
     });
 });

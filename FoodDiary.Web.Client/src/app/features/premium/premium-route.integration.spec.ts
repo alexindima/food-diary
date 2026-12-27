@@ -1185,7 +1185,15 @@ async function renderPremiumAsync(
                 provide: PaddleCheckoutService,
                 useValue: { openTransactionCheckoutAsync: openWidget, previewPlanPricesAsync: previewPrices },
             },
-            { provide: AuthService, useValue: { isPremium: signal(billingHttpResponse?.isPremium ?? false), refreshSession } },
+            {
+                provide: AuthService,
+                useValue: {
+                    isPremium: signal(billingHttpResponse?.isPremium ?? false),
+                    getUserId: (): string => 'premium-user',
+                    isImpersonating: signal(false),
+                    refreshSession,
+                },
+            },
         ],
     });
     await firstValueFrom(TestBed.inject(TranslateService).use('en'));

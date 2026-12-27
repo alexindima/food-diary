@@ -225,3 +225,8 @@ describe('CycleObservationsCardComponent nutrition', () => {
         expect(root.querySelector('header button')?.textContent).toContain('CYCLE_JOURNAL.JOURNAL');
     });
 });
+
+it('keeps an unrecognized API symptom in the weekly count under Other', () => {
+    const { root } = render({ symptoms: [{ ...symptom('2026-12-29'), category: 999 }] });
+    expect(root.textContent).toContain('CYCLE_TRACKING.SYMPTOM_OTHER');
+});
