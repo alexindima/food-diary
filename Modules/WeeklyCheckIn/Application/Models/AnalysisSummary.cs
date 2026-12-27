@@ -16,6 +16,7 @@ public sealed record AnalysisSummary(Guid Id, bool Trial, string Status, DateOnl
             AnalysisStatus.InsufficientData => "insufficient",
             AnalysisStatus.Pending => "pending",
             AnalysisStatus.Processing or AnalysisStatus.RetryScheduled => "processing",
+            AnalysisStatus.Failed when row.InputChanged => "input_changed",
             _ => "unavailable",
         };
         return new AnalysisSummary(row.Id, row.Trial, status, row.LocalStart, end, row.StartUtc, row.EndUtc,

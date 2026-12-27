@@ -146,6 +146,7 @@
             "GET /api/v{version}/weekly-check-in": "getWeeklyCheckIn",
             "GET /api/v{version}/weekly-check-in/analyses": "getWeeklyAnalyses",
             "GET /api/v{version}/weekly-check-in/analyses/{reportId}": "getWeeklyAnalysis",
+            "DELETE /api/v{version}/weekly-check-in/analyses/{reportId}": "deleteWeeklyAnalysis",
             "PUT /api/v{version}/weekly-check-in/analyses/{reportId}/viewed": "markWeeklyAnalysisViewed"
         }
     },

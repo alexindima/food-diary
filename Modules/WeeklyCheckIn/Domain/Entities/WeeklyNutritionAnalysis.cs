@@ -31,6 +31,25 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public DateTime? CompletedAtUtc { get; private set; }
     public DateTime? ViewedAtUtc { get; private set; }
 
+    // Keep the period key occupied so a catch-up pass cannot recreate the deleted report.
+    public bool Erase(DateTime nowUtc) {
+        DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc));
+        if (Status == AnalysisStatus.LinkedToTrial) {
+            return false;
+        }
+        Status = AnalysisStatus.Cancelled;
+        FactsJson = null;
+        VerifiedResultJson = null;
+        DataVersion = null;
+        LeaseUntilUtc = null;
+        NextAttemptAtUtc = null;
+        FailureCode = null;
+        ViewedAtUtc = null;
+        CompletedAtUtc = null;
+        SetModified(nowUtc);
+        return true;
+    }
+
     public bool MarkViewed(DateTime nowUtc) {
         DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc));
         if (Status != AnalysisStatus.Completed || VerifiedResultJson is null) {
@@ -167,10 +186,14 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
         return true;
     }
 
-    public void RecordSnapshot(string version, string displayFacts, bool sufficient, DateTime nowUtc) {
+    public void RecordSnapshot(string version, string displayFacts, bool sufficient, DateTime nowUtc, string? language = null) {
         EnsureUnprepared(nowUtc);
         string dataVersion = DomainGuard.RequiredText(version, 128, nameof(version));
         ArgumentException.ThrowIfNullOrWhiteSpace(displayFacts);
+        if (language is not (null or "en" or "ru")) {
+            throw new ArgumentException("Unsupported analysis language.", nameof(language));
+        }
+        Language = language ?? Language;
         DataVersion = dataVersion;
         FactsJson = displayFacts;
         if (!sufficient) {

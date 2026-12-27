@@ -1,3 +1,4 @@
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.DeleteWeeklyAnalysis;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.MarkWeeklyAnalysisViewed;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalysis;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
@@ -45,4 +46,10 @@ public sealed class WeeklyCheckInController(ISender mediator) : AuthorizedContro
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> MarkViewed([FromCurrentUser] Guid userId, [FromRoute] Guid reportId) =>
         HandleNoContent(new MarkWeeklyAnalysisViewedCommand(userId, reportId));
+
+    [HttpDelete("analyses/{reportId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> DeleteAnalysis([FromCurrentUser] Guid userId, [FromRoute] Guid reportId) =>
+        HandleNoContent(new DeleteWeeklyAnalysisCommand(userId, reportId));
 }

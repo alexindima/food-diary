@@ -26,6 +26,7 @@ using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Infrastructure;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.DeleteWeeklyAnalysis;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Commands.MarkWeeklyAnalysisViewed;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
@@ -563,6 +564,34 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     }
 
     [RequiresDockerFact]
+    public async Task Queue_UsesLanguageAtPreparationAndStopsIfDiaryChangesWhileThrottled() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, Meal[] meals) = await SeedDiaryAsync(db, trial: true);
+        var clock = new Clock(Monday.AddDays(1));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse("rate_limited", RetryAfter: TimeSpan.FromMinutes(11)));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        await ReserveAsync(provider, user, Week);
+        user.SetLanguage("en");
+        await db.SaveChangesAsync();
+        clock.Now = Monday.AddDays(8);
+        Assert.True(await ProcessAsync(provider));
+        WeeklyNutritionAnalysis row = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync();
+        Assert.Equal("en", row.Language);
+        clock.Now = row.NextAttemptAtUtc!.Value;
+        meals[0].ApplyNutrition(new MealNutritionUpdate(700, 20, 25, 40, 5, 0, IsAutoCalculated: false));
+        await db.SaveChangesAsync();
+        Assert.True(await ProcessAsync(provider));
+        row = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync();
+        Assert.Equal("input_changed", row.FailureCode);
+        Assert.Equal(AnalysisStatus.Failed, row.Status);
+        Assert.Null(row.VerifiedResultJson);
+        Assert.Null(row.NextAttemptAtUtc);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+    }
+
+    [RequiresDockerFact]
     public async Task Queue_RespectsRetryAfterAndAtomicallySchedulesNotificationOnSuccess() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         (User user, _) = await SeedDiaryAsync(db, trial: true);
@@ -792,6 +821,20 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.True(changed.DiaryChanged);
         Assert.True(changed.Period.Viewed);
         Assert.Equal(first.Summary, changed.Summary);
+        DeleteWeeklyAnalysisCommandHandler erase = ActivatorUtilities.CreateInstance<DeleteWeeklyAnalysisCommandHandler>(scope.ServiceProvider, access);
+        Assert.True((await erase.Handle(new DeleteWeeklyAnalysisCommand(other.Id.Value, id), token)).IsFailure);
+        var deletion = new DeleteWeeklyAnalysisCommand(owner.Id.Value, id);
+        Assert.True((await erase.Handle(deletion, token)).IsSuccess);
+        Assert.True((await erase.Handle(deletion, token)).IsSuccess);
+        Assert.True((await read.Handle(request, token)).IsFailure);
+        Assert.Null((await history.Handle(new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null), token)).Value.Trial);
+        await ReserveAsync(provider, owner, Week);
+        WeeklyNutritionAnalysis erased = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(token);
+        Assert.Equal(AnalysisStatus.Cancelled, erased.Status);
+        Assert.Null(erased.FactsJson);
+        Assert.Null(erased.DataVersion);
+        Assert.Null(erased.VerifiedResultJson);
+        Assert.Null(erased.NextAttemptAtUtc);
         await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
     }
 
@@ -805,7 +848,11 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         var clock = new Clock(Monday.AddDays(85));
         await using ServiceProvider provider = CreateServices(db, clock, Monday);
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisScheduler>().RunAsync(CancellationToken.None);
+        // Two recent closes and two historical closes per tick. Cover a full rotation.
+        for (int tick = 0; tick < 6; tick++) {
+            await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisScheduler>().RunAsync(CancellationToken.None);
+            clock.Now = clock.Now.AddMinutes(5);
+        }
         GetWeeklyAnalysesQueryHandler history = ActivatorUtilities.CreateInstance<GetWeeklyAnalysesQueryHandler>(
             scope.ServiceProvider, Substitute.For<ICurrentUserAccessService>());
         var request = new GetWeeklyAnalysesQuery(owner.Id.Value, Week, Before: null);

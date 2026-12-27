@@ -18,7 +18,7 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
         rows.Select(row => new AnalysisReadRow(row.Id, row.Basis == AnalysisBasis.Trial, row.Status, row.LocalStart,
                 row.StartUtc, row.EndUtc, row.TimeZoneId, row.ViewedAtUtc, row.TrialReportId, detail ? row.DataVersion : null,
                 row.Language, detail || row.Basis == AnalysisBasis.Trial ? row.FactsJson : null,
-                detail && row.Status == AnalysisStatus.Completed ? row.VerifiedResultJson : null));
+                detail && row.Status == AnalysisStatus.Completed ? row.VerifiedResultJson : null, row.FailureCode == "input_changed"));
 
     public async Task<IReadOnlyList<AnalysisMonitoringRow>> MonitoringAsync(DateTime nowUtc, CancellationToken cancellationToken) {
         const int maximum = 10000;

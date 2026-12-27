@@ -23489,6 +23489,32 @@
       "Path": "/api/v{version}/weekly-check-in/analyses/{reportid}",
       "Operations": [
         {
+          "Method": "delete",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "204",
+            "401",
+            "403",
+            "404",
+            "500"
+          ],
+          "PathParameters": [
+            {
+              "Name": "reportId",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        },
+        {
           "Method": "get",
           "HasRequestBody": false,
           "ResponseCodes": [

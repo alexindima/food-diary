@@ -29,7 +29,7 @@ public sealed class GetWeeklyAnalysisQueryHandler(IWeeklyAnalysisReader reports,
         }
 
         AnalysisEvidence? evidence = AnalysisPayload.Evidence(row.Facts);
-        bool changed = false;
+        bool changed = row.InputChanged;
         if (row.CanCheckForChanges) {
             var period = WeeklyAnalysisPeriod.Restore(row.LocalStart, row.TimeZoneId, row.StartUtc, row.EndUtc);
             AnalysisSnapshot? current = period is null ? null : await builder.ReadAsync(user.Value, period, !row.Trial, token);

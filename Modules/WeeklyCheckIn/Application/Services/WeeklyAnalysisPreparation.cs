@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
@@ -27,24 +28,35 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
 
         // Release the owner lock before the bounded repeatable read. A second
         // authorization under lock fences both withdrawal and a concurrent winner.
-        PreparedAnalysis? candidate = await BuildAsync(report, period, cancellationToken);
-        return await store.ExecuteAsync(async token => {
-            WeeklyNutritionAnalysis? current = await AuthorizedAsync(owner, reportId, token);
+        bool trial = report.Kind == AnalysisKind.Trial;
+        AnalysisSnapshot? snapshot = await builder.ReadAsync(owner, period, includePrevious: !trial, cancellationToken);
+        return await store.ExecuteAsync<PreparedAnalysis?>(async token => {
+            UserAnalysisAccess? profile = await access.LockAsync(owner, token);
+            if (profile is null) {
+                return null;
+            }
+            WeeklyNutritionAnalysis? current = await AuthorizedAsync(owner, reportId, profile, token);
             if (current?.CanPrepare(attempt, clock.GetUtcNow().UtcDateTime) != true || current.ConsentId != report.ConsentId) {
                 return null;
             }
+            DateTime now = clock.GetUtcNow().UtcDateTime;
+            string language = current.DataVersion is null ? LanguageCode.FromPreferred(profile.Language).Value : current.Language;
+            PreparedAnalysis? candidate = snapshot is null ? null : AnalysisPayload.Prepare(snapshot, language, trial);
             if (current.DataVersion is not null) {
-                return candidate is not null && string.Equals(current.DataVersion, candidate.DataVersion, StringComparison.Ordinal)
-                    ? candidate with { CutoffUtc = AnalysisPayload.Cutoff(current.FactsJson!) }
-                    : null;
+                if (candidate is not null && string.Equals(current.DataVersion, candidate.DataVersion, StringComparison.Ordinal)) {
+                    return candidate with { CutoffUtc = AnalysisPayload.Cutoff(current.FactsJson!) };
+                }
+                if (attempt > 0) {
+                    current.Fail(attempt, now, "input_changed", retryUtc: null);
+                }
+                return null;
             }
 
-            DateTime now = clock.GetUtcNow().UtcDateTime;
             if (candidate is null) {
                 current.RejectOversizedSnapshot(now);
                 return null;
             }
-            current.RecordSnapshot(candidate.DataVersion, AnalysisPayload.DisplayFacts(candidate), candidate.Evidence.CanGenerate, now);
+            current.RecordSnapshot(candidate.DataVersion, AnalysisPayload.DisplayFacts(candidate), candidate.Evidence.CanGenerate, now, language);
             return candidate;
         }, cancellationToken);
     }
@@ -71,9 +83,10 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
 
     internal async Task<WeeklyNutritionAnalysis?> AuthorizedAsync(UserId owner, Guid id, CancellationToken token) {
         UserAnalysisAccess? profile = await access.LockAsync(owner, token);
-        if (profile is null) {
-            return null;
-        }
+        return profile is null ? null : await AuthorizedAsync(owner, id, profile, token);
+    }
+
+    private async Task<WeeklyNutritionAnalysis?> AuthorizedAsync(UserId owner, Guid id, UserAnalysisAccess profile, CancellationToken token) {
         WeeklyNutritionAnalysis? report = await store.FindAsync(owner, id, token);
         return report?.ConsentId == profile.ConsentId &&
             string.Equals(report.ConsentVersion, profile.NoticeVersion, StringComparison.Ordinal) ? report : null;
