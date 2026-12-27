@@ -17,7 +17,7 @@ public sealed class WeeklyAnalysisRegistry(
     WeeklyAnalysisOptions options,
     ISender sender) {
     public async Task<AnalysisReservation> ReserveAsync(UserId owner, DateOnly? monday, CancellationToken cancellationToken) {
-        if (!options.IsEnabled(clock.GetUtcNow())) {
+        if (!options.SchedulerEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(owner.Value)) {
             return AnalysisReservation.None;
         }
         WeeklyReportVersion version = await sender.Send(new GetWeeklyReportVersionQuery(), cancellationToken);
@@ -100,7 +100,7 @@ public sealed class WeeklyAnalysisRegistry(
 
     /// <summary>Recheck the stored grant immediately before transfer or publication without renewing ordinary AI access.</summary>
     public Task<bool> CanProcessAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) {
-        if (!options.IsEnabled(clock.GetUtcNow())) {
+        if (!options.ProcessingEnabled || !options.IsEnabled(clock.GetUtcNow()) || !options.Includes(owner.Value)) {
             return Task.FromResult(false);
         }
         return store.ExecuteAsync(async token => {

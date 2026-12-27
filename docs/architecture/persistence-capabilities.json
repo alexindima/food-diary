@@ -467,7 +467,7 @@
         "write:AiUsage"
       ],
       "reason": "AI owns per-operation quota contexts, retry strategy, row locks and independent transactions. The provider-only verified COMMIT helper preserves the original Reserve result on confirmed commit and forbids replay on unknown outcome. Period seed SQL remains scoped to one user and excludes trial usage from monthly totals. Trial initialization counts legacy usage in the trial window. The validated UTC reservation instant dates reconciled usage even if the response arrives in a later month. Late counters replace only the matching owned estimated entry under the reservation lock. Lock order, transaction, orphan and compensation boundaries are preserved. ADR 0054.",
-      "technicalSourceSha256": "21ade0aa46672d5ce33b1757001b75e9bf37766ce477a72ad923bfb2c9aeb875"
+      "technicalSourceSha256": "005d228a61a31d5d62fab88d9cc5646a1ce7bfdc8e5cd66356697943c760ae0a"
     },
     "Modules/Ai/Infrastructure/Persistence/AiUserDataPurgeParticipant.cs": {
       "module": "Ai",
@@ -1604,7 +1604,7 @@
         "write:WeeklyNutritionAnalysis"
       ],
       "reason": "Enlists the owner context in the shared coordinator. Serializes queue admission with a transaction advisory lock and claims a single due row. Projects report kind for aggregate monitoring without reading diary content. Uses bounded work projections and locks the owner before transfer and publication. Commit and retries remain with the coordinator.",
-      "technicalSourceSha256": "366cfe09b528e4a48ae5a79e264f11bed3c9211b6bfbccb93dac73091993789f"
+      "technicalSourceSha256": "295fb6caaea00f79106da349aed6329015b64f08aeb095b31b0b9d89729f556a"
     },
     "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs": {
       "module": "WeeklyCheckIn",
@@ -2064,7 +2064,7 @@
         "context:CreateModuleContext"
       ],
       "reason": "Registers the scoped owner context for coordinated writes and quota balance snapshots, with separate typed options for independent quota/job transactions. The singleton prompt preview renderer uses only the request factory and adds no persistence access.",
-      "technicalSourceSha256": "dde9af3b91fd430a03a3bddac94d7588242b860d62c9baa956a2c0fb579d5ece"
+      "technicalSourceSha256": "5b70218098563c1fcb35a676a6ff624782b990d2026086ec5d0ff785d4d7dcd3"
     },
     "FoodDiary.ReadModel.Composition/Users/PendingBodyGoalReader.cs": {
       "module": "Users",

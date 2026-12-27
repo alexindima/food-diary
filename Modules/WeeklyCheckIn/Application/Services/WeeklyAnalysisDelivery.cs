@@ -6,14 +6,22 @@ using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
-public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnalysisAccess access, TimeProvider clock)
+public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnalysisAccess access, TimeProvider clock,
+    WeeklyAnalysisOptions options)
     : IWeeklyAnalysisPushEligibility {
     private const int Morning = 9;
     private const int Evening = 21;
 
+    private bool CanDeliver(UserId owner) =>
+        options.NotificationEnabled && options.IsEnabled(clock.GetUtcNow()) && options.Includes(owner.Value);
+
     // Called in a fresh scope for each device. Release the owner transaction before transport.
-    public Task<WeeklyAnalysisPushDecision> CheckAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) =>
-        store.ExecuteAsync(async token => {
+    public Task<WeeklyAnalysisPushDecision> CheckAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) {
+        if (!CanDeliver(owner)) {
+            // Keep an already queued push pending. Recheck eligibility and quiet hours on resume.
+            return Task.FromResult(WeeklyAnalysisPushDecision.Defer(clock.GetUtcNow().UtcDateTime.AddMinutes(15)));
+        }
+        return store.ExecuteAsync(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(owner, token);
             WeeklyNutritionAnalysis? report = await store.FindAsync(owner, reportId, token);
             if (report is not { Status: AnalysisStatus.Completed, VerifiedResultJson: not null, ViewedAtUtc: null,
@@ -33,6 +41,7 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
             }
             return candidate > now ? WeeklyAnalysisPushDecision.Defer(candidate) : WeeklyAnalysisPushDecision.Send;
         }, cancellationToken);
+    }
 
     private static bool HasConsent(UserAnalysisAccess? profile, WeeklyNutritionAnalysis report) =>
         profile?.ConsentId == report.ConsentId &&
@@ -44,6 +53,9 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
     // Stage the feed entry and any eligible push in the same owner transaction.
     public async Task<bool> DeliverAsync(UserId owner, Guid reportId, Func<NotificationRequest, bool, CancellationToken, Task> enqueue,
         CancellationToken cancellationToken) {
+        if (!CanDeliver(owner)) {
+            return false;
+        }
         string outcome = await store.ExecuteAsync(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(owner, token);
             WeeklyNutritionAnalysis? report = await store.FindAsync(owner, reportId, token);

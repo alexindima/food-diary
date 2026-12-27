@@ -30,7 +30,7 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
         ProcessOneAsync(observe: null, cancellationToken);
 
     public async Task<bool> ProcessOneAsync(Action<AnalysisAttemptLog>? observe, CancellationToken cancellationToken) {
-        if (!options.IsEnabled(clock.GetUtcNow())) {
+        if (!options.ProcessingEnabled || !options.IsEnabled(clock.GetUtcNow())) {
             return false;
         }
         AnalysisClaim? claim = await store.ClaimAsync(clock.GetUtcNow().UtcDateTime, cancellationToken);

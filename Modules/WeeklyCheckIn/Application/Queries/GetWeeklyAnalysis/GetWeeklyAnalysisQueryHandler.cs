@@ -1,7 +1,6 @@
 using System.Text.Json;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
-using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -25,13 +24,13 @@ public sealed class GetWeeklyAnalysisQueryHandler(IWeeklyAnalysisReader reports,
             return Result.Failure<AnalysisReport>(user.Error);
         }
         AnalysisReadRow? row = await reports.FindReportAsync(user.Value, query.ReportId, token);
-        if (row is null || row.Status == AnalysisStatus.LinkedToTrial) {
+        if (row is not { IsLinkedToTrial: false }) {
             return Result.Failure<AnalysisReport>(AnalysisSummary.Missing);
         }
 
         AnalysisEvidence? evidence = AnalysisPayload.Evidence(row.Facts);
         bool changed = false;
-        if (row.DataVersion is not null && row.Status is AnalysisStatus.Completed or AnalysisStatus.InsufficientData) {
+        if (row.CanCheckForChanges) {
             var period = WeeklyAnalysisPeriod.Restore(row.LocalStart, row.TimeZoneId, row.StartUtc, row.EndUtc);
             AnalysisSnapshot? current = period is null ? null : await builder.ReadAsync(user.Value, period, !row.Trial, token);
             string? version = current is null ? null : AnalysisPayload.Prepare(current, row.Language, row.Trial)?.DataVersion;

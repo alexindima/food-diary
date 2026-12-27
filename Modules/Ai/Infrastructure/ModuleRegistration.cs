@@ -19,7 +19,9 @@ public static class ModuleRegistration {
             .CreateOptions<AiDbContext>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, AiUserDataPurgeParticipant>());
         services.AddSingleton<IAiPromptPreviewRenderer, AiPromptPreviewRenderer>();
-        services.AddScoped<IAiQuotaRepository, AiQuotaRepository>();
+        services.AddScoped<AiQuotaRepository>();
+        services.AddScoped<IAiQuotaRepository>(provider => provider.GetRequiredService<AiQuotaRepository>());
+        services.AddScoped<IAiQuotaReleaseReader>(provider => provider.GetRequiredService<AiQuotaRepository>());
         services.AddScoped<IAiQuotaBalanceQuery, AiQuotaBalanceQuery>();
         services.AddScoped<FoodRecognitionJobStore>();
         services.AddScoped<IFoodRecognitionJobStore>(provider => provider.GetRequiredService<FoodRecognitionJobStore>());

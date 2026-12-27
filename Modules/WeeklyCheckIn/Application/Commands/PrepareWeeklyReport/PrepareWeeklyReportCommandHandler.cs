@@ -9,10 +9,14 @@ using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Commands.PrepareWeeklyReport;
 
-public sealed class PrepareWeeklyReportCommandHandler(WeeklyAnalysisPreparation preparation, TimeProvider clock)
+public sealed class PrepareWeeklyReportCommandHandler(WeeklyAnalysisPreparation preparation, TimeProvider clock,
+    WeeklyAnalysisOptions options)
     : IRequestHandler<PrepareWeeklyReportCommand, WeeklyReportJob?> {
     public async Task<WeeklyReportJob?> Handle(PrepareWeeklyReportCommand request, CancellationToken cancellationToken) {
         (Guid owner, Guid reportId, int attempt) = request;
+        if (!options.ProcessingEnabled || !options.Includes(owner)) {
+            return null;
+        }
         PreparedAnalysis? prepared = await preparation.PrepareAsync((UserId)owner, reportId, attempt, cancellationToken);
         if (prepared?.Input is not { } input) {
             return null;

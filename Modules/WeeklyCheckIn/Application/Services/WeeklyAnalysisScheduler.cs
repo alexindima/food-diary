@@ -9,7 +9,7 @@ public sealed class WeeklyAnalysisScheduler(
     IWeeklyAnalysisStore store, WeeklyAnalysisRegistry registry, IWeeklyAnalysisReader reader) {
     public async Task RunAsync(CancellationToken cancellationToken) {
         DateTime now = clock.GetUtcNow().UtcDateTime;
-        if (options.EnabledFromUtc is not { } rollout || rollout.UtcDateTime > now) {
+        if (!options.SchedulerEnabled || options.EnabledFromUtc is not { } rollout || rollout.UtcDateTime > now) {
             return;
         }
 
@@ -36,9 +36,9 @@ public sealed class WeeklyAnalysisScheduler(
                 return;
             }
             cursor = page[^1].WindowId;
-            AnalysisCandidate[] due = [.. page.Where(candidate => monday is null ||
+            AnalysisCandidate[] due = [.. page.Where(candidate => options.Includes(candidate.Owner.Value) && (monday is null ||
                 (WeeklyAnalysisPeriod.Week(monday.Value, candidate.TimeZoneId) is { } period &&
-                    period.EndUtc > since && period.EndUtc <= now)).DistinctBy(candidate => candidate.Owner)];
+                    period.EndUtc > since && period.EndUtc <= now))).DistinctBy(candidate => candidate.Owner)];
             if (due.Length == 0) {
                 continue;
             }

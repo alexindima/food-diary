@@ -50,6 +50,63 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     private static readonly DateOnly Week = DateOnly.FromDateTime(Monday);
 
     [RequiresDockerFact]
+    public async Task Rollout_StagedPilotRestrictsExistingQueueAndDefersPushUntilResume() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User outside, _) = await SeedDiaryAsync(db);
+        (User pilot, _) = await SeedDiaryAsync(db);
+        await EnableWeeklyPushAsync(db, pilot);
+        var clock = new Clock(Monday.AddDays(7).AddHours(10));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        CancellationToken token = CancellationToken.None;
+        ServiceProvider Host(bool schedule, bool process, bool notify, params Guid[] owners) =>
+            CreateServices(db, clock, weeklyClient: client, rollout: new WeeklyAnalysisOptions {
+                EnabledFromUtc = new DateTimeOffset(Monday), PilotUserIds = owners, SchedulerEnabled = schedule,
+                ProcessingEnabled = process, NotificationEnabled = notify,
+            });
+
+        Guid id;
+        await using (ServiceProvider closed = Host(schedule: true, process: true, notify: true)) {
+            Assert.Null((await ReserveAsync(closed, pilot, Week)).WeekId);
+        }
+        await using (ServiceProvider planning = Host(schedule: true, process: false, notify: false, owners: [outside.Id.Value, pilot.Id.Value])) {
+            Assert.NotNull((await ReserveAsync(planning, outside, Week)).WeekId);
+            id = Assert.IsType<Guid>((await ReserveAsync(planning, pilot, Week)).WeekId);
+            Assert.False(await ProcessAsync(planning));
+            await client.DidNotReceiveWithAnyArgs().CountWeeklyAsync(default!, default!, default);
+        }
+        await using (ServiceProvider generating = Host(schedule: false, process: true, notify: false, owners: [pilot.Id.Value])) {
+            Assert.True(await ProcessAsync(generating));
+            Assert.False(await ProcessAsync(generating));
+            await using AsyncServiceScope scope = generating.CreateAsyncScope();
+            WeeklyAnalysisDelivery delivery = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
+            Assert.Empty(await delivery.DueAsync(afterUtc: null, Guid.Empty, token));
+            Assert.False(await delivery.DeliverAsync(pilot.Id, id, (_, _, _) => throw new InvalidOperationException(), token));
+        }
+        await using (ServiceProvider publishing = Host(schedule: false, process: false, notify: true, owners: [pilot.Id.Value])) {
+            await using AsyncServiceScope scope = publishing.CreateAsyncScope();
+            WeeklyAnalysisDelivery delivery = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
+            Assert.Equal(id, Assert.Single(await delivery.DueAsync(afterUtc: null, Guid.Empty, token)).ReportId);
+            INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
+            Assert.True(await delivery.DeliverAsync(pilot.Id, id, writer.AddAsync, token));
+        }
+        await using (ServiceProvider paused = Host(schedule: false, process: false, notify: false, owners: [pilot.Id.Value])) {
+            await using AsyncServiceScope scope = paused.CreateAsyncScope();
+            WeeklyAnalysisPushDecision decision = await scope.ServiceProvider.GetRequiredService<IWeeklyAnalysisPushEligibility>()
+                .CheckAsync(pilot.Id, id, token);
+            Assert.Equal(WeeklyAnalysisPushDecision.Defer(clock.Now.AddMinutes(15)), decision);
+            Assert.Single(await db.NotificationWebPushOutbox.ToListAsync(token));
+        }
+        clock.Now = clock.Now.AddMinutes(15);
+        await using ServiceProvider resumed = Host(schedule: false, process: false, notify: true, owners: [pilot.Id.Value]);
+        await using AsyncServiceScope check = resumed.CreateAsyncScope();
+        Assert.Equal(WeeklyAnalysisPushDecision.Send, await check.ServiceProvider.GetRequiredService<IWeeklyAnalysisPushEligibility>()
+            .CheckAsync(pilot.Id, id, token));
+        Assert.Equal(AnalysisStatus.Pending, (await db.Set<WeeklyNutritionAnalysis>().AsNoTracking()
+            .SingleAsync(report => report.UserId == outside.Id, token)).Status);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+    }
+
+    [RequiresDockerFact]
     public async Task Rollout_PaidWeekAndSaturdayTrialProduceOneReportAndNoticeEachAfterRestart() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         (User paid, _) = await SeedDiaryAsync(db);
@@ -797,7 +854,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         user.RecordPrivacyConsent(purpose, granted: true, PrivacyNoticeVersions.ForPurpose(purpose), now);
 
     private static ServiceProvider CreateServices(FoodDiaryDbContext context, Clock clock, DateTime? enabled = null,
-        Func<CancellationToken, Task>? beforeGoals = null, IWeeklyAnalysisClient? weeklyClient = null) {
+        Func<CancellationToken, Task>? beforeGoals = null, IWeeklyAnalysisClient? weeklyClient = null,
+        WeeklyAnalysisOptions? rollout = null) {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(clock);
         services.AddInfrastructure(new ConfigurationBuilder().AddInMemoryCollection(
@@ -807,7 +865,11 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         services.AddMealsPersistence();
         services.AddNotificationsModule().AddNotificationsPersistence();
         services.AddAiPromptTemplatesModule().AddAiModule().AddAiProvider(new ConfigurationBuilder().Build());
-        services.AddUsersPersistence().AddWeeklyAnalysisPersistence(new WeeklyAnalysisOptions {
+        services.AddUsersPersistence().AddWeeklyAnalysisPersistence(rollout ?? new WeeklyAnalysisOptions {
+            AllEligibleUsers = true,
+            SchedulerEnabled = true,
+            ProcessingEnabled = true,
+            NotificationEnabled = true,
             EnabledFromUtc = new DateTimeOffset(enabled ?? Monday.AddDays(-14)),
         });
         if (weeklyClient is not null) {

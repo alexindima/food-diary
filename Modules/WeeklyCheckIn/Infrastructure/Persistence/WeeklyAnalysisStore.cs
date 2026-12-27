@@ -1,12 +1,14 @@
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 using FoodDiary.Persistence.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Infrastructure.Persistence;
 
-internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModuleTransactionCoordinator coordinator)
+internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModuleTransactionCoordinator coordinator,
+    WeeklyAnalysisOptions options)
     : IWeeklyAnalysisStore, IWeeklyAnalysisReader {
     private IQueryable<WeeklyNutritionAnalysis> Visible(UserId owner) =>
         context.Reports.AsNoTracking()
@@ -97,8 +99,9 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
 
             List<WeeklyNutritionAnalysis> rows = await context.Reports.FromSql($"""
                 SELECT r.*, r.xmin FROM "WeeklyNutritionAnalyses" r
-                WHERE ("Status" = 'Pending' AND "ScheduledAtUtc" <= {nowUtc})
-                   OR ("Status" = 'RetryScheduled' AND "NextAttemptAtUtc" <= {nowUtc})
+                WHERE ({options.AllEligibleUsers} OR "UserId" = ANY({options.PilotUserIds}))
+                  AND (("Status" = 'Pending' AND "ScheduledAtUtc" <= {nowUtc})
+                    OR ("Status" = 'RetryScheduled' AND "NextAttemptAtUtc" <= {nowUtc}))
                 ORDER BY COALESCE("NextAttemptAtUtc", "ScheduledAtUtc"), "Id"
                 LIMIT 1 FOR UPDATE SKIP LOCKED
                 """).AsTracking().ToListAsync(token);
@@ -112,7 +115,12 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
 
     public async Task<IReadOnlyList<(UserId Owner, Guid ReportId, DateTime Due)>> NotificationsDueAsync(
         DateTime nowUtc, DateTime? afterUtc, Guid afterId, CancellationToken cancellationToken) {
-        var rows = await context.Reports.AsNoTracking().Where(row => row.Status == AnalysisStatus.Completed &&
+        if (!options.NotificationEnabled || !options.IsEnabled(new DateTimeOffset(nowUtc))) {
+            return [];
+        }
+        UserId[] pilot = [.. options.PilotUserIds.Select(id => (UserId)id)];
+        var rows = await context.Reports.AsNoTracking().Where(row =>
+                (options.AllEligibleUsers || Enumerable.Contains(pilot, row.UserId)) && row.Status == AnalysisStatus.Completed &&
                 row.NextAttemptAtUtc <= nowUtc && row.VerifiedResultJson != null &&
                 (afterUtc == null || row.NextAttemptAtUtc > afterUtc || (row.NextAttemptAtUtc == afterUtc && row.Id.CompareTo(afterId) > 0)))
             .OrderBy(row => row.NextAttemptAtUtc).ThenBy(row => row.Id)

@@ -307,8 +307,43 @@ the saved version.
 Withdrawal or account closure cancels pending work in the same database transaction. Hard account
 deletion cascades to coverage evidence and reports. Subscription expiry alone does not delete reports.
 Before pilot, agree on retention and export of results and coverage, deletion after withdrawal of health
-consent, and queue cleanup with Users and Export. Future workers must recheck authorization at each
-provider attempt and inside the publication transaction. See [ADR 0069](adr/0069-weekly-ai-nutrition-analysis.md).
+consent, and queue cleanup with Users and Export. WeeklyCheckIn checks the original grant before token
+counting, before generation and before accepting output. It rechecks the account and consent under
+lock when publishing. See [ADR 0069](adr/0069-weekly-ai-nutrition-analysis.md).
+
+### Weekly analysis rollout and recovery
+
+Both JobManager and Web.Api bind the same `WeeklyNutritionAnalysis` section at startup. Apply the
+same configuration and restart all affected instances, including push workers. Keep the original
+rollout instant. A rolling restart can leave requests in flight until the old workers drain.
+
+| Setting | Effect |
+| --- | --- |
+| `AllEligibleUsers` | Defaults to false. Set true only after pilot review. Account, period, consent and budget rules still apply. |
+| `PilotUserIds` | Deployment-only list of account UUIDs while broad rollout is false. Empty admits nobody. Never commit a real list. It restricts new reservations, existing claims and delivery. It does not filter owner history. |
+| `SchedulerEnabled` | Discover periods and reserve eligible rights every five minutes. No provider calls in this job. |
+| `ProcessingEnabled` | Claim and recover every minute. A disabled processor cannot start new weekly token counts or generations. |
+| `NotificationEnabled` | Stage due notices every five minutes. Disabled or out-of-pilot weekly pushes are deferred for 15 minutes and checked again on each device. Other notification types continue. |
+
+1. Apply the consent, rights and push preference migrations in order. Deploy compatible readers
+   with all switches off. Check that an existing account has no weekly consent or push opt-in.
+2. Configure the timestamp and consenting test accounts. Enable only the scheduler. Compare
+   the reserved trial periods, local weekly closes, linked reports and 06:00–09:00 slots with
+   the expected cohort. Confirm zero weekly provider calls. Inspect pending work before widening
+   the cohort because the scheduler catches up from the original timestamp.
+3. Enable processing for the pilot and inspect AI Monitoring. Enable notifications after verifying
+   completed reports. Confirm one feed item per report, opt-in push only, and no duplicate on replay.
+   Review the [pilot checklist](plans/weekly-nutrition-ai-analysis-plan.md#этап-8-проверки-и-выпуск)
+   before widening. Review queued notices before restoring a removed pilot member.
+4. To pause, disable processing for provider incidents, notifications for delivery incidents and
+   scheduling to stop new reservations. For a full pause disable all three. Keep the database,
+   consent history, reservations, delivery progress and quota ledger intact. Never run Down against
+   live reports to pause the feature.
+5. Before resuming, compare attempt and dispatch state with the quota ledger. Allow lease recovery
+   for attempts before dispatch or with confirmed release. Investigate ambiguous charges against
+   provider records. Do not clear reservations, change attempt counters or replay a batch manually.
+   Restore a small cohort first. Check queue age, duplicate notices, provider usage and 429s before
+   expanding. Review uncertain external effects individually.
 
 ## Dashboard logical extraction
 
