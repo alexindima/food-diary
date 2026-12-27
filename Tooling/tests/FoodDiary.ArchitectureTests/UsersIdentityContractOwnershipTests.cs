@@ -6,6 +6,7 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class UsersIdentityContractOwnershipTests {
     [Theory]
+    [InlineData("Modules/Users/Access.Contracts")]
     [InlineData("Modules/Users/Contracts")]
     [InlineData("Modules/Users/Application.Abstractions")]
     [InlineData("Modules/Identity/Application.Abstractions")]
@@ -34,7 +35,7 @@ public sealed class UsersIdentityContractOwnershipTests {
     }
 
     [Theory]
-    [InlineData("Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs")]
+    [InlineData("Modules/Users/Access.Contracts/Common/CurrentUserAccessResolver.cs")]
     [InlineData("Shared/FoodDiary.Authentication.Contracts/Authentication/Abstractions/IAdminSsoCodeStore.cs")]
     public void FormerCentralSeams_HaveExplicitNarrowOwners(string relativePath) {
         Assert.True(File.Exists(ArchitectureTestPaths.FromRoot(relativePath)));
@@ -55,6 +56,7 @@ public sealed class UsersIdentityContractOwnershipTests {
     }
 
     [Theory]
+    [InlineData("Modules/Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj")]
     [InlineData("Modules/Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj")]
     [InlineData("Modules/Users/Application.Abstractions/FoodDiary.Modules.Users.Application.Abstractions.csproj")]
     [InlineData("Modules/Identity/Application.Abstractions/FoodDiary.Modules.Identity.Application.Abstractions.csproj")]

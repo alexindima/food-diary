@@ -12,7 +12,7 @@ using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Domain.Entities;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Testing.Assertions;
 using Microsoft.EntityFrameworkCore;

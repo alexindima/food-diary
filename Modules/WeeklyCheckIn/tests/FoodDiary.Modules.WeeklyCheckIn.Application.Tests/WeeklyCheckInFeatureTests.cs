@@ -16,6 +16,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.Users.Application.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 

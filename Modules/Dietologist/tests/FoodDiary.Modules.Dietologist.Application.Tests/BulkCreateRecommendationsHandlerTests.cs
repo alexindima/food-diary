@@ -21,7 +21,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var activeClientId = UserId.New();
         var inactiveClientId = UserId.New();
-        IRecommendationRepository recommendations = Substitute.For<IRecommendationRepository>();
+        IRecommendationWriteRepository recommendations = Substitute.For<IRecommendationWriteRepository>();
         IRecommendationBulkDispatchRepository dispatches = Substitute.For<IRecommendationBulkDispatchRepository>();
         dispatches.GetExistingAsync(
                 dietologist.Id,
@@ -73,7 +73,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
         var existingRecommendationId = RecommendationId.New();
-        IRecommendationRepository recommendations = Substitute.For<IRecommendationRepository>();
+        IRecommendationWriteRepository recommendations = Substitute.For<IRecommendationWriteRepository>();
         IRecommendationBulkDispatchRepository dispatches = Substitute.For<IRecommendationBulkDispatchRepository>();
         dispatches.GetExistingAsync(
                 dietologist.Id,
@@ -118,7 +118,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
     public async Task Handle_WhenActiveClientSharesNoCategories_DoesNotCreateRecommendation() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
-        IRecommendationRepository recommendations = Substitute.For<IRecommendationRepository>();
+        IRecommendationWriteRepository recommendations = Substitute.For<IRecommendationWriteRepository>();
         IRecommendationBulkDispatchRepository dispatches = Substitute.For<IRecommendationBulkDispatchRepository>();
         dispatches.GetExistingAsync(
                 dietologist.Id, "no-permission", Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
@@ -149,7 +149,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var permittedClientId = UserId.New();
         var deniedClientId = UserId.New();
-        IRecommendationRepository recommendations = Substitute.For<IRecommendationRepository>();
+        IRecommendationWriteRepository recommendations = Substitute.For<IRecommendationWriteRepository>();
         IRecommendationBulkDispatchRepository dispatches = Substitute.For<IRecommendationBulkDispatchRepository>();
         dispatches.GetExistingAsync(
                 dietologist.Id, "mixed-permissions", Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())

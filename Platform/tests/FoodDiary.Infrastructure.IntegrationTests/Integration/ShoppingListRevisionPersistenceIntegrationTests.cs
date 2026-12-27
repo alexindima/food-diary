@@ -22,7 +22,7 @@ using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Recipes.Domain.Entities;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Outbox.Infrastructure;

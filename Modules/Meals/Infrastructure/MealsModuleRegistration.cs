@@ -22,6 +22,8 @@ public static class MealsModuleRegistration {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserDataPurgeParticipant, MealsUserDataPurgeParticipant>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ITelegramDiaryContentTransfer, MealsDiaryContentTransfer>());
         services.AddScoped<IMealDailyCalorieReadService, MealDailyCalorieReadService>();
+        services.AddScoped<IMealNutritionByDayReader>(static provider => new MealNutritionByDayReader(
+            provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IMealNutritionStatisticsReadService>(static provider => new MealNutritionStatisticsReadService(
             provider.GetRequiredService<MealsDbContext>().Meals, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IMealRepository>(static provider => new MealRepository(

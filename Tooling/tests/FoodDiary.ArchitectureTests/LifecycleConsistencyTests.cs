@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Meals.Contracts.Common;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,7 +15,7 @@ public sealed class LifecycleConsistencyTests {
         InvocationExpressionSyntax existing = Call(admission, "SingleOrDefaultAsync");
         InvocationExpressionSyntax operationLock = Assert.Single(admission.DescendantNodes().OfType<InvocationExpressionSyntax>(),
             call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ExecuteSqlAsync" } &&
-                call.ArgumentList.ToString().Contains("pg_advisory_xact_lock(hashtextextended({job.Id.ToString()}, 732))", StringComparison.Ordinal));
+                call.ArgumentList.ToString().Contains("pg_advisory_xact_lock(hashtextextended({MealRecognitionOperationKey.Format(job.Id)}, {MealRecognitionOperationKey.Seed}))", StringComparison.Ordinal));
         Assert.True(operationLock.Span.End < existing.SpanStart && existing.Span.End < reservation.SpanStart);
         Assert.True(reservation.Span.End < Call(admission, "Add").SpanStart);
         AssertReturnsEarly(reservation);
@@ -29,8 +30,12 @@ public sealed class LifecycleConsistencyTests {
         Assert.True(locked.Span.End < Call(transaction, "Send").SpanStart);
         MethodDeclarationSyntax implementation = Method(
             "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs", "LockOperationAsync");
-        Assert.Contains("pg_advisory_xact_lock(hashtextextended(@recognition, 732))", implementation.ToString(), StringComparison.Ordinal);
-        Assert.Contains("recognitionId.ToString()", Call(implementation, "AddWithValue").ArgumentList.ToString(), StringComparison.Ordinal);
+        Assert.Contains("pg_advisory_xact_lock(hashtextextended(@recognition, @seed))", implementation.ToString(), StringComparison.Ordinal);
+        Assert.Contains("NpgsqlDbType.Text, MealRecognitionOperationKey.Format(recognitionId)", implementation.ToString(), StringComparison.Ordinal);
+        Assert.Contains("NpgsqlDbType.Bigint, MealRecognitionOperationKey.Seed", implementation.ToString(), StringComparison.Ordinal);
+        Assert.Equal(732L, MealRecognitionOperationKey.Seed);
+        var id = Guid.NewGuid();
+        Assert.Equal(id.ToString("D"), MealRecognitionOperationKey.Format(id));
     }
 
     [Fact]

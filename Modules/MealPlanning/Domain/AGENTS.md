@@ -17,8 +17,13 @@ Generic DomainGuard belongs to FoodDiary.Domain.Primitives, referenced directly.
 
 MealPlanMeal retains RecipeId and a transient immutable RecipeSnapshot. Snapshot
 assignment validates its recipe ID and copies the ingredient collection. The owner
-repository batch-projects recipe/product data; domain objects never retain their
-mutable aggregates. EF ignores RecipeSnapshot and preserves the original Recipe FK.
+repository attaches snapshots from the composition reader. EF ignores RecipeSnapshot
+and preserves the original Recipe FK.
+
+MealPlanIngredientGraph expands visible nodes under depth and work limits. Combine
+numeric factors across shared children, preserve each literal use and expose only
+published labels for inaccessible children. Return no ingredients on overflow or
+cycles. MealPlanIngredientBudget also bounds repeated uses across planned meals.
 
 MealType is owned by Meals Domain.Contracts; the planning domain has no Meals aggregate assembly reference.
 

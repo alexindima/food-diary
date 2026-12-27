@@ -41,18 +41,15 @@ public sealed class UserAdministrationReaderRegistrationTests {
         using IServiceScope first = provider.CreateScope();
         using IServiceScope second = provider.CreateScope();
         IUserRepository repository = first.ServiceProvider.GetRequiredService<IUserRepository>();
-        IUserAdminReadRepository reader = first.ServiceProvider.GetRequiredService<IUserAdminReadRepository>();
-        IUserAdminReadModelRepository models = first.ServiceProvider.GetRequiredService<IUserAdminReadModelRepository>();
+        IUserAdminReadModelRepository reader = first.ServiceProvider.GetRequiredService<IUserAdminReadModelRepository>();
 
         Assert.Multiple(
             () => Assert.IsType<UserAdministrationReadRepository>(reader),
             () => Assert.Same(typeof(UsersModuleRegistration).Assembly, reader.GetType().Assembly),
-            () => Assert.Same(reader, models),
             () => Assert.Same(reader, first.ServiceProvider.GetRequiredService<UserAdministrationReadRepository>()),
-            () => Assert.NotSame(reader, second.ServiceProvider.GetRequiredService<IUserAdminReadRepository>()),
+            () => Assert.NotSame(reader, second.ServiceProvider.GetRequiredService<IUserAdminReadModelRepository>()),
             () => Assert.NotSame(reader, repository),
             () => Assert.NotSame(reader, first.ServiceProvider.GetRequiredService<IUserAccessTokenSecurityReader>()),
-            () => Assert.False(repository is IUserAdminReadRepository),
             () => Assert.False(repository is IUserAdminReadModelRepository),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<UserRepository>()),
             () => Assert.Same(typeof(UsersModuleRegistration).Assembly, repository.GetType().Assembly),
@@ -60,7 +57,6 @@ public sealed class UserAdministrationReaderRegistrationTests {
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserLookupRepository>()),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserWriteRepository>()),
             () => Assert.Same(repository, first.ServiceProvider.GetRequiredService<IUserGoogleIdentityRepository>()),
-            () => Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IUserAdminReadRepository)),
             () => Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IUserAdminReadModelRepository)));
         foreach (Type port in new[] { typeof(UserRepository), typeof(IUserRepository), typeof(IUserLookupRepository), typeof(IUserGoogleIdentityRepository), typeof(IUserWriteRepository) }) {
             ServiceDescriptor registration = Assert.Single(services, descriptor => descriptor.ServiceType == port);
@@ -73,7 +69,6 @@ public sealed class UserAdministrationReaderRegistrationTests {
         var services = new ServiceCollection();
         services.AddInfrastructure(new ConfigurationBuilder().Build()).AddOutboxProcessing(new ConfigurationBuilder().Build()).AddAuditInfrastructure().AddEmailInfrastructure().AddOutboxReplayManagement();
 
-        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(IUserAdminReadRepository));
         Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(IUserAdminReadModelRepository));
         foreach (Type port in new[] { typeof(UserRepository), typeof(IUserRepository), typeof(IUserLookupRepository), typeof(IUserGoogleIdentityRepository), typeof(IUserWriteRepository), typeof(IUserAccessTokenSecurityReader) }) {
             Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == port);

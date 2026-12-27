@@ -34,8 +34,9 @@ docs/architecture/COMPOSED_READ_BOUNDARIES.md for the remaining boundary assessm
 
 MealPlanning composition implements IMealPlanCompositionReader. Return only the
 immutable detail model and recipe snapshot dictionary. Preserve inner joins,
-serving fallback and ingredient batching; aggregate mutation/attachment stays in
-the owner repository. Hosts register the adapter through AddReadModelComposition.
+serving fallback, visibility predicates and bounded ingredient batches. Pass visible
+nodes and the overflow signal to MealPlanIngredientGraph in MealPlanning.Domain.
+The owner repository attaches snapshots. Hosts register the adapter through AddReadModelComposition.
 
 ContentReports owns a single-entity runtime context and report writes. The host
 composition implements its existing read-model and target-read ports, preserving
@@ -46,7 +47,7 @@ Favorites composition owns product/recipe source visibility predicates and joine
 
 Dietologist attention metrics implement the owner IAttentionSignalMetricsReadService port. Preserve requested-client filtering, inclusive date bounds, all-time last meal, manual-calorie fallback, daily grouping and ordered weight points. Relationship authorization and permission-dependent signal decisions remain in Dietologist Application. Cross-module reader tests live in central Infrastructure.Tests and the existing PostgreSQL Dietologist integration suite.
 
-Dietologist composition directly registers IDietologistInvitationReadModelRepository, IRecommendationReadModelRepository and IRecommendationCommentReadModelRepository. Preserve client inner joins, optional dietologist left joins, status/owner predicates, limits and ordering. These ports return immutable DTOs only; combined owner repositories delegate their compatibility read-model methods to these ports.
+Dietologist composition directly registers IDietologistInvitationReadModelRepository, IRecommendationReadModelRepository and IRecommendationCommentReadModelRepository. Preserve client inner joins, optional dietologist left joins, status/owner predicates, limits and ordering. Consumers resolve DTO ports directly. Aggregate repositories have no dependency on these readers.
 
 MealProductNutritionQuery implements the USDA-owned IUsdaMealNutritionReadService directly. Filter by meal owner, UTC day and product items before ordering by item ID and applying the requested limit. Keep unlinked products and non-gram units in the projection. USDA applies coverage rules and checks its daily limit.
 
@@ -64,7 +65,7 @@ AiUsageQuery implements the owner IAiUsageQuery port. Preserve SQL-side usage to
 
 Users current weight/waist providers implement the existing consumer ports with scalar BodyMetrics reads. Preserve user filtering, descending Date then CreatedOnUtc ordering, null for no measurements, cancellation and no tracking. Users goal mutation remains in its application layer.
 
-Dashboard body composition implements IDashboardBodyReadService. Preserve two latest measurements, Date/CreatedOnUtc ordering, UTC date normalization for weight/waist, inclusive original instant bounds for hydration, trend buckets and section flags. Register the scoped concrete/interface alias here; AddDashboardModule must not remove it. Dashboard Application has no EF Core or central Infrastructure dependency.
+Dashboard body composition implements IDashboardBodyReadService. Preserve two latest measurements, Date/CreatedOnUtc ordering, UTC date normalization for weight/waist, inclusive original instant bounds for hydration, trend buckets and section flags. Register the scoped body and meal readers and their port aliases here. AddDashboardModule leaves both ports to composition. Dashboard Application has no EF Core or central Infrastructure dependency.
 
 FD0018 rejects EF writes, tracking acquisition, raw SQL, explicit DbContext casts and ADO command/transaction methods during compilation, including method groups. IQueryable itself is not a write-safe type. Recipe nutrition uses the Recipes-owned scalar RecipeNutritionPolicy; SQL composition does not own the formula.
 

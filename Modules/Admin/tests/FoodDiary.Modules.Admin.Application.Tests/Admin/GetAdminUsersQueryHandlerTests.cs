@@ -39,7 +39,7 @@ public sealed class GetAdminUsersQueryHandlerTests {
         TimeProvider clock = Substitute.For<TimeProvider>();
         clock.GetUtcNow().Returns(new DateTimeOffset(nowUtc));
         IAdminUserPageReader reader = Substitute.For<IAdminUserPageReader>();
-        var filter = new UserAdministrationFilter(Role: "Admin", IncludedUserIds: [UserId.New()]);
+        var filter = new UserAdministrationFilter(Role: "Admin");
         var expectedQuery = new AdminUserPageRequest("alex", 2, 20, UserAccountStatusFilter.All, filter, nowUtc,
             new AdminDiaryFeedbackCriteria(nowUtc, nowUtc.AddDays(-30), nowUtc.AddDays(-7), 2), ExpiredTrialWithoutSubscriptionOnly: true);
         reader.GetPageAsync(expectedQuery, CancellationToken.None)

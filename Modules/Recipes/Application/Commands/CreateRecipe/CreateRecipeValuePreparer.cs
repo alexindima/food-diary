@@ -1,9 +1,9 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Results;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Recipes.Application.Commands.CreateRecipe;

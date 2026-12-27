@@ -14,9 +14,6 @@ public static class UserAdministrationQuery {
     public static IQueryable<User> FilterAccounts(
         IQueryable<User> users, string? search, UserAccountStatusFilter status, UserAdministrationFilter filter) {
         IQueryable<User> filteredQuery = users.Where(user => user.Id != SystemContentOwner.Id);
-        if (filter.IncludedUserIds is { } includedUserIds) {
-            filteredQuery = filteredQuery.Where(user => includedUserIds.Contains(user.Id));
-        }
         if (filter.RegisteredFrom is { } registeredFrom) {
             var start = registeredFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             filteredQuery = filteredQuery.Where(user => user.CreatedOnUtc >= start);

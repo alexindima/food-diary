@@ -1,5 +1,5 @@
 using FoodDiary.Modules.Images.Domain.ValueObjects;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;

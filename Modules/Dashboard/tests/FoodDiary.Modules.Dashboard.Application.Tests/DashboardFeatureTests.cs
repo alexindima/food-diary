@@ -1,34 +1,13 @@
-using FoodDiary.Modules.Hydration.Application.Queries.ReadRecentHydrationEntries;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadRecentHydrationEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightEntries;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightSummaries;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
-using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotal;
-using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotals;
-using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationEntries;
-using FoodDiary.Testing;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistEntries;
-using FoodDiary.Modules.BodyMetrics.Application.WaistEntries.Queries.ReadWaistSummaries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightEntries;
-using FoodDiary.Modules.BodyMetrics.Application.WeightEntries.Queries.ReadWeightSummaries;
-using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FluentValidation.Results;
 using System.Globalization;
 using FoodDiary.Modules.Dashboard.Application.Abstractions.Models;
 using FoodDiary.Modules.Dashboard.Contracts.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Results;
-using FoodDiary.Modules.Hydration.Application.Abstractions.Common;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WaistEntries.Common;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Models;
-using FoodDiary.Modules.BodyMetrics.Application.Abstractions.WeightEntries.Common;
-using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
-using FoodDiary.Modules.Meals.Service.Contracts.Queries.GetMeals;
 using FoodDiary.Modules.Dashboard.Application.Common;
 using FoodDiary.Modules.Dashboard.Application.Models;
 using FoodDiary.Modules.Dashboard.Application.Queries.GetDashboardSnapshot;
@@ -36,7 +15,6 @@ using FoodDiary.Modules.Dashboard.Application.Services;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Mediator;
 
 namespace FoodDiary.Modules.Dashboard.Application.Tests;
 
@@ -181,42 +159,6 @@ public class DashboardFeatureTests {
     }
 
     [Fact]
-    public async Task RepositoryDashboardBodyReadService_WithPartialFinalBucket_ClampsBucketEndToRangeEnd() {
-        var userId = UserId.New();
-        DateTime dayStart = new(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc);
-        DateTime trendStart = dayStart.AddDays(-4);
-        IWeightEntryReadModelRepository weightRepository = Substitute.For<IWeightEntryReadModelRepository>();
-        weightRepository.GetEntryReadModelsAsync(
-                userId,
-                Arg.Any<DateTime?>(),
-                dayStart,
-                limit: 2,
-                descending: true,
-                cancellationToken: Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<WeightEntryReadModel>>([]));
-        weightRepository.GetByPeriodReadModelsAsync(userId, trendStart, dayStart, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyList<WeightEntryReadModel>>([
-                new(Guid.NewGuid(), userId.Value, trendStart, 80),
-                new(Guid.NewGuid(), userId.Value, dayStart, 82),
-            ]));
-        RepositoryDashboardBodyReadService service = new(RequestTestSender.Route((RequestTestSender.Route((RequestTestSender.Create(new ReadWeightEntriesQueryHandler(weightRepository), new ReadWeightSummariesQueryHandler(weightRepository)), [typeof(ReadWeightEntriesQuery), typeof(ReadWeightSummariesQuery)]), (RequestTestSender.Create(new ReadWaistEntriesQueryHandler(Substitute.For<IWaistEntryReadModelRepository>()), new ReadWaistSummariesQueryHandler(Substitute.For<IWaistEntryReadModelRepository>())), [typeof(ReadWaistEntriesQuery), typeof(ReadWaistSummariesQuery)])), [typeof(ReadWeightEntriesQuery), typeof(ReadWaistEntriesQuery), typeof(ReadWeightSummariesQuery), typeof(ReadWaistSummariesQuery)]), (RequestTestSender.Create(new ReadRecentHydrationEntriesQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationEntriesQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationDailyTotalQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>()), new ReadHydrationDailyTotalsQueryHandler(Substitute.For<IHydrationEntryReadModelRepository>())), [typeof(ReadHydrationDailyTotalsQuery), typeof(ReadRecentHydrationEntriesQuery)])));
-
-        DashboardBodyReadModel result = await service.GetBodyAsync(
-            userId,
-            dayStart,
-            dayStart,
-            trendStart,
-            trendQuantizationDays: 3,
-            includeWeight: true,
-            includeWaist: false,
-            includeHydration: false,
-            CancellationToken.None);
-
-        Assert.Equal(2, result.WeightTrend.Count);
-        Assert.Equal(dayStart, result.WeightTrend[1].DateTo);
-    }
-
-    [Fact]
     public void DashboardMapping_ToWaistModel_MapsLatestAndPreviousEntries() {
         var userId = UserId.New();
         var latestDate = new DateTime(2026, 2, 20, 0, 0, 0, DateTimeKind.Utc);
@@ -261,10 +203,13 @@ public class DashboardFeatureTests {
                 CreateDashboardMealAiItemReadModel(aiItemB, sessionB, "later"),
             ]),
             CreateDashboardMealAiSessionReadModel(sessionA, mealId, new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Utc), [
-                CreateDashboardMealAiItemReadModel(aiItemB, sessionA, "second"),
+                CreateDashboardMealAiItemReadModel(aiItemB, sessionA, "second") with { Calories = 200 },
                 CreateDashboardMealAiItemReadModel(aiItemA, sessionA, "first"),
             ]),
-        ]);
+        ]) with {
+            IsNutritionAutoCalculated = false,
+            ManualCalories = 200,
+        };
 
         DashboardMealsModel model = DashboardMapping.ToMealsModel(new DashboardMealsReadModel([meal], Page: 1, Limit: 10, TotalPages: 1, TotalItems: 1));
 
@@ -274,75 +219,11 @@ public class DashboardFeatureTests {
         Assert.Equal(["manual", "ai"], mappedMeal.Items.Select(item => item.Origin), StringComparer.Ordinal);
         Assert.Equal([itemA, itemB], mappedMeal.Items.Select(item => item.Id));
         Assert.Equal([sessionA, sessionB], mappedMeal.AiSessions.Select(session => session.Id));
-        Assert.Equal([aiItemA, aiItemB], mappedMeal.AiSessions[0].Items.Select(item => item.Id));
-        Assert.Equal("first", mappedMeal.AiSessions[0].Items[0].NameEn);
-    }
-
-    [Fact]
-    public async Task MediatorDashboardMealsReadService_WhenQuerySucceeds_MapsPagedMeals() {
-        var userId = Guid.NewGuid();
-        var mealId = Guid.NewGuid();
-        MealModel meal = CreateMealModel(mealId, [
-            CreateMealItemModel(Guid.NewGuid(), mealId, amount: 150, origin: "Manual"),
-        ], [
-            CreateMealAiSessionModel(Guid.NewGuid(), mealId, [
-                CreateMealAiItemModel(Guid.NewGuid(), Guid.NewGuid(), "toast"),
-            ]),
-        ]);
-        ISender sender = CreateMealSender(
-            Result.Success(new PagedResponse<MealModel>([meal], Page: 2, Limit: 5, TotalPages: 3, TotalItems: 11)),
-            out Func<GetMealsQuery?> getLastQuery,
-            out Func<CancellationToken> getLastCancellationToken);
-        var service = new MediatorDashboardMealsReadService(sender);
-        using var cancellationTokenSource = new CancellationTokenSource();
-        var dateFrom = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-        var dateTo = new DateTime(2026, 4, 7, 0, 0, 0, DateTimeKind.Utc);
-
-        Result<DashboardMealsReadModel> result = await service.GetMealsAsync(
-            new UserId(userId),
-            page: 2,
-            limit: 5,
-            dateFrom,
-            dateTo,
-            cancellationTokenSource.Token);
-
-        DashboardMealsReadModel model = ResultAssert.Success(result);
-        Assert.Equal(2, model.Page);
-        Assert.Equal(5, model.Limit);
-        Assert.Equal(3, model.TotalPages);
-        Assert.Equal(11, model.TotalItems);
-        DashboardMealReadModel mappedMeal = Assert.Single(model.Items);
-        Assert.Equal(meal.Id, mappedMeal.Id);
-        Assert.Equal(meal.Items[0].ProductName, mappedMeal.Items[0].ProductName);
-        Assert.Equal(meal.AiSessions[0].Items[0].NameEn, mappedMeal.AiSessions[0].Items[0].NameEn);
-        GetMealsQuery query = Assert.IsType<GetMealsQuery>(getLastQuery());
-        Assert.Equal(userId, query.UserId);
-        Assert.Equal(2, query.Page);
-        Assert.Equal(5, query.Limit);
-        Assert.Equal(dateFrom, query.DateFrom);
-        Assert.Equal(dateTo, query.DateTo);
-        Assert.Equal(cancellationTokenSource.Token, getLastCancellationToken());
-    }
-
-    [Fact]
-    public async Task MediatorDashboardMealsReadService_WhenQueryFails_ReturnsFailure() {
-        Error error = Errors.Validation.Invalid("dashboard", "Could not read meals.");
-        ISender sender = CreateMealSender(
-            Result.Failure<PagedResponse<MealModel>>(error),
-            out _,
-            out _);
-        var service = new MediatorDashboardMealsReadService(sender);
-
-        Result<DashboardMealsReadModel> result = await service.GetMealsAsync(
-            UserId.New(),
-            page: 1,
-            limit: 10,
-            DateTime.UtcNow.Date,
-            DateTime.UtcNow.Date,
-            CancellationToken.None);
-
-        ResultAssert.Failure(result);
-        Assert.Equal(error, result.Error);
+        Assert.Equal([aiItemB, aiItemA], mappedMeal.AiSessions[0].Items.Select(item => item.Id));
+        Assert.Equal("second", mappedMeal.AiSessions[0].Items[0].NameEn);
+        Assert.Equal(78, mappedMeal.QualityScore);
+        Assert.Equal("green", mappedMeal.QualityGrade);
+        Assert.Null(mappedMeal.Revision);
     }
 
     [Fact]
@@ -484,119 +365,6 @@ public class DashboardFeatureTests {
             });
         return repository;
     }
-
-    private static ISender CreateMealSender(
-        Result<PagedResponse<MealModel>> result,
-        out Func<GetMealsQuery?> getLastQuery,
-        out Func<CancellationToken> getLastCancellationToken) {
-        ISender sender = Substitute.For<ISender>();
-        GetMealsQuery? lastQuery = null;
-        CancellationToken lastCancellationToken = default;
-        sender
-            .Send(
-                Arg.Do<IRequest<Result<PagedResponse<MealModel>>>>(request => lastQuery = Assert.IsType<GetMealsQuery>(request)),
-                Arg.Do<CancellationToken>(cancellationToken => lastCancellationToken = cancellationToken))
-            .Returns(Task.FromResult(result));
-        getLastQuery = () => lastQuery;
-        getLastCancellationToken = () => lastCancellationToken;
-        return sender;
-    }
-
-    private static MealModel CreateMealModel(
-        Guid mealId,
-        IReadOnlyList<MealItemModel> items,
-        IReadOnlyList<MealAiSessionModel> sessions) =>
-        new(
-            mealId,
-            new DateTime(2026, 3, 3, 12, 0, 0, DateTimeKind.Utc),
-            "Breakfast",
-            "Comment",
-            "https://example.test/meal.webp",
-            Guid.NewGuid(),
-            500,
-            30,
-            20,
-            40,
-            8,
-            0,
-            IsNutritionAutoCalculated: false,
-            ManualCalories: 510,
-            ManualProteins: 31,
-            ManualFats: 21,
-            ManualCarbs: 41,
-            ManualFiber: 9,
-            ManualAlcohol: 0,
-            PreMealSatietyLevel: 3,
-            PostMealSatietyLevel: 8,
-            QualityScore: 90,
-            QualityGrade: "excellent",
-            IsFavorite: true,
-            FavoriteMealId: Guid.NewGuid(),
-            items,
-            sessions);
-
-    private static MealItemModel CreateMealItemModel(Guid itemId, Guid mealId, double amount, string origin) =>
-        new(
-            itemId,
-            mealId,
-            amount,
-            ProductId: Guid.NewGuid(),
-            ProductName: $"Product {amount.ToString(CultureInfo.InvariantCulture)}",
-            ProductImageUrl: "https://example.test/product.webp",
-            ProductBaseUnit: "g",
-            ProductBaseAmount: 100,
-            ProductCaloriesPerBase: 200,
-            ProductProteinsPerBase: 10,
-            ProductFatsPerBase: 5,
-            ProductCarbsPerBase: 25,
-            ProductFiberPerBase: 3,
-            ProductAlcoholPerBase: 0,
-            RecipeId: Guid.NewGuid(),
-            RecipeName: "Recipe",
-            RecipeImageUrl: "https://example.test/recipe.webp",
-            RecipeServings: 2,
-            RecipeTotalCalories: 400,
-            RecipeTotalProteins: 20,
-            RecipeTotalFats: 10,
-            RecipeTotalCarbs: 50,
-            RecipeTotalFiber: 6,
-            RecipeTotalAlcohol: 0,
-            ProductQualityScore: 80,
-            ProductQualityGrade: "good",
-            SourceAiItemId: Guid.NewGuid(),
-            origin);
-
-    private static MealAiSessionModel CreateMealAiSessionModel(
-        Guid sessionId,
-        Guid mealId,
-        IReadOnlyList<MealAiItemModel> items) =>
-        new(
-            sessionId,
-            mealId,
-            ImageAssetId: Guid.NewGuid(),
-            ImageUrl: "https://example.test/ai.webp",
-            Source: "Vision",
-            Status: "Reviewed",
-            RecognizedAtUtc: new DateTime(2026, 3, 3, 12, 5, 0, DateTimeKind.Utc),
-            Notes: "looks right",
-            items);
-
-    private static MealAiItemModel CreateMealAiItemModel(Guid itemId, Guid sessionId, string name) =>
-        new(
-            itemId,
-            sessionId,
-            name,
-            NameLocal: "local",
-            Amount: 1,
-            Unit: "portion",
-            Calories: 120,
-            Proteins: 4,
-            Fats: 3,
-            Carbs: 20,
-            Fiber: 2,
-            Alcohol: 0,
-            Confidence: 0.8,
-            Resolution: "Accepted");
 
     private static DashboardUserContextModel CreateDashboardUserContext(User user) =>
         new(

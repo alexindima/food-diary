@@ -165,7 +165,9 @@ public partial class BillingFeatureTests {
             user.HasRole(RoleNames.Premium),
             user.PremiumTrialStartedAtUtc,
             user.PremiumTrialEndsAtUtc,
-            user.IsEmailConfirmed);
+            user.IsEmailConfirmed,
+            ManualPremiumEndsAtUtc: user.ManualPremiumEndsAtUtc,
+            PremiumAccessEndsAtUtc: user.PremiumAccessEndsAtUtc);
 
     private static BillingSubscription CreateSubscriptionSnapshot(
         User user,
@@ -304,14 +306,14 @@ public partial class BillingFeatureTests {
             User? user = _users.FirstOrDefault(candidate => IsAccessible(candidate) && candidate.Id == userId);
             return Task.FromResult(user is null
                 ? Result.Failure<UserBillingProfileModel>(AuthenticationErrors.InvalidToken)
-                : Result.Success(ToBillingProfile(user)));
+                : Result.Success(CreateBillingProfile(user)));
         }
 
         public async Task<UserBillingProfileModel?> GetProfileIncludingDeletedAsync(
             UserId userId,
             CancellationToken cancellationToken = default) {
             User? user = await GetByIdIncludingDeletedAsync(userId, cancellationToken).ConfigureAwait(false);
-            return user is null ? null : ToBillingProfile(user);
+            return user is null ? null : CreateBillingProfile(user);
         }
 
         public Task<Result<UserBillingProfileModel>> StartPremiumTrialAsync(
@@ -326,7 +328,7 @@ public partial class BillingFeatureTests {
 
             user.StartPremiumTrial(startedAtUtc, duration);
             UpdateCount++;
-            return Task.FromResult(Result.Success(ToBillingProfile(user)));
+            return Task.FromResult(Result.Success(CreateBillingProfile(user)));
         }
 
         public Task EnsurePremiumRoleAsync(UserId userId, DateTime? accessEndsAtUtc, CancellationToken cancellationToken = default) {
@@ -400,18 +402,6 @@ public partial class BillingFeatureTests {
         }
 
         private static bool IsAccessible(User user) => user is { IsActive: true, DeletedAt: null };
-
-        private static UserBillingProfileModel ToBillingProfile(User user) =>
-            new(
-                user.Id,
-                user.Email,
-                user.IsActive,
-                user.DeletedAt is not null,
-                user.HasRole(RoleNames.Premium),
-                user.PremiumTrialStartedAtUtc,
-                user.PremiumTrialEndsAtUtc,
-                user.IsEmailConfirmed,
-                ManualPremiumEndsAtUtc: user.ManualPremiumEndsAtUtc);
 
         public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) => request switch {
             GetUserBillingProfileQuery r => (Task<TResponse>)(object)GetAccessibleProfileAsync(r.UserId, cancellationToken),

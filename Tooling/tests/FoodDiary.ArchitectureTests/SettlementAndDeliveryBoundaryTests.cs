@@ -71,8 +71,25 @@ public sealed class SettlementAndDeliveryBoundaryTests {
         const string path = "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs";
         MethodDeclarationSyntax handler = Method(path, "HandleCoreAsync");
         Assert.True(SingleCall(handler, "ValidatePublication").Span.End < SingleCall(handler, "UpdateCatalogWithDuration").SpanStart);
-        InvocationExpressionSyntax reserve = SingleCall(Method(path, "ValidatePublication"), "TryReserve");
-        Assert.Equal(2, reserve.ArgumentList.Arguments.Count);
+        const string generate = "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs";
+        foreach (MethodDeclarationSyntax consumer in new[] { Method(path, "ValidatePublication"), Method(generate, "HandleCoreAsync") }) {
+            ObjectCreationExpressionSyntax aggregation = Assert.Single(consumer.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
+                creation => string.Equals(creation.Type.ToString(), "ShoppingListIngredientAggregation", StringComparison.Ordinal));
+            Assert.Empty(aggregation.Ancestors().OfType<ForEachStatementSyntax>());
+            InvocationExpressionSyntax add = Assert.Single(consumer.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => string.Equals(call.Expression.ToString(), "ingredients.Add", StringComparison.Ordinal));
+            Assert.True(aggregation.Span.End < add.SpanStart);
+            Assert.Equal("meal.Servings", add.ArgumentList.Arguments[1].Expression.ToString());
+            Assert.Contains(add.Ancestors().OfType<ForEachStatementSyntax>(), loop => string.Equals(loop.Identifier.ValueText, "meal", StringComparison.Ordinal));
+        }
+
+        MethodDeclarationSyntax aggregate = Method(
+            "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientAggregation.cs", "Add");
+        InvocationExpressionSyntax reserve = SingleCall(aggregate, "TryReserve");
+        Assert.Equal("recipe.Ingredients.Count", Assert.Single(reserve.ArgumentList.Arguments).Expression.ToString());
+        Assert.True(reserve.Span.End < aggregate.DescendantNodes().OfType<ForEachStatementSyntax>().First().SpanStart);
+        Assert.Contains(reserve.Ancestors().OfType<IfStatementSyntax>(), guard =>
+            guard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>().Any());
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.Domain.Entities;
@@ -7,6 +8,33 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
+    [RequiresDockerFact]
+    public async Task Notifications_ExcludeHiddenRowsBeforeLimitingAndCounting() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        UserId userId = await AddUserAsync(context);
+        UserId otherUserId = await AddUserAsync(context);
+        var repository = new NotificationRepository(context.Notifications, FixedTime);
+        for (int i = 0; i < 51; i++) {
+            await repository.AddAsync(Notification.Create(userId, "visible", "{}"));
+        }
+
+        await context.SaveChangesAsync();
+        for (int i = 0; i < 50; i++) {
+            await repository.AddAsync(Notification.Create(userId, "hidden", "{}"));
+        }
+
+        await repository.AddAsync(Notification.Create(otherUserId, "visible", "{}"));
+        await context.SaveChangesAsync();
+
+        IReadOnlyList<NotificationReadModel> visible = await repository.GetByUserReadModelsAsync(userId, "hidden");
+        Assert.Equal(50, visible.Count);
+        Assert.All(visible, item => Assert.Equal("visible", item.Type));
+        Assert.Equal(visible.OrderByDescending(item => item.CreatedAtUtc).ThenByDescending(item => item.Id), visible);
+        Assert.Equal(51, await repository.GetVisibleUnreadCountAsync(userId, "hidden"));
+        Assert.Equal(101, await repository.GetVisibleUnreadCountAsync(userId, excludedType: null));
+        Assert.Contains(await repository.GetByUserReadModelsAsync(userId, excludedType: null), item => string.Equals(item.Type, "hidden", StringComparison.Ordinal));
+    }
+
     [RequiresDockerFact]
     public async Task Notifications_FilterUnreadCountsAndExpireReadAndUnreadMessages() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
@@ -27,8 +55,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         Assert.NotNull(await repository.GetByIdAsync(standard.Id));
         Assert.True(await repository.ExistsAsync(userId, "standard", "two"));
         Assert.Equal(3, (await repository.GetByUserAsync(userId, limit: 10)).Count);
-        Assert.Equal(2, await repository.GetUnreadCountAsync(userId));
-        Assert.Equal(1, await repository.GetUnreadCountAsync(userId, "standard"));
+        Assert.Equal(2, await repository.GetVisibleUnreadCountAsync(userId, excludedType: null));
+        Assert.Equal(1, await repository.GetVisibleUnreadCountAsync(userId, "standard"));
 
         int emptyDeleted = await repository.DeleteExpiredBatchAsync(
             ["transient"],
@@ -51,7 +79,7 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
 
         Assert.Equal(0, emptyDeleted);
         Assert.Equal(3, deleted);
-        Assert.Equal(0, await repository.GetUnreadCountAsync(userId));
+        Assert.Equal(0, await repository.GetVisibleUnreadCountAsync(userId, excludedType: null));
     }
 
     [RequiresDockerFact]

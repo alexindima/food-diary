@@ -6,8 +6,6 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
-using FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
-using FoodDiary.Modules.Dietologist.Infrastructure.Persistence.Recommendations;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
@@ -87,9 +85,7 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
         }
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
-        await using var owned = new DietologistDbContext(new DbContextOptionsBuilder<DietologistDbContext>()
-            .UseNpgsql(context.Database.GetConnectionString()).Options);
-        var repository = new DietologistInvitationRepository(owned, new DietologistInvitationReadService(context));
+        var repository = new DietologistInvitationReadService(context);
         using var cancellation = new CancellationTokenSource();
         Guid[] newest = [.. invitations.Skip(1).Take(2).Select(invitation => invitation.Id.Value).Order()];
 
@@ -113,7 +109,6 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
         }
         Assert.Empty(await repository.GetActiveByDietologistPageReadModelsAsync(coach.Id, 3, 2, cancellation.Token));
         Assert.Empty(context.ChangeTracker.Entries());
-        Assert.Empty(owned.ChangeTracker.Entries());
         await cancellation.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetActiveByDietologistPageReadModelsAsync(coach.Id, 1, 2, cancellation.Token));
     }
@@ -127,7 +122,7 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
         context.AddRange(coach, client, recommendation);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
-        var repository = new RecommendationCommentRepository(context.RecommendationComments, new RecommendationCommentReadService(context));
+        var repository = new RecommendationCommentReadService(context);
         using var cancellation = new CancellationTokenSource();
 
         RecommendationParticipantsReadModel? participants = await repository.GetParticipantsAsync(recommendation.Id, cancellation.Token);

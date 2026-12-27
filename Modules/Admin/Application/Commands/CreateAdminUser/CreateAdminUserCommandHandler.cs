@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Contracts.Commands.CreateUserByAdministrator;

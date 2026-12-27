@@ -7,6 +7,7 @@ using FluentValidation.TestHelper;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Contracts.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Commands.BulkCreateRecommendations;
 using FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationComment;
@@ -167,7 +168,7 @@ public sealed class DietologistResidualCoverageTests {
     [Fact]
     public async Task RecommendationDiscussionReadService_WhenRecommendationIdIsEmpty_ReturnsFailure() {
         var service = new GetRecommendationCommentsQueryHandler(
-            Substitute.For<IRecommendationCommentRepository>(),
+            Substitute.For<IRecommendationCommentReadModelRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             Substitute.For<ICurrentUserAccessService>());
 

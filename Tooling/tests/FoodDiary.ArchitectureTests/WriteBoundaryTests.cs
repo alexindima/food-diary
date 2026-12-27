@@ -224,8 +224,7 @@ public sealed class WriteBoundaryTests {
                             SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(check.Expression).Symbol, recipe)));
             }
         }
-        Assert.Contains("GenerateShoppingListCommandHandler.cs", consumers);
-        Assert.Contains("SaveCatalogMealPlanCommandHandler.cs", consumers);
+        Assert.Equal("ShoppingListIngredientAggregation.cs", Assert.Single(consumers));
     }
 
     [Fact]

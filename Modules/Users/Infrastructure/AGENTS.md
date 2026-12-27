@@ -23,11 +23,10 @@ Both this projection and full sign-in use Users Domain's
 `UserAuthenticationPrivileges`; preserve trial boundaries, paid roles and access
 caps. The reader never saves, tracks entities or caches principals.
 
-Own `UserAdministrationReadRepository` with both administrative read aliases on
-one scoped adapter. Preserve original paging/status/search/role loading and model
-mapping, including legacy entity-returning reads. All reads stay no-tracking;
-shared UsersWithRoles query shape is preserved independently from tracked lookup.
-Do not merge these aliases back into UserRepository or duplicate the paging engine.
+Expose `UserAdministrationReadRepository` through `IUserAdminReadModelRepository`.
+Use the shared `UserAdministrationQuery.Projection` for detached account and recent
+user reads. Keep the scoped adapter separate from tracked `UserRepository`.
+Admin owns the single paged read through `FoodDiary.ReadModel.Composition`.
 
 Own the complete tracked UserRepository; its four scoped aliases are registered
 here, not by AddInfrastructure. Google issuer/subject lookup reads stored Users

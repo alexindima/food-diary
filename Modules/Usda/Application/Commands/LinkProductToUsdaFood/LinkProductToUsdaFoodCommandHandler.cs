@@ -4,7 +4,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Usda.Application.Abstractions.Common;
 using FoodDiary.Modules.Usda.Contracts.Common;
 using FoodDiary.Modules.Usda.Contracts.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Usda.Domain.Entities;
 

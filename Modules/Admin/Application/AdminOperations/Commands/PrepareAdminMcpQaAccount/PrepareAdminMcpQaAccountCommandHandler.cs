@@ -5,7 +5,7 @@ using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Errors;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Domain.Entities;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 

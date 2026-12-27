@@ -2,15 +2,11 @@ using FoodDiary.Modules.ContentReports.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.ContentReports.Contracts.Queries.CountContentReports;
 using FoodDiary.Testing;
-using FoodDiary.Modules.Users.Application.Queries.GetFilteredUsersForAdministration;
 using FoodDiary.Modules.Users.Application.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Application.Queries.GetUserForAdministration;
-using FoodDiary.Modules.Users.Application.Queries.GetUsersForAdministration;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserForAdministration;
-using FoodDiary.Modules.Users.Contracts.Queries.GetUsersForAdministration;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Admin.Application.Models;
 using FoodDiary.Modules.Admin.Application.Services;
@@ -24,7 +20,8 @@ public sealed class UserApplicationServiceDelegationTests {
     [Fact]
     public async Task UserAdministrationReadService_DelegatesReadsAndFeedsAdminSummary() {
         IUserAdminReadModelRepository adminReadRepository = Substitute.For<IUserAdminReadModelRepository>();
-        ISender service = RequestTestSender.Create(new GetFilteredUsersForAdministrationQueryHandler(adminReadRepository), new GetUserForAdministrationQueryHandler(adminReadRepository), new GetUsersForAdministrationQueryHandler(adminReadRepository), new GetUserAdministrationSummaryQueryHandler(adminReadRepository));
+        ISender service = RequestTestSender.Create(new GetUserForAdministrationQueryHandler(adminReadRepository),
+            new GetUserAdministrationSummaryQueryHandler(adminReadRepository));
         var userId = UserId.New();
         var user = User.Create("admin@test.com", "hashed-password");
         UserAdminReadModel userReadModel = ToAdminReadModel(user);
@@ -32,14 +29,10 @@ public sealed class UserApplicationServiceDelegationTests {
         using var cancellationTokenSource = new CancellationTokenSource();
         adminReadRepository.GetByIdIncludingDeletedReadModelAsync(userId, cancellationTokenSource.Token).Returns(userReadModel);
         adminReadRepository
-            .GetPagedReadModelsAsync("adm", page: 2, limit: 5, UserAccountStatusFilter.Deleted, cancellationTokenSource.Token)
-            .Returns((users, 10));
-        adminReadRepository
             .GetAdminDashboardSummaryReadModelsAsync(recentLimit: 3, cancellationTokenSource.Token)
             .Returns((TotalUsers: 10, ActiveUsers: 8, PremiumUsers: 2, DeletedUsers: 1, RecentUsers: users));
 
         UserAdminReadModel? byId = await service.Send(new GetUserForAdministrationQuery(UserId: userId), cancellationTokenSource.Token);
-        (IReadOnlyList<UserAdminReadModel> items, int totalItems) = await service.Send(new GetUsersForAdministrationQuery(Search: "adm", Page: 2, Limit: 5, Status: UserAccountStatusFilter.Deleted), cancellationTokenSource.Token);
         ISender reports = Substitute.For<ISender>();
         reports.Send(new CountContentReportsQuery(Status: ReportStatus.Pending), cancellationTokenSource.Token).Returns(4);
         AdminDashboardSummaryModel summary = (await new AdminDashboardReadService(RequestTestSender.Route((service, [typeof(GetUserAdministrationSummaryQuery)]), (reports, [typeof(CountContentReportsQuery)])))
@@ -47,8 +40,6 @@ public sealed class UserApplicationServiceDelegationTests {
 
         Assert.Multiple(
             () => Assert.Equal(user.Id.Value, byId?.Id),
-            () => Assert.Equal(user.Id.Value, Assert.Single(items).Id),
-            () => Assert.Equal(10, totalItems),
             () => Assert.Equal(10, summary.TotalUsers),
             () => Assert.Equal(8, summary.ActiveUsers),
             () => Assert.Equal(2, summary.PremiumUsers),
@@ -56,7 +47,6 @@ public sealed class UserApplicationServiceDelegationTests {
             () => Assert.Equal(4, summary.PendingReportsCount),
             () => Assert.Equal(user.Id.Value, Assert.Single(summary.RecentUsers).Id));
         await adminReadRepository.Received(1).GetByIdIncludingDeletedReadModelAsync(userId, cancellationTokenSource.Token);
-        await adminReadRepository.Received(1).GetPagedReadModelsAsync("adm", 2, 5, UserAccountStatusFilter.Deleted, cancellationTokenSource.Token);
         await adminReadRepository.Received(1).GetAdminDashboardSummaryReadModelsAsync(3, cancellationTokenSource.Token);
     }
 

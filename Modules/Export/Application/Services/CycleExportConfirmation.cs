@@ -1,5 +1,6 @@
 using System.Globalization;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Results;

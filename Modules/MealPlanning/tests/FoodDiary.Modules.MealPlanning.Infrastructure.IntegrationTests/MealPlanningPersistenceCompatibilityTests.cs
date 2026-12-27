@@ -25,7 +25,7 @@ using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Comm
 using FoodDiary.Modules.MealPlanning.Infrastructure.Persistence.ShoppingLists;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.MealPlanning.Infrastructure.IntegrationTests;

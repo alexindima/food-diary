@@ -14,7 +14,7 @@ using FoodDiary.Results;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Models;
 
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Validation;
 
 namespace FoodDiary.Modules.Recipes.Application.Queries.GetRecipesOverview;

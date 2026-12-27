@@ -13,6 +13,8 @@ owned Meal row before comparing its version. See ADR 0037.
 
 MealItemDisplayReadService owns the existing Dashboard snapshot/fallback and food-quality policy. Keep a single no-tracking batch query, owner filtering and stable ordering. Distinct meal-detail legacy recipe fallbacks retain their existing semantics.
 
+`MealNutritionByDayReader` and the meal page share `MealDaySummaryProjection`. Use a single owner-filtered grouping for the diary interval. Apply rounding after each daily sum.
+
 ADR 0038: reviewed cross-module SQL read implementations now live in FoodDiary.ReadModel.Composition, registered explicitly by hosts. Module writes and existing repository aliases stay here; modules never reference the composition assembly. Shared DbContext capabilities remain inventoried. See docs/adr/0038-read-model-composition.md.
 
 MealRepository obtains AI-session image URLs and legacy recipe fallback fields through IMealSourceSnapshotQuery. The host composition implementation returns immutable scalar snapshots and preserves existing source-ID lookup semantics. Keep snapshot precedence and the one-serving rule for snapshotted recipes; do not reintroduce foreign aggregate materialization. Meals owns graph loading and projection policy.

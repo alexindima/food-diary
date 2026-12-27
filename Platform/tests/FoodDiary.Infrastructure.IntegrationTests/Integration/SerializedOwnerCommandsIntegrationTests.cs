@@ -6,7 +6,7 @@ using FoodDiary.Modules.Images.Domain.ValueObjects;
 using FoodDiary.Outbox.Infrastructure;
 using FoodDiary.Application.Contracts.Common.Abstractions.Events;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Audit.Infrastructure;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Email.Infrastructure;

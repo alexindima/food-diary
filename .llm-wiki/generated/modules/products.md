@@ -32,11 +32,10 @@ sources:
 | Products | `OpenFoodFacts.Contracts` | `Modules/Products/Application/SearchSuggestions/OpenFoodFactsProductSearchSuggestionProvider.cs:2` |
 | Products | `RecentItems.Contracts` | `Modules/Products/Application/Services/RecentProductLoader.cs:4` |
 | Products | `Usda.Contracts` | `Modules/Products/Application/DependencyInjection.cs:1` |
-| Products | `Users.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductCommandHandler.cs:11` |
 | Products | `Users.Domain.Contracts` | `Modules/Products/Application/Commands/CreateProduct/CreateProductValuePreparer.cs:9` |
 | Favorites | `Products.Domain.Contracts` | `Modules/Favorites/Application/FavoriteProducts/Commands/AddFavoriteProduct/AddFavoriteProductCommandHandler.cs:3` |
 | MealPlanning | `Products.Contracts` | `Modules/MealPlanning/Application/ShoppingLists/Commands/CreateShoppingList/CreateShoppingListCommandHandler.cs:6` |
-| MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs:1` |
+| MealPlanning | `Products.Domain.Contracts` | `Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListCreationItem.cs:1` |
 | Meals | `Products.Contracts` | `Modules/Meals/Application/Services/MealNutritionCalculator.cs:5` |
 | Meals | `Products.Domain.Contracts` | `Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs:14` |
 | Recipes | `Products.Contracts` | `Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs:7` |

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1841,
+    "productionProjectEdges": 1866,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -38,7 +38,7 @@
     {
       "module": "Admin",
       "fanIn": 0,
-      "fanOut": 11,
+      "fanOut": 10,
       "level": "review-candidate",
       "role": "orchestrator"
     },
@@ -64,13 +64,6 @@
       "role": "aggregate-owner"
     },
     {
-      "module": "BodyMetrics",
-      "fanIn": 5,
-      "fanOut": 1,
-      "level": "informational",
-      "role": "aggregate-owner"
-    },
-    {
       "module": "Notifications",
       "fanIn": 5,
       "fanOut": 1,
@@ -81,6 +74,13 @@
       "module": "Ai",
       "fanIn": 2,
       "fanOut": 3,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
+      "module": "BodyMetrics",
+      "fanIn": 4,
+      "fanOut": 1,
       "level": "informational",
       "role": "aggregate-owner"
     },

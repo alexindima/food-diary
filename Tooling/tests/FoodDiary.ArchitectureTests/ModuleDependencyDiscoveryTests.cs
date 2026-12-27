@@ -3,6 +3,7 @@ namespace FoodDiary.ArchitectureTests;
 [ExcludeFromCodeCoverage]
 public sealed class ModuleDependencyDiscoveryTests {
     [Theory]
+    [InlineData("using FoodDiary.Modules.Users.Access.Contracts.Common;", "Users")]
     [InlineData("using FoodDiary.Modules.Users.Contracts.Queries;", "Users")]
     [InlineData("using Requests = FoodDiary.Modules.Users.Contracts.Queries;", "Users")]
     [InlineData("using FoodDiary.Modules.Images.Service.Contracts.Models;", "Images")]

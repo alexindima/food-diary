@@ -3,7 +3,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Contracts.Commands.SetUserManualPremiumGrant;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;

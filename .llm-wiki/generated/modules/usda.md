@@ -27,7 +27,6 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Usda | `Products.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:1` |
-| Usda | `Users.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:7` |
 | Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
 | Products | `Usda.Contracts` | `Modules/Products/Application/DependencyInjection.cs:1` |
 

@@ -26,7 +26,6 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Images | `Users.Contracts` | `Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs:2` |
 | Images | `Users.Domain.Contracts` | `Modules/Images/Application/Commands/ConfirmUpload/ConfirmImageUploadCommandHandler.cs:9` |
 | Ai | `Images.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:3` |
 | Ai | `Images.Service.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:11` |

@@ -62,6 +62,45 @@ public sealed class MealDaySummaryIntegrationTests(PostgresDatabaseFixture datab
         }
     }
 
+    [RequiresDockerFact]
+    public async Task NutritionByDay_GroupsRepeatedHourAndIgnoresOtherOwnersAndExclusiveEnd() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"meal-days-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"meal-days-other-{Guid.NewGuid():N}@example.com", "hash");
+        var day = new DateOnly(2026, 11, 1);
+        var start = new DateTime(2026, 11, 1, 4, 0, 0, DateTimeKind.Utc);
+        DateTime next = start.AddHours(25);
+        DateTime end = next.AddDays(6);
+        context.AddRange(owner, other,
+            CreateMeal(owner, start.AddTicks(-10), 5000),
+            CreateMeal(owner, start, 100.10),
+            CreateMeal(owner, start.AddMinutes(90), 200.20),
+            CreateMeal(owner, start.AddMinutes(150), 300.30),
+            CreateMeal(owner, next.AddTicks(-10), 400.40),
+            CreateMeal(owner, next, 500),
+            CreateMeal(owner, end.AddTicks(-10), 600),
+            CreateMeal(owner, end, 7000),
+            CreateMeal(other, start, 8000));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var reader = new MealNutritionByDayReader(context.Meals);
+        var week = new LocalDayIntervals(day, [start, .. Enumerable.Range(0, 7).Select(offset => next.AddDays(offset))]);
+        IReadOnlyDictionary<DateOnly, MealDayNutrition> totals =
+            (await reader.GetByDayAsync(owner.Id, week, CancellationToken.None)).Value;
+        var single = new LocalDayIntervals(day, [start, next]);
+        IReadOnlyDictionary<DateOnly, MealDayNutrition> today =
+            (await reader.GetByDayAsync(owner.Id, single, CancellationToken.None)).Value;
+
+        Assert.Multiple(
+            () => Assert.Equal(3, totals.Count),
+            () => Assert.Equal(new MealDayNutrition(1001, 40, 16, 80, 8, 4), totals[day]),
+            () => Assert.Equal(500, totals[day.AddDays(1)].TotalCalories),
+            () => Assert.Equal(600, totals[day.AddDays(6)].TotalCalories),
+            () => Assert.Equal(totals[day], Assert.Single(today).Value),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
     private static Meal CreateMeal(User user, DateTime date, double calories) {
         var meal = Meal.Create(user.Id, date, MealType.Breakfast);
         meal.ApplyNutrition(new MealNutritionUpdate(calories, 10, 4, 20, 2, 0, IsAutoCalculated: false));

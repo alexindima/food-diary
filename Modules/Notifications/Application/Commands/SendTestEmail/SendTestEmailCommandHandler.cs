@@ -3,7 +3,7 @@ using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Notifications.Contracts.Commands.SendTestEmail;
 using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;

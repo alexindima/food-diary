@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Hydration.Application.Abstractions.Common;
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -13,4 +14,12 @@ public sealed class HydrationIntervalReadService(DbSet<HydrationEntry> entries) 
         return entries.AsNoTracking().Where(entry => entry.UserId == userId && entry.Timestamp >= startUtc && entry.Timestamp < endExclusiveUtc)
             .SumAsync(entry => (long)entry.AmountMl, cancellationToken);
     }
+
+    public async Task<IReadOnlyDictionary<DateOnly, long>> GetByDayAsync(
+        UserId userId, LocalDayIntervals days, CancellationToken cancellationToken) =>
+        await entries.AsNoTracking()
+            .Where(entry => entry.UserId == userId && entry.Timestamp >= days.StartUtc && entry.Timestamp < days.EndExclusiveUtc)
+            .GroupBy(days.DayKey<HydrationEntry>(entry => entry.Timestamp))
+            .Select(group => new { Date = group.Key, TotalMl = group.Sum(entry => (long)entry.AmountMl) })
+            .ToDictionaryAsync(row => row.Date, row => row.TotalMl, cancellationToken);
 }

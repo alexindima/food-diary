@@ -3,8 +3,6 @@ using FoodDiary.Modules.AiPromptTemplates.Application.Abstractions.Common;
 using FoodDiary.Modules.AiPromptTemplates.Contracts.Models;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Admin.Domain.Entities;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadLatestWeightEntry;
 using FoodDiary.Modules.Users.Application.Mappings;
 using FoodDiary.Modules.EmailTemplates.Application.Abstractions.Common;
 using FoodDiary.Modules.EmailTemplates.Application.Commands.UpsertEmailTemplate;
@@ -12,10 +10,7 @@ using FoodDiary.Modules.Users.Application.Commands.CreateUserByAdministrator;
 using FoodDiary.Modules.Users.Application.Commands.SetUserPasswordByAdministrator;
 using FoodDiary.Modules.Users.Application.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.AiPromptTemplates.Application.Commands.UpsertAiPrompt;
-using FoodDiary.Modules.Users.Contracts.Queries.GetFilteredUsersForAdministration;
-using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserForAdministration;
-using FoodDiary.Modules.Users.Contracts.Queries.GetUsersForAdministration;
 using FoodDiary.Testing;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Services;
@@ -524,7 +519,6 @@ public partial class AdminFeatureTests {
             StringComparer.Ordinal);
 
         public List<UserRoleAuditEvent> RoleAuditEvents { get; } = [];
-        public WeightEntryModel? LatestWeight { get; init; }
         public int UpdateCallCount { get; private set; }
 
         public Task<User?> GetByEmailAsync(string? email, CancellationToken cancellationToken = default) => throw new NotSupportedException();
@@ -541,38 +535,6 @@ public partial class AdminFeatureTests {
         public Task<User?> GetByTelegramUserIdAsync(long telegramUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<User?> GetByTelegramUserIdIncludingDeletedAsync(long telegramUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<(IReadOnlyList<User> Items, int TotalItems)> GetPagedAsync(string? search, int page, int limit, bool includeDeleted, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<(IReadOnlyList<User> Items, int TotalItems)> GetPagedAsync(
-            string? search,
-            int page,
-            int limit,
-            UserAccountStatusFilter status,
-            CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<(IReadOnlyList<UserAdminReadModel> Items, int TotalItems)> GetFilteredPagedAsync(string? search, int page, int limit, UserAccountStatusFilter status, UserAdministrationFilter filter, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        private Task<(IReadOnlyList<UserAdminReadModel> Items, int TotalItems)> GetPagedForRequestAsync(
-            string? search,
-            int page,
-            int limit,
-            UserAccountStatusFilter status,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<User> RecentUsers)> GetAdminDashboardSummaryAsync(int recentLimit, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<User> RecentUsers)> GetDashboardSummaryAsync(int recentLimit, CancellationToken cancellationToken = default) =>
-            GetAdminDashboardSummaryAsync(recentLimit, cancellationToken);
-
-        private Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<UserAdminReadModel> RecentUsers)> GetDashboardSummaryForRequestAsync(
-            int recentLimit,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
 
         public Task<IReadOnlyList<Role>> GetRolesByNamesAsync(IReadOnlyList<string> names, CancellationToken cancellationToken = default) {
             var found = names.Where(name => _roles.ContainsKey(name)).Select(name => _roles[name]).ToList();
@@ -599,11 +561,7 @@ public partial class AdminFeatureTests {
         }
 
         public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) => request switch {
-            ReadLatestWeightEntryQuery => (Task<TResponse>)(object)Task.FromResult(LatestWeight),
-            GetFilteredUsersForAdministrationQuery r => (Task<TResponse>)(object)GetFilteredPagedAsync(r.Search, r.Page, r.Limit, r.Status, r.Filter, cancellationToken),
             GetUserForAdministrationQuery r => (Task<TResponse>)(object)GetByIdIncludingDeletedForRequestAsync(r.UserId, cancellationToken),
-            GetUsersForAdministrationQuery r => (Task<TResponse>)(object)GetPagedForRequestAsync(r.Search, r.Page, r.Limit, r.Status, cancellationToken),
-            GetUserAdministrationSummaryQuery r => (Task<TResponse>)(object)GetDashboardSummaryForRequestAsync(r.RecentLimit, cancellationToken),
             _ => throw new InvalidOperationException(request.GetType().Name),
         };
     }
@@ -628,10 +586,6 @@ public partial class AdminFeatureTests {
             Task.FromResult<User?>(null);
         public Task<User?> GetByTelegramUserIdAsync(long telegramUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<User?> GetByTelegramUserIdIncludingDeletedAsync(long telegramUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<(IReadOnlyList<User> Items, int TotalItems)> GetPagedAsync(string? search, int page, int limit, bool includeDeleted, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-        public Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<User> RecentUsers)> GetAdminDashboardSummaryAsync(int recentLimit, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
         public Task<IReadOnlyList<Role>> GetRolesByNamesAsync(IReadOnlyList<string> names, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<User> AddAsync(User user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task UpdateAsync(User user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
@@ -710,72 +664,6 @@ public partial class AdminFeatureTests {
             bool isTrial,
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
-    }
-
-    [ExcludeFromCodeCoverage]
-    private sealed class SummaryUserRepository(
-        (int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<User> RecentUsers) response) : RequestTestSender, IUserRepository {
-        public int LastRecentLimit { get; private set; }
-
-        public Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<User> RecentUsers)> GetAdminDashboardSummaryAsync(
-            int recentLimit,
-            CancellationToken cancellationToken = default) {
-            LastRecentLimit = recentLimit;
-            return Task.FromResult(response);
-        }
-
-        public Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<User> RecentUsers)> GetDashboardSummaryAsync(
-            int recentLimit,
-            CancellationToken cancellationToken = default) =>
-            GetAdminDashboardSummaryAsync(recentLimit, cancellationToken);
-
-        private async Task<(int TotalUsers, int ActiveUsers, int PremiumUsers, int DeletedUsers, IReadOnlyList<UserAdminReadModel> RecentUsers)> GetDashboardSummaryForRequestAsync(
-            int recentLimit,
-            CancellationToken cancellationToken) {
-            (int totalUsers, int activeUsers, int premiumUsers, int deletedUsers, IReadOnlyList<User> recentUsers) =
-                await GetAdminDashboardSummaryAsync(recentLimit, cancellationToken).ConfigureAwait(false);
-
-            return (totalUsers, activeUsers, premiumUsers, deletedUsers, [.. recentUsers.Select(user => user.ToAdminReadModel())]);
-        }
-
-        public Task<User?> GetByEmailAsync(string? email, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<User?> GetByEmailIncludingDeletedAsync(string? email, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<User?> GetByIdAsync(UserId id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<User?> GetByIdIncludingDeletedAsync(UserId id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        private async Task<UserAdminReadModel?> GetByIdIncludingDeletedForRequestAsync(UserId userId, CancellationToken cancellationToken) =>
-            (await GetByIdIncludingDeletedAsync(userId, cancellationToken).ConfigureAwait(false))?.ToAdminReadModel();
-        public Task<User?> GetByTelegramUserIdAsync(long telegramUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<User?> GetByTelegramUserIdIncludingDeletedAsync(long telegramUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<(IReadOnlyList<User> Items, int TotalItems)> GetPagedAsync(string? search, int page, int limit, bool includeDeleted, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<(IReadOnlyList<User> Items, int TotalItems)> GetPagedAsync(
-            string? search,
-            int page,
-            int limit,
-            UserAccountStatusFilter status,
-            CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-        public Task<(IReadOnlyList<UserAdminReadModel> Items, int TotalItems)> GetFilteredPagedAsync(string? search, int page, int limit, UserAccountStatusFilter status, UserAdministrationFilter filter, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        private Task<(IReadOnlyList<UserAdminReadModel> Items, int TotalItems)> GetPagedForRequestAsync(
-            string? search,
-            int page,
-            int limit,
-            UserAccountStatusFilter status,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-        public Task<bool> ExistsIncludingDeletedAsync(UserId userId, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-        public Task<IReadOnlyList<Role>> GetRolesByNamesAsync(IReadOnlyList<string> names, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<User> AddAsync(User user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateAsync(User user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default) => request switch {
-            GetFilteredUsersForAdministrationQuery r => (Task<TResponse>)(object)GetFilteredPagedAsync(r.Search, r.Page, r.Limit, r.Status, r.Filter, cancellationToken),
-            GetUserForAdministrationQuery r => (Task<TResponse>)(object)GetByIdIncludingDeletedForRequestAsync(r.UserId, cancellationToken),
-            GetUsersForAdministrationQuery r => (Task<TResponse>)(object)GetPagedForRequestAsync(r.Search, r.Page, r.Limit, r.Status, cancellationToken),
-            GetUserAdministrationSummaryQuery r => (Task<TResponse>)(object)GetDashboardSummaryForRequestAsync(r.RecentLimit, cancellationToken),
-            _ => throw new InvalidOperationException(request.GetType().Name),
-        };
     }
 
     [ExcludeFromCodeCoverage]

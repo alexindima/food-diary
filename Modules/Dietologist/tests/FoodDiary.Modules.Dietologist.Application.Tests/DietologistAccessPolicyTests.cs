@@ -12,7 +12,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Tests;
 public class DietologistAccessPolicyTests {
     [Fact]
     public async Task EnsureCanAccessClientAsync_WithNoActiveInvitation_ReturnsFailure() {
-        IDietologistInvitationRepository repo = CreateInvitationRepository(invitation: null);
+        IDietologistInvitationReadRepository repo = CreateInvitationRepository(invitation: null);
 
         Result<DietologistPermissionsModel> result = await DietologistAccessPolicy.EnsureCanAccessClientAsync(
             repo, UserId.New(), UserId.New(), CancellationToken.None);
@@ -31,7 +31,7 @@ public class DietologistAccessPolicyTests {
                 ShareWeight: true, ShareWaist: false, ShareGoals: true, ShareHydration: false));
         invitation.Accept(dietologistId);
 
-        IDietologistInvitationRepository repo = CreateInvitationRepository(invitation);
+        IDietologistInvitationReadRepository repo = CreateInvitationRepository(invitation);
 
         Result<DietologistPermissionsModel> result = await DietologistAccessPolicy.EnsureCanAccessClientAsync(
             repo, dietologistId, clientId, CancellationToken.None);
@@ -111,9 +111,9 @@ public class DietologistAccessPolicyTests {
             () => Assert.True(DietologistAccessPolicy.HasAnyDashboardPermission(fasting)));
     }
 
-    private static IDietologistInvitationRepository CreateInvitationRepository(DietologistInvitation? invitation) {
-        IDietologistInvitationRepository repository = Substitute.For<IDietologistInvitationRepository>();
-        ((IDietologistInvitationReadRepository)repository)
+    private static IDietologistInvitationReadRepository CreateInvitationRepository(DietologistInvitation? invitation) {
+        IDietologistInvitationReadRepository repository = Substitute.For<IDietologistInvitationReadRepository>();
+        repository
             .GetActiveByClientAndDietologistAsync(Arg.Any<UserId>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(invitation));
         return repository;

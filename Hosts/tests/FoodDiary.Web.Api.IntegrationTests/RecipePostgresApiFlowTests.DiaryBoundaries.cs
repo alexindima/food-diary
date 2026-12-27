@@ -1,12 +1,13 @@
+using System.Collections.Concurrent;
+using System.Data.Common;
 using System.Net;
 using System.Text.Json;
-using FoodDiary.Modules.Meals.Contracts.Common;
-using FoodDiary.Modules.Meals.Contracts.Models;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Results;
+using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Web.Api.IntegrationTests;
@@ -101,13 +102,13 @@ public sealed partial class RecipePostgresApiFlowTests {
 
     [RequiresDockerFact]
     public async Task DiaryStatistics_MoveDuringFirstDayReadCountsTheMealOnceAsync() {
-        var firstDay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => {
-            ServiceDescriptor original = services.Last(service => service.ServiceType == typeof(IMealNutritionStatisticsReadService));
-            services.AddScoped<IMealNutritionStatisticsReadService>(provider => new PausedRead(
-                (IMealNutritionStatisticsReadService)original.ImplementationFactory!(provider), firstDay, resume));
+            services.AddHttpContextAccessor();
+            services.AddSingleton<DiaryReadCounter>();
+            services.AddDbContext<SharedPersistenceDbContext>((provider, options) =>
+                options.AddInterceptors(provider.GetRequiredService<DiaryReadCounter>()));
         }));
+        DiaryReadCounter counter = app.Services.GetRequiredService<DiaryReadCounter>();
         using HttpClient client = app.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
         JsonElement product = await CreateMeasuredProductAsync(client, "Moved", calories: 150);
@@ -123,33 +124,66 @@ public sealed partial class RecipePostgresApiFlowTests {
         const string summary = "/api/v1/statistics/diary-summary?days=7";
         Task<JsonElement> reading = client.GetFromJsonAsync<JsonElement>(summary);
         try {
-            await firstDay.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await counter.MealReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
             using HttpResponseMessage moved = await client.PatchAsJsonAsync(edit, new { date = date.AddDays(1) });
             await AssertStatusCodeAsync(HttpStatusCode.OK, moved);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/hydrations") {
+                Content = JsonContent.Create(new { timestampUtc = date, amountMl = 250 }),
+            };
+            request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("D"));
+            using HttpResponseMessage added = await client.SendAsync(request);
+            await AssertStatusCodeAsync(HttpStatusCode.Created, added);
         } finally {
-            resume.TrySetResult();
+            counter.Resume.TrySetResult();
         }
 
         JsonElement during = await reading;
-        JsonElement after = await client.GetFromJsonAsync<JsonElement>(summary);
+        counter.AssertSingleAggregatePerOwner();
+        Assert.Equal(7, during.GetProperty("calendarDays").GetInt32());
         Assert.Equal(600, during.GetProperty("totalCalories").GetDouble());
         Assert.Equal(1, during.GetProperty("mealCount").GetInt32());
         Assert.Equal(600, during.GetProperty("days")[0].GetProperty("calories").GetDouble());
+        Assert.Equal(0, during.GetProperty("totalWaterMl").GetInt64());
+
+        JsonElement after = await client.GetFromJsonAsync<JsonElement>(summary);
+        counter.AssertSingleAggregatePerOwner();
         Assert.Equal(600, after.GetProperty("days")[1].GetProperty("calories").GetDouble());
+        Assert.Equal(250, after.GetProperty("days")[0].GetProperty("waterMl").GetInt64());
     }
 
     [ExcludeFromCodeCoverage]
-    private sealed class PausedRead(IMealNutritionStatisticsReadService inner, TaskCompletionSource firstDay,
-        TaskCompletionSource resume) : IMealNutritionStatisticsReadService {
-        public async Task<Result<IReadOnlyList<MealNutritionStatisticsBucket>>> GetStatisticsAsync(
-            UserId userId, DateTime dateFrom, DateTime dateTo, int quantizationDays,
-            CancellationToken cancellationToken = default, TimeZoneInfo? timeZone = null) {
-            Result<IReadOnlyList<MealNutritionStatisticsBucket>> result = await inner.GetStatisticsAsync(
-                userId, dateFrom, dateTo, quantizationDays, cancellationToken, timeZone);
-            if (firstDay.TrySetResult()) {
-                await resume.Task.WaitAsync(cancellationToken);
+    private sealed class DiaryReadCounter(IHttpContextAccessor context) : DbCommandInterceptor {
+        private readonly ConcurrentQueue<string> _mealReads = new();
+        private readonly ConcurrentQueue<string> _waterReads = new();
+        public TaskCompletionSource MealReadStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Resume { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default) {
+            string sql = command.CommandText;
+            if (context.HttpContext?.Request.Path != "/api/v1/statistics/diary-summary" ||
+                !sql.Contains("SELECT", StringComparison.OrdinalIgnoreCase)) {
+                return result;
+            }
+
+            if (sql.Contains("\"Meals\"", StringComparison.Ordinal)) {
+                _mealReads.Enqueue(sql);
+                // The profile and goals have established the snapshot. Commit both writes before reading either aggregate.
+                if (MealReadStarted.TrySetResult()) {
+                    await Resume.Task.WaitAsync(cancellationToken);
+                }
+            }
+            if (sql.Contains("\"HydrationEntries\"", StringComparison.Ordinal)) {
+                _waterReads.Enqueue(sql);
             }
             return result;
+        }
+
+        public void AssertSingleAggregatePerOwner() {
+            Assert.Contains("GROUP BY", Assert.Single(_mealReads), StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GROUP BY", Assert.Single(_waterReads), StringComparison.OrdinalIgnoreCase);
+            _mealReads.Clear();
+            _waterReads.Clear();
         }
     }
 }

@@ -7,7 +7,7 @@ using FoodDiary.Modules.Products.Application.Commands.UpdateProduct;
 using FoodDiary.Modules.Products.Application.Mappings;
 using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Products.Domain.Entities;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Results;
 using FoodDiary.Testing.Assertions;

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Meals.Contracts.Common;
 using NpgsqlTypes;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
@@ -32,10 +33,11 @@ public sealed class EfMealRecognitionTransactionRunner(
         // Matches FoodRecognitionJobStore admission, held through the receipt commit across all owners.
         var transaction = (NpgsqlTransaction)(coordinator.CurrentTransaction ??
             throw new InvalidOperationException("A recognition operation requires an active transaction."));
-        var command = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended(@recognition, 732))",
+        var command = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended(@recognition, @seed))",
             transaction.Connection, transaction);
         await using (command) {
-            command.Parameters.AddWithValue("recognition", NpgsqlDbType.Text, recognitionId.ToString());
+            command.Parameters.AddWithValue("recognition", NpgsqlDbType.Text, MealRecognitionOperationKey.Format(recognitionId));
+            command.Parameters.AddWithValue("seed", NpgsqlDbType.Bigint, MealRecognitionOperationKey.Seed);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
     }

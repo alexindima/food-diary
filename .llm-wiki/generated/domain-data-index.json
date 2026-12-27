@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "domainTypes": 321,
-    "entities": 107,
+    "domainTypes": 325,
+    "entities": 111,
     "valueObjects": 145,
-    "invariants": 862,
+    "invariants": 864,
     "persistenceMappings": 112,
     "indexes": 209,
     "relationships": 45
@@ -544,6 +544,20 @@
     },
     {
       "area": "FoodDiary",
+      "name": "MealPlanIngredientBudget",
+      "role": "entity",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientBudget.cs",
+      "line": 4
+    },
+    {
+      "area": "FoodDiary",
+      "name": "MealPlanIngredientGraph",
+      "role": "entity",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientGraph.cs",
+      "line": 7
+    },
+    {
+      "area": "FoodDiary",
       "name": "MealPlanMeal",
       "role": "entity",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanMeal.cs",
@@ -554,6 +568,13 @@
       "name": "MealPlanRecipeIngredientSnapshot",
       "role": "entity",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeIngredientSnapshot.cs",
+      "line": 6
+    },
+    {
+      "area": "FoodDiary",
+      "name": "MealPlanRecipeNode",
+      "role": "entity",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeNode.cs",
       "line": 6
     },
     {
@@ -583,6 +604,13 @@
       "role": "entity",
       "path": "Modules/Cycles/Domain/Entities/MenstrualEpisode.cs",
       "line": 7
+    },
+    {
+      "area": "FoodDiary",
+      "name": "NestedRecipeServing",
+      "role": "entity",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/NestedRecipeServing.cs",
+      "line": 5
     },
     {
       "area": "FoodDiary",
@@ -5114,6 +5142,20 @@
       "message": "ArgumentNullException.ThrowIfNull(servings)",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanDay.cs",
       "line": 41
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException.ThrowIfNegative",
+      "message": "ArgumentOutOfRangeException.ThrowIfNegative(ingredientCount)",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientBudget.cs",
+      "line": 9
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentOutOfRangeException.ThrowIfNegativeOrZero",
+      "message": "ArgumentOutOfRangeException.ThrowIfNegativeOrZero(occurrences)",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientBudget.cs",
+      "line": 10
     },
     {
       "area": "FoodDiary",

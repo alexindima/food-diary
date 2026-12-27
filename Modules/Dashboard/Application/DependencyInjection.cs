@@ -17,8 +17,6 @@ public static class DependencyInjection {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.TryAddScoped<DashboardStatisticsReadService>();
         services.TryAddScoped<IDashboardStatisticsReadService>(static provider => provider.GetRequiredService<DashboardStatisticsReadService>());
-        services.TryAddScoped<IDashboardBodyReadService, RepositoryDashboardBodyReadService>();
-        services.TryAddScoped<IDashboardMealsReadService, MediatorDashboardMealsReadService>();
         services.TryAddScoped<IDashboardReadService, ComposedDashboardReadService>();
         services.AddScoped<IDashboardUserContextService, DashboardUserContextService>();
         services.AddScoped<IDashboardSectionDataLoader, DashboardSectionDataLoader>();

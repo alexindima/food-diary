@@ -10,18 +10,17 @@ migrations and snapshot retain their existing owners. CLR namespaces,
 security behavior and EF/HTTP contracts are unchanged. See
 `docs/ai/users-domain-extraction.md` for residual seams and verification evidence.
 
-Keep semantic capabilities/models in Users Contracts and aggregate/repository ports in Application.Abstractions; retain central CurrentUserAccessResolver and its Users.Contracts reference. Consumers of repository ports reference the owner directly, not a central umbrella. Compose AddUsersModule from the existing hosts.
+Keep semantic capabilities/models in Users Contracts and aggregate/repository ports in Application.Abstractions; reference Users.Access.Contracts directly for CurrentUserAccessResolver, ICurrentUserAccessService and UserIdParser. Consumers of repository ports reference the owner directly, not a central umbrella. Compose AddUsersModule from the existing hosts.
 
 Users Infrastructure owns the independent access-token security-state reader.
 The port signature is unchanged and now belongs to Users Contracts; API bearer validation consumes it without receiving
 the User aggregate. The tracked UserRepository remains a separate Users adapter.
 See `docs/ai/users-security-reader-ownership.md` for the port inventory and next steps.
 
-Administrative user read projections and both legacy/model repository ports now
-belong to the same Users Infrastructure adapter. The separate Users repository retains
-tracked lookup, Google identity and writes. API/Admin policies and the existing
-UserAdministrationReadService contract are unchanged; see
-`docs/ai/users-administration-reader-ownership.md`.
+UserAdministrationReadRepository implements IUserAdminReadModelRepository for
+detached administrative queries. Admin composes page and detail reads through its
+scoped projection readers. Tracked lookups and writes stay in UserRepository.
+See `docs/ai/users-administration-reader-ownership.md`.
 
 UserRepository and all four repository/lookup/write/Google aliases are registered
 by AddUsersPersistence, sharing one scoped instance and DbContext. Identity uses

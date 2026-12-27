@@ -303,7 +303,7 @@ public partial class DietologistFeatureTests {
         var pusher = new FakeNotificationPusher();
 
         var handler = new RecommendationCreatedEventHandler(
-            new NotificationClientRefreshService(notifRepo, pusher),
+            new NotificationClientRefreshService(notifRepo, pusher, CreateRefreshContext()),
             new InMemoryNotificationWriter(notifRepo, new FakeWebPushNotificationSender()),
             userRepo,
             new ImmediatePostCommitActionQueue());
@@ -327,7 +327,7 @@ public partial class DietologistFeatureTests {
         var pusher = new FakeNotificationPusher();
 
         var handler = new RecommendationCreatedEventHandler(
-            new NotificationClientRefreshService(notifRepo, pusher),
+            new NotificationClientRefreshService(notifRepo, pusher, CreateRefreshContext()),
             new InMemoryNotificationWriter(notifRepo, new FakeWebPushNotificationSender()),
             new InMemoryUserRepository(),
             new ImmediatePostCommitActionQueue());

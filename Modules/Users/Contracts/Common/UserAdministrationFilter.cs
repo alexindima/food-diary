@@ -1,5 +1,3 @@
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-
 namespace FoodDiary.Modules.Users.Contracts.Common;
 
 public sealed record UserAdministrationFilter(
@@ -11,5 +9,4 @@ public sealed record UserAdministrationFilter(
     DateOnly? LastLoginTo = null,
     DateOnly? LastActiveFrom = null,
     DateOnly? LastActiveTo = null,
-    IReadOnlyList<UserId>? IncludedUserIds = null,
     UserAdministrationSort Sort = UserAdministrationSort.RegisteredDescending);

@@ -56,6 +56,7 @@ public sealed class StartUserPremiumTrialCommandHandler(IUserLookupRepository us
             user.PremiumTrialEndsAtUtc,
             user.IsEmailConfirmed,
             TelegramUserId: user.TelegramUserId,
-            HasVerifiedTelegramLink: user.TelegramLinkVerifiedForRecovery);
+            HasVerifiedTelegramLink: user.TelegramLinkVerifiedForRecovery,
+            PremiumAccessEndsAtUtc: user.PremiumAccessEndsAtUtc);
 
 }

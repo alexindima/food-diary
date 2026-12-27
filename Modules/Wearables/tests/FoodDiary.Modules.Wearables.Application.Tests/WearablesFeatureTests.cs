@@ -7,7 +7,7 @@ using FoodDiary.Modules.Wearables.Application.Abstractions.Models;
 using FoodDiary.Modules.Wearables.Application.Queries.GetWearableAuthUrl;
 using FoodDiary.Modules.Wearables.Application.Queries.GetWearableConnections;
 using FoodDiary.Modules.Wearables.Application.Queries.GetWearableDailySummary;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Wearables.Domain.Entities;
 using FoodDiary.Modules.Wearables.Domain.Enums;

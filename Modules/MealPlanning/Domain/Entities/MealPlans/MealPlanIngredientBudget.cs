@@ -1,8 +1,9 @@
-namespace FoodDiary.Modules.MealPlanning.Application.Abstractions.MealPlans.Common;
+namespace FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 
 // A recipe is read once, but each meal can require its own copies and shopping sources.
 public sealed class MealPlanIngredientBudget {
-    private int _remaining = IMealPlanCompositionReader.MaximumIngredientUses;
+    public const int MaximumIngredientUses = 65_536;
+    private int _remaining = MaximumIngredientUses;
 
     public bool TryReserve(int ingredientCount, int occurrences = 1) {
         ArgumentOutOfRangeException.ThrowIfNegative(ingredientCount);

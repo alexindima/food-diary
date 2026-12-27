@@ -1,8 +1,9 @@
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.AiPromptTemplates.Domain.Entities;
-using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Models;
 using FoodDiary.Modules.ContentReports.Contracts.Queries.CountContentReports;
-using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Application.Mappings;
+using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
+using FoodDiary.Modules.Users.Application.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.ContentReports.Application.Abstractions.Common;
 using FoodDiary.Modules.ContentReports.Contracts.Models;
 using FoodDiary.Modules.ContentReports.Domain.Entities;
@@ -12,10 +13,7 @@ using FoodDiary.Modules.ContentReports.Application.Queries.CountContentReports;
 using FoodDiary.Testing;
 using FoodDiary.Modules.EmailTemplates.Application.Queries.GetEmailTemplateRevisions;
 using FoodDiary.Modules.EmailTemplates.Application.Queries.GetEmailTemplates;
-using FoodDiary.Modules.Users.Application.Queries.GetFilteredUsersForAdministration;
-using FoodDiary.Modules.Users.Application.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Application.Queries.GetUserForAdministration;
-using FoodDiary.Modules.Users.Application.Queries.GetUsersForAdministration;
 using FoodDiary.Modules.AiPromptTemplates.Application.Queries.GetAiPromptTemplates;
 using FoodDiary.Modules.Ai.Application.Queries.GetAiUsageSummary;
 using FoodDiary.Modules.Admin.Application.Queries.GetAdminUsers;
@@ -254,7 +252,7 @@ public partial class AdminFeatureTests {
         IUserAdminReadModelRepository repository = Substitute.For<IUserAdminReadModelRepository>();
         repository.GetByIdIncludingDeletedReadModelAsync(user.Id, Arg.Any<CancellationToken>())
             .Returns(user.ToAdminReadModel());
-        var handler = new GetAdminUserRoleAuditQueryHandler(RequestTestSender.Create(new GetFilteredUsersForAdministrationQueryHandler(repository), new GetUserForAdministrationQueryHandler(repository), new GetUsersForAdministrationQueryHandler(repository), new GetUserAdministrationSummaryQueryHandler(repository)), new RecordingUserRoleAuditRepository());
+        var handler = new GetAdminUserRoleAuditQueryHandler(RequestTestSender.Create(new GetUserForAdministrationQueryHandler(repository)), new RecordingUserRoleAuditRepository());
         Result<IReadOnlyList<AdminUserRoleAuditEventReadModel>> result = await handler.Handle(new GetAdminUserRoleAuditQuery(user.Id.Value, 10), CancellationToken.None);
         ResultAssert.Success(result);
         await repository.Received(1).GetByIdIncludingDeletedReadModelAsync(user.Id, CancellationToken.None);
@@ -368,9 +366,7 @@ public partial class AdminFeatureTests {
 
     [Fact]
     public async Task GetAdminUserQueryHandler_WithEmptyUserId_ReturnsValidationFailure() {
-        User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
-        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]),
-            Substitute.For<IAdminUserDiaryActivityReader>(), EmptyPremiumReader(), TimeProvider.System);
+        var handler = new GetAdminUserQueryHandler(Substitute.For<IAdminUserDetailReader>(), TimeProvider.System);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(Guid.Empty), CancellationToken.None);
 
@@ -380,9 +376,7 @@ public partial class AdminFeatureTests {
 
     [Fact]
     public async Task GetAdminUserQueryHandler_WhenUserMissing_ReturnsNotFound() {
-        User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
-        var handler = new GetAdminUserQueryHandler(new InMemoryUserRepository(user, [RoleNames.Admin]),
-            Substitute.For<IAdminUserDiaryActivityReader>(), EmptyPremiumReader(), TimeProvider.System);
+        var handler = new GetAdminUserQueryHandler(Substitute.For<IAdminUserDetailReader>(), TimeProvider.System);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(Guid.NewGuid()), CancellationToken.None);
 
@@ -394,13 +388,12 @@ public partial class AdminFeatureTests {
     public async Task GetAdminUserQueryHandler_WithExistingUser_ReturnsAdminModel() {
         User user = CreateUserWithRoles("admin@example.com", [RoleNames.Admin]);
         var recordedDate = new DateTime(2026, 10, 5, 0, 0, 0, DateTimeKind.Utc);
-        var repository = new InMemoryUserRepository(user, [RoleNames.Admin]) {
-            LatestWeight = new WeightEntryModel(Guid.NewGuid(), user.Id.Value, recordedDate, 78.4),
-        };
-        IAdminUserDiaryActivityReader diaryReader = Substitute.For<IAdminUserDiaryActivityReader>();
+        IAdminUserDetailReader reader = Substitute.For<IAdminUserDetailReader>();
         var diaryActivity = new AdminUserDiaryActivity(3, 2, recordedDate);
-        diaryReader.GetAsync(user.Id, CancellationToken.None).Returns(diaryActivity);
-        var handler = new GetAdminUserQueryHandler(repository, diaryReader, EmptyPremiumReader(), TimeProvider.System);
+        reader.GetAsync(user.Id, Arg.Any<DateTime>(), CancellationToken.None)
+            .Returns(new AdminUserDetail(user.ToAdminReadModel(), new Dictionary<UserId, AdminUserPremiumAccessReadModel>(),
+                78.4, recordedDate, diaryActivity));
+        var handler = new GetAdminUserQueryHandler(reader, TimeProvider.System);
 
         Result<AdminUserModel> result = await handler.Handle(new GetAdminUserQuery(user.Id.Value), CancellationToken.None);
 
@@ -411,13 +404,6 @@ public partial class AdminFeatureTests {
         Assert.Equal(recordedDate, result.Value.LatestWeightDate);
         Assert.Equal(diaryActivity, result.Value.DiaryActivity);
         Assert.Contains(RoleNames.Admin, result.Value.Roles, StringComparer.Ordinal);
-    }
-
-    private static IAdminUserPremiumAccessReader EmptyPremiumReader() {
-        IAdminUserPremiumAccessReader reader = Substitute.For<IAdminUserPremiumAccessReader>();
-        reader.GetByUserIdsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
-            .Returns(new Dictionary<UserId, AdminUserPremiumAccessReadModel>());
-        return reader;
     }
 
     [Fact]
@@ -481,10 +467,14 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task GetAdminDashboardSummaryQueryHandler_ReturnsSummaryWithPendingReports() {
         User recentUser = CreateUserWithRoles("recent@example.com", [RoleNames.Premium]);
-        var userRepository = new SummaryUserRepository((12, 10, 3, 1, [recentUser]));
+        IUserAdminReadModelRepository users = Substitute.For<IUserAdminReadModelRepository>();
+        users.GetAdminDashboardSummaryReadModelsAsync(2, CancellationToken.None)
+            .Returns((12, 10, 3, 1, (IReadOnlyList<UserAdminReadModel>)[recentUser.ToAdminReadModel()]));
         var contentReportRepository = new CountingContentReportRepository(4);
         var handler = new GetAdminDashboardSummaryQueryHandler(new AdminDashboardReadService(
-RequestTestSender.Route((userRepository, [typeof(GetUserAdministrationSummaryQuery)]), (RequestTestSender.Create(new GetContentReportsForAdministrationQueryHandler(contentReportRepository), new CountContentReportsQueryHandler(contentReportRepository)), [typeof(CountContentReportsQuery)]))));
+            RequestTestSender.Route(
+                (RequestTestSender.Create(new GetUserAdministrationSummaryQueryHandler(users)), [typeof(GetUserAdministrationSummaryQuery)]),
+                (RequestTestSender.Create(new CountContentReportsQueryHandler(contentReportRepository)), [typeof(CountContentReportsQuery)]))));
 
         Result<AdminDashboardSummaryModel> result = await handler.Handle(new GetAdminDashboardSummaryQuery(2), CancellationToken.None);
 
@@ -495,7 +485,7 @@ RequestTestSender.Route((userRepository, [typeof(GetUserAdministrationSummaryQue
         Assert.Equal(1, result.Value.DeletedUsers);
         Assert.Equal(4, result.Value.PendingReportsCount);
         Assert.Equal("recent@example.com", Assert.Single(result.Value.RecentUsers).Email);
-        Assert.Equal(2, userRepository.LastRecentLimit);
+        await users.Received(1).GetAdminDashboardSummaryReadModelsAsync(2, CancellationToken.None);
     }
 
     [Fact]

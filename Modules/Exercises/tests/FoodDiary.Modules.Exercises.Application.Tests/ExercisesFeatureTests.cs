@@ -12,7 +12,7 @@ using FoodDiary.Modules.Exercises.Application.Commands.DeleteExerciseEntry;
 using FoodDiary.Modules.Exercises.Application.Commands.UpdateExerciseEntry;
 using FoodDiary.Modules.Exercises.Application.Abstractions.Common;
 using FoodDiary.Modules.Exercises.Application.Abstractions.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Exercises.Application.Queries.GetExerciseEntries;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;

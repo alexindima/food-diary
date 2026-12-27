@@ -6,7 +6,7 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.MealPlanning.Application.Abstractions.ShoppingLists.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.MealPlanning.Application.Common.Validation;
 
 using FoodDiary.Modules.MealPlanning.Application.ShoppingLists.Common;

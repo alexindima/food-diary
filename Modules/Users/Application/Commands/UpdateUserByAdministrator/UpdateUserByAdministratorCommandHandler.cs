@@ -92,7 +92,7 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
             return Result.Success<RoleUpdate?>(value: null);
         }
 
-        string[] requestedRoles = NormalizeRoles(request.Roles);
+        string[] requestedRoles = UserAdministrationRoles.Normalize(request.Roles);
         Error? error = ValidateRequestedRoles(user, request, requestedRoles);
         if (error is not null) {
             return Result.Failure<RoleUpdate?>(error);
@@ -138,7 +138,7 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
     private sealed record RoleUpdate(IReadOnlyList<Role> Roles, IReadOnlyList<UserRoleAuditEvent> AuditEvents);
 
     private static Error? ValidateRequestedRoles(User user, UserAdminUpdateModel request, IReadOnlyCollection<string> roles) {
-        if (roles.Any(role => !AllowedRoles.Contains(role))) {
+        if (roles.Any(role => !UserAdministrationRoles.IsValidForEdit(role))) {
             return Errors.Validation.Invalid("roles", "Unknown role.");
         }
 
@@ -173,13 +173,5 @@ public sealed class UpdateUserByAdministratorCommandHandler(IUserLookupRepositor
             .ThenBy(auditEvent => auditEvent.Action)];
     }
 
-    private static string[] NormalizeRoles(IEnumerable<string> roles) =>
-        [.. roles.Where(role => !string.IsNullOrWhiteSpace(role)).Select(role => role.Trim()).Distinct(StringComparer.Ordinal)];
-
     private const string EditorAuditSource = "AdminUserEditor";
-
-    private static readonly HashSet<string> AllowedRoles = [
-        with(StringComparer.Ordinal), RoleNames.Owner, RoleNames.Admin, RoleNames.Premium, RoleNames.Support, RoleNames.Dietologist,
-    ];
-
 }

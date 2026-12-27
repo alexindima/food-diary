@@ -17,8 +17,8 @@ public sealed class CreateWeightEntryCommandValidator : AbstractValidator<Create
 
         RuleFor(c => c.WeightKg)
             .GreaterThan(0)
-            .LessThanOrEqualTo(DesiredWeightKg.MaxValue)
+            .LessThanOrEqualTo(MeasuredWeightKg.MaxValue)
             .WithErrorCode("Validation.Invalid")
-            .WithMessage(string.Create(CultureInfo.InvariantCulture, $"WeightKg must be in range (0, {DesiredWeightKg.MaxValue}]."));
+            .WithMessage(string.Create(CultureInfo.InvariantCulture, $"WeightKg must be in range (0, {MeasuredWeightKg.MaxValue}]."));
     }
 }

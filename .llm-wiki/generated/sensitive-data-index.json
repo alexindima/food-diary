@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2039,
+    "candidateFields": 2042,
     "credential": 199,
     "identity": 241,
-    "health": 963,
+    "health": 966,
     "financial": 211,
     "privateContent": 425,
     "boundaryFiles": 276,
@@ -876,7 +876,7 @@
       "name": "HasPassword",
       "type": "bool",
       "path": "Modules/Notifications/Application/Common/NotificationUserContext.cs",
-      "line": 5
+      "line": 6
     },
     {
       "category": "credential",
@@ -2332,7 +2332,7 @@
       "name": "HasSubscriptionAccess",
       "type": "bool",
       "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "financial",
@@ -3085,20 +3085,6 @@
     },
     {
       "category": "health",
-      "name": "TotalCalories",
-      "type": "double?",
-      "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
-      "line": 174
-    },
-    {
-      "category": "health",
-      "name": "Height",
-      "type": "int",
-      "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.Ingredients.cs",
-      "line": 14
-    },
-    {
-      "category": "health",
       "name": "SnapshotCaloriesPerBase",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
@@ -3348,6 +3334,20 @@
       "type": "BotMealNutrition?",
       "path": "FoodDiary.Telegram.Bot/Operations/BotRecognitionJob.cs",
       "line": 4
+    },
+    {
+      "category": "health",
+      "name": "LatestWeightKg",
+      "type": "double?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserDetail.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "LatestWeightDate",
+      "type": "DateTime?",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserDetail.cs",
+      "line": 10
     },
     {
       "category": "health",
@@ -5710,6 +5710,20 @@
     },
     {
       "category": "health",
+      "name": "Height",
+      "type": "int",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientGraph.cs",
+      "line": 31
+    },
+    {
+      "category": "health",
+      "name": "TotalCalories",
+      "type": "double?",
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeNode.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeSnapshot.cs",
@@ -5917,6 +5931,13 @@
       "type": "double",
       "path": "Modules/Meals/Contracts/Models/MealDailyCalories.cs",
       "line": 3
+    },
+    {
+      "category": "health",
+      "name": "TotalCalories",
+      "type": "double",
+      "path": "Modules/Meals/Contracts/Models/MealDayNutrition.cs",
+      "line": 7
     },
     {
       "category": "health",
@@ -7589,28 +7610,28 @@
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 30
+      "line": 31
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 34
+      "line": 35
     },
     {
       "category": "health",
       "name": "ActivityLevel",
       "type": "ActivityLevel?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 40
+      "line": 41
     },
     {
       "category": "health",
       "name": "Gender",
       "type": "string?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 44
+      "line": 45
     },
     {
       "category": "health",
@@ -10858,7 +10879,7 @@
       "name": "EmailConfirmed",
       "type": "bool?",
       "path": "Modules/Users/Contracts/Common/UserAdministrationFilter.cs",
-      "line": 9
+      "line": 7
     },
     {
       "category": "identity",
@@ -14225,7 +14246,7 @@
       "name": "ProfileImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 35
+      "line": 36
     },
     {
       "category": "privateContent",

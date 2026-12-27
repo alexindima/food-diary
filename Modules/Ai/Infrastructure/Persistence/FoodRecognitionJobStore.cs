@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Persistence.PostgreSql;
 using FoodDiary.Modules.Ai.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Ai.Domain.Recognition;
@@ -27,7 +28,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         AiDbContext context, FoodRecognitionJobModel job, CancellationToken cancellationToken) {
         // Lock task id before owner admission: concurrent conflicting owners cannot race the unique key.
         await context.Database.ExecuteSqlAsync(
-            $"SELECT pg_advisory_xact_lock(hashtextextended({job.Id.ToString()}, 732))", cancellationToken);
+            $"SELECT pg_advisory_xact_lock(hashtextextended({MealRecognitionOperationKey.Format(job.Id)}, {MealRecognitionOperationKey.Seed}))", cancellationToken);
         // Serialize admissions per user, including the outstanding-job limit and idempotency check.
         await context.Database.ExecuteSqlAsync(
             $"SELECT pg_advisory_xact_lock(hashtextextended({job.UserId.ToString()}, 731))", cancellationToken);

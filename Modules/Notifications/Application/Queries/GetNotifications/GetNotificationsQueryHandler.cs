@@ -1,13 +1,12 @@
 using FoodDiary.Modules.Notifications.Application.Mappings;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
-using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Application.Common;
 using FoodDiary.Modules.Notifications.Application.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 
 namespace FoodDiary.Modules.Notifications.Application.Queries.GetNotifications;
 
@@ -33,21 +32,9 @@ public sealed class GetNotificationsQueryHandler(
         }
 
         NotificationUserContext context = contextResult.Value;
-        IReadOnlyList<NotificationModel> models = await GetVisibleNotificationsAsync(userId, context, cancellationToken);
-        return Result.Success<IReadOnlyList<NotificationModel>>(models);
-    }
-    private async Task<IReadOnlyList<NotificationModel>> GetVisibleNotificationsAsync(
-        UserId userId,
-        NotificationUserContext context,
-        CancellationToken cancellationToken) {
         IReadOnlyList<NotificationReadModel> notifications = await notificationReadModelRepository
-            .GetByUserReadModelsAsync(userId, cancellationToken: cancellationToken);
-
-        IEnumerable<NotificationReadModel> visibleNotifications = context.HasPassword
-            ? notifications.Where(notification => !string.Equals(notification.Type, NotificationTypes.PasswordSetupSuggested, StringComparison.Ordinal))
-            : notifications;
-
-        return [.. visibleNotifications.Select(notification => notification.ToModel(
-            notificationTextRenderer.RenderFromPayload(notification.Type, notification.PayloadJson, context.Language)))];
+            .GetByUserReadModelsAsync(userId, context.ExcludedType, cancellationToken: cancellationToken);
+        return Result.Success<IReadOnlyList<NotificationModel>>([.. notifications.Select(notification => notification.ToModel(
+            notificationTextRenderer.RenderFromPayload(notification.Type, notification.PayloadJson, context.Language)))]);
     }
 }

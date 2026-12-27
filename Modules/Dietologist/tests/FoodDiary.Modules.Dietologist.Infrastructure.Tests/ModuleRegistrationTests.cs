@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
 using FoodDiary.Modules.Dietologist.Infrastructure.Persistence.Recommendations;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodDiary.Modules.Dietologist.Infrastructure.Tests;
@@ -14,9 +15,9 @@ public sealed class ModuleRegistrationTests {
         IServiceCollection returned = services.AddDietologistModule();
 
         Assert.Same(services, returned);
-        AssertRegistration<IDietologistInvitationRepository, DietologistInvitationRepository>(services);
-        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationRepository) && descriptor.ImplementationFactory is not null);
-        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationCommentRepository) && descriptor.ImplementationFactory is not null);
+        AssertRegistration<DietologistInvitationRepository, DietologistInvitationRepository>(services);
+        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(RecommendationRepository) && descriptor.ImplementationFactory is not null);
+        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationCommentWriteRepository) && descriptor.ImplementationFactory is not null);
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IClientTaskRepository) && descriptor.ImplementationFactory is not null);
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationTemplateRepository) && descriptor.ImplementationFactory is not null);
         AssertRegistration<IRecommendationBulkDispatchRepository, RecommendationBulkDispatchRepository>(services);
@@ -30,7 +31,6 @@ public sealed class ModuleRegistrationTests {
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationReadRepository));
         Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(IRecommendationReadModelRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationWriteRepository));
-        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationCommentWriteRepository));
         Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(IRecommendationCommentReadModelRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IClientTaskWriteRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IClientTaskReminderRepository)
@@ -40,6 +40,23 @@ public sealed class ModuleRegistrationTests {
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationTemplateReadModelRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationBulkDispatchLookupRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationBulkDispatchWriteRepository));
+    }
+
+    [Fact]
+    public void AddDietologistModule_ResolvesAggregatePortsWithoutReadModelComposition() {
+        var services = new ServiceCollection();
+        services.AddDietologistModule();
+        services.AddScoped(_ => new DietologistDbContext(new DbContextOptionsBuilder<DietologistDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options));
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+        using IServiceScope scope = provider.CreateScope();
+        IServiceProvider scoped = scope.ServiceProvider;
+
+        Assert.Same(scoped.GetRequiredService<IDietologistInvitationReadRepository>(), scoped.GetRequiredService<IDietologistInvitationCreationRepository>());
+        Assert.Same(scoped.GetRequiredService<IDietologistInvitationWriteRepository>(), scoped.GetRequiredService<IDietologistInvitationCreationRepository>());
+        Assert.Same(scoped.GetRequiredService<IRecommendationReadRepository>(), scoped.GetRequiredService<IRecommendationWriteRepository>());
+        Assert.IsType<RecommendationCommentRepository>(scoped.GetRequiredService<IRecommendationCommentWriteRepository>());
     }
 
     private static void AssertRegistration<TService, TImplementation>(IServiceCollection services) =>

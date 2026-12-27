@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7952,
+    "productionFiles": 7961,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1126,
@@ -520,11 +520,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "nonBlankLines": 532,
+      "nonBlankLines": 530,
       "decisionPoints": 83,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 135.14
+      "structuralRiskScore": 135.1
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiVerificationPlan.ps1",
@@ -4841,6 +4841,14 @@
       "structuralRiskScore": 23.36
     },
     {
+      "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDetailReader.cs",
+      "nonBlankLines": 46,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.42
+    },
+    {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
       "nonBlankLines": 89,
       "decisionPoints": 18,
@@ -5041,20 +5049,12 @@
       "structuralRiskScore": 8
     },
     {
-      "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.Ingredients.cs",
-      "nonBlankLines": 102,
-      "decisionPoints": 19,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.54
-    },
-    {
       "path": "FoodDiary.ReadModel.Composition/MealPlanning/MealPlanCompositionReader.cs",
-      "nonBlankLines": 173,
-      "decisionPoints": 28,
+      "nonBlankLines": 152,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 45.46
+      "structuralRiskScore": 39.04
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Meals/MealItemDisplayProjection.cs",
@@ -5122,11 +5122,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "nonBlankLines": 97,
+      "nonBlankLines": 96,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.94
+      "structuralRiskScore": 1.92
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
@@ -24601,6 +24601,14 @@
       "structuralRiskScore": 0.1
     },
     {
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserDetailReader.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserDiaryActivityReader.cs",
       "nonBlankLines": 10,
       "decisionPoints": 0,
@@ -24921,6 +24929,14 @@
       "structuralRiskScore": 0.06
     },
     {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserDetail.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserDiaryActivity.cs",
       "nonBlankLines": 2,
       "decisionPoints": 0,
@@ -25122,11 +25138,11 @@
     },
     {
       "path": "Modules/Admin/Application/Commands/CreateAdminUser/CreateAdminUserCommandValidator.cs",
-      "nonBlankLines": 38,
-      "decisionPoints": 3,
+      "nonBlankLines": 36,
+      "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.26
+      "structuralRiskScore": 5.72
     },
     {
       "path": "Modules/Admin/Application/Commands/DeleteAdminDailyAdviceGroup/DeleteAdminDailyAdviceGroupCommand.cs",
@@ -25554,11 +25570,11 @@
     },
     {
       "path": "Modules/Admin/Application/Commands/UpdateAdminUser/UpdateAdminUserCommandValidator.cs",
-      "nonBlankLines": 30,
-      "decisionPoints": 6,
+      "nonBlankLines": 25,
+      "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.6
+      "structuralRiskScore": 4
     },
     {
       "path": "Modules/Admin/Application/Commands/UpsertAdminAiPrompt/UpsertAdminAiPromptCommand.cs",
@@ -26522,11 +26538,11 @@
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs",
-      "nonBlankLines": 42,
+      "nonBlankLines": 35,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.84
+      "structuralRiskScore": 5.7
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminUserLoginEvents/GetAdminUserLoginEventsQuery.cs",
@@ -29474,11 +29490,11 @@
     },
     {
       "path": "Modules/Ai/Infrastructure/Persistence/FoodRecognitionJobStore.cs",
-      "nonBlankLines": 197,
+      "nonBlankLines": 198,
       "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.44
+      "structuralRiskScore": 47.46
     },
     {
       "path": "Modules/Ai/Infrastructure/Providers/Options/OpenAiOptions.cs",
@@ -30810,11 +30826,11 @@
     },
     {
       "path": "Modules/Billing/Application/Common/BillingPremiumAccessSnapshot.cs",
-      "nonBlankLines": 25,
+      "nonBlankLines": 26,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.5
+      "structuralRiskScore": 6.52
     },
     {
       "path": "Modules/Billing/Application/Common/BillingTrialPolicy.cs",
@@ -30890,11 +30906,11 @@
     },
     {
       "path": "Modules/Billing/Application/Services/BillingAccessService.cs",
-      "nonBlankLines": 55,
+      "nonBlankLines": 46,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.6
+      "structuralRiskScore": 11.42
     },
     {
       "path": "Modules/Billing/Application/Services/BillingCancellationRecorder.cs",
@@ -30903,6 +30919,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 17.12
+    },
+    {
+      "path": "Modules/Billing/Application/Services/BillingPremiumRolePolicy.cs",
+      "nonBlankLines": 18,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 7.86
     },
     {
       "path": "Modules/Billing/Application/Services/BillingRenewalSettlement.cs",
@@ -30914,11 +30938,11 @@
     },
     {
       "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
-      "nonBlankLines": 35,
-      "decisionPoints": 7,
+      "nonBlankLines": 32,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.2
+      "structuralRiskScore": 5.14
     },
     {
       "path": "Modules/Billing/Application/Services/BillingUserPurgeGuard.cs",
@@ -31834,11 +31858,11 @@
     },
     {
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/GetWaistHistoryPageSummary/GetWaistHistoryPageSummaryQueryHandler.cs",
-      "nonBlankLines": 67,
+      "nonBlankLines": 68,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.34
+      "structuralRiskScore": 12.36
     },
     {
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/GetWaistSummaries/GetWaistSummariesQuery.cs",
@@ -32034,11 +32058,11 @@
     },
     {
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/GetWeightHistoryPageSummary/GetWeightHistoryPageSummaryQueryHandler.cs",
-      "nonBlankLines": 67,
+      "nonBlankLines": 68,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.34
+      "structuralRiskScore": 12.36
     },
     {
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/GetWeightSummaries/GetWeightSummariesQuery.cs",
@@ -32978,11 +33002,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs",
-      "nonBlankLines": 55,
+      "nonBlankLines": 56,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.1
+      "structuralRiskScore": 9.12
     },
     {
       "path": "Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandValidator.cs",
@@ -33002,11 +33026,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommandHandler.cs",
-      "nonBlankLines": 57,
+      "nonBlankLines": 58,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.14
+      "structuralRiskScore": 9.16
     },
     {
       "path": "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommandValidator.cs",
@@ -33026,11 +33050,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandHandler.cs",
-      "nonBlankLines": 77,
+      "nonBlankLines": 78,
       "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.04
+      "structuralRiskScore": 11.06
     },
     {
       "path": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandValidator.cs",
@@ -33074,11 +33098,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/DeleteMenstrualEpisode/DeleteMenstrualEpisodeCommandHandler.cs",
-      "nonBlankLines": 70,
+      "nonBlankLines": 71,
       "decisionPoints": 7,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.9
+      "structuralRiskScore": 13.92
     },
     {
       "path": "Modules/Cycles/Application/Commands/DeleteMenstrualEpisode/DeleteMenstrualEpisodeCommandValidator.cs",
@@ -33098,11 +33122,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpdateCycleConsent/UpdateCycleConsentCommandHandler.cs",
-      "nonBlankLines": 63,
+      "nonBlankLines": 64,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.26
+      "structuralRiskScore": 9.28
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpdateCycleConsent/UpdateCycleConsentCommandValidator.cs",
@@ -33122,11 +33146,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpdateCycleSettings/UpdateCycleSettingsCommandHandler.cs",
-      "nonBlankLines": 65,
+      "nonBlankLines": 66,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.8
+      "structuralRiskScore": 7.82
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpdateCycleSettings/UpdateCycleSettingsCommandValidator.cs",
@@ -33146,11 +33170,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpdateMenstrualEpisode/UpdateMenstrualEpisodeCommandHandler.cs",
-      "nonBlankLines": 76,
+      "nonBlankLines": 77,
       "decisionPoints": 8,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.52
+      "structuralRiskScore": 15.54
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpdateMenstrualEpisode/UpdateMenstrualEpisodeCommandValidator.cs",
@@ -33194,11 +33218,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpsertCycleDay/UpsertCycleDayCommandHandler.cs",
-      "nonBlankLines": 115,
+      "nonBlankLines": 116,
       "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.8
+      "structuralRiskScore": 20.82
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpsertCycleDay/UpsertCycleDayCommandValidator.cs",
@@ -33218,11 +33242,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpsertCycleFactor/UpsertCycleFactorCommandHandler.cs",
-      "nonBlankLines": 72,
+      "nonBlankLines": 73,
       "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.44
+      "structuralRiskScore": 18.46
     },
     {
       "path": "Modules/Cycles/Application/Commands/UpsertCycleFactor/UpsertCycleFactorCommandValidator.cs",
@@ -33266,11 +33290,11 @@
     },
     {
       "path": "Modules/Cycles/Application/Queries/GetCurrentCycle/GetCurrentCycleQueryHandler.cs",
-      "nonBlankLines": 33,
+      "nonBlankLines": 34,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.66
+      "structuralRiskScore": 5.68
     },
     {
       "path": "Modules/Cycles/Application/Queries/GetCycleNutritionSummary/CycleNutritionSummaryCalculator.cs",
@@ -34514,11 +34538,11 @@
     },
     {
       "path": "Modules/Dashboard/Application/DependencyInjection.cs",
-      "nonBlankLines": 30,
+      "nonBlankLines": 28,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.6
+      "structuralRiskScore": 0.56
     },
     {
       "path": "Modules/Dashboard/Application/Internal/UtcDateNormalizer.cs",
@@ -34618,11 +34642,11 @@
     },
     {
       "path": "Modules/Dashboard/Application/Services/DashboardMealsMapper.cs",
-      "nonBlankLines": 121,
-      "decisionPoints": 6,
+      "nonBlankLines": 102,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.42
+      "structuralRiskScore": 2.04
     },
     {
       "path": "Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs",
@@ -34674,11 +34698,11 @@
     },
     {
       "path": "Modules/Dashboard/Application/Services/DashboardUserContextService.cs",
-      "nonBlankLines": 40,
+      "nonBlankLines": 41,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.8
+      "structuralRiskScore": 0.82
     },
     {
       "path": "Modules/Dashboard/Application/Services/IDashboardSectionDataLoader.cs",
@@ -34695,22 +34719,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.16
-    },
-    {
-      "path": "Modules/Dashboard/Application/Services/MediatorDashboardMealsReadService.cs",
-      "nonBlankLines": 123,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.96
-    },
-    {
-      "path": "Modules/Dashboard/Application/Services/RepositoryDashboardBodyReadService.cs",
-      "nonBlankLines": 59,
-      "decisionPoints": 6,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.18
     },
     {
       "path": "Modules/Dashboard/Contracts/Models/DailyCaloriesModel.cs",
@@ -35041,20 +35049,12 @@
       "structuralRiskScore": 0.62
     },
     {
-      "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationRepository.cs",
-      "nonBlankLines": 5,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
-    },
-    {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationWriteRepository.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 27,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.52
+      "structuralRiskScore": 0.54
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationBulkDispatchLookupRepository.cs",
@@ -35089,20 +35089,12 @@
       "structuralRiskScore": 0.42
     },
     {
-      "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationCommentRepository.cs",
-      "nonBlankLines": 3,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
-    },
-    {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationCommentWriteRepository.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationReadModelRepository.cs",
@@ -35119,14 +35111,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.4
-    },
-    {
-      "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationRepository.cs",
-      "nonBlankLines": 5,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationTemplateReadModelRepository.cs",
@@ -35154,11 +35138,11 @@
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IRecommendationWriteRepository.cs",
-      "nonBlankLines": 11,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.22
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalDailyCaloriesReadModel.cs",
@@ -35346,11 +35330,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs",
-      "nonBlankLines": 88,
+      "nonBlankLines": 89,
       "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.76
+      "structuralRiskScore": 18.78
     },
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandValidator.cs",
@@ -35370,11 +35354,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitationForCurrentUser/AcceptInvitationForCurrentUserCommandHandler.cs",
-      "nonBlankLines": 76,
+      "nonBlankLines": 77,
       "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.52
+      "structuralRiskScore": 18.54
     },
     {
       "path": "Modules/Dietologist/Application/Commands/BulkCreateRecommendations/BulkCreateRecommendationsCommand.cs",
@@ -35498,11 +35482,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandHandler.cs",
-      "nonBlankLines": 114,
+      "nonBlankLines": 115,
       "decisionPoints": 8,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.28
+      "structuralRiskScore": 16.3
     },
     {
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandValidator.cs",
@@ -35690,11 +35674,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Common/DietologistNotificationFactory.cs",
-      "nonBlankLines": 39,
+      "nonBlankLines": 28,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.28
+      "structuralRiskScore": 2.06
     },
     {
       "path": "Modules/Dietologist/Application/Common/DietologistNotificationPostCommitActions.cs",
@@ -36186,19 +36170,19 @@
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistInvitationReadService.cs",
-      "nonBlankLines": 90,
+      "nonBlankLines": 91,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.3
+      "structuralRiskScore": 9.32
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistUserContextService.cs",
-      "nonBlankLines": 41,
+      "nonBlankLines": 42,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.32
+      "structuralRiskScore": 2.34
     },
     {
       "path": "Modules/Dietologist/Contracts/Commands/SendClientTaskReminders/SendClientTaskRemindersCommand.cs",
@@ -36386,11 +36370,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/ModuleRegistration.cs",
-      "nonBlankLines": 42,
+      "nonBlankLines": 41,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.84
+      "structuralRiskScore": 0.82
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistDbContext.cs",
@@ -36410,11 +36394,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistInvitationRepository.cs",
-      "nonBlankLines": 161,
+      "nonBlankLines": 128,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 28.72
+      "structuralRiskScore": 28.06
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs",
@@ -36450,19 +36434,19 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationCommentRepository.cs",
-      "nonBlankLines": 25,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.5
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationRepository.cs",
-      "nonBlankLines": 54,
+      "nonBlankLines": 48,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.58
+      "structuralRiskScore": 5.46
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/Recommendations/RecommendationTemplateRepository.cs",
@@ -37154,11 +37138,11 @@
     },
     {
       "path": "Modules/Exercises/Application/AssemblyInfo.cs",
-      "nonBlankLines": 3,
+      "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommand.cs",
@@ -37546,11 +37530,11 @@
     },
     {
       "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
-      "nonBlankLines": 29,
+      "nonBlankLines": 30,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.58
+      "structuralRiskScore": 8.6
     },
     {
       "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommand.cs",
@@ -37562,11 +37546,11 @@
     },
     {
       "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 49,
       "decisionPoints": 6,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.96
+      "structuralRiskScore": 11.98
     },
     {
       "path": "Modules/Export/Application/DependencyInjection.cs",
@@ -37634,11 +37618,11 @@
     },
     {
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "nonBlankLines": 36,
+      "nonBlankLines": 37,
       "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.22
+      "structuralRiskScore": 10.24
     },
     {
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryValidator.cs",
@@ -37706,11 +37690,11 @@
     },
     {
       "path": "Modules/Export/Application/Queries/ExportPersonalData/ExportPersonalDataQueryHandler.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 25,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.98
+      "structuralRiskScore": 7
     },
     {
       "path": "Modules/Export/Application/Services/CsvFieldEscaper.cs",
@@ -37730,11 +37714,11 @@
     },
     {
       "path": "Modules/Export/Application/Services/CycleExportConfirmation.cs",
-      "nonBlankLines": 35,
+      "nonBlankLines": 36,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.7
+      "structuralRiskScore": 9.72
     },
     {
       "path": "Modules/Export/Application/Services/CycleExportSource.cs",
@@ -37938,11 +37922,11 @@
     },
     {
       "path": "Modules/Export/Presentation/Controllers/ExportController.cs",
-      "nonBlankLines": 89,
+      "nonBlankLines": 87,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.28
+      "structuralRiskScore": 5.24
     },
     {
       "path": "Modules/Export/Presentation/ExportRequestLimits.cs",
@@ -40874,11 +40858,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "nonBlankLines": 101,
+      "nonBlankLines": 102,
       "decisionPoints": 7,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.52
+      "structuralRiskScore": 14.54
     },
     {
       "path": "Modules/Gamification/Application/Services/AchievementAwardService.cs",
@@ -41210,11 +41194,11 @@
     },
     {
       "path": "Modules/Hydration/Application.Abstractions/Common/IHydrationIntervalReadModelRepository.cs",
-      "nonBlankLines": 5,
+      "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Hydration/Application.Abstractions/Common/IHydrationOperationReceiptRepository.cs",
@@ -41242,11 +41226,11 @@
     },
     {
       "path": "Modules/Hydration/Application/AssemblyInfo.cs",
-      "nonBlankLines": 3,
+      "nonBlankLines": 2,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
+      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommand.cs",
@@ -41386,11 +41370,11 @@
     },
     {
       "path": "Modules/Hydration/Application/Queries/GetHydrationDailyTotal/GetHydrationDailyTotalQueryHandler.cs",
-      "nonBlankLines": 44,
+      "nonBlankLines": 45,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.38
+      "structuralRiskScore": 7.4
     },
     {
       "path": "Modules/Hydration/Application/Queries/GetHydrationDailyTotal/GetHydrationDailyTotalQueryValidator.cs",
@@ -41423,6 +41407,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 3.78
+    },
+    {
+      "path": "Modules/Hydration/Application/Queries/ReadHydrationByDay/ReadHydrationByDayQueryHandler.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.2
     },
     {
       "path": "Modules/Hydration/Application/Queries/ReadHydrationDailyTotal/ReadHydrationDailyTotalQueryHandler.cs",
@@ -41487,6 +41479,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Hydration/Contracts/Queries/ReadHydrationByDay/ReadHydrationByDayQuery.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Hydration/Contracts/Queries/ReadHydrationDailyTotal/ReadHydrationDailyTotalQuery.cs",
@@ -41594,11 +41594,11 @@
     },
     {
       "path": "Modules/Hydration/Infrastructure/Persistence/HydrationIntervalReadService.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 5,
+      "nonBlankLines": 22,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.78
+      "structuralRiskScore": 10.94
     },
     {
       "path": "Modules/Hydration/Infrastructure/Persistence/HydrationOperationReceiptRepository.cs",
@@ -46770,11 +46770,11 @@
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanCompositionReader.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 13,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/IMealPlanReadModelRepository.cs",
@@ -46810,19 +46810,11 @@
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanErrors.cs",
-      "nonBlankLines": 36,
+      "nonBlankLines": 37,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.72
-    },
-    {
-      "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Common/MealPlanIngredientBudget.cs",
-      "nonBlankLines": 14,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.78
+      "structuralRiskScore": 0.74
     },
     {
       "path": "Modules/MealPlanning/Application.Abstractions/MealPlans/Models/CatalogRecipeReadModel.cs",
@@ -47042,11 +47034,11 @@
     },
     {
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs",
-      "nonBlankLines": 172,
-      "decisionPoints": 15,
+      "nonBlankLines": 61,
+      "decisionPoints": 7,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.94
+      "structuralRiskScore": 13.72
     },
     {
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandValidator.cs",
@@ -47082,11 +47074,11 @@
     },
     {
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs",
-      "nonBlankLines": 120,
-      "decisionPoints": 24,
+      "nonBlankLines": 89,
+      "decisionPoints": 17,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 40.4
+      "structuralRiskScore": 29.28
     },
     {
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandValidator.cs",
@@ -47369,6 +47361,14 @@
       "structuralRiskScore": 0.26
     },
     {
+      "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientAggregation.cs",
+      "nonBlankLines": 77,
+      "decisionPoints": 16,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 25.54
+    },
+    {
       "path": "Modules/MealPlanning/Application/ShoppingLists/Common/ShoppingListIngredientKey.cs",
       "nonBlankLines": 8,
       "decisionPoints": 1,
@@ -47601,6 +47601,22 @@
       "structuralRiskScore": 5.44
     },
     {
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientBudget.cs",
+      "nonBlankLines": 15,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.8
+    },
+    {
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanIngredientGraph.cs",
+      "nonBlankLines": 117,
+      "decisionPoints": 22,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 35.34
+    },
+    {
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanMeal.cs",
       "nonBlankLines": 48,
       "decisionPoints": 5,
@@ -47610,11 +47626,19 @@
     },
     {
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeIngredientSnapshot.cs",
-      "nonBlankLines": 13,
+      "nonBlankLines": 16,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.82
+    },
+    {
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeNode.cs",
+      "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/MealPlanning/Domain/Entities/MealPlans/MealPlanRecipeSnapshot.cs",
@@ -47623,6 +47647,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.3
+    },
+    {
+      "path": "Modules/MealPlanning/Domain/Entities/MealPlans/NestedRecipeServing.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/MealPlanning/Domain/Entities/Shopping/ShoppingList.cs",
@@ -48113,6 +48145,14 @@
       "structuralRiskScore": 0.36
     },
     {
+      "path": "Modules/Meals/Application.Abstractions/Common/IMealNutritionByDayReader.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
+    },
+    {
       "path": "Modules/Meals/Application.Abstractions/Common/IMealProjectionReadRepository.cs",
       "nonBlankLines": 34,
       "decisionPoints": 0,
@@ -48530,11 +48570,11 @@
     },
     {
       "path": "Modules/Meals/Application/Mappings/MealMappings.cs",
-      "nonBlankLines": 146,
-      "decisionPoints": 7,
+      "nonBlankLines": 116,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.42
+      "structuralRiskScore": 3.82
     },
     {
       "path": "Modules/Meals/Application/Models/MealOverviewModel.cs",
@@ -48594,11 +48634,11 @@
     },
     {
       "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs",
-      "nonBlankLines": 121,
+      "nonBlankLines": 122,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.92
+      "structuralRiskScore": 8.94
     },
     {
       "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryValidator.cs",
@@ -48631,6 +48671,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 2.16
+    },
+    {
+      "path": "Modules/Meals/Application/Queries/ReadMealNutritionByDay/ReadMealNutritionByDayQueryHandler.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.24
     },
     {
       "path": "Modules/Meals/Application/Queries/ReadMealNutritionStatistics/ReadMealNutritionStatisticsQueryHandler.cs",
@@ -48801,6 +48849,14 @@
       "structuralRiskScore": 0.22
     },
     {
+      "path": "Modules/Meals/Contracts/Common/MealRecognitionOperationKey.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
       "path": "Modules/Meals/Contracts/Models/MealAiItemProjectionReadModel.cs",
       "nonBlankLines": 17,
       "decisionPoints": 0,
@@ -48823,6 +48879,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Meals/Contracts/Models/MealDayNutrition.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Meals/Contracts/Models/MealItemDisplayReadModel.cs",
@@ -48879,6 +48943,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Meals/Contracts/Queries/ReadMealNutritionByDay/ReadMealNutritionByDayQuery.cs",
+      "nonBlankLines": 9,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/Meals/Contracts/Queries/ReadMealNutritionStatistics/ReadMealNutritionStatisticsQuery.cs",
@@ -49090,19 +49162,19 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
-      "nonBlankLines": 48,
+      "nonBlankLines": 50,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.46
+      "structuralRiskScore": 2.5
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/EfMealRecognitionTransactionRunner.cs",
-      "nonBlankLines": 60,
+      "nonBlankLines": 62,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.7
+      "structuralRiskScore": 11.74
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDailyCalorieReadService.cs",
@@ -49111,6 +49183,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.26
+    },
+    {
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealDaySummaryProjection.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionByDayReader.cs",
+      "nonBlankLines": 29,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.08
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealNutritionStatisticsReadService.cs",
@@ -49130,11 +49218,11 @@
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/Meals/MealRepository.cs",
-      "nonBlankLines": 532,
+      "nonBlankLines": 530,
       "decisionPoints": 83,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 135.14
+      "structuralRiskScore": 135.1
     },
     {
       "path": "Modules/Meals/Infrastructure/Persistence/MealsDbContext.cs",
@@ -49457,6 +49545,14 @@
       "structuralRiskScore": 5.32
     },
     {
+      "path": "Modules/Meals/Service.Contracts/Models/MealModelFactory.cs",
+      "nonBlankLines": 75,
+      "decisionPoints": 6,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 10.5
+    },
+    {
       "path": "Modules/Meals/Service.Contracts/Queries/GetMeals/GetMealsQuery.cs",
       "nonBlankLines": 16,
       "decisionPoints": 0,
@@ -49482,11 +49578,11 @@
     },
     {
       "path": "Modules/Notifications/Application.Abstractions/Common/INotificationReadModelRepository.cs",
-      "nonBlankLines": 16,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.32
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Notifications/Application.Abstractions/Common/INotificationReadRepository.cs",
@@ -49914,11 +50010,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandHandler.cs",
-      "nonBlankLines": 54,
+      "nonBlankLines": 55,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.08
+      "structuralRiskScore": 6.1
     },
     {
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandValidator.cs",
@@ -49986,11 +50082,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Common/NotificationUserContext.cs",
-      "nonBlankLines": 3,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.06
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Notifications/Application/Common/WebPushEndpointHost.cs",
@@ -50082,11 +50178,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Queries/GetNotificationPreferences/GetNotificationPreferencesQueryHandler.cs",
-      "nonBlankLines": 32,
+      "nonBlankLines": 33,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.64
+      "structuralRiskScore": 5.66
     },
     {
       "path": "Modules/Notifications/Application/Queries/GetNotificationPreferences/GetNotificationPreferencesQueryValidator.cs",
@@ -50130,11 +50226,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Queries/GetNotifications/GetNotificationsQueryHandler.cs",
-      "nonBlankLines": 47,
+      "nonBlankLines": 36,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.94
+      "structuralRiskScore": 5.72
     },
     {
       "path": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQuery.cs",
@@ -50146,11 +50242,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQueryHandler.cs",
-      "nonBlankLines": 41,
-      "decisionPoints": 3,
+      "nonBlankLines": 30,
+      "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.32
+      "structuralRiskScore": 5.6
     },
     {
       "path": "Modules/Notifications/Application/Queries/GetWebPushConfiguration/GetWebPushConfigurationQuery.cs",
@@ -50186,11 +50282,11 @@
     },
     {
       "path": "Modules/Notifications/Application/Services/NotificationClientRefreshService.cs",
-      "nonBlankLines": 21,
-      "decisionPoints": 1,
+      "nonBlankLines": 28,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.92
+      "structuralRiskScore": 3.56
     },
     {
       "path": "Modules/Notifications/Application/Services/NotificationUserContextService.cs",
@@ -50514,11 +50610,11 @@
     },
     {
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationRepository.cs",
-      "nonBlankLines": 136,
-      "decisionPoints": 23,
+      "nonBlankLines": 133,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 37.22
+      "structuralRiskScore": 35.66
     },
     {
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutbox.cs",
@@ -53034,11 +53130,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs",
-      "nonBlankLines": 111,
+      "nonBlankLines": 112,
       "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.72
+      "structuralRiskScore": 20.74
     },
     {
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandValidator.cs",
@@ -54746,11 +54842,11 @@
     },
     {
       "path": "Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs",
-      "nonBlankLines": 74,
-      "decisionPoints": 11,
+      "nonBlankLines": 73,
+      "decisionPoints": 10,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.98
+      "structuralRiskScore": 18.46
     },
     {
       "path": "Modules/Statistics/Application/Queries/GetStatistics/GetStatisticsQuery.cs",
@@ -54962,11 +55058,11 @@
     },
     {
       "path": "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs",
-      "nonBlankLines": 144,
+      "nonBlankLines": 145,
       "decisionPoints": 14,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.88
+      "structuralRiskScore": 25.9
     },
     {
       "path": "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryValidator.cs",
@@ -55665,6 +55761,30 @@
       "structuralRiskScore": 0.14
     },
     {
+      "path": "Modules/Users/Access.Contracts/Common/CurrentUserAccessResolver.cs",
+      "nonBlankLines": 32,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.14
+    },
+    {
+      "path": "Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Users/Access.Contracts/Common/Validation/UserIdParser.cs",
+      "nonBlankLines": 20,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.9
+    },
+    {
       "path": "Modules/Users/Application.Abstractions/Common/IUserActivityRepository.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -55674,19 +55794,11 @@
     },
     {
       "path": "Modules/Users/Application.Abstractions/Common/IUserAdminReadModelRepository.cs",
-      "nonBlankLines": 22,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.44
-    },
-    {
-      "path": "Modules/Users/Application.Abstractions/Common/IUserAdminReadRepository.cs",
-      "nonBlankLines": 20,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.4
+      "structuralRiskScore": 0.24
     },
     {
       "path": "Modules/Users/Application.Abstractions/Common/IUserBillingProfileReadModelRepository.cs",
@@ -55826,11 +55938,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/ChangePassword/ChangePasswordCommandHandler.cs",
-      "nonBlankLines": 43,
+      "nonBlankLines": 44,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.86
+      "structuralRiskScore": 8.88
     },
     {
       "path": "Modules/Users/Application/Commands/ChangePassword/ChangePasswordCommandValidator.cs",
@@ -55850,11 +55962,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/CreateUserByAdministrator/CreateUserByAdministratorCommandHandler.cs",
-      "nonBlankLines": 71,
+      "nonBlankLines": 66,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.42
+      "structuralRiskScore": 9.32
     },
     {
       "path": "Modules/Users/Application/Commands/DeleteUser/DeleteUserCommand.cs",
@@ -55866,11 +55978,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/DeleteUser/DeleteUserCommandHandler.cs",
-      "nonBlankLines": 37,
+      "nonBlankLines": 38,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.74
+      "structuralRiskScore": 5.76
     },
     {
       "path": "Modules/Users/Application/Commands/DeleteUser/DeleteUserCommandValidator.cs",
@@ -55962,11 +56074,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/SetPassword/SetPasswordCommandHandler.cs",
-      "nonBlankLines": 42,
+      "nonBlankLines": 43,
       "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.34
+      "structuralRiskScore": 10.36
     },
     {
       "path": "Modules/Users/Application/Commands/SetPassword/SetPasswordCommandValidator.cs",
@@ -55994,11 +56106,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/StartUserPremiumTrial/StartUserPremiumTrialCommandHandler.cs",
-      "nonBlankLines": 54,
+      "nonBlankLines": 55,
       "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.58
+      "structuralRiskScore": 16.6
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateDesiredWaist/UpdateDesiredWaistCommand.cs",
@@ -56010,11 +56122,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateDesiredWaist/UpdateDesiredWaistCommandHandler.cs",
-      "nonBlankLines": 52,
+      "nonBlankLines": 53,
       "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.54
+      "structuralRiskScore": 10.56
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateDesiredWaist/UpdateDesiredWaistCommandValidator.cs",
@@ -56034,11 +56146,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateDesiredWeight/UpdateDesiredWeightCommandHandler.cs",
-      "nonBlankLines": 52,
+      "nonBlankLines": 53,
       "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.54
+      "structuralRiskScore": 10.56
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateDesiredWeight/UpdateDesiredWeightCommandValidator.cs",
@@ -56058,11 +56170,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommandHandler.cs",
-      "nonBlankLines": 83,
+      "nonBlankLines": 84,
       "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.16
+      "structuralRiskScore": 20.18
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommandValidator.cs",
@@ -56098,11 +56210,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "nonBlankLines": 234,
+      "nonBlankLines": 235,
       "decisionPoints": 40,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 66.68
+      "structuralRiskScore": 66.7
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandValidator.cs",
@@ -56138,11 +56250,11 @@
     },
     {
       "path": "Modules/Users/Application/Commands/UpdateUserByAdministrator/UpdateUserByAdministratorCommandHandler.cs",
-      "nonBlankLines": 156,
+      "nonBlankLines": 151,
       "decisionPoints": 32,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 53.12
+      "structuralRiskScore": 53.02
     },
     {
       "path": "Modules/Users/Application/Common/BodyGoalAccess.cs",
@@ -56353,14 +56465,6 @@
       "structuralRiskScore": 3.78
     },
     {
-      "path": "Modules/Users/Application/Queries/GetFilteredUsersForAdministration/GetFilteredUsersForAdministrationQueryHandler.cs",
-      "nonBlankLines": 16,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.32
-    },
-    {
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQuery.cs",
       "nonBlankLines": 5,
       "decisionPoints": 0,
@@ -56370,11 +56474,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryHandler.cs",
-      "nonBlankLines": 47,
+      "nonBlankLines": 48,
       "decisionPoints": 4,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.94
+      "structuralRiskScore": 8.96
     },
     {
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryValidator.cs",
@@ -56490,11 +56594,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetUserPrivacy/GetUserPrivacyQueryHandler.cs",
-      "nonBlankLines": 15,
+      "nonBlankLines": 16,
       "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.8
+      "structuralRiskScore": 3.82
     },
     {
       "path": "Modules/Users/Application/Queries/GetUserRegistrationTime/GetUserRegistrationTimeQueryHandler.cs",
@@ -56503,14 +56607,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 2.18
-    },
-    {
-      "path": "Modules/Users/Application/Queries/GetUsersForAdministration/GetUsersForAdministrationQueryHandler.cs",
-      "nonBlankLines": 15,
-      "decisionPoints": 0,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.3
     },
     {
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistory/GetWaistGoalHistoryQuery.cs",
@@ -56538,11 +56634,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistoryPage/GetWaistGoalHistoryPageQueryHandler.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 27,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.02
+      "structuralRiskScore": 7.04
     },
     {
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistory/GetWeightGoalHistoryQuery.cs",
@@ -56570,11 +56666,11 @@
     },
     {
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistoryPage/GetWeightGoalHistoryPageQueryHandler.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 27,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.02
+      "structuralRiskScore": 7.04
     },
     {
       "path": "Modules/Users/Application/Services/UserAuthenticationIdentityService.EmailCode.cs",
@@ -56743,22 +56839,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.14
-    },
-    {
-      "path": "Modules/Users/Contracts/Common/CurrentUserAccessResolver.cs",
-      "nonBlankLines": 32,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.14
-    },
-    {
-      "path": "Modules/Users/Contracts/Common/ICurrentUserAccessService.cs",
-      "nonBlankLines": 6,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Users/Contracts/Common/IDietologistRoleGrant.cs",
@@ -57202,11 +57282,19 @@
     },
     {
       "path": "Modules/Users/Contracts/Common/UserAdministrationFilter.cs",
-      "nonBlankLines": 13,
+      "nonBlankLines": 11,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.22
+    },
+    {
+      "path": "Modules/Users/Contracts/Common/UserAdministrationRoles.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 1.7
     },
     {
       "path": "Modules/Users/Contracts/Common/UserAdministrationSort.cs",
@@ -57239,14 +57327,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 5.86
-    },
-    {
-      "path": "Modules/Users/Contracts/Common/Validation/UserIdParser.cs",
-      "nonBlankLines": 20,
-      "decisionPoints": 1,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.9
     },
     {
       "path": "Modules/Users/Contracts/Models/DashboardLayoutModel.cs",
@@ -57354,11 +57434,11 @@
     },
     {
       "path": "Modules/Users/Contracts/Models/UserBillingProfileModel.cs",
-      "nonBlankLines": 19,
+      "nonBlankLines": 20,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.38
+      "structuralRiskScore": 3.4
     },
     {
       "path": "Modules/Users/Contracts/Models/UserCalendarProfileModel.cs",
@@ -57665,14 +57745,6 @@
       "structuralRiskScore": 0.12
     },
     {
-      "path": "Modules/Users/Contracts/Queries/GetFilteredUsersForAdministration/GetFilteredUsersForAdministrationQuery.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
       "path": "Modules/Users/Contracts/Queries/GetUserAdministrationState/GetUserAdministrationStateQuery.cs",
       "nonBlankLines": 6,
       "decisionPoints": 0,
@@ -57727,14 +57799,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.08
-    },
-    {
-      "path": "Modules/Users/Contracts/Queries/GetUsersForAdministration/GetUsersForAdministrationQuery.cs",
-      "nonBlankLines": 9,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/Users/Domain.Contracts/Enums/ActivityLevel.cs",
@@ -58434,11 +58498,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserAdministrationReadRepository.cs",
-      "nonBlankLines": 180,
-      "decisionPoints": 20,
+      "nonBlankLines": 92,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 33.6
+      "structuralRiskScore": 25.84
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserBodyMetricHistoryReadService.cs",
@@ -58506,11 +58570,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileProjectionService.cs",
-      "nonBlankLines": 267,
+      "nonBlankLines": 268,
       "decisionPoints": 55,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 87.84
+      "structuralRiskScore": 87.86
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserProfileWriteGuardInterceptor.cs",
@@ -58690,11 +58754,11 @@
     },
     {
       "path": "Modules/Users/PersistenceModel/UserAdministrationQuery.cs",
-      "nonBlankLines": 134,
-      "decisionPoints": 21,
+      "nonBlankLines": 131,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 34.18
+      "structuralRiskScore": 32.62
     },
     {
       "path": "Modules/Users/PersistenceModel/UsersPersistenceModelRegistration.cs",
@@ -59218,11 +59282,11 @@
     },
     {
       "path": "Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandHandler.cs",
-      "nonBlankLines": 144,
+      "nonBlankLines": 145,
       "decisionPoints": 20,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 34.88
+      "structuralRiskScore": 34.9
     },
     {
       "path": "Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandValidator.cs",
@@ -59642,11 +59706,11 @@
     },
     {
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs",
-      "nonBlankLines": 130,
+      "nonBlankLines": 131,
       "decisionPoints": 11,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.1
+      "structuralRiskScore": 21.12
     },
     {
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs",
@@ -63113,6 +63177,14 @@
       "structuralRiskScore": 16.16
     },
     {
+      "path": "Shared/FoodDiary.Application.Contracts/Common/Validation/LocalDayIntervals.cs",
+      "nonBlankLines": 40,
+      "decisionPoints": 9,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 14.3
+    },
+    {
       "path": "Shared/FoodDiary.Application.Contracts/Common/Validation/PaginationPolicy.cs",
       "nonBlankLines": 35,
       "decisionPoints": 2,
@@ -64451,7 +64523,7 @@
       "name": "AcceptInvitationCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.AcceptInvitationCommandTests.cs",
@@ -64465,7 +64537,7 @@
       "name": "AcceptInvitationForCurrentUserCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitationForCurrentUser/AcceptInvitationForCurrentUserCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.AcceptInvitationCommandTests.cs",
@@ -64715,7 +64787,7 @@
       "name": "ChangePasswordCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/ChangePassword/ChangePasswordCommandHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.ResetRevocation.cs",
@@ -64861,7 +64933,7 @@
       "name": "ClearCycleDayCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/ClearCycleDay/ClearCycleDayCommandHandler.cs",
-      "line": 16,
+      "line": 17,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.DayCommands.cs"
@@ -64934,7 +65006,7 @@
       "name": "ConfirmCycleExportCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs"
@@ -64974,7 +65046,7 @@
       "name": "ConfirmPeriodStartCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/ConfirmPeriodStart/ConfirmPeriodStartCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.ConsentAndConfirmation.cs",
@@ -65130,7 +65202,7 @@
       "name": "CreateCycleCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/CreateCycle/CreateCycleCommandHandler.cs",
-      "line": 16,
+      "line": 17,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs"
@@ -65262,7 +65334,7 @@
       "name": "CreateRecipeCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeCommandHandler.cs",
-      "line": 21,
+      "line": 22,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/CentralRelocated/RecipesFeatureTests.CreateCommandTests.cs",
@@ -65305,7 +65377,7 @@
       "name": "CreateRecommendationCommentCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/RecommendationCommentHandlerTests.cs"
@@ -65341,7 +65413,7 @@
       "name": "CreateUserByAdministratorCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/CreateUserByAdministrator/CreateUserByAdministratorCommandHandler.cs",
-      "line": 20,
+      "line": 19,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.cs",
@@ -65547,7 +65619,7 @@
       "name": "DeleteMenstrualEpisodeCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/DeleteMenstrualEpisode/DeleteMenstrualEpisodeCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.EpisodeCommands.cs",
@@ -65615,7 +65687,7 @@
       "name": "DeleteUserCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/DeleteUser/DeleteUserCommandHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -65849,7 +65921,7 @@
       "name": "GenerateShoppingListCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/GenerateShoppingList/GenerateShoppingListCommandHandler.cs",
-      "line": 19,
+      "line": 14,
       "testReferenceCount": 11,
       "testReferences": [
         "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/MealPlansFeatureTests.PrivateIngredientUnits.cs",
@@ -65862,7 +65934,7 @@
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MealPlanRecipePrivacyIntegrationTests.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/ShoppingListRevisionPersistenceIntegrationTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/WriteBoundaryTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -66698,7 +66770,7 @@
       "name": "RequestCycleExportCodeCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Export/Application/Commands/RequestCycleExportCode/RequestCycleExportCodeCommandHandler.cs",
-      "line": 13,
+      "line": 14,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportConfirmationTests.cs"
@@ -66909,15 +66981,14 @@
       "name": "SaveCatalogMealPlanCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs",
-      "line": 20,
-      "testReferenceCount": 6,
+      "line": 19,
+      "testReferenceCount": 5,
       "testReferences": [
         "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/CatalogMealPlanBoundaryTests.cs",
         "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/MealPlans/SaveCatalogMealPlanTests.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MealPlanRecipePrivacyIntegrationTests.CatalogCapacity.cs",
         "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MealPlanRecipePrivacyIntegrationTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/WriteBoundaryTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -67143,7 +67214,7 @@
       "name": "SetPasswordCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/SetPassword/SetPasswordCommandHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.ResetRevocation.cs",
@@ -67326,7 +67397,7 @@
       "name": "SyncWearableDataCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandHandler.cs",
-      "line": 15,
+      "line": 16,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/Wearables/tests/FoodDiary.Modules.Wearables.Application.Tests/WearablesFeatureTests.ConnectionLifecycle.cs",
@@ -67541,7 +67612,7 @@
       "name": "UpdateCycleConsentCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/UpdateCycleConsent/UpdateCycleConsentCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.ConsentAndConfirmation.cs"
@@ -67553,7 +67624,7 @@
       "name": "UpdateCycleSettingsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/UpdateCycleSettings/UpdateCycleSettingsCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.SettingsCommands.cs"
@@ -67578,7 +67649,7 @@
       "name": "UpdateDesiredWaistCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateDesiredWaist/UpdateDesiredWaistCommandHandler.cs",
-      "line": 13,
+      "line": 14,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.DesiredGoalIdempotency.cs",
@@ -67592,7 +67663,7 @@
       "name": "UpdateDesiredWeightCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateDesiredWeight/UpdateDesiredWeightCommandHandler.cs",
-      "line": 13,
+      "line": 14,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.DesiredGoalIdempotency.cs",
@@ -67643,7 +67714,7 @@
       "name": "UpdateGoalsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateGoals/UpdateGoalsCommandHandler.cs",
-      "line": 15,
+      "line": 16,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.DesiredGoalIdempotency.cs",
@@ -67701,7 +67772,7 @@
       "name": "UpdateMenstrualEpisodeCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/UpdateMenstrualEpisode/UpdateMenstrualEpisodeCommandHandler.cs",
-      "line": 17,
+      "line": 18,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.EpisodeCommands.cs",
@@ -67714,7 +67785,7 @@
       "name": "UpdateNotificationPreferencesCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Notifications/Application/Commands/UpdateNotificationPreferences/UpdateNotificationPreferencesCommandHandler.cs",
-      "line": 14,
+      "line": 15,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Preferences.cs",
@@ -67848,7 +67919,7 @@
       "name": "UpdateUserCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Users/Application/Commands/UpdateUser/UpdateUserCommandHandler.cs",
-      "line": 19,
+      "line": 20,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UpdateUserCommandHandlerTests.cs",
@@ -67930,7 +68001,7 @@
       "name": "UpsertCycleDayCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/UpsertCycleDay/UpsertCycleDayCommandHandler.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.DayCommands.cs",
@@ -67943,7 +68014,7 @@
       "name": "UpsertCycleFactorCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Cycles/Application/Commands/UpsertCycleFactor/UpsertCycleFactorCommandHandler.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.FactorCommands.cs",
@@ -69989,7 +70060,7 @@
       "name": "ExportCycleQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportCycle/ExportCycleQueryHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/CycleExportFailureTests.cs",
@@ -70015,7 +70086,7 @@
       "name": "ExportPersonalDataQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportPersonalData/ExportPersonalDataQueryHandler.cs",
-      "line": 10,
+      "line": 11,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/PersonalDataExportTests.cs"
@@ -70536,7 +70607,7 @@
       "name": "GetAdminUserQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs",
-      "line": 19,
+      "line": 14,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
@@ -70788,7 +70859,7 @@
       "name": "GetCurrentCycleQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Cycles/Application/Queries/GetCurrentCycle/GetCurrentCycleQueryHandler.cs",
-      "line": 14,
+      "line": 15,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/Cycles/tests/FoodDiary.Modules.Cycles.Application.Tests/CyclesFeatureTests.CreateAndRead.cs",
@@ -70945,7 +71016,7 @@
       "name": "GetDiaryStatisticsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs",
-      "line": 16,
+      "line": 18,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.DatedProfile.cs",
@@ -71197,20 +71268,6 @@
       "coveredThrough": []
     },
     {
-      "name": "GetFilteredUsersForAdministrationQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Users/Application/Queries/GetFilteredUsersForAdministration/GetFilteredUsersForAdministrationQueryHandler.cs",
-      "line": 9,
-      "testReferenceCount": 3,
-      "testReferences": [
-        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
-        "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserApplicationServiceDelegationTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
-      ],
-      "coverageKind": "direct-symbol-reference",
-      "coveredThrough": []
-    },
-    {
       "name": "GetFoodRecognitionQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Ai/Application/Queries/GetFoodRecognition/GetFoodRecognitionQueryHandler.cs",
@@ -71224,7 +71281,7 @@
       "name": "GetGamificationQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "line": 21,
+      "line": 22,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.AchievementCalendars.cs",
@@ -71240,7 +71297,7 @@
       "name": "GetHydrationDailyTotalQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Hydration/Application/Queries/GetHydrationDailyTotal/GetHydrationDailyTotalQueryHandler.cs",
-      "line": 13,
+      "line": 14,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
@@ -71550,7 +71607,7 @@
       "name": "GetMealsOverviewQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs",
-      "line": 26,
+      "line": 27,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/MealsFeatureTests.DaySummaryTests.cs",
@@ -71659,7 +71716,7 @@
       "name": "GetNotificationPreferencesQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Notifications/Application/Queries/GetNotificationPreferences/GetNotificationPreferencesQueryHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Preferences.cs",
@@ -71684,7 +71741,7 @@
       "name": "GetNotificationsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Notifications/Application/Queries/GetNotifications/GetNotificationsQueryHandler.cs",
-      "line": 14,
+      "line": 13,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Queries.cs",
@@ -71773,7 +71830,7 @@
       "name": "GetProfileOverviewQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetProfileOverview/GetProfileOverviewQueryHandler.cs",
-      "line": 10,
+      "line": 11,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UsersFeatureTests.cs",
@@ -72032,7 +72089,7 @@
       "name": "GetTdeeInsightQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs",
-      "line": 23,
+      "line": 24,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeFeatureTests.cs",
@@ -72057,7 +72114,7 @@
       "name": "GetUnreadCountQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQueryHandler.cs",
-      "line": 11,
+      "line": 10,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Queries.cs",
@@ -72197,7 +72254,7 @@
       "name": "GetUserPrivacyQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetUserPrivacy/GetUserPrivacyQueryHandler.cs",
-      "line": 9,
+      "line": 10,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/PrivacyConsentHandlerTests.cs"
@@ -72219,20 +72276,6 @@
       "coveredThrough": []
     },
     {
-      "name": "GetUsersForAdministrationQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Users/Application/Queries/GetUsersForAdministration/GetUsersForAdministrationQueryHandler.cs",
-      "line": 9,
-      "testReferenceCount": 3,
-      "testReferences": [
-        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
-        "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/UserApplicationServiceDelegationTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
-      ],
-      "coverageKind": "direct-symbol-reference",
-      "coveredThrough": []
-    },
-    {
       "name": "GetWaistEntriesQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/GetWaistEntries/GetWaistEntriesQueryHandler.cs",
@@ -72249,7 +72292,7 @@
       "name": "GetWaistGoalHistoryPageQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetWaistGoalHistoryPage/GetWaistGoalHistoryPageQueryHandler.cs",
-      "line": 12,
+      "line": 13,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/WaistGoalHistoryPageTests.cs"
@@ -72274,7 +72317,7 @@
       "name": "GetWaistHistoryPageSummaryQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/GetWaistHistoryPageSummary/GetWaistHistoryPageSummaryQueryHandler.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/HistoryPageSummaryHandlerTests.cs"
@@ -72364,7 +72407,7 @@
       "name": "GetWeeklyCheckInQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs",
-      "line": 22,
+      "line": 23,
       "testReferenceCount": 6,
       "testReferences": [
         "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/InvalidCalendarZoneTests.cs",
@@ -72407,7 +72450,7 @@
       "name": "GetWeightGoalHistoryPageQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Users/Application/Queries/GetWeightGoalHistoryPage/GetWeightGoalHistoryPageQueryHandler.cs",
-      "line": 12,
+      "line": 13,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/WeightGoalHistoryPageTests.cs"
@@ -72432,7 +72475,7 @@
       "name": "GetWeightHistoryPageSummaryQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/GetWeightHistoryPageSummary/GetWeightHistoryPageSummaryQueryHandler.cs",
-      "line": 18,
+      "line": 19,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/HistoryPageSummaryHandlerTests.cs"
@@ -72600,9 +72643,8 @@
       "role": "QueryHandler",
       "path": "Modules/Exercises/Application/Queries/ReadExerciseCalories/ReadExerciseCaloriesQueryHandler.cs",
       "line": 8,
-      "testReferenceCount": 4,
+      "testReferenceCount": 3,
       "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Modules/Exercises/tests/FoodDiary.Modules.Exercises.Application.Tests/ExercisesFeatureTests.cs",
         "Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeFeatureTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
@@ -72723,14 +72765,24 @@
       "coveredThrough": []
     },
     {
+      "name": "ReadHydrationByDayQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Hydration/Application/Queries/ReadHydrationByDay/ReadHydrationByDayQueryHandler.cs",
+      "line": 7,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "ReadHydrationDailyTotalQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Hydration/Application/Queries/ReadHydrationDailyTotal/ReadHydrationDailyTotalQueryHandler.cs",
       "line": 7,
-      "testReferenceCount": 5,
+      "testReferenceCount": 3,
       "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
@@ -72743,10 +72795,8 @@
       "role": "QueryHandler",
       "path": "Modules/Hydration/Application/Queries/ReadHydrationDailyTotals/ReadHydrationDailyTotalsQueryHandler.cs",
       "line": 7,
-      "testReferenceCount": 5,
+      "testReferenceCount": 3,
       "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
@@ -72759,10 +72809,8 @@
       "role": "QueryHandler",
       "path": "Modules/Hydration/Application/Queries/ReadHydrationEntries/ReadHydrationEntriesQueryHandler.cs",
       "line": 10,
-      "testReferenceCount": 5,
+      "testReferenceCount": 3,
       "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationFeatureTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
@@ -72869,6 +72917,18 @@
       "coveredThrough": []
     },
     {
+      "name": "ReadMealNutritionByDayQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Meals/Application/Queries/ReadMealNutritionByDay/ReadMealNutritionByDayQueryHandler.cs",
+      "line": 9,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "ReadMealNutritionStatisticsQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Meals/Application/Queries/ReadMealNutritionStatistics/ReadMealNutritionStatisticsQueryHandler.cs",
@@ -72912,10 +72972,8 @@
       "role": "QueryHandler",
       "path": "Modules/Hydration/Application/Queries/ReadRecentHydrationEntries/ReadRecentHydrationEntriesQueryHandler.cs",
       "line": 10,
-      "testReferenceCount": 3,
+      "testReferenceCount": 1,
       "testReferences": [
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/ReadRecentHydrationEntriesTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -72981,11 +73039,9 @@
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/ReadWaistEntries/ReadWaistEntriesQueryHandler.cs",
       "line": 11,
-      "testReferenceCount": 5,
+      "testReferenceCount": 3,
       "testReferences": [
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WaistEntries/WaistEntriesFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
@@ -72997,11 +73053,9 @@
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WaistEntries/Queries/ReadWaistSummaries/ReadWaistSummariesQueryHandler.cs",
       "line": 11,
-      "testReferenceCount": 5,
+      "testReferenceCount": 3,
       "testReferences": [
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WaistEntries/WaistEntriesFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
@@ -73013,11 +73067,9 @@
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/ReadWeightEntries/ReadWeightEntriesQueryHandler.cs",
       "line": 11,
-      "testReferenceCount": 6,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Modules/Tdee/tests/FoodDiary.Modules.Tdee.Application.Tests/TdeeFeatureTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
@@ -73030,11 +73082,9 @@
       "role": "QueryHandler",
       "path": "Modules/BodyMetrics/Application/WeightEntries/Queries/ReadWeightSummaries/ReadWeightSummariesQueryHandler.cs",
       "line": 11,
-      "testReferenceCount": 5,
+      "testReferenceCount": 3,
       "testReferences": [
         "Modules/BodyMetrics/tests/FoodDiary.Modules.BodyMetrics.Application.Tests/WeightEntries/WeightEntriesFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs",
-        "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],

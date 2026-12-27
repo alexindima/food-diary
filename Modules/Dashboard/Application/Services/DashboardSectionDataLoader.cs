@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalories;
 using FoodDiary.Modules.Fasting.Contracts.Queries.ReadCurrentFasting;
 using FoodDiary.Application.Contracts.Common.Validation;

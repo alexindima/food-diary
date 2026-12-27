@@ -12,7 +12,7 @@ public sealed class UsersAdministrationReaderOwnershipTests {
         Assert.True(File.Exists(ArchitectureTestPaths.FromRoot("Modules/Users/tests/FoodDiary.Modules.Users.Infrastructure.IntegrationTests/Integration/UserAdministrationReadRepositoryIntegrationTests.cs")));
         string[] repositoryMethods = ReadMethods("Modules/Users/Infrastructure/Persistence/Users/UserRepository.cs");
         string[] moduleMethods = ReadMethods("Modules/Users/Infrastructure/Persistence/Users/UserAdministrationReadRepository.cs");
-        foreach (string method in new[] { "GetPagedAsync", "GetPagedReadModelsAsync", "GetByIdIncludingDeletedReadModelAsync", "GetAdminDashboardSummaryAsync", "GetAdminDashboardSummaryReadModelsAsync" }) {
+        foreach (string method in new[] { "GetAdministrationStateAsync", "GetManualPremiumGrantAsync", "GetByIdIncludingDeletedReadModelAsync", "GetAdminDashboardSummaryReadModelsAsync" }) {
             Assert.DoesNotContain(method, repositoryMethods, StringComparer.Ordinal);
             Assert.Contains(method, moduleMethods, StringComparer.Ordinal);
         }
@@ -26,11 +26,10 @@ public sealed class UsersAdministrationReaderOwnershipTests {
         string moduleRegistration = File.ReadAllText(ArchitectureTestPaths.FromRoot("Modules/Users/Infrastructure/UsersModuleRegistration.cs"));
         string[] centralNames = ReadIdentifiers(centralRegistration);
         string[] moduleNames = ReadIdentifiers(moduleRegistration);
-        foreach (string port in new[] { "IUserAdminReadRepository", "IUserAdminReadModelRepository" }) {
-            Assert.DoesNotContain(port, centralNames, StringComparer.Ordinal);
-            Assert.Contains(port, moduleNames, StringComparer.Ordinal);
-        }
-
+        Assert.DoesNotContain("IUserAdminReadRepository", moduleNames, StringComparer.Ordinal);
+        Assert.DoesNotContain("IUserAdminReadModelRepository", centralNames, StringComparer.Ordinal);
+        Assert.Contains("IUserAdminReadModelRepository", moduleNames, StringComparer.Ordinal);
+        Assert.DoesNotContain("GetPagedReadModelsAsync", moduleMethods, StringComparer.Ordinal);
         Assert.Contains("IUserRepository", moduleNames, StringComparer.Ordinal);
         Assert.Contains("IUserGoogleIdentityRepository", moduleNames, StringComparer.Ordinal);
         Assert.Contains("IUserAccessTokenSecurityReader", moduleNames, StringComparer.Ordinal);

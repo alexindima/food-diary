@@ -34,6 +34,7 @@ COPY Modules/Marketing/Infrastructure/*.csproj Modules/Marketing/Infrastructure/
 COPY Modules/Marketing/PersistenceModel/*.csproj Modules/Marketing/PersistenceModel/
 COPY Modules/Users/Application/*.csproj Modules/Users/Application/
 COPY Modules/Users/Application.Abstractions/*.csproj Modules/Users/Application.Abstractions/
+COPY Modules/Users/Access.Contracts/*.csproj Modules/Users/Access.Contracts/
 COPY Modules/Users/Contracts/*.csproj Modules/Users/Contracts/
 COPY Modules/Users/Domain/*.csproj Modules/Users/Domain/
 COPY Modules/Users/Domain.Contracts/*.csproj Modules/Users/Domain.Contracts/
@@ -280,6 +281,7 @@ COPY Modules/Marketing/Infrastructure/ Modules/Marketing/Infrastructure/
 COPY Modules/Marketing/PersistenceModel/ Modules/Marketing/PersistenceModel/
 COPY Modules/Users/Application/ Modules/Users/Application/
 COPY Modules/Users/Application.Abstractions/ Modules/Users/Application.Abstractions/
+COPY Modules/Users/Access.Contracts/ Modules/Users/Access.Contracts/
 COPY Modules/Users/Contracts/ Modules/Users/Contracts/
 COPY Modules/Users/Domain/ Modules/Users/Domain/
 COPY Modules/Users/Domain.Contracts/ Modules/Users/Domain.Contracts/
