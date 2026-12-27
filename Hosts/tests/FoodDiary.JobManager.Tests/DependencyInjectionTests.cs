@@ -161,9 +161,10 @@ public sealed class DependencyInjectionTests {
         Assert.Contains("valid absolute URI", exception.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void AddJobManagerOpenTelemetry_ExportsIntegrationsMetrics() {
-        const string metricName = "fooddiary.test.job_manager.integrations";
+    [Theory]
+    [InlineData("FoodDiary.Integrations", "fooddiary.ai.http.attempts")]
+    [InlineData("FoodDiary.Application.Ai", "fooddiary.ai.quota_rejections")]
+    public void AddJobManagerOpenTelemetry_ExportsIntegrationsMetrics(string meterName, string metricName) {
         IConfiguration configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase) {
                 ["OpenTelemetry:Otlp:Endpoint"] = "http://localhost:4317",
@@ -178,7 +179,7 @@ public sealed class DependencyInjectionTests {
 
         using ServiceProvider provider = services.BuildServiceProvider();
         using MeterProvider meterProvider = provider.GetRequiredService<MeterProvider>();
-        using var meter = new Meter("FoodDiary.Integrations");
+        using var meter = new Meter(meterName);
         meter.CreateCounter<long>(metricName).Add(1);
 
         // Collect only the test reader. A slow OTLP exporter must not consume its timeout.

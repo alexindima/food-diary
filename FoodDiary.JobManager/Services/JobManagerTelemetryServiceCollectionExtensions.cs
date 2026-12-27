@@ -40,6 +40,7 @@ public static class JobManagerTelemetryServiceCollectionExtensions {
                     .AddMeter("FoodDiary.Persistence.ReadSnapshots")
                     .AddMeter("FoodDiary.Infrastructure")
                     .AddMeter("FoodDiary.Integrations")
+                    .AddMeter("FoodDiary.Application.Ai")
                     .AddMeter("Npgsql")
                     // Excluded attributes can survive in exemplar filtered tags.
                     .SetExemplarFilter(ExemplarFilterType.AlwaysOff)
