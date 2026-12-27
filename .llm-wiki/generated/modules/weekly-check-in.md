@@ -28,7 +28,7 @@ sources:
 | --- | --- | --- |
 | WeeklyCheckIn | `BodyMetrics.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:6` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
-| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:4` |
+| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs:1` |
 | WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
 | WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:13` |
 
@@ -72,10 +72,13 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 8 of 8 matching test files across 3 layers.
-- [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/InvalidCalendarZoneTests.cs`
+Showing 11 of 11 matching test files across 3 layers.
+- [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/AnalysisFactsTests.cs`
 - [presentation] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Presentation.Tests/WeeklyCheckInHttpMappingsTests.cs`
 - [architecture-boundary] `Tooling/tests/FoodDiary.ArchitectureTests/WeeklyCheckInModuleExtractionTests.cs`
+- [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/AnalysisPayloadTests.cs`
+- [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/AnalysisSnapshotTests.cs`
+- [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/InvalidCalendarZoneTests.cs`
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyAnalysisPeriodTests.cs`
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs`
 - [application] `Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInFeatureTests.DatedProfile.cs`

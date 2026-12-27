@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5482,
-    "symbols": 5466,
-    "interfaceImplementationLinks": 260,
+    "sourceFiles": 5500,
+    "symbols": 5484,
+    "interfaceImplementationLinks": 261,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2803,
-      "enum": 88,
-      "interface": 518,
-      "record": 1892,
+      "class": 2808,
+      "enum": 89,
+      "interface": 519,
+      "record": 1903,
       "record class": 5,
       "record struct": 150,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2417,
+      "Other": 2435,
       "Query": 344,
       "QueryHandler": 254,
       "ReadModelRepository": 33,
@@ -24600,6 +24600,13 @@
       "line": 6
     },
     {
+      "name": "IAnalysisMealReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Common/IAnalysisMealReader.cs",
+      "line": 6
+    },
+    {
       "name": "IMealAchievementEvaluationRequest",
       "kind": "interface",
       "role": "Request",
@@ -24633,6 +24640,27 @@
       "role": "Other",
       "path": "Modules/Meals/Contracts/Common/MealQueryFilters.cs",
       "line": 5
+    },
+    {
+      "name": "AnalysisFood",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Models/AnalysisFood.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisMeal",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Models/AnalysisMeal.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisNutrients",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Models/AnalysisNutrients.cs",
+      "line": 3
     },
     {
       "name": "MealAiItemProjectionReadModel",
@@ -24884,7 +24912,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
-      "line": 15
+      "line": 16
+    },
+    {
+      "name": "AnalysisMealReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
+      "line": 12
     },
     {
       "name": "EfMealRecognitionTransactionRunner",
@@ -34022,6 +34057,69 @@
       "line": 7
     },
     {
+      "name": "AnalysisCoverageLevel",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisCoverageLevel.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisDay",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisEntry",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisEntry.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisEvidence",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisEvidence.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisFact",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisFact.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisInput",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisInput.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisMetricCoverage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisMetricCoverage.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSnapshot.cs",
+      "line": 4
+    },
+    {
+      "name": "PreparedAnalysis",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/PreparedAnalysis.cs",
+      "line": 3
+    },
+    {
       "name": "WeeklyCheckInModel",
       "kind": "record",
       "role": "Other",
@@ -34057,11 +34155,32 @@
       "line": 22
     },
     {
+      "name": "AnalysisFacts",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisFacts.cs",
+      "line": 7
+    },
+    {
+      "name": "AnalysisPayload",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisPayload.cs",
+      "line": 8
+    },
+    {
       "name": "AnalysisReservation",
       "kind": "record",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisReservation.cs",
       "line": 3
+    },
+    {
+      "name": "AnalysisSnapshotBuilder",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisSnapshotBuilder.cs",
+      "line": 12
     },
     {
       "name": "WeeklyAnalysisOptions",
@@ -34076,6 +34195,13 @@
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPeriod.cs",
       "line": 7
+    },
+    {
+      "name": "WeeklyAnalysisPreparation",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
+      "line": 9
     },
     {
       "name": "WeeklyAnalysisRegistry",
@@ -38508,6 +38634,13 @@
       "interfacePath": "Modules/Ai/Application.Abstractions/Common/IAiUsageQuery.cs",
       "implementation": "AiUsageQuery",
       "implementationPath": "FoodDiary.ReadModel.Composition/Ai/AiUsageQuery.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAnalysisMealReader",
+      "interfacePath": "Modules/Meals/Contracts/Common/IAnalysisMealReader.cs",
+      "implementation": "AnalysisMealReader",
+      "implementationPath": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
       "confidence": "naming-convention"
     },
     {

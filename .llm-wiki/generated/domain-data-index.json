@@ -4,7 +4,7 @@
     "domainTypes": 327,
     "entities": 113,
     "valueObjects": 145,
-    "invariants": 874,
+    "invariants": 878,
     "persistenceMappings": 114,
     "indexes": 214,
     "relationships": 47
@@ -8117,6 +8117,34 @@
       "message": "DomainGuard.RequiredText(period.TimeZoneId, 100, nameof(period)),",
       "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
       "line": 65
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredText",
+      "message": "DomainGuard.RequiredText(version, 128, nameof(version))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 82
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException.ThrowIfNullOrWhiteSpace",
+      "message": "ArgumentException.ThrowIfNullOrWhiteSpace(displayFacts)",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 83
+    },
+    {
+      "area": "FoodDiary",
+      "type": "DomainGuard.RequiredUtc",
+      "message": "DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc))",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 100
+    },
+    {
+      "area": "FoodDiary",
+      "type": "InvalidOperationException",
+      "message": "throw new InvalidOperationException(\"Only a closed pending period can receive its first snapshot.\")",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 102
     },
     {
       "area": "FoodDiary",

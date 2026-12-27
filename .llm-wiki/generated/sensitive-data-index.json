@@ -6,10 +6,10 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2040,
+    "candidateFields": 2041,
     "credential": 199,
     "identity": 241,
-    "health": 963,
+    "health": 964,
     "financial": 211,
     "privateContent": 426,
     "boundaryFiles": 276,
@@ -5903,6 +5903,13 @@
       "type": "double?",
       "path": "Modules/Meals/Contracts/Common/MealQueryFilters.cs",
       "line": 10
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "double?",
+      "path": "Modules/Meals/Contracts/Models/AnalysisNutrients.cs",
+      "line": 3
     },
     {
       "category": "health",
