@@ -6,6 +6,7 @@ using FoodDiary.Modules.Ai.Infrastructure.Providers.Options;
 using FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Polly.CircuitBreaker;
 
 namespace FoodDiary.Modules.Ai.Infrastructure.Tests.Services;
 
@@ -88,6 +89,21 @@ public sealed class WeeklyAnalysisClientTests {
         Assert.Equal(TimeSpan.FromMinutes(2), result.RetryAfter);
         Assert.Null(result.Output);
         Assert.Single(handler.Bodies);
+    }
+
+    [Fact]
+    public async Task OpenCircuitNeverReportsAmbiguousTransportFailure() {
+        using var handler = new BlockedHandler();
+        using var http = new HttpClient(handler);
+        OpenAiFoodClient client = Create(http);
+        Assert.Equal("circuit_open", (await client.CountWeeklyAsync("System", "Diary", CancellationToken.None)).Failure);
+        Assert.Equal("circuit_open", (await client.SendWeeklyAsync("System", "Diary", CancellationToken.None)).Failure);
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class BlockedHandler : HttpMessageHandler {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new BrokenCircuitException();
     }
 
     private static OpenAiFoodClient Create(HttpClient http) => new(http, Options.Create(new OpenAiOptions { ApiKey = "test" }),

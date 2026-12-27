@@ -79,18 +79,19 @@ public sealed class GenerateWeeklyReportCommandHandler(ISender sender, WeeklyPro
             release = false;
             WeeklyProviderResponse response = await client.SendWeeklyAsync(prompt, content, token);
             if (response.Usage is null && response.Failure is not null) {
-                release = response.Failure is "provider_balance" or "rate_limited" or "rejected" or "configuration";
+                release = response.Failure is "provider_balance" or "circuit_open" or "rate_limited" or "rejected" or "configuration";
                 return new WeeklyReportOutcome(response.Failure, ReservationId: id, RetryAfter: response.RetryAfter);
             }
             if (response.Usage is { InputTokens: > Input } or { OutputTokens: > Output }) {
                 return new WeeklyReportOutcome("usage_mismatch", ReservationId: id);
             }
             await SettleAsync(id, job.Version.Model, response.Usage);
-            if (response.Failure is not null || !WeeklyReportValidation.Accepts(response.Output, job.Diary)) {
+            string? verified = response.Failure is null ? WeeklyReportValidation.Render(response.Output, job.Diary) : null;
+            if (verified is null) {
                 return new WeeklyReportOutcome("invalid_response", ReservationId: id);
             }
             return await RenewAsync(job, beginTransfer: false, token)
-                ? new WeeklyReportOutcome(Failure: null, response.Output, id)
+                ? new WeeklyReportOutcome(Failure: null, verified, id)
                 : new WeeklyReportOutcome("unavailable", ReservationId: id);
         } finally {
             if (release) {

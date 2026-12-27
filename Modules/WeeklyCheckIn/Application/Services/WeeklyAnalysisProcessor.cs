@@ -39,7 +39,7 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
         }
 
         WeeklyReportOutcome result = await sender.Send(new GenerateWeeklyReportCommand(claim.Owner.Value, claim.ReportId, claim.Attempt), cancellationToken);
-        if (result.ReservationId is not null && result.Failure is "transport" or "provider_error" or "timeout" or "rate_limited" &&
+        if (result.ReservationId is not null && result.Failure is "transport" or "provider_error" or "timeout" or "circuit_open" or "rate_limited" &&
             !await sender.Send(new WasWeeklyReportReleasedQuery(claim.Owner.Value, claim.ReportId, claim.Attempt), cancellationToken)) {
             result = new WeeklyReportOutcome("ambiguous_charge");
         }
@@ -82,7 +82,7 @@ public sealed class WeeklyAnalysisProcessor(IWeeklyAnalysisStore store, IUserAna
 
     internal static DateTime? RetryAt(WeeklyReportOutcome result, int attempt, DateTime now) {
         if (attempt > RetryMinutes.Length ||
-            result.Failure is not ("rate_limited" or "timeout" or "transport" or "provider_error" or "expired")) {
+            result.Failure is not ("circuit_open" or "rate_limited" or "timeout" or "transport" or "provider_error" or "expired")) {
             return null;
         }
 

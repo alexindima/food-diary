@@ -458,14 +458,14 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
         WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
         Assert.Equal(64, saved.PromptVersion!.Length);
-        Assert.Equal("weekly-v1", saved.SchemaVersion);
+        Assert.Equal("weekly-v2", saved.SchemaVersion);
         Assert.Equal("test-model", saved.Model);
         Assert.Null((await GenerateAsync(provider, user, id)).VerifiedJson);
         clock.Now = Monday.AddDays(8);
         await using AsyncServiceScope worker = provider.CreateAsyncScope();
         Assert.NotNull(await worker.ServiceProvider.GetRequiredService<IWeeklyAnalysisStore>().ClaimAsync(clock.Now, CancellationToken.None));
         Assert.Null((await GenerateAsync(provider, other, id)).VerifiedJson);
-        Assert.Equal(Reply, (await GenerateAsync(provider, user, id)).VerifiedJson);
+        Assert.Contains("weeklyFocus", (await GenerateAsync(provider, user, id)).VerifiedJson, StringComparison.Ordinal);
         Assert.Equal("duplicate", (await GenerateAsync(provider, user, id)).Failure);
         await client.Received(1).CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
         await client.Received(1).SendWeeklyAsync(Arg.Is<string>(s => s.StartsWith("You are", StringComparison.Ordinal)),
@@ -805,9 +805,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     }
 
     private const string Reply = """
-            {"status":"complete","summary":"В записях есть наблюдения о калориях.","evidenceIds":["f1"],
-            "strengths":[],"observations":[],"recommendations":[],
-            "weeklyFocus":{"category":"logging","title":"Продолжать вести дневник","targetDays":null,"evidenceIds":["f1"]}}
+            {"status":"complete","summaryFactId":"f1","strengths":[],"observations":[],"recommendations":[],
+            "weeklyFocus":{"action":"log","targetDays":null,"factId":"f1"}}
             """;
 
     private static async Task<WeeklyReportOutcome> GenerateAsync(ServiceProvider provider, User owner, Guid id) {

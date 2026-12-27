@@ -47,7 +47,9 @@ public sealed partial class OpenAiFoodClient : IWeeklyAnalysisClient {
                 : await ReadWeeklyAsync(response, count, deadline.Token);
         } catch (OperationCanceledException) when (!token.IsCancellationRequested) {
             result = new WeeklyProviderResponse("timeout");
-        } catch (Exception error) when (error is HttpRequestException or BrokenCircuitException or IOException or TimeoutException) {
+        } catch (BrokenCircuitException) {
+            result = new WeeklyProviderResponse("circuit_open");
+        } catch (Exception error) when (error is HttpRequestException or IOException or TimeoutException) {
             result = new WeeklyProviderResponse(error is TimeoutException ? "timeout" : "transport");
         } catch (Exception error) when (error is JsonException or InvalidDataException) {
             result = new WeeklyProviderResponse("invalid_response");

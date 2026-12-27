@@ -60,7 +60,7 @@ public sealed class WeeklyAnalysisServiceTests {
         _ledger.ReconcileAsync(Arg.Any<string>(), Arg.Any<AiQuotaUsage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException(new IOException()), Task.CompletedTask);
         WeeklyReportOutcome result = await _handler.Handle(new GenerateWeeklyReportCommand(_owner, _id, 1), CancellationToken.None);
-        Assert.Equal(WeeklyReportValidationTests.English, result.VerifiedJson);
+        Assert.Contains("Recorded average", result.VerifiedJson, StringComparison.Ordinal);
         await _ledger.Received(1).ReserveAsync(Arg.Is<AiQuotaReservationRequest>(r => r.UserId.Value == _owner &&
             r.InputTokenLimit == (trial ? 25000 : 60000) && (r.PeriodStartUtc == AiQuotaReservationRequest.TrialReportKeyUtc) == trial),
             Arg.Any<CancellationToken>());
@@ -117,6 +117,7 @@ public sealed class WeeklyAnalysisServiceTests {
 
     [Theory]
     [InlineData("transport", false)]
+    [InlineData("circuit_open", true)]
     [InlineData("rate_limited", true)]
     [InlineData("provider_balance", true)]
     public async Task AmbiguousSendKeepsTheReservationButRejectedSendCanRetry(string failure, bool release) {

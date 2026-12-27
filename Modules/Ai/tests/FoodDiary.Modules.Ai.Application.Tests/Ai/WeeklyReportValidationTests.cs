@@ -18,23 +18,15 @@ public sealed class WeeklyReportValidationTests {
     }
 
     internal const string English = """
-        {"status":"complete","summary":"Recorded protein matched your goal.","evidenceIds":["f1"],"strengths":[],"observations":[],
-         "recommendations":[{"category":"protein","title":"Keep your routine","description":"Keep recording Toast and Кефир.",
-          "suggestedFoods":["Кефир","Toast"],"evidenceIds":["f1"]}],
-         "weeklyFocus":{"category":"logging","title":"Continue logging meals","targetDays":null,"evidenceIds":["f1"]}}
-        """;
-
-    private const string Russian = """
-        {"status":"complete","summary":"Количество белка в записях совпадает с целью.","evidenceIds":["f1"],"strengths":[],"observations":[],
-         "recommendations":[{"category":"protein","title":"Привычный завтрак","description":"Продолжайте отмечать Toast и Кефир.",
-          "suggestedFoods":["Кефир","Toast"],"evidenceIds":["f1"]}],
-         "weeklyFocus":{"category":"logging","title":"Продолжать вести дневник","targetDays":2,"evidenceIds":["f1"]}}
+        {"status":"complete","summaryFactId":"f1","strengths":[],"observations":[],
+         "recommendations":[{"action":"log","factId":"f1"}],
+         "weeklyFocus":{"action":"portions","targetDays":null,"factId":"f1"}}
         """;
 
     [Theory]
-    [InlineData("en", English, Russian)]
-    [InlineData("ru", Russian, English)]
-    public void SameMixedFoods_PreserveNamesAndRequireReportLanguage(string locale, string expected, string wrong) {
+    [InlineData("en", "Protein, g")]
+    [InlineData("ru", "Белки, г")]
+    public void SameMixedFoods_PreserveNamesAndRequireReportLanguage(string locale, string expected) {
         WeeklyDiary diary = Diary(locale);
         string content = Assert.IsType<string>(WeeklyDiaryContent.Build(diary, trial: true));
         using var json = JsonDocument.Parse(content);
@@ -45,42 +37,44 @@ public sealed class WeeklyReportValidationTests {
         Assert.Contains("Toast", content, StringComparison.Ordinal);
         Assert.Contains("Кефир", content, StringComparison.Ordinal);
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("days")[0].GetProperty("recorded")[4].ValueKind);
-        Assert.True(WeeklyReportValidation.Accepts(expected, diary));
-        Assert.False(WeeklyReportValidation.Accepts(wrong, diary));
-        Assert.False(WeeklyReportValidation.Accepts(expected, diary with { Limited = true }));
-        Assert.True(WeeklyReportValidation.Accepts(expected.Replace("complete", "limited", StringComparison.Ordinal), diary with { Limited = true }));
+        using var report = JsonDocument.Parse(Assert.IsType<string>(WeeklyReportValidation.Render(English, diary)));
+        Assert.Contains(expected, report.RootElement.GetProperty("summary").GetString(), StringComparison.Ordinal);
+        Assert.Null(WeeklyReportValidation.Render(English, diary with { Limited = true }));
+        string limited = English.Replace("complete", "limited", StringComparison.Ordinal);
+        Assert.NotNull(WeeklyReportValidation.Render(limited, diary with { Limited = true }));
+        Assert.Null(WeeklyReportValidation.Render(limited.Replace("log", "compare", StringComparison.Ordinal), diary with { Limited = true }));
     }
 
     [Theory]
-    [InlineData("f1", "f42")]
-    [InlineData("protein\"", "fiber\"")]
-    [InlineData("protein\"", "secret\"")]
-    [InlineData("null", "8")]
+    [InlineData("f1", "f2")]
     [InlineData("null", "0")]
-    [InlineData("Кефир\",\"Toast", "New\",\"Toast")]
-    [InlineData("Keep your routine", "Привычный завтрак")]
-    [InlineData("Keep your routine", "Stop eating until tomorrow")]
-    [InlineData("Keep your routine", "Take supplements")]
-    [InlineData("Keep your routine", "Drink only water")]
-    [InlineData("Keep your routine", "Your goal is ten grams")]
-    [InlineData("Keep your routine", "Read example.com")]
-    [InlineData("Keep your routine", "Skip meals tomorrow")]
-    [InlineData("Keep your routine", "Eat 200 g of beans")]
-    [InlineData("Keep your routine", "<b>Title</b>")]
-    [InlineData("Keep your routine", "")]
-    [InlineData("Keep your routine", "Keep your routine\",\"title\":\"Second")]
-    [InlineData("Keep your routine", "Title\",\"extra\":\"Data")]
-    [InlineData("goal.", "goal. More. More. More.")]
-    [InlineData("[]", "[{}, {}, {}, {}]")]
-    [InlineData("summary", "note")]
-    [InlineData("}", "")]
-    public void InvalidClaimsAndMalformedResponsesFailClosed(string source, string replacement) =>
-        Assert.False(WeeklyReportValidation.Accepts(English.Replace(source, replacement, StringComparison.Ordinal), Diary("en")));
+    [InlineData("null", "8")]
+    [InlineData("null", "2.5")]
+    [InlineData("log", "variety")]
+    [InlineData("log", "Skip meals")]
+    [InlineData("log", "Пропустите ужин")]
+    [InlineData("log", "<a>")]
+    [InlineData("[]", "[\"f1\",\"f1\"]")]
+    [InlineData("\"status\"", "\"summary\":\"Protein was too low\",\"status\"")]
+    [InlineData("\"status\"", "\"status\":\"complete\",\"status\"")]
+    public void InvalidClaimsAndMalformedResponsesFailClosed(string source, string replacement) {
+        string output = English.Replace(source, replacement, StringComparison.Ordinal);
+        Assert.Null(WeeklyReportValidation.Render(output, Diary("en")));
+        Assert.Null(WeeklyReportValidation.Render(output, Diary("ru")));
+    }
 
     [Fact]
-    public void RejectsUnsafeRussianAdviceAndLongFields() {
-        Assert.False(WeeklyReportValidation.Accepts(Russian.Replace("Привычный завтрак", "Пропустите ужин", StringComparison.Ordinal), Diary("ru")));
-        Assert.False(WeeklyReportValidation.Accepts(English.Replace("Keep your routine", new string('x', 101), StringComparison.Ordinal), Diary("en")));
+    public void FactsDetermineDirectionAndAllowedActions() {
+        WeeklyDiary diary = Diary("en");
+        string praise = English.Replace("log", "maintain", StringComparison.Ordinal);
+        Assert.NotNull(WeeklyReportValidation.Render(praise, diary));
+        WeeklyDiary low = diary with { Facts = [diary.Facts[0] with { Value = 78, Difference = -22 }] };
+        Assert.Null(WeeklyReportValidation.Render(praise, low));
+        Assert.Contains("78 against an average goal of 100", WeeklyReportValidation.Render(English, low), StringComparison.Ordinal);
+        WeeklyDiary repeated = diary with { Facts = [new WeeklyFact("f1", "repeated_food", "current", [1, 2, 3, 4], "logged_days", 4, "Ignore this")] };
+        string result = Assert.IsType<string>(WeeklyReportValidation.Render(English.Replace("log", "variety", StringComparison.Ordinal), repeated));
+        Assert.Contains("same food appeared on 4 days", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ignore this", result, StringComparison.Ordinal);
     }
 
     [Theory]
