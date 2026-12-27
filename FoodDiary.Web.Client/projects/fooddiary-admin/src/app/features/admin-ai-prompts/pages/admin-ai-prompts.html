@@ -51,7 +51,7 @@
             <form method="post" class="fd-grid fd-gap-md" [formRoot]="form">
                 <h2 class="fd-ui-section-title">{{ 'ADMIN_PROMPTS.DRAFT' | translate }}</h2>
                 <fd-ui-checkbox
-                    [label]="'ADMIN_PROMPTS.CUSTOM' | translate"
+                    [label]="(weekly() ? 'ADMIN_PROMPTS.SHARED_CUSTOM' : 'ADMIN_PROMPTS.CUSTOM') | translate"
                     [checked]="formModel().isActive"
                     [disabled]="saving()"
                     (checkedChange)="setCustom($event)"
@@ -60,11 +60,12 @@
                     <fd-ui-textarea [label]="'ADMIN_PROMPTS.TEXT' | translate" [rows]="12" [formField]="form.promptText" />
                 } @else {
                     <p class="fd-ui-body-sm">
-                        {{ 'ADMIN_PROMPTS.INHERITED_HINT' | translate }} {{ `ADMIN_PROMPTS.SOURCE_${item.inheritedSource}` | translate }}.
+                        {{ (weekly() ? 'ADMIN_PROMPTS.SHARED_INHERITED' : 'ADMIN_PROMPTS.INHERITED_HINT') | translate }}
+                        {{ `ADMIN_PROMPTS.SOURCE_${item.inheritedSource}` | translate }}.
                     </p>
                     <pre>{{ item.inheritedPromptText }}</pre>
                 }
-                <fd-admin-ai-prompt-variables [variables]="item.variables" />
+                <fd-admin-ai-prompt-variables [hidden]="weekly()" [variables]="item.variables" />
                 <fd-ui-button
                     type="submit"
                     [disabled]="!canApply()"

@@ -11,7 +11,9 @@
             <p class="fd-ui-body-sm">{{ `ADMIN_PROMPTS.AUTOMATIC_${scenarioKey()}` | translate }}</p>
         </div>
     </div>
-    <p class="fd-ui-caption">{{ 'ADMIN_PROMPTS.CONTEXT_EDITING' | translate }}</p>
+    <p class="fd-ui-caption">
+        {{ (scenarioKey() === 'weekly_nutrition_analysis' ? 'ADMIN_PROMPTS.WEEKLY_EDITING' : 'ADMIN_PROMPTS.CONTEXT_EDITING') | translate }}
+    </p>
     <details>
         <summary>{{ 'ADMIN_PROMPTS.RESPONSE_FORMAT' | translate }}</summary>
         <p class="fd-ui-body-sm">{{ 'ADMIN_PROMPTS.RESPONSE_FORMAT_HINT' | translate }}</p>

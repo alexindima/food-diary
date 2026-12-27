@@ -22,6 +22,9 @@
     gap: var(--fd-space-md);
     align-items: center;
 }
+.prompt-heading > fd-ui-select {
+    min-width: min(100%, 13rem);
+}
 .prompt-current {
     margin-top: var(--fd-space-sm);
 }
