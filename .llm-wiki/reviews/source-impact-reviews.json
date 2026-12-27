@@ -28,8 +28,8 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "ed211baa3c1f4e7209a10eac5d2115674a4714809afb5369eb765d39ec5278c7",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         },
         {
           "path": "docs/backend/BACKEND_OBSERVABILITY_BASELINE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:42.259567Z"
+      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:03.8427183Z"
     },
     {
       "pageId": "module.frontend",
@@ -89,14 +89,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "b32695b7149b9694dc71a64c516cc6ad929d4c9ee8b73264e0536bf4f03a6904",
-          "reviewReason": "Regenerated user SDK keeps currentPassword as an optional string. Code-based exports omit the field and supply a channel, challenge and code. The SDK remains owned by the API generator."
+          "sha256": "d271250b22ba8ad8e2e9f104eeea9ebf147db8555a2d285140826a9461752776",
+          "reviewReason": "The frontend SDK schema from master now includes StatisticsDayHttpResponse with calorie and macronutrient goals, waterGoalMl, waterMl and waterByTimeMl. The frontend still consumes its generated API contract."
         }
       ],
-      "reason": "Regenerated user SDK keeps currentPassword as an optional string. Code-based exports omit the field and supply a channel, challenge and code. The SDK remains owned by the API generator.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:32:37.7486154Z"
+      "reason": "The frontend SDK schema from master now includes StatisticsDayHttpResponse with calorie and macronutrient goals, waterGoalMl, waterMl and waterByTimeMl. The frontend still consumes its generated API contract.",
+      "baseRef": "6bccb8bd68",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T05:02:28.7544940Z"
     },
     {
       "pageId": "module.mail-services",
@@ -110,14 +110,14 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "ed211baa3c1f4e7209a10eac5d2115674a4714809afb5369eb765d39ec5278c7",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:43.9497618Z"
+      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:06.4922319Z"
     },
     {
       "pageId": "module.primary-backend",
@@ -136,18 +136,18 @@
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
+          "sha256": "ed211baa3c1f4e7209a10eac5d2115674a4714809afb5369eb765d39ec5278c7",
+          "reviewReason": "Reviewed the new Users access project, diary day queries and composed Admin read model. They change only in-process contracts. No HTTP route, payload or public status changes."
         },
         {
           "path": "docs/backend/BACKEND_MODULE_OWNERSHIP.md",
-          "sha256": "68c0b7ed0b928e95db51e39ad4336a40052e29c46a59d4492886ad22f0b6fd4c",
-          "reviewReason": "HTTP controllers, request and response DTOs, route metadata, error mappings and public job status remain unchanged. Changed host files exercise registration and the Telegram meal journey."
+          "sha256": "c47a94cbc7e1c826c07b20fe953c49229dd9a9e3a818c1414a7492acd66603d2",
+          "reviewReason": "Reviewed the new Users access project, diary day queries and composed Admin read model. They change only in-process contracts. No HTTP route, payload or public status changes."
         },
         {
           "path": "FoodDiary.ReadModel.Composition/AGENTS.md",
-          "sha256": "9ef5a658bccdfe9bd86f824d07ca349b1183733dd5b51ff1f3143ccda0395d3b",
-          "reviewReason": "The existing Dashboard route, API responses and idempotency policy are unchanged. Compatibility comparison reported zero deltas. HTTP and Swagger tests passed."
+          "sha256": "b593b58ec83381369d73335d393f149129b50259713e9f9ccabe75a0bb73f02a",
+          "reviewReason": "Reviewed the new Users access project, diary day queries and composed Admin read model. They change only in-process contracts. No HTTP route, payload or public status changes."
         },
         {
           "path": "Modules/AiPromptTemplates/AGENTS.md",
@@ -155,10 +155,10 @@
           "reviewReason": "The page now describes AiPromptTemplates as the owner of catalog text, revision validation and localized resolution, distinguishes the Ai preview and provider responsibilities, and identifies Billing as the cancellation outbox producer. Verified against the module manifest, Admin, Ai and Billing call sites and the new owner guide."
         }
       ],
-      "reason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types.",
-      "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:45.4456125Z"
+      "reason": "Reviewed the new Users access project, diary day queries and composed Admin read model. They change only in-process contracts. No HTTP route, payload or public status changes.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:09.7884801Z"
     },
     {
       "pageId": "system.architecture",
@@ -177,13 +177,13 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "8cf13d437f06546bdc495ae98d60cd78e801634bd124f60ba46e6db7550bd190",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
-          "sha256": "c075c284b7b4e254b8d11520ddb6ea2e7b4e7683813c8bcacc7d336222cc5814",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "ed211baa3c1f4e7209a10eac5d2115674a4714809afb5369eb765d39ec5278c7",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         },
         {
           "path": "docs/backend/BROWSER_SESSIONS.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
-          "reviewReason": "The export module owns code issuance and one-time verification. The user module exposes a narrow read projection and email uses the shared transport boundary. No aggregate ownership or host responsibilities changed."
+          "sha256": "552d3d841ae66a0b2b22ba1c0e2cd7cfdd77bb696bd2786fd107ae8674363621",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         }
       ],
-      "reason": "The export module owns code issuance and one-time verification. The user module exposes a narrow read projection and email uses the shared transport boundary. No aggregate ownership or host responsibilities changed.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:24:38.4708621Z"
+      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:13.2387809Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -207,20 +207,25 @@
       "pageSha256": "a5a17eecdc17e887cbdc2a963a615a6001270e3b9c6961314d3171420679835b",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "8fa83ece98f9f40a2c25920cb0642883088bd0dc8de879e3643c2c465323cb39",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
+        },
+        {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "8cf13d437f06546bdc495ae98d60cd78e801634bd124f60ba46e6db7550bd190",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
-          "reviewReason": "The export infrastructure uses the existing Email.Contracts port and corresponding test projects declare the direct references needed to test dispatch. Regenerated architecture health and checked the dependency matrix for those edges."
+          "sha256": "552d3d841ae66a0b2b22ba1c0e2cd7cfdd77bb696bd2786fd107ae8674363621",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         }
       ],
-      "reason": "The export infrastructure uses the existing Email.Contracts port and corresponding test projects declare the direct references needed to test dispatch. Regenerated architecture health and checked the dependency matrix for those edges.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:24:37.8178223Z"
+      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:17.0604782Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -229,19 +234,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "c8c07c972635e38b7e12a6ffa00fc4b6b3d7de880d203233fddf1319a2c908f0",
-          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
+          "sha256": "ddb62d1f7b7657230f73aa69a9945efa5867bd2df163bdbac510286f6ca8dbc4",
+          "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "b1d58a14b2c30ab5259af77747e8df89a94edc3b19e34c8865b1ed270f993c63",
-          "reviewReason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types."
+          "sha256": "04dade843d187d40e050468cb219892d31af77d0f9c0fff77c442b0212b84f9a",
+          "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
         }
       ],
-      "reason": "Admin and Dashboard HTTP and MCP shapes stay the same. Dietologist imports the moved attention application models in existing request and response mappings with no changes to routes or wire types.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:52:57.6311579Z"
+      "reason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:19.9914414Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -292,14 +297,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "fed2297e82f658cc270b7e763b461188f8354ef6642fbbc553aa3768da0780bf",
-          "reviewReason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes."
+          "sha256": "18831056d7c6df15a7873d0631c4feaf0858e7b5809a779a1193ae80f9c1a758",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         }
       ],
-      "reason": "Checked the generated module, domain, schema and runtime records against the merged code. The combined EF snapshot retains the existing category migration and only renames three prompt CLR references. The adapters and corresponding technical-source inventory retain both changes.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:08.5218652Z"
+      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:19.3282814Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -308,8 +313,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "f205afbc4aa3df43b0b229023e564d3839182fa5eec8a9692f182653b4f9e83e",
-          "reviewReason": "The regenerated index reflects the weight history calendar and overview on the page and the period and plot bindings in the chart. The selector lookup, spec links and downstream consumer query still match the guide."
+          "sha256": "f04e649d0d4dc0ed65f3dfc07ecbee88744e0fd8175a78f4e8af0e986aacde4f",
+          "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -317,10 +322,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The regenerated index reflects the weight history calendar and overview on the page and the period and plot bindings in the chart. The selector lookup, spec links and downstream consumer query still match the guide.",
-      "baseRef": "d3104f2c712037950ec43f4283cd8836a2225afa",
-      "gitHead": "b2c798d9f5cec3dcd49af4e9033cd99bab98ef1d",
-      "reviewedAtUtc": "2026-12-26T13:38:30.1250674Z"
+      "reason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:21.8980843Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -390,15 +395,20 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
+          "path": ".llm-wiki/generated/csharp-symbol-index.json",
+          "sha256": "04dade843d187d40e050468cb219892d31af77d0f9c0fff77c442b0212b84f9a",
+          "reviewReason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references."
+        },
+        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "705f4c8f0e16b33faddca71d573362709341567fac0077aaf01da3d0555bdc11",
-          "reviewReason": "The integrated index reflects the two MCP readers and the existing cycle journal files. Only line counts, decisions and risk ordering changed. The documented test references and product and tooling area filters still apply."
+          "sha256": "3b93f0ff287016ca61f8348ccae916705462a600cc3f3a3de4e893a2b80aee08",
+          "reviewReason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references."
         }
       ],
-      "reason": "The integrated index reflects the two MCP readers and the existing cycle journal files. Only line counts, decisions and risk ordering changed. The documented test references and product and tooling area filters still apply.",
-      "baseRef": "HEAD",
-      "gitHead": "994f29fdacadd5ac6a3f4d1025d74ebb18ec395c",
-      "reviewedAtUtc": "2026-12-27T02:16:21.8194213Z"
+      "reason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:24.1787289Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -432,8 +442,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "8cf13d437f06546bdc495ae98d60cd78e801634bd124f60ba46e6db7550bd190",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -441,10 +451,10 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:30.624258Z"
+      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:23.9311980Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -453,8 +463,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7d4f41daa219dfdcda9bf2c741779d9c057649a2784a9fcf05039e540640da65",
-          "reviewReason": "Only the input freshness fingerprint changed. The host, worker, provider and recurring job records remain identical for the MCP source changes."
+          "sha256": "3395647155934696b5d43954334363413fcbbb2e7421aa954d9e29e6c3e0c4d1",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         },
         {
           "path": "docker-compose.yml",
@@ -478,8 +488,8 @@
         },
         {
           "path": "Modules/Billing/Application/Services/BillingSubscriptionActivation.cs",
-          "sha256": "6339b0b40f2c1262c753065a33074277726defe0dc3c7b7b1d203882230b66f1",
-          "reviewReason": "The same user payment lock protects reconciliation on restoration and on administrative changes to active account roles. I checked the subscription expiry calculation and independent role handling. The documented restoration and webhook paths, deployment units and job registration stay current."
+          "sha256": "4b3d166fccdf5755053814c43220a6d602ba2ec8da030aac560048d0eda95749",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         },
         {
           "path": "Modules/Billing/Infrastructure/Persistence/BillingWebhookEventRepository.cs",
@@ -497,10 +507,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "Only the input freshness fingerprint changed. The host, worker, provider and recurring job records remain identical for the MCP source changes.",
-      "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:24.6727916Z"
+      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:26.8724951Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -509,14 +519,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "32becd31280279bfe63126f1ad873b3bf155891d498c2084e5b5a0d8f9186714",
-          "reviewReason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields."
+          "sha256": "20299d08709b0f8685ad9f943ce924aa56f9ede3bcfcc9a50bc250dceb6af6f1",
+          "reviewReason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced."
         }
       ],
-      "reason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:03.7648055Z"
+      "reason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:29.0178994Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -617,14 +627,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "bf527bf8ad0630e57b98e0c588713ea9b228e5894046127d46b974998492231a",
-          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
+          "sha256": "457a07246fe7a050a36ad3aa10fe123a7d59231b7b97d474f4b53cab94fab3b8",
+          "reviewReason": "Retained the statistics summary schema and snapshot from master. Its daily target, time-band water and meal type fields correspond to the new trend view. Diary-summary retains its separate one-week data contract."
         }
       ],
-      "reason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:32:38.2899829Z"
+      "reason": "Retained the statistics summary schema and snapshot from master. Its daily target, time-band water and meal type fields correspond to the new trend view. Diary-summary retains its separate one-week data contract.",
+      "baseRef": "6bccb8bd68",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T05:02:30.4601573Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -632,20 +642,25 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
+          "path": ".llm-wiki/generated/architecture-health-index.json",
+          "sha256": "8fa83ece98f9f40a2c25920cb0642883088bd0dc8de879e3643c2c465323cb39",
+          "reviewReason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references."
+        },
+        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "97f02f6f7cb74df6349c04a5871ed9be61f9db3c9e3f009bcc7e54a2fb083bed",
           "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "6d632d9d876da71a41421c007bf6e18fc51e36842e660d84abb4a54f27993785",
-          "reviewReason": "Verified explicit project references to email contracts and export testing dependencies with the extraction and project dependency tests. The review procedure and existing production module boundaries still apply."
+          "sha256": "552d3d841ae66a0b2b22ba1c0e2cd7cfdd77bb696bd2786fd107ae8674363621",
+          "reviewReason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references."
         }
       ],
-      "reason": "Verified explicit project references to email contracts and export testing dependencies with the extraction and project dependency tests. The review procedure and existing production module boundaries still apply.",
-      "baseRef": "HEAD",
-      "gitHead": "f1ebb18b2f5bb68934d2628a1751940e2f593356",
-      "reviewedAtUtc": "2026-12-27T01:24:40.5447334Z"
+      "reason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:31.3287898Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1011,8 +1026,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "fed2297e82f658cc270b7e763b461188f8354ef6642fbbc553aa3768da0780bf",
-          "reviewReason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files."
+          "sha256": "18831056d7c6df15a7873d0631c4feaf0858e7b5809a779a1193ae80f9c1a758",
+          "reviewReason": "Checked direct references, the dependency graph and read-only SQL inventory. Verified authorization, domain limits, registration and PostgreSQL query counts in shipped consumers."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1020,10 +1035,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Reconciled the updated repository and architecture indexes with the two owners and latest lesson reader. The completed task only appends scoped observations to the three knowledge ledgers. Review and approval of promotions remain separate. The quality inventory retains the new frontend rows and prompt-owner files.",
-      "baseRef": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "gitHead": "fe85cbdbab2179aaa6b99c2b06b774ec37eac427",
-      "reviewedAtUtc": "2026-12-26T02:00:14.783217Z"
+      "reason": "Checked direct references, the dependency graph and read-only SQL inventory. Verified authorization, domain limits, registration and PostgreSQL query counts in shipped consumers.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:31.0063959Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1415,14 +1430,14 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "8cf13d437f06546bdc495ae98d60cd78e801634bd124f60ba46e6db7550bd190",
+          "reviewReason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:34.1665092Z"
+      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
+      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
+      "reviewedAtUtc": "2026-12-27T02:53:32.1531098Z"
     },
     {
       "pageId": "workflow-performance-observability-review",
@@ -1513,6 +1528,11 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
+          "path": ".llm-wiki/generated/sensitive-data-index.json",
+          "sha256": "20299d08709b0f8685ad9f943ce924aa56f9ede3bcfcc9a50bc250dceb6af6f1",
+          "reviewReason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
           "reviewReason": "The writer records optional phase durations and WAL lengths. Sensitive-data classification, scoped privacy queries and record selection remain unchanged."
@@ -1523,10 +1543,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The writer records optional phase durations and WAL lengths. Sensitive-data classification, scoped privacy queries and record selection remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:25.8981488Z"
+      "reason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:35.2199383Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1732,8 +1752,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "7d4f41daa219dfdcda9bf2c741779d9c057649a2784a9fcf05039e540640da65",
-          "reviewReason": "The MCP edits refresh the topology fingerprint without changing runtime records. Existing instructions on source validation and runtime boundary inspection still apply."
+          "sha256": "3395647155934696b5d43954334363413fcbbb2e7421aa954d9e29e6c3e0c4d1",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1746,10 +1766,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The MCP edits refresh the topology fingerprint without changing runtime records. Existing instructions on source validation and runtime boundary inspection still apply.",
-      "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:26.6947216Z"
+      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:39.6237186Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2025,8 +2045,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "32becd31280279bfe63126f1ad873b3bf155891d498c2084e5b5a0d8f9186714",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "20299d08709b0f8685ad9f943ce924aa56f9ede3bcfcc9a50bc250dceb6af6f1",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         },
         {
           "path": "AGENTS.md",
@@ -2034,10 +2054,10 @@
           "reviewReason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:09.33321Z"
+      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:33.0199748Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2129,8 +2149,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "eddc69db436901366b71a6726143eb63d507f548c2931a3c4a59a6a9b61ac634",
-          "reviewReason": "The documentation inventory adds ADR 0069 and its weekly AI nutrition plan. The route catalog, query ranking, project inventory and context lookup behavior are unchanged."
+          "sha256": "01dacbc78a3c86a48c3b6515f7e2f1ddbf50ec4ab47c95b1e58c356aa9afe181",
+          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
@@ -2153,10 +2173,10 @@
           "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
         }
       ],
-      "reason": "The documentation inventory adds ADR 0069 and its weekly AI nutrition plan. The route catalog, query ranking, project inventory and context lookup behavior are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T03:41:35.0434979Z"
+      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
+      "baseRef": "fcd0b85c6c",
+      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
+      "reviewedAtUtc": "2026-12-27T04:59:37.8230068Z"
     },
     {
       "pageId": "workflow.review-diff",

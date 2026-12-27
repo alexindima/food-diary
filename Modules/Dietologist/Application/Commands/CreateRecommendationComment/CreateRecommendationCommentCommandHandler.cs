@@ -6,6 +6,7 @@ using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;

@@ -7,6 +7,7 @@ using FoodDiary.Modules.Notifications.Application.Services;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Application.Services;
@@ -77,11 +78,8 @@ public partial class NotificationsFeatureTests {
         public Task<bool> ExistsAsync(UserId userId, string type, string referenceId, CancellationToken ct = default) =>
             Task.FromResult(_notifications.Any(n => n.UserId == userId && string.Equals(n.Type, type, StringComparison.Ordinal) && string.Equals(n.ReferenceId, referenceId, StringComparison.Ordinal)));
 
-        public Task<int> GetUnreadCountAsync(UserId userId, CancellationToken ct = default) =>
-            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead));
-
-        public Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken ct = default) =>
-            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead && string.Equals(n.Type, type, StringComparison.Ordinal)));
+        public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken ct = default) =>
+            Task.FromResult(_notifications.Count(n => n.UserId == userId && !n.IsRead && !string.Equals(n.Type, excludedType, StringComparison.Ordinal)));
 
         public Task MarkAllReadAsync(UserId userId, CancellationToken ct = default) {
             MarkAllReadCalled = true;
@@ -97,8 +95,8 @@ public partial class NotificationsFeatureTests {
             return Task.FromResult<IReadOnlyList<Notification>>(items);
         }
 
-        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, int limit = 50, CancellationToken ct = default) {
-            var items = _notifications.Where(n => n.UserId == userId).Take(limit).Select(ToReadModel).ToList();
+        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, string? excludedType, int limit = 50, CancellationToken ct = default) {
+            var items = _notifications.Where(n => n.UserId == userId && !string.Equals(n.Type, excludedType, StringComparison.Ordinal)).Take(limit).Select(ToReadModel).ToList();
             return Task.FromResult<IReadOnlyList<NotificationReadModel>>(items);
         }
 

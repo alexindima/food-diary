@@ -18,17 +18,16 @@ public static class ModuleRegistration {
         services.AddScoped(static provider => provider.GetRequiredService<IModuleContextFactory>()
             .CreateModuleContext<DietologistDbContext>(static options => new DietologistDbContext(options)));
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, CollaborationAuditInterceptor>());
-        services.AddScoped<IDietologistInvitationRepository, DietologistInvitationRepository>();
+        services.AddScoped<DietologistInvitationRepository>();
         services.AddScoped<IDietologistDeliveryReader, DietologistDeliveryReader>();
-        services.AddScoped<IDietologistInvitationReadRepository>(static provider => provider.GetRequiredService<IDietologistInvitationRepository>());
-        services.AddScoped<IDietologistInvitationCreationRepository>(static provider =>
-            provider.GetRequiredService<IDietologistInvitationRepository>());
-        services.AddScoped<IDietologistInvitationWriteRepository>(static provider => provider.GetRequiredService<IDietologistInvitationRepository>());
-        services.AddScoped<IRecommendationRepository>(static provider => new RecommendationRepository(provider.GetRequiredService<DietologistDbContext>().Recommendations, provider.GetRequiredService<IRecommendationReadModelRepository>()));
-        services.AddScoped<IRecommendationReadRepository>(static provider => provider.GetRequiredService<IRecommendationRepository>());
-        services.AddScoped<IRecommendationWriteRepository>(static provider => provider.GetRequiredService<IRecommendationRepository>());
-        services.AddScoped<IRecommendationCommentRepository>(static provider => new RecommendationCommentRepository(provider.GetRequiredService<DietologistDbContext>().RecommendationComments, provider.GetRequiredService<IRecommendationCommentReadModelRepository>()));
-        services.AddScoped<IRecommendationCommentWriteRepository>(static provider => provider.GetRequiredService<IRecommendationCommentRepository>());
+        services.AddScoped<IDietologistInvitationReadRepository>(static provider => provider.GetRequiredService<DietologistInvitationRepository>());
+        services.AddScoped<IDietologistInvitationCreationRepository>(static provider => provider.GetRequiredService<DietologistInvitationRepository>());
+        services.AddScoped<IDietologistInvitationWriteRepository>(static provider => provider.GetRequiredService<DietologistInvitationRepository>());
+        services.AddScoped(static provider => new RecommendationRepository(provider.GetRequiredService<DietologistDbContext>().Recommendations));
+        services.AddScoped<IRecommendationReadRepository>(static provider => provider.GetRequiredService<RecommendationRepository>());
+        services.AddScoped<IRecommendationWriteRepository>(static provider => provider.GetRequiredService<RecommendationRepository>());
+        services.AddScoped<IRecommendationCommentWriteRepository>(static provider =>
+            new RecommendationCommentRepository(provider.GetRequiredService<DietologistDbContext>().RecommendationComments));
         services.AddScoped<IClientTaskRepository>(static provider => new ClientTaskRepository(provider.GetRequiredService<DietologistDbContext>().ClientTasks));
         services.AddScoped<IClientTaskWriteRepository>(static provider => provider.GetRequiredService<IClientTaskRepository>());
         services.AddScoped<IClientTaskReminderRepository>(static provider => provider.GetRequiredService<IClientTaskRepository>());

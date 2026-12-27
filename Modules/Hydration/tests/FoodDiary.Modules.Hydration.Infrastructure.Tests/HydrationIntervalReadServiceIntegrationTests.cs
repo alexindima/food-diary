@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Hydration.Domain.Entities.Tracking;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Infrastructure.Persistence;
@@ -70,6 +71,45 @@ public sealed class HydrationIntervalReadServiceIntegrationTests(PostgresDatabas
             () => Assert.Equal(750, total),
             () => Assert.Equal(0, empty),
             () => Assert.Equal(0, zeroDuration),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
+    [RequiresDockerFact]
+    public async Task WaterByDay_GroupsShortAndSkippedDaysWithoutIncludingNextInterval() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"water-days-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"water-days-other-{Guid.NewGuid():N}@example.com", "hash");
+        var day = new DateOnly(2026, 3, 8);
+        var start = new DateTime(2026, 3, 8, 5, 0, 0, DateTimeKind.Utc);
+        DateTime next = start.AddHours(23);
+        DateTime end = next.AddDays(6);
+        context.AddRange(owner, other,
+            HydrationEntry.Create(owner.Id, start.AddTicks(-10), 100),
+            HydrationEntry.Create(owner.Id, start, 250),
+            HydrationEntry.Create(owner.Id, next.AddTicks(-10), 500),
+            HydrationEntry.Create(owner.Id, next, 1000),
+            HydrationEntry.Create(owner.Id, end.AddTicks(-10), 125),
+            HydrationEntry.Create(owner.Id, end, 500),
+            HydrationEntry.Create(other.Id, start, 2000));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var reader = new HydrationIntervalReadService(context.HydrationEntries);
+        var week = new LocalDayIntervals(day, [start, .. Enumerable.Range(0, 7).Select(offset => next.AddDays(offset))]);
+        IReadOnlyDictionary<DateOnly, long> totals = await reader.GetByDayAsync(owner.Id, week, CancellationToken.None);
+        var skipped = new LocalDayIntervals(day, [start, next, next, next.AddDays(1)]);
+        IReadOnlyDictionary<DateOnly, long> withGap = await reader.GetByDayAsync(owner.Id, skipped, CancellationToken.None);
+        var single = new LocalDayIntervals(day, [start, next]);
+        IReadOnlyDictionary<DateOnly, long> today = await reader.GetByDayAsync(owner.Id, single, CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Equal(3, totals.Count),
+            () => Assert.Equal(750, totals[day]),
+            () => Assert.Equal(1000, totals[day.AddDays(1)]),
+            () => Assert.Equal(125, totals[day.AddDays(6)]),
+            () => Assert.DoesNotContain(day.AddDays(1), withGap.Keys),
+            () => Assert.Equal(1000, withGap[day.AddDays(2)]),
+            () => Assert.Equal(totals[day], Assert.Single(today).Value),
             () => Assert.Empty(context.ChangeTracker.Entries()));
     }
 }

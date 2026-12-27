@@ -8,6 +8,7 @@ Rules for `Modules/Admin/Application/`.
 
 - Own administration commands, queries, orchestration services, validation, and admin-facing models.
 - Consume feature modules through explicit application-level capabilities and models.
+- Read the account list through `IAdminUserPageReader` and a single account through `IAdminUserDetailReader`. Pass one UTC instant to the reader and the Premium mapping. Use `UserAdministrationRoles` for allowed role names. Users enforces protected membership changes against the current account.
 - Consume Identity through Contracts. Request impersonation tokens through IImpersonationTokenIssuer; generic JWT generation/validation stays internal to Identity. Preserve Admin authorization, target-role filtering, audit and handoff behavior.
 - Consume ReportStatus through ContentReports Domain.Contracts.
 - Consume BillingProviderNames through Billing Domain.Contracts and AchievementMetric through Gamification Domain.Contracts; do not reference these aggregate-bearing Domain projects.

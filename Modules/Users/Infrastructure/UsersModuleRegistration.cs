@@ -3,6 +3,7 @@ using FoodDiary.Modules.Users.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Application.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Application;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
@@ -66,7 +67,6 @@ public static class UsersModuleRegistration {
             provider.GetRequiredService<UsersDbContext>().Database, CreateTransactionSynchronizer(provider)));
         services.AddScoped<UserAdministrationReadRepository>(provider => new UserAdministrationReadRepository(
             provider.GetRequiredService<UsersDbContext>().Users, provider.GetRequiredService<UsersDbContext>().UserRoles, CreateTransactionSynchronizer(provider)));
-        services.AddScoped<IUserAdminReadRepository>(static provider => provider.GetRequiredService<UserAdministrationReadRepository>());
         services.AddScoped<IUserAdminReadModelRepository>(static provider => provider.GetRequiredService<UserAdministrationReadRepository>());
         services.AddScoped<IUserAccessTokenSecurityReader>(provider => new UserAccessTokenSecurityReader(
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider)));

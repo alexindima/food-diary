@@ -21,3 +21,5 @@ Rules for `Modules/Dietologist/Application/`.
 - Guardrails: `dotnet test Tooling/tests/FoodDiary.ArchitectureTests/FoodDiary.ArchitectureTests.csproj`
 
 Consume RoleNames through Users Domain.Contracts; do not reference Users Domain for role constants. User mutation remains behind Users capabilities.
+
+Keep DietologistNotificationFactory focused on invitations, recommendations, recommendation comments and client tasks. Other notification producers own their intents.

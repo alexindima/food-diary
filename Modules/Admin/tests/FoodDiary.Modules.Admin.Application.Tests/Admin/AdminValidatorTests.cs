@@ -79,10 +79,13 @@ public class AdminValidatorTests {
         result.ShouldHaveValidationErrorFor(c => c.Language);
     }
 
-    [Fact]
-    public async Task UpdateAdminUser_WithUnknownRole_HasError() {
+    [Theory]
+    [InlineData("UnknownRole")]
+    [InlineData("owner")]
+    [InlineData(" admin ")]
+    public async Task UpdateAdminUser_WithUnknownRole_HasError(string role) {
         TestValidationResult<UpdateAdminUserCommand> result = await new UpdateAdminUserCommandValidator().TestValidateAsync(
-            new UpdateAdminUserCommand(Guid.NewGuid(), IsActive: null, IsEmailConfirmed: null, new[] { "UnknownRole" }, Language: null, AiInputTokenLimit: null, AiOutputTokenLimit: null));
+            new UpdateAdminUserCommand(Guid.NewGuid(), IsActive: null, IsEmailConfirmed: null, new[] { role }, Language: null, AiInputTokenLimit: null, AiOutputTokenLimit: null));
         result.ShouldHaveValidationErrorFor("Roles[0]")
             .WithErrorCode("PredicateValidator")
             .WithErrorMessage("Unknown role.").Only();

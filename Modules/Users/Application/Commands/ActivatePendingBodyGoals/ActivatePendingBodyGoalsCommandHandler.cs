@@ -2,7 +2,7 @@ using FoodDiary.Mediator;
 using FoodDiary.Modules.Users.Application.Common;
 using FoodDiary.Modules.Users.Contracts.Commands.ActivatePendingBodyGoals;
 using FoodDiary.Modules.Users.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;

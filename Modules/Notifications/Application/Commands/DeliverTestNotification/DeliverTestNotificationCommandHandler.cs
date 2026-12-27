@@ -1,4 +1,4 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Notifications.Contracts.Common;

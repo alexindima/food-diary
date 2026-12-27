@@ -7,7 +7,7 @@ using FoodDiary.Modules.Products.Application.Common;
 using FoodDiary.Modules.Products.Contracts.Models;
 
 using FoodDiary.Modules.Products.Application.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Products.Application.Queries.GetProductById;

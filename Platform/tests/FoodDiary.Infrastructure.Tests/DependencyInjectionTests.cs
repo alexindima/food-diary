@@ -530,7 +530,10 @@ public sealed class DependencyInjectionTests {
         IServiceProvider scoped = scope.ServiceProvider;
 
         Assert.Multiple(
-            () => Assert.Same(scoped.GetRequiredService<IRecommendationCommentRepository>(), scoped.GetRequiredService<IRecommendationCommentWriteRepository>()),
+            () => Assert.Same(scoped.GetRequiredService<IDietologistInvitationReadRepository>(), scoped.GetRequiredService<IDietologistInvitationWriteRepository>()),
+            () => Assert.Same(scoped.GetRequiredService<IDietologistInvitationWriteRepository>(), scoped.GetRequiredService<IDietologistInvitationCreationRepository>()),
+            () => Assert.Same(scoped.GetRequiredService<IRecommendationReadRepository>(), scoped.GetRequiredService<IRecommendationWriteRepository>()),
+            () => Assert.NotSame(scoped.GetRequiredService<IRecommendationCommentWriteRepository>(), scoped.GetRequiredService<IRecommendationCommentReadModelRepository>()),
             () => Assert.IsType<RecommendationCommentReadService>(scoped.GetRequiredService<IRecommendationCommentReadModelRepository>()),
             () => Assert.IsType<RecommendationReadService>(scoped.GetRequiredService<IRecommendationReadModelRepository>()),
             () => Assert.IsType<DietologistInvitationReadService>(scoped.GetRequiredService<IDietologistInvitationReadModelRepository>()),
@@ -549,9 +552,6 @@ public sealed class DependencyInjectionTests {
     public void AddInfrastructureAndDashboard_ReadServicesResolveThroughScopedConcreteInstances(bool compositionFirst) {
         var services = new ServiceCollection();
         services.AddSingleton(Substitute.For<IPublisher>());
-        services.AddScoped<IDashboardBodyReadService>(_ => Substitute.For<IDashboardBodyReadService>());
-        services.AddScoped<IDashboardMealsReadService>(_ => Substitute.For<IDashboardMealsReadService>());
-        services.AddScoped<IDashboardReadService>(_ => Substitute.For<IDashboardReadService>());
         IConfiguration configuration = CreateConfiguration(new Dictionary<string, string?>(StringComparer.Ordinal) {
             ["ConnectionStrings:DefaultConnection"] = "Host=localhost;Database=food_diary;Username=test;Password=test",
             ["Jwt:SecretKey"] = "super-secret-key-for-tests-only-123456789",
@@ -578,6 +578,9 @@ public sealed class DependencyInjectionTests {
         using IServiceScope scope = provider.CreateScope();
 
         Assert.Multiple(
+            () => Assert.Same(
+                scope.ServiceProvider.GetRequiredService<IDashboardReadService>(),
+                scope.ServiceProvider.GetRequiredService<IDashboardReadService>()),
             () => Assert.Same(
                 scope.ServiceProvider.GetRequiredService<DashboardStatisticsReadService>(),
                 scope.ServiceProvider.GetRequiredService<IDashboardStatisticsReadService>()),
@@ -913,20 +916,6 @@ public sealed class DependencyInjectionTests {
                 "FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Common.IFavoriteRecipeReadRepository",
                 "FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Common.IFavoriteRecipeReadModelRepository",
                 "FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Common.IFavoriteRecipeWriteRepository",
-            ]
-        },
-        {
-            "FoodDiary.Modules.Dietologist.Application.Abstractions.Common.IDietologistInvitationRepository",
-            [
-                "FoodDiary.Modules.Dietologist.Application.Abstractions.Common.IDietologistInvitationReadRepository",
-                "FoodDiary.Modules.Dietologist.Application.Abstractions.Common.IDietologistInvitationWriteRepository",
-            ]
-        },
-        {
-            "FoodDiary.Modules.Dietologist.Application.Abstractions.Common.IRecommendationRepository",
-            [
-                "FoodDiary.Modules.Dietologist.Application.Abstractions.Common.IRecommendationReadRepository",
-                "FoodDiary.Modules.Dietologist.Application.Abstractions.Common.IRecommendationWriteRepository",
             ]
         },
         {

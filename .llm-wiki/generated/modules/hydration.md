@@ -27,10 +27,10 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Hydration | `Gamification.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:7` |
-| Hydration | `Users.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:1` |
+| Hydration | `Users.Contracts` | `Modules/Hydration/Application/Queries/GetHydrationDailyTotal/GetHydrationDailyTotalQueryHandler.cs:3` |
 | Hydration | `Users.Domain.Contracts` | `Modules/Hydration/Application/Commands/CreateHydrationEntry/CreateHydrationEntryCommandHandler.cs:14` |
 | Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:3` |
-| Statistics | `Hydration.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:2` |
+| Statistics | `Hydration.Contracts` | `Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs:3` |
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
 
 ## Source Areas
@@ -84,7 +84,7 @@ Source: `Modules/Hydration/Presentation/Controllers/HydrationEntriesController.c
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 23 of 23 matching test files across 6 layers.
+Showing 24 of 24 matching test files across 6 layers.
 - [application] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/CreateHydrationFromOperationTests.cs`
 - [domain] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Domain.Tests/HydrationAmountTests.cs`
 - [infrastructure] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Infrastructure.Tests/HydrationAmountMappingTests.cs`
@@ -105,8 +105,9 @@ Showing 23 of 23 matching test files across 6 layers.
 - [integration] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Infrastructure.Tests/HydrationOperationReceiptIntegrationTests.cs`
 - [application] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/HydrationValidatorTests.cs`
 - [domain] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Domain.Tests/HydrationOperationReceiptTests.cs`
-- [application] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/ReadRecentHydrationEntriesTests.cs`
+- [application] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/ReadHydrationTimeBandsTests.cs`
 - [domain] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Domain.Tests/IdentifierCopyContractTests.cs`
+- [application] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/ReadRecentHydrationEntriesTests.cs`
 - [application] `Modules/Hydration/tests/FoodDiary.Modules.Hydration.Application.Tests/Time/UtcDateNormalizerTests.cs`
 
 ## Working Rule

@@ -88,11 +88,15 @@ using FoodDiary.Modules.Gamification.Contracts.Commands.CreateAchievementDefinit
 using FoodDiary.Modules.Gamification.Contracts.Commands.ReconcileAchievements;
 using FoodDiary.Modules.Gamification.Contracts.Commands.UpdateAchievementDefinition;
 using FoodDiary.Modules.Gamification.Contracts.Queries.GetAchievementDefinitionsForAdministration;
+using FoodDiary.Modules.Meals.Application.Queries.ReadMealNutritionByDay;
+using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationByDay;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotal;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationEntries;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationInterval;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationTimeBands;
+using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionByDay;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationByDay;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotal;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationEntries;
@@ -150,12 +154,10 @@ using FoodDiary.Modules.Users.Application.Commands.SetUserPasswordByAdministrato
 using FoodDiary.Modules.Users.Application.Commands.StartUserPremiumTrial;
 using FoodDiary.Modules.Users.Application.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.Users.Application.Queries.CheckUserAccess;
-using FoodDiary.Modules.Users.Application.Queries.GetFilteredUsersForAdministration;
 using FoodDiary.Modules.Users.Application.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Application.Queries.GetUserBillingProfile;
 using FoodDiary.Modules.Users.Application.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Modules.Users.Application.Queries.GetUserForAdministration;
-using FoodDiary.Modules.Users.Application.Queries.GetUsersForAdministration;
 using FoodDiary.Modules.Users.Contracts.Commands.CleanupDeletedUsers;
 using FoodDiary.Modules.Users.Contracts.Commands.CreateUserByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Commands.EnsureUserPremiumRole;
@@ -164,12 +166,10 @@ using FoodDiary.Modules.Users.Contracts.Commands.SetUserPasswordByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Commands.StartUserPremiumTrial;
 using FoodDiary.Modules.Users.Contracts.Commands.UpdateUserByAdministrator;
 using FoodDiary.Modules.Users.Contracts.Queries.CheckUserAccess;
-using FoodDiary.Modules.Users.Contracts.Queries.GetFilteredUsersForAdministration;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationSummary;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfile;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserBillingProfileIncludingDeleted;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserForAdministration;
-using FoodDiary.Modules.Users.Contracts.Queries.GetUsersForAdministration;
 using FoodDiary.Modules.WeeklyGoals.Application.Commands.SendWeeklyGoalReminders;
 using FoodDiary.Modules.WeeklyGoals.Contracts.Commands.SendWeeklyGoalReminders;
 using System.Reflection;
@@ -248,6 +248,8 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(ReadHydrationEntriesQuery), typeof(ReadHydrationEntriesQueryHandler))]
     [InlineData(typeof(ReadHydrationDailyTotalQuery), typeof(ReadHydrationDailyTotalQueryHandler))]
     [InlineData(typeof(ReadHydrationDailyTotalsQuery), typeof(ReadHydrationDailyTotalsQueryHandler))]
+    [InlineData(typeof(ReadHydrationByDayQuery), typeof(ReadHydrationByDayQueryHandler))]
+    [InlineData(typeof(ReadMealNutritionByDayQuery), typeof(ReadMealNutritionByDayQueryHandler))]
     [InlineData(typeof(ReadHydrationIntervalQuery), typeof(ReadHydrationIntervalQueryHandler))]
     [InlineData(typeof(ReadHydrationTimeBandsQuery), typeof(ReadHydrationTimeBandsQueryHandler))]
     [InlineData(typeof(CleanupLoginEventsCommand), typeof(CleanupLoginEventsCommandHandler))]
@@ -291,9 +293,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(CreateUserByAdministratorCommand), typeof(CreateUserByAdministratorCommandHandler))]
     [InlineData(typeof(UpdateUserByAdministratorCommand), typeof(UpdateUserByAdministratorCommandHandler))]
     [InlineData(typeof(SetUserPasswordByAdministratorCommand), typeof(SetUserPasswordByAdministratorCommandHandler))]
-    [InlineData(typeof(GetFilteredUsersForAdministrationQuery), typeof(GetFilteredUsersForAdministrationQueryHandler))]
     [InlineData(typeof(GetUserForAdministrationQuery), typeof(GetUserForAdministrationQueryHandler))]
-    [InlineData(typeof(GetUsersForAdministrationQuery), typeof(GetUsersForAdministrationQueryHandler))]
     [InlineData(typeof(GetUserAdministrationSummaryQuery), typeof(GetUserAdministrationSummaryQueryHandler))]
     [InlineData(typeof(GetUserBillingProfileQuery), typeof(GetUserBillingProfileQueryHandler))]
     [InlineData(typeof(GetUserBillingProfileIncludingDeletedQuery), typeof(GetUserBillingProfileIncludingDeletedQueryHandler))]

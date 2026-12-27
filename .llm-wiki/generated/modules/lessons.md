@@ -27,7 +27,6 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Lessons | `Gamification.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:3` |
-| Lessons | `Users.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:7` |
 | Lessons | `Users.Domain.Contracts` | `Modules/Lessons/Application/Commands/MarkLessonRead/MarkLessonReadCommandHandler.cs:9` |
 | Admin | `Lessons.Contracts` | `Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs:3` |
 | Admin | `Lessons.Domain.Contracts` | `Modules/Admin/Application/Commands/CreateAdminLesson/CreateAdminLessonCommandHandler.cs:1` |

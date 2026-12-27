@@ -16,6 +16,7 @@ public sealed record UserBillingProfileModel(
     long? TelegramUserId = null,
     DateTime? ManualPremiumEndsAtUtc = null,
     bool PremiumTrialRestrictedByTelegram = false,
-    bool HasVerifiedTelegramLink = false) {
+    bool HasVerifiedTelegramLink = false,
+    DateTime? PremiumAccessEndsAtUtc = null) {
     public bool HasUsedPremiumTrial => PremiumTrialStartedAtUtc.HasValue || PremiumTrialEndsAtUtc.HasValue || PremiumTrialRestrictedByTelegram;
 }

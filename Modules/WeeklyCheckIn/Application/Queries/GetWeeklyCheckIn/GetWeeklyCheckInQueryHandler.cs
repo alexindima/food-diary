@@ -15,6 +15,7 @@ using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyCheckIn;

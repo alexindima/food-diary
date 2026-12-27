@@ -144,6 +144,7 @@ public sealed class UserProfileProjectionIntegrationTests(PostgresDatabaseFixtur
             UserSessionPrincipalModel session = Success(await sessions.GetCurrentAsync(user.Id, instant));
             UserAiProfileModel ai = Success(await profiles.GetAiProfileAsync(user.Id));
             Assert.NotNull(billing);
+            Assert.Equal(paidEnd, billing.PremiumAccessEndsAtUtc);
             Assert.Equal(instant < paidEnd, billing.HasPaidPremium);
             Assert.Equal(instant < paidEnd || (overlappingGrants && instant < manualEnd), ai.HasAssignedPremium);
             bool hasTrial = ai.PremiumTrialStartedAtUtc <= instant && ai.PremiumTrialEndsAtUtc > instant;

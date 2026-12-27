@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1841,
+    "productionProjectEdges": 1866,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 3,
     "ambiguousBackendContracts": 35,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 119,
+    "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 204,
+    "componentsWithoutDirectSpecs": 207,
     "criticalSymbolsWithoutTestReferences": 60,
     "explicitDebtMarkers": 13
   },
@@ -38,7 +38,7 @@
     {
       "module": "Admin",
       "fanIn": 0,
-      "fanOut": 11,
+      "fanOut": 10,
       "level": "review-candidate",
       "role": "orchestrator"
     },
@@ -64,13 +64,6 @@
       "role": "aggregate-owner"
     },
     {
-      "module": "BodyMetrics",
-      "fanIn": 5,
-      "fanOut": 1,
-      "level": "informational",
-      "role": "aggregate-owner"
-    },
-    {
       "module": "Notifications",
       "fanIn": 5,
       "fanOut": 1,
@@ -81,6 +74,13 @@
       "module": "Ai",
       "fanIn": 2,
       "fanOut": 3,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
+      "module": "BodyMetrics",
+      "fanIn": 4,
+      "fanOut": 1,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -1675,6 +1675,14 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.spec.ts"
+    },
+    {
+      "class": "PeriodFilterComponent",
+      "selector": "fd-period-filter",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/period-filter/period-filter.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/period-filter/period-filter.html",
+      "specPath": "FoodDiary.Web.Client/src/app/components/shared/period-filter/period-filter.spec.ts"
     },
     {
       "class": "PhotoUploadDialogComponent",
@@ -8486,6 +8494,81 @@
       "stylePaths": [],
       "inputs": [],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "StatisticsBreakdownComponent",
+      "selector": "fd-statistics-breakdown",
+      "feature": "statistics",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-breakdown.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-breakdown.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-meal-structure-card/statistics-breakdown.scss"
+      ],
+      "inputs": [
+        {
+          "name": "data",
+          "type": "StatisticsReport",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "StatisticsPeriodComponent",
+      "selector": "fd-statistics-period",
+      "feature": "statistics",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-period/statistics-period.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-period/statistics-period.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-period/statistics-period.scss"
+      ],
+      "inputs": [
+        {
+          "name": "editing",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "editingChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "StatisticsTrendControlsComponent",
+      "selector": "fd-statistics-trend-controls",
+      "feature": "statistics",
+      "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-controls.scss"
+      ],
+      "inputs": [
+        {
+          "name": "data",
+          "type": "StatisticsReport",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metricChange",
+          "type": "StatisticsMetric"
+        },
+        {
+          "name": "modeChange",
+          "type": "StatisticsMode"
+        },
+        {
+          "name": "back",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

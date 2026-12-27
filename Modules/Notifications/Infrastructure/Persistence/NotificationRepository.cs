@@ -15,18 +15,19 @@ public sealed class NotificationRepository(DbSet<Notification> notifications, Ti
             .AsNoTracking()
             .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.CreatedOnUtc)
+            .ThenByDescending(n => n.Id)
             .Take(limit)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(
         UserId userId,
+        string? excludedType,
         int limit = 50,
         CancellationToken cancellationToken = default) {
-        return await notifications
-            .AsNoTracking()
-            .Where(n => n.UserId == userId)
+        return await VisibleTo(userId, excludedType)
             .OrderByDescending(n => n.CreatedOnUtc)
+            .ThenByDescending(n => n.Id)
             .Take(limit)
             .Select(n => new NotificationReadModel(
                 n.Id.Value,
@@ -73,15 +74,11 @@ public sealed class NotificationRepository(DbSet<Notification> notifications, Ti
                 cancellationToken);
     }
 
-    public async Task<int> GetUnreadCountAsync(UserId userId, CancellationToken cancellationToken = default) {
-        return await notifications
-            .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
-    }
+    private IQueryable<Notification> VisibleTo(UserId userId, string? excludedType) =>
+        notifications.AsNoTracking().Where(n => n.UserId == userId && (excludedType == null || n.Type != excludedType));
 
-    public async Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken cancellationToken = default) {
-        return await notifications
-            .CountAsync(n => n.UserId == userId && !n.IsRead && n.Type == type, cancellationToken);
-    }
+    public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken cancellationToken = default) =>
+        VisibleTo(userId, excludedType).CountAsync(n => !n.IsRead, cancellationToken);
 
     public async Task MarkAllReadAsync(UserId userId, CancellationToken cancellationToken = default) {
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;

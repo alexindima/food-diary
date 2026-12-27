@@ -20,19 +20,24 @@ public sealed class ModuleErrorOwnershipTests {
         string project = $"Modules/{module}/{abstractions}/FoodDiary.Modules.{module}.Application.Abstractions.csproj";
         string[] references = ProjectReferenceReader.ReadProjectReferences(project);
         Assert.Contains("FoodDiary.Results", references, StringComparer.Ordinal);
-        if (module is "Dietologist") {
-            // Keep transaction metadata on the private creation port, outside consumer contracts.
-            // No central type, including an error factory, may be used except this attribute.
-            Assert.Contains("FoodDiary.Application.Contracts", references, StringComparer.Ordinal);
-            AssertTransactionMetadataOnly(Assembly.Load($"FoodDiary.Modules.{module}.{abstractions}"));
-        } else {
-            Assert.DoesNotContain("FoodDiary.Application.Contracts", references, StringComparer.Ordinal);
+        // Only transport-neutral metadata and the local day range may cross this boundary.
+        string[] expectedImports = module switch {
+            "Dietologist" => [
+                "FoodDiary.Application.Contracts.Common.Abstractions.Messaging.RequiresTransactionAttribute",
+                "FoodDiary.Application.Contracts.Common.Abstractions.Persistence.IWriteCapability",
+            ],
+            "Meals" or "Hydration" => ["FoodDiary.Application.Contracts.Common.Validation.LocalDayIntervals"],
+            _ => [],
+        };
+        Assert.Equal(expectedImports.Length > 0, references.Contains("FoodDiary.Application.Contracts", StringComparer.Ordinal));
+        if (expectedImports.Length > 0) {
+            AssertSharedImports(Assembly.Load($"FoodDiary.Modules.{module}.{abstractions}"), expectedImports);
         }
         string[] centralReferences = ProjectReferenceReader.ReadProjectReferences("Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj");
         Assert.DoesNotContain($"FoodDiary.Modules.{module}.Application.Abstractions", centralReferences, StringComparer.Ordinal);
     }
 
-    private static void AssertTransactionMetadataOnly(Assembly assembly) {
+    private static void AssertSharedImports(Assembly assembly, string[] expected) {
         using FileStream file = File.OpenRead(assembly.Location);
         using var image = new PEReader(file);
         MetadataReader metadata = image.GetMetadataReader();
@@ -41,6 +46,6 @@ public sealed class ModuleErrorOwnershipTests {
                 && metadata.GetString(metadata.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name)
                     .Equals("FoodDiary.Application.Contracts", StringComparison.Ordinal))
             .Select(type => $"{metadata.GetString(type.Namespace)}.{metadata.GetString(type.Name)}");
-        Assert.Equal("FoodDiary.Application.Contracts.Common.Abstractions.Messaging.RequiresTransactionAttribute", Assert.Single(imports));
+        Assert.Equal(expected, imports.Order(StringComparer.Ordinal), StringComparer.Ordinal);
     }
 }

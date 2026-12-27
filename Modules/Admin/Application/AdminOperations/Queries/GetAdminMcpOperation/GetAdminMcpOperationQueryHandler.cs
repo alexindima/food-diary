@@ -6,7 +6,7 @@ using FoodDiary.Modules.Admin.Application.AdminOperations.Policies;
 using FoodDiary.Modules.Admin.Contracts.Errors;
 using FoodDiary.Modules.Admin.Contracts.Models;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserAdministrationState;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

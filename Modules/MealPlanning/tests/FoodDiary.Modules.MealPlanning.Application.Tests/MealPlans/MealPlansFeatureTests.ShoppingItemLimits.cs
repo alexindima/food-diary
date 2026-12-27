@@ -69,6 +69,21 @@ public partial class MealPlansFeatureTests {
         Assert.Equal(count, item.Amount);
     }
 
+    [Fact]
+    public async Task GenerateShoppingList_RepeatedRecipeOverWorkLimit_FailsEvenWhenAllRowsGroupIntoOneItem() {
+        const int rows = (MealPlanIngredientBudget.MaximumIngredientUses / 2) + 1;
+        MealPlan plan = CreatePlanWithIngredient("Salt", [.. Enumerable.Repeat(4d, rows)]);
+        MealPlanDay day = Assert.Single(plan.Days);
+        MealPlanMeal first = Assert.Single(day.Meals);
+        day.AddMeal(MealType.Dinner, first.RecipeId).SetRecipeSnapshot(first.RecipeSnapshot);
+        var repository = new RecordingShoppingListRepository();
+
+        Result<ShoppingListModel> result = await GenerateAsync(plan, repository);
+
+        ResultAssert.Failure(result, "MealPlan.TooManyIngredientUses");
+        Assert.Null(repository.Added);
+    }
+
     private static MealPlan CreatePlanWithTextIngredients(int count) {
         var plan = MealPlan.CreateCurated("Weekly", description: null, DietType.Balanced, 1, targetCaloriesPerDay: null);
         var id = RecipeId.New();

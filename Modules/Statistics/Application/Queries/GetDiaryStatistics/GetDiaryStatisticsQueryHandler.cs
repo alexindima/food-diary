@@ -1,9 +1,11 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
-using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationByDay;
 using FoodDiary.Mediator;
-using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionStatistics;
+using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionByDay;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Meals.Contracts.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Statistics.Application.Common;
@@ -53,23 +55,21 @@ public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService acc
         if (datedGoals.IsFailure) {
             return Result.Failure<DiaryStatisticsSummaryModel>(datedGoals.Error);
         }
+        var intervals = new LocalDayIntervals(days[0].Date, [.. days.Select(day => day.StartUtc), days[^1].EndExclusiveUtc]);
+        Result<IReadOnlyDictionary<DateOnly, MealDayNutrition>> nutrition = await sender.Send(
+            new ReadMealNutritionByDayQuery(owner.Value, intervals), cancellationToken);
+        if (nutrition.IsFailure) {
+            return Result.Failure<DiaryStatisticsSummaryModel>(nutrition.Error);
+        }
+        IReadOnlyDictionary<DateOnly, long> water = await sender.Send(
+            new ReadHydrationByDayQuery(owner.Value, intervals), cancellationToken);
+
         List<DiaryStatisticsDayModel> summaries = [with(capacity: days.Count)];
         foreach (LocalStatisticsDay day in days) {
-            IReadOnlyList<MealNutritionStatisticsBucket> buckets = [];
-            long waterMl = 0;
-            if (day.StartUtc < day.EndExclusiveUtc) {
-                // Two-day quantization keeps even a 25-hour local day in one existing owner bucket.
-                Result<IReadOnlyList<MealNutritionStatisticsBucket>> result = await sender.Send(new ReadMealNutritionStatisticsQuery(owner.Value,
-                    day.StartUtc, day.EndExclusiveUtc.AddTicks(-10), QuantizationDays: 2), cancellationToken);
-                if (result.IsFailure) {
-                    return Result.Failure<DiaryStatisticsSummaryModel>(result.Error);
-                }
-                buckets = result.Value;
-                waterMl = await sender.Send(new ReadHydrationIntervalQuery(owner.Value, day.StartUtc, day.EndExclusiveUtc), cancellationToken);
-            }
-            summaries.Add(new DiaryStatisticsDayModel(day.Date, buckets.Sum(bucket => bucket.TotalCalories), buckets.Sum(bucket => bucket.TotalProteins),
-                buckets.Sum(bucket => bucket.TotalFats), buckets.Sum(bucket => bucket.TotalCarbs), buckets.Sum(bucket => bucket.TotalFiber),
-                waterMl, buckets.Sum(bucket => bucket.MealCount), datedGoals.Value.CalorieTargets[day.Date]));
+            MealDayNutrition totals = nutrition.Value.GetValueOrDefault(day.Date);
+            summaries.Add(new DiaryStatisticsDayModel(day.Date, totals.TotalCalories, totals.TotalProteins,
+                totals.TotalFats, totals.TotalCarbs, totals.TotalFiber, water.GetValueOrDefault(day.Date),
+                totals.MealCount, datedGoals.Value.CalorieTargets[day.Date]));
         }
         return Result.Success(new DiaryStatisticsSummaryModel(zone, summaries, datedGoals.Value.EffectiveWaterGoal));
     }

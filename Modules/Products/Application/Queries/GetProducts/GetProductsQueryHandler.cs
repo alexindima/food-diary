@@ -9,7 +9,7 @@ using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Application.Contracts.Common.Models;
 
 using FoodDiary.Modules.Products.Application.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Mediator;

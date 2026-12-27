@@ -4,7 +4,7 @@ using FoodDiary.Modules.ContentReports.Domain.Contracts.Enums;
 using FoodDiary.Modules.ContentReports.Application.Models;
 using FoodDiary.Modules.ContentReports.Application.Commands.CreateContentReport;
 using FoodDiary.Modules.ContentReports.Application.Abstractions.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 

@@ -5,6 +5,7 @@ using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendationComment;
@@ -26,7 +27,7 @@ public sealed class RecommendationCommentHandlerTests {
             .Returns(AuthenticationErrors.InvalidToken);
         var handler = new CreateRecommendationCommentCommandHandler(
             Substitute.For<IRecommendationReadRepository>(),
-            Substitute.For<IRecommendationCommentRepository>(),
+            Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
@@ -45,7 +46,7 @@ public sealed class RecommendationCommentHandlerTests {
         var user = User.Create("user@example.com", "hash");
         var handler = new CreateRecommendationCommentCommandHandler(
             Substitute.For<IRecommendationReadRepository>(),
-            Substitute.For<IRecommendationCommentRepository>(),
+            Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
@@ -73,7 +74,7 @@ public sealed class RecommendationCommentHandlerTests {
             .Returns(Result.Failure<UserDietologistProfileModel>(AuthenticationErrors.InvalidToken));
         var handler = new CreateRecommendationCommentCommandHandler(
             CreateRecommendationRepository(recommendation),
-            Substitute.For<IRecommendationCommentRepository>(),
+            Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
@@ -94,7 +95,7 @@ public sealed class RecommendationCommentHandlerTests {
         var recommendation = Recommendation.Create(dietologistId, clientId, "Recommendation");
         var client = User.Create("client@example.com", "hash");
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(client, clientId);
-        IRecommendationCommentRepository comments = Substitute.For<IRecommendationCommentRepository>();
+        IRecommendationCommentWriteRepository comments = Substitute.For<IRecommendationCommentWriteRepository>();
         INotificationWriter notifications = Substitute.For<INotificationWriter>();
         IUserContextService users = CreateAccessibleUserContext(client);
         var handler = new CreateRecommendationCommentCommandHandler(
@@ -137,7 +138,7 @@ public sealed class RecommendationCommentHandlerTests {
         var recommendation = Recommendation.Create(dietologistId, clientId, "Recommendation");
         var dietologist = User.Create("dietologist@example.com", "hash");
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(dietologist, dietologistId);
-        IRecommendationCommentRepository comments = Substitute.For<IRecommendationCommentRepository>();
+        IRecommendationCommentWriteRepository comments = Substitute.For<IRecommendationCommentWriteRepository>();
         var handler = new CreateRecommendationCommentCommandHandler(
             CreateRecommendationRepository(recommendation),
             comments,
@@ -165,7 +166,7 @@ public sealed class RecommendationCommentHandlerTests {
         var recommendation = Recommendation.Create(dietologistId, clientId, "Recommendation");
         var handler = new CreateRecommendationCommentCommandHandler(
             CreateRecommendationRepository(recommendation),
-            Substitute.For<IRecommendationCommentRepository>(),
+            Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
@@ -187,7 +188,7 @@ public sealed class RecommendationCommentHandlerTests {
             new(Guid.NewGuid(), recommendation.Id.Value, clientId.Value, "Client", AuthorLastName: null, "client@example.com", "First", DateTime.UtcNow.AddMinutes(-1)),
             new(Guid.NewGuid(), recommendation.Id.Value, recommendation.DietologistUserId.Value, "Dietologist", AuthorLastName: null, "dietologist@example.com", "Second", DateTime.UtcNow),
         };
-        IRecommendationCommentRepository comments = Substitute.For<IRecommendationCommentRepository>();
+        IRecommendationCommentReadModelRepository comments = Substitute.For<IRecommendationCommentReadModelRepository>();
         comments.GetParticipantsAsync(recommendation.Id, Arg.Any<CancellationToken>())
             .Returns(new RecommendationParticipantsReadModel(recommendation.ClientUserId, recommendation.DietologistUserId));
         comments.GetPageByRecommendationAsync(recommendation.Id, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
@@ -212,7 +213,7 @@ public sealed class RecommendationCommentHandlerTests {
     [Fact]
     public async Task GetRecommendationComments_WhenUserIsNotParticipant_ReturnsFailure() {
         var recommendation = Recommendation.Create(UserId.New(), UserId.New(), "Recommendation");
-        IRecommendationCommentRepository comments = Substitute.For<IRecommendationCommentRepository>();
+        IRecommendationCommentReadModelRepository comments = Substitute.For<IRecommendationCommentReadModelRepository>();
         comments.GetParticipantsAsync(recommendation.Id, Arg.Any<CancellationToken>())
             .Returns(new RecommendationParticipantsReadModel(recommendation.ClientUserId, recommendation.DietologistUserId));
         var handler = new GetRecommendationCommentsQueryHandler(

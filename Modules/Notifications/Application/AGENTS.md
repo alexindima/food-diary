@@ -28,3 +28,7 @@ Users.Domain assembly for these types.
 GetWebPushSubscriptionsQueryHandler reads active subscription projections directly.
 ProfileNotificationReadService implements only the Users-owned profile read port;
 do not restore a same-module forwarding subscription service or unused read methods.
+
+Use NotificationUserContext.ExcludedType for the feed, HTTP unread count and
+post-commit client refresh. Apply visibility before ordering and limiting rows.
+Skip a refresh when the current profile cannot be loaded.

@@ -70,6 +70,8 @@ public sealed class CreateAdminUserCommandValidatorTests {
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("Unknown")]
+    [InlineData("admin")]
+    [InlineData(" Owner ")]
     public async Task Validate_WithUnknownRole_HasError(string role) {
         TestValidationResult<CreateAdminUserCommand> result =
             await _validator.TestValidateAsync(CreateValidCommand() with { Roles = [role] });
@@ -77,10 +79,14 @@ public sealed class CreateAdminUserCommandValidatorTests {
         result.ShouldHaveValidationErrorFor("Roles[0]");
     }
 
-    [Fact]
-    public async Task Validate_WithTrimmedAllowedRole_HasNoRoleError() {
+    [Theory]
+    [InlineData(RoleNames.Admin)]
+    [InlineData(RoleNames.Support)]
+    [InlineData(RoleNames.Premium)]
+    [InlineData(RoleNames.Dietologist)]
+    public async Task Validate_WithTrimmedAllowedRole_HasNoRoleError(string role) {
         TestValidationResult<CreateAdminUserCommand> result =
-            await _validator.TestValidateAsync(CreateValidCommand() with { Roles = [$" {RoleNames.Admin} "] });
+            await _validator.TestValidateAsync(CreateValidCommand() with { Roles = [$" {role} "] });
 
         result.ShouldNotHaveValidationErrorFor("Roles[0]");
     }

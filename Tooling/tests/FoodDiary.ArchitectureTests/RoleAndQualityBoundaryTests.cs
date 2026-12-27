@@ -11,7 +11,7 @@ public sealed class RoleAndQualityBoundaryTests {
     [InlineData("Modules/FeatureRollouts/Application/FoodDiary.Modules.FeatureRollouts.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
     [InlineData("Modules/Identity/Application/FoodDiary.Modules.Identity.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
     [InlineData("Modules/Dietologist/Application/FoodDiary.Modules.Dietologist.Application.csproj", "FoodDiary.Modules.Users.Domain.Contracts", "FoodDiary.Modules.Users.Domain")]
-    [InlineData("Modules/Dashboard/Application/FoodDiary.Modules.Dashboard.Application.csproj", "FoodDiary.Modules.Products.FoodQuality", "FoodDiary.Modules.Products.Domain")]
+    [InlineData("Modules/Meals/Service.Contracts/FoodDiary.Modules.Meals.Service.Contracts.csproj", "FoodDiary.Modules.Products.FoodQuality", "FoodDiary.Modules.Products.Domain")]
     [InlineData("Modules/Favorites/Application/FoodDiary.Modules.Favorites.Application.csproj", "FoodDiary.Modules.Products.FoodQuality", "FoodDiary.Modules.Products.Domain")]
     [InlineData("Modules/Meals/Application/FoodDiary.Modules.Meals.Application.csproj", "FoodDiary.Modules.Products.FoodQuality", "FoodDiary.Modules.Products.Domain")]
     [InlineData("Modules/Recipes/Application/FoodDiary.Modules.Recipes.Application.csproj", "FoodDiary.Modules.Products.FoodQuality", "FoodDiary.Modules.Products.Domain")]

@@ -24,15 +24,12 @@ internal sealed class BillingSubscriptionActivation(
         DateTime now = clock.GetUtcNow().UtcDateTime;
         bool granted = BillingPremiumAccessPolicy.GrantsPremiumAccess(
             subscription.Status, subscription.CurrentPeriodEndUtc, now, subscription.Provider);
-        bool independentlyGranted = hasPremiumRole && (accessEndsAtUtc is null || accessEndsAtUtc > now);
-        if (!subscription.PremiumRoleManagedByBilling && (!granted || independentlyGranted)) {
-            return null;
-        }
-        if (subscription.PremiumRoleManagedByBilling != granted) {
-            subscription.MarkPremiumRoleManagedByBilling(granted, now);
+        bool hasEffectiveRole = BillingPremiumRolePolicy.HasEffectiveRole(hasPremiumRole, accessEndsAtUtc, now);
+        UserSubscriptionAccess? access = BillingPremiumRolePolicy.Resolve(subscription, granted, hasEffectiveRole);
+        if (access is not null && subscription.PremiumRoleManagedByBilling != access.Granted) {
+            subscription.MarkPremiumRoleManagedByBilling(access.Granted, now);
             await subscriptions.UpdateAsync(subscription, cancellationToken);
         }
-        return new UserSubscriptionAccess(granted,
-            granted ? BillingPremiumAccessPolicy.GetRoleEndUtc(subscription.Status, subscription.CurrentPeriodEndUtc, subscription.Provider) : null);
+        return access;
     }
 }

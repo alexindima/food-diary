@@ -1,19 +1,36 @@
-using FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 using FoodDiary.Modules.MealPlanning.Domain.Entities.Shopping;
 using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 
-namespace FoodDiary.ReadModel.Composition.MealPlanning;
+namespace FoodDiary.Modules.MealPlanning.Domain.Entities.MealPlans;
 
-public sealed partial class MealPlanCompositionReader {
+public static class MealPlanIngredientGraph {
+    public const int MaximumLevels = 32;
+
+    public static IReadOnlyDictionary<RecipeId, MealPlanRecipeSnapshot> Expand(
+        IReadOnlyCollection<RecipeId> ids, IReadOnlyDictionary<RecipeId, MealPlanRecipeNode> recipes,
+        bool exceeded, CancellationToken cancellationToken) {
+        var snapshots = new Dictionary<RecipeId, MealPlanRecipeSnapshot>();
+        int remainingWork = MealPlanIngredientBudget.MaximumIngredientUses;
+        foreach (RecipeId id in ids.Distinct()) {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (recipes.TryGetValue(id, out MealPlanRecipeNode? recipe)) {
+                snapshots.Add(id, exceeded || remainingWork <= 0
+                    ? recipe.Snapshot([], RecipeIngredientStatus.GraphLimitExceeded)
+                    : new IngredientExpansion(recipes, cancellationToken).Expand(recipe, ref remainingWork));
+            }
+        }
+        return snapshots;
+    }
+
     private sealed class IngredientExpansion(
-        IReadOnlyDictionary<RecipeId, RecipeShoppingData> recipes, CancellationToken cancellationToken) {
-        private readonly List<RecipeShoppingData> _postOrder = [];
+        IReadOnlyDictionary<RecipeId, MealPlanRecipeNode> recipes, CancellationToken cancellationToken) {
+        private readonly List<MealPlanRecipeNode> _postOrder = [];
         private readonly List<(RecipeId Owner, MealPlanRecipeIngredientSnapshot Item)> _rows = [];
         private readonly List<MealPlanRecipeIngredientSnapshot> _text = [];
         private readonly Dictionary<RecipeId, (int Start, int Count, int Height)?> _subtrees = [];
 
-        public MealPlanRecipeSnapshot Expand(RecipeShoppingData root, ref int remainingWork) {
+        public MealPlanRecipeSnapshot Expand(MealPlanRecipeNode root, ref int remainingWork) {
             RecipeIngredientStatus status = Visit(root, 1, ref remainingWork);
             if (status != RecipeIngredientStatus.Complete) {
                 return root.Snapshot([], status);
@@ -24,10 +41,10 @@ public sealed partial class MealPlanCompositionReader {
             var factors = new Dictionary<RecipeId, double> { [root.Id] = 1 };
             for (int index = _postOrder.Count - 1; index >= 0; index--) {
                 cancellationToken.ThrowIfCancellationRequested();
-                RecipeShoppingData recipe = _postOrder[index];
+                MealPlanRecipeNode recipe = _postOrder[index];
                 double factor = factors[recipe.Id];
                 foreach (NestedRecipeServing nested in recipe.NestedRecipes) {
-                    if (recipes.TryGetValue(nested.Id, out RecipeShoppingData? child)) {
+                    if (recipes.TryGetValue(nested.Id, out MealPlanRecipeNode? child)) {
                         double contribution = factor * nested.Servings / Math.Max(1, child.Servings);
                         factors[child.Id] = factors.GetValueOrDefault(child.Id) + contribution;
                     }
@@ -43,7 +60,7 @@ public sealed partial class MealPlanCompositionReader {
             return root.Snapshot(ingredients, RecipeIngredientStatus.Complete);
         }
 
-        private RecipeIngredientStatus Visit(RecipeShoppingData recipe, int level, ref int remainingWork) {
+        private RecipeIngredientStatus Visit(MealPlanRecipeNode recipe, int level, ref int remainingWork) {
             cancellationToken.ThrowIfCancellationRequested();
             if (level > MaximumLevels) {
                 return RecipeIngredientStatus.GraphLimitExceeded;
@@ -56,7 +73,7 @@ public sealed partial class MealPlanCompositionReader {
                     : RecipeIngredientStatus.GraphLimitExceeded;
             }
 
-            remainingWork -= 1 + recipe.Ingredients.Length + recipe.NestedRecipes.Length;
+            remainingWork -= 1 + recipe.Ingredients.Count + recipe.NestedRecipes.Count;
             if (remainingWork < 0) {
                 return RecipeIngredientStatus.GraphLimitExceeded;
             }
@@ -73,7 +90,7 @@ public sealed partial class MealPlanCompositionReader {
             }
 
             foreach (NestedRecipeServing nested in recipe.NestedRecipes) {
-                if (recipes.TryGetValue(nested.Id, out RecipeShoppingData? child)) {
+                if (recipes.TryGetValue(nested.Id, out MealPlanRecipeNode? child)) {
                     RecipeIngredientStatus status = Visit(child, level + 1, ref remainingWork);
                     if (status != RecipeIngredientStatus.Complete) {
                         return status;
@@ -82,7 +99,7 @@ public sealed partial class MealPlanCompositionReader {
                 } else if (!string.IsNullOrWhiteSpace(nested.PublicName)) {
                     // An inaccessible child may only contribute its explicitly published description.
                     _rows.Add((recipe.Id, new MealPlanRecipeIngredientSnapshot(ProductId: null, nested.Servings,
-                        nested.PublicName, ParsePublicUnit(nested.PublicUnit), Category: null, nested.PublicUnit)));
+                        nested.PublicName, MealPlanRecipeIngredientSnapshot.ParsePublicUnit(nested.PublicUnit), Category: null, nested.PublicUnit)));
                 }
             }
             _subtrees[recipe.Id] = (start, _text.Count - start, height);

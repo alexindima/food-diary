@@ -9,6 +9,7 @@ using FoodDiary.Modules.Cycles.Contracts.Common;
 using FoodDiary.Modules.Cycles.Application.Internal;
 using FoodDiary.Modules.Cycles.Application.Mappings;
 using FoodDiary.Modules.Cycles.Contracts.Models;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Cycles.Application.Services;

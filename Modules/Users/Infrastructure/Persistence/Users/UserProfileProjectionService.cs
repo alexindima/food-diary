@@ -3,6 +3,7 @@ using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using System.Linq.Expressions;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -36,7 +37,7 @@ public sealed partial class UserProfileProjectionService(DbSet<User> users, Func
                     (user.PremiumAccessEndsAtUtc == null || user.PremiumAccessEndsAtUtc > now),
                 user.PremiumTrialStartedAtUtc, user.PremiumTrialEndsAtUtc, user.IsEmailConfirmed,
                 user.Preferences.Language, user.Preferences.TimeZoneId, user.TelegramUserId, user.ManualPremiumEndsAtUtc,
-                user.PremiumTrialRestrictedByTelegram, user.TelegramLinkVerifiedForRecovery))
+                user.PremiumTrialRestrictedByTelegram, user.TelegramLinkVerifiedForRecovery, user.PremiumAccessEndsAtUtc))
             .FirstOrDefaultAsync(cancellationToken);
     }
 

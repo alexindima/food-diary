@@ -10,7 +10,7 @@ using FoodDiary.Modules.Export.Application.Abstractions.Common;
 using FoodDiary.Modules.Export.Application.Abstractions.Models;
 using FoodDiary.Modules.Export.Application.Models;
 using FoodDiary.Modules.Export.Application.Services;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Export.Application.Queries.ExportDiary;

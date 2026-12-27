@@ -4,7 +4,7 @@ using FoodDiary.Modules.Usda.Application.Commands.LinkProductToUsdaFood;
 using FoodDiary.Modules.Usda.Application.Commands.UnlinkProductFromUsdaFood;
 using FoodDiary.Modules.Usda.Application.Abstractions.Common;
 using FoodDiary.Modules.Usda.Contracts.Common;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Usda.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

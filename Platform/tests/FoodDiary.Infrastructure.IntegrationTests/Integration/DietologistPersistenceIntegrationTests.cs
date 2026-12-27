@@ -159,7 +159,7 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         context.Recommendations.Add(recommendation);
         await context.SaveChangesAsync();
 
-        var commentRepository = new RecommendationCommentRepository(context.RecommendationComments, new RecommendationCommentReadService(context));
+        var commentRepository = new RecommendationCommentRepository(context.RecommendationComments);
         RecommendationComment comment = await commentRepository.AddAsync(
             RecommendationComment.Create(recommendation.Id, client.Id, "Comment"));
         var taskRepository = new ClientTaskRepository(context.ClientTasks);
@@ -186,7 +186,7 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         Assert.Single(await taskRepository.GetByClientAsync(client.Id, page: 1, limit: 100));
         Assert.Single(await taskRepository.GetByDietologistAndClientAsync(dietologist.Id, client.Id, page: 1, limit: 100));
         Assert.Single(await taskRepository.GetDueForReminderAsync(UtcNow, UtcNow.AddHours(2), 10));
-        Assert.Single(await commentRepository.GetByRecommendationAsync(recommendation.Id));
+        Assert.Single(await new RecommendationCommentReadService(context).GetByRecommendationAsync(recommendation.Id));
         Assert.NotNull(await templateRepository.GetByIdAsync(template.Id));
         Assert.NotNull(await templateRepository.GetByIdAsync(template.Id, asTracking: true));
         Assert.Single(await templateRepository.SearchAsync(dietologist.Id, search: null, includeArchived: false, page: 1, limit: 100));

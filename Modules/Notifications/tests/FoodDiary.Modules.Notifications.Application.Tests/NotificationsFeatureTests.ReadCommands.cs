@@ -1,3 +1,6 @@
+using FoodDiary.Modules.Notifications.Application.Common;
+using FoodDiary.Modules.Notifications.Contracts.Common;
+using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Notifications.Application.Commands.MarkAllNotificationsRead;
 using FoodDiary.Modules.Notifications.Application.Commands.MarkNotificationRead;
 using FoodDiary.Modules.Notifications.Application.Services;
@@ -10,6 +13,36 @@ namespace FoodDiary.Modules.Notifications.Application.Tests;
 public partial class NotificationsFeatureTests {
 
     [Fact]
+    public async Task Refresh_WithPassword_OnlyPushesVisibleUnreadCount() {
+        var userId = UserId.New();
+        var repo = new InMemoryNotificationRepository();
+        repo.Seed(Notification.Create(userId, NotificationTypes.PasswordSetupSuggested, "{}"));
+        repo.Seed(Notification.Create(userId, "info", "{}"));
+        var pusher = new RecordingNotificationPusher();
+        var service = new NotificationClientRefreshService(repo, pusher, CreateNotificationUserContextService(CreateUser(userId)));
+
+        await service.RefreshAsync(userId, pushChanged: true, CancellationToken.None);
+
+        Assert.Equal(1, pusher.UnreadCount);
+        Assert.Equal(userId.Value, pusher.NotificationsChangedUserId);
+    }
+
+    [Fact]
+    public async Task Refresh_WithUnavailableProfile_DoesNotPushAnUnfilteredCount() {
+        var userId = UserId.New();
+        INotificationUserContextService context = Substitute.For<INotificationUserContextService>();
+        context.GetAsync(userId, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<NotificationUserContext>(AuthenticationErrors.InvalidToken));
+        var pusher = new RecordingNotificationPusher();
+        var service = new NotificationClientRefreshService(new InMemoryNotificationRepository(), pusher, context);
+
+        await service.RefreshAsync(userId, pushChanged: true, CancellationToken.None);
+
+        Assert.Null(pusher.UnreadCount);
+        Assert.Null(pusher.NotificationsChangedUserId);
+    }
+
+    [Fact]
     public async Task MarkNotificationRead_WithValidOwnership_Succeeds() {
         var userId = UserId.New();
         var notification = Notification.Create(userId, "info", "{}");
@@ -18,7 +51,7 @@ public partial class NotificationsFeatureTests {
         var pusher = new RecordingNotificationPusher();
 
         RecordingPostCommitActionQueue postCommitActionQueue = CreatePostCommitActionQueue();
-        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, pusher), postCommitActionQueue);
+        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, pusher, CreateNotificationUserContextService(CreateUser(userId))), postCommitActionQueue);
         Result result = await handler.Handle(
             new MarkNotificationReadCommand(userId.Value, notification.Id.Value),
             CancellationToken.None);
@@ -43,7 +76,7 @@ public partial class NotificationsFeatureTests {
         var repo = new InMemoryNotificationRepository();
         repo.Seed(notification);
 
-        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(otherUserId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher()), CreatePostCommitActionQueue());
+        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(otherUserId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(otherUserId))), CreatePostCommitActionQueue());
         Result result = await handler.Handle(
             new MarkNotificationReadCommand(otherUserId.Value, notification.Id.Value),
             CancellationToken.None);
@@ -60,7 +93,7 @@ public partial class NotificationsFeatureTests {
     public async Task MarkNotificationRead_WhenNotFound_ReturnsFailure() {
         var repo = new InMemoryNotificationRepository();
         var userId = UserId.New();
-        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher()), CreatePostCommitActionQueue());
+        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(userId))), CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
             new MarkNotificationReadCommand(userId.Value, Guid.NewGuid()),
@@ -80,7 +113,7 @@ public partial class NotificationsFeatureTests {
         var handler = new MarkNotificationReadCommandHandler(
             repo,
             CreateCurrentUserAccessService(CreateUser()),
-            new NotificationClientRefreshService(repo, new RecordingNotificationPusher()),
+            new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser())),
             CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
@@ -97,7 +130,7 @@ public partial class NotificationsFeatureTests {
         var handler = new MarkNotificationReadCommandHandler(
             repo,
             CreateCurrentUserAccessService(CreateUser(userId)),
-            new NotificationClientRefreshService(repo, new RecordingNotificationPusher()),
+            new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(userId))),
             CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
@@ -115,7 +148,7 @@ public partial class NotificationsFeatureTests {
         var notification = Notification.Create(userId, "info", "{}");
         var repo = new InMemoryNotificationRepository();
         repo.Seed(notification);
-        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateDeletedUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher()), CreatePostCommitActionQueue());
+        var handler = new MarkNotificationReadCommandHandler(repo, CreateCurrentUserAccessService(CreateDeletedUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(userId))), CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
             new MarkNotificationReadCommand(userId.Value, notification.Id.Value),
@@ -134,7 +167,7 @@ public partial class NotificationsFeatureTests {
         repo.Seed(Notification.Create(userId, "info", "{}"));
         var pusher = new RecordingNotificationPusher();
         RecordingPostCommitActionQueue postCommitActionQueue = CreatePostCommitActionQueue();
-        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, pusher), postCommitActionQueue);
+        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, pusher, CreateNotificationUserContextService(CreateUser(userId))), postCommitActionQueue);
 
         Result result = await handler.Handle(
             new MarkAllNotificationsReadCommand(userId.Value),
@@ -158,7 +191,7 @@ public partial class NotificationsFeatureTests {
         var handler = new MarkAllNotificationsReadCommandHandler(
             repo,
             CreateCurrentUserAccessService(CreateUser()),
-            new NotificationClientRefreshService(repo, new RecordingNotificationPusher()),
+            new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser())),
             CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
@@ -172,7 +205,7 @@ public partial class NotificationsFeatureTests {
     public async Task MarkAllNotificationsRead_WhenUserDeleted_ReturnsFailure() {
         var userId = UserId.New();
         var repo = new InMemoryNotificationRepository();
-        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateCurrentUserAccessService(CreateDeletedUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher()), CreatePostCommitActionQueue());
+        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateCurrentUserAccessService(CreateDeletedUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(userId))), CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
             new MarkAllNotificationsReadCommand(userId.Value),

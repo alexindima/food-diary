@@ -1,17 +1,13 @@
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
-using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Dietologist.Infrastructure.Persistence.Recommendations;
 
-public sealed class RecommendationRepository(DbSet<Recommendation> records, IRecommendationReadModelRepository readModels) : IRecommendationRepository {
-    public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
-        UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
-        readModels.GetByClientReadModelsAsync(clientUserId, limit, page, cancellationToken);
-
+public sealed class RecommendationRepository(DbSet<Recommendation> records)
+    : IRecommendationReadRepository, IRecommendationWriteRepository {
     public async Task<IReadOnlyList<Recommendation>> GetByClientAsync(
         UserId clientUserId, int limit = 50, CancellationToken cancellationToken = default) {
         return await records
@@ -21,10 +17,6 @@ public sealed class RecommendationRepository(DbSet<Recommendation> records, IRec
             .Take(limit)
             .ToListAsync(cancellationToken);
     }
-
-    public Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
-        UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
-        readModels.GetByDietologistAndClientReadModelsAsync(dietologistUserId, clientUserId, limit, page, cancellationToken);
 
     public async Task<IReadOnlyList<Recommendation>> GetByDietologistAndClientAsync(
         UserId dietologistUserId, UserId clientUserId, int limit = 50, CancellationToken cancellationToken = default) {
@@ -62,5 +54,4 @@ public sealed class RecommendationRepository(DbSet<Recommendation> records, IRec
         return await records
             .CountAsync(r => r.ClientUserId == clientUserId && !r.IsRead, cancellationToken);
     }
-
 }

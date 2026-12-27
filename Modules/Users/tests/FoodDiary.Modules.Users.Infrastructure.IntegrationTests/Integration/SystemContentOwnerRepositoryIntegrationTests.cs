@@ -1,6 +1,6 @@
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
 using FoodDiary.Infrastructure.Persistence;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
@@ -37,19 +37,14 @@ public sealed class SystemContentOwnerRepositoryIntegrationTests(PostgresDatabas
             () => Assert.Empty(storedOwner.Password),
             () => Assert.Null(storedOwner.DeletedAt));
         var administration = new UserAdministrationReadRepository(context.Users, context.UserRoles);
-        (IReadOnlyList<User> users, int total) = await administration.GetPagedAsync(
-            search: null, page: 1, limit: 100, UserAccountStatusFilter.All);
-        Assert.Multiple(
-            () => Assert.Equal(1, total),
-            () => Assert.Equal(human.Id, Assert.Single(users).Id));
         Assert.Null(await administration.GetByIdIncludingDeletedReadModelAsync(owner.Id));
-        (int totalUsers, int activeUsers, int premiumUsers, int deletedUsers, IReadOnlyList<User> recentUsers) =
-            await administration.GetAdminDashboardSummaryAsync(recentLimit: 10);
+        (int totalUsers, int activeUsers, int premiumUsers, int deletedUsers, IReadOnlyList<UserAdminReadModel> recentUsers) =
+            await administration.GetAdminDashboardSummaryReadModelsAsync(recentLimit: 10);
         Assert.Multiple(
             () => Assert.Equal(1, totalUsers),
             () => Assert.Equal(1, activeUsers),
             () => Assert.Equal(0, premiumUsers),
             () => Assert.Equal(0, deletedUsers),
-            () => Assert.Equal(human.Id, Assert.Single(recentUsers).Id));
+            () => Assert.Equal(human.Id.Value, Assert.Single(recentUsers).Id));
     }
 }

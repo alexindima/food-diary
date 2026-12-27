@@ -2,7 +2,7 @@ using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.WeeklyGoals.Application.Abstractions.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.WeeklyGoals.Application.Common;
 using FoodDiary.Modules.WeeklyGoals.Contracts.Models;
 using FoodDiary.Modules.WeeklyGoals.Domain.Entities;

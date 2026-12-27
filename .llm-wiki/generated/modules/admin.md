@@ -16,8 +16,8 @@ sources:
 
 - Origin: extracted-project
 - Extracted project: `Modules/Admin/Application/FoodDiary.Modules.Admin.Application.csproj`
-- Business-module dependencies: Ai, AiPromptTemplates, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
-- Abstraction-contract dependencies: Ai, AiPromptTemplates, Billing, BodyMetrics, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
+- Business-module dependencies: Ai, AiPromptTemplates, Billing, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
+- Abstraction-contract dependencies: Ai, AiPromptTemplates, Billing, ContentReports, DailyAdvices, EmailTemplates, Gamification, Identity, Lessons, Users
 - Business-module consumers: none observed
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
@@ -30,7 +30,6 @@ sources:
 | Admin | `AiPromptTemplates.Contracts` | `Modules/Admin/Application/Commands/UpsertAdminAiPrompt/UpsertAdminAiPromptCommandHandler.cs:1` |
 | Admin | `Billing.Contracts` | `Modules/Admin/Application/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQueryHandler.cs:5` |
 | Admin | `Billing.Domain.Contracts` | `Modules/Admin/Application/Models/AdminUserPremiumAccessModel.cs:2` |
-| Admin | `BodyMetrics.Contracts` | `Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs:12` |
 | Admin | `ContentReports.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:3` |
 | Admin | `ContentReports.Domain.Contracts` | `Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommandHandler.cs:1` |
 | Admin | `DailyAdvices.Contracts` | `Modules/Admin/Application/Commands/DeleteAdminDailyAdviceGroup/DeleteAdminDailyAdviceGroupCommandHandler.cs:3` |
@@ -250,14 +249,14 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 95
+- Public contract files: 97
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 95
-- Interfaces: 19
+- Public contract types: 97
+- Interfaces: 20
 - DTO/read-model/projection types: 29
 - Enums: 3
 - Exported repository-shaped contracts: 5
@@ -283,6 +282,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `interface IAdminMcpOperationRepository`
 - `interface IAdminMcpQaAccountRepository`
 - `interface IAdminRetentionReader`
+- `interface IAdminUserDetailReader`
 - `interface IAdminUserDiaryActivityReader`
 - `interface IAdminUserPageReader`
 - `interface IAdminUserPremiumAccessReader`
@@ -294,14 +294,13 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `record AdminAuditRunSummary`
 - `record AdminBillingCancellationReadModel`
 - `record AdminBillingCancellationReasonReadModel`
-- `record AdminBillingCancellationReportReadModel`
-- ... 65 more type(s)
+- ... 67 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 80 matching test files across 7 layers.
+Showing 30 of 82 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/AdminMcpDraftCleanupJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminAiPromptRevisionIntegrationTests.cs`
 - [application] `Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminAchievementDefinitionHandlerTests.cs`

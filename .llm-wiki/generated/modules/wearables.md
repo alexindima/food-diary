@@ -26,7 +26,7 @@ sources:
 
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
-| Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:3` |
+| Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandHandler.cs:5` |
 | Wearables | `Users.Domain.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:9` |
 
 ## Source Areas

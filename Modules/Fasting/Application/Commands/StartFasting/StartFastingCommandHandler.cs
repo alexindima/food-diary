@@ -3,7 +3,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Fasting.Application.Common;
 using FoodDiary.Modules.Fasting.Application.Mappings;
 using FoodDiary.Modules.Fasting.Contracts.Read.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 

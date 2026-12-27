@@ -1,7 +1,7 @@
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Application.Commands.RecordUserActivity;
 using FoodDiary.Modules.Users.Application.Queries.GetUserRegistrationTime;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Queries.GetUserRegistrationTime;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;

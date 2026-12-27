@@ -39,7 +39,7 @@ Dietologist PersistenceModel consumes Users.Domain.Contracts for scalar IDs. Cen
 
 AttentionSignalMetricsReadService is implemented and registered by ReadModel.Composition. Dietologist retains its port, relationship authorization, permission filtering and signal calculation. The composition adapter preserves batch SQL projections over Users, Meals and BodyMetrics; it never returns aggregates or tracks writes. Audit interception and runtime persistence remain in Dietologist.
 
-Joined invitation, recommendation and comment DTO reads are implemented and registered by ReadModel.Composition through the existing read-model repository ports. Combined repository methods delegate for compatibility; write/read aggregate aliases remain owner-scoped. Do not alias read-model ports back to the combined repositories: this creates a dependency cycle. Keep authorization in Application and persistence/audit in the owner.
+ReadModel.Composition implements and registers the joined invitation, recommendation and comment DTO ports. Aggregate reads and writes share their scoped owner repository. The comment repository only writes. Resolve DTO ports directly in consumers and keep them out of aggregate repository constructors. Keep relationship authorization in Application and persistence and audit in the owner.
 
 DietologistDbContext owns the six collaboration entities at runtime. Repositories
 receive owner sets (the invitation repository uses the typed context for detached

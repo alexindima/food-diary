@@ -34,6 +34,7 @@
     <ProjectReference Include="../../../Usda/Application/FoodDiary.Modules.Usda.Application.csproj" />
     <ProjectReference Include="../../../Usda/Contracts/FoodDiary.Modules.Usda.Contracts.csproj" />
     <ProjectReference Include="../../../Usda/Domain/FoodDiary.Modules.Usda.Domain.csproj" />
+    <ProjectReference Include="../../../Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Contracts/FoodDiary.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj" />
     <ProjectReference Include="../../../Users/Domain/FoodDiary.Modules.Users.Domain.csproj" />

@@ -205,9 +205,9 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
         : INotificationLookupRepository, INotificationReadModelRepository, INotificationWriteRepository {
         public List<Notification> Notifications { get; } = [.. notifications];
 
-        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, int limit = 50, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<NotificationReadModel>> GetByUserReadModelsAsync(UserId userId, string? excludedType, int limit = 50, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<NotificationReadModel>>([.. Notifications
-                .Where(notification => notification.UserId == userId)
+                .Where(notification => notification.UserId == userId && !string.Equals(notification.Type, excludedType, StringComparison.Ordinal))
                 .Take(limit)
                 .Select(notification => new NotificationReadModel(
                     notification.Id.Value,
@@ -230,11 +230,8 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
         public Task<bool> ExistsAsync(UserId userId, string type, string referenceId, CancellationToken cancellationToken = default) =>
             Task.FromResult(Notifications.Any(x => x.UserId == userId && string.Equals(x.Type, type, StringComparison.Ordinal) && string.Equals(x.ReferenceId, referenceId, StringComparison.Ordinal)));
 
-        public Task<int> GetUnreadCountAsync(UserId userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Notifications.Count(x => x.UserId == userId && !x.IsRead));
-
-        public Task<int> GetUnreadCountAsync(UserId userId, string type, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Notifications.Count(x => x.UserId == userId && !x.IsRead && string.Equals(x.Type, type, StringComparison.Ordinal)));
+        public Task<int> GetVisibleUnreadCountAsync(UserId userId, string? excludedType, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Notifications.Count(x => x.UserId == userId && !x.IsRead && !string.Equals(x.Type, excludedType, StringComparison.Ordinal)));
 
         public Task MarkAllReadAsync(UserId userId, CancellationToken cancellationToken = default) => Task.CompletedTask;
 

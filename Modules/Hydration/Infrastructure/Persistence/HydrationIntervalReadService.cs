@@ -46,4 +46,12 @@ public sealed class HydrationIntervalReadService(DbSet<HydrationEntry> entries) 
             .ToListAsync(cancellationToken);
         return rows.ConvertAll(row => (DateOnly.FromDateTime(row.Date), row.Hour, row.TotalMl));
     }
+
+    public async Task<IReadOnlyDictionary<DateOnly, long>> GetByDayAsync(
+        UserId userId, LocalDayIntervals days, CancellationToken cancellationToken) =>
+        await entries.AsNoTracking()
+            .Where(entry => entry.UserId == userId && entry.Timestamp >= days.StartUtc && entry.Timestamp < days.EndExclusiveUtc)
+            .GroupBy(days.DayKey<HydrationEntry>(entry => entry.Timestamp))
+            .Select(group => new { Date = group.Key, TotalMl = group.Sum(entry => (long)entry.AmountMl) })
+            .ToDictionaryAsync(row => row.Date, row => row.TotalMl, cancellationToken);
 }

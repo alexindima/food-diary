@@ -27,7 +27,7 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Fasting | `Notifications.Contracts` | `Modules/Fasting/Application/Commands/SendFastingNotifications/SendFastingNotificationsCommandHandler.cs:4` |
-| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:7` |
+| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Services/FastingPushEligibility.cs:3` |
 | Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
 | Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:3` |
 

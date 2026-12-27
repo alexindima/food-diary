@@ -1,7 +1,6 @@
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
-using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +8,8 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace FoodDiary.Modules.Dietologist.Infrastructure.Persistence;
 
-public sealed class DietologistInvitationRepository(DietologistDbContext context, IDietologistInvitationReadModelRepository readModels) : IDietologistInvitationRepository {
+public sealed class DietologistInvitationRepository(DietologistDbContext context)
+    : IDietologistInvitationReadRepository, IDietologistInvitationCreationRepository {
     public async Task<DietologistInvitation?> GetForResponseAsync(DietologistInvitationId id, CancellationToken cancellationToken) {
         // The client is immutable. Do not track the invitation until after any concurrent transition has committed.
         UserId? client = await context.DietologistInvitations.AsNoTracking()
@@ -55,11 +55,6 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
         await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
     }
 
-    public Task<DietologistInvitationReadModel?> GetByIdReadModelAsync(
-        DietologistInvitationId id,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetByIdReadModelAsync(id, cancellationToken);
-
     public async Task<DietologistInvitation?> GetByIdAsync(
         DietologistInvitationId id,
         bool asTracking = false,
@@ -89,35 +84,12 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
             .FirstOrDefaultAsync(i => i.ClientUserId == clientUserId && i.Status == status, cancellationToken);
     }
 
-    public Task<DietologistInvitationReadModel?> GetByClientAndStatusReadModelAsync(
-        UserId clientUserId,
-        DietologistInvitationStatus status,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetByClientAndStatusReadModelAsync(clientUserId, status, cancellationToken);
-
-    public Task<DietologistInvitationReadModel?> GetActiveByClientReadModelAsync(
-        UserId clientUserId,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetActiveByClientReadModelAsync(clientUserId, cancellationToken);
-
     public async Task<DietologistInvitation?> GetActiveByClientAsync(
         UserId clientUserId,
         bool asTracking = false,
         CancellationToken cancellationToken = default) {
         return await GetByClientAndStatusAsync(clientUserId, DietologistInvitationStatus.Accepted, asTracking, cancellationToken);
     }
-
-    public Task<DietologistDashboardInvitationReadModel?> GetActiveDashboardInvitationAsync(
-        UserId clientUserId,
-        UserId dietologistUserId,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetActiveDashboardInvitationAsync(clientUserId, dietologistUserId, cancellationToken);
-
-    public Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
-        UserId clientUserId,
-        UserId dietologistUserId,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetActiveByClientAndDietologistReadModelAsync(clientUserId, dietologistUserId, cancellationToken);
 
     public async Task<DietologistInvitation?> GetActiveByClientAndDietologistAsync(
         UserId clientUserId,
@@ -131,18 +103,6 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
                 && i.Status == DietologistInvitationStatus.Accepted,
                 cancellationToken);
     }
-
-    public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(
-        UserId dietologistUserId,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetActiveByDietologistReadModelsAsync(dietologistUserId, cancellationToken);
-
-    public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistPageReadModelsAsync(
-        UserId dietologistUserId,
-        int page,
-        int limit,
-        CancellationToken cancellationToken = default) =>
-        readModels.GetActiveByDietologistPageReadModelsAsync(dietologistUserId, page, limit, cancellationToken);
 
     public async Task<IReadOnlyList<DietologistInvitation>> GetActiveByDietologistAsync(
         UserId dietologistUserId,
@@ -183,5 +143,4 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
         }
         await Task.CompletedTask;
     }
-
 }

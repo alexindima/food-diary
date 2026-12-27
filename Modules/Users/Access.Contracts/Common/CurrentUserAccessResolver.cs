@@ -1,8 +1,8 @@
-using FoodDiary.Modules.Users.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 
-namespace FoodDiary.Modules.Users.Contracts.Common;
+namespace FoodDiary.Modules.Users.Access.Contracts.Common;
 
 public static class CurrentUserAccessResolver {
     public static async Task<Result<UserId>> ResolveAsync(

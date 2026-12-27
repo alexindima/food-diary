@@ -12,31 +12,7 @@ public static class MealMappings {
         bool isOwnedByCurrentUser = true,
         bool isFavorite = false,
         Guid? favoriteMealId = null) {
-        var items = meal.Items
-            .OrderBy(static i => i.Id)
-            .Select(ToItemModel)
-            .ToList();
-
-        var aiSessions = meal.AiSessions
-            .OrderBy(static s => s.RecognizedAtUtc)
-            .Select(ToAiSessionModel)
-            .ToList();
-
-        double effectiveCalories = meal.IsNutritionAutoCalculated ? meal.TotalCalories : meal.ManualCalories ?? meal.TotalCalories;
-        double effectiveProteins = meal.IsNutritionAutoCalculated ? meal.TotalProteins : meal.ManualProteins ?? meal.TotalProteins;
-        double effectiveFats = meal.IsNutritionAutoCalculated ? meal.TotalFats : meal.ManualFats ?? meal.TotalFats;
-        double effectiveCarbs = meal.IsNutritionAutoCalculated ? meal.TotalCarbs : meal.ManualCarbs ?? meal.TotalCarbs;
-        double effectiveFiber = meal.IsNutritionAutoCalculated ? meal.TotalFiber : meal.ManualFiber ?? meal.TotalFiber;
-        double effectiveAlcohol = meal.IsNutritionAutoCalculated ? meal.TotalAlcohol : meal.ManualAlcohol ?? meal.TotalAlcohol;
-        var quality = FoodQualityScore.Calculate(
-            effectiveCalories,
-            effectiveProteins,
-            effectiveFats,
-            effectiveCarbs,
-            effectiveFiber,
-            effectiveAlcohol);
-
-        return new MealModel(
+        return MealModelFactory.Create(
             meal.Id,
             meal.Date,
             meal.MealType?.ToString(),
@@ -58,14 +34,11 @@ public static class MealMappings {
             meal.ManualAlcohol,
             meal.PreMealSatietyLevel,
             meal.PostMealSatietyLevel,
-            quality.Score,
-            quality.Grade.ToString().ToLowerInvariant(),
             isFavorite,
             favoriteMealId,
-            items,
-            aiSessions) {
-            Revision = isOwnedByCurrentUser ? meal.Revision : null,
-        };
+            meal.Items.Select(ToItemModel),
+            meal.AiSessions.Select(ToAiSessionModel),
+            isOwnedByCurrentUser ? meal.Revision : null);
     }
 
     private static MealItemModel ToItemModel(MealItemProjectionReadModel item) {
@@ -126,15 +99,8 @@ public static class MealMappings {
             session.Status.ToString(),
             session.RecognizedAtUtc,
             session.Notes,
-            OrderAiItems(session.Items.Select(ToAiItemModel)));
+            MealModelFactory.OrderAiItems(session.Items.Select(ToAiItemModel)));
     }
-
-    private static List<MealAiItemModel> OrderAiItems(IEnumerable<MealAiItemModel> items) =>
-        [.. items.OrderByDescending(item => item.Calories)
-            .ThenBy(item => item.NameEn, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(item => item.Amount)
-            .ThenBy(item => item.Unit, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(item => item.Id)];
 
     private static MealAiItemModel ToAiItemModel(MealAiItemProjectionReadModel aiItem) {
         return new MealAiItemModel(

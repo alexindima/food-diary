@@ -3,7 +3,7 @@ using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Usda.Application.Abstractions.Common;
 using FoodDiary.Modules.Usda.Contracts.Common;
 using FoodDiary.Modules.Usda.Contracts.Models;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Usda.Application.Queries.GetDailyMicronutrients;
 using FoodDiary.Modules.Usda.Application.Queries.GetMicronutrients;
 using FoodDiary.Modules.Usda.Application.Queries.SearchUsdaFoods;

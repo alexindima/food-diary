@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/BodyMetrics/Application/FoodDiary.Modules.BodyMetrics.Application.csproj`
 - Business-module dependencies: Users
 - Abstraction-contract dependencies: Users
-- Business-module consumers: Admin, Dashboard, Statistics, Tdee, WeeklyCheckIn
+- Business-module consumers: Dashboard, Statistics, Tdee, WeeklyCheckIn
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -28,10 +28,9 @@ sources:
 | --- | --- | --- |
 | BodyMetrics | `Users.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:2` |
 | BodyMetrics | `Users.Domain.Contracts` | `Modules/BodyMetrics/Application/WaistEntries/Commands/CreateWaistEntry/CreateWaistEntryCommandHandler.cs:3` |
-| Admin | `BodyMetrics.Contracts` | `Modules/Admin/Application/Queries/GetAdminUser/GetAdminUserQueryHandler.cs:12` |
 | Dashboard | `BodyMetrics.Contracts` | `Modules/Dashboard/Application/Services/DashboardBodyMapper.cs:3` |
 | Statistics | `BodyMetrics.Contracts` | `Modules/Statistics/Application/Models/StatisticsSummaryModel.cs:1` |
-| Tdee | `BodyMetrics.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:12` |
+| Tdee | `BodyMetrics.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:13` |
 | WeeklyCheckIn | `BodyMetrics.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:6` |
 
 ## Source Areas
@@ -75,7 +74,7 @@ Source: `Modules/BodyMetrics/Presentation/Features/WeightEntries/WeightEntriesCo
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: WaistEntry, WeightEntry
 - Public contract files: 18
-- Observed external consumer groups: 8
+- Observed external consumer groups: 7
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

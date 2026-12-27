@@ -78,8 +78,8 @@ public sealed partial class AdminUserPageIntegrationTests {
 
         IReadOnlyList<AdminDiaryFeedbackAccount> candidates = await diary.GetFeedbackCandidatesAsync(Criteria, limit: 10, CancellationToken.None);
         Assert.Equal(ordered, candidates.Select(account => account.UserId));
-        var filter = new UserAdministrationFilter(Role: RoleNames.Premium, IncludedUserIds: [managed.Id, manual.Id, missingRole.Id]);
-        AdminUserPage restricted = await pages.GetPageAsync(request with { Filter = filter }, CancellationToken.None);
+        var filter = new UserAdministrationFilter(Role: RoleNames.Premium);
+        AdminUserPage restricted = await pages.GetPageAsync(request with { Filter = filter, Search = manual.Email }, CancellationToken.None);
         Assert.Equal(1, restricted.TotalItems);
         Assert.Equal(manual.Id.Value, Assert.Single(restricted.Items).Id);
         Assert.False(restricted.PremiumAccess[manual.Id].SubscriptionManagesRole);

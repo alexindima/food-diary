@@ -11,11 +11,11 @@ deleted and stale users, cancellation, no tracking and persisted-versus-unsaved
 state. Users-only UserRepository tests now belong here. Run both complete
 provider suites and API authentication/HTTP consumers; mocks are not SQL evidence.
 
-The same provider project owns administrative read-repository tests. Preserve the
-three relocated paging/role/summary cases and cover persisted model mapping,
-status semantics, literal LIKE escaping, ordered pages, empty/cancelled reads,
-premium counts across account states, and distinct scoped read versus write
-adapters. Mixed lookup/write/Identity integration remains central with both adapters.
+The same provider project owns administrative read-repository tests for persisted
+model mapping, empty and cancelled reads, premium counts across account states
+and distinct scoped read and write adapters. Admin provider tests cover status
+filtering, literal LIKE escaping and ordered pages through the composition reader.
+Mixed lookup/write/Identity integration remains central with both adapters.
 
 Keep the seven relocated repository/concurrency/role-membership cases unchanged.
 Additional provider tests cover filtered versus inclusive account lookup, exact

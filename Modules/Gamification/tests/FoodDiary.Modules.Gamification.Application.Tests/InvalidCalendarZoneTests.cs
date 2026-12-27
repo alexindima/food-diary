@@ -3,6 +3,7 @@ using FoodDiary.Modules.Gamification.Application.Abstractions.Achievements.Commo
 using FoodDiary.Modules.Gamification.Application.Common;
 using FoodDiary.Modules.Gamification.Application.Queries.GetGamification;
 using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;

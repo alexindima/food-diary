@@ -7,7 +7,6 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 
 using FoodDiary.Modules.Users.Domain.Entities;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
@@ -29,8 +28,8 @@ public sealed class CreateUserByAdministratorCommandHandler(IUserLookupRepositor
             return Result.Failure<UserAdminReadModel>(UserErrors.EmailAlreadyExists);
         }
 
-        string[] requestedRoles = NormalizeRoles(input.Roles);
-        if (requestedRoles.Any(role => !CreatableRoles.Contains(role))) {
+        string[] requestedRoles = UserAdministrationRoles.Normalize(input.Roles);
+        if (requestedRoles.Any(role => !UserAdministrationRoles.IsAssignable(role))) {
             return Result.Failure<UserAdminReadModel>(Errors.Validation.Invalid("Roles", "Unknown or protected role."));
         }
 
@@ -69,14 +68,7 @@ public sealed class CreateUserByAdministratorCommandHandler(IUserLookupRepositor
             input.CreatedAtUtc))];
         await userWriteRepository.UpdateAsync(user, auditEvents, cancellationToken);
         return Result.Success(user.ToAdminReadModel());
-
     }
+
     private const string CreatorAuditSource = "AdminUserCreator";
-
-    private static readonly HashSet<string> CreatableRoles =
-        [with(StringComparer.Ordinal), RoleNames.Admin, RoleNames.Premium, RoleNames.Support, RoleNames.Dietologist];
-
-    private static string[] NormalizeRoles(IEnumerable<string> roles) =>
-        [.. roles.Where(role => !string.IsNullOrWhiteSpace(role)).Select(role => role.Trim()).Distinct(StringComparer.Ordinal)];
-
 }

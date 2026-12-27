@@ -1,14 +1,11 @@
 using FoodDiary.Authentication.Contracts.Authentication.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FluentValidation;
 
 namespace FoodDiary.Modules.Admin.Application.Commands.CreateAdminUser;
 
 public sealed class CreateAdminUserCommandValidator : AbstractValidator<CreateAdminUserCommand> {
-    private static readonly HashSet<string> AllowedRoles =
-        [with(StringComparer.Ordinal), RoleNames.Admin, RoleNames.Premium, RoleNames.Support, RoleNames.Dietologist];
-
     public CreateAdminUserCommandValidator() {
         RuleFor(command => command.Email)
             .NotEmpty()
@@ -21,7 +18,7 @@ public sealed class CreateAdminUserCommandValidator : AbstractValidator<CreateAd
         RuleFor(command => command.Roles)
             .NotNull();
         RuleForEach(command => command.Roles)
-            .Must(role => !string.IsNullOrWhiteSpace(role) && AllowedRoles.Contains(role.Trim()))
+            .Must(UserAdministrationRoles.IsAssignable)
             .WithMessage("Unknown role.");
         RuleFor(command => command.TemporaryPassword)
             .Must(password => password is null || password.Trim().Length >= AuthenticationInputLimits.MinimumPasswordLength)

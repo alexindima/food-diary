@@ -40,6 +40,72 @@ public partial class BillingFeatureTests {
         Assert.Equal(expires ? end : null, restored.EndsAtUtc);
     }
 
+    [Theory]
+    [InlineData(-1, true)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public async Task SubscriptionRole_PaymentAndReactivationRespectIndependentRoleExpiryAsync(
+        int ticksUntilExpiry, bool takesOwnership) {
+        User user = CreatePremiumUser("independent@example.com");
+        DateTime roleEnd = Now.AddTicks(ticksUntilExpiry);
+        user.SetPremiumAccessEnd(roleEnd);
+        DateTime periodEnd = Now.AddDays(3);
+        BillingSubscription Subscription() => CreateSubscriptionSnapshot(user, BillingProviderNames.Paddle,
+            "customer", "subscription", "payment", "trialing", Now.AddDays(-1), periodEnd, "event", Now);
+        BillingSubscription paid = Subscription();
+        BillingSubscription reactivated = Subscription();
+        var users = new FakeUserRepository(user);
+        var clock = new FixedDateTimeProvider(Now);
+        var access = new BillingAccessService(users, new InMemoryBillingSubscriptionRepository(paid), clock);
+        var activation = new BillingSubscriptionActivation(Substitute.For<IBillingTransactionLock>(),
+            new InMemoryBillingSubscriptionRepository(reactivated), clock);
+
+        // A profile read just before expiry can still report an effective role.
+        UserBillingProfileModel profile = CreateBillingProfile(user);
+        Assert.True(profile.HasPaidPremium);
+        await access.EnsurePremiumRoleAsync(profile, paid, shouldHavePremium: true, CancellationToken.None);
+        UserSubscriptionAccess? result = await activation.ReconcileAsync(
+            user.Id, hasPremiumRole: true, roleEnd, CancellationToken.None);
+
+        Assert.Equal(takesOwnership, paid.PremiumRoleManagedByBilling);
+        Assert.Equal(takesOwnership, reactivated.PremiumRoleManagedByBilling);
+        Assert.Equal(takesOwnership ? 1 : 0, users.RoleMembershipWriteCount);
+        Assert.Equal(takesOwnership ? periodEnd : roleEnd, user.PremiumAccessEndsAtUtc);
+        if (takesOwnership) {
+            Assert.NotNull(result);
+            Assert.True(result.Granted);
+            Assert.Equal(user.PremiumAccessEndsAtUtc, result.EndsAtUtc);
+        } else {
+            Assert.Null(result);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SubscriptionRole_ExpiredManagedRoleReleasesOwnershipWithoutSessionInvalidationAsync(
+        bool profileReadBeforeExpiry) {
+        User user = CreatePremiumUser("expired-managed@example.com");
+        user.SetPremiumAccessEnd(Now);
+        long version = user.SecurityVersion;
+        BillingSubscription subscription = CreateSubscriptionSnapshot(user, BillingProviderNames.Paddle,
+            "customer", "subscription", "payment", "trialing", Now.AddDays(-1), Now, "event", Now);
+        subscription.MarkPremiumRoleManagedByBilling(value: true, Now.AddDays(-1));
+        var users = new FakeUserRepository(user);
+        var subscriptions = new InMemoryBillingSubscriptionRepository(subscription);
+        var access = new BillingAccessService(users, subscriptions, new FixedDateTimeProvider(Now));
+        UserBillingProfileModel profile = CreateBillingProfile(user) with { HasPaidPremium = profileReadBeforeExpiry };
+
+        await access.EnsurePremiumRoleAsync(profile, subscription, shouldHavePremium: false, CancellationToken.None);
+        await access.EnsurePremiumRoleAsync(profile, subscription, shouldHavePremium: false, CancellationToken.None);
+
+        Assert.False(subscription.PremiumRoleManagedByBilling);
+        Assert.Equal(1, subscriptions.UpdateCount);
+        Assert.Equal(0, users.RoleMembershipWriteCount);
+        Assert.Equal(version, user.SecurityVersion);
+        Assert.DoesNotContain(RoleNames.Premium, PrivilegesAt(user, Now).Roles, StringComparer.Ordinal);
+    }
+
     [Fact]
     public async Task SubscriptionRole_RenewalAndRevocationPreserveTheRemainingIndependentGrantsAsync() {
         var user = User.Create("overlap@example.com", "hash");

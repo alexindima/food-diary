@@ -35,7 +35,7 @@ using FoodDiary.Modules.Recipes.Application.Services;
 using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Recipes.Infrastructure;
-using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Persistence.Runtime.Persistence;
 using FoodDiary.ReadModel.Composition;

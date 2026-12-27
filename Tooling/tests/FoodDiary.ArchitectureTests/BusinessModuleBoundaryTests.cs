@@ -927,11 +927,12 @@ public sealed class BusinessModuleBoundaryTests {
         AssertNoForeignRepositoryDependencies(
             "Dietologist",
             [
-                "IDietologistInvitationRepository",
+                "IDietologistInvitationCreationRepository",
                 "IDietologistInvitationReadRepository",
                 "IDietologistInvitationReadModelRepository",
                 "IDietologistInvitationWriteRepository",
-                "IRecommendationRepository",
+                "IRecommendationCommentWriteRepository",
+                "IRecommendationCommentReadModelRepository",
                 "IRecommendationReadRepository",
                 "IRecommendationReadModelRepository",
                 "IRecommendationWriteRepository",

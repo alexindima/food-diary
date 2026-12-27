@@ -56,9 +56,9 @@ public sealed class SharedDietologistContextIntegrationTests(PostgresDatabaseFix
         Assert.Single(await provider.GetRequiredService<IRecommendationCommentReadModelRepository>().GetByRecommendationAsync(recommendation.Id));
         IRecommendationCommentReadModelRepository comments = provider.GetRequiredService<IRecommendationCommentReadModelRepository>();
         Assert.True(await comments.IsParticipantAsync(recommendation.Id, client.Id));
-        Assert.True(await provider.GetRequiredService<IRecommendationCommentRepository>().IsParticipantAsync(recommendation.Id, client.Id));
-        Assert.NotNull(await provider.GetRequiredService<IDietologistInvitationRepository>().GetByIdReadModelAsync(invitation.Id));
-        Assert.Null(await provider.GetRequiredService<IDietologistInvitationRepository>().GetActiveByClientReadModelAsync(client.Id));
+        Assert.True(await provider.GetRequiredService<IRecommendationCommentReadModelRepository>().IsParticipantAsync(recommendation.Id, client.Id));
+        Assert.NotNull(await provider.GetRequiredService<IDietologistInvitationReadModelRepository>().GetByIdReadModelAsync(invitation.Id));
+        Assert.Null(await provider.GetRequiredService<IDietologistInvitationReadModelRepository>().GetActiveByClientReadModelAsync(client.Id));
         Assert.True(await comments.IsParticipantAsync(recommendation.Id, dietologist.Id));
         Assert.False(await comments.IsParticipantAsync(recommendation.Id, UserId.New()));
         Assert.False(await comments.IsParticipantAsync(RecommendationId.New(), client.Id));
