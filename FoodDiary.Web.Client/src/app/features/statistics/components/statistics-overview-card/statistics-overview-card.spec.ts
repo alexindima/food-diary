@@ -38,6 +38,19 @@ describe('StatisticsOverviewCardComponent', () => {
         expect(root.textContent).toContain('−6 g');
         expect(root.textContent).toContain('3 of 4');
         expect(root.textContent).toContain('75% coverage');
+        expect(root.textContent).toContain('STATISTICS.PANELS.RECORDED_ONLY');
+    });
+
+    it('describes the plan for all days when no entry was recorded for the selected metric', () => {
+        const { fixture, root } = setup();
+        const day = statisticsBucketFixture();
+        const overall = statisticsBucketFixture({ days: 3, tracked: 0, values: { ...day.values, fat: null } });
+        fixture.componentRef.setInput('data', statisticsReportFixture({ metric: 'fat', overall }));
+        fixture.detectChanges();
+        expect(root.textContent).toContain('60 g');
+        expect(root.textContent).toContain('STATISTICS.PANELS.PERIOD_PLAN');
+        expect(root.textContent).not.toContain('STATISTICS.PANELS.RECORDED_ONLY');
+        expect(root.textContent).toContain('0 of 3');
     });
 
     it('uses energy for mixed macros and never invents a comparison', () => {

@@ -44,14 +44,18 @@ type ReportInput = {
     comparisonAvailable: boolean;
 };
 
-function goal(value: number | null | undefined): number | null {
+function goal(value: number | null | undefined, allowZero = false): number | null {
+    if (allowZero && value === 0) {
+        return 0;
+    }
     return value !== null && value !== undefined && value > 0 ? value : null;
 }
 function dailyGoals(detail: StatisticsDay | undefined, profile: User | null): StatisticsValues {
     // A missing historical target is different from a legacy response without any history.
     if (detail !== undefined) {
         return {
-            calories: goal(detail.calorieGoal),
+            // Reports use null for a cleared base goal and retain a scheduled zero.
+            calories: goal(detail.calorieGoal, true),
             protein: goal(detail.proteinGoal),
             fat: goal(detail.fatGoal),
             carbs: goal(detail.carbGoal),

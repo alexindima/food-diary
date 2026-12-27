@@ -123,6 +123,34 @@ describe('FdUiTrendChartComponent', () => {
     });
 });
 
+describe('Explicit zero references', () => {
+    it.each(['bars', 'line'])('steps down to zero and bridges only missing targets in %s', async mode => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const highest = 3000;
+        fixture.componentRef.setInput('mode', mode);
+        fixture.componentRef.setInput('allowZeroReference', true);
+        fixture.componentRef.setInput('connectReferenceGaps', true);
+        fixture.componentRef.setInput('categories', [...DATA, ...DATA]);
+        fixture.componentRef.setInput('referenceValues', [null, highest, 0, null, ENERGY, null]);
+        fixture.detectChanges();
+        expect(host.querySelector('.trend__targets path')?.getAttribute('d')).toMatch(/^M[\d.]+,0H[\d.]+V100H50V100H[\d.]+V50H[\d.]+$/);
+    });
+
+    it('keeps the baseline for a constant zero and no recorded data', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('categories', [{ label: 'Today', values: [] }]);
+        fixture.componentRef.setInput('allowZeroReference', true);
+        fixture.componentRef.setInput('referenceValue', 0);
+        fixture.detectChanges();
+        expect(requiredElement(host, '.fd-ui-bar-chart__reference-line').style.top).toBe('100%');
+        fixture.componentRef.setInput('referenceValues', [0]);
+        fixture.detectChanges();
+        expect(host.querySelector('.trend__targets path')?.getAttribute('d')).toBe('M0,100H100');
+    });
+});
+
 describe('Trend series and keyboard navigation', () => {
     it.each(['bars', 'line'])('steps at the next known target across internal gaps in %s', async mode => {
         const fixture = await createChartAsync();

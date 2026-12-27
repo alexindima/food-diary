@@ -1,6 +1,8 @@
 <div class="statistics" fdPageContainer>
     <fd-page-header class="statistics__header" [title]="'STATISTICS.TITLE' | translate">
         <div class="header-period" fdPageHeaderPinned><ng-container *ngTemplateOutlet="navigator" /></div>
+        @let exportDisabled = facade.exportDisabledReason();
+        @let exportHint = exportDisabled === null ? null : (exportDisabled | translate);
         <fd-ui-button
             variant="secondary"
             fill="outline"
@@ -8,25 +10,17 @@
             appearance="toolbar"
             [fdUiHint]="'STATISTICS.EXPORT_MENU_LABEL' | translate"
             [loading]="facade.exportingFormat() !== null"
-            [disabled]="facade.periodValidationError() !== null"
-            [disabledReason]="facade.periodValidationError() === null ? null : (facade.periodValidationError() ?? '' | translate)"
+            [disabled]="exportDisabled !== null"
+            [disabledReason]="exportHint"
             [ariaLabel]="'STATISTICS.EXPORT_MENU_LABEL' | translate"
             [fdUiMenuTrigger]="exportMenu"
         />
         <fd-ui-menu #exportMenu>
-            <fd-ui-menu-item
-                [disabled]="facade.exportingFormat() !== null"
-                [disabledReason]="facade.exportingFormat() !== null ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (itemClick)="exportDiary('csv')"
-            >
+            <fd-ui-menu-item [disabled]="exportDisabled !== null" [disabledReason]="exportHint" (itemClick)="exportDiary('csv')">
                 <fd-ui-icon name="table_view" />
                 {{ 'STATISTICS.EXPORT_CSV' | translate }}
             </fd-ui-menu-item>
-            <fd-ui-menu-item
-                [disabled]="facade.exportingFormat() !== null"
-                [disabledReason]="facade.exportingFormat() !== null ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (itemClick)="exportDiary('pdf')"
-            >
+            <fd-ui-menu-item [disabled]="exportDisabled !== null" [disabledReason]="exportHint" (itemClick)="exportDiary('pdf')">
                 <fd-ui-icon name="picture_as_pdf" />
                 {{ 'STATISTICS.EXPORT_PDF' | translate }}
             </fd-ui-menu-item>

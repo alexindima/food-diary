@@ -9,6 +9,7 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { ExportService } from '../../../shared/api/export.service';
 import { UserService } from '../../../shared/api/user.service';
+import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { StatisticsService } from '../api/statistics.service';
 import { StatisticsFacade } from '../lib/statistics.facade';
 import type { StatisticsSummary } from '../models/statistics.data';
@@ -46,6 +47,27 @@ function enterEndDate(harness: RouterTestingHarness, value: string): void {
 }
 
 describe('Statistics page', () => {
+    it('blocks export on both the menu and the handler until the period matches the header', async () => {
+        const { getSummary, exportDiary } = setup();
+        const harness = await RouterTestingHarness.create('/statistics?range=week');
+        const button = element(harness.routeNativeElement, 'fd-ui-button[icon="download"] button') as HTMLButtonElement;
+        const facade = harness.routeDebugElement?.injector.get(StatisticsFacade);
+        expect(button.disabled).toBe(false);
+        const pending = new Subject<StatisticsSummary>();
+        getSummary.mockReturnValueOnce(pending);
+        await harness.navigateByUrl('/statistics?range=year');
+        expect(button.disabled).toBe(true);
+        facade?.exportDiary('csv');
+        facade?.exportDiary('pdf');
+        expect(exportDiary).not.toHaveBeenCalled();
+        pending.next(blank);
+        pending.complete();
+        harness.detectChanges();
+        expect(button.disabled).toBe(false);
+        facade?.exportDiary('pdf');
+        expect(exportDiary).toHaveBeenCalledOnce();
+    });
+
     it('uses skeletons only before the first response and keeps the old cards inert during refresh', async () => {
         const { getSummary } = setup();
         const first = new Subject<StatisticsSummary>();
@@ -68,6 +90,37 @@ describe('Statistics page', () => {
         harness.detectChanges();
         expect(host?.querySelector('.refresh')).toBeNull();
         expect(element(host, 'fd-statistics-overview-card')).toBe(overview);
+    });
+});
+
+describe('Statistics custom date navigation', () => {
+    it('keeps visible dates and the full navigation step through URL changes and back navigation', async () => {
+        setup();
+        TestBed.overrideProvider(CurrentLocalDayService, { useValue: { today: signal(new Date('2025-01-12T00:00:00')) } });
+        const harness = await RouterTestingHarness.create(initial);
+        const router = TestBed.inject(Router);
+        const moveAsync = async (selector: string): Promise<void> => {
+            element(harness.routeNativeElement, `.header-period fd-ui-button:${selector} button`).click();
+            harness.detectChanges();
+            await harness.fixture.whenStable();
+        };
+        await moveAsync('last-child');
+        const clipped = router.url;
+        expect(router.parseUrl(clipped).queryParams).toEqual({
+            range: 'custom',
+            dateFrom: '2025-01-10',
+            dateTo: '2025-01-12',
+            stepDays: '7',
+        });
+        await harness.navigateByUrl('/statistics?range=month');
+        await harness.navigateByUrl(`${clipped}&nutritionTab=water`);
+        await moveAsync('first-child');
+        expect(router.parseUrl(router.url).queryParams).toEqual({
+            range: 'custom',
+            dateFrom: '2025-01-03',
+            dateTo: '2025-01-09',
+            nutritionTab: 'water',
+        });
     });
 });
 

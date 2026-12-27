@@ -258,6 +258,26 @@ it('follows the dashboard date and drops the previous day selection when that da
     expect(host.querySelector('.nutrition-trend__open-day')?.getAttribute('href')).toBe(`/dashboard?date=${LATEST_VISIBLE_DAY}`);
 });
 
+describe('Nutrition trend scheduled zero', () => {
+    it('distinguishes a scheduled zero from a zero fallback without dividing by zero', async () => {
+        const fixture = await setupInteractiveAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const first = requiredItem(fixture.componentInstance.points(), 0);
+        const second = requiredItem(fixture.componentInstance.points(), 1);
+        fixture.componentRef.setInput('dailyGoal', 0);
+        fixture.componentRef.setInput('points', [{ ...first, calorieGoal: 0 }, second]);
+        fixture.detectChanges();
+        const button = trendButton(host, DAY_BUTTON);
+        button.click();
+        fixture.detectChanges();
+        expect(trendChart(fixture).referenceValues()).toEqual([0, null]);
+        expect(host.querySelector('.trend__targets path')?.getAttribute('d')).toBe('M0,100H50');
+        expect(button.getAttribute('aria-label')).toContain('NUTRITION_TREND.GOAL 0 GENERAL.UNITS.KCAL');
+        expect(host.querySelector(VISIBLE_GOAL)?.textContent).toContain('0 GENERAL.UNITS.KCAL');
+        expect(fixture.componentInstance['selectedDay']()?.goalPercent).toBeNull();
+    });
+});
+
 describe('Nutrition trend daily goals', () => {
     it('connects the goal line across a missing goal without assigning one on days without food entries', async () => {
         const fixture = await setupInteractiveAsync();

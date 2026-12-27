@@ -68,6 +68,7 @@
                     [axisValueFormatter]="chartFormatter().format"
                     [referenceValue]="goal"
                     [referenceValues]="varyingTargets()"
+                    [allowZeroReference]="true"
                     [connectReferenceGaps]="true"
                     (categorySelected)="selectDay($event)"
                 />

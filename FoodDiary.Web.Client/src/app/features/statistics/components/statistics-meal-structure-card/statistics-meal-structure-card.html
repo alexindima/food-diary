@@ -52,9 +52,7 @@
                 </div>
                 <div class="detail__comparison">
                     @let label = info.label | translate;
-                    <span>{{
-                        info.reference === null ? ('NUTRITION_TREND.NO_GOAL' | translate) : `${label} ${info.reference} ${unit}`
-                    }}</span>
+                    <span>{{ info.reference === null ? (info.missing | translate) : `${label} ${info.reference} ${unit}` }}</span>
                     @if (info.change !== null) {
                         <strong>{{ info.change }} {{ unit }}</strong>
                     }

@@ -14,6 +14,7 @@ import { injectProfileCalendarDay, profileDayFormatter } from '../../../shared/p
 import { StatisticsService } from '../api/statistics.service';
 import type { StatisticsSummary } from '../models/statistics.data';
 import type { StatisticsMode } from '../models/statistics-report';
+import { type CustomPeriod, shiftCustomPeriod } from './statistics-custom-period';
 import {
     buildStatisticsSummaryRequest,
     type DateRange,
@@ -33,6 +34,10 @@ import { mapStatistics } from './statistics-statistics.mapper';
 
 type StatisticsRequest = { id: number; range: DateRange; zone: string };
 type StatisticsResult = StatisticsRequest & { summary: StatisticsSummary };
+
+function rangeKey(range: DateRange, zone: string): string {
+    return [range.start.getTime(), range.end.getTime(), zone].join('_');
+}
 
 @Injectable()
 export class StatisticsFacade {
@@ -56,7 +61,7 @@ export class StatisticsFacade {
     public readonly selectedRange = signal<StatisticsRange>('month');
     public readonly periodOffset = signal(0);
     public readonly selectedNutritionTab = signal<NutritionChartTab>('macros');
-    public readonly customRangeModel = signal<{ range: DateRange | null }>({ range: null });
+    public readonly customRangeModel = signal<{ range: CustomPeriod | null }>({ range: null });
     public readonly mode = signal<StatisticsMode>(this.readPreference('mode') === 'line' ? 'line' : 'bars');
     public readonly compare = signal(false);
     public readonly isLoading = this.statisticsRequest.isLoading;
@@ -81,6 +86,20 @@ export class StatisticsFacade {
             return 'STATISTICS.PERIOD_TOO_LONG';
         }
         return normalizeStartOfDay(range.end) > normalizeStartOfDay(this.today()) ? 'STATISTICS.DATES.FUTURE' : null;
+    });
+    public readonly exportDisabledReason = computed(() => {
+        if (this.exportingFormat() !== null) {
+            return 'DISABLED_HINTS.OPERATION_BUSY';
+        }
+        const invalid = this.periodValidationError();
+        if (invalid !== null) {
+            return invalid;
+        }
+        const result = this.statisticsRequest.data();
+        if (result === null) {
+            return this.hasLoadError() ? 'ERRORS.LOAD_FAILED_TITLE' : 'STATISTICS.LOADING';
+        }
+        return rangeKey(result.range, result.zone) === rangeKey(this.currentRange(), this.timeZoneId()) ? null : 'STATISTICS.LOADING';
     });
     private readonly displayedRange = computed(
         () =>
@@ -173,13 +192,9 @@ export class StatisticsFacade {
         if (direction < 0 ? !this.canGoBack() : !this.canGoForward()) {
             return;
         }
-        const next = shiftPeriod(this.currentRange(), direction);
-        if (direction === 1 && normalizeStartOfDay(next.end) > this.today()) {
-            this.applyCustom({ start: next.start, end: this.today() });
-            return;
-        }
         if (this.selectedRange() === 'custom') {
-            this.applyCustom(next);
+            const current = this.customRangeModel().range ?? this.currentRange();
+            this.customRangeModel.set({ range: shiftCustomPeriod(current, direction, this.today()) });
             return;
         }
         this.periodOffset.update(value => value + direction);
@@ -213,7 +228,7 @@ export class StatisticsFacade {
         this.loadAllData();
     }
     public exportDiary(format: ExportFormat): void {
-        if (this.exportingFormat() !== null || this.periodValidationError() !== null) {
+        if (this.exportDisabledReason() !== null) {
             return;
         }
 
@@ -222,11 +237,11 @@ export class StatisticsFacade {
         this.exportService
             .exportDiary(
                 buildStatisticsExportRequest({
-                    range: this.displayedRange(),
+                    range: this.currentRange(),
                     format,
                     currentLang: resolveTranslateLanguage(this.translateService),
                     fallbackLang: this.translateService.getFallbackLang(),
-                    timeZoneId: this.statisticsRequest.data()?.zone ?? this.timeZoneId(),
+                    timeZoneId: this.timeZoneId(),
                 }),
             )
             .pipe(
@@ -250,7 +265,7 @@ export class StatisticsFacade {
         }
         const range = this.currentRange();
         const zone = this.timeZoneId();
-        const key = [range.start.getTime(), range.end.getTime(), zone].join('_');
+        const key = rangeKey(range, zone);
         if (key === this.lastLoadedRangeKey) {
             return;
         }

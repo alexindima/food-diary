@@ -55,6 +55,7 @@
             [axisUnit]="axisUnit() | translate"
             [axisValueFormatter]="chartFormatter().format"
             [referenceValues]="goals()"
+            [allowZeroReference]="true"
             [connectReferenceGaps]="true"
             [comparisonValues]="comparison()"
             (categorySelected)="selectBucket.emit($event)"

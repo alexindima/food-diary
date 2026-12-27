@@ -37,7 +37,18 @@ describe('StatisticsDietStabilityCardComponent', () => {
         fixture.detectChanges();
         expect(root.querySelector('[data-nutrient="fat"]')?.textContent).toContain('— / 60');
         expect(root.querySelector('[data-nutrient="fiber"]')?.textContent).toContain('0 / 25');
-        expect(root.textContent).toContain('STATISTICS.PANELS.NO_COMPARISON');
+        expect(root.querySelectorAll('.nutrients__delta')).toHaveLength(0);
+        expect(root.textContent).not.toContain('STATISTICS.PANELS.NO_COMPARISON');
+    });
+    it('omits repeated comparison notes for an empty food period even when previous entries exist', () => {
+        const { fixture, root } = setup();
+        const values = { calories: null, protein: null, fat: null, carbs: null, fiber: null, water: null };
+        const overall = statisticsBucketFixture({ values, tracked: 0 });
+        fixture.componentRef.setInput('data', statisticsReportFixture({ overall }));
+        fixture.detectChanges();
+        expect(root.querySelectorAll('[data-nutrient]')).toHaveLength(NUTRIENT_COUNT);
+        expect(root.querySelectorAll('.nutrients__delta')).toHaveLength(0);
+        expect(root.textContent).toContain('— / 125');
     });
     it('reserves four nutrient slots during first load', () => {
         const { fixture, root } = setup();

@@ -96,6 +96,17 @@ describe('StatisticsNutritionTrendCardComponent', () => {
     });
 });
 
+describe('Statistics calorie targets', () => {
+    it('shows a zero calorie target even when all other targets are missing', () => {
+        const zero = statisticsBucketFixture({ goals: { ...day.goals, calories: 0 } });
+        const { fixture, root } = setup({ buckets: [empty, zero] });
+        const chart = getChart(fixture);
+        expect(chart.referenceValues()).toEqual([null, 0]);
+        expect(root.querySelector('.trend__targets path')?.getAttribute('d')).toBe('M50,100H100');
+        expect(requiredItem(chart.categories(), 1).ariaLabel).toContain('STATISTICS.TREND.GOAL 0 GENERAL.UNITS.KCAL');
+    });
+});
+
 describe('Statistics data for the shared trend chart', () => {
     it('scales stacked macros to actual energy and keeps series colors when switching to grams', () => {
         const { fixture } = setup({ metric: 'macros' });

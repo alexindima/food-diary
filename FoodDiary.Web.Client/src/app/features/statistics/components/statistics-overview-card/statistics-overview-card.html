@@ -61,7 +61,9 @@
                     <strong
                         >{{ info.goal }} <small>{{ unit }}</small></strong
                     >
-                    <span class="overview__note">{{ 'STATISTICS.PANELS.RECORDED_ONLY' | translate }}</span>
+                    <span class="overview__note">{{
+                        (span.tracked === 0 ? 'STATISTICS.PANELS.PERIOD_PLAN' : 'STATISTICS.PANELS.RECORDED_ONLY') | translate
+                    }}</span>
                 </div>
                 <div class="overview__item">
                     <span>{{ 'STATISTICS.PANELS.RECORDED' | translate }}</span>

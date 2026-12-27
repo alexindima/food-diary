@@ -9,7 +9,7 @@
                         <fd-skeleton width="48%" height="var(--fd-text-body-nano-size)" />
                     </div>
                     <fd-skeleton height="var(--fd-space-xs)" />
-                    <div class="nutrients__delta"><fd-skeleton width="65%" height="var(--fd-text-helper-size)" /></div>
+                    <fd-skeleton width="65%" height="var(--fd-text-helper-size)" />
                 </div>
             }
         </div>
@@ -35,9 +35,11 @@
                     <div class="nutrients__track" aria-hidden="true" [class.nutrients__track--missing]="row.progress === null">
                         <span [style.width.%]="row.progress ?? 0"></span>
                     </div>
-                    <span class="nutrients__delta">
-                        {{ row.comparison | translate: { delta: row.change, unit } }}
-                    </span>
+                    @if (row.change !== null) {
+                        <span class="nutrients__delta">
+                            {{ row.comparison | translate: { delta: row.change, unit } }}
+                        </span>
+                    }
                 </div>
             }
         </div>

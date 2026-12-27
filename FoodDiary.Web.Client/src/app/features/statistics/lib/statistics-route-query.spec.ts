@@ -8,7 +8,7 @@ describe('Statistics report URL query', () => {
         const query = readStatisticsRouteQuery(input);
         expect(query.customRange?.start).toEqual(new Date('2024-02-29T00:00:00'));
         expect(query.customRange?.start.getHours()).toBe(0);
-        expect(writeStatisticsRouteQuery(query)).toEqual({ ...input, periodOffset: null });
+        expect(writeStatisticsRouteQuery(query)).toEqual({ ...input, periodOffset: null, stepDays: null });
     });
 
     it('keeps relative presets relative and omits default filters', () => {
@@ -17,6 +17,7 @@ describe('Statistics report URL query', () => {
         expect(writeStatisticsRouteQuery(query)).toEqual({
             range: 'year',
             periodOffset: null,
+            stepDays: null,
             nutritionTab: null,
             dateFrom: null,
             dateTo: null,
@@ -24,6 +25,7 @@ describe('Statistics report URL query', () => {
         expect(writeStatisticsRouteQuery(readStatisticsRouteQuery({}))).toEqual({
             range: 'month',
             periodOffset: null,
+            stepDays: null,
             nutritionTab: null,
             dateFrom: null,
             dateTo: null,
@@ -45,9 +47,15 @@ describe('Statistics report URL query', () => {
         expect(writeStatisticsRouteQuery(query)).toEqual({
             range: 'custom',
             periodOffset: null,
+            stepDays: null,
             dateFrom: '2025-01-01',
             dateTo: '2025-01-25',
             nutritionTab: null,
         });
+    });
+    it.each(['-7', '0', '1', '4', '5.1', '7e1', '007', '367', 'NaN', 'Infinity'])('ignores invalid navigation step %s', stepDays => {
+        const query = readStatisticsRouteQuery({ range: 'custom', dateFrom: '2025-01-01', dateTo: '2025-01-04', stepDays });
+        expect(query.customRange?.stepDays).toBeUndefined();
+        expect(writeStatisticsRouteQuery(query)['stepDays']).toBeNull();
     });
 });

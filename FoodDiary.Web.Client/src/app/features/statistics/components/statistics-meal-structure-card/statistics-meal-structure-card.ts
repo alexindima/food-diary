@@ -54,12 +54,13 @@ export class StatisticsMealStructureCardComponent {
         const { selected } = report;
         const metric = panelMetric(report.metric);
         const value = selected.values[metric];
-        const compare = report.compare && report.comparisonAvailable && selected.previous[metric] !== null;
+        const compare = report.compare;
         const reference = compare ? selected.previous[metric] : selected.goals[metric];
         return {
             unit: metricUnit(metric),
             value: panelNumber(value, this.language(), metric),
             label: compare ? 'STATISTICS.PANELS.PREVIOUS' : 'STATISTICS.PANELS.GOAL',
+            missing: compare ? 'STATISTICS.PANELS.NO_PREVIOUS' : 'NUTRITION_TREND.NO_GOAL',
             reference: reference === null ? null : panelNumber(reference, this.language(), metric),
             change: panelChange(value, reference, this.language(), metric),
         };

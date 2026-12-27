@@ -49,10 +49,37 @@ describe('StatisticsMealStructureCardComponent', () => {
         requiredItem(root.querySelectorAll<HTMLButtonElement>('[role="radio"]'), 1).click();
         expect(mean).toHaveBeenCalledWith(true);
     });
+});
+
+describe('Statistics meal detail references', () => {
     it('shows no goal or delta for a day without a calorie target', () => {
         const day = statisticsBucketFixture();
         const { root } = setup({ selected: { ...day, goals: { ...day.goals, calories: null } } });
         expect(root.querySelector('.detail__comparison')?.textContent.trim()).toBe('NUTRITION_TREND.NO_GOAL');
+    });
+    it('keeps the previous period as the reference when that day is missing, and preserves a recorded zero', () => {
+        const day = statisticsBucketFixture();
+        const selected = { ...day, previous: { ...day.previous, calories: null } };
+        const { root, fixture } = setup({ compare: true, selected });
+        const comparison = root.querySelector('.detail__comparison');
+        expect(comparison?.textContent.trim()).toBe('STATISTICS.PANELS.NO_PREVIOUS');
+        expect(comparison?.querySelectorAll('strong')).toHaveLength(0);
+
+        fixture.componentRef.setInput(
+            'data',
+            statisticsReportFixture({
+                compare: true,
+                selected: { ...day, previous: { ...day.previous, calories: 0 } },
+            }),
+        );
+        fixture.detectChanges();
+        expect(comparison?.textContent).toContain('STATISTICS.PANELS.PREVIOUS 0 kcal');
+        expect(comparison?.querySelector('strong')?.textContent).toContain('+1,900 kcal');
+
+        fixture.componentRef.setInput('data', statisticsReportFixture({ selected }));
+        fixture.detectChanges();
+        expect(comparison?.textContent).toContain('STATISTICS.PANELS.GOAL');
+        expect(comparison?.textContent).toContain('−100 kcal');
     });
     it('switches the reference to previous and distributes shares across water time bands', () => {
         const water = { early: 100, morning: 500, noon: 400, afternoon: 500, evening: 400 };
@@ -71,6 +98,9 @@ describe('StatisticsMealStructureCardComponent', () => {
         );
         expect(root.querySelectorAll('.detail__header button:disabled')).toHaveLength(2);
     });
+});
+
+describe('Statistics meal details and loading', () => {
     it('shows three energy shares and a drill-down action instead of meal details for grouped macros', () => {
         const { root, fixture } = setup({ metric: 'macros', mode: 'line', grain: 'week' });
         expect(root.querySelectorAll('.matrix .macros')).toHaveLength(MACRO_COUNT);

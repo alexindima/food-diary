@@ -36,7 +36,7 @@ const summary = {
         const calories = index < goalGap.index ? goalGap.before : goalGap.after;
         return {
             date,
-            calorieGoal: index === goalGap.index ? 0 : calories,
+            calorieGoal: index === goalGap.index ? null : calories,
             proteinGoal: protein,
             waterByTimeMl: [0, 0, 0, 0, 0],
             meals: [],
@@ -102,6 +102,10 @@ test('statistics compares periods with aligned bars or a separate line and keeps
     await expect(panel.getByRole('checkbox')).toBeEnabled();
     await panel.locator('fd-ui-checkbox label').click();
     await expect(panel.getByRole('checkbox')).toBeChecked();
+    await gap.click();
+    const comparison = page.locator('.detail__comparison');
+    await expect(comparison).toHaveText(/^(?:Previously — no entries|Ранее — нет записей)$/u);
+    await expect(comparison.locator('strong')).toHaveCount(0);
     for (const width of viewports) {
         await page.setViewportSize({ width, height: viewportHeight });
         await modes.first().click();
@@ -134,6 +138,28 @@ test('statistics compares periods with aligned bars or a separate line and keeps
     }
 });
 
+test('statistics keeps an explicit zero on the baseline and includes it in the average goal', async ({ page }) => {
+    const session = await installClientAuthApiAsync(page);
+    session.authenticated = true;
+    const path = '/api/v1/statistics/summary';
+    const dailyGoal = 1800;
+    const days = summary.days.map((day, index) => ({ ...day, calorieGoal: index === goalGap.index ? 0 : dailyGoal }));
+    const response = jsonFixture(contract, 'GET', path, { ...summary, days });
+    await page.route(
+        url => url.pathname === path,
+        async route => route.fulfill(response),
+    );
+    await page.goto('/statistics?range=custom&dateFrom=2025-12-01&dateTo=2025-12-07&nutritionTab=calories');
+    const chart = page.locator('.report fd-ui-trend-chart');
+    const day = chart.locator('.trend__column').nth(goalGap.index);
+    await day.click();
+    // Five tracked days at 1800 and one at zero. The remaining day has no diary entry.
+    await expect(page.locator('.overview__item').nth(1).locator('strong')).toHaveText(/1[\s,]?500\s*(?:kcal|ккал)/u);
+    await expect(page.locator('.detail__comparison')).toContainText(/(?:Goal|Цель) 0 (?:kcal|ккал)/u);
+    await expect(day).toHaveAttribute('aria-label', /(?:Goal|Цель) 0 (?:kcal|ккал)/u);
+    await expect(chart.locator('.trend__targets path[stroke]')).toHaveAttribute('d', /V100H/u);
+});
+
 test('statistics shows the planned target over empty fortnights and fits dates to the chart width', async ({ page }) => {
     const start = Date.parse('2026-06-27T00:00:00Z');
     const dayMs = 86_400_000;
@@ -159,6 +185,8 @@ test('statistics shows the planned target over empty fortnights and fits dates t
     const toggles = page.locator('.trend-modes button');
     const groups = 14;
     await expect(chart.locator('.trend__column--missing')).toHaveCount(groups);
+    await expect(page.locator('.overview__item').nth(1)).toContainText(/Plan for the selected period|План на выбранный период/u);
+    await expect(page.locator('.nutrients__delta')).toHaveCount(0);
     await page.evaluate(async () => {
         await document.fonts.ready;
     });

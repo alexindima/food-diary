@@ -3,11 +3,11 @@
   "summary": {
     "components": 633,
     "componentsWithoutDirectSpecs": 207,
-    "inputs": 2308,
+    "inputs": 2311,
     "outputs": 742,
     "apiCalls": 359,
     "templatesWithTranslations": 458,
-    "translationKeys": 2637,
+    "translationKeys": 2636,
     "consumerEdges": 1714,
     "consumedComponents": 434,
     "unconsumedComponents": 198
@@ -11294,6 +11294,16 @@
         {
           "name": "referenceValues",
           "type": "ReadonlyArray<number | null> | null",
+          "required": false
+        },
+        {
+          "name": "allowZeroReference",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "connectReferenceGaps",
+          "type": "",
           "required": false
         },
         {
@@ -22628,6 +22638,11 @@
           "name": "dateTo",
           "type": "",
           "required": false
+        },
+        {
+          "name": "stepDays",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -33317,8 +33332,7 @@
         "STATISTICS.PANELS.COVERAGE",
         "STATISTICS.PANELS.DAILY",
         "STATISTICS.PANELS.OF_DAYS",
-        "STATISTICS.PANELS.RECORDED",
-        "STATISTICS.PANELS.RECORDED_ONLY"
+        "STATISTICS.PANELS.RECORDED"
       ]
     },
     {
@@ -33336,7 +33350,6 @@
       "feature": "statistics",
       "path": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
       "keys": [
-        "DISABLED_HINTS.OPERATION_BUSY",
         "STATISTICS.DATES.FUTURE",
         "STATISTICS.DATES.LIMIT",
         "STATISTICS.DATES.NEXT",
@@ -53988,9 +54001,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "allowZeroReference",
         "axisUnit",
         "axisValueFormatter",
         "categories",
+        "connectReferenceGaps",
         "mode",
         "referenceValue",
         "referenceValues",
@@ -54025,10 +54040,12 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-nutrition-trend-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "allowZeroReference",
         "axisUnit",
         "axisValueFormatter",
         "categories",
         "comparisonValues",
+        "connectReferenceGaps",
         "dense",
         "mode",
         "multipleLines",

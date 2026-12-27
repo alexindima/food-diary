@@ -139,19 +139,42 @@ describe('Statistics refresh and selection', () => {
     });
 });
 describe('Calendar boundaries', () => {
-    it('exports the visible report if a rollover is still pending', () => {
+    it('retains the full step after a custom interval is shortened at today and clears it for a new selection', () => {
+        const initial = { start: new Date('2026-12-03T00:00:00'), end: new Date('2026-12-09T00:00:00') };
+        facade.applyCustom(initial);
+        facade.shift(1);
+        expect(facade.currentRange()).toEqual({ start: new Date('2026-12-10T00:00:00'), end: today() });
+        expect(facade.canGoForward()).toBe(false);
+        facade.shift(-1);
+        expect(facade.currentRange()).toEqual(initial);
+        facade.shift(1);
+        today.set(new Date('2026-12-14T00:00:00'));
+        facade.shift(1);
+        expect(facade.currentRange()).toEqual({ start: new Date('2026-12-10T00:00:00'), end: today() });
+        facade.applyCustom({ start: new Date('2026-12-12T00:00:00'), end: today() });
+        facade.shift(-1);
+        expect(facade.currentRange()).toEqual({ start: new Date('2026-12-09T00:00:00'), end: new Date('2026-12-11T00:00:00') });
+    });
+    it('waits for a rollover before exporting the dates shown in the header', () => {
         facade.changeRange('week');
         facade.initialize();
         TestBed.tick();
-        getSummary.mockReturnValueOnce(new Subject<StatisticsSummary>());
+        const pending = new Subject<StatisticsSummary>();
+        getSummary.mockReturnValueOnce(pending);
         today.set(new Date('2026-12-14T00:00:00'));
+        facade.exportDiary('pdf');
         TestBed.tick();
         expect(facade.isLoading()).toBe(true);
         facade.exportDiary('csv');
+        expect(exportService.exportDiary).not.toHaveBeenCalled();
+        pending.next(summary);
+        pending.complete();
+        TestBed.tick();
+        facade.exportDiary('csv');
         expect(exportService.exportDiary).toHaveBeenCalledWith(
             expect.objectContaining({
-                dateFrom: new Date('2026-12-07T00:00:00').toISOString(),
-                dateTo: new Date('2026-12-14T00:00:00').toISOString(),
+                dateFrom: new Date('2026-12-08T00:00:00').toISOString(),
+                dateTo: new Date('2026-12-15T00:00:00').toISOString(),
                 dateToExclusive: true,
             }),
         );
@@ -178,6 +201,17 @@ describe('Calendar boundaries', () => {
     });
 });
 describe('StatisticsFacade export', () => {
+    it('keeps export available during a refresh of the same dates and zone', () => {
+        facade.initialize();
+        TestBed.tick();
+        getSummary.mockReturnValueOnce(new Subject<StatisticsSummary>());
+        facade.reload();
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(true);
+        facade.exportDiary('pdf');
+        expect(exportService.exportDiary).toHaveBeenCalledOnce();
+    });
+
     it('exports current date range and tracks exporting format', () => {
         facade.initialize();
         TestBed.tick();
@@ -207,6 +241,8 @@ describe('StatisticsFacade export', () => {
     });
 
     it('reports HTTP export failure and resets it only when a new retry is accepted', () => {
+        facade.initialize();
+        TestBed.tick();
         const failedExport = new Subject<void>();
         const retriedExport = new Subject<void>();
         exportService.exportDiary.mockReturnValueOnce(failedExport).mockReturnValueOnce(retriedExport);

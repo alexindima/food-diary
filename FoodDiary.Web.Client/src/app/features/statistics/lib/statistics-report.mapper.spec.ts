@@ -68,6 +68,27 @@ function report(
     const days = buildStatisticsDays(range, journal(values), prior, null);
     return buildStatisticsReport({ days, selection, metric, mode: 'bars', compare: true, comparisonAvailable: prior !== null });
 }
+describe('Historical calorie targets', () => {
+    it('includes an explicitly scheduled zero in the calorie average without changing missing nutrient goals', () => {
+        const summary = journal([meal.calories, meal.calories, meal.calories]);
+        const targets = [meal.calories, 0, goal.later];
+        const average = 1400;
+        summary.days = summary.days?.map((day, index) => ({ ...day, calorieGoal: targets[index] ?? null, fiberGoal: 0 }));
+        const range = { start, end: addCalendarDays(start, targets.length - 1) };
+        const days = buildStatisticsDays(range, summary, null, null);
+        const result = buildStatisticsReport({
+            days,
+            selection: INITIAL_SELECTION,
+            metric: 'calories',
+            mode: 'bars',
+            compare: false,
+            comparisonAvailable: false,
+        });
+        expect(result.buckets.map(bucket => bucket.goals.calories)).toEqual(targets);
+        expect(result.overall.goals).toMatchObject({ calories: average, fiber: null });
+    });
+});
+
 describe('Daily statistics projections', () => {
     it('compares consumption with targets on the same logged dates and preserves an actual zero', () => {
         const result = report([meal.calories, null, 0]);

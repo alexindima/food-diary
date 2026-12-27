@@ -25,7 +25,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
     title: 'Components/Charts/Trend Chart',
     component: FdUiTrendChartComponent,
     tags: ['autodocs'],
-    args: { dense: false, multipleLines: false, connectReferenceGaps: false },
+    args: { dense: false, multipleLines: false, connectReferenceGaps: false, allowZeroReference: false },
     render: args => {
         const selected = signal(args.categories.length - 1);
         return {
@@ -43,6 +43,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
                     [axisUnit]="axisUnit"
                     [referenceValue]="referenceValue"
                     [referenceValues]="referenceValues"
+                    [allowZeroReference]="allowZeroReference"
                     [connectReferenceGaps]="connectReferenceGaps"
                     [categories]="data()"
                     [dense]="dense"
@@ -77,7 +78,8 @@ const activeDay = 2400;
 export const DailyTargets: Story = {
     args: {
         ...Composition.args,
-        referenceValues: [lightDay, lightDay, activeDay, null, regularDay, regularDay, activeDay],
+        referenceValues: [lightDay, lightDay, 0, null, regularDay, regularDay, activeDay],
+        allowZeroReference: true,
         connectReferenceGaps: true,
     },
 };

@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3322,
+    "typescriptFiles": 3323,
     "symbols": 1035,
     "routes": 120,
     "features": 47,
@@ -2547,7 +2547,7 @@
       "role": "Component",
       "selector": "fd-ui-trend-chart",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
-      "line": 30
+      "line": 38
     },
     {
       "name": "FdUiWeekPickerComponent",
@@ -7713,7 +7713,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics.facade.ts",
-      "line": 38
+      "line": 43
     },
     {
       "name": "StatisticsComponent",
@@ -9730,8 +9730,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4888,
-      "russianProperties": 4888,
+      "englishProperties": 4890,
+      "russianProperties": 4890,
       "countsMatch": true
     },
     {

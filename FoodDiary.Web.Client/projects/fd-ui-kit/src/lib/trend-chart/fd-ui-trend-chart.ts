@@ -43,6 +43,7 @@ export class FdUiTrendChartComponent {
     public readonly axisValueFormatter = input<(value: number) => string>(value => String(Math.round(value)));
     public readonly referenceValue = input<number | null>(null);
     public readonly referenceValues = input<ReadonlyArray<number | null> | null>(null);
+    public readonly allowZeroReference = input(false);
     public readonly connectReferenceGaps = input(false);
     public readonly comparisonValues = input<ReadonlyArray<number | null> | null>(null);
     public readonly multipleLines = input(false);
@@ -71,23 +72,29 @@ export class FdUiTrendChartComponent {
         const values = this.referenceValues();
         const targets = this.data().map((_, index) => {
             const value = values === null ? this.referenceValue() : values[index];
-            return value !== null && value !== undefined && value > 0 && Number.isFinite(value) ? value : 0;
+            if (value === 0 && this.allowZeroReference()) {
+                return 0;
+            }
+            return value !== null && value !== undefined && value > 0 && Number.isFinite(value) ? value : null;
         });
         if (this.connectReferenceGaps()) {
             // Continue the previous step only up to another known target. Labels and totals use the original data.
-            const last = targets.map(value => value > 0).lastIndexOf(true);
+            const last = targets.map(value => value !== null).lastIndexOf(true);
             for (let index = 1; index < last; index++) {
-                if (targets[index] === 0) {
-                    targets[index] = targets[index - 1] ?? 0;
+                if (targets[index] === null) {
+                    targets[index] = targets[index - 1] ?? null;
                 }
             }
         }
         return targets;
     });
-    private readonly target = computed(() => Math.max(0, ...this.plottedTargets()));
+    private readonly target = computed(() => {
+        const known = this.plottedTargets().filter(value => value !== null);
+        return known.length > 0 ? Math.max(...known) : null;
+    });
     private readonly upperBound = computed(() =>
         Math.max(
-            this.target(),
+            this.target() ?? 0,
             ...this.data().map(item => item.total ?? 0),
             ...this.series().flatMap(series => series.points.map(point => point ?? 0)),
         ),
@@ -96,12 +103,12 @@ export class FdUiTrendChartComponent {
     private readonly maximum = computed(() => this.ticks()[0] ?? 1);
 
     protected readonly showScale = computed(
-        () => this.target() > 0 || this.series().length > 0 || this.data().some(item => item.total !== null),
+        () => this.target() !== null || this.series().length > 0 || this.data().some(item => item.total !== null),
     );
     protected readonly tickLabels = computed(() => this.ticks().map(this.axisValueFormatter()));
     protected readonly references = computed<readonly FdUiBarChartReferenceLineView[]>(() => {
         const value = this.target();
-        return value === 0 || this.referenceValues() !== null
+        return value === null || this.referenceValues() !== null
             ? []
             : [
                   {
@@ -113,7 +120,7 @@ export class FdUiTrendChartComponent {
               ];
     });
     private readonly targetPath = computed(() => {
-        if (this.referenceValues() === null || this.target() === 0) {
+        if (this.referenceValues() === null || this.target() === null) {
             return null;
         }
         const values = this.plottedTargets();
@@ -121,11 +128,11 @@ export class FdUiTrendChartComponent {
         const max = this.maximum();
         return values
             .map((value, index) => {
-                if (value === 0) {
+                if (value === null) {
                     return '';
                 }
                 const y = PERCENT - (value / max) * PERCENT;
-                const start = index > 0 && values[index - 1] !== 0 ? `V${y}` : `M${index * width},${y}`;
+                const start = index > 0 && values[index - 1] !== null ? `V${y}` : `M${index * width},${y}`;
                 return `${start}H${(index + 1) * width}`;
             })
             .join('');

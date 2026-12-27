@@ -74,6 +74,7 @@ export class StatisticsComponent {
     public readonly nutritionTab = input(null, { transform: firstStatisticsQueryValue });
     public readonly dateFrom = input(null, { transform: firstStatisticsQueryValue });
     public readonly dateTo = input(null, { transform: firstStatisticsQueryValue });
+    public readonly stepDays = input(null, { transform: firstStatisticsQueryValue });
 
     public constructor() {
         connectStatisticsDevelopmentScreen(this.facade);
@@ -83,6 +84,7 @@ export class StatisticsComponent {
             nutritionTab: this.nutritionTab(),
             dateFrom: this.dateFrom(),
             dateTo: this.dateTo(),
+            stepDays: this.stepDays(),
         }));
     }
 

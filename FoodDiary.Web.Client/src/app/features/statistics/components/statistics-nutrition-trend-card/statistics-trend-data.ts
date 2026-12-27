@@ -27,7 +27,7 @@ export function trendGoals(report: StatisticsReport): Array<number | null> | nul
     }
     const key = panelMetric(report.metric);
     const goals = report.buckets.map(bucket => bucket.goals[key]);
-    return goals.some(goal => goal !== null && goal > 0) ? goals : null;
+    return goals.some(goal => goal !== null) ? goals : null;
 }
 
 // The diary's energy may differ from 4/9/4. Preserve its actual total and divide it in the recorded proportions.
@@ -69,7 +69,7 @@ function describeBucket(report: StatisticsReport, bucket: StatisticsBucket, lang
     if (report.metric !== 'macros' || report.mode === 'bars') {
         parts.push(`${translate(metricLabel(key))} ${format(key, bucket.values[key])}`);
         const goal = bucket.goals[key];
-        if (goal !== null && goal > 0) {
+        if (goal !== null) {
             parts.push(`${label('GOAL')} ${format(key, goal)}`);
         } else {
             parts.push(translate('NUTRITION_TREND.NO_GOAL'));
