@@ -1,0 +1,215 @@
+rule_files: []
+evaluation_interval: 1m
+tests:
+- name: rate limit warning and recovery
+  interval: 1m
+  input_series:
+  - series: fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome="rate_limited"}
+    values: 0 1 2 3+0x10
+  - series: fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome="provider_balance"}
+    values: 0 1+0x12
+  promql_expr_test:
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m))) > bool 2) or vector(0)
+    eval_time: 2m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m))) > bool 2) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m))) > bool 2) or vector(0)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}
+      offset 5m))) > bool 0) or vector(0)
+    eval_time: 1m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}
+      offset 5m))) > bool 0) or vector(0)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m))) > bool 0) or vector(0)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+- name: sustained throttling then recovery
+  interval: 1m
+  input_series:
+  - series: fooddiary_ai_http_attempts_total{fooddiary_ai_status="429"}
+    values: 0+1x18 18+0x8
+  promql_expr_test:
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m))) > bool 0) or vector(0)
+    eval_time: 16m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: ((sum((increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}[5m])
+      and fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m) or (fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      unless fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}
+      offset 5m))) > bool 0) or vector(0)
+    eval_time: 25m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+- name: operation volume and strict five percent threshold
+  interval: 1m
+  input_series:
+  - series: fooddiary_ai_operations_total{fooddiary_ai_outcome="success"}
+    values: 0 18 19 19 40
+  - series: fooddiary_ai_operations_total{fooddiary_ai_outcome="schema"}
+    values: 0 1 1 2 2
+  promql_expr_test:
+  - expr: (((sum((increase(fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}[15m])
+      and fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} offset 15m)
+      or (fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} unless fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}
+      offset 15m)) / sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m))) and (sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m)) >= 20)) > bool 0.05) or vector(0)
+    eval_time: 1m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: (((sum((increase(fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}[15m])
+      and fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} offset 15m)
+      or (fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} unless fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}
+      offset 15m)) / sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m))) and (sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m)) >= 20)) > bool 0.05) or vector(0)
+    eval_time: 2m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: (((sum((increase(fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}[15m])
+      and fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} offset 15m)
+      or (fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} unless fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}
+      offset 15m)) / sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m))) and (sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m)) >= 20)) > bool 0.05) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: (((sum((increase(fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}[15m])
+      and fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} offset 15m)
+      or (fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"} unless fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}
+      offset 15m)) / sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m))) and (sum((increase(fooddiary_ai_operations_total[15m]) and fooddiary_ai_operations_total
+      offset 15m) or (fooddiary_ai_operations_total unless fooddiary_ai_operations_total
+      offset 15m)) >= 20)) > bool 0.05) or vector(0)
+    eval_time: 4m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+- name: only closed cohorts and fresh growing backlog
+  interval: 1m
+  input_series:
+  - series: fooddiary_ai_weekly_reports{state="due_0915"}
+    values: 0 20 20 20+0x25
+  - series: fooddiary_ai_weekly_reports{state="ready_0915"}
+    values: 0 19 18 18+0x25
+  - series: fooddiary_ai_weekly_sampled_seconds
+    values: 0+0x28
+  - series: fooddiary_ai_weekly_oldest_seconds
+    values: 0+60x18 0+0x9
+  promql_expr_test:
+  - expr: ((((max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state)
+      (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) - max(fooddiary_ai_weekly_reports{state="ready_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)))
+      / max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state) (time()
+      - fooddiary_ai_weekly_sampled_seconds < 1200))) and (max(fooddiary_ai_weekly_reports{state="due_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) >
+      0)) > bool 0.05) or vector(0)
+    eval_time: 0m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((((max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state)
+      (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) - max(fooddiary_ai_weekly_reports{state="ready_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)))
+      / max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state) (time()
+      - fooddiary_ai_weekly_sampled_seconds < 1200))) and (max(fooddiary_ai_weekly_reports{state="due_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) >
+      0)) > bool 0.05) or vector(0)
+    eval_time: 1m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((((max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state)
+      (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) - max(fooddiary_ai_weekly_reports{state="ready_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)))
+      / max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state) (time()
+      - fooddiary_ai_weekly_sampled_seconds < 1200))) and (max(fooddiary_ai_weekly_reports{state="due_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) >
+      0)) > bool 0.05) or vector(0)
+    eval_time: 2m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: ((((max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state)
+      (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) - max(fooddiary_ai_weekly_reports{state="ready_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)))
+      / max(fooddiary_ai_weekly_reports{state="due_0915"} and ignoring(state) (time()
+      - fooddiary_ai_weekly_sampled_seconds < 1200))) and (max(fooddiary_ai_weekly_reports{state="due_0915"}
+      and ignoring(state) (time() - fooddiary_ai_weekly_sampled_seconds < 1200)) >
+      0)) > bool 0.05) or vector(0)
+    eval_time: 22m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: ((max((deriv(fooddiary_ai_weekly_oldest_seconds[15m]) > 0) and (fooddiary_ai_weekly_oldest_seconds
+      > 900) and (time() - fooddiary_ai_weekly_sampled_seconds < 1200))) > bool 0)
+      or vector(0)
+    eval_time: 17m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: ((max((deriv(fooddiary_ai_weekly_oldest_seconds[15m]) > 0) and (fooddiary_ai_weekly_oldest_seconds
+      > 900) and (time() - fooddiary_ai_weekly_sampled_seconds < 1200))) > bool 0)
+      or vector(0)
+    eval_time: 22m
+    exp_samples:
+    - labels: '{}'
+      value: 0

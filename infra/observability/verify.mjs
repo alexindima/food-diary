@@ -30,7 +30,7 @@ if (args.has('--frontend-only')) {
 }
 if (args.has('--prometheus') || args.has('--pricing-only') || args.has('--slo-only')) {
     const files = args.has('--slo-only') ? ['fooddiary-coverage-tests.yml'] : args.has('--pricing-only') ? ['fooddiary-pricing-tests.yml'] : [
-        'fooddiary-alert-tests.yml', 'fooddiary-coverage-tests.yml', 'fooddiary-pricing-tests.yml',
+        'fooddiary-alert-tests.yml', 'fooddiary-coverage-tests.yml', 'fooddiary-pricing-tests.yml', 'fooddiary-ai-tests.yml',
     ];
     run('docker', ['run', '--rm', '--mount', `type=bind,source=${join(directory, 'prometheus')},target=/rules,readonly`,
         '--entrypoint', '/bin/promtool',

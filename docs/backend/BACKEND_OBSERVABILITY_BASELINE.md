@@ -185,34 +185,44 @@ State dimensions:
 
 - `fooddiary.job.name`
 
-## Added AI Provider Signals
+## AI monitoring
 
-The backend now also exposes operational metrics at the AI provider boundary in `FoodDiary.Infrastructure`.
+The API and Job Manager export `FoodDiary.Integrations` and `FoodDiary.Application.Ai`
+when OTLP is configured. The Grafana dashboard **FoodDiary — AI Monitoring** keeps
+the existing `fooddiary-ai-operations` UID.
 
-Metrics:
+- `fooddiary.ai.http.attempts` and `fooddiary.ai.http.duration` measure individual
+  client calls through body reading. Inspect operation, stage (count or generation),
+  model, provider, HTTP status, retry and outcome. Status 0 means no response headers.
+  A successful retry records both attempts. The legacy `fooddiary.ai.requests`,
+  `fooddiary.ai.request.duration` and `fooddiary.ai.fallbacks` remain available.
+- `fooddiary.ai.operations` and `fooddiary.ai.operation.duration` measure interactive
+  operations through reconciliation and terminal report generation through the
+  committed outcome. Weekly latency starts at the scheduled slot and includes queue
+  delay and retries. A retry or notification does not start a second operation.
+- `fooddiary.ai.tokens` counts reported input and output by operation, model and
+  trial or premium access. Counting input for a budget does not consume that metric.
+  Inspect `fooddiary.ai.quota_reservations` and `fooddiary.ai.quota_rejections`
+  separately from provider limits. Insufficient provider balance is terminal.
+- `fooddiary.ai.weekly.reports` is a snapshot refreshed by the scheduler every
+  five minutes. It covers periods ending in the last 48 hours and tracks older
+  active work separately in queue counts and age. A scan exceeding 10,000 rows
+  fails without publishing partial counts. Check `fooddiary.ai.weekly.sampled`
+  for freshness and `fooddiary.ai.weekly.oldest` for age in seconds.
+- For each local deadline the denominator includes closed paid reports with a
+  sufficient snapshot, excluding cancelled reports and links to trial reports.
+  Processing failures remain visible. Reports awaiting assessment are tracked as
+  `unassessed`. A completion after the cutoff never improves that cutoff's numerator.
+  The scheduler recomputes from current records, so withdrawals and late assessment
+  can change the eligible group. Trial delay runs from trial end to publication.
+- `fooddiary.ai.weekly.events` tracks committed publications, retries, failures and
+  in-app delivery. `fooddiary.ai.weekly.push` tracks device acknowledgements,
+  failures, deferrals and skips. An acknowledgement does not mark a report viewed.
+  Counters are diagnostic. The database remains authoritative after a process crash.
 
-- `fooddiary.ai.requests`
-- `fooddiary.ai.quota_rejections`
-- `fooddiary.ai.fallbacks`
-
-Current tagged dimensions:
-
-- operation:
-  - `vision`
-  - `nutrition`
-- request outcome:
-  - `success`
-  - `transport_error`
-  - `timeout`
-  - `invalid_json`
-  - `http_<status>`
-  - `retry_exhausted`
-
-Current diagnostic value:
-
-- quota exhaustion becomes visible without inferring it from HTTP 429 responses alone
-- fallback counts identify explicit vision model rejections that triggered a switch to a different model
-- provider-side failure modes become separable from parsing failures
+Correlate attempts using the opaque operation ID in structured logs. Keep IDs out
+of labels. Never include owner identities, push addresses, food data, prompts,
+responses, raw exceptions or authentication material in these events.
 
 ## Added External Provider Signals
 

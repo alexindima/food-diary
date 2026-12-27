@@ -1,6 +1,6 @@
 {
   "uid": "fooddiary-ai-operations",
-  "title": "FoodDiary AI Provider Operations",
+  "title": "FoodDiary — AI Monitoring",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "1m",
@@ -36,6 +36,346 @@
   },
   "panels": [
     {
+      "title": "HTTP attempts by operation, stage and status",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_operation,fooddiary_ai_stage,fooddiary_ai_status,fooddiary_ai_model)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_model=~\"$model\"}[15m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "HTTP 429 including recovered attempts",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_model,fooddiary_ai_operation,fooddiary_ai_outcome)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status=\"429\",fooddiary_ai_model=~\"$model\"}[5m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "HTTP retries by stage",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_stage,fooddiary_ai_operation)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_retry=\"yes\",fooddiary_ai_model=~\"$model\"}[15m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "HTTP errors and timeouts",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_stage,fooddiary_ai_outcome,fooddiary_ai_status)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_outcome!=\"success\",fooddiary_ai_model=~\"$model\"}[15m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "HTTP p95 by stage",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by(le,fooddiary_ai_stage)(rate(fooddiary_ai_http_duration_milliseconds_bucket{fooddiary_ai_model=~\"$model\"}[15m])))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Operations by final outcome including schema failures",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_operation,fooddiary_ai_outcome)(increase(fooddiary_ai_operations_total[15m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Operation success rate",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_operation)(rate(fooddiary_ai_operations_total{fooddiary_ai_outcome=\"success\"}[15m])) / sum by(fooddiary_ai_operation)(rate(fooddiary_ai_operations_total[15m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Mean operation duration",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_operation)(rate(fooddiary_ai_operation_duration_milliseconds_sum[15m])) / sum by(fooddiary_ai_operation)(rate(fooddiary_ai_operation_duration_milliseconds_count[15m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Operation p95",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by(le,fooddiary_ai_operation)(rate(fooddiary_ai_operation_duration_milliseconds_bucket[15m])))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Local quota reservations and refusals",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(fooddiary_ai_operation,fooddiary_ai_reservation_status)(increase(fooddiary_ai_quota_reservations_total[1h]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
       "title": "Provider request p95 including retries / body",
       "type": "timeseries",
       "description": "",
@@ -61,10 +401,10 @@
           "placement": "bottom"
         }
       },
-      "id": 1,
+      "id": 11,
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 40,
         "w": 12,
         "h": 8
       }
@@ -95,10 +435,10 @@
           "placement": "bottom"
         }
       },
-      "id": 2,
+      "id": 12,
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 40,
         "w": 12,
         "h": 8
       }
@@ -113,7 +453,7 @@
       },
       "targets": [
         {
-          "expr": "sum by(fooddiary_ai_model,fooddiary_ai_token_type)(increase(fooddiary_ai_tokens_total[1h]))",
+          "expr": "sum by(fooddiary_ai_model,fooddiary_ai_operation,fooddiary_ai_access,fooddiary_ai_token_type)(increase(fooddiary_ai_tokens_total{fooddiary_ai_model=~\"$model\"}[1h]))",
           "refId": "A"
         }
       ],
@@ -129,10 +469,10 @@
           "placement": "bottom"
         }
       },
-      "id": 3,
+      "id": 13,
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 48,
         "w": 12,
         "h": 8
       }
@@ -163,10 +503,10 @@
           "placement": "bottom"
         }
       },
-      "id": 4,
+      "id": 14,
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 48,
         "w": 12,
         "h": 8
       }
@@ -197,10 +537,367 @@
           "placement": "bottom"
         }
       },
-      "id": 5,
+      "id": 15,
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 16,
+      "type": "row",
+      "title": "Weekly nutrition reports",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "title": "Eligibility and exclusions · last 48 hours",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max by(state)(fooddiary_ai_weekly_reports{state=~\"entitled|scheduled|unassessed|insufficient|linked|cancelled|unknown_zone\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Queue, retries and processing",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max by(state)(fooddiary_ai_weekly_reports{state=~\"queued|processing|retry\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 12,
+        "y": 65,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Oldest unfinished report since scheduled time",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max(fooddiary_ai_weekly_oldest_seconds)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 19,
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Report transitions",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(event)(increase(fooddiary_ai_weekly_events_total[1h]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 20,
+      "gridPos": {
+        "x": 12,
+        "y": 73,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Premium ready at local deadline",
+      "type": "timeseries",
+      "description": "A = 09:00, B = 09:15. Only closed local cohorts with sufficient data.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max(fooddiary_ai_weekly_reports{state=\"ready_0900\"}) / max(fooddiary_ai_weekly_reports{state=\"due_0900\"})",
+          "refId": "A"
+        },
+        {
+          "expr": "max(fooddiary_ai_weekly_reports{state=\"ready_0915\"}) / max(fooddiary_ai_weekly_reports{state=\"due_0915\"})",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 21,
+      "gridPos": {
+        "x": 0,
+        "y": 81,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Eligible and ready counts",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max by(state)(fooddiary_ai_weekly_reports{state=~\"ready_.*|due_.*\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 22,
+      "gridPos": {
+        "x": 12,
+        "y": 81,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Trial end to publication · mean",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(fooddiary_ai_weekly_trial_delay_seconds_sum[24h])) / sum(increase(fooddiary_ai_weekly_trial_delay_seconds_count[24h]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 23,
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Push delivery and skips",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "sum by(outcome)(increase(fooddiary_ai_weekly_push_total[1h]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 24,
+      "gridPos": {
+        "x": 12,
+        "y": 89,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Published, failed and opened · last 48 hours",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "max by(state)(fooddiary_ai_weekly_reports{state=~\"published|failed|viewed\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 25,
+      "gridPos": {
+        "x": 0,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "title": "Monitoring snapshot age",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfhlwwx2t4w00a"
+      },
+      "targets": [
+        {
+          "expr": "time() - max(fooddiary_ai_weekly_sampled_seconds)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 26,
+      "gridPos": {
+        "x": 12,
+        "y": 97,
         "w": 12,
         "h": 8
       }

@@ -31,6 +31,12 @@ WORKER_POLL = ('max by(fooddiary_worker_name)(fooddiary_worker_last_poll_timesta
 # Keep internal rule titles stable for routing and existing alert identities.
 # Operator-facing Telegram text comes from these Russian annotations.
 NOTIFICATION_TITLES = {
+    "fd-ai-throttled": "ИИ вернул не менее трёх ответов 429 за пять минут",
+    "fd-ai-sustained": "Ограничения частоты запросов ИИ продолжаются 15 минут",
+    "fd-ai-errors": "Ошибки операций ИИ превысили 5% за 15 минут",
+    "fd-ai-blocked": "Провайдер ИИ отклонил доступ или исчерпан баланс",
+    "fd-ai-readiness": "К 09:15 не готово более 5% недельных отчётов",
+    "fd-ai-queue": "Растёт время ожидания недельных отчётов",
     "fd-api-user-errors": "Ошибки пользовательского API превышают 2%",
     "fd-api-user-slow": "p95 чтения пользовательского API превышает 1500 мс",
     "fd-otel-unavailable": "Недоступен сборщик метрик приложения",
@@ -156,6 +162,35 @@ def dashboard(uid, title, panels, variables=None):
             "templating": {"list": variables or []}, "panels": panels}
 
 
+def ai_rules():
+    # Sparse series need a zero baseline for their first observed event.
+    def events(selector, window):
+        return (f"sum((increase({selector}[{window}]) and {selector} offset {window}) "
+                f"or ({selector} unless {selector} offset {window}))")
+
+    throttled = events('fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_outcome!="provider_balance"}', '5m')
+    blocked = events('fooddiary_ai_http_attempts_total{fooddiary_ai_outcome=~"authorization|provider_balance"}', '5m')
+    operations = events('fooddiary_ai_operations_total', '15m')
+    errors = events('fooddiary_ai_operations_total{fooddiary_ai_outcome!="success"}', '15m')
+    # A live scheduler replaces the snapshot on every scan. Do not turn stale gauges into new incidents.
+    fresh = '(time() - fooddiary_ai_weekly_sampled_seconds < 1200)'
+
+    def reports(state):
+        return f'max(fooddiary_ai_weekly_reports{{state="{state}"}} and ignoring(state) {fresh})'
+
+    due = reports("due_0915")
+    late = f'(({due} - {reports("ready_0915")}) / {due}) and ({due} > 0)'
+    growing = f'max((deriv(fooddiary_ai_weekly_oldest_seconds[15m]) > 0) and (fooddiary_ai_weekly_oldest_seconds > 900) and {fresh})'
+    return [
+        alert("fd-ai-throttled", "AI request throttling", throttled, 2, "0m", service="ai"),
+        alert("fd-ai-sustained", "AI sustained throttling", throttled, 0, "15m", "critical", service="ai"),
+        alert("fd-ai-errors", "AI operation failures", f'({errors} / {operations}) and ({operations} >= 20)', 0.05, "0m", service="ai"),
+        alert("fd-ai-blocked", "AI provider access or balance", blocked, 0, "0m", "critical", service="ai"),
+        alert("fd-ai-readiness", "AI weekly reports late", late, 0.05, "0m", service="ai"),
+        alert("fd-ai-queue", "AI weekly backlog growing", growing, 0, "10m", service="ai"),
+    ]
+
+
 def generate():
     records = [{"record": "fooddiary:api_error_ratio_"+window, "expr": ratio(window)} for window in ["5m", "30m", "1h", "6h"]]
     records.append({"record": "fooddiary:api_eligible_requests_5m", "expr": f'sum(increase(fooddiary_api_requests_total{{{API},http_response_status_code!~"4.."}}[5m]))'})
@@ -248,6 +283,7 @@ def generate():
         alert("fd-telegram-intake-stalled", "Telegram has no successful intake heartbeat", 'sum(absent_over_time({compose_service="telegram-bot"} |= "Telegram loop telemetry intake." |~ "SuccessfulPolls=[1-9][0-9]*;" [5m])) or vector(0)', pending="2m", severity="critical", service="telegram-bot", no_data="Alerting", datasource=LOKI),
         alert("fd-telegram-errors", "Telegram transport repeatedly fails", 'sum(count_over_time({compose_service="telegram-bot"} |~ "Telegram (intake paused|work discovery failed|operation .* will resume|bot error|API error)" [10m])) or vector(0)', 5, "2m", service="telegram-bot", datasource=LOKI),
     ])
+    rules.extend(ai_rules())
     (ROOT / "grafana/fooddiary-operational-alerting.yml").write_text(yaml.safe_dump({"apiVersion": 1, "groups": [{"orgId": 1, "name": "FoodDiary Operational Coverage", "folder": "Infrastructure", "interval": "1m", "rules": rules}]}, sort_keys=False, allow_unicode=True), encoding="utf-8", newline="\n")
 
     original_path = ROOT / "grafana/fooddiary-backend-alerting.yml"
@@ -358,14 +394,47 @@ def generate():
     variables = [
         {"name": "model", "type": "query", "datasource": {"type": "prometheus", "uid": PROM}, "query": "label_values(fooddiary_ai_tokens_total, fooddiary_ai_model)", "refresh": 1, "includeAll": True, "allValue": ".*", "multi": True, "current": {"text": "All", "value": "$__all"}},
     ]
+    http = 'fooddiary_ai_http_attempts_total{fooddiary_ai_model=~"$model"}'
+    latency = "fooddiary_ai_operation_duration_milliseconds"
     ai_panels = [
+        panel("HTTP attempts by operation, stage and status", f'sum by(fooddiary_ai_operation,fooddiary_ai_stage,fooddiary_ai_status,fooddiary_ai_model)(increase({http}[15m]))'),
+        panel("HTTP 429 including recovered attempts", 'sum by(fooddiary_ai_model,fooddiary_ai_operation,fooddiary_ai_outcome)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_status="429",fooddiary_ai_model=~"$model"}[5m]))'),
+        panel("HTTP retries by stage", 'sum by(fooddiary_ai_stage,fooddiary_ai_operation)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_retry="yes",fooddiary_ai_model=~"$model"}[15m]))'),
+        panel("HTTP errors and timeouts", 'sum by(fooddiary_ai_stage,fooddiary_ai_outcome,fooddiary_ai_status)(increase(fooddiary_ai_http_attempts_total{fooddiary_ai_outcome!="success",fooddiary_ai_model=~"$model"}[15m]))'),
+        panel("HTTP p95 by stage", 'histogram_quantile(0.95,sum by(le,fooddiary_ai_stage)(rate(fooddiary_ai_http_duration_milliseconds_bucket{fooddiary_ai_model=~"$model"}[15m])))', "ms"),
+        panel("Operations by final outcome including schema failures", 'sum by(fooddiary_ai_operation,fooddiary_ai_outcome)(increase(fooddiary_ai_operations_total[15m]))'),
+        panel("Operation success rate", 'sum by(fooddiary_ai_operation)(rate(fooddiary_ai_operations_total{fooddiary_ai_outcome="success"}[15m])) / sum by(fooddiary_ai_operation)(rate(fooddiary_ai_operations_total[15m]))', "percentunit"),
+        panel("Mean operation duration", f'sum by(fooddiary_ai_operation)(rate({latency}_sum[15m])) / sum by(fooddiary_ai_operation)(rate({latency}_count[15m]))', "ms"),
+        panel("Operation p95", f'histogram_quantile(0.95,sum by(le,fooddiary_ai_operation)(rate({latency}_bucket[15m])))', "ms"),
+        panel("Local quota reservations and refusals", 'sum by(fooddiary_ai_operation,fooddiary_ai_reservation_status)(increase(fooddiary_ai_quota_reservations_total[1h]))'),
         panel("Provider request p95 including retries / body", 'histogram_quantile(0.95,sum by(le,fooddiary_ai_operation,fooddiary_ai_model)(rate(fooddiary_ai_request_duration_milliseconds_bucket[5m])))', "ms"),
         panel("Provider request outcomes", 'sum by(fooddiary_ai_operation,fooddiary_ai_outcome)(increase(fooddiary_ai_requests_total[1h]))'),
-        panel("Measured provider tokens", 'sum by(fooddiary_ai_model,fooddiary_ai_token_type)(increase(fooddiary_ai_tokens_total[1h]))'),
+        panel("Measured provider tokens", 'sum by(fooddiary_ai_model,fooddiary_ai_operation,fooddiary_ai_access,fooddiary_ai_token_type)(increase(fooddiary_ai_tokens_total{fooddiary_ai_model=~"$model"}[1h]))'),
         panel("Estimated token cost by model over range", cost_expression(), "currencyUSD", description="Verified 2026-11-07 against https://developers.openai.com/api/docs/pricing. Standard short-context uncached rates are mapped separately for gpt-6-luna and gpt-4o. Unknown models stay absent. Excludes cache discounts/writes, long-context/premium/regional adjustments, audio, token-count calls and missing usage; this is a baseline estimate, not an invoice."),
         panel("Token usage without a configured model price", 'sum by(fooddiary_ai_model)(increase(fooddiary_ai_tokens_total[$__range])) unless on(fooddiary_ai_model) ('+price_vector("input")+')', description="Missing price coverage is shown as usage, never as a zero-cost estimate."),
     ]
-    write_json(ROOT / "grafana/fooddiary-ai-operations.json", dashboard("fooddiary-ai-operations", "FoodDiary AI Provider Operations", ai_panels, variables))
+    weekly = [
+        panel("Eligibility and exclusions · last 48 hours", 'max by(state)(fooddiary_ai_weekly_reports{state=~"entitled|scheduled|unassessed|insufficient|linked|cancelled|unknown_zone"})'),
+        panel("Queue, retries and processing", 'max by(state)(fooddiary_ai_weekly_reports{state=~"queued|processing|retry"})'),
+        panel("Oldest unfinished report since scheduled time", 'max(fooddiary_ai_weekly_oldest_seconds)', "s"),
+        panel("Report transitions", 'sum by(event)(increase(fooddiary_ai_weekly_events_total[1h]))'),
+        panel("Premium ready at local deadline", [
+            f'max(fooddiary_ai_weekly_reports{{state="ready_{cutoff}"}}) / max(fooddiary_ai_weekly_reports{{state="due_{cutoff}"}})'
+            for cutoff in ("0900", "0915")], "percentunit", description="A = 09:00, B = 09:15. Only closed local cohorts with sufficient data."),
+        panel("Eligible and ready counts", 'max by(state)(fooddiary_ai_weekly_reports{state=~"ready_.*|due_.*"})'),
+        panel("Trial end to publication · mean", 'sum(increase(fooddiary_ai_weekly_trial_delay_seconds_sum[24h])) / sum(increase(fooddiary_ai_weekly_trial_delay_seconds_count[24h]))', "s"),
+        panel("Push delivery and skips", 'sum by(outcome)(increase(fooddiary_ai_weekly_push_total[1h]))'),
+        panel("Published, failed and opened · last 48 hours", 'max by(state)(fooddiary_ai_weekly_reports{state=~"published|failed|viewed"})'),
+        panel("Monitoring snapshot age", 'time() - max(fooddiary_ai_weekly_sampled_seconds)', "s"),
+    ]
+    board = dashboard("fooddiary-ai-operations", "FoodDiary — AI Monitoring", ai_panels, variables)
+    start = ((len(ai_panels) + 1) // 2) * 8
+    ai_panels.append({"id": len(ai_panels)+1, "type": "row", "title": "Weekly nutrition reports", "collapsed": False,
+                      "panels": [], "gridPos": {"x": 0, "y": start, "w": 24, "h": 1}})
+    for i, item in enumerate(weekly):
+        item.update({"id": len(ai_panels)+1, "gridPos": {"x": (i % 2)*12, "y": start+1+(i//2)*8, "w": 12, "h": 8}})
+        ai_panels.append(item)
+    write_json(ROOT / "grafana/fooddiary-ai-operations.json", board)
 
     pricing_test = {"rule_files": [], "evaluation_interval": "1m", "tests": [{"name": "model-specific prices preserve units and omit unknown models", "interval": "1m", "input_series": [], "promql_expr_test": [{"expr": cost_expression("5m", ".*"), "eval_time": "5m", "exp_samples": [{"labels": '{fooddiary_ai_model="gpt-6-luna"}', "value": 0.000023}, {"labels": '{fooddiary_ai_model="gpt-4o"}', "value": 0.0004875}]}]}]}
     for model in ["gpt-6-luna", "gpt-4o", "unpriced-fixture-model"]:

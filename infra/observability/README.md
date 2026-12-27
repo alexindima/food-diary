@@ -302,6 +302,28 @@ time too, so old events without indexed category labels remain visible. It count
 observed navigation events, not unique users/sessions. Frontend latency/errors
 can be grouped by logged build version; missing telemetry remains missing.
 
+#### AI pilot alerts
+
+Use **FoodDiary — AI Monitoring** to separate counting and generation attempts.
+On `fd-ai-throttled` (three temporary 429s in five minutes), check the operation
+and model. The weekly worker honors retry hints and limits concurrent dispatch.
+For `fd-ai-sustained` (continued throttling for 15 minutes), slow or pause processing
+while leaving scheduling and delivery independent. On `fd-ai-blocked` check provider
+access and billing immediately. Local quota refusals do not trigger that rule.
+
+For `fd-ai-errors` (over 5% failures with at least 20 operations in 15 minutes),
+compare schema, authorization, timeout and server failures. For `fd-ai-readiness`
+(over 5% late at 09:15 local time) or `fd-ai-queue` (oldest work over 15 minutes
+and increasing for ten minutes), check scheduler freshness, Hangfire workers,
+expired leases and provider availability. Stale samples stop readiness and
+backlog alerts after 20 minutes. Check the independent job heartbeat first.
+Review the pilot thresholds after observing normal traffic.
+
+Regenerate the board and rules with `python build_config.py`, then regenerate
+synthetic Prometheus cases with `python test_ai_monitoring.py`. From this directory
+run `python -m unittest test_ai_monitoring` and
+`promtool test rules prometheus/fooddiary-ai-tests.yml`.
+
 AI Responses requests expose `fooddiary.ai.request.duration` in milliseconds,
 including retries and body reading, with bounded operation/model/outcome tags.
 Validated provider usage exposes `fooddiary.ai.tokens` by input/output type.
