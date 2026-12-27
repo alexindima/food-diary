@@ -9,6 +9,56 @@ namespace FoodDiary.JobManager.Tests;
 
 public sealed partial class JobsTests {
     [Fact]
+    public async Task WeeklyPool_DoesNotCancelOtherTransfersWhenOneWorkerFails() {
+        int started = 0;
+        int completed = 0;
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        async Task<bool> ProcessAsync(CancellationToken token) {
+            int index = Interlocked.Increment(ref started);
+            if (index == 3) {
+                ready.SetResult();
+                throw new IOException("One worker failed.");
+            }
+            await ready.Task.WaitAsync(token);
+            token.ThrowIfCancellationRequested();
+            Interlocked.Increment(ref completed);
+            return false;
+        }
+
+        await Assert.ThrowsAsync<IOException>(() => WeeklyNutritionAnalysisProcessingJob.DrainAsync(ProcessAsync, CancellationToken.None));
+        Assert.Equal(2, completed);
+    }
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(1000)]
+    public async Task WeeklyPool_RefillsWithoutExceedingThreeActiveRequests(int users) {
+        int pending = users;
+        int active = 0;
+        var saturated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<int> cycle = WeeklyNutritionAnalysisProcessingJob.DrainAsync(async token => {
+            if (Interlocked.Decrement(ref pending) < 0) {
+                return false;
+            }
+            int concurrent = Interlocked.Increment(ref active);
+            Assert.InRange(concurrent, 1, 3);
+            if (concurrent == 3) {
+                saturated.TrySetResult();
+            }
+            await resume.Task.WaitAsync(token);
+            await Task.Yield();
+            Interlocked.Decrement(ref active);
+            return true;
+        }, CancellationToken.None);
+        await saturated.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(3, Volatile.Read(ref active));
+        Assert.False(cycle.IsCompleted);
+        resume.SetResult();
+        Assert.Equal(users, await cycle);
+    }
+
+    [Fact]
     public async Task RecurringJobsHostedService_RegistersSessionRetentionCleanup() {
         var manager = new RecordingRecurringJobManager();
         var verifier = new RecordingRecurringJobRegistrationVerifier();
@@ -39,6 +89,9 @@ public sealed partial class JobsTests {
             () => Assert.Equal(60, metrics.Intervals["notifications.personal_reminders"]),
             () => Assert.Equal(86400, metrics.Intervals["admin.mcp_drafts_cleanup"]));
         Assert.Equal(("45 3 * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.AdminMcpDraftsCleanup]);
+        Assert.Equal(("*/5 * * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.WeeklyAnalysisScheduler]);
+        Assert.Equal(("* * * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.WeeklyAnalysisProcessing]);
+        Assert.Equal(("*/5 * * * *", TimeZoneInfo.Utc), recurringJobManager.Schedules[RecurringJobIds.WeeklyAnalysisNotification]);
         Assert.Equal(
             [
                 RecurringJobIds.ImageAssetsCleanup,
@@ -64,6 +117,9 @@ public sealed partial class JobsTests {
                 RecurringJobIds.ClientTaskReminders,
                 RecurringJobIds.WeeklyGoalReminders,
                 RecurringJobIds.PersonalReminders,
+                RecurringJobIds.WeeklyAnalysisScheduler,
+                RecurringJobIds.WeeklyAnalysisProcessing,
+                RecurringJobIds.WeeklyAnalysisNotification,
             ],
             recurringJobManager.JobIds);
         Assert.Equal(
@@ -91,6 +147,9 @@ public sealed partial class JobsTests {
                 RecurringJobIds.ClientTaskReminders,
                 RecurringJobIds.WeeklyGoalReminders,
                 RecurringJobIds.PersonalReminders,
+                RecurringJobIds.WeeklyAnalysisScheduler,
+                RecurringJobIds.WeeklyAnalysisProcessing,
+                RecurringJobIds.WeeklyAnalysisNotification,
             ],
             verifier.ExpectedJobIds);
     }

@@ -5,6 +5,30 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Tests;
 public sealed class WeeklyAnalysisPeriodTests {
     private static readonly DateOnly Monday = new(2026, 12, 28);
 
+    [Theory]
+    [InlineData(100)]
+    [InlineData(1000)]
+    public void MorningQueue_SimulatesMinuteTicksAndTwoSecondProvider(int users) {
+        WeeklyAnalysisPeriod week = WeeklyAnalysisPeriod.Week(Monday, "UTC")!;
+        DateTime morning = week.MondayAtUtc(6);
+        DateTime deadline = week.MondayAtUtc(9);
+        DateTime[] lanes = [morning, morning, morning];
+        DateTime[] slots = [.. Enumerable.Range(1, users)
+            .Select(i => week.SlotUtc(new Guid(i, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))).Order()];
+        int ready = 0;
+        foreach (DateTime slot in slots) {
+            int lane = Array.IndexOf(lanes, lanes.Min());
+            DateTime tick = morning.AddMinutes(Math.Ceiling((slot - morning).TotalMinutes));
+            DateTime start = lanes[lane] > tick ? lanes[lane] : tick;
+            lanes[lane] = start.AddSeconds(2);
+            if (lanes[lane] <= deadline) {
+                ready++;
+            }
+        }
+        Assert.True(ready >= users * 0.98);
+        Assert.InRange(lanes.Max(), morning, deadline.AddMinutes(1));
+    }
+
     [Fact]
     public void Slot_ReplaysInLocalMorningAfterDaylightSavingChange() {
         WeeklyAnalysisPeriod week = WeeklyAnalysisPeriod.Week(new DateOnly(2026, 3, 2), "America/New_York")!;

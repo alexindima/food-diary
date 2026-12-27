@@ -38,6 +38,9 @@ public sealed class DependencyInjectionTests {
         Assert.NotEmpty(jobs);
         Assert.All(jobs, job => Assert.NotNull(scope.ServiceProvider.GetRequiredService(job)));
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<JobManagerHealth>());
+        await scope.ServiceProvider.GetRequiredService<WeeklyNutritionAnalysisSchedulerJob>().Execute();
+        await scope.ServiceProvider.GetRequiredService<WeeklyNutritionAnalysisProcessingJob>().Execute();
+        await scope.ServiceProvider.GetRequiredService<WeeklyNutritionAnalysisNotificationJob>().Execute();
         // An unregistered IEnumerable resolves to an empty list and would silently allow purge.
         IUserPurgeGuard[] guards = [.. scope.ServiceProvider.GetServices<IUserPurgeGuard>()];
         Assert.Single(guards, guard =>

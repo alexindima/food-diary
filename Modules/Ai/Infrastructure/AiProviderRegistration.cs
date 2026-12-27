@@ -58,9 +58,15 @@ public static class AiProviderRegistration {
             .Validate(OpenAiOptions.HasValidMaxOutputTokens,
                 "OpenAi:MaxOutputTokens must be between 1 and 32768.")
             .ValidateOnStart();
-        services.AddHttpClient<IOpenAiFoodClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60))
-        .AddTypedClient<IWeeklyAnalysisClient, OpenAiFoodClient>()
-        .AddResilienceHandler("openai-circuit-breaker", builder => {
+        // Independent connection pools and circuit state keep a background 429 burst
+        // from opening the interactive recognition circuit.
+        AddCircuit(services.AddHttpClient<IOpenAiFoodClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60)));
+        AddCircuit(services.AddHttpClient<IWeeklyAnalysisClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60)));
+        return services;
+    }
+
+    private static void AddCircuit(IHttpClientBuilder client) =>
+        client.AddResilienceHandler("openai-circuit-breaker", builder => {
             builder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions {
                 FailureRatio = 0.5,
                 SamplingDuration = TimeSpan.FromSeconds(30),
@@ -68,7 +74,4 @@ public static class AiProviderRegistration {
                 BreakDuration = TimeSpan.FromSeconds(30),
             });
         });
-
-        return services;
-    }
 }

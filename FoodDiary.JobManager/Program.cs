@@ -9,6 +9,8 @@ using FoodDiary.Modules.Recipes.Infrastructure.Moderation;
 using FoodDiary.Modules.Meals.Infrastructure;
 using FoodDiary.Modules.Marketing.Infrastructure;
 using FoodDiary.Modules.Notifications.Application;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
+using FoodDiary.Modules.WeeklyCheckIn.Infrastructure;
 using FoodDiary.Modules.Notifications.Infrastructure;
 using FoodDiary.Modules.OpenFoodFacts.Infrastructure;
 using FoodDiary.Outbox.Infrastructure;
@@ -100,6 +102,8 @@ public partial class Program {
             .AddWearablesProvider(builder.Configuration);
         builder.Services.AddDataProtection();
         builder.Services.AddNotificationResources();
+        builder.Services.AddWeeklyAnalysisPersistence(
+            builder.Configuration.GetSection("WeeklyNutritionAnalysis").Get<WeeklyAnalysisOptions>() ?? new WeeklyAnalysisOptions());
         builder.Services.AddJobManagerServices(builder.Configuration);
         builder.Services.AddJobManagerOpenTelemetry(builder.Configuration);
 

@@ -1,3 +1,4 @@
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using Hangfire;
 using Hangfire.Common;
 using Hangfire.Storage;
@@ -24,7 +25,8 @@ public sealed class RecurringJobsHostedService(
     JobManagerHealth health,
     IOptions<AchievementEvaluationOutboxOptions>? achievementEvaluationOutboxOptions = null,
     IOptions<FastingTelemetryCleanupOptions>? fastingTelemetryCleanupOptions = null,
-    IOptions<UserSessionCleanupOptions>? userSessionCleanupOptions = null) : IHostedService {
+    IOptions<UserSessionCleanupOptions>? userSessionCleanupOptions = null,
+    WeeklyAnalysisOptions? analysis = null) : IHostedService {
     public async Task StartAsync(CancellationToken cancellationToken) {
         int retryCount = 0;
 
@@ -107,6 +109,7 @@ public sealed class RecurringJobsHostedService(
         RegisterAchievementOutboxJob(achievementOutboxSettings);
         RegisterRetentionJobs();
         RegisterReminderJobs();
+        RegisterAnalysisJobs();
         recurringJobRegistrationVerifier.EnsureRegistered(RecurringJobIds.All);
         health.RecordRegistration();
     }
@@ -146,6 +149,18 @@ public sealed class RecurringJobsHostedService(
             userLoginEventSettings.Enabled);
         RegisterSessionCleanup();
         RegisterTelemetryCleanupJobs(marketingAttributionSettings, fastingTelemetrySettings);
+    }
+
+    private void RegisterAnalysisJobs() {
+        Register(WeeklyNutritionAnalysisSchedulerJob.JobName, RecurringJobIds.WeeklyAnalysisScheduler,
+            Job.FromExpression<WeeklyNutritionAnalysisSchedulerJob>(job => job.Execute(CancellationToken.None)),
+            "*/5 * * * *", analysis?.SchedulerEnabled == true);
+        Register(WeeklyNutritionAnalysisProcessingJob.JobName, RecurringJobIds.WeeklyAnalysisProcessing,
+            Job.FromExpression<WeeklyNutritionAnalysisProcessingJob>(job => job.Execute(CancellationToken.None)),
+            "* * * * *", analysis?.ProcessingEnabled == true);
+        Register(WeeklyNutritionAnalysisNotificationJob.JobName, RecurringJobIds.WeeklyAnalysisNotification,
+            Job.FromExpression<WeeklyNutritionAnalysisNotificationJob>(job => job.Execute(CancellationToken.None)),
+            "*/5 * * * *", analysis?.NotificationEnabled == true);
     }
 
     private void RegisterReminderJobs() {

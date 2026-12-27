@@ -25,6 +25,10 @@ public static class RecurringJobIds {
     public const string PersonalReminders = "personal-reminders";
     public const string WeeklyGoalReminders = "weekly-goal-reminders";
 
+    public const string WeeklyAnalysisScheduler = "weekly-analysis-scheduler";
+    public const string WeeklyAnalysisProcessing = "weekly-analysis-processing";
+    public const string WeeklyAnalysisNotification = "weekly-analysis-notification";
+
     public static readonly string[] All = [
         ImageAssetsCleanup,
         NotificationsCleanup,
@@ -49,5 +53,8 @@ public static class RecurringJobIds {
         ClientTaskReminders,
         WeeklyGoalReminders,
         PersonalReminders,
+        WeeklyAnalysisScheduler,
+        WeeklyAnalysisProcessing,
+        WeeklyAnalysisNotification,
     ];
 }
