@@ -444,8 +444,8 @@
     "NUTRITION_TREND": {
         "DAY_GOAL": "{{value}}% of goal",
         "OPEN_DAY": "Open day",
-        "STACK_NOTE": "Bar height shows daily calories. Colors show estimated nutrient contributions. The dashed line shows your goal and skips days with no goal set. Choose a nutrient to see its trend in grams.",
-        "LINE_NOTE": "Each point shows grams per day. The dashed line shows your goal and skips days with no goal set. Days without entries are skipped in the line and the average. Select the nutrient again to return to the breakdown.",
+        "STACK_NOTE": "Bar height shows daily calories. Colors show estimated nutrient contributions. The dashed line connects known goals. Choose a day to check its goal or a nutrient to see its trend in grams.",
+        "LINE_NOTE": "Each point shows grams per day. The dashed line connects known goals. Days without entries are skipped in the line and the average. Select the nutrient again to return to the breakdown.",
         "NO_GOAL": "No goal set",
         "COMPOSITION": "Breakdown",
         "BACK": "Back to the breakdown",

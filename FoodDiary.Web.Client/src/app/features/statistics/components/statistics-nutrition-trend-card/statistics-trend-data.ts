@@ -71,6 +71,8 @@ function describeBucket(report: StatisticsReport, bucket: StatisticsBucket, lang
         const goal = bucket.goals[key];
         if (goal !== null && goal > 0) {
             parts.push(`${label('GOAL')} ${format(key, goal)}`);
+        } else {
+            parts.push(translate('NUTRITION_TREND.NO_GOAL'));
         }
     }
     if (report.metric === 'macros') {

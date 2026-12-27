@@ -68,6 +68,7 @@
                     [axisValueFormatter]="chartFormatter().format"
                     [referenceValue]="goal"
                     [referenceValues]="varyingTargets()"
+                    [connectReferenceGaps]="true"
                     (categorySelected)="selectDay($event)"
                 />
             </div>

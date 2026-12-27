@@ -55,16 +55,23 @@
             [axisUnit]="axisUnit() | translate"
             [axisValueFormatter]="chartFormatter().format"
             [referenceValues]="goals()"
+            [connectReferenceGaps]="true"
             [comparisonValues]="comparison()"
             (categorySelected)="selectBucket.emit($event)"
         />
-        <div class="summaries">
+        <div class="summaries" [class.summaries--line]="data().mode === 'line'">
             @for (item of summaries(); track item.label) {
                 <div>
-                    <span
-                        >{{ item.label | translate }} ·
-                        <span [title]="'STATISTICS.TREND.TRACKED' | translate">{{ item.tracked }}/{{ item.days }}</span></span
-                    >
+                    <span class="summaries__label">
+                        <i
+                            aria-hidden="true"
+                            [hidden]="!data().compare"
+                            [class.summaries__previous]="$first"
+                            [style.--tone]="series()[0]?.color"
+                        ></i>
+                        {{ item.label | translate }} ·
+                        <span [title]="'STATISTICS.TREND.TRACKED' | translate">{{ item.tracked }}/{{ item.days }}</span>
+                    </span>
                     <strong
                         >{{ item.value }} <span [hidden]="item.average === null">{{ unit() | translate }}</span></strong
                     >

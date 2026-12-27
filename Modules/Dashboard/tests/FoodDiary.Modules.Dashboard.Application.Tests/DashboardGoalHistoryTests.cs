@@ -15,6 +15,31 @@ namespace FoodDiary.Modules.Dashboard.Application.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class DashboardGoalHistoryTests {
     [Theory]
+    [InlineData(false, 2258d, null)]
+    [InlineData(true, null, null)]
+    [InlineData(true, 0d, 0d)]
+    [InlineData(true, 2258d, 2258d)]
+    public void WeeklyCalories_UsesDatedReportTargetsAndKeepsZeroConsumption(bool cycling, double? dayOverride, double? expected) {
+        var day = new DateOnly(2026, 12, 24);
+        var start = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var schedule = new UserCalorieSchedule(0, cycling, MondayCalories: null, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: dayOverride, FridayCalories: null, SaturdayCalories: null, SundayCalories: null);
+        var goals = new UserDailyGoals(schedule, 220, 75, 113, 13, 4108, HydrationGoal: null, StepGoal: null);
+        var user = new DashboardUserContextModel(Guid.NewGuid(), DashboardLayoutJson: null,
+            DesiredWeightKg: null, DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null, ProteinTarget: null,
+            FatTarget: null, CarbTarget: null, FiberTarget: null, CalorieSchedule: default,
+            GoalHistory: new UserGoalTimeline([new(1, day, goals)]));
+
+        DailyCaloriesModel point = Assert.Single(DashboardStatisticsMapper.ToWeeklyCalories(
+            [new(start, start.AddDays(1).AddTicks(-1), 0, 0, 0, 0, 0)], user, TimeZoneInfo.Utc));
+
+        Assert.Multiple(
+            () => Assert.Equal(expected, point.CalorieGoal),
+            () => Assert.Equal(220, point.ProteinGoal),
+            () => Assert.Equal(0, point.Calories));
+    }
+
+    [Theory]
     [InlineData(false, 2000d, 14000d)]
     [InlineData(true, 2000d, 15000d)]
     [InlineData(true, null, 5000d)]

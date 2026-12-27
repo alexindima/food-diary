@@ -109,6 +109,32 @@ fd-ui-trend-chart {
     }
 }
 
+.summaries__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+    i {
+        width: var(--fd-space-sm);
+        height: var(--fd-space-sm);
+        border-radius: var(--fd-radius-xs);
+        background: var(--tone);
+    }
+    .summaries__previous {
+        background: color-mix(in srgb, var(--fd-color-text-muted) 18%, var(--fd-bg-surface));
+        box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--fd-color-text-muted) 44%, transparent);
+    }
+}
+
+.summaries--line .summaries__label {
+    i {
+        border-radius: var(--fd-radius-pill);
+    }
+    .summaries__previous {
+        background: var(--fd-bg-surface);
+        box-shadow: inset 0 0 0 var(--fd-border-width) var(--fd-color-text-muted);
+    }
+}
+
 @container (width < 580px) {
     fd-ui-card {
         --trend-filter-height: calc(2 * var(--fd-size-control-sm));

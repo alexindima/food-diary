@@ -25,7 +25,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
     title: 'Components/Charts/Trend Chart',
     component: FdUiTrendChartComponent,
     tags: ['autodocs'],
-    args: { dense: false, multipleLines: false },
+    args: { dense: false, multipleLines: false, connectReferenceGaps: false },
     render: args => {
         const selected = signal(args.categories.length - 1);
         return {
@@ -43,6 +43,7 @@ const meta: Meta<FdUiTrendChartComponent> = {
                     [axisUnit]="axisUnit"
                     [referenceValue]="referenceValue"
                     [referenceValues]="referenceValues"
+                    [connectReferenceGaps]="connectReferenceGaps"
                     [categories]="data()"
                     [dense]="dense"
                     [multipleLines]="multipleLines"
@@ -77,6 +78,7 @@ export const DailyTargets: Story = {
     args: {
         ...Composition.args,
         referenceValues: [lightDay, lightDay, activeDay, null, regularDay, regularDay, activeDay],
+        connectReferenceGaps: true,
     },
 };
 
@@ -113,17 +115,24 @@ export const IndependentLines: Story = {
     },
 };
 
+const previousWeek = [...week].reverse();
+
 export const PreviousPeriod: Story = {
     args: {
         title: 'Energy by day',
         mode: 'bars',
-        dense: true,
         axisUnit: 'kcal',
         referenceValue: lightDay,
-        comparisonValues: week.map(day => day.energy?.Carbohydrates ?? null),
+        comparisonValues: previousWeek.map(day =>
+            day.energy === null ? null : Object.values(day.energy).reduce((sum, value) => sum + value, 0),
+        ),
         categories: week.map(day => ({
             label: day.label.split('\n')[1] ?? '',
             values: nutrients.map(label => ({ label, value: day.energy?.[label] ?? null, color: tones[label] })),
         })),
     },
+};
+
+export const PreviousPeriodLine: Story = {
+    args: { ...LineWithGap.args, comparisonValues: previousWeek.map(day => day.fiber) },
 };

@@ -129,6 +129,8 @@ describe('Statistics data for the shared trend chart', () => {
         expect(chart.comparisonValues()).toEqual([day.previous.calories, empty.previous.calories, null]);
         expect(chart.categories().map(column => requiredItem(column.values, 0).value)).toEqual([day.values.calories, null, 0]);
         expect(requiredItem(chart.categories(), 1).ariaLabel).toContain('STATISTICS.TREND.EMPTY');
+        expect(requiredItem(chart.categories(), 1).ariaLabel).toContain('NUTRITION_TREND.NO_GOAL');
+        expect(chart.connectReferenceGaps()).toBe(true);
     });
 
     it('labels each day and marks a new month in a dense range', () => {

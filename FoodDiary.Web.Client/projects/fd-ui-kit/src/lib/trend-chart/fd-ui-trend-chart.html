@@ -5,6 +5,7 @@
     [class.trend--dense]="dense()"
     [class.trend--multiple]="separate()"
     [class.trend--line]="mode() === 'line'"
+    [class.trend--compare-bars]="comparisonBars() !== undefined"
     [style.--line-color]="lineColor()"
 >
     @if (showScale()) {
@@ -34,13 +35,18 @@
                     [class.trend__column--missing]="column.missing"
                     [attr.aria-pressed]="column.highlighted"
                     [attr.aria-label]="column.ariaLabel"
-                    [attr.title]="dense() ? column.ariaLabel : null"
+                    [attr.title]="dense() || comparisonValues() !== null ? column.ariaLabel : null"
                     [style.--level]="`${column.height}%`"
                     [style.--label-level]="`${column.labelHeight}%`"
                     (keydown)="onColumnKey($event, index)"
                     (click)="categorySelected.emit($index)"
                 >
                     <span class="trend__plot" aria-hidden="true">
+                        <span
+                            class="trend__comparison-bar"
+                            [hidden]="column.comparisonHeight === null"
+                            [style.height.%]="column.comparisonHeight"
+                        ></span>
                         <span class="trend__bar">
                             @for (segment of column.segments; track $index) {
                                 <span [style.height.%]="segment.share" [style.--tone]="segment.color"></span>

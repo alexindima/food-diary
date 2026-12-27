@@ -130,7 +130,7 @@ public sealed class GetStatisticsSummaryQueryHandler(
             UserDailyGoals goals = profile.Value.GetGoalsForDate(date);
             IReadOnlyList<long>? bands = water.GetValueOrDefault(date);
             days.Add(new StatisticsDayModel(
-                date, goals.CalorieSchedule.GetTargetForDate(date.ToDateTime(TimeOnly.MinValue)),
+                date, goals.CalorieSchedule.GetReportTargetForDate(date),
                 goals.ProteinTarget, goals.FatTarget, goals.CarbTarget, goals.FiberTarget, goals.EffectiveWaterGoal,
                 bands?.Sum(), bands ?? [0, 0, 0, 0, 0],
                 [.. bucket.Meals.Select(static meal => new StatisticsMealModel(

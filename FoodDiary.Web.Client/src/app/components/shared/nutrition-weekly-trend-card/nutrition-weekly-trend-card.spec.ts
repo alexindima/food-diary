@@ -259,7 +259,7 @@ it('follows the dashboard date and drops the previous day selection when that da
 });
 
 describe('Nutrition trend daily goals', () => {
-    it('distinguishes a gap in the goal line from days without food entries', async () => {
+    it('connects the goal line across a missing goal without assigning one on days without food entries', async () => {
         const fixture = await setupInteractiveAsync();
         const host = fixture.nativeElement as HTMLElement;
         fixture.componentRef.setInput(
@@ -274,6 +274,7 @@ describe('Nutrition trend daily goals', () => {
         fixture.detectChanges();
         const days = host.querySelectorAll<HTMLButtonElement>(DAY_BUTTON);
         const missing = requiredItem(days, 1);
+        expect(host.querySelector('.trend__targets path')?.getAttribute('d')?.match(/M/g)).toHaveLength(1);
         missing.click();
         fixture.detectChanges();
         expect(missing.getAttribute('aria-label')).toContain('NUTRITION_TREND.NO_GOAL');

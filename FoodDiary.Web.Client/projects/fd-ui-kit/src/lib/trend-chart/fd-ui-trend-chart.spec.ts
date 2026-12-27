@@ -124,6 +124,24 @@ describe('FdUiTrendChartComponent', () => {
 });
 
 describe('Trend series and keyboard navigation', () => {
+    it.each(['bars', 'line'])('steps at the next known target across internal gaps in %s', async mode => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const highest = 3000;
+        fixture.componentRef.setInput('mode', mode);
+        fixture.componentRef.setInput('connectReferenceGaps', true);
+        fixture.componentRef.setInput('categories', [...DATA, ...DATA, ...DATA, ...DATA.slice(0, 1)]);
+        const targets = Object.freeze([null, highest, 0, ENERGY, ENERGY, null, null, ENERGY, null, null]);
+        fixture.componentRef.setInput('referenceValues', targets);
+        fixture.detectChanges();
+        expect(host.querySelectorAll('.trend__targets path[stroke]')).toHaveLength(1);
+        expect(host.querySelector('.trend__targets path')?.getAttribute('d')).toBe('M10,0H20V0H30V50H40V50H50V50H60V50H70V50H80');
+        expect(fixture.componentInstance.referenceValues()).toEqual(targets);
+        fixture.componentRef.setInput('referenceValues', [0, null, 0]);
+        fixture.detectChanges();
+        expect(host.querySelector('.trend__targets')).toBeNull();
+    });
+
     it('keeps per-series gaps without adding the individual lines together', async () => {
         const fixture = await createChartAsync();
         const host = fixture.nativeElement as HTMLElement;
@@ -137,15 +155,6 @@ describe('Trend series and keyboard navigation', () => {
         expect(host.querySelector('.trend__axis')?.textContent).toContain(String(ENERGY));
         expect(host.querySelector('.trend__point[data-shape="diamond"]')).toBeTruthy();
         expect(host.querySelector('.trend__column--missing .trend__point')).toBeNull();
-    });
-    it('shares a scale with the comparison and shows isolated comparison dots', async () => {
-        const fixture = await createChartAsync();
-        const host = fixture.nativeElement as HTMLElement;
-        fixture.componentRef.setInput('comparisonValues', [null, SCALE, 0]);
-        fixture.detectChanges();
-        expect(host.querySelectorAll('.trend__point--comparison')).toHaveLength(2);
-        expect(host.querySelector('.trend__overlay--comparison path')?.getAttribute('d')).toContain('C');
-        expect(host.querySelector('.trend__axis')?.textContent).toContain(String(SCALE));
     });
     it('keeps the reference step continuous through empty days with goals and offsets labels away from it', async () => {
         const fixture = await createChartAsync();
@@ -168,5 +177,43 @@ describe('Trend series and keyboard navigation', () => {
         active.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
         expect(document.activeElement).toBe(requiredElement(host, '.trend__column'));
         expect(active.getAttribute('aria-pressed')).toBe('true');
+    });
+});
+
+describe('Trend comparison', () => {
+    it('shares the scale, draws only bars in bars mode and restores missing days in line mode', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const bars = '.trend__comparison-bar:not([hidden])';
+        const highest = 3000;
+        fixture.componentRef.setInput('comparisonValues', [null, highest, 0]);
+        fixture.detectChanges();
+        expect(host.querySelectorAll(bars)).toHaveLength(2);
+        expect(requiredElement(host, bars).style.height).toBe('100%');
+        expect(requiredElement(host, '.trend__column:last-child .trend__comparison-bar').style.height).toBe('0%');
+        expect(host.querySelector('.trend__overlay--comparison, .trend__point--comparison')).toBeNull();
+        expect(host.querySelector('.trend__axis')?.textContent).toContain(String(highest));
+        expect(host.querySelector('.trend__column:nth-child(2) .trend__value')?.textContent).toBe(String(highest));
+        expect(host.querySelector('.trend__column:nth-child(2)')?.getAttribute('aria-label')).toBe('Tuesday 14, not logged');
+        fixture.componentRef.setInput('mode', 'line');
+        fixture.detectChanges();
+        expect(host.querySelector(bars)).toBeNull();
+        expect(host.querySelectorAll('.trend__point--comparison')).toHaveLength(2);
+        expect(host.querySelector('.trend__overlay--comparison path')?.getAttribute('d')).toContain('C');
+        expect(host.querySelector('.trend__axis')?.textContent).toContain(String(highest));
+        expect(host.querySelector('.trend__column:nth-child(2) .trend__value')?.textContent).toBe('—');
+    });
+
+    it('keeps current totals separate from previous bars and clears the comparison when disabled', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('comparisonValues', [SCALE, null, ENERGY]);
+        fixture.detectChanges();
+        expect(host.querySelector('.trend__value')?.textContent).toBe('2250');
+        expect(host.querySelector('.trend__column:last-child .trend__value')?.textContent).toBe('0');
+        expect(host.querySelector('.trend__column--missing .trend__value')?.textContent).toBe('—');
+        fixture.componentRef.setInput('comparisonValues', null);
+        fixture.detectChanges();
+        expect(host.querySelector('.trend--compare-bars, .trend__comparison-bar:not([hidden])')).toBeNull();
     });
 });

@@ -4,6 +4,26 @@ namespace FoodDiary.Modules.Users.Domain.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class UserGoalTimelineTests {
+    [Theory]
+    [InlineData(false, 0d, 2258d, 0d, null)]
+    [InlineData(false, 2007d, 0d, 2007d, 2007d)]
+    [InlineData(true, 0d, null, 0d, null)]
+    [InlineData(true, null, null, null, null)]
+    [InlineData(true, 2007d, null, 2007d, 2007d)]
+    [InlineData(true, 0d, 2258d, 2258d, 2258d)]
+    [InlineData(true, 0d, 0d, 0d, 0d)]
+    [InlineData(true, 2007d, 0d, 0d, 0d)]
+    public void ReportTarget_OnlyTreatsZeroAsMissingWhenItComesFromTheBase(
+        bool cycling, double? daily, double? dayOverride, double? calculated, double? reported) {
+        var day = new DateOnly(2026, 12, 24);
+        var schedule = new UserCalorieSchedule(daily, cycling, MondayCalories: null, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: dayOverride, FridayCalories: null, SaturdayCalories: null, SundayCalories: null);
+
+        Assert.Multiple(
+            () => Assert.Equal(reported, schedule.GetReportTargetForDate(day)),
+            () => Assert.Equal(calculated, schedule.GetTargetForDate(day.ToDateTime(TimeOnly.MinValue))));
+    }
+
     [Fact]
     public void Timeline_ScalesOnlyTheSelectedRevision_WithoutChangingTheStoredGramTargets() {
         var schedule = new UserCalorieSchedule(2000, CalorieCyclingEnabled: true, MondayCalories: 0, TuesdayCalories: null,

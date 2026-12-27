@@ -60,7 +60,7 @@ export class StatisticsMealStructureCardComponent {
             unit: metricUnit(metric),
             value: panelNumber(value, this.language(), metric),
             label: compare ? 'STATISTICS.PANELS.PREVIOUS' : 'STATISTICS.PANELS.GOAL',
-            reference: panelNumber(reference, this.language(), metric),
+            reference: reference === null ? null : panelNumber(reference, this.language(), metric),
             change: panelChange(value, reference, this.language(), metric),
         };
     });

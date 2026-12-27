@@ -21,6 +21,44 @@ namespace FoodDiary.Modules.Statistics.Application.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class StatisticsCalendarDateTests {
     [Theory]
+    [InlineData(false, 2258d, null)]
+    [InlineData(true, null, null)]
+    [InlineData(true, 0d, 0d)]
+    [InlineData(true, 2258d, 2258d)]
+    public async Task DailySummary_DistinguishesClearedBaseFromScheduledZero(bool cycling, double? dayOverride, double? expected) {
+        var owner = UserId.New();
+        var day = new DateOnly(2026, 12, 24);
+        var start = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        DateTime end = start.AddDays(1).AddTicks(-1);
+        var schedule = new UserCalorieSchedule(0, cycling, MondayCalories: null, TuesdayCalories: null,
+            WednesdayCalories: null, ThursdayCalories: dayOverride, FridayCalories: null, SaturdayCalories: null, SundayCalories: null);
+        var goals = new UserDailyGoals(schedule, 220, 75, 113, 13, 4108, HydrationGoal: null, StepGoal: null);
+        var profile = new UserDashboardProfileModel(owner.Value, DashboardLayoutJson: null, DesiredWeightKg: null,
+            DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null, ProteinTarget: null, FatTarget: null,
+            CarbTarget: null, FiberTarget: null, CalorieSchedule: default, GoalHistory: new UserGoalTimeline([new(1, day, goals)]));
+        IUserDashboardProfileReadService profiles = Substitute.For<IUserDashboardProfileReadService>();
+        profiles.GetDashboardProfileAsync(owner, Arg.Any<CancellationToken>(), day, day).Returns(Result.Success(profile));
+        ISender sender = Substitute.For<ISender>();
+        sender.Send(Arg.Any<ReadMealNutritionStatisticsQuery>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>([
+                new(start, end, 0, 0, 0, 0, 0, MealCount: 1, TrackedDayCount: 1),
+            ]));
+        sender.Send(Arg.Any<ReadHydrationTimeBandsQuery>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<DateOnly, IReadOnlyList<long>>());
+        var handler = new GetStatisticsSummaryQueryHandler(sender, Substitute.For<ICurrentUserAccessService>(), new TestReadSnapshot(), profiles);
+        var query = new GetStatisticsSummaryQuery(owner.Value, start, end, 1, day, day, "UTC");
+
+        StatisticsSummaryModel summary = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        StatisticsDayModel point = Assert.Single(summary.Days);
+        AggregatedStatisticsModel nutrition = Assert.Single(summary.Nutrition);
+        Assert.Multiple(
+            () => Assert.Equal(expected, point.CalorieGoal),
+            () => Assert.Equal(220, point.ProteinGoal),
+            () => Assert.Equal(0, nutrition.TotalCalories),
+            () => Assert.Equal(1, nutrition.TrackedDayCount));
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task DailySummary_RequiresTheOwnersProfileBeforeReadingWater(bool readFailed) {

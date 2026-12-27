@@ -49,6 +49,11 @@ describe('StatisticsMealStructureCardComponent', () => {
         requiredItem(root.querySelectorAll<HTMLButtonElement>('[role="radio"]'), 1).click();
         expect(mean).toHaveBeenCalledWith(true);
     });
+    it('shows no goal or delta for a day without a calorie target', () => {
+        const day = statisticsBucketFixture();
+        const { root } = setup({ selected: { ...day, goals: { ...day.goals, calories: null } } });
+        expect(root.querySelector('.detail__comparison')?.textContent.trim()).toBe('NUTRITION_TREND.NO_GOAL');
+    });
     it('switches the reference to previous and distributes shares across water time bands', () => {
         const water = { early: 100, morning: 500, noon: 400, afternoon: 500, evening: 400 };
         const { root } = setup({

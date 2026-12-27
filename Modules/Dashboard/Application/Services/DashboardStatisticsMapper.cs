@@ -39,7 +39,7 @@ internal static class DashboardStatisticsMapper {
                     response.TotalFats,
                     response.TotalCarbs,
                     response.TotalFiber,
-                    goals.CalorieSchedule.GetTargetForDate(day.ToDateTime(TimeOnly.MinValue)),
+                    goals.CalorieSchedule.GetReportTargetForDate(day),
                     goals.ProteinTarget,
                     goals.FatTarget,
                     goals.CarbTarget,

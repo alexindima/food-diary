@@ -121,17 +121,28 @@
     inset: var(--fd-size-control-xs) 0 var(--footer);
 }
 
-.trend__bar {
+.trend__bar,
+.trend__comparison-bar {
     position: absolute;
     bottom: 0;
     left: 50%;
+    border-radius: var(--fd-radius-sm) var(--fd-radius-sm) 2px 2px;
+    transform: translateX(-50%);
+}
+
+.trend__comparison-bar {
+    width: min(82%, 60px);
+    min-height: var(--fd-border-width-strong);
+    background: color-mix(in srgb, var(--fd-color-text-muted) 18%, var(--fd-bg-surface));
+    box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--fd-color-text-muted) 44%, transparent);
+}
+
+.trend__bar {
     display: flex;
     width: min(57%, 42px);
     height: var(--level);
     flex-direction: column-reverse;
     overflow: hidden;
-    border-radius: var(--fd-radius-sm) var(--fd-radius-sm) 2px 2px;
-    transform: translateX(-50%);
 }
 
 .trend__bar span {
@@ -253,9 +264,18 @@
 }
 .trend--dense {
     --footer: calc(var(--fd-size-control-xs) + var(--fd-space-sm));
+    .trend__bar,
+    .trend__comparison-bar {
+        border-radius: var(--fd-radius-xs) var(--fd-radius-xs) 1px 1px;
+    }
     .trend__bar {
         width: min(78%, 42px);
-        border-radius: var(--fd-radius-xs) var(--fd-radius-xs) 1px 1px;
+    }
+    &.trend--compare-bars .trend__bar {
+        width: min(50%, 36px);
+    }
+    .trend__comparison-bar {
+        width: min(88%, 60px);
     }
     .trend__column {
         --dot: 5px;
@@ -321,7 +341,8 @@
     .trend__curve path {
         transition: d 260ms ease-out;
     }
-    .trend__bar {
+    .trend__bar,
+    .trend__comparison-bar {
         transform-origin: 50% 100%;
         animation: grow 280ms ease-out;
     }

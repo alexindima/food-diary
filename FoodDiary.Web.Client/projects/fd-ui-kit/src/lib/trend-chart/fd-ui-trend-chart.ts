@@ -20,6 +20,14 @@ const PERCENT = 100;
 const DATE_GAP_PX = 6;
 const LABEL_CLEARANCE_RATIO = 0.16;
 
+function labelHeight(value: number | null, goal: number, maximum: number): number {
+    if (value === null) {
+        return 0;
+    }
+    const aboveGoal = goal > value && goal - value < maximum * LABEL_CLEARANCE_RATIO;
+    return ((aboveGoal ? goal : value) / maximum) * PERCENT;
+}
+
 @Component({
     selector: 'fd-ui-trend-chart',
     imports: [FdUiBarChartAxisComponent, FdUiBarChartSurfaceComponent],
@@ -35,6 +43,7 @@ export class FdUiTrendChartComponent {
     public readonly axisValueFormatter = input<(value: number) => string>(value => String(Math.round(value)));
     public readonly referenceValue = input<number | null>(null);
     public readonly referenceValues = input<ReadonlyArray<number | null> | null>(null);
+    public readonly connectReferenceGaps = input(false);
     public readonly comparisonValues = input<ReadonlyArray<number | null> | null>(null);
     public readonly multipleLines = input(false);
     public readonly dense = input(false);
@@ -46,21 +55,36 @@ export class FdUiTrendChartComponent {
     protected readonly separate = computed(() => this.mode() === 'line' && this.multipleLines());
     private readonly data = computed(() => this.categories().map(category => trendCategory(category, this.separate())));
     private readonly series = computed(() => trendSeries(this.categories(), this.separate(), this.comparisonValues()));
-    private readonly overlays = computed(() => this.series().map(series => trendOverlay(series, this.maximum())));
+    protected readonly comparisonBars = computed(() =>
+        this.mode() === 'bars' ? this.series().find(series => series.comparison)?.points : undefined,
+    );
+    private readonly overlays = computed(() =>
+        this.mode() === 'line' ? this.series().map(series => trendOverlay(series, this.maximum())) : [],
+    );
     protected readonly selectedIndex = computed(() =>
         Math.max(
             0,
             this.data().findIndex(category => category.highlighted),
         ),
     );
-    private readonly targets = computed(() => {
+    private readonly plottedTargets = computed(() => {
         const values = this.referenceValues();
-        return this.data().map((_, index) => {
+        const targets = this.data().map((_, index) => {
             const value = values === null ? this.referenceValue() : values[index];
             return value !== null && value !== undefined && value > 0 && Number.isFinite(value) ? value : 0;
         });
+        if (this.connectReferenceGaps()) {
+            // Continue the previous step only up to another known target. Labels and totals use the original data.
+            const last = targets.map(value => value > 0).lastIndexOf(true);
+            for (let index = 1; index < last; index++) {
+                if (targets[index] === 0) {
+                    targets[index] = targets[index - 1] ?? 0;
+                }
+            }
+        }
+        return targets;
     });
-    private readonly target = computed(() => Math.max(0, ...this.targets()));
+    private readonly target = computed(() => Math.max(0, ...this.plottedTargets()));
     private readonly upperBound = computed(() =>
         Math.max(
             this.target(),
@@ -92,7 +116,7 @@ export class FdUiTrendChartComponent {
         if (this.referenceValues() === null || this.target() === 0) {
             return null;
         }
-        const values = this.targets();
+        const values = this.plottedTargets();
         const width = PERCENT / values.length;
         const max = this.maximum();
         return values
@@ -111,21 +135,23 @@ export class FdUiTrendChartComponent {
         const unit = this.axisUnit();
         const max = this.maximum();
         return this.data().map((item, index) => {
-            const goal = this.targets()[index] ?? 0;
-            const total = item.total ?? 0;
-            const aboveGoal = item.total !== null && goal > total && goal - total < max * LABEL_CLEARANCE_RATIO;
-            const value = item.total === null ? '—' : format(item.total);
-            const summary = item.total === null ? value : `${value} ${unit}`;
+            const goal = this.plottedTargets()[index] ?? 0;
+            const previous = this.comparisonBars()?.[index] ?? null;
+            // Label the foreground bar when both dates have data. A lone comparison bar owns its own label.
+            const visible = item.total ?? previous;
+            const value = visible === null ? '—' : format(visible);
+            const summary = item.total === null ? '—' : `${value} ${unit}`;
             return {
                 ...item,
                 points: this.overlays().flatMap(({ levels, marker, color, comparison }) => {
                     const level = levels[index];
                     return level === null || level === undefined ? [] : [{ level, marker, color, comparison }];
                 }),
-                missing: item.total === null,
+                missing: visible === null,
                 value,
-                height: (total / max) * PERCENT,
-                labelHeight: ((aboveGoal ? goal : total) / max) * PERCENT,
+                height: ((item.total ?? 0) / max) * PERCENT,
+                comparisonHeight: previous === null ? null : (previous / max) * PERCENT,
+                labelHeight: labelHeight(visible, goal, max),
                 ariaLabel: item.ariaLabel ?? `${item.caption} ${item.label}, ${summary}`.trim(),
             };
         });

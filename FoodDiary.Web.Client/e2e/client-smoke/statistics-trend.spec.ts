@@ -7,6 +7,7 @@ const contract = new OpenApiFixtures();
 const week = ['01', '02', '03', '04', '05', '06', '07'].map(day => `2025-12-${day}`);
 const protein = 150;
 const proteinEnergy = 4;
+const goalGap = { index: 3, before: 2258, after: 2007 };
 const mobile = 390;
 const desktop = 1680;
 const viewports = [mobile, desktop];
@@ -31,7 +32,16 @@ const summary = {
             mealCount: Number(logged),
         };
     }),
-    days: week.map(date => ({ date, proteinGoal: protein, waterByTimeMl: [0, 0, 0, 0, 0], meals: [] })),
+    days: week.map((date, index) => {
+        const calories = index < goalGap.index ? goalGap.before : goalGap.after;
+        return {
+            date,
+            calorieGoal: index === goalGap.index ? 0 : calories,
+            proteinGoal: protein,
+            waterByTimeMl: [0, 0, 0, 0, 0],
+            meals: [],
+        };
+    }),
     weight: [],
     waist: [],
 };
@@ -49,6 +59,80 @@ async function gapOffsetAsync(chart: Locator): Promise<number> {
 }
 
 test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' });
+
+test('statistics compares periods with aligned bars or a separate line and keeps gaps in the previous period', async ({ page }) => {
+    const session = await installClientAuthApiAsync(page);
+    session.authenticated = true;
+    const path = '/api/v1/statistics/summary';
+    const difference = 50;
+    const priorGrams = [protein + difference, protein - difference, protein, null, protein, protein, protein];
+    const firstDay = 24;
+    const nutrition = summary.nutrition.map((entry, index) => {
+        const date = `2025-11-${firstDay + index}`;
+        const grams = priorGrams[index] ?? 0;
+        return {
+            ...entry,
+            dateFrom: `${date}T00:00:00Z`,
+            dateTo: `${date}T23:59:59Z`,
+            totalCalories: grams * proteinEnergy,
+            totalProteins: grams,
+            averageProteins: grams,
+            trackedDayCount: Number(grams > 0),
+            mealCount: Number(grams > 0),
+        };
+    });
+    const current = jsonFixture(contract, 'GET', path, summary);
+    const previous = jsonFixture(contract, 'GET', path, { ...summary, nutrition, days: [] });
+    await page.route(
+        url => url.pathname === path,
+        async route => {
+            const from = new URL(route.request().url()).searchParams.get('bodyDateFrom');
+            await route.fulfill(from === '2025-11-24' ? previous : current);
+        },
+    );
+    await page.goto('/statistics?range=custom&dateFrom=2025-12-01&dateTo=2025-12-07&nutritionTab=protein');
+    const panel = page.locator('[data-tour-id="statistics-trend"]');
+    const chart = panel.locator('fd-ui-trend-chart');
+    const modes = panel.locator('.trend-modes button');
+    const columns = chart.locator('.trend__column');
+    const gap = columns.nth(priorGrams.indexOf(null));
+    const bars = chart.locator('.trend__comparison-bar:visible');
+    const overlay = chart.locator('.trend__overlay--comparison');
+    const points = chart.locator('.trend__point--comparison');
+    await expect(panel.getByRole('checkbox')).toBeEnabled();
+    await panel.locator('fd-ui-checkbox label').click();
+    await expect(panel.getByRole('checkbox')).toBeChecked();
+    for (const width of viewports) {
+        await page.setViewportSize({ width, height: viewportHeight });
+        await modes.first().click();
+        await expect(bars).toHaveCount(week.length - 1);
+        await expect(gap.locator('.trend__comparison-bar')).toBeHidden();
+        await expect(gap.locator('.trend__bar')).toBeVisible();
+        await expect(overlay).toHaveCount(0);
+        await expect(points).toHaveCount(0);
+        // The previous value is taller on Monday and shorter on Tuesday.
+        await expect
+            .poll(async () =>
+                columns.evaluateAll(items =>
+                    items.slice(0, 2).map(item => {
+                        const now = item.querySelector('.trend__bar')?.getBoundingClientRect();
+                        const prior = item.querySelector('.trend__comparison-bar')?.getBoundingClientRect();
+                        if (now === undefined || prior === undefined || prior.width <= now.width) {
+                            return 0;
+                        }
+                        const offset = Math.abs(prior.left + prior.width / 2 - (now.left + now.width / 2));
+                        return offset < 1 && Math.abs(prior.bottom - now.bottom) < 1 ? Math.sign(prior.height - now.height) : 0;
+                    }),
+                ),
+            )
+            .toEqual([1, -1]);
+        await modes.last().click();
+        await expect(bars).toHaveCount(0);
+        await expect(overlay).toBeVisible();
+        await expect(points).toHaveCount(week.length - 1);
+        await expect(gap.locator('.trend__point--comparison')).toHaveCount(0);
+    }
+});
 
 test('statistics shows the planned target over empty fortnights and fits dates to the chart width', async ({ page }) => {
     const start = Date.parse('2026-06-27T00:00:00Z');
@@ -107,7 +191,7 @@ test('statistics shows the planned target over empty fortnights and fits dates t
 });
 
 for (const width of viewports) {
-    test(`statistics keeps missing days and axis stable between chart modes at ${width}px`, async ({ page }) => {
+    test(`statistics keeps the axis stable and a single goal line between chart modes at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: viewportHeight });
         const session = await installClientAuthApiAsync(page);
         session.authenticated = true;
@@ -132,12 +216,35 @@ for (const width of viewports) {
             });
         });
         const toggles = page.locator('.trend-modes button');
+        const target = chart.locator('.trend__targets path[stroke]');
+        const steps = /^M0,[\d.HV]+H100$/u;
+        await expect(target).toHaveAttribute('d', steps);
         await toggles.last().click();
         await expect(chart.locator('.trend--line')).toBeVisible();
+        await expect(target).toHaveAttribute('d', steps);
         expect(await gapOffsetAsync(chart)).toBeCloseTo(initial);
         await expect(axis).not.toHaveAttribute('data-axis-animated', 'true');
         await toggles.first().click();
         expect(await gapOffsetAsync(chart)).toBeCloseTo(initial);
         await expect(chart.locator('.trend__column--missing .trend__value')).toBeVisible();
+
+        // This day has a meal and a protein goal, but its calorie target was explicitly cleared.
+        await chart.locator('.trend__column').nth(goalGap.index).click();
+        const comparison = page.locator('.detail__comparison');
+        await expect(comparison).toContainText(String(protein));
+        const metrics = page.locator('.trend-metrics');
+        const noGoal = /^(?:No goal set|Цель не задана)$/u;
+        await metrics.getByRole('button', { name: /^(?:Calories|Калории)$/u }).click();
+        await expect(target).toHaveAttribute('d', steps);
+        await expect(comparison).toHaveText(noGoal);
+        await toggles.last().click();
+        await expect(chart.locator('.trend--line')).toBeVisible();
+        await expect(target).toHaveAttribute('d', steps);
+        await expect(comparison).toHaveText(noGoal);
+        await toggles.first().click();
+        await metrics.getByRole('button', { name: /^(?:Macros|БЖУ)$/u }).click();
+        await expect(chart.locator('.trend--line')).toHaveCount(0);
+        await expect(target).toHaveAttribute('d', steps);
+        await expect(comparison).toHaveText(noGoal);
     });
 }
