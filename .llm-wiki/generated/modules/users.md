@@ -79,8 +79,8 @@ sources:
 | Usda | `Users.Domain.Contracts` | `Modules/Usda/Application/Commands/LinkProductToUsdaFood/LinkProductToUsdaFoodCommandHandler.cs:8` |
 | Wearables | `Users.Contracts` | `Modules/Wearables/Application/Commands/SyncWearableData/SyncWearableDataCommandHandler.cs:5` |
 | Wearables | `Users.Domain.Contracts` | `Modules/Wearables/Application/Commands/ConnectWearable/ConnectWearableCommandHandler.cs:9` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:14` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:13` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:5` |
 | WeeklyGoals | `Users.Domain.Contracts` | `Modules/WeeklyGoals/Application/Commands/UpsertWeeklyGoal/UpsertWeeklyGoalCommandHandler.cs:11` |
 
 ## Source Areas
@@ -164,14 +164,14 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix-and-module-boundary-tests
 - Declared owned entities: User, Role, UserRole, UserRoleAuditEvent, WeightGoal, WaistGoal
-- Public contract files: 148
+- Public contract files: 152
 - Observed external consumer groups: 35
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 148
-- Interfaces: 59
+- Public contract types: 152
+- Interfaces: 60
 - DTO/read-model/projection types: 49
 - Enums: 3
 - Exported repository-shaped contracts: 9
@@ -202,6 +202,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserActivityRepository`
 - `interface IUserAdminReadModelRepository`
 - `interface IUserAiProfileReadService`
+- `interface IUserAnalysisAccess`
 - `interface IUserAuthenticationIdentityService`
 - `interface IUserAuthenticationRegistrationService`
 - `interface IUserBillingProfileReadModelRepository`
@@ -211,8 +212,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 - `interface IUserCleanupService`
 - `interface IUserClientGoalsReadService`
 - `interface IUserCommentAuthorReadService`
-- `interface IUserConfirmationProfileReader`
-- ... 118 more type(s)
+- ... 122 more type(s)
 
 ## Extraction Readiness
 
@@ -232,7 +232,7 @@ Source: `Modules/Users/Presentation/Goals/Controllers/GoalsController.cs`
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 121 matching test files across 6 layers.
+Showing 30 of 122 matching test files across 6 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/UserSessionCleanupJobTests.cs`
 - [application] `Modules/Users/tests/FoodDiary.Modules.Users.Application.Tests/AiConsentTests.cs`
 - [domain] `Modules/Users/tests/FoodDiary.Modules.Users.Domain.Tests/ActivityLevelContractTests.cs`

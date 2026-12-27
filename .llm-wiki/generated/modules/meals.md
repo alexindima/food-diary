@@ -47,7 +47,7 @@ sources:
 | MealPlanning | `Meals.Domain.Contracts` | `Modules/MealPlanning/Application/MealPlans/Commands/SaveCatalogMealPlan/SaveCatalogMealPlanCommandHandler.cs:13` |
 | Statistics | `Meals.Contracts` | `Modules/Statistics/Application/Mappings/StatisticsMappings.cs:1` |
 | Tdee | `Meals.Contracts` | `Modules/Tdee/Application/Queries/GetTdeeInsight/GetTdeeInsightQueryHandler.cs:15` |
-| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:4` |
+| WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs:1` |
 | WeeklyGoals | `Meals.Contracts` | `Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs:3` |
 
 ## Source Areas
@@ -89,14 +89,14 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Meal, MealItem, MealAiSession, MealAiItem
-- Public contract files: 51
+- Public contract files: 55
 - Observed external consumer groups: 11
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 51
-- Interfaces: 14
+- Public contract types: 55
+- Interfaces: 15
 - DTO/read-model/projection types: 12
 - Enums: 5
 - Exported repository-shaped contracts: 6
@@ -112,6 +112,7 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `enum MealAiSessionStatus`
 - `enum MealItemOrigin`
 - `enum MealType`
+- `interface IAnalysisMealReader`
 - `interface IMealAchievementEvaluationRequest`
 - `interface IMealActivityReadRepository`
 - `interface IMealDailyCalorieReadService`
@@ -126,15 +127,14 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `interface IMealRepository`
 - `interface IMealSourceSnapshotQuery`
 - `interface IMealWriteRepository`
+- `record AnalysisFood`
+- `record AnalysisMeal`
+- `record AnalysisNutrients`
 - `record GetMealsQuery`
 - `record IsMealRecognitionReservedQuery`
 - `record MealAiItemModel`
 - `record MealAiItemProjectionReadModel`
-- `record MealAiSessionModel`
-- `record MealAiSessionProjectionReadModel`
-- `record MealDailyCalories`
-- `record MealDaySummary`
-- ... 21 more type(s)
+- ... 25 more type(s)
 
 ## Focused Tests
 

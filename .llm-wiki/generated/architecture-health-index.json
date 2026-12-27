@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1866,
+    "productionProjectEdges": 1889,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
     "moduleCycleNodes": 0,
     "backendBusinessModules": 37,
     "moduleHotspotReviewCandidates": 3,
-    "ambiguousBackendContracts": 35,
+    "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 120,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 208,
+    "componentsWithoutDirectSpecs": 212,
     "criticalSymbolsWithoutTestReferences": 60,
     "explicitDebtMarkers": 13
   },
@@ -57,6 +57,13 @@
       "role": "aggregate-owner"
     },
     {
+      "module": "Notifications",
+      "fanIn": 6,
+      "fanOut": 1,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
       "module": "Recipes",
       "fanIn": 2,
       "fanOut": 5,
@@ -64,16 +71,16 @@
       "role": "aggregate-owner"
     },
     {
-      "module": "Notifications",
-      "fanIn": 5,
-      "fanOut": 1,
+      "module": "Ai",
+      "fanIn": 3,
+      "fanOut": 3,
       "level": "informational",
       "role": "aggregate-owner"
     },
     {
-      "module": "Ai",
-      "fanIn": 2,
-      "fanOut": 3,
+      "module": "WeeklyCheckIn",
+      "fanIn": 0,
+      "fanOut": 6,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -156,13 +163,6 @@
     },
     {
       "module": "Statistics",
-      "fanIn": 0,
-      "fanOut": 4,
-      "level": "informational",
-      "role": "read-composer"
-    },
-    {
-      "module": "WeeklyCheckIn",
       "fanIn": 0,
       "fanOut": 4,
       "level": "informational",
@@ -282,6 +282,24 @@
     }
   ],
   "ambiguousBackendContracts": [
+    {
+      "name": "AiPromptCatalog",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "class"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.cs",
+        "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.Weekly.cs"
+      ],
+      "ambiguous": true,
+      "collisionClassification": "ambiguous"
+    },
     {
       "name": "ApiErrorHttpResponse",
       "roles": [
@@ -8625,6 +8643,63 @@
       "specPath": null
     },
     {
+      "class": "AnalysisAdviceComponent",
+      "selector": "fd-analysis-advice",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisHistoryComponent",
+      "selector": "fd-analysis-history",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "chooseWeek",
+          "type": "CalendarDate"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisReportComponent",
+      "selector": "fd-analysis-report",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisTrialComponent",
+      "selector": "fd-analysis-trial",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "WeeklyGoalContentComponent",
       "selector": "fd-weekly-goal-content",
       "feature": "weekly-check-in",
@@ -8653,6 +8728,11 @@
           "name": "failed",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "hideSuggestion",
+          "type": "",
+          "required": false
         },
         {
           "name": "suggestion",

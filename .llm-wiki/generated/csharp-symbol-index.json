@@ -8,42 +8,42 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5483,
-    "symbols": 5467,
-    "interfaceImplementationLinks": 256,
-    "dependencyInjectionRegistrations": 89,
+    "sourceFiles": 5584,
+    "symbols": 5569,
+    "interfaceImplementationLinks": 262,
+    "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2800,
-      "enum": 85,
-      "interface": 515,
-      "record": 1899,
+      "class": 2840,
+      "enum": 89,
+      "interface": 524,
+      "record": 1948,
       "record class": 5,
       "record struct": 153,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 284,
-      "CommandHandler": 274,
-      "Configuration": 116,
+      "Command": 285,
+      "CommandHandler": 275,
+      "Configuration": 118,
       "Controller": 126,
-      "Entity": 122,
+      "Entity": 128,
       "Event": 20,
       "Factory": 16,
       "Handler": 12,
       "LookupRepository": 3,
       "Mapper": 9,
       "Mapping": 4,
-      "Options": 83,
-      "Other": 2425,
-      "Query": 345,
-      "QueryHandler": 255,
+      "Options": 84,
+      "Other": 2502,
+      "Query": 348,
+      "QueryHandler": 257,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 208,
-      "Response": 307,
-      "Service": 201,
+      "Request": 209,
+      "Response": 313,
+      "Service": 203,
       "Validator": 242,
       "ValueObject": 186,
       "WriteRepository": 47
@@ -891,6 +891,13 @@
       "line": 7
     },
     {
+      "name": "WeeklyCheckInCrossModuleRelationships",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.Infrastructure/Persistence/Composition/WeeklyCheckInCrossModuleRelationships.cs",
+      "line": 7
+    },
+    {
       "name": "WeeklyGoalsCrossModuleRelationships",
       "kind": "class",
       "role": "Other",
@@ -944,7 +951,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.cs",
-      "line": 49
+      "line": 50
     },
     {
       "name": "FoodDiaryDbContext",
@@ -1084,7 +1091,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 56
+      "line": 58
     },
     {
       "name": "AchievementEvaluationOutboxJob",
@@ -1413,7 +1420,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "TelemetryPrivacyProcessor",
@@ -1472,6 +1479,13 @@
       "line": 3
     },
     {
+      "name": "WeeklyAnalysisJobRunner",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyAnalysisJobRunner.cs",
+      "line": 5
+    },
+    {
       "name": "WeeklyGoalReminderJob",
       "kind": "class",
       "role": "Other",
@@ -1484,6 +1498,27 @@
       "role": "Options",
       "path": "FoodDiary.JobManager/Services/WeeklyGoalReminderOptions.cs",
       "line": 3
+    },
+    {
+      "name": "WeeklyNutritionAnalysisNotificationJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
+      "line": 8
+    },
+    {
+      "name": "WeeklyNutritionAnalysisProcessingJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisProcessingJob.cs",
+      "line": 7
+    },
+    {
+      "name": "WeeklyNutritionAnalysisSchedulerJob",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisSchedulerJob.cs",
+      "line": 6
     },
     {
       "name": "PresentationRoleNames",
@@ -3016,7 +3051,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 108
+      "line": 110
     },
     {
       "name": "ApiTaskConfigurationExtensions",
@@ -6932,6 +6967,13 @@
       "line": 5
     },
     {
+      "name": "AiOperationContext",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Common/AiOperationContext.cs",
+      "line": 4
+    },
+    {
       "name": "AiPromptOverride",
       "kind": "record",
       "role": "Other",
@@ -7086,6 +7128,13 @@
       "line": 7
     },
     {
+      "name": "IWeeklyAnalysisClient",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Common/IWeeklyAnalysisClient.cs",
+      "line": 3
+    },
+    {
       "name": "OpenAiFoodClientResponse",
       "kind": "record",
       "role": "Response",
@@ -7100,6 +7149,13 @@
       "line": 3
     },
     {
+      "name": "WeeklyProviderResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Ai/Application.Abstractions/Common/WeeklyProviderResponse.cs",
+      "line": 5
+    },
+    {
       "name": "UserAiUsageModel",
       "kind": "record",
       "role": "Other",
@@ -7112,6 +7168,13 @@
       "role": "Other",
       "path": "Modules/Ai/Application.Abstractions/Prompts/AiPromptDraftValidation.cs",
       "line": 6
+    },
+    {
+      "name": "WeeklyReportFormat",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Prompts/WeeklyReportFormat.cs",
+      "line": 5
     },
     {
       "name": "IRecipeSourceReader",
@@ -7272,7 +7335,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/DependencyInjection.cs",
-      "line": 9
+      "line": 11
     },
     {
       "name": "GetAiPromptScenariosQueryHandler",
@@ -7419,7 +7482,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application/Services/ApplicationAiTelemetry.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "OpenAiFoodService",
@@ -7441,6 +7504,34 @@
       "role": "Service",
       "path": "Modules/Ai/Application/Services/OpenAiFoodService.RecipeVideoImport.cs",
       "line": 13
+    },
+    {
+      "name": "WeeklyAnalysisService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyAnalysisService.cs",
+      "line": 15
+    },
+    {
+      "name": "WeeklyDiaryContent",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyDiaryContent.cs",
+      "line": 11
+    },
+    {
+      "name": "WeeklyPromptResolver",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyPromptResolver.cs",
+      "line": 14
+    },
+    {
+      "name": "WeeklyReportValidation",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application/Services/WeeklyAnalysis/WeeklyReportValidation.cs",
+      "line": 8
     },
     {
       "name": "ProcessNextFoodRecognitionCommand",
@@ -7618,6 +7709,90 @@
       "line": 7
     },
     {
+      "name": "IWeeklyReportGenerator",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportGenerator.cs",
+      "line": 3
+    },
+    {
+      "name": "IWeeklyReportSource",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportSource.cs",
+      "line": 5
+    },
+    {
+      "name": "IWeeklyReportVersions",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportVersions.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyDay",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyDay.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyDiary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyDiary.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyFact",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyFact.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyFood",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyFood.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyMeal",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyMeal.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyMetric",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyMetric.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyReportJob",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportJob.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyReportOutcome",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportOutcome.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyReportVersion",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportVersion.cs",
+      "line": 3
+    },
+    {
       "name": "AiUsage",
       "kind": "class",
       "role": "Entity",
@@ -7713,7 +7888,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Ai/Infrastructure/Persistence/AiQuotaRepository.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "AiUserDataPurgeParticipant",
@@ -7748,7 +7923,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/AiPromptPreviewRenderer.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "JsonElementIndexers",
@@ -7776,21 +7951,21 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 436
+      "line": 441
     },
     {
       "name": "Failure",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 437
+      "line": 442
     },
     {
       "name": "ModelRejected",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 438
+      "line": 443
     },
     {
       "name": "OpenAiFoodClient",
@@ -7805,6 +7980,20 @@
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.RecipeTranscription.cs",
       "line": 12
+    },
+    {
+      "name": "OpenAiFoodClient",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Telemetry.cs",
+      "line": 12
+    },
+    {
+      "name": "OpenAiFoodClient",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Weekly.cs",
+      "line": 13
     },
     {
       "name": "OpenAiFoodResponseDecoder",
@@ -7833,6 +8022,13 @@
       "role": "Other",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/RecipeImportIngredientNormalizer.cs",
       "line": 6
+    },
+    {
+      "name": "WeeklyReportRequest",
+      "kind": "class",
+      "role": "Request",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/WeeklyReportRequest.cs",
+      "line": 5
     },
     {
       "name": "RecipeSourceReader",
@@ -8260,6 +8456,13 @@
       "role": "Other",
       "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.cs",
       "line": 5
+    },
+    {
+      "name": "AiPromptCatalog",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/AiPromptTemplates/Contracts/Prompts/AiPromptCatalog.Weekly.cs",
+      "line": 3
     },
     {
       "name": "GetAiPromptRevisionsQuery",
@@ -24684,6 +24887,13 @@
       "line": 6
     },
     {
+      "name": "IAnalysisMealReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Common/IAnalysisMealReader.cs",
+      "line": 6
+    },
+    {
       "name": "IMealAchievementEvaluationRequest",
       "kind": "interface",
       "role": "Request",
@@ -24724,6 +24934,27 @@
       "role": "Other",
       "path": "Modules/Meals/Contracts/Common/MealRecognitionOperationKey.cs",
       "line": 4
+    },
+    {
+      "name": "AnalysisFood",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Models/AnalysisFood.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisMeal",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Models/AnalysisMeal.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisNutrients",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Contracts/Models/AnalysisNutrients.cs",
+      "line": 3
     },
     {
       "name": "MealAiItemProjectionReadModel",
@@ -24996,7 +25227,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Infrastructure/MealsModuleRegistration.cs",
-      "line": 15
+      "line": 16
+    },
+    {
+      "name": "AnalysisMealReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
+      "line": 12
     },
     {
       "name": "EfMealRecognitionTransactionRunner",
@@ -26140,6 +26378,13 @@
       "line": 3
     },
     {
+      "name": "IWeeklyAnalysisPushEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs",
+      "line": 5
+    },
+    {
       "name": "IWeeklyGoalPushEligibility",
       "kind": "interface",
       "role": "Other",
@@ -26207,6 +26452,20 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Notifications/Contracts/Common/RecommendationCommentTarget.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisNotificationPayload",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/WeeklyAnalysisNotificationPayload.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisPushDecision",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs",
       "line": 3
     },
     {
@@ -26375,7 +26634,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 16
+      "line": 19
     },
     {
       "name": "WebPushSocketsHttpHandlerFactory",
@@ -31684,6 +31943,20 @@
       "line": 8
     },
     {
+      "name": "AnalysisCandidate",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/AnalysisCandidate.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisCoverage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/AnalysisCoverage.cs",
+      "line": 3
+    },
+    {
       "name": "IDietologistRoleGrant",
       "kind": "interface",
       "role": "Other",
@@ -31751,6 +32024,13 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Users/Contracts/Common/IUserAiProfileReadService.cs",
+      "line": 7
+    },
+    {
+      "name": "IUserAnalysisAccess",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs",
       "line": 7
     },
     {
@@ -32087,6 +32367,13 @@
       "kind": "enum",
       "role": "Other",
       "path": "Modules/Users/Contracts/Common/UserAdministrationSort.cs",
+      "line": 3
+    },
+    {
+      "name": "UserAnalysisAccess",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Users/Contracts/Common/UserAnalysisAccess.cs",
       "line": 3
     },
     {
@@ -32556,7 +32843,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Domain.Contracts/Privacy/PrivacyNoticeVersions.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "DesiredWaistCm",
@@ -33133,6 +33420,13 @@
       "line": 11
     },
     {
+      "name": "UserAnalysisAccessService",
+      "kind": "class",
+      "role": "Service",
+      "path": "Modules/Users/Infrastructure/Persistence/Users/UserAnalysisAccessService.cs",
+      "line": 9
+    },
+    {
       "name": "UserBodyMetricHistoryReadService",
       "kind": "class",
       "role": "Service",
@@ -33249,7 +33543,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Users/Infrastructure/Persistence/UsersDbContext.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "UsersModuleRegistration",
@@ -33341,6 +33635,20 @@
       "role": "Configuration",
       "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/UserRoleConfiguration.cs",
       "line": 9
+    },
+    {
+      "name": "WeeklyAnalysisWindow",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/WeeklyAnalysisWindow.cs",
+      "line": 6
+    },
+    {
+      "name": "WeeklyAnalysisWindowConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/Users/PersistenceModel/Persistence/Configurations/Users/WeeklyAnalysisWindowConfiguration.cs",
+      "line": 8
     },
     {
       "name": "TelegramPremiumTrialRedemption",
@@ -34120,11 +34428,158 @@
       "line": 5
     },
     {
+      "name": "AnalysisClaim",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/AnalysisClaim.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisMonitoringRow",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/AnalysisMonitoringRow.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisReadRow",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/AnalysisReadRow.cs",
+      "line": 5
+    },
+    {
+      "name": "IWeeklyAnalysisReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisReader.cs",
+      "line": 5
+    },
+    {
+      "name": "IWeeklyAnalysisStore",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs",
+      "line": 7
+    },
+    {
+      "name": "MarkWeeklyAnalysisViewedCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "MarkWeeklyAnalysisViewedCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs",
+      "line": 12
+    },
+    {
       "name": "DependencyInjection",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 7
+      "line": 10
+    },
+    {
+      "name": "AnalysisAdvice",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisAdvice.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisComparison",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisComparison.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisCoverageLevel",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisCoverageLevel.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisDay",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisEntry",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisEntry.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisEvidence",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisEvidence.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisFact",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisFact.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisHistory",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisHistory.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisInput",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisInput.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisMetricCoverage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisMetricCoverage.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisReport",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisReport.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisSnapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSnapshot.cs",
+      "line": 4
+    },
+    {
+      "name": "AnalysisSummary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/AnalysisSummary.cs",
+      "line": 8
+    },
+    {
+      "name": "PreparedAnalysis",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Models/PreparedAnalysis.cs",
+      "line": 3
     },
     {
       "name": "WeeklyCheckInModel",
@@ -34148,6 +34603,34 @@
       "line": 3
     },
     {
+      "name": "GetWeeklyAnalysesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetWeeklyAnalysesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
+      "line": 16
+    },
+    {
+      "name": "GetWeeklyAnalysisQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetWeeklyAnalysisQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalysis/GetWeeklyAnalysisQueryHandler.cs",
+      "line": 14
+    },
+    {
       "name": "GetWeeklyCheckInQuery",
       "kind": "record",
       "role": "Query",
@@ -34162,6 +34645,104 @@
       "line": 23
     },
     {
+      "name": "AnalysisAttemptLog",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisAttemptLog.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisFacts",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisFacts.cs",
+      "line": 7
+    },
+    {
+      "name": "AnalysisPayload",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisPayload.cs",
+      "line": 8
+    },
+    {
+      "name": "AnalysisReservation",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisReservation.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisSnapshotBuilder",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/AnalysisSnapshotBuilder.cs",
+      "line": 12
+    },
+    {
+      "name": "WeeklyAnalysisDelivery",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "line": 9
+    },
+    {
+      "name": "WeeklyAnalysisMetrics",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisMetrics.cs",
+      "line": 8
+    },
+    {
+      "name": "Snapshot",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisMetrics.cs",
+      "line": 20
+    },
+    {
+      "name": "WeeklyAnalysisOptions",
+      "kind": "class",
+      "role": "Options",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisOptions.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisPeriod",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPeriod.cs",
+      "line": 9
+    },
+    {
+      "name": "WeeklyAnalysisPreparation",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisPreparation.cs",
+      "line": 9
+    },
+    {
+      "name": "WeeklyAnalysisProcessor",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
+      "line": 8
+    },
+    {
+      "name": "WeeklyAnalysisRegistry",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisRegistry.cs",
+      "line": 11
+    },
+    {
+      "name": "WeeklyAnalysisScheduler",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
+      "line": 7
+    },
+    {
       "name": "WeeklyCheckInCalculator",
       "kind": "class",
       "role": "Other",
@@ -34169,17 +34750,108 @@
       "line": 8
     },
     {
+      "name": "WeeklyReportSource",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
+      "line": 10
+    },
+    {
+      "name": "AnalysisAuthorization",
+      "kind": "record",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisAuthorization.cs",
+      "line": 5
+    },
+    {
+      "name": "AnalysisBasis",
+      "kind": "enum",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisBasis.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisKind",
+      "kind": "enum",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisKind.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisPeriod",
+      "kind": "record",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisPeriod.cs",
+      "line": 3
+    },
+    {
+      "name": "AnalysisStatus",
+      "kind": "enum",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/AnalysisStatus.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyNutritionAnalysis",
+      "kind": "class",
+      "role": "Entity",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 6
+    },
+    {
+      "name": "ModuleRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Infrastructure/ModuleRegistration.cs",
+      "line": 11
+    },
+    {
+      "name": "WeeklyAnalysisStore",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
+      "line": 9
+    },
+    {
+      "name": "WeeklyCheckInDbContext",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyCheckInDbContext.cs",
+      "line": 7
+    },
+    {
+      "name": "WeeklyNutritionAnalysisConfiguration",
+      "kind": "class",
+      "role": "Configuration",
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/Configurations/WeeklyNutritionAnalysisConfiguration.cs",
+      "line": 8
+    },
+    {
+      "name": "WeeklyCheckInPersistenceModelRegistration",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/PersistenceModel/WeeklyCheckInPersistenceModelRegistration.cs",
+      "line": 5
+    },
+    {
       "name": "WeeklyCheckInController",
       "kind": "class",
       "role": "Controller",
       "path": "Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.cs",
-      "line": 17
+      "line": 21
     },
     {
       "name": "WeeklyCheckInPresentationServiceCollectionExtensions",
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Presentation/Extensions/WeeklyCheckInPresentationServiceCollectionExtensions.cs",
+      "line": 6
+    },
+    {
+      "name": "WeeklyAnalysisHttpMappings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/WeeklyCheckIn/Presentation/Mappings/WeeklyAnalysisHttpMappings.cs",
       "line": 6
     },
     {
@@ -34190,11 +34862,53 @@
       "line": 8
     },
     {
+      "name": "GetWeeklyAnalysesHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyAnalysesHttpQuery.cs",
+      "line": 5
+    },
+    {
       "name": "GetWeeklyCheckInHttpQuery",
       "kind": "record",
       "role": "Query",
       "path": "Modules/WeeklyCheckIn/Presentation/Requests/GetWeeklyCheckInHttpQuery.cs",
       "line": 5
+    },
+    {
+      "name": "WeeklyAnalysisAdviceHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisAdviceHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisComparisonHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisComparisonHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisHistoryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisHistoryHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisReportHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisReportHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisSummaryHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisSummaryHttpResponse.cs",
+      "line": 3
     },
     {
       "name": "WeeklyCheckInHttpResponse",
@@ -38525,6 +39239,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IAnalysisMealReader",
+      "interfacePath": "Modules/Meals/Contracts/Common/IAnalysisMealReader.cs",
+      "implementation": "AnalysisMealReader",
+      "implementationPath": "Modules/Meals/Infrastructure/Persistence/Meals/AnalysisMealReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IAtomicCommandReceiptMaintenance",
       "interfacePath": "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IAtomicCommandReceiptMaintenance.cs",
       "implementation": "AtomicCommandReceiptMaintenance",
@@ -39421,6 +40142,20 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IOpenAiFoodClient",
+      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodClient.cs",
+      "implementation": "OpenAiFoodClient",
+      "implementationPath": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Telemetry.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IOpenAiFoodClient",
+      "interfacePath": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodClient.cs",
+      "implementation": "OpenAiFoodClient",
+      "implementationPath": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Weekly.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IOpenAiFoodService",
       "interfacePath": "Modules/Ai/Application.Abstractions/Common/IOpenAiFoodService.cs",
       "implementation": "OpenAiFoodService",
@@ -39862,6 +40597,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IUserAnalysisAccess",
+      "interfacePath": "Modules/Users/Contracts/Common/IUserAnalysisAccess.cs",
+      "implementation": "UserAnalysisAccess",
+      "implementationPath": "Modules/Users/Contracts/Common/UserAnalysisAccess.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IUserAuthenticationIdentityService",
       "interfacePath": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
       "implementation": "UserAuthenticationIdentityService",
@@ -40100,6 +40842,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IWeeklyAnalysisStore",
+      "interfacePath": "Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs",
+      "implementation": "WeeklyAnalysisStore",
+      "implementationPath": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IWeeklyGoalPushEligibility",
       "interfacePath": "Modules/Notifications/Contracts/Common/IWeeklyGoalPushEligibility.cs",
       "implementation": "WeeklyGoalPushEligibility",
@@ -40111,6 +40860,13 @@
       "interfacePath": "Modules/WeeklyGoals/Application.Abstractions/Common/IWeeklyGoalRepository.cs",
       "implementation": "WeeklyGoalRepository",
       "implementationPath": "Modules/WeeklyGoals/Infrastructure/Persistence/WeeklyGoalRepository.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IWeeklyReportSource",
+      "interfacePath": "Modules/Ai/Contracts/WeeklyAnalysis/IWeeklyReportSource.cs",
+      "implementation": "WeeklyReportSource",
+      "implementationPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyReportSource.cs",
       "confidence": "naming-convention"
     }
   ],
@@ -40169,7 +40925,7 @@
       "implementation": "HangfireRecurringJobRegistrationVerifier",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Program.cs",
-      "line": 118
+      "line": 122
     },
     {
       "service": "IEmailVerificationNotifier",
@@ -40197,7 +40953,7 @@
       "implementation": "JobExecutionStateTracker",
       "lifetime": "Singleton",
       "path": "FoodDiary.JobManager/Services/JobManagerServiceCollectionExtensions.cs",
-      "line": 138
+      "line": 142
     },
     {
       "service": "IIdempotencyStore",
@@ -40225,7 +40981,7 @@
       "implementation": "RedisIdempotencyStore",
       "lifetime": "Singleton",
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "line": 245
+      "line": 249
     },
     {
       "service": "IPluginImageImporter",
@@ -40246,7 +41002,14 @@
       "implementation": "OpenAiFoodService",
       "lifetime": "Scoped",
       "path": "Modules/Ai/Application/DependencyInjection.cs",
-      "line": 14
+      "line": 16
+    },
+    {
+      "service": "IWeeklyReportGenerator",
+      "implementation": "WeeklyAnalysisService",
+      "lifetime": "Scoped",
+      "path": "Modules/Ai/Application/DependencyInjection.cs",
+      "line": 19
     },
     {
       "service": "IUserSubscriptionActivation",
@@ -40632,6 +41395,13 @@
       "lifetime": "Scoped",
       "path": "Modules/Users/Application/DependencyInjection.cs",
       "line": 23
+    },
+    {
+      "service": "IWeeklyReportSource",
+      "implementation": "WeeklyReportSource",
+      "lifetime": "Scoped",
+      "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
+      "line": 19
     },
     {
       "service": "IWeeklyGoalPushEligibility",

@@ -6,14 +6,14 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2045,
+    "candidateFields": 2048,
     "credential": 199,
     "identity": 241,
-    "health": 969,
+    "health": 970,
     "financial": 211,
-    "privateContent": 425,
+    "privateContent": 427,
     "boundaryFiles": 277,
-    "potentialLoggingLeads": 9,
+    "potentialLoggingLeads": 7,
     "externalTransferLeads": 4
   },
   "fields": [
@@ -5921,6 +5921,13 @@
     {
       "category": "health",
       "name": "Calories",
+      "type": "double?",
+      "path": "Modules/Meals/Contracts/Models/AnalysisNutrients.cs",
+      "line": 3
+    },
+    {
+      "category": "health",
+      "name": "Calories",
       "type": "double",
       "path": "Modules/Meals/Contracts/Models/MealAiItemProjectionReadModel.cs",
       "line": 12
@@ -8709,42 +8716,42 @@
       "name": "FastingCheckInReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 18
+      "line": 19
     },
     {
       "category": "health",
       "name": "FastingCheckInFollowUpReminderHours",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 19
+      "line": 20
     },
     {
       "category": "health",
       "name": "WeightReminderEnabled",
       "type": "bool",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 23
+      "line": 24
     },
     {
       "category": "health",
       "name": "WeightReminderMinuteOfDay",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 24
+      "line": 25
     },
     {
       "category": "health",
       "name": "WeightReminderIsoDayOfWeek",
       "type": "int",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 25
+      "line": 26
     },
     {
       "category": "health",
       "name": "WeightReminderChangedOnUtc",
       "type": "DateTime?",
       "path": "Modules/Users/Domain/Entities/UserPreferences.cs",
-      "line": 26
+      "line": 27
     },
     {
       "category": "health",
@@ -11842,6 +11849,13 @@
     },
     {
       "category": "privateContent",
+      "name": "Prompt",
+      "type": "string",
+      "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportVersion.cs",
+      "line": 3
+    },
+    {
+      "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
@@ -14331,6 +14345,13 @@
       "type": "Guid?",
       "path": "Modules/Users/Presentation/Requests/UpdateUserHttpRequest.cs",
       "line": 108
+    },
+    {
+      "category": "privateContent",
+      "name": "PromptVersion",
+      "type": "string?",
+      "path": "Modules/WeeklyCheckIn/Domain/Entities/WeeklyNutritionAnalysis.cs",
+      "line": 25
     }
   ],
   "boundaryFiles": [
@@ -16344,20 +16365,6 @@
   ],
   "potentialLogging": [
     {
-      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 140,
-      "fieldNames": [
-        "SubscriptionId"
-      ]
-    },
-    {
-      "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 150,
-      "fieldNames": [
-        "SubscriptionId"
-      ]
-    },
-    {
       "path": "Services/MailRelay/FoodDiary.MailRelay.Application/Emails/Services/MailRelayMessageProcessor.cs",
       "line": 20,
       "fieldNames": [
@@ -16425,7 +16432,7 @@
     },
     {
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.cs",
-      "line": 362,
+      "line": 377,
       "providerHost": "api.openai.com",
       "dataNames": [
         "description",

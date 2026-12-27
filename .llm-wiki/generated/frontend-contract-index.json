@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 634,
-    "componentsWithoutDirectSpecs": 208,
-    "inputs": 2315,
-    "outputs": 743,
-    "apiCalls": 359,
-    "templatesWithTranslations": 459,
-    "translationKeys": 2633,
-    "consumerEdges": 1715,
-    "consumedComponents": 435,
+    "components": 639,
+    "componentsWithoutDirectSpecs": 212,
+    "inputs": 2317,
+    "outputs": 746,
+    "apiCalls": 362,
+    "templatesWithTranslations": 464,
+    "translationKeys": 2647,
+    "consumerEdges": 1726,
+    "consumedComponents": 440,
     "unconsumedComponents": 198
   },
   "components": [
@@ -16305,6 +16305,11 @@
           "required": true
         },
         {
+          "name": "weeklyAnalysisPushEnabled",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "socialPushNotificationsEnabled",
           "type": "boolean",
           "required": true
@@ -16391,6 +16396,10 @@
         }
       ],
       "outputs": [
+        {
+          "name": "weeklyAnalysisPushToggle",
+          "type": ""
+        },
         {
           "name": "personalReminderSave",
           "type": "PersonalReminderChange"
@@ -23159,6 +23168,81 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.spec.ts"
     },
     {
+      "class": "AnalysisAdviceComponent",
+      "selector": "fd-analysis-advice",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisHistoryComponent",
+      "selector": "fd-analysis-history",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "chooseWeek",
+          "type": "CalendarDate"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisReportComponent",
+      "selector": "fd-analysis-report",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisTrialComponent",
+      "selector": "fd-analysis-trial",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "WeeklyAnalysisComponent",
+      "selector": "fd-weekly-analysis",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "chooseWeek",
+          "type": "CalendarDate"
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.spec.ts"
+    },
+    {
       "class": "WeeklyCheckInPageComponent",
       "selector": "fd-weekly-check-in-page",
       "feature": "weekly-check-in",
@@ -23238,6 +23322,11 @@
           "name": "failed",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "hideSuggestion",
+          "type": "",
+          "required": false
         },
         {
           "name": "suggestion",
@@ -26873,7 +26962,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/activity",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 76,
+      "line": 78,
       "publicMethod": "recordActivity",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26885,7 +26974,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/privacy",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 89,
+      "line": 91,
       "publicMethod": "getPrivacy",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26897,7 +26986,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/privacy",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 105,
+      "line": 109,
       "publicMethod": "updatePrivacy",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26909,7 +26998,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/overview",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 139,
+      "line": 143,
       "publicMethod": "getOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26921,7 +27010,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/info",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 182,
+      "line": 186,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26933,7 +27022,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/preferences/appearance",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 198,
+      "line": 202,
       "publicMethod": "updateAppearance",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26945,7 +27034,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/info",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 209,
+      "line": 213,
       "publicMethod": "updateDashboardLayout",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26957,7 +27046,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/password",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 219,
+      "line": 223,
       "publicMethod": "changePassword",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26969,7 +27058,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/password/set",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 231,
+      "line": 235,
       "publicMethod": "setPassword",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26981,7 +27070,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/ai-consent",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 249,
+      "line": 253,
       "publicMethod": "revokeAiConsent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -26993,7 +27082,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 260,
+      "line": 264,
       "publicMethod": "deleteCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27005,7 +27094,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 270,
+      "line": 274,
       "publicMethod": "getDesiredWeight",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27017,7 +27106,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 277,
+      "line": 281,
       "publicMethod": "getWeightGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27029,7 +27118,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/weight-goals/page",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 290,
+      "line": 294,
       "publicMethod": "getWeightGoalHistoryPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27041,7 +27130,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-weight",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 308,
+      "line": 312,
       "publicMethod": "updateWeightGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27053,7 +27142,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 321,
+      "line": 325,
       "publicMethod": "getDesiredWaist",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27065,7 +27154,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 328,
+      "line": 332,
       "publicMethod": "getWaistGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27077,7 +27166,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/waist-goals/page",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 341,
+      "line": 345,
       "publicMethod": "getWaistGoalHistoryPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27089,7 +27178,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/desired-waist",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 359,
+      "line": 363,
       "publicMethod": "updateWaistGoal",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27101,7 +27190,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/users/info",
       "path": "FoodDiary.Web.Client/src/app/shared/api/user.service.ts",
-      "line": 369,
+      "line": 373,
       "publicMethod": "readUserInfo",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.users",
@@ -27627,6 +27716,42 @@
       "feature": "weekly-check-in",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/weekly-check-in/analyses",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-analysis.service.ts",
+      "line": 16,
+      "publicMethod": "history",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/weekly-check-in/analyses"
+    },
+    {
+      "feature": "weekly-check-in",
+      "method": "GET",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-analysis.service.ts",
+      "line": 19,
+      "publicMethod": "report",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}"
+    },
+    {
+      "feature": "weekly-check-in",
+      "method": "PUT",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}/viewed",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-analysis.service.ts",
+      "line": 22,
+      "publicMethod": "markViewed",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": null,
+      "resolvedUrlExpression": "/api/v{version}/weekly-check-in/analyses/{reportId}/viewed"
+    },
+    {
+      "feature": "weekly-check-in",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-check-in.service.ts",
       "line": 21,
@@ -27860,7 +27985,6 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-prompts/components/admin-ai-prompt-context.html",
       "keys": [
         "ADMIN_PROMPTS.CONTEXT_AUTOMATIC",
-        "ADMIN_PROMPTS.CONTEXT_EDITING",
         "ADMIN_PROMPTS.CONTEXT_INPUTS",
         "ADMIN_PROMPTS.CONTEXT_INTRO",
         "ADMIN_PROMPTS.CONTEXT_TITLE",
@@ -27886,7 +28010,6 @@
         "ADMIN_PROMPTS.PREVIEW_FIRST",
         "ADMIN_PROMPTS.PREVIEW_TITLE",
         "ADMIN_PROMPTS.RESULT",
-        "ADMIN_PROMPTS.SAMPLE_HINT",
         "ADMIN_PROMPTS.TEST",
         "ADMIN_PROMPTS.TEST_COST",
         "ADMIN_PROMPTS.UNIT",
@@ -27907,10 +28030,7 @@
         "ADMIN_PROMPTS.CACHE_HINT",
         "ADMIN_PROMPTS.CURRENT_SOURCE",
         "ADMIN_PROMPTS.CURRENT_TEXT",
-        "ADMIN_PROMPTS.CUSTOM",
         "ADMIN_PROMPTS.DRAFT",
-        "ADMIN_PROMPTS.INHERITED_HINT",
-        "ADMIN_PROMPTS.LOCALE",
         "ADMIN_PROMPTS.RELOAD",
         "ADMIN_PROMPTS.REVISION_CONFLICT",
         "ADMIN_PROMPTS.SAVED",
@@ -31421,8 +31541,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.html",
       "keys": [
         "PRIVACY_CHOICES.DETAILS",
-        "PRIVACY_CHOICES.HOW_IT_WORKS",
-        "PRIVACY_CHOICES.RELOAD"
+        "PRIVACY_CHOICES.HOW_IT_WORKS"
       ]
     },
     {
@@ -31673,7 +31792,8 @@
         "USER_MANAGE.NOTIFICATIONS_TEST_COUNTDOWN",
         "USER_MANAGE.PUSH_NOTIFICATIONS",
         "USER_MANAGE.PUSH_NOTIFICATIONS_LABEL",
-        "USER_MANAGE.SOCIAL_NOTIFICATIONS"
+        "USER_MANAGE.SOCIAL_NOTIFICATIONS",
+        "USER_MANAGE.WEEKLY_PUSH_LABEL"
       ]
     },
     {
@@ -33523,6 +33643,56 @@
     },
     {
       "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.html",
+      "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.FOODS",
+        "WEEKLY_CHECK_IN.ANALYSIS.TARGET"
+      ]
+    },
+    {
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.html",
+      "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.HISTORY",
+        "WEEKLY_CHECK_IN.ANALYSIS.OLDER",
+        "WEEKLY_CHECK_IN.ANALYSIS.RECENT",
+        "WEEKLY_CHECK_IN.ANALYSIS.RETRY"
+      ]
+    },
+    {
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.CHANGED",
+        "WEEKLY_CHECK_IN.ANALYSIS.COVERAGE",
+        "WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER",
+        "WEEKLY_CHECK_IN.ANALYSIS.FACT",
+        "WEEKLY_CHECK_IN.ANALYSIS.FACTS",
+        "WEEKLY_CHECK_IN.ANALYSIS.LIMITED",
+        "WEEKLY_CHECK_IN.ANALYSIS.RETRY"
+      ]
+    },
+    {
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.html",
+      "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.END",
+        "WEEKLY_CHECK_IN.ANALYSIS.LOGGED",
+        "WEEKLY_CHECK_IN.ANALYSIS.PROGRESS",
+        "WEEKLY_CHECK_IN.ANALYSIS.TRIAL"
+      ]
+    },
+    {
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
+      "keys": [
+        "WEEKLY_CHECK_IN.ANALYSIS.PREVIOUS",
+        "WEEKLY_CHECK_IN.ANALYSIS.RETRY",
+        "WEEKLY_CHECK_IN.ANALYSIS.UNAVAILABLE_LINK"
+      ]
+    },
+    {
+      "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.html",
       "keys": [
         "WEEKLY_CHECK_IN.NO_SUGGESTIONS",
@@ -35115,6 +35285,48 @@
       "outputsHandled": [
         "rowSelected"
       ]
+    },
+    {
+      "component": "AnalysisAdviceComponent",
+      "selector": "fd-analysis-advice",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "AnalysisHistoryComponent",
+      "selector": "fd-analysis-history",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "chooseWeek"
+      ]
+    },
+    {
+      "component": "AnalysisReportComponent",
+      "selector": "fd-analysis-report",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "AnalysisTrialComponent",
+      "selector": "fd-analysis-trial",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "AppComponent",
@@ -43239,6 +43451,57 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "fill",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fullWidth",
+        "icon",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -44457,6 +44720,26 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "statistics",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-trial.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -48592,7 +48875,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "name"
       ],
@@ -53387,7 +53670,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/switch/fd-ui-switch.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "ariaLabel",
         "checked",
@@ -57130,7 +57413,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-consent-row.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
         "kind"
       ],
@@ -59211,6 +59494,7 @@
         "socialPushNotificationsEnabled",
         "testNotificationSeconds",
         "timeZoneId",
+        "weeklyAnalysisPushEnabled",
         "weightReminderEnabled",
         "weightReminderIsoDayOfWeek",
         "weightReminderMinuteOfDay"
@@ -59226,7 +59510,8 @@
         "pushNotificationsDeviceEnable",
         "pushNotificationsToggle",
         "socialPushNotificationsToggle",
-        "testNotificationSchedule"
+        "testNotificationSchedule",
+        "weeklyAnalysisPushToggle"
       ]
     },
     {
@@ -59372,6 +59657,18 @@
       ]
     },
     {
+      "component": "WeeklyAnalysisComponent",
+      "selector": "fd-weekly-analysis",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "chooseWeek"
+      ]
+    },
+    {
       "component": "WeeklyGoalContentComponent",
       "selector": "fd-weekly-goal-content",
       "componentPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
@@ -59382,6 +59679,7 @@
         "closed",
         "failed",
         "goal",
+        "hideSuggestion",
         "loading",
         "suggestion"
       ],

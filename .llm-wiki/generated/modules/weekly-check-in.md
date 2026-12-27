@@ -31,8 +31,8 @@ sources:
 | WeeklyCheckIn | `Hydration.Contracts` | `Modules/WeeklyCheckIn/Application/Queries/GetWeeklyCheckIn/GetWeeklyCheckInQueryHandler.cs:3` |
 | WeeklyCheckIn | `Meals.Contracts` | `Modules/WeeklyCheckIn/Application/Models/AnalysisDay.cs:1` |
 | WeeklyCheckIn | `Notifications.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:4` |
-| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:3` |
-| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
+| WeeklyCheckIn | `Users.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:4` |
+| WeeklyCheckIn | `Users.Domain.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/MarkWeeklyAnalysisViewed/MarkWeeklyAnalysisViewedCommandHandler.cs:5` |
 
 ## Source Areas
 
@@ -58,23 +58,25 @@ Source: `Modules/WeeklyCheckIn/Presentation/Controllers/WeeklyCheckInController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: WeeklyNutritionAnalysis
-- Public contract files: 4
+- Public contract files: 5
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 4
+- Public contract types: 5
 - Interfaces: 2
 - DTO/read-model/projection types: 0
 - Enums: 0
 - Exported repository-shaped contracts: 1
-- Contracts referencing domain entities: 2
+- Contracts referencing domain entities: 3
+- `AnalysisMonitoringRow` references `AnalysisKind`, `AnalysisStatus` in `Modules/WeeklyCheckIn/Application.Abstractions/AnalysisMonitoringRow.cs`
 - `AnalysisReadRow` references `AnalysisStatus` in `Modules/WeeklyCheckIn/Application.Abstractions/AnalysisReadRow.cs`
 - `IWeeklyAnalysisStore` references `WeeklyNutritionAnalysis` in `Modules/WeeklyCheckIn/Application.Abstractions/IWeeklyAnalysisStore.cs`
 - `interface IWeeklyAnalysisReader`
 - `interface IWeeklyAnalysisStore`
 - `record AnalysisClaim`
+- `record AnalysisMonitoringRow`
 - `record AnalysisReadRow`
 
 ## Focused Tests

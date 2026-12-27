@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "ef2be230e3ef984377ab70cf61d7606bb98e751d746c9bf6a0d66093c52e8d6a",
-    "sourceFileCount": 5484
+    "sourceFingerprint": "c9d514397dae779031e69c4654f82e9b14289bbc7eb7e9f1e64c8442b2ca6175",
+    "sourceFileCount": 5585
   },
   "summary": {
     "composeServices": 20,
     "hostedServices": 18,
     "httpClients": 30,
     "webhooks": 22,
-    "recurringJobRegistrations": 23,
-    "networkPolicies": 61
+    "recurringJobRegistrations": 26,
+    "networkPolicies": 62
   },
   "semantics": {
     "declared": "Compose fields describe repository declarations, not effective production exposure or IAM.",
@@ -1406,6 +1406,30 @@
     },
     {
       "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.WeeklyAnalysisNotification",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.WeeklyAnalysisProcessing",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
+      "detail": "RecurringJobIds.WeeklyAnalysisScheduler",
+      "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
+      "behaviorSignals": [],
+      "behaviorSignalScope": "registration-expression",
+      "targetBehaviorEvidence": "not-expanded; inspect the registered job implementation before making retry, cancellation, or idempotency claims"
+    },
+    {
+      "api": "recurringJobManager.AddOrUpdate",
       "detail": "RecurringJobIds.WeeklyGoalReminders",
       "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
       "behaviorSignals": [],
@@ -1458,6 +1482,7 @@
       "path": "Modules/Ai/Infrastructure/AiProviderRegistration.cs",
       "securitySignals": [
         "connect-time-address-control",
+        "ip-address-policy",
         "proxy-disabled",
         "redirects-disabled",
         "timeout-policy"
@@ -1902,6 +1927,28 @@
       "name": "OpenAiFoodClient.RecipeTranscription",
       "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.RecipeTranscription.cs",
       "securitySignals": [
+        "response-size-policy",
+        "timeout-policy",
+        "uri-policy"
+      ],
+      "behaviorSignals": [
+        "cancellation-propagation-candidate",
+        "duplicate-or-replay-control",
+        "retry-or-resilience",
+        "timeout-or-delay"
+      ],
+      "behaviorSignalScope": "policy-file",
+      "evidenceStatus": "inferred-from-code",
+      "runtimeEvidenceRequired": [
+        "effective DNS result at connection time",
+        "effective proxy and redirect behavior"
+      ]
+    },
+    {
+      "name": "OpenAiFoodClient.Weekly",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodClient.Weekly.cs",
+      "securitySignals": [
+        "ip-address-policy",
         "response-size-policy",
         "timeout-policy",
         "uri-policy"
@@ -2493,6 +2540,7 @@
       "behaviorSignals": [
         "cancellation-propagation-candidate",
         "concurrency-control",
+        "outbox-delivery",
         "retry-or-resilience",
         "timeout-or-delay"
       ],
