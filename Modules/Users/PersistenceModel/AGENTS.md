@@ -6,7 +6,7 @@ are ignored by EF; SQL uses the mapped navigations. The paired central split
 migration copies all legacy values before dropping columns and restores latest
 values on Down. Releases require stopped writers and compatible binaries (ADR 0052).
 
-Own Users aggregate and role/audit EF mappings only. Identity mappings for login
+Own Users aggregate and role/audit EF mappings. UserAdministrationQuery shares the owner filter, ordering and account projection between the Users repository and composed Admin reads. Keep other modules' eligibility predicates outside this project. Identity mappings for login
 events and refresh-token sessions belong to Modules/Identity/PersistenceModel. Registration is explicit from
 the shared `FoodDiaryDbContext`; migrations and snapshot stay central.
 

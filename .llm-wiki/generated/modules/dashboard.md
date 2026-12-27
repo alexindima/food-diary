@@ -29,10 +29,10 @@ sources:
 | Dashboard | `BodyMetrics.Contracts` | `Modules/Dashboard/Application/Services/DashboardBodyMapper.cs:3` |
 | Dashboard | `Cycles.Contracts` | `Modules/Dashboard/Application/Services/DashboardCycleProjection.cs:1` |
 | Dashboard | `DailyAdvices.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:12` |
-| Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/GetDietologistClientDashboardQueryHandler.cs:7` |
+| Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:2` |
 | Dashboard | `Exercises.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:2` |
 | Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:3` |
-| Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:10` |
+| Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:3` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
 | Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:4` |
 | Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:16` |

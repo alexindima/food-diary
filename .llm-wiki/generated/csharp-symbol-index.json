@@ -8,17 +8,17 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5421,
-    "symbols": 5403,
-    "interfaceImplementationLinks": 255,
+    "sourceFiles": 5436,
+    "symbols": 5420,
+    "interfaceImplementationLinks": 256,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2771,
+      "class": 2781,
       "enum": 85,
-      "interface": 512,
-      "record": 1871,
+      "interface": 513,
+      "record": 1876,
       "record class": 5,
-      "record struct": 149,
+      "record struct": 150,
       "struct": 1,
       "union": 9
     },
@@ -35,13 +35,13 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 83,
-      "Other": 2376,
-      "Query": 342,
+      "Other": 2391,
+      "Query": 343,
       "QueryHandler": 253,
       "ReadModelRepository": 33,
       "ReadRepository": 40,
       "Repository": 113,
-      "Request": 206,
+      "Request": 207,
       "Response": 303,
       "Service": 202,
       "Validator": 242,
@@ -972,7 +972,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Reads.cs",
-      "line": 37
+      "line": 38
     },
     {
       "name": "FoodDiaryDbContext",
@@ -1014,7 +1014,7 @@
       "kind": "interface",
       "role": "Other",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 37
+      "line": 38
     },
     {
       "name": "InitialAdminBootstrapOptions",
@@ -1990,11 +1990,18 @@
       "line": 12
     },
     {
+      "name": "AdminUserPageReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPageReader.cs",
+      "line": 13
+    },
+    {
       "name": "AdminUserPremiumAccessReader",
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "AdminUserRoleAuditRepository",
@@ -3439,6 +3446,13 @@
       "line": 6
     },
     {
+      "name": "IAdminUserPageReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserPageReader.cs",
+      "line": 5
+    },
+    {
       "name": "IAdminUserPremiumAccessReader",
       "kind": "interface",
       "role": "Other",
@@ -3600,6 +3614,13 @@
       "line": 5
     },
     {
+      "name": "AdminDiaryFeedbackCriteria",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackCriteria.cs",
+      "line": 3
+    },
+    {
       "name": "AdminImpersonationSessionReadModel",
       "kind": "record",
       "role": "Other",
@@ -3703,6 +3724,20 @@
       "role": "Other",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserDiaryActivity.cs",
       "line": 3
+    },
+    {
+      "name": "AdminUserPage",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPage.cs",
+      "line": 6
+    },
+    {
+      "name": "AdminUserPageRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPageRequest.cs",
+      "line": 5
     },
     {
       "name": "AdminUserPremiumAccessReadModel",
@@ -4990,7 +5025,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
-      "line": 17
+      "line": 15
     },
     {
       "name": "GetAdminMcpInboxMessageQueryHandler",
@@ -5158,7 +5193,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "line": 19
+      "line": 14
     },
     {
       "name": "GetAdminUsersQueryValidator",
@@ -5235,7 +5270,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackCandidateCriteria.cs",
-      "line": 6
+      "line": 5
     },
     {
       "name": "AdminDiaryFeedbackDrafts",
@@ -9067,11 +9102,18 @@
       "line": 6
     },
     {
+      "name": "BillingPremiumAccessFacts",
+      "kind": "record struct",
+      "role": "Other",
+      "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessFacts.cs",
+      "line": 3
+    },
+    {
       "name": "BillingPremiumAccessPolicy",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessPolicy.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "BillingProviderNames",
@@ -12098,6 +12140,13 @@
       "line": 7
     },
     {
+      "name": "DietologistDashboardProjection",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs",
+      "line": 7
+    },
+    {
       "name": "GetDietologistClientDashboardQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -12644,6 +12693,13 @@
       "line": 5
     },
     {
+      "name": "DietologistDashboardInvitationReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistDashboardInvitationReadModel.cs",
+      "line": 3
+    },
+    {
       "name": "DietologistInvitationReadModel",
       "kind": "record",
       "role": "Other",
@@ -12684,6 +12740,90 @@
       "role": "Other",
       "path": "Modules/Dietologist/Application.Abstractions/Models/RecommendationTemplateReadModel.cs",
       "line": 3
+    },
+    {
+      "name": "AttentionSignalAudit",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs",
+      "line": 9
+    },
+    {
+      "name": "SetAttentionSignalStateCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommand.cs",
+      "line": 6
+    },
+    {
+      "name": "SetAttentionSignalStateCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
+      "line": 15
+    },
+    {
+      "name": "SetAttentionSignalStateCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandValidator.cs",
+      "line": 6
+    },
+    {
+      "name": "AttentionSignalModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Models/AttentionSignalModel.cs",
+      "line": 3
+    },
+    {
+      "name": "AttentionSignalState",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Models/AttentionSignalState.cs",
+      "line": 3
+    },
+    {
+      "name": "Acknowledged",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Models/AttentionSignalState.cs",
+      "line": 6
+    },
+    {
+      "name": "Snoozed",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Models/AttentionSignalState.cs",
+      "line": 11
+    },
+    {
+      "name": "AttentionSignalPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Policies/AttentionSignalPolicy.cs",
+      "line": 9
+    },
+    {
+      "name": "AttentionSignalStatePolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Policies/AttentionSignalStatePolicy.cs",
+      "line": 8
+    },
+    {
+      "name": "GetAttentionSignalsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetAttentionSignalsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
+      "line": 15
     },
     {
       "name": "AcceptInvitationCommand",
@@ -12945,27 +13085,6 @@
       "line": 10
     },
     {
-      "name": "SetAttentionSignalStateCommand",
-      "kind": "record",
-      "role": "Command",
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommand.cs",
-      "line": 6
-    },
-    {
-      "name": "SetAttentionSignalStateCommandHandler",
-      "kind": "class",
-      "role": "CommandHandler",
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
-      "line": 14
-    },
-    {
-      "name": "SetAttentionSignalStateCommandValidator",
-      "kind": "class",
-      "role": "Validator",
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandValidator.cs",
-      "line": 5
-    },
-    {
       "name": "UpdateDietologistPermissionsCommand",
       "kind": "record",
       "role": "Command",
@@ -13092,13 +13211,6 @@
       "line": 6
     },
     {
-      "name": "AttentionSignalModel",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Dietologist/Application/Models/AttentionSignalModel.cs",
-      "line": 3
-    },
-    {
       "name": "BulkRecommendationRecipientResultModel",
       "kind": "union",
       "role": "Other",
@@ -13216,20 +13328,6 @@
       "role": "Other",
       "path": "Modules/Dietologist/Application/Models/RecommendationTemplateModel.cs",
       "line": 3
-    },
-    {
-      "name": "GetAttentionSignalsQuery",
-      "kind": "record",
-      "role": "Query",
-      "path": "Modules/Dietologist/Application/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
-      "line": 7
-    },
-    {
-      "name": "GetAttentionSignalsQueryHandler",
-      "kind": "class",
-      "role": "QueryHandler",
-      "path": "Modules/Dietologist/Application/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
-      "line": 15
     },
     {
       "name": "GetClientGoalsQuery",
@@ -13517,6 +13615,13 @@
       "role": "Service",
       "path": "Modules/Dietologist/Contracts/Common/IDietologistDashboardAccessService.cs",
       "line": 7
+    },
+    {
+      "name": "DietologistDashboardAccess",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 3
     },
     {
       "name": "DietologistPermissionsReadModel",
@@ -13880,7 +13985,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Presentation/Mappings/DietologistHttpResponseMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "AcceptInvitationHttpRequest",
@@ -17324,7 +17429,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
-      "line": 17
+      "line": 14
     },
     {
       "name": "UpdateAchievementDefinitionCommandHandler",
@@ -17430,6 +17535,13 @@
       "role": "Other",
       "path": "Modules/Gamification/Application/Services/AchievementBadgeReader.cs",
       "line": 10
+    },
+    {
+      "name": "AchievementMetricCollector",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Gamification/Application/Services/AchievementMetricCollector.cs",
+      "line": 11
     },
     {
       "name": "GamificationCalculator",
@@ -32703,7 +32815,7 @@
       "kind": "class",
       "role": "ReadRepository",
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserAdministrationReadRepository.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "UserBodyMetricHistoryReadService",
@@ -32914,6 +33026,13 @@
       "role": "Entity",
       "path": "Modules/Users/PersistenceModel/Persistence/Entities/TelegramPremiumTrialRedemption.cs",
       "line": 3
+    },
+    {
+      "name": "UserAdministrationQuery",
+      "kind": "class",
+      "role": "Query",
+      "path": "Modules/Users/PersistenceModel/UserAdministrationQuery.cs",
+      "line": 11
     },
     {
       "name": "UsersPersistenceModelRegistration",
@@ -38011,6 +38130,13 @@
       "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminUserDiaryActivityReader.cs",
       "implementation": "AdminUserDiaryActivityReader",
       "implementationPath": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IAdminUserPageReader",
+      "interfacePath": "Modules/Admin/Application.Abstractions/Common/IAdminUserPageReader.cs",
+      "implementation": "AdminUserPageReader",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Admin/AdminUserPageReader.cs",
       "confidence": "naming-convention"
     },
     {

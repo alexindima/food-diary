@@ -2373,6 +2373,7 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
             "Modules",
             "Dietologist",
             "Application",
+            "AttentionSignals",
             "Queries",
             "GetAttentionSignals",
             "GetAttentionSignalsQueryHandler.cs");

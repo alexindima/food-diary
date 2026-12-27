@@ -1,3 +1,4 @@
+using System.Data.Common;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -12,12 +13,52 @@ using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.ReadModel.Composition.Dietologist;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 
 [Collection(PostgresDatabaseCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatabaseFixture databaseFixture) {
+    [RequiresDockerFact]
+    public async Task DashboardInvitation_ReadsOnlyCurrentAccessAndSeesRevocationFromAnotherContext() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var coach = User.Create("dashboard-coach@example.test", "hash");
+        var client = User.Create("dashboard-client@example.test", "hash");
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        var invitation = DietologistInvitation.Create(client.Id, coach.Email!, "dashboard-hash", DateTime.UtcNow.AddDays(7),
+            new DietologistPermissions(ShareMeals: false, ShareWaist: false, ShareFasting: false));
+        invitation.Accept(coach.Id);
+        writer.AddRange(coach, client, invitation);
+        await writer.SaveChangesAsync();
+
+        var capture = new DashboardFieldCountInterceptor();
+        await using var reader = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(writer.Database.GetConnectionString()).AddInterceptors(capture).Options);
+        var repository = new DietologistInvitationReadService(reader);
+        var expected = new DietologistDashboardInvitationReadModel(
+            invitation.Id.Value, ShareMeals: false, ShareStatistics: true, ShareWeight: true, ShareWaist: false,
+            ShareGoals: true, ShareHydration: true, ShareFasting: false);
+
+        Assert.Equal(expected, await repository.GetActiveDashboardInvitationAsync(client.Id, coach.Id));
+        Assert.Equal(8, Assert.Single(capture.FieldCounts));
+        Assert.Null(await repository.GetActiveDashboardInvitationAsync(client.Id, client.Id));
+
+        invitation.UpdatePermissions(invitation.GetPermissions() with { ShareWeight = false });
+        await writer.SaveChangesAsync();
+        Assert.Equal(expected with { ShareWeight = false }, await repository.GetActiveDashboardInvitationAsync(client.Id, coach.Id));
+
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: false, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        await writer.SaveChangesAsync();
+        Assert.Null(await repository.GetActiveDashboardInvitationAsync(client.Id, coach.Id));
+
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        coach.Deactivate();
+        await writer.SaveChangesAsync();
+        Assert.Null(await repository.GetActiveDashboardInvitationAsync(client.Id, coach.Id));
+        Assert.Empty(reader.ChangeTracker.Entries());
+    }
+
     [RequiresDockerFact]
     public async Task ActivePages_FilterTheOwnerAndStatusAndOrderByAcceptanceThenIdentityWithoutTracking() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
@@ -96,6 +137,18 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
         Assert.Empty(context.ChangeTracker.Entries());
         await cancellation.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetParticipantsAsync(recommendation.Id, cancellation.Token));
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class DashboardFieldCountInterceptor : DbCommandInterceptor {
+        public List<int> FieldCounts { get; } = [];
+
+        public override ValueTask<DbDataReader> ReaderExecutedAsync(
+            DbCommand command, CommandExecutedEventData eventData, DbDataReader result,
+            CancellationToken cancellationToken = default) {
+            FieldCounts.Add(result.FieldCount);
+            return ValueTask.FromResult(result);
+        }
     }
 
     [ExcludeFromCodeCoverage]

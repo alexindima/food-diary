@@ -84,6 +84,26 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
             cancellationToken);
     }
 
+    public Task<DietologistDashboardInvitationReadModel?> GetActiveDashboardInvitationAsync(
+        UserId clientUserId,
+        UserId dietologistUserId,
+        CancellationToken cancellationToken = default) =>
+        context.DietologistInvitations.AsNoTracking()
+            .Where(EligibleDelegatedClient())
+            .Where(i => i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId)
+            .Where(i => context.Users.AsNoTracking().Any(actor =>
+                actor.Id == i.DietologistUserId && actor.IsActive && actor.DeletedAt == null))
+            .Select(i => new DietologistDashboardInvitationReadModel(
+                i.Id.Value,
+                i.ShareMeals,
+                i.ShareStatistics,
+                i.ShareWeight,
+                i.ShareWaist,
+                i.ShareGoals,
+                i.ShareHydration,
+                i.ShareFasting))
+            .SingleOrDefaultAsync(cancellationToken);
+
     public async Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
         UserId clientUserId,
         UserId dietologistUserId,

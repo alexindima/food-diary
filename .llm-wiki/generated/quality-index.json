@@ -5,13 +5,13 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 7900,
+    "productionFiles": 7915,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1123,
-    "criticalSymbolsWithTestReferences": 1062,
-    "criticalSymbolsWithoutTestReferences": 61,
-    "debtMarkers": 12
+    "criticalSymbolsWithTestReferences": 1063,
+    "criticalSymbolsWithoutTestReferences": 60,
+    "debtMarkers": 13
   },
   "hotspots": [
     {
@@ -3690,11 +3690,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Reads.cs",
-      "nonBlankLines": 134,
+      "nonBlankLines": 137,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.18
+      "structuralRiskScore": 4.24
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/FoodDiaryDbContext.Recipes.cs",
@@ -3746,11 +3746,11 @@
     },
     {
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "nonBlankLines": 132,
+      "nonBlankLines": 134,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.14
+      "structuralRiskScore": 4.18
     },
     {
       "path": "FoodDiary.Infrastructure/Properties/AssemblyInfo.cs",
@@ -4842,19 +4842,27 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserDiaryActivityReader.cs",
-      "nonBlankLines": 83,
+      "nonBlankLines": 89,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 28.66
+      "structuralRiskScore": 28.78
+    },
+    {
+      "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPageReader.cs",
+      "nonBlankLines": 42,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.34
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs",
-      "nonBlankLines": 56,
-      "decisionPoints": 9,
+      "nonBlankLines": 47,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.62
+      "structuralRiskScore": 12.94
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserRoleAuditRepository.cs",
@@ -4946,11 +4954,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.cs",
-      "nonBlankLines": 112,
-      "decisionPoints": 8,
+      "nonBlankLines": 131,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.24
+      "structuralRiskScore": 19.12
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Dietologist/RecommendationCommentReadService.cs",
@@ -5114,11 +5122,11 @@
     },
     {
       "path": "FoodDiary.ReadModel.Composition/ReadModelCompositionRegistration.cs",
-      "nonBlankLines": 96,
+      "nonBlankLines": 97,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.92
+      "structuralRiskScore": 1.94
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
@@ -24482,19 +24490,27 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserDiaryActivityReader.cs",
-      "nonBlankLines": 14,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.28
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserPageReader.cs",
+      "nonBlankLines": 5,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.1
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserPremiumAccessReader.cs",
-      "nonBlankLines": 9,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
+      "structuralRiskScore": 0.14
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IAdminUserRoleAuditQuery.cs",
@@ -24530,11 +24546,11 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Common/IDiaryFeedbackReceipts.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminAuditRunSummary.cs",
@@ -24666,11 +24682,19 @@
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackAccount.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 12,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackCriteria.cs",
+      "nonBlankLines": 3,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.06
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminImpersonationSessionReadModel.cs",
@@ -24791,6 +24815,22 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPage.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPageRequest.cs",
+      "nonBlankLines": 11,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.22
     },
     {
       "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPremiumAccessReadModel.cs",
@@ -26266,11 +26306,11 @@
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
-      "nonBlankLines": 67,
-      "decisionPoints": 8,
+      "nonBlankLines": 43,
+      "decisionPoints": 4,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 20.34
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.86
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminMcpInboxMessage/GetAdminMcpInboxMessageQueryHandler.cs",
@@ -26458,11 +26498,11 @@
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "nonBlankLines": 53,
-      "decisionPoints": 4,
+      "nonBlankLines": 29,
+      "decisionPoints": 1,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.06
+      "structuralRiskScore": 4.08
     },
     {
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryValidator.cs",
@@ -26546,11 +26586,11 @@
     },
     {
       "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackCandidateCriteria.cs",
-      "nonBlankLines": 8,
+      "nonBlankLines": 6,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.16
+      "structuralRiskScore": 0.12
     },
     {
       "path": "Modules/Admin/Application/Services/AdminDiaryFeedbackDrafts.cs",
@@ -27026,11 +27066,11 @@
     },
     {
       "path": "Modules/Admin/Infrastructure/Persistence/DiaryFeedbackReceipts.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 19,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.98
+      "structuralRiskScore": 1.88
     },
     {
       "path": "Modules/Admin/Infrastructure/Properties/AssemblyInfo.cs",
@@ -30873,12 +30913,20 @@
       "structuralRiskScore": 0.08
     },
     {
-      "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessPolicy.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 2,
+      "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessFacts.cs",
+      "nonBlankLines": 6,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.24
+      "structuralRiskScore": 0.12
+    },
+    {
+      "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessPolicy.cs",
+      "nonBlankLines": 23,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 7.96
     },
     {
       "path": "Modules/Billing/Domain.Contracts/BillingProviderNames.cs",
@@ -34369,12 +34417,20 @@
       "structuralRiskScore": 3.96
     },
     {
+      "path": "Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs",
+      "nonBlankLines": 53,
+      "decisionPoints": 1,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.56
+    },
+    {
       "path": "Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/GetDietologistClientDashboardQueryHandler.cs",
-      "nonBlankLines": 140,
-      "decisionPoints": 8,
+      "nonBlankLines": 94,
+      "decisionPoints": 5,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.8
+      "structuralRiskScore": 11.38
     },
     {
       "path": "Modules/Dashboard/Application/Services/ComposedDashboardReadService.cs",
@@ -34826,11 +34882,11 @@
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationReadModelRepository.cs",
-      "nonBlankLines": 29,
+      "nonBlankLines": 33,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.58
+      "structuralRiskScore": 0.66
     },
     {
       "path": "Modules/Dietologist/Application.Abstractions/Common/IDietologistInvitationReadRepository.cs",
@@ -34993,6 +35049,14 @@
       "structuralRiskScore": 0.24
     },
     {
+      "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistDashboardInvitationReadModel.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
       "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistInvitationReadModel.cs",
       "nonBlankLines": 25,
       "decisionPoints": 0,
@@ -35047,6 +35111,86 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.06
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs",
+      "nonBlankLines": 53,
+      "decisionPoints": 8,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 13.06
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommand.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
+      "nonBlankLines": 52,
+      "decisionPoints": 4,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.04
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandValidator.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.28
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Models/AttentionSignalModel.cs",
+      "nonBlankLines": 10,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.2
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Models/AttentionSignalState.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.26
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Policies/AttentionSignalPolicy.cs",
+      "nonBlankLines": 137,
+      "decisionPoints": 13,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 22.24
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Policies/AttentionSignalStatePolicy.cs",
+      "nonBlankLines": 27,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.04
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
+      "nonBlankLines": 12,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.24
+    },
+    {
+      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
+      "nonBlankLines": 62,
+      "decisionPoints": 5,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 10.74
     },
     {
       "path": "Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommand.cs",
@@ -35345,30 +35489,6 @@
       "structuralRiskScore": 5.58
     },
     {
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommand.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
-      "nonBlankLines": 61,
-      "decisionPoints": 5,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.72
-    },
-    {
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandValidator.cs",
-      "nonBlankLines": 15,
-      "decisionPoints": 1,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.8
-    },
-    {
       "path": "Modules/Dietologist/Application/Commands/UpdateDietologistPermissions/UpdateDietologistPermissionsCommand.cs",
       "nonBlankLines": 9,
       "decisionPoints": 0,
@@ -35513,14 +35633,6 @@
       "structuralRiskScore": 0.3
     },
     {
-      "path": "Modules/Dietologist/Application/Models/AttentionSignalModel.cs",
-      "nonBlankLines": 10,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
-    },
-    {
       "path": "Modules/Dietologist/Application/Models/BulkRecommendationRecipientResultModel.cs",
       "nonBlankLines": 23,
       "decisionPoints": 2,
@@ -35631,22 +35743,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.16
-    },
-    {
-      "path": "Modules/Dietologist/Application/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
-      "nonBlankLines": 12,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
-    },
-    {
-      "path": "Modules/Dietologist/Application/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
-      "nonBlankLines": 216,
-      "decisionPoints": 24,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 42.32
     },
     {
       "path": "Modules/Dietologist/Application/Queries/GetClientGoals/GetClientGoalsQuery.cs",
@@ -35930,11 +36026,11 @@
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistDashboardAccessService.cs",
-      "nonBlankLines": 30,
-      "decisionPoints": 6,
+      "nonBlankLines": 63,
+      "decisionPoints": 32,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.6
+      "structuralRiskScore": 49.26
     },
     {
       "path": "Modules/Dietologist/Application/Services/DietologistEmailSender.cs",
@@ -35970,11 +36066,19 @@
     },
     {
       "path": "Modules/Dietologist/Contracts/Common/IDietologistDashboardAccessService.cs",
-      "nonBlankLines": 10,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.2
+      "structuralRiskScore": 0.3
+    },
+    {
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "nonBlankLines": 13,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.26
     },
     {
       "path": "Modules/Dietologist/Contracts/Models/DietologistPermissionsReadModel.cs",
@@ -36162,11 +36266,11 @@
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistInvitationRepository.cs",
-      "nonBlankLines": 156,
+      "nonBlankLines": 161,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 28.62
+      "structuralRiskScore": 28.72
     },
     {
       "path": "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs",
@@ -36394,11 +36498,11 @@
     },
     {
       "path": "Modules/Dietologist/Presentation/Mappings/DietologistHttpResponseMappings.cs",
-      "nonBlankLines": 142,
+      "nonBlankLines": 143,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.84
+      "structuralRiskScore": 2.86
     },
     {
       "path": "Modules/Dietologist/Presentation/Requests/AcceptInvitationHttpRequest.cs",
@@ -40394,11 +40498,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
-      "nonBlankLines": 57,
-      "decisionPoints": 3,
+      "nonBlankLines": 33,
+      "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.64
+      "structuralRiskScore": 5.66
     },
     {
       "path": "Modules/Gamification/Application/Commands/UpdateAchievementDefinition/UpdateAchievementDefinitionCommandHandler.cs",
@@ -40498,11 +40602,11 @@
     },
     {
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
-      "nonBlankLines": 115,
-      "decisionPoints": 6,
+      "nonBlankLines": 101,
+      "decisionPoints": 7,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.3
+      "structuralRiskScore": 14.52
     },
     {
       "path": "Modules/Gamification/Application/Services/AchievementAwardService.cs",
@@ -40519,6 +40623,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 1.92
+    },
+    {
+      "path": "Modules/Gamification/Application/Services/AchievementMetricCollector.cs",
+      "nonBlankLines": 53,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.56
     },
     {
       "path": "Modules/Gamification/Application/Services/GamificationCalculator.cs",
@@ -58034,11 +58146,11 @@
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserAdministrationReadRepository.cs",
-      "nonBlankLines": 295,
-      "decisionPoints": 41,
+      "nonBlankLines": 180,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 67.4
+      "structuralRiskScore": 33.6
     },
     {
       "path": "Modules/Users/Infrastructure/Persistence/Users/UserBodyMetricHistoryReadService.cs",
@@ -58279,6 +58391,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.04
+    },
+    {
+      "path": "Modules/Users/PersistenceModel/UserAdministrationQuery.cs",
+      "nonBlankLines": 134,
+      "decisionPoints": 21,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 34.18
     },
     {
       "path": "Modules/Users/PersistenceModel/UsersPersistenceModelRegistration.cs",
@@ -65998,10 +66118,11 @@
       "name": "ReconcileAchievementsCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
-      "line": 17,
-      "testReferenceCount": 3,
+      "line": 14,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/AchievementAwardServiceTests.ScheduledStreaks.cs",
+        "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.AchievementCalendars.cs",
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/ReconcileAchievementsCommandHandlerTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
       ],
@@ -66679,8 +66800,8 @@
     {
       "name": "SetAttentionSignalStateCommandHandler",
       "role": "CommandHandler",
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
-      "line": 14,
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandHandler.cs",
+      "line": 15,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs"
@@ -69939,10 +70060,12 @@
       "name": "GetAdminMcpDiaryFeedbackQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
-      "line": 17,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "line": 15,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/GetAdminMcpDiaryFeedbackQueryHandlerTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {
@@ -70119,7 +70242,7 @@
       "name": "GetAdminUsersQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs",
-      "line": 19,
+      "line": 14,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminFeatureTests.ReadQueryTests.cs",
@@ -70211,12 +70334,11 @@
     {
       "name": "GetAttentionSignalsQueryHandler",
       "role": "QueryHandler",
-      "path": "Modules/Dietologist/Application/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
       "line": 15,
-      "testReferenceCount": 3,
+      "testReferenceCount": 2,
       "testReferences": [
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs",
-        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistResidualCoverageTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -70506,8 +70628,9 @@
       "role": "QueryHandler",
       "path": "Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/GetDietologistClientDashboardQueryHandler.cs",
       "line": 17,
-      "testReferenceCount": 4,
+      "testReferenceCount": 5,
       "testReferences": [
+        "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.DashboardAccess.cs",
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.ReadQueryTests.cs",
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/DietologistFeatureTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
@@ -70770,8 +70893,9 @@
       "role": "QueryHandler",
       "path": "Modules/Gamification/Application/Queries/GetGamification/GetGamificationQueryHandler.cs",
       "line": 21,
-      "testReferenceCount": 4,
+      "testReferenceCount": 5,
       "testReferences": [
+        "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.AchievementCalendars.cs",
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.DatedProfile.cs",
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/GamificationFeatureTests.cs",
         "Modules/Gamification/tests/FoodDiary.Modules.Gamification.Application.Tests/InvalidCalendarZoneTests.cs",
@@ -75125,8 +75249,8 @@
     {
       "name": "SetAttentionSignalStateCommandValidator",
       "role": "Validator",
-      "path": "Modules/Dietologist/Application/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandValidator.cs",
-      "line": 5,
+      "path": "Modules/Dietologist/Application/AttentionSignals/Commands/SetAttentionSignalState/SetAttentionSignalStateCommandValidator.cs",
+      "line": 6,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs"
@@ -79044,6 +79168,11 @@
       "path": "FoodDiary.JobManager/Services/JobExecutionObserver.cs",
       "line": 62,
       "marker": "SuppressMessage"
+    },
+    {
+      "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs",
+      "line": 41,
+      "marker": "#pragma warning disable"
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",

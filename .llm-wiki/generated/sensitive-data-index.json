@@ -6,11 +6,11 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2018,
+    "candidateFields": 2033,
     "credential": 198,
-    "identity": 238,
-    "health": 948,
-    "financial": 209,
+    "identity": 239,
+    "health": 960,
+    "financial": 211,
     "privateContent": 425,
     "boundaryFiles": 274,
     "potentialLoggingLeads": 9,
@@ -22,7 +22,7 @@
       "name": "PrivacyExportUserRefreshTokenSession",
       "type": "IQueryable<UserRefreshTokenSession>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 97
+      "line": 99
     },
     {
       "category": "credential",
@@ -1415,56 +1415,56 @@
       "name": "BillingCancellations",
       "type": "IQueryable<BillingCancellation>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 44
+      "line": 46
     },
     {
       "category": "financial",
       "name": "BillingPayments",
       "type": "IQueryable<BillingPayment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 45
+      "line": 47
     },
     {
       "category": "financial",
       "name": "BillingSubscriptions",
       "type": "IQueryable<BillingSubscription>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 46
+      "line": 48
     },
     {
       "category": "financial",
       "name": "BillingWebhookEvents",
       "type": "IQueryable<BillingWebhookEvent>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 47
+      "line": 49
     },
     {
       "category": "financial",
       "name": "PrivacyExportBillingCancellation",
       "type": "IQueryable<BillingCancellation>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 79
+      "line": 81
     },
     {
       "category": "financial",
       "name": "PrivacyExportBillingPayment",
       "type": "IQueryable<BillingPayment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 80
+      "line": 82
     },
     {
       "category": "financial",
       "name": "PrivacyExportBillingSubscription",
       "type": "IQueryable<BillingSubscription>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 81
+      "line": 83
     },
     {
       "category": "financial",
       "name": "PrivacyExportWebPushSubscription",
       "type": "IQueryable<WebPushSubscription>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 103
+      "line": 105
     },
     {
       "category": "financial",
@@ -1717,6 +1717,20 @@
       "type": "IReadOnlyList<AdminDashboardRevenuePoint>",
       "path": "Modules/Admin/Application.Abstractions/Models/AdminDashboardTrend.cs",
       "line": 4
+    },
+    {
+      "category": "financial",
+      "name": "ExpiredTrialWithoutSubscription",
+      "type": "bool",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminDiaryFeedbackAccount.cs",
+      "line": 14
+    },
+    {
+      "category": "financial",
+      "name": "ExpiredTrialWithoutSubscriptionOnly",
+      "type": "bool",
+      "path": "Modules/Admin/Application.Abstractions/Models/AdminUserPageRequest.cs",
+      "line": 13
     },
     {
       "category": "financial",
@@ -2871,147 +2885,147 @@
       "name": "FastingOccurrences",
       "type": "IQueryable<FastingOccurrence>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 50
+      "line": 52
     },
     {
       "category": "health",
       "name": "HydrationEntries",
       "type": "IQueryable<HydrationEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 54
+      "line": 56
     },
     {
       "category": "health",
       "name": "WaistEntries",
       "type": "IQueryable<WaistEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 75
+      "line": 77
     },
     {
       "category": "health",
       "name": "WeightEntries",
       "type": "IQueryable<WeightEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 76
+      "line": 78
     },
     {
       "category": "health",
       "name": "PrivacyExportWaistEntry",
       "type": "IQueryable<WaistEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 82
+      "line": 84
     },
     {
       "category": "health",
       "name": "PrivacyExportWeightEntry",
       "type": "IQueryable<WeightEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 83
+      "line": 85
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleProfile",
       "type": "IQueryable<CycleProfile>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 85
+      "line": 87
     },
     {
       "category": "health",
       "name": "PrivacyExportExerciseEntry",
       "type": "IQueryable<ExerciseEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 86
+      "line": 88
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingCheckIn",
       "type": "IQueryable<FastingCheckIn>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 87
+      "line": 89
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingOccurrence",
       "type": "IQueryable<FastingOccurrence>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 88
+      "line": 90
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingPlan",
       "type": "IQueryable<FastingPlan>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 89
+      "line": 91
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingSession",
       "type": "IQueryable<FastingSession>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 90
+      "line": 92
     },
     {
       "category": "health",
       "name": "PrivacyExportHydrationEntry",
       "type": "IQueryable<HydrationEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 95
+      "line": 97
     },
     {
       "category": "health",
       "name": "PrivacyExportWaistGoal",
       "type": "IQueryable<WaistGoal>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 112
+      "line": 114
     },
     {
       "category": "health",
       "name": "PrivacyExportWeightGoal",
       "type": "IQueryable<WeightGoal>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 113
+      "line": 115
     },
     {
       "category": "health",
       "name": "PrivacyExportUserNutritionProfile",
       "type": "IQueryable<UserNutritionProfile>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 119
+      "line": 121
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleSymptomEntry",
       "type": "IQueryable<CycleSymptomEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 127
+      "line": 129
     },
     {
       "category": "health",
       "name": "PrivacyExportCyclePredictionRevision",
       "type": "IQueryable<CyclePredictionRevision>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 128
+      "line": 130
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleFactor",
       "type": "IQueryable<CycleFactor>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 129
+      "line": 131
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleDayNote",
       "type": "IQueryable<CycleDayNote>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 130
+      "line": 132
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleConsent",
       "type": "IQueryable<CycleConsent>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 131
+      "line": 133
     },
     {
       "category": "health",
@@ -4947,6 +4961,34 @@
     },
     {
       "category": "health",
+      "name": "ShareWeight",
+      "type": "bool",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistDashboardInvitationReadModel.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "ShareWaist",
+      "type": "bool",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistDashboardInvitationReadModel.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "ShareHydration",
+      "type": "bool",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistDashboardInvitationReadModel.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
+      "name": "ShareFasting",
+      "type": "bool",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistDashboardInvitationReadModel.cs",
+      "line": 11
+    },
+    {
+      "category": "health",
       "name": "ClientBirthDate",
       "type": "DateTime?",
       "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistInvitationReadModel.cs",
@@ -4972,6 +5014,13 @@
       "type": "ActivityLevel?",
       "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistInvitationReadModel.cs",
       "line": 19
+    },
+    {
+      "category": "health",
+      "name": "WeightChangePercent",
+      "type": "double",
+      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
+      "line": 12
     },
     {
       "category": "health",
@@ -5052,10 +5101,59 @@
     },
     {
       "category": "health",
-      "name": "WeightChangePercent",
-      "type": "double",
-      "path": "Modules/Dietologist/Application/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
+      "name": "Weight",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "Waist",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 8
+    },
+    {
+      "category": "health",
+      "name": "Hydration",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 9
+    },
+    {
+      "category": "health",
+      "name": "Fasting",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
+      "name": "NutritionGoals",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 11
+    },
+    {
+      "category": "health",
+      "name": "WeightGoal",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
       "line": 12
+    },
+    {
+      "category": "health",
+      "name": "WaistGoal",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 13
+    },
+    {
+      "category": "health",
+      "name": "HydrationGoal",
+      "type": "bool",
+      "path": "Modules/Dietologist/Contracts/Models/DietologistDashboardAccess.cs",
+      "line": 14
     },
     {
       "category": "health",
@@ -10043,6 +10141,13 @@
     },
     {
       "category": "identity",
+      "name": "IsTelegramStars",
+      "type": "bool",
+      "path": "Modules/Billing/Domain.Contracts/BillingPremiumAccessFacts.cs",
+      "line": 5
+    },
+    {
+      "category": "identity",
       "name": "ConfirmationEmailHandledAtUtc",
       "type": "DateTime?",
       "path": "Modules/Billing/Domain/Entities/BillingCancellation.cs",
@@ -11173,42 +11278,42 @@
       "name": "FoodRecognitionImageAssets",
       "type": "IQueryable<ImageAsset>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 43
+      "line": 45
     },
     {
       "category": "privateContent",
       "name": "ImageAssets",
       "type": "IQueryable<ImageAsset>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 55
+      "line": 57
     },
     {
       "category": "privateContent",
       "name": "RecipeComments",
       "type": "IQueryable<RecipeComment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 63
+      "line": 65
     },
     {
       "category": "privateContent",
       "name": "RecommendationComments",
       "type": "IQueryable<RecommendationComment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 69
+      "line": 71
     },
     {
       "category": "privateContent",
       "name": "PrivacyExportImageAsset",
       "type": "IQueryable<ImageAsset>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 98
+      "line": 100
     },
     {
       "category": "privateContent",
       "name": "PrivacyExportRecipeComment",
       "type": "IQueryable<RecipeComment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 106
+      "line": 108
     },
     {
       "category": "privateContent",

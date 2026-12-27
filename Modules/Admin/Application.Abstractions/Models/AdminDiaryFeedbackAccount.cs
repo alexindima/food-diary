@@ -9,4 +9,6 @@ public sealed record AdminDiaryFeedbackAccount(
     bool IsContactable,
     DateTime? TrialEndsAtUtc,
     DateTime? LastActiveAtUtc,
-    AdminUserDiaryActivity DiaryActivity);
+    AdminUserDiaryActivity DiaryActivity,
+    bool AlreadyRequested,
+    bool ExpiredTrialWithoutSubscription);

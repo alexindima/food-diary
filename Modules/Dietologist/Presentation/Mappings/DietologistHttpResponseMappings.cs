@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Presentation.Contracts.Responses;

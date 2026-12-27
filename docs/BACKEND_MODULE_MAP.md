@@ -327,6 +327,25 @@ in its Infrastructure and the technical consumed-assertion record/configuration
 in its PersistenceModel. Shared DbContext/migrations and unchanged auth callers
 remain with existing owners; see `docs/ai/identity-telegram-replay-persistence.md`.
 
+## Admin, client dashboards and achievements
+
+- Admin user pages use `IAdminUserPageReader` in `FoodDiary.ReadModel.Composition/Admin`.
+  Users supplies the account filter, order and projection. Billing owns subscription
+  eligibility. The count, ordered page and Premium details share one read snapshot.
+  The MCP feedback shortlist also excludes QA accounts and previous recipients
+  before limiting results. Exact email lookup reports these states separately.
+- Dietologist translates a current invitation into `DietologistDashboardAccess`.
+  Dashboard loads the allowed sections and projects explicitly shared fields.
+  After the snapshot closes, Dietologist rechecks the relationship and permissions.
+  A replacement invitation or reduced access blocks release. Successful reads
+  require a persisted access audit.
+- `Modules/Dietologist/Application/AttentionSignals` owns signal calculation,
+  commands and state interpretation. `AttentionSignalAudit` preserves the existing
+  audit actions and snooze timestamps and indexes the latest states by signal ID.
+- Gamification reads one profile for the overview. `AchievementMetricCollector`
+  uses the profile calendar for badge progress and reconciliation. Weekly statistics
+  and displayed streaks use the requested calendar.
+
 ## Dietologist recommendation templates
 
 `Modules/Dietologist/Application/RecommendationTemplates` groups template

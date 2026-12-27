@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Admin.PersistenceModel;
 using FoodDiary.Modules.Marketing.Domain.Entities.Tracking;
 using FoodDiary.Modules.WeeklyGoals.Domain.Entities;
 using FoodDiary.Modules.Wearables.Domain.Entities;
@@ -37,6 +38,7 @@ namespace FoodDiary.Infrastructure.Persistence;
 public interface ICompositionReadContext {
     IQueryable<AdminImpersonationSession> AdminImpersonationSessions { get; }
     IQueryable<AdminMcpQaAccount> AdminMcpQaAccounts { get; }
+    IQueryable<DiaryFeedbackReceipt> DiaryFeedbackReceipts { get; }
     IQueryable<FeatureTester> FeatureTesters { get; }
     IQueryable<FeatureRollout> FeatureRollouts { get; }
     IQueryable<AiUsage> AiUsages { get; }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1836,
+    "productionProjectEdges": 1840,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -13,8 +13,8 @@
     "selectorUnreferencedComponents": 119,
     "routedStandaloneComponents": 78,
     "componentsWithoutDirectSpecs": 199,
-    "criticalSymbolsWithoutTestReferences": 61,
-    "explicitDebtMarkers": 12
+    "criticalSymbolsWithoutTestReferences": 60,
+    "explicitDebtMarkers": 13
   },
   "projectDependencyViolations": [],
   "unusedProjectAllowances": [],
@@ -8665,16 +8665,6 @@
       "coveredThrough": []
     },
     {
-      "name": "GetAdminMcpDiaryFeedbackQueryHandler",
-      "role": "QueryHandler",
-      "path": "Modules/Admin/Application/Queries/GetAdminMcpDiaryFeedback/GetAdminMcpDiaryFeedbackQueryHandler.cs",
-      "line": 17,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
       "name": "GetAdminTesterQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/FeatureRollouts/Application/Queries/GetAdminTester/GetAdminTesterQueryHandler.cs",
@@ -9065,6 +9055,11 @@
       "path": "FoodDiary.JobManager/Services/JobExecutionObserver.cs",
       "line": 62,
       "marker": "SuppressMessage"
+    },
+    {
+      "path": "FoodDiary.ReadModel.Composition/Admin/AdminUserPremiumAccessReader.cs",
+      "line": 41,
+      "marker": "#pragma warning disable"
     },
     {
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",

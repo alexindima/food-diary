@@ -1,6 +1,7 @@
 using FluentValidation;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Policies;
 
-namespace FoodDiary.Modules.Dietologist.Application.Commands.SetAttentionSignalState;
+namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState;
 
 public sealed class SetAttentionSignalStateCommandValidator : AbstractValidator<SetAttentionSignalStateCommand> {
     public const int MaximumSignalIdLength = 200;
@@ -8,11 +9,9 @@ public sealed class SetAttentionSignalStateCommandValidator : AbstractValidator<
     public SetAttentionSignalStateCommandValidator() {
         RuleFor(command => command.ClientUserId).NotEmpty();
         RuleFor(command => command.SignalId).NotEmpty().MaximumLength(MaximumSignalIdLength);
-        RuleFor(command => command.Action).Must(action =>
-            string.Equals(action, "Acknowledge", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(action, "Snooze", StringComparison.OrdinalIgnoreCase));
+        RuleFor(command => command.Action).Must(AttentionSignalStatePolicy.IsSupported);
         RuleFor(command => command.SnoozedUntilUtc)
             .NotNull()
-            .When(command => string.Equals(command.Action, "Snooze", StringComparison.OrdinalIgnoreCase));
+            .When(command => AttentionSignalStatePolicy.IsSnooze(command.Action));
     }
 }

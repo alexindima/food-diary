@@ -6,14 +6,9 @@ namespace FoodDiary.Modules.Admin.Application.Abstractions.Common;
 public interface IAdminUserDiaryActivityReader {
     Task<AdminUserDiaryActivity> GetAsync(UserId userId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<UserId>> GetFeedbackCandidateIdsAsync(
-        DateTime registeredSinceUtc,
-        DateTime inactiveThroughUtc,
-        int minimumActiveDays,
-        CancellationToken cancellationToken);
+    Task<AdminDiaryFeedbackAccount?> FindFeedbackAccountAsync(
+        string email, DateTime nowUtc, CancellationToken cancellationToken);
 
-    Task<AdminDiaryFeedbackAccount?> GetFeedbackAccountAsync(UserId userId, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<AdminDiaryFeedbackAccount>> GetContactableFeedbackAccountsAsync(
-        IReadOnlyList<UserId> candidateIds, int limit, CancellationToken cancellationToken);
+    Task<IReadOnlyList<AdminDiaryFeedbackAccount>> GetFeedbackCandidatesAsync(
+        AdminDiaryFeedbackCriteria criteria, int limit, CancellationToken cancellationToken);
 }

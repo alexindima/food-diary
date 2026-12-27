@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Users.PersistenceModel;
 using Microsoft.EntityFrameworkCore;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -10,7 +11,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<UserRole> userRoles, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : IUserAdminReadRepository, IUserAdminReadModelRepository {
-    private const string LikeEscapeCharacter = "\\";
+    private static readonly Func<User, UserAdminReadModel> ToAdminReadModel = UserAdministrationQuery.Projection.Compile();
 
     public async Task<UserAdministrationStateModel?> GetAdministrationStateAsync(UserId? id, string? email, CancellationToken cancellationToken) {
         if (synchronizeTransactionAsync is not null) {
@@ -112,59 +113,9 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
         UserAdministrationFilter filter, CancellationToken cancellationToken) {
         int pageNumber = PaginationPolicy.NormalizePage(page);
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
-        IQueryable<User> filteredQuery = users.AsNoTracking().Where(user => user.Id != SystemContentOwner.Id);
-        if (filter.IncludedUserIds is { } includedUserIds) {
-            filteredQuery = filteredQuery.Where(user => includedUserIds.Contains(user.Id));
-        }
-        if (filter.RegisteredFrom is { } registeredFrom) {
-            var start = registeredFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            filteredQuery = filteredQuery.Where(user => user.CreatedOnUtc >= start);
-        }
-        if (filter.RegisteredTo is { } registeredTo) {
-            var end = registeredTo.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
-            filteredQuery = filteredQuery.Where(user => user.CreatedOnUtc <= end);
-        }
-        if (filter.LastLoginFrom is { } loginFrom) {
-            var start = loginFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            filteredQuery = filteredQuery.Where(user => user.LastLoginAtUtc >= start);
-        }
-        if (filter.LastLoginTo is { } loginTo) {
-            var end = loginTo.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
-            filteredQuery = filteredQuery.Where(user => user.LastLoginAtUtc <= end);
-        }
-        if (filter.LastActiveFrom is { } activeFrom) {
-            var start = activeFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            filteredQuery = filteredQuery.Where(user => user.Activity != null && user.Activity.LastActiveAtUtc >= start);
-        }
-        if (filter.LastActiveTo is { } activeTo) {
-            var end = activeTo.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
-            filteredQuery = filteredQuery.Where(user => user.Activity != null && user.Activity.LastActiveAtUtc <= end);
-        }
-        if (filter.EmailConfirmed is { } confirmed) {
-            filteredQuery = filteredQuery.Where(user => user.IsEmailConfirmed == confirmed);
-        }
-        if (!string.IsNullOrWhiteSpace(filter.Role)) {
-            string role = filter.Role.Trim();
-            filteredQuery = filteredQuery.Where(user => user.UserRoles.Any(membership => membership.Role.Name == role));
-        }
-
-        filteredQuery = status switch {
-            UserAccountStatusFilter.Active => filteredQuery.Where(u => u.IsActive && u.DeletedAt == null),
-            UserAccountStatusFilter.Inactive => filteredQuery.Where(u => !u.IsActive && u.DeletedAt == null),
-            UserAccountStatusFilter.Deleted => filteredQuery.Where(u => u.DeletedAt != null),
-            _ => filteredQuery,
-        };
-
-        if (!string.IsNullOrWhiteSpace(search)) {
-            string term = $"%{EscapeLikePattern(search.Trim())}%";
-            filteredQuery = filteredQuery.Where(u =>
-                (u.Email != null && EF.Functions.ILike(u.Email, term, LikeEscapeCharacter)) ||
-                EF.Functions.ILike(u.FirstName ?? string.Empty, term, LikeEscapeCharacter) ||
-                EF.Functions.ILike(u.LastName ?? string.Empty, term, LikeEscapeCharacter));
-        }
-
+        IQueryable<User> filteredQuery = UserAdministrationQuery.FilterAccounts(users.AsNoTracking(), search, status, filter);
         int total = await filteredQuery.CountAsync(cancellationToken);
-        List<UserId> pageIds = await OrderAccounts(filteredQuery, filter.Sort)
+        List<UserId> pageIds = await UserAdministrationQuery.OrderAccounts(filteredQuery, filter.Sort)
             .ThenBy(u => u.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
@@ -184,17 +135,6 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
 
         return (items, total);
     }
-
-    private static IOrderedQueryable<User> OrderAccounts(IQueryable<User> query, UserAdministrationSort sort) => sort switch {
-        UserAdministrationSort.RegisteredAscending => query.OrderBy(user => user.CreatedOnUtc),
-        UserAdministrationSort.EmailAscending => query.OrderBy(user => user.Email == null).ThenBy(user => user.Email),
-        UserAdministrationSort.EmailDescending => query.OrderBy(user => user.Email == null).ThenByDescending(user => user.Email),
-        UserAdministrationSort.LastLoginAscending => query.OrderBy(user => user.LastLoginAtUtc == null).ThenBy(user => user.LastLoginAtUtc),
-        UserAdministrationSort.LastLoginDescending => query.OrderBy(user => user.LastLoginAtUtc == null).ThenByDescending(user => user.LastLoginAtUtc),
-        UserAdministrationSort.LastActiveAscending => query.OrderBy(user => user.Activity == null).ThenBy(user => user.Activity!.LastActiveAtUtc),
-        UserAdministrationSort.LastActiveDescending => query.OrderBy(user => user.Activity == null).ThenByDescending(user => user.Activity!.LastActiveAtUtc),
-        _ => query.OrderByDescending(user => user.CreatedOnUtc),
-    };
 
     public async Task<(IReadOnlyList<UserAdminReadModel> Items, int TotalItems)> GetPagedReadModelsAsync(
         string? search,
@@ -261,65 +201,4 @@ public sealed class UserAdministrationReadRepository(DbSet<User> users, DbSet<Us
 
         return (totalUsers, activeUsers, premiumUsers, deletedUsers, [.. recentUsers.Select(ToAdminReadModel)]);
     }
-
-    private static string EscapeLikePattern(string value) {
-        return value
-            .Replace("\\", @"\\", StringComparison.Ordinal)
-            .Replace("%", "\\%", StringComparison.Ordinal)
-            .Replace("_", "\\_", StringComparison.Ordinal);
-    }
-
-    private static UserAdminReadModel ToAdminReadModel(User user) =>
-        new(
-            user.Id.Value,
-            user.Email,
-            user.HasPassword,
-            user.FirstName,
-            user.LastName,
-            user.NutritionProfile.BirthDate,
-            user.NutritionProfile.Gender,
-            user.NutritionProfile.WeightKg,
-            user.NutritionProfile.DesiredWeightKg,
-            user.NutritionProfile.DesiredWaistCm,
-            user.NutritionProfile.HeightCm,
-            user.NutritionProfile.ActivityLevel?.ToString(),
-            user.NutritionProfile.DailyCalorieTarget,
-            user.NutritionProfile.ProteinTarget,
-            user.NutritionProfile.FatTarget,
-            user.NutritionProfile.CarbTarget,
-            user.NutritionProfile.FiberTarget,
-            user.NutritionProfile.StepGoal,
-            user.NutritionProfile.WaterGoal,
-            user.NutritionProfile.HydrationGoal,
-            user.NutritionProfile.CalorieCyclingEnabled,
-            user.NutritionProfile.MondayCalories,
-            user.NutritionProfile.TuesdayCalories,
-            user.NutritionProfile.WednesdayCalories,
-            user.NutritionProfile.ThursdayCalories,
-            user.NutritionProfile.FridayCalories,
-            user.NutritionProfile.SaturdayCalories,
-            user.NutritionProfile.SundayCalories,
-            user.ProfileImage,
-            user.ProfileImageAssetId?.Value,
-            user.Preferences.DashboardLayoutJson,
-            user.Preferences.Language,
-            user.Preferences.Theme,
-            user.Preferences.UiStyle,
-            user.Preferences.PushNotificationsEnabled,
-            user.Preferences.FastingPushNotificationsEnabled,
-            user.Preferences.SocialPushNotificationsEnabled,
-            user.Preferences.FastingCheckInReminderHours,
-            user.Preferences.FastingCheckInFollowUpReminderHours,
-            user.TelegramUserId,
-            user.IsActive,
-            user.IsEmailConfirmed,
-            user.CreatedOnUtc,
-            user.DeletedAt,
-            user.LastLoginAtUtc,
-            [.. user.GetRoleNames()],
-            user.AiInputTokenLimit,
-            user.AiOutputTokenLimit,
-            user.AiConsentAcceptedAt,
-            user.MustChangePassword,
-            user.Activity == null ? null : user.Activity.LastActiveAtUtc);
 }

@@ -57,19 +57,19 @@ public partial class AdminFeatureTests {
     [Fact]
     public async Task FilteredUsers_ForwardsCriteriaAndMapsModels() {
         using var cancellation = new CancellationTokenSource();
-        IUserAdminReadModelRepository repository = Substitute.For<IUserAdminReadModelRepository>();
+        IAdminUserPageReader reader = Substitute.For<IAdminUserPageReader>();
         User user = CreateUserWithRoles("filtered@example.com", []);
         var filter = new UserAdministrationFilter(Role: "Admin", EmailConfirmed: true);
-        repository.GetFilteredPagedReadModelsAsync("filtered", 2, 10, UserAccountStatusFilter.All, filter, cancellation.Token)
-            .Returns((new[] { user.ToAdminReadModel() }, 31));
-        var handler = new GetAdminUsersQueryHandler(RequestTestSender.Create(new GetFilteredUsersForAdministrationQueryHandler(repository), new GetUserForAdministrationQueryHandler(repository), new GetUsersForAdministrationQueryHandler(repository), new GetUserAdministrationSummaryQueryHandler(repository)),
-            Substitute.For<IAdminUserDiaryActivityReader>(), EmptyPremiumReader(), TimeProvider.System);
+        reader.GetPageAsync(Arg.Is<AdminUserPageRequest>(r => r.Filter == filter && r.Page == 2 && r.Limit == 10 &&
+                string.Equals(r.Search, "filtered", StringComparison.Ordinal) && r.Status == UserAccountStatusFilter.All), cancellation.Token)
+            .Returns(new AdminUserPage([user.ToAdminReadModel()], 31, new Dictionary<UserId, AdminUserPremiumAccessReadModel>()));
+        var handler = new GetAdminUsersQueryHandler(reader, TimeProvider.System);
         Result<PagedResponse<AdminUserModel>> result = await handler.Handle(new GetAdminUsersQuery(2, 10, "filtered", UserAccountStatusFilter.All, filter), cancellation.Token);
         ResultAssert.Success(result);
         AdminUserModel actual = Assert.Single(result.Value.Data);
         Assert.Equal(user.Id.Value, actual.Id);
         Assert.Equal(31, result.Value.TotalItems);
-        await repository.Received(1).GetFilteredPagedReadModelsAsync("filtered", 2, 10, UserAccountStatusFilter.All, filter, cancellation.Token);
+        await reader.Received(1).GetPageAsync(Arg.Any<AdminUserPageRequest>(), cancellation.Token);
     }
 
     [Fact]
