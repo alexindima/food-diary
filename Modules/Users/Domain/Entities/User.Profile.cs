@@ -30,6 +30,7 @@ public sealed partial class User {
         }
 
         AiConsentAcceptedAt = null;
+        WithdrawWeeklyAnalysis(DomainTime.UtcNow);
         _privacyConsentEvents.Add(UserPrivacyConsentEvent.Create(Id,
             PrivacyConsentPurpose.AiProcessing, granted: false,
             PrivacyNoticeVersions.LegacyUnversioned, DomainTime.UtcNow));

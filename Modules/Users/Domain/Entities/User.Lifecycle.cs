@@ -17,6 +17,7 @@ public sealed partial class User {
             return;
         }
 
+        WithdrawWeeklyAnalysis(effectiveChangedAtUtc);
         ApplyAccountState(nextState);
         AdvanceSecurityVersion();
         SetModified(effectiveChangedAtUtc);
@@ -49,6 +50,7 @@ public sealed partial class User {
         DateTime normalizedDeletedAtUtc = NormalizeUtcTimestamp(deletedAtUtc, nameof(deletedAtUtc));
 
         ApplySecurityState(GetSecurityState().WithoutTransientTokens());
+        WithdrawWeeklyAnalysis(normalizedDeletedAtUtc);
         ApplyAccountState(GetAccountState().MarkDeleted(normalizedDeletedAtUtc));
         AdvanceSecurityVersion();
         RaiseDomainEvent(new UserDeletedDomainEvent(Id, normalizedDeletedAtUtc, normalizedDeletedAtUtc));

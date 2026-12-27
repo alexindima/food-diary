@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261225232644_AddLessonCategoryDefinitions";
+        public override string LastMigrationId => "20261227042128_AddWeeklyAnalysisConsent";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -5233,6 +5233,16 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.Property<long?>("TelegramUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("WeeklyAnalysisAcceptedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("WeeklyAnalysisConsentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WeeklyAnalysisNoticeVersion")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()

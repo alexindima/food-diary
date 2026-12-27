@@ -103,6 +103,7 @@ public sealed class PrivacyConsentHandlerTests {
 
     [Theory]
     [InlineData(0, null)]
+    [InlineData(4, PrivacyNoticeVersions.Current)]
     [InlineData(1, "old")]
     [InlineData(1, " ")]
     public async Task Update_InvalidPurposeOrNotice_DoesNotLoadOrWriteUser(int purpose, string? notice) {
@@ -133,6 +134,26 @@ public sealed class PrivacyConsentHandlerTests {
 
         Assert.Equal(error, ResultAssert.Failure(result));
         await users.DidNotReceiveWithAnyArgs().UpdateUserAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task WeeklyConsent_RequiresPrerequisitesAndRepeatedGrantKeepsTheSameIdentity() {
+        var user = User.Create("weekly@example.test", "hash");
+        IUserContextService users = Substitute.For<IUserContextService>();
+        users.GetAccessibleUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(user));
+        var handler = new UpdatePrivacyConsentCommandHandler(users, new ConsentClock());
+        var request = new UpdatePrivacyConsentCommand(user.Id.Value, (int)PrivacyConsentPurpose.WeeklyNutritionAnalysis,
+            Granted: true, PrivacyNoticeVersions.WeeklyNutritionAnalysis);
+
+        Assert.Equal("Privacy.WeeklyAnalysisConsentRequired", ResultAssert.Failure(await handler.Handle(request, CancellationToken.None)).Code);
+        user.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, Now);
+        user.RecordPrivacyConsent(PrivacyConsentPurpose.AiProcessing, granted: true, PrivacyNoticeVersions.Current, Now);
+        ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+        Guid? consent = user.WeeklyAnalysisConsentId;
+        ResultAssert.Success(await handler.Handle(request, CancellationToken.None));
+        Assert.NotNull(consent);
+        Assert.Equal(consent, user.WeeklyAnalysisConsentId);
+        await users.Received(1).UpdateUserAsync(user, CancellationToken.None);
     }
 
     [ExcludeFromCodeCoverage]

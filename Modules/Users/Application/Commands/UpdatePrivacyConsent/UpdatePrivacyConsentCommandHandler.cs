@@ -12,16 +12,27 @@ namespace FoodDiary.Modules.Users.Application.Commands.UpdatePrivacyConsent;
 public sealed class UpdatePrivacyConsentCommandHandler(IUserContextService users, TimeProvider clock)
     : ICommandHandler<UpdatePrivacyConsentCommand, Result> {
     public async Task<Result> Handle(UpdatePrivacyConsentCommand command, CancellationToken cancellationToken) {
-        if (!Enum.IsDefined((PrivacyConsentPurpose)command.Purpose)
+        var purpose = (PrivacyConsentPurpose)command.Purpose;
+        if (!Enum.IsDefined(purpose)
             || string.IsNullOrWhiteSpace(command.NoticeVersion) || command.NoticeVersion.Length > 64
-            || (command.Granted && !string.Equals(command.NoticeVersion, PrivacyNoticeVersions.Current, StringComparison.Ordinal))) {
+            || (command.Granted && !string.Equals(command.NoticeVersion, PrivacyNoticeVersions.ForPurpose(purpose), StringComparison.Ordinal))) {
             return Result.Failure(new Error("Privacy.InvalidNotice", "Review the current privacy notice before saving your choice.", ErrorKind.Validation));
         }
         Result<UserId> id = await CurrentUserAccessResolver.ResolveAsync(command.UserId, users, cancellationToken);
         if (id.IsFailure) { return Result.Failure(id.Error); }
         Result<User> user = await users.GetAccessibleUserAsync(id.Value, cancellationToken);
         if (user.IsFailure) { return Result.Failure(user.Error); }
-        user.Value.RecordPrivacyConsent((PrivacyConsentPurpose)command.Purpose, command.Granted, command.NoticeVersion, clock.GetUtcNow().UtcDateTime);
+        if (purpose == PrivacyConsentPurpose.WeeklyNutritionAnalysis && command.Granted) {
+            if (!user.Value.CanEnableWeeklyAnalysis()) {
+                return Result.Failure(new Error("Privacy.WeeklyAnalysisConsentRequired",
+                    "Enable health tracking and AI processing before weekly analysis.", ErrorKind.Validation));
+            }
+            if (user.Value.WeeklyAnalysisConsentId.HasValue &&
+                string.Equals(user.Value.WeeklyAnalysisNoticeVersion, command.NoticeVersion, StringComparison.Ordinal)) {
+                return Result.Success();
+            }
+        }
+        user.Value.RecordPrivacyConsent(purpose, command.Granted, command.NoticeVersion, clock.GetUtcNow().UtcDateTime);
         await users.UpdateUserAsync(user.Value, cancellationToken);
         return Result.Success();
     }
