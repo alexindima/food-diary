@@ -100,8 +100,10 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
 
     private async Task<FoodRecognitionClaim?> ClaimCoreAsync(AiDbContext context, CancellationToken cancellationToken) {
         // Persist Running before any provider call. SKIP LOCKED permits independent worker replicas.
-        List<FoodRecognitionJob> jobs = await context.Set<FoodRecognitionJob>().FromSqlRaw(
-            """SELECT * FROM "FoodRecognitionJobs" WHERE "Status" = 'Queued' ORDER BY "CreatedOnUtc" LIMIT 1 FOR UPDATE SKIP LOCKED""")
+        // Expired work must not be dispatched between maintenance passes.
+        DateTime cutoff = QueueCutoff(timeProvider.GetUtcNow().UtcDateTime);
+        List<FoodRecognitionJob> jobs = await context.Set<FoodRecognitionJob>().FromSql(
+            $"""SELECT * FROM "FoodRecognitionJobs" WHERE "Status" = 'Queued' AND "CreatedOnUtc" >= {cutoff} ORDER BY "CreatedOnUtc", "Id" LIMIT 1 FOR UPDATE SKIP LOCKED""")
             .ToListAsync(cancellationToken);
         FoodRecognitionJob? job = jobs.FirstOrDefault();
         if (job is null) {
@@ -118,6 +120,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         return claim;
     }
 
+    private static DateTime QueueCutoff(DateTime nowUtc) => nowUtc.AddDays(-1);
     private static DateTime CheckpointCutoff(DateTime nowUtc) => nowUtc.AddMinutes(-5);
 
     private static IQueryable<FoodRecognitionJob> RunningClaim(AiDbContext context, FoodRecognitionClaim claim, DateTime nowUtc) {
@@ -171,7 +174,7 @@ public sealed class FoodRecognitionJobStore(DbContextOptions<AiDbContext> option
         await using IAsyncDisposable contextDisposal = context;
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
         DateTime interrupted = CheckpointCutoff(now);
-        DateTime queued = now.AddDays(-1);
+        DateTime queued = QueueCutoff(now);
         DateTime retention = now.AddDays(-7);
         string interruptedStatus = FoodRecognitionLifecycle.Encode(FoodRecognitionLifecycle.Next(
             FoodRecognitionStatus.Running, FoodRecognitionAction.Interrupt)!.Value);

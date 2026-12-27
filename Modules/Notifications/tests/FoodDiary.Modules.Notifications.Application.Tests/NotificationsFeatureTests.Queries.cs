@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -17,6 +18,20 @@ namespace FoodDiary.Modules.Notifications.Application.Tests;
 public partial class NotificationsFeatureTests {
 
     [Fact]
+    public async Task GetUnreadCount_WhenContextHasDifferentOwner_DoesNotReadFeed() {
+        INotificationUserContextService contexts = Substitute.For<INotificationUserContextService>();
+        contexts.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new NotificationUserContext(UserId.New(), HasPassword: false, Language: "en")));
+        INotificationReadModelRepository repository = Substitute.For<INotificationReadModelRepository>();
+        var handler = new GetUnreadCountQueryHandler(repository, contexts);
+
+        Result<int> result = await handler.Handle(new GetUnreadCountQuery(Guid.NewGuid()), CancellationToken.None);
+
+        ResultAssert.Failure(result, "Authentication.InvalidToken");
+        Assert.Empty(repository.ReceivedCalls());
+    }
+
+    [Fact]
     public async Task GetUnreadCount_ReturnsCount() {
         var userId = UserId.New();
         var repo = new InMemoryNotificationRepository();
@@ -25,8 +40,7 @@ public partial class NotificationsFeatureTests {
 
         var handler = new GetUnreadCountQueryHandler(
             repo,
-            CreateNotificationUserContextService(CreateUser(userId)),
-            CreateNotificationUserAccessService(CreateUser(userId)));
+            CreateNotificationUserContextService(CreateUser(userId)));
         Result<int> result = await handler.Handle(
             new GetUnreadCountQuery(userId.Value),
             CancellationToken.None);
@@ -39,8 +53,7 @@ public partial class NotificationsFeatureTests {
     public async Task GetUnreadCount_WithNullUserId_ReturnsInvalidToken() {
         var handler = new GetUnreadCountQueryHandler(
             new InMemoryNotificationRepository(),
-            CreateNotificationUserContextService(CreateUser()),
-            CreateNotificationUserAccessService(CreateUser()));
+            CreateNotificationUserContextService(CreateUser()));
 
         Result<int> result = await handler.Handle(new GetUnreadCountQuery(UserId: null), CancellationToken.None);
 
@@ -57,8 +70,7 @@ public partial class NotificationsFeatureTests {
         repo.Seed(Notification.Create(userId, NotificationTypes.FastingCompleted, "{}"));
         var handler = new GetUnreadCountQueryHandler(
             repo,
-            CreateNotificationUserContextService(user),
-            CreateNotificationUserAccessService(user));
+            CreateNotificationUserContextService(user));
 
         Result<int> result = await handler.Handle(
             new GetUnreadCountQuery(userId.Value),
@@ -75,8 +87,7 @@ public partial class NotificationsFeatureTests {
         repo.Seed(Notification.Create(userId, "info", "{}"));
         var handler = new GetUnreadCountQueryHandler(
             repo,
-            CreateNotificationUserContextService(CreateDeletedUser(userId)),
-            CreateNotificationUserAccessService(CreateDeletedUser(userId)));
+            CreateNotificationUserContextService(CreateDeletedUser(userId)));
 
         Result<int> result = await handler.Handle(
             new GetUnreadCountQuery(userId.Value),
@@ -104,8 +115,7 @@ public partial class NotificationsFeatureTests {
     public async Task GetNotifications_WithEmptyUserId_ReturnsInvalidToken() {
         var handler = new GetNotificationsQueryHandler(
             CreateNotificationUserContextService(CreateUser()),
-            new InMemoryNotificationRepository(), new RecordingNotificationTextRenderer(),
-            CreateNotificationUserAccessService(CreateUser()));
+            new InMemoryNotificationRepository(), new RecordingNotificationTextRenderer());
 
         Result<IReadOnlyList<NotificationModel>> result = await handler.Handle(new GetNotificationsQuery(Guid.Empty), CancellationToken.None);
 
@@ -118,8 +128,7 @@ public partial class NotificationsFeatureTests {
         var userId = UserId.New();
         var handler = new GetNotificationsQueryHandler(
             CreateNotificationUserContextService(CreateDeletedUser(userId)),
-            new InMemoryNotificationRepository(), new RecordingNotificationTextRenderer(),
-            CreateNotificationUserAccessService(CreateDeletedUser(userId)));
+            new InMemoryNotificationRepository(), new RecordingNotificationTextRenderer());
 
         Result<IReadOnlyList<NotificationModel>> result = await handler.Handle(new GetNotificationsQuery(userId.Value), CancellationToken.None);
 
@@ -128,7 +137,7 @@ public partial class NotificationsFeatureTests {
     }
 
     [Fact]
-    public async Task GetNotifications_WhenContextFailsAfterAccessCheck_ReturnsFailure() {
+    public async Task GetNotifications_WhenAccessibleContextFails_ReturnsFailure() {
         var userId = UserId.New();
         INotificationUserContextService contextService = Substitute.For<INotificationUserContextService>();
         contextService
@@ -136,8 +145,7 @@ public partial class NotificationsFeatureTests {
             .Returns(Task.FromResult(Result.Failure<NotificationUserContext>(AuthenticationErrors.InvalidToken)));
         var handler = new GetNotificationsQueryHandler(
             contextService,
-            new InMemoryNotificationRepository(), new RecordingNotificationTextRenderer(),
-            CreateNotificationUserAccessService(CreateUser(userId)));
+            new InMemoryNotificationRepository(), new RecordingNotificationTextRenderer());
 
         Result<IReadOnlyList<NotificationModel>> result = await handler.Handle(new GetNotificationsQuery(userId.Value), CancellationToken.None);
 
@@ -154,8 +162,7 @@ public partial class NotificationsFeatureTests {
         var renderer = new RecordingNotificationTextRenderer();
         var handler = new GetNotificationsQueryHandler(
             CreateNotificationUserContextService(user),
-            repo, renderer,
-            CreateNotificationUserAccessService(user));
+            repo, renderer);
 
         Result<IReadOnlyList<NotificationModel>> result = await handler.Handle(new GetNotificationsQuery(user.Id.Value), CancellationToken.None);
 
@@ -166,7 +173,7 @@ public partial class NotificationsFeatureTests {
     }
 
     [Fact]
-    public async Task GetUnreadCount_WhenContextFailsAfterAccessCheck_ReturnsFailure() {
+    public async Task GetUnreadCount_WhenAccessibleContextFails_ReturnsFailure() {
         var userId = UserId.New();
         INotificationUserContextService contextService = Substitute.For<INotificationUserContextService>();
         contextService
@@ -174,8 +181,7 @@ public partial class NotificationsFeatureTests {
             .Returns(Task.FromResult(Result.Failure<NotificationUserContext>(AuthenticationErrors.InvalidToken)));
         var handler = new GetUnreadCountQueryHandler(
             new InMemoryNotificationRepository(),
-            contextService,
-            CreateNotificationUserAccessService(CreateUser(userId)));
+            contextService);
 
         Result<int> result = await handler.Handle(new GetUnreadCountQuery(userId.Value), CancellationToken.None);
 

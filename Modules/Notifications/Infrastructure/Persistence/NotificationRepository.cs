@@ -3,12 +3,13 @@ using FoodDiary.Modules.Notifications.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Domain.Entities;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 
-public sealed class NotificationRepository(DbSet<Notification> notifications, TimeProvider timeProvider) : INotificationRepository {
+public sealed class NotificationRepository(DbSet<Notification> notifications, TimeProvider timeProvider) : INotificationRepository, IPersonalReminderHistory {
     public async Task<IReadOnlyList<Notification>> GetByUserAsync(
         UserId userId, int limit = 50, CancellationToken cancellationToken = default) {
         return await notifications
@@ -58,6 +59,25 @@ public sealed class NotificationRepository(DbSet<Notification> notifications, Ti
     public Task UpdateAsync(Notification notification, CancellationToken cancellationToken = default) {
         notifications.Update(notification);
         return Task.CompletedTask;
+    }
+
+    public async Task<IReadOnlySet<PersonalReminderKey>> GetExistingAsync(
+        IReadOnlyCollection<PersonalReminderKey> candidates, CancellationToken cancellationToken) {
+        if (candidates.Count == 0) {
+            return new HashSet<PersonalReminderKey>();
+        }
+
+        UserId[] users = [.. candidates.Select(key => key.UserId).Distinct()];
+        string[] periods = [.. candidates.Select(key => key.ReferenceId).Distinct(StringComparer.Ordinal)];
+        // A page may span several local dates. Match the complete key after the bounded SQL projection.
+        HashSet<PersonalReminderKey> existing = await notifications.AsNoTracking()
+            .Where(row => Enumerable.Contains(users, row.UserId) &&
+                (row.Type == NotificationTypes.MealReminder || row.Type == NotificationTypes.WeightReminder) &&
+                row.ReferenceId != null && Enumerable.Contains(periods, row.ReferenceId))
+            .Select(row => new PersonalReminderKey(row.UserId, row.Type, row.ReferenceId!))
+            .ToHashSetAsync(cancellationToken);
+        existing.IntersectWith(candidates);
+        return existing;
     }
 
     public async Task<bool> ExistsAsync(

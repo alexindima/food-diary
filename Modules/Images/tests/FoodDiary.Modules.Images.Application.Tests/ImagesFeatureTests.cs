@@ -559,6 +559,61 @@ public partial class ImagesFeatureTests {
             outbox.Deletions);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(10)]
+    public async Task ImageAssetCleanupService_BatchesReadsAndRetainsSharedAssetsAsync(int count) {
+        var owner = UserId.New();
+        var repository = new FakeImageAssetRepository();
+        var outbox = new FakeImageObjectDeletionOutbox();
+        var service = new ImageAssetCleanupService(repository, outbox);
+        var assets = new List<ImageAsset>();
+        for (int index = 0; index <= count; index++) {
+            string fileName = FormattableString.Invariant($"{index}.jpg");
+            var asset = ImageAsset.Create(owner, $"images/{fileName}", $"https://cdn.example/{fileName}");
+            asset.Confirm();
+            assets.Add(await repository.AddAsync(asset, CancellationToken.None));
+        }
+        repository.InUseIds.Add(assets[0].Id);
+
+        await service.DeleteUnusedAsync(
+            [.. assets.Select(asset => asset.Id), assets[1].Id, ImageAssetId.Empty, ImageAssetId.New()], CancellationToken.None);
+
+        Assert.Equal(1, repository.AssetReads);
+        Assert.Equal(1, repository.UsageReads);
+        Assert.Equal(1, repository.Count);
+        Assert.Same(assets[0], await repository.GetByIdAsync(assets[0].Id, CancellationToken.None));
+        Assert.Equal(assets.Skip(1).Select(asset => asset.ObjectKey).Order(StringComparer.Ordinal), outbox.ObjectKeys.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task ImageAssetAccessService_PreparedImagesAreOwnerBoundAndRecheckedAtAdmissionAsync() {
+        var owner = UserId.New();
+        var repository = new FakeImageAssetRepository();
+        var service = new ImageAssetAccessService(repository);
+        var first = ImageAsset.Create(owner, "images/first.jpg", "https://cdn.example/first.jpg");
+        var other = ImageAsset.Create(UserId.New(), "images/other.jpg", "https://cdn.example/other.jpg");
+        first.Confirm();
+        other.Confirm();
+        var pending = ImageAsset.Create(owner, "images/next.jpg", "https://cdn.example/next.jpg");
+        await repository.AddAsync(first, CancellationToken.None);
+        await repository.AddAsync(other, CancellationToken.None);
+        await repository.AddAsync(pending, CancellationToken.None);
+
+        IImageAssetAccessService draft = await service.PrepareBatchAsync(
+            [first.Id, other.Id, pending.Id, first.Id], owner, CancellationToken.None);
+
+        Assert.Equal(first.Url, (await draft.ResolveOptionalAsync(first.Id, owner, CancellationToken.None)).Value?.Url);
+        Assert.True((await draft.ResolveOptionalAsync(first.Id, other.UserId, CancellationToken.None)).IsFailure);
+        Assert.True((await draft.ResolveOptionalAsync(other.Id, owner, CancellationToken.None)).IsFailure);
+        Assert.True((await draft.ResolveOptionalAsync(pending.Id, owner, CancellationToken.None)).IsFailure);
+        Assert.Equal(1, repository.AccessReads);
+        await repository.DeleteAsync(first, CancellationToken.None);
+        IImageAssetAccessService admission = await service.PrepareBatchAsync([first.Id], owner, CancellationToken.None);
+        Assert.True((await admission.ResolveOptionalAsync(first.Id, owner, CancellationToken.None)).IsFailure);
+        Assert.Equal(2, repository.AccessReads);
+    }
+
     [Fact]
     public async Task ImageAssetCleanupService_DeleteIfUnused_RemovesAllPrivateStorageVariantsAsync() {
         var repository = new FakeImageAssetRepository();
@@ -785,6 +840,30 @@ public partial class ImagesFeatureTests {
         public Task<ImageAsset> AddAsync(ImageAsset asset, CancellationToken cancellationToken = default) {
             _assets[asset.Id] = asset;
             return Task.FromResult(asset);
+        }
+
+        public int AccessReads { get; private set; }
+        public int AssetReads { get; private set; }
+        public int UsageReads { get; private set; }
+
+        public Task<IReadOnlyList<ImageAssetAccessRow>> GetOwnedAccessRowsAsync(
+            ImageAssetId[] ids, UserId userId, CancellationToken cancellationToken = default) {
+            AccessReads++;
+            return Task.FromResult<IReadOnlyList<ImageAssetAccessRow>>([.. _assets.Values
+                .Where(asset => asset.UserId == userId && ids.Contains(asset.Id))
+                .Select(asset => new ImageAssetAccessRow(asset.Id, asset.Url, asset.IsPrivate, asset.IsConfirmed))]);
+        }
+
+        public Task<IReadOnlyList<ImageAsset>> GetByIdsAsync(
+            ImageAssetId[] ids, CancellationToken cancellationToken = default) {
+            AssetReads++;
+            return Task.FromResult<IReadOnlyList<ImageAsset>>([.. _assets.Values.Where(asset => ids.Contains(asset.Id))]);
+        }
+
+        public Task<IReadOnlySet<ImageAssetId>> GetInUseIdsAsync(
+            ImageAssetId[] ids, CancellationToken cancellationToken = default) {
+            UsageReads++;
+            return Task.FromResult<IReadOnlySet<ImageAssetId>>(ids.Intersect(InUseIds).ToHashSet());
         }
 
         public Task<ImageAsset?> GetByIdAsync(ImageAssetId id, CancellationToken cancellationToken = default) {

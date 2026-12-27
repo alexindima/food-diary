@@ -6,6 +6,7 @@ using FoodDiary.Domain.Primitives;
 using FoodDiary.Email.Infrastructure;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
@@ -301,6 +302,8 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
         services.AddSingleton(Substitute.For<ICurrentUserAccessService>());
         services.AddSingleton(Substitute.For<IUserLanguageReadService>());
         IImageAssetAccessService imageAccess = Substitute.For<IImageAssetAccessService>();
+        imageAccess.PrepareBatchAsync(Arg.Any<IReadOnlyCollection<ImageAssetId>>(), Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(imageAccess);
         imageAccess.ResolveOptionalAsync(assetId: null, Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success<ImageAssetReadModel?>(value: null));
         foreach (ImageAsset asset in privateAssets ?? []) {

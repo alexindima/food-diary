@@ -26,6 +26,23 @@ public sealed class ImageAssetCleanupService(
         return await DeleteIfUnusedAsync(asset, cancellationToken);
     }
 
+    public async Task DeleteUnusedAsync(IReadOnlyCollection<ImageAssetId> ids, CancellationToken cancellationToken = default) {
+        ImageAssetId[] candidates = [.. ids.Where(id => id != ImageAssetId.Empty).Distinct()];
+        if (candidates.Length == 0) {
+            return;
+        }
+
+        // The caller has flushed detached references. Keep the original owner concurrency tokens
+        // and let ImagesDbContext acquire its ordered asset locks at the coordinated save.
+        IReadOnlyList<ImageAsset> assets = await imageAssetRepository.GetByIdsAsync(candidates, cancellationToken);
+        IReadOnlySet<ImageAssetId> inUse = await imageAssetRepository.GetInUseIdsAsync(candidates, cancellationToken);
+        foreach (ImageAsset asset in assets) {
+            if (!inUse.Contains(asset.Id)) {
+                await StageDeleteAsync(asset, cancellationToken);
+            }
+        }
+    }
+
     private async Task<DeleteImageAssetResult> DeleteIfUnusedAsync(ImageAsset? asset, CancellationToken cancellationToken) {
         if (asset is null) {
             return new DeleteImageAssetResult.Refused("not_found");
@@ -36,9 +53,13 @@ public sealed class ImageAssetCleanupService(
             return new DeleteImageAssetResult.Refused("in_use");
         }
 
+        await StageDeleteAsync(asset, cancellationToken);
+        return DeleteImageAssetResult.Success;
+    }
+
+    private async Task StageDeleteAsync(ImageAsset asset, CancellationToken cancellationToken) {
         await imageObjectDeletionOutbox.EnqueueAssetObjectsAsync(
             ObjectStorageKey.FromStoredValue(asset.ObjectKey), asset.IsConfirmed, asset.IsPrivate, cancellationToken);
         await imageAssetRepository.DeleteAsync(asset, cancellationToken);
-        return DeleteImageAssetResult.Success;
     }
 }

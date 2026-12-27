@@ -72,7 +72,7 @@ public sealed class UpdateRecipeCommandHandler(
             }
         }
 
-        Result<IReadOnlyList<RecipeImage>?> gallery = await RecipeImageAssetResolver.ResolveGalleryAsync(command.ImageAssetIds, values.UserId, imageAssetAccessService, cancellationToken);
+        Result<IReadOnlyList<RecipeImage>?> gallery = await RecipeImageAssetResolver.ResolveGalleryAsync(command.ImageAssetIds, values.UserId, values.Images, cancellationToken);
         if (gallery.IsFailure) { return Result.Failure<RecipeModel>(gallery.Error); }
 
         if (command.ApprovedPublication is null && publicationQueue is not null &&
@@ -105,9 +105,7 @@ public sealed class UpdateRecipeCommandHandler(
         detached.ExceptWith(RecipeImageReferences.Collect(updated));
         if (detached.Count > 0) {
             await transactionRunner.FlushImageReferencesAsync(cancellationToken);
-            foreach (ImageAssetId id in detached) {
-                await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
-            }
+            await imageAssetCleanupService.DeleteUnusedAsync(detached, cancellationToken);
         }
         return Result.Success(updated.ToModel(usageCount: 0, isOwnedByCurrentUser: true));
     }
@@ -125,7 +123,9 @@ public sealed class UpdateRecipeCommandHandler(
             // A proposed recipe starts as a fresh aggregate. Keep the exact draft the author saw.
             IReadOnlyList<RecipeStepInput> retained = (existing ?? RecipePublicationDraft.Capture(values.Recipe)).Change.Steps ?? [];
             command = command with { Steps = retained };
-            values = values with { Command = command };
+            IImageAssetAccessService retainedImages = await RecipeImageAssetResolver.PrepareAsync(
+                imageAssetAccessService, values.UserId, cover: null, gallery: null, retained, cancellationToken);
+            values = values with { Command = command, Images = retainedImages };
         }
         Result applied = await ApplyChangesAsync(proposed, command, values with { Visibility = Visibility.Public }, gallery, cancellationToken);
         if (applied.IsFailure) {
@@ -166,7 +166,7 @@ public sealed class UpdateRecipeCommandHandler(
             recipe.ToModel(usageCount: 0, isOwnedByCurrentUser: true), state));
     }
 
-    private async Task<Result> ApplyChangesAsync(
+    private static async Task<Result> ApplyChangesAsync(
         Recipe recipe,
         UpdateRecipeCommand command,
         UpdateRecipeValues values,
@@ -185,7 +185,7 @@ public sealed class UpdateRecipeCommandHandler(
         Result stepsResult = command.Steps is null
             ? Result.Success()
             : await RecipeStepAppender.ReplaceAsync(
-                recipe, values.Steps, values.UserId, imageAssetAccessService, cancellationToken);
+                recipe, values.Steps, values.UserId, values.Images, cancellationToken);
         if (stepsResult.IsFailure) {
             return stepsResult;
         }

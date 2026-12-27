@@ -24,7 +24,7 @@ namespace FoodDiary.Modules.Statistics.Application.Queries.GetStatisticsSummary;
 
 public sealed class GetStatisticsSummaryQueryHandler(
     ISender sender, ICurrentUserAccessService currentUserAccessService, IReadSnapshotExecutor snapshots,
-    IUserDashboardProfileReadService profiles)
+    IUserDiaryGoalsReadService reportGoals)
     : IQueryHandler<GetStatisticsSummaryQuery, Result<StatisticsSummaryModel>> {
     private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
 
@@ -112,8 +112,8 @@ public sealed class GetStatisticsSummaryQueryHandler(
         UserId userId, StatisticsInstantPeriod period, string zoneId,
         IReadOnlyList<MealNutritionStatisticsBucket> buckets, CancellationToken cancellationToken) {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
-        Result<UserDashboardProfileModel> profile = await profiles.GetDashboardProfileAsync(
-            userId, cancellationToken, LocalCalendar.DateAt(period.From, zone), LocalCalendar.DateAt(period.To, zone));
+        Result<UserReportGoalsModel> profile = await reportGoals.GetReportGoalsAsync(
+            userId, LocalCalendar.DateAt(period.From, zone), LocalCalendar.DateAt(period.To, zone), cancellationToken);
         if (profile.IsFailure) {
             return Result.Failure<IReadOnlyList<StatisticsDayModel>>(profile.Error);
         }

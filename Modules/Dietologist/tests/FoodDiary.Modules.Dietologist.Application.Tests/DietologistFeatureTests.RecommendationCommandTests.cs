@@ -305,7 +305,7 @@ public partial class DietologistFeatureTests {
         var handler = new RecommendationCreatedEventHandler(
             new NotificationClientRefreshService(notifRepo, pusher, CreateRefreshContext()),
             new InMemoryNotificationWriter(notifRepo, new FakeWebPushNotificationSender()),
-            userRepo,
+            new RecommendationAuthorLabels(userRepo),
             new ImmediatePostCommitActionQueue());
         var domainEvent = new RecommendationCreatedDomainEvent(recId, dietologistId, clientId);
 
@@ -329,7 +329,7 @@ public partial class DietologistFeatureTests {
         var handler = new RecommendationCreatedEventHandler(
             new NotificationClientRefreshService(notifRepo, pusher, CreateRefreshContext()),
             new InMemoryNotificationWriter(notifRepo, new FakeWebPushNotificationSender()),
-            new InMemoryUserRepository(),
+            new RecommendationAuthorLabels(new InMemoryUserRepository()),
             new ImmediatePostCommitActionQueue());
         var domainEvent = new RecommendationCreatedDomainEvent(recId, dietologistId, clientId);
 

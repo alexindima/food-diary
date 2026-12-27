@@ -1,7 +1,6 @@
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Statistics.Application.Models;
 using FoodDiary.Modules.Statistics.Application.Queries.GetDiaryStatistics;
-using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -20,7 +19,7 @@ public sealed partial class DiaryStatisticsQueryTests {
         goals.GetDiaryGoalsAsync(owner, new DateOnly(2026, 3, 4), new DateOnly(2026, 3, 10), Arg.Any<CancellationToken>())
             .Returns(Result.Failure<UserDiaryGoalsModel>(failure));
         ISender sender = Substitute.For<ISender>();
-        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), calendars, goals, sender, new Clock(), new TestReadSnapshot());
+        var handler = new GetDiaryStatisticsQueryHandler(calendars, goals, sender, new Clock(), new TestReadSnapshot());
 
         Result<DiaryStatisticsSummaryModel> result = await handler.Handle(new GetDiaryStatisticsQuery(owner.Value, 7), CancellationToken.None);
 

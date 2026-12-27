@@ -5,6 +5,12 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Images.Application.Abstractions.Common;
 
 public interface IImageAssetWriteRepository {
+    Task<IReadOnlyList<ImageAsset>> GetByIdsAsync(
+        ImageAssetId[] ids, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlySet<ImageAssetId>> GetInUseIdsAsync(
+        ImageAssetId[] ids, CancellationToken cancellationToken = default);
+
     Task<ImageAsset?> GetByIdAsync(ImageAssetId id, CancellationToken cancellationToken = default);
 
     Task<ImageAsset?> GetOwnedByIdAsync(ImageAssetId id, UserId userId, CancellationToken cancellationToken = default);

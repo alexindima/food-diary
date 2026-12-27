@@ -709,6 +709,9 @@ public sealed class WebPushNotificationSenderTests {
         public Task<WebPushSubscription?> GetByEndpointAsync(string endpoint, bool asTracking = false, CancellationToken cancellationToken = default) =>
             Task.FromResult<WebPushSubscription?>(null);
 
+        public Task<bool> HasActiveAsync(UserId userId, DateTime utcNow, CancellationToken cancellationToken) =>
+            Task.FromResult((subscriptions ?? []).Any(s => s.UserId == userId && (s.ExpirationTimeUtc is null || s.ExpirationTimeUtc > utcNow)));
+
         public Task<IReadOnlyList<WebPushSubscription>> GetByUserAsync(UserId userId, CancellationToken cancellationToken = default) {
             GetByUserCalls++;
             return Task.FromResult<IReadOnlyList<WebPushSubscription>>(subscriptions?.ToList() ?? []);

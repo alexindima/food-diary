@@ -33,12 +33,14 @@ internal sealed class DashboardMealsReadService(ICompositionReadContext context,
         DateTime normalizedTo = NormalizeUtcInstant(dateTo);
         IQueryable<DashboardMealProjection> filteredMeals = CreateFilteredMealsQuery(userId, normalizedFrom, normalizedTo);
 
-        int totalItems = await filteredMeals.CountAsync(cancellationToken);
         List<DashboardMealProjection> meals = await filteredMeals
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
+        int totalItems = pageNumber == 1 && meals.Count < pageSize
+            ? meals.Count
+            : await filteredMeals.CountAsync(cancellationToken);
         if (meals.Count == 0) {
             return Result.Success(new DashboardMealsReadModel([], pageNumber, pageSize, 0, totalItems));
         }

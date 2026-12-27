@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -27,6 +28,11 @@ public interface IDietologistInvitationReadModelRepository {
     Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
         UserId clientUserId,
         UserId dietologistUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>> GetActivePermissionsAsync(
+        UserId dietologistUserId,
+        IReadOnlyCollection<UserId> clientIds,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(

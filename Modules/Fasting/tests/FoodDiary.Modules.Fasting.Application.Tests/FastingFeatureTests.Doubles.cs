@@ -93,8 +93,10 @@ public partial class FastingFeatureTests {
         }
 
         public Task<FastingOccurrence?> GetByIdAsync(FastingOccurrenceId id, bool asTracking = false, CancellationToken ct = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<FastingActiveOccurrenceModel>>(StoredOccurrences.Where(x => x.Status == FastingOccurrenceStatus.Active).Select(x => new FastingActiveOccurrenceModel(x, 12, 20)).ToList());
+        public Task<FastingNotificationPage> GetNotificationPageAsync(
+            DateTime nowUtc, FastingNotificationCursor? after, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult(new FastingNotificationPage(
+                [.. StoredOccurrences.Where(x => x.Status == FastingOccurrenceStatus.Active).Select(x => new FastingActiveOccurrenceModel(x, 12, 20))], Next: null));
         public Task<IReadOnlyList<FastingOccurrence>> GetByPlanAsync(FastingPlanId planId, bool includeCompleted = true, CancellationToken ct = default) {
             IReadOnlyList<FastingOccurrence> occurrences = StoredOccurrences
                 .Where(x => x.PlanId == planId)
@@ -203,8 +205,10 @@ public partial class FastingFeatureTests {
         public Task<FastingOccurrence?> GetByIdAsync(FastingOccurrenceId id, bool asTracking = false, CancellationToken ct = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<FastingActiveOccurrenceModel>>(StoredOccurrences.ConvertAll(x => new FastingActiveOccurrenceModel(x, 12, 20)));
+        public Task<FastingNotificationPage> GetNotificationPageAsync(
+            DateTime nowUtc, FastingNotificationCursor? after, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult(new FastingNotificationPage(
+                [.. StoredOccurrences.Where(x => x.Status == FastingOccurrenceStatus.Active).Select(x => new FastingActiveOccurrenceModel(x, 12, 20))], Next: null));
 
         public Task<IReadOnlyList<FastingOccurrence>> GetByPlanAsync(FastingPlanId planId, bool includeCompleted = true, CancellationToken ct = default) =>
             throw new NotSupportedException();

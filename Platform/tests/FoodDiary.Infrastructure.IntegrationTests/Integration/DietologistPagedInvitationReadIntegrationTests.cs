@@ -1,4 +1,6 @@
 using System.Data.Common;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -54,6 +56,41 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
         coach.Deactivate();
         await writer.SaveChangesAsync();
         Assert.Null(await repository.GetActiveDashboardInvitationAsync(client.Id, coach.Id));
+        Assert.Empty(reader.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
+    public async Task BulkPermissions_OneNarrowReadExcludesRevokedConsentAndUnrelatedClientsAsync() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var coach = User.Create("bulk-coach@example.test", "hash");
+        var other = User.Create("bulk-other@example.test", "hash");
+        writer.AddRange(coach, other);
+        User[] clients = [.. Enumerable.Range(0, 101).Select(index =>
+            User.Create(FormattableString.Invariant($"bulk-{index}@example.test"), "hash"))];
+        foreach (User client in clients) {
+            client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+            var invitation = DietologistInvitation.Create(client.Id, coach.Email!, "fixture", DateTime.UtcNow.AddDays(7),
+                new DietologistPermissions(ShareMeals: false, ShareFasting: false));
+            invitation.Accept(client == clients[0] ? other.Id : coach.Id);
+            writer.AddRange(client, invitation);
+        }
+        clients[1].RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: false, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        await writer.SaveChangesAsync();
+
+        var capture = new DashboardFieldCountInterceptor();
+        await using var reader = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(writer.Database.GetConnectionString()).AddInterceptors(capture).Options);
+        var repository = new DietologistInvitationReadService(reader);
+        IReadOnlyDictionary<UserId, DietologistPermissionsReadModel> permissions = await repository.GetActivePermissionsAsync(
+            coach.Id, [.. clients.Take(100).Select(client => client.Id)], CancellationToken.None);
+
+        Assert.Equal(9, Assert.Single(capture.FieldCounts));
+        Assert.Equal(98, permissions.Count);
+        Assert.False(permissions.ContainsKey(clients[0].Id));
+        Assert.False(permissions.ContainsKey(clients[1].Id));
+        Assert.False(permissions.ContainsKey(clients[^1].Id));
+        Assert.False(permissions[clients[2].Id].ShareMeals);
+        Assert.True(permissions[clients[2].Id].ShareWeight);
         Assert.Empty(reader.ChangeTracker.Entries());
     }
 

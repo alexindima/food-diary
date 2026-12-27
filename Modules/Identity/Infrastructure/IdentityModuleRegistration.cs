@@ -12,6 +12,7 @@ using FoodDiary.Modules.Users.Contracts.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Caching.Memory;
 using FoodDiary.Authentication.Contracts.Options;
 
 namespace FoodDiary.Modules.Identity.Infrastructure;
@@ -35,7 +36,8 @@ public static class IdentityModuleRegistration {
         services.AddScoped<ITelegramLoginTicketStore>(provider => new TelegramLoginTicketStore(
             provider.GetRequiredService<IdentityDbContext>(), provider.GetRequiredService<IDataProtectionProvider>(), provider.GetRequiredService<TimeProvider>(), CreateTransactionSynchronizer(provider)));
         services.AddScoped<ITelegramOperationStore>(provider => new TelegramOperationStore(
-            provider.GetRequiredService<IdentityDbContext>(), provider.GetRequiredService<IDataProtectionProvider>(), provider.GetRequiredService<TimeProvider>(), CreateTransactionSynchronizer(provider)));
+            provider.GetRequiredService<IdentityDbContext>(), provider.GetRequiredService<IDataProtectionProvider>(), provider.GetRequiredService<TimeProvider>(),
+            CreateTransactionSynchronizer(provider), provider.GetRequiredService<IMemoryCache>()));
         services.AddScoped<IUserLoginEventRepository>(provider => new UserLoginEventRepository(
             provider.GetRequiredService<IdentityDbContext>().UserLoginEvents, provider.GetRequiredService<IUserLoginEventQuery>(), CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserLoginEventReadRepository>(static provider => provider.GetRequiredService<IUserLoginEventRepository>());

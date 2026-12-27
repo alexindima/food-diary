@@ -109,6 +109,8 @@ public partial class UpdateRecipeCommandHandlerTests {
         var photo = new ImageAssetReadModel(imageId, "https://cdn.example.com/recipe.jpg", IsPrivate: true);
         Error accessError = Errors.Validation.Invalid("ImageAssetId", "Photo is no longer available.");
         IImageAssetAccessService imageAccess = Substitute.For<IImageAssetAccessService>();
+        imageAccess.PrepareBatchAsync(Arg.Any<IReadOnlyCollection<ImageAssetId>>(), owner, CancellationToken.None)
+            .Returns(imageAccess);
         imageAccess.ResolveOptionalAsync(assetId: null, owner, CancellationToken.None)
             .Returns(Result.Success<ImageAssetReadModel?>(value: null));
         imageAccess.ResolveOptionalAsync(imageId, owner, CancellationToken.None)

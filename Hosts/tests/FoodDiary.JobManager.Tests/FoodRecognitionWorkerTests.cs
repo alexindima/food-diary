@@ -10,6 +10,7 @@ namespace FoodDiary.JobManager.Tests;
 public sealed class FoodRecognitionWorkerTests {
     [Theory]
     [InlineData("processed")]
+    [InlineData("elapsed")]
     [InlineData("idle")]
     [InlineData("error")]
     public async Task ExecuteAsync_ContinuesAfterWorkIdleOrFailureAndDisposesEveryScope(string firstOutcome) {
@@ -17,21 +18,24 @@ public sealed class FoodRecognitionWorkerTests {
         await using ServiceProvider services = new ServiceCollection()
             .AddFoodDiaryMediator(_ => { }).AddSingleton(state).AddScoped<IRequestHandler<ProcessNextFoodRecognitionCommand, bool>, Processor>().BuildServiceProvider();
         using var health = new JobManagerHealth(TimeProvider.System);
-        using var worker = new FoodRecognitionWorker(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<FoodRecognitionWorker>.Instance, health);
+        using var worker = new FoodRecognitionWorker(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<FoodRecognitionWorker>.Instance, health, state.Clock);
 
         await worker.StartAsync(CancellationToken.None);
-        await state.SecondCall.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await state.SecondCall.Task.WaitAsync(TimeSpan.FromSeconds(10), state.Clock);
         await worker.StopAsync(CancellationToken.None);
 
         var metrics = new JobHealthReadings(health);
         Assert.Equal(firstOutcome is not "error", metrics.Polls["food_recognition"] > 0);
         Assert.Equal(2, state.Calls);
         Assert.Equal(2, state.Disposed);
+        Assert.Equal([true, firstOutcome is "error" or "elapsed"], state.Maintenance);
         Assert.True(worker.ExecuteTask!.IsCompletedSuccessfully);
     }
 
     [ExcludeFromCodeCoverage]
     private sealed class ProcessorState(string outcome) {
+        public WorkerClock Clock { get; } = new();
+        public List<bool> Maintenance { get; } = [];
         public string Outcome { get; } = outcome;
         public TaskCompletionSource SecondCall { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int Calls;
@@ -39,17 +43,25 @@ public sealed class FoodRecognitionWorkerTests {
     }
 
     [ExcludeFromCodeCoverage]
+    private sealed class WorkerClock : TimeProvider {
+        public long Timestamp { get; set; }
+        public override long GetTimestamp() => Timestamp;
+    }
+
+    [ExcludeFromCodeCoverage]
     private sealed class Processor(ProcessorState state) : IRequestHandler<ProcessNextFoodRecognitionCommand, bool>, IDisposable {
         public async Task<bool> Handle(ProcessNextFoodRecognitionCommand request, CancellationToken cancellationToken) {
+            state.Maintenance.Add(request.RunMaintenance);
             if (Interlocked.Increment(ref state.Calls) == 1) {
+                state.Clock.Timestamp += state.Clock.TimestampFrequency * (state.Outcome is "elapsed" ? 60 : 59);
                 return state.Outcome switch {
-                    "processed" => true,
+                    "processed" or "elapsed" => true,
                     "idle" => false,
                     _ => throw new InvalidOperationException("Provider outcome is uncertain."),
                 };
             }
             state.SecondCall.TrySetResult();
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            await Task.Delay(Timeout.InfiniteTimeSpan, state.Clock, cancellationToken);
             return false;
         }
 

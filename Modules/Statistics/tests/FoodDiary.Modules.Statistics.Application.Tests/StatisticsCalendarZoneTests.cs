@@ -46,7 +46,7 @@ public sealed class StatisticsCalendarZoneTests {
         var summary = new GetStatisticsSummaryQuery(query.UserId, from, from, 1, TimeZoneId: zoneId);
 
         ResultAssert.Failure(await new GetStatisticsQueryHandler(sender, access).Handle(query, CancellationToken.None), "Validation.Invalid");
-        ResultAssert.Failure(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDashboardProfileReadService>()).Handle(summary, CancellationToken.None), "Validation.Invalid");
+        ResultAssert.Failure(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDiaryGoalsReadService>()).Handle(summary, CancellationToken.None), "Validation.Invalid");
         Assert.False((await new GetStatisticsQueryValidator().ValidateAsync(query)).IsValid);
         Assert.False((await new GetStatisticsSummaryQueryValidator().ValidateAsync(summary)).IsValid);
         Assert.Empty(sender.ReceivedCalls());

@@ -114,6 +114,23 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>> GetActivePermissionsAsync(
+        UserId dietologistUserId,
+        IReadOnlyCollection<UserId> clientIds,
+        CancellationToken cancellationToken = default) {
+        UserId[] ids = [.. clientIds];
+        return await context.DietologistInvitations.AsNoTracking()
+            .Where(EligibleDelegatedClient())
+            .Where(i => i.DietologistUserId == dietologistUserId && Enumerable.Contains(ids, i.ClientUserId))
+            .Select(i => new {
+                i.ClientUserId,
+                Permissions = new DietologistPermissionsReadModel(
+                    i.ShareMeals, i.ShareStatistics, i.ShareWeight, i.ShareWaist,
+                    i.ShareGoals, i.ShareHydration, i.ShareProfile, i.ShareFasting),
+            })
+            .ToDictionaryAsync(i => i.ClientUserId, i => i.Permissions, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(
         UserId dietologistUserId,
         CancellationToken cancellationToken = default) {

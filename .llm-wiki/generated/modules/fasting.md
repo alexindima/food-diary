@@ -76,13 +76,13 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FastingPlan, FastingOccurrence, FastingCheckIn, FastingSession, FastingTelemetryEvent
-- Public contract files: 40
+- Public contract files: 42
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 40
+- Public contract types: 42
 - Interfaces: 17
 - DTO/read-model/projection types: 12
 - Enums: 0
@@ -122,12 +122,12 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - `record FastingCheckInReadModel`
 - `record FastingInsightsModel`
 - `record FastingMessageModel`
+- `record FastingNotificationCursor`
+- `record FastingNotificationPage`
 - `record FastingNotificationState`
 - `record FastingOccurrenceReadModel`
 - `record FastingOverviewModel`
-- `record FastingPlanReadModel`
-- `record FastingSessionModel`
-- ... 10 more type(s)
+- ... 12 more type(s)
 
 ## Focused Tests
 

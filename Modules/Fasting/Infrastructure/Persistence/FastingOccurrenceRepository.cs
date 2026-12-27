@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Fasting.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Fasting.Application.Abstractions.Common;
+using FoodDiary.Modules.Fasting.Application.Services;
 using FoodDiary.Modules.Fasting.Application.Abstractions.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
@@ -54,23 +55,52 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
             occurrence.CheckInNotes,
             occurrence.DurationRevision);
 
-    public async Task<IReadOnlyList<FastingActiveOccurrenceModel>> GetActiveAsync(CancellationToken cancellationToken = default) {
-        List<FastingOccurrence> occurrences = await entries
-            .AsNoTracking()
-            .Include(occurrence => occurrence.Plan)
-            .Where(occurrence => occurrence.Status == FastingOccurrenceStatus.Active)
-            .OrderBy(occurrence => occurrence.StartedAtUtc)
-            .ToListAsync(cancellationToken);
-        if (occurrences.Count == 0) {
-            return [];
+    public async Task<FastingNotificationPage> GetNotificationPageAsync(
+        DateTime nowUtc, FastingNotificationCursor? after, int limit, CancellationToken cancellationToken) {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+        IQueryable<FastingOccurrence> query = entries.AsNoTracking().Where(occurrence =>
+            occurrence.Status == FastingOccurrenceStatus.Active && occurrence.Plan.Status == FastingPlanStatus.Active &&
+            occurrence.Plan.UserId == occurrence.UserId && occurrence.StartedAtUtc <= nowUtc &&
+            (occurrence.NotificationsProcessedThroughUtc == null || occurrence.NotificationsProcessedThroughUtc < nowUtc));
+        if (after is not null) {
+            query = query.Where(occurrence => EF.Functions.GreaterThan(
+                ValueTuple.Create(occurrence.StartedAtUtc, occurrence.Id), ValueTuple.Create(after.StartedAtUtc, after.Id)));
         }
 
+        var page = await query.OrderBy(occurrence => occurrence.StartedAtUtc).ThenBy(occurrence => occurrence.Id)
+            .Take(limit)
+            .Select(occurrence => new {
+                occurrence.Id, occurrence.UserId, occurrence.StartedAtUtc, occurrence.NotificationsProcessedThroughUtc,
+                Target = occurrence.InitialTargetHours + occurrence.AddedTargetHours,
+                occurrence.Plan.Type, occurrence.Plan.IntermittentFastHours, occurrence.Plan.IntermittentEatingWindowHours,
+                HasCheckIn = occurrence.CheckInAtUtc.HasValue,
+            }).ToListAsync(cancellationToken);
+        if (page.Count == 0) {
+            return new FastingNotificationPage([], Next: null);
+        }
+
+        // Advance over the raw page even if all users are missing or no boundary is due.
+        FastingNotificationCursor? next = page.Count == limit
+            ? new FastingNotificationCursor(page[^1].StartedAtUtc, page[^1].Id)
+            : null;
         IReadOnlyDictionary<UserId, UserFastingReminderModel> settings = await users.GetReminderSettingsAsync(
-            occurrences.Select(occurrence => occurrence.UserId).Distinct().ToArray(), cancellationToken);
-        return occurrences.Where(occurrence => settings.ContainsKey(occurrence.UserId))
-            .Select(occurrence => new FastingActiveOccurrenceModel(occurrence,
-                settings[occurrence.UserId].ReminderDelays))
-            .ToArray();
+            page.Select(row => row.UserId).Distinct().ToArray(), cancellationToken);
+        FastingOccurrenceId[] candidates = [.. page.Where(row => settings.TryGetValue(row.UserId, out UserFastingReminderModel? user) &&
+            new FastingNotificationTiming(row.Id.Value, row.StartedAtUtc, row.NotificationsProcessedThroughUtc, row.Target,
+                row.Type, row.IntermittentFastHours, row.IntermittentEatingWindowHours, row.HasCheckIn)
+                .MayBeDue(user.ReminderDelays, nowUtc)).Select(row => row.Id)];
+        if (candidates.Length == 0) {
+            return new FastingNotificationPage([], next);
+        }
+
+        // Load only potential writes. Preserve the concurrency tokens used when staging progress.
+        List<FastingOccurrence> occurrences = await query.Where(occurrence => Enumerable.Contains(candidates, occurrence.Id))
+            .Include(occurrence => occurrence.Plan)
+            .OrderBy(occurrence => occurrence.StartedAtUtc).ThenBy(occurrence => occurrence.Id)
+            .ToListAsync(cancellationToken);
+        return new FastingNotificationPage([.. occurrences
+            .Where(occurrence => settings.ContainsKey(occurrence.UserId))
+            .Select(occurrence => new FastingActiveOccurrenceModel(occurrence, settings[occurrence.UserId].ReminderDelays))], next);
     }
 
     public void StageNotificationProgress(FastingOccurrence occurrence, DateTime throughUtc) {

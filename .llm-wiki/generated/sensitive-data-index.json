@@ -13707,14 +13707,14 @@
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeValues.cs",
-      "line": 11
+      "line": 13
     },
     {
       "category": "privateContent",
       "name": "ImageAsset",
       "type": "ImageAssetReadModel?",
       "path": "Modules/Recipes/Application/Commands/CreateRecipe/CreateRecipeValues.cs",
-      "line": 12
+      "line": 14
     },
     {
       "category": "privateContent",
@@ -13770,14 +13770,14 @@
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeValues.cs",
-      "line": 17
+      "line": 19
     },
     {
       "category": "privateContent",
       "name": "ImageAsset",
       "type": "ImageAssetReadModel?",
       "path": "Modules/Recipes/Application/Commands/UpdateRecipe/UpdateRecipeValues.cs",
-      "line": 18
+      "line": 20
     },
     {
       "category": "privateContent",

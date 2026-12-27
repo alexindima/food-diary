@@ -36,9 +36,6 @@ internal sealed class DashboardBodyReadService(ICompositionReadContext context) 
             includeWaist
                 ? await GetWaistDataAsync(userId, normalizedDayEndStart, normalizedTrendStart, normalizedDayStart, cancellationToken)
                 : ([], []);
-        int hydrationTotalMl = includeHydration
-            ? await GetHydrationTotalAsync(userId, dayStart, dayEndStart, cancellationToken)
-            : 0;
         List<DashboardHydrationEntryModel> hydrationEntries = includeHydration
             ? await context.HydrationEntries.AsNoTracking()
                 .Where(entry => entry.UserId == userId && entry.Timestamp >= dayStart && entry.Timestamp <= dayEndStart)
@@ -48,6 +45,10 @@ internal sealed class DashboardBodyReadService(ICompositionReadContext context) 
                 .Select(entry => new DashboardHydrationEntryModel(entry.Id.Value, entry.Timestamp, entry.AmountMl))
                 .ToListAsync(cancellationToken)
             : [];
+
+        int hydrationTotalMl = hydrationEntries.Count > DashboardHydrationHistoryModel.EntryLimit
+            ? await GetHydrationTotalAsync(userId, dayStart, dayEndStart, cancellationToken)
+            : hydrationEntries.Sum(static entry => entry.AmountMl);
 
         return new DashboardBodyReadModel(
             latestWeightEntries,

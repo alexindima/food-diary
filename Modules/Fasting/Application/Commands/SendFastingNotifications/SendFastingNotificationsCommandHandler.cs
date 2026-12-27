@@ -20,9 +20,30 @@ public sealed class SendFastingNotificationsCommandHandler(IFastingOccurrenceWri
     IPostCommitActionQueue postCommitActionQueue,
     TimeProvider dateTimeProvider,
     ILogger<SendFastingNotificationsCommandHandler> logger) : IRequestHandler<SendFastingNotificationsCommand, int> {
+    private const int PageSize = 256;
+
     public async Task<int> Handle(SendFastingNotificationsCommand request, CancellationToken cancellationToken) {
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
-        IReadOnlyList<FastingActiveOccurrenceModel> activeOccurrences = await fastingOccurrenceRepository.GetActiveAsync(cancellationToken);
+        FastingNotificationCursor? cursor = null;
+        int total = 0;
+        do {
+            cancellationToken.ThrowIfCancellationRequested();
+            FastingNotificationPage page = await fastingOccurrenceRepository.GetNotificationPageAsync(
+                now, cursor, PageSize, cancellationToken);
+            total += await ProcessPageAsync(page.Candidates, now, cancellationToken);
+            cursor = page.Next;
+            // This job owns its scope. Release already committed entities after post-commit
+            // dispatch so the next page does not scan previous pages in change detection.
+            if (cursor is not null && page.Candidates.Count > 0 && !unitOfWork.HasPendingChanges) {
+                unitOfWork.DiscardChanges();
+            }
+        } while (cursor is not null);
+
+        return total;
+    }
+
+    private async Task<int> ProcessPageAsync(
+        IReadOnlyList<FastingActiveOccurrenceModel> activeOccurrences, DateTime now, CancellationToken cancellationToken) {
         FastingOccurrenceId[] activeOccurrenceIds = [.. activeOccurrences
             .Where(active => active.Occurrence.CheckInAtUtc is null && active.ReminderDelays.DueHours.Any(
                 hour => FastingNotificationWindow.IsDue(active.Occurrence, hour, now)))

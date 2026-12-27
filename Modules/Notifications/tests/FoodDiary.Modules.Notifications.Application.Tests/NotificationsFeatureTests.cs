@@ -186,6 +186,9 @@ public partial class NotificationsFeatureTests {
             return Task.FromResult<WebPushSubscription?>(_subscriptions.FirstOrDefault(subscription => string.Equals(subscription.Endpoint, endpoint, StringComparison.Ordinal)));
         }
 
+        public Task<bool> HasActiveAsync(UserId userId, DateTime utcNow, CancellationToken cancellationToken) =>
+            Task.FromResult(_subscriptions.Any(s => s.UserId == userId && (s.ExpirationTimeUtc is null || s.ExpirationTimeUtc > utcNow)));
+
         public Task<IReadOnlyList<WebPushSubscription>> GetByUserAsync(
             UserId userId,
             CancellationToken cancellationToken = default) =>
@@ -282,6 +285,11 @@ public partial class NotificationsFeatureTests {
 
     private static IUserNotificationProfileReadService CreateNotificationProfileService(User user) {
         IUserNotificationProfileReadService profiles = Substitute.For<IUserNotificationProfileReadService>();
+        if (user.DeletedAt is not null) {
+            profiles.GetAsync(user.Id, Arg.Any<CancellationToken>())
+                .Returns(Result.Failure<UserNotificationProfileModel>(UserAuthenticationErrors.AccountDeleted));
+            return profiles;
+        }
         profiles.GetAsync(user.Id, Arg.Any<CancellationToken>()).Returns(Result.Success(new UserNotificationProfileModel(
             user.Id, user.HasPassword, user.Language, user.PushNotificationsEnabled, user.FastingPushNotificationsEnabled,
             user.SocialPushNotificationsEnabled, user.FastingCheckInReminderHours, user.FastingCheckInFollowUpReminderHours)));
