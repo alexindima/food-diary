@@ -3,17 +3,25 @@ import { disabled, form, FormField, maxLength, validate } from '@angular/forms/s
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiDialogComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 
+import type { ShoppingListItemSource } from '../../../../shared/models/shopping-list.data';
 import type { ShoppingListDraftItem } from '../../lib/shopping-list.facade';
 import { isShoppingListAmountValid } from '../../lib/shopping-list-amount.validation';
 import { SHOPPING_ITEM_CATEGORY_LIMIT, SHOPPING_ITEM_NAME_LIMIT, SHOPPING_ITEM_NOTE_LIMIT } from '../../lib/shopping-list-input.constants';
-import { buildShoppingListUnitOptions, normalizeShoppingListUnit, shoppingListCategoryLabel } from '../../lib/shopping-list-item.mapper';
+import {
+    buildShoppingListUnitOptions,
+    formatShoppingAmount,
+    normalizeShoppingListUnit,
+    shoppingListCategoryLabel,
+} from '../../lib/shopping-list-item.mapper';
 
 export type ShoppingItemEditData = {
     initial: ShoppingListDraftItem;
     productId: string | null;
+    sources?: readonly ShoppingListItemSource[];
     saveBlocked: Signal<boolean>;
 };
 
@@ -24,11 +32,13 @@ export type ShoppingItemEditData = {
         FormField,
         FdUiFormDirective,
         FdUiDialogComponent,
+        FdUiDialogFooterDirective,
         FdUiInputComponent,
         FdUiSelectComponent,
         FdUiButtonComponent,
     ],
     templateUrl: './shopping-item-edit.html',
+    styleUrl: './shopping-item-edit.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingItemEditComponent {
@@ -37,6 +47,21 @@ export class ShoppingItemEditComponent {
     private readonly translate = inject(TranslateService);
     protected readonly isProductLinked = Boolean(this.data.productId);
     protected readonly saveBlocked = this.data.saveBlocked;
+    protected readonly sources = computed(() => {
+        const language = this.translate.currentLang();
+        return (this.data.sources ?? []).map(source => {
+            const day = (source.dayNumber ?? 0) > 0 ? this.translate.instant('MEAL_PLANS.DAY', { number: source.dayNumber }) : '';
+            const mealType = source.mealType?.trim().toUpperCase() ?? '';
+            const mealKey = `MEAL_PLANS.MEAL_TYPE.${mealType}`;
+            const meal = mealType.length > 0 ? this.translate.instant(mealKey) : '';
+            return {
+                id: source.id,
+                label: source.label,
+                context: [day, meal === mealKey ? '' : meal].filter(Boolean).join(' · '),
+                quantity: formatShoppingAmount(source.amount, source.unit, key => this.translate.instant(key), language),
+            };
+        });
+    });
     private readonly originalCategoryLabel = computed(() => {
         this.translate.currentLang();
         return shoppingListCategoryLabel(this.data.initial.category, this.data.productId, key => this.translate.instant(key));

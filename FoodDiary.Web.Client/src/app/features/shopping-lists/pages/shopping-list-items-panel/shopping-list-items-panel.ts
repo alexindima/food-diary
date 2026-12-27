@@ -9,6 +9,7 @@ import {
     inject,
     Injector,
     input,
+    linkedSignal,
     output,
     signal,
     viewChild,
@@ -19,6 +20,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
+import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
@@ -29,9 +31,11 @@ import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 
 import type { ShoppingListItemId } from '../../../../shared/models/semantics/entity-id';
 import type { ShoppingListItem } from '../../../../shared/models/shopping-list.data';
-import type { ShoppingListItemFormModel } from '../../lib/shopping-list-form.types';
+import { groupShoppingItems } from '../../lib/shopping-list-departments';
+import type { ShoppingListItemFormModel, ShoppingListItemViewModel } from '../../lib/shopping-list-form.types';
 import { SHOPPING_ITEM_CATEGORY_LIMIT, SHOPPING_ITEM_NAME_LIMIT, SHOPPING_ITEM_NOTE_LIMIT } from '../../lib/shopping-list-input.constants';
 import { buildShoppingListItemViewModels, buildShoppingListUnitOptions } from '../../lib/shopping-list-item.mapper';
+import { ShoppingAmountEditorComponent } from './shopping-amount-editor';
 
 const CHECKED_SETTLE_MS = 300;
 
@@ -51,9 +55,11 @@ const CHECKED_SETTLE_MS = 300;
         FdUiInputComponent,
         FdUiSelectComponent,
         FdUiCheckboxComponent,
+        FdUiEmptyStateComponent,
+        ShoppingAmountEditorComponent,
     ],
     templateUrl: './shopping-list-items-panel.html',
-    styleUrl: '../shopping-list-page/shopping-list-page.scss',
+    styleUrl: './shopping-list-items-panel.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListItemsPanelComponent {
@@ -68,10 +74,19 @@ export class ShoppingListItemsPanelComponent {
     protected readonly noteLimit = SHOPPING_ITEM_NOTE_LIMIT;
     private readonly addItemInput = viewChild.required<FdUiInputComponent>('addItemInput');
     private readonly purchasedToggle = viewChild<FdUiButtonComponent>('purchasedToggle');
+    private readonly amountEditor = viewChild(ShoppingAmountEditorComponent);
+    protected readonly editingInvalid = computed(() => {
+        const editor = this.amountEditor();
+        return editor !== undefined && editor.draftAmount() === undefined;
+    });
     private readonly activeLang = signal(this.translateService.getCurrentLang());
-    protected readonly purchasedOpen = signal(true);
+    private readonly listId = computed(() => this.items()[0]?.shoppingListId);
+    protected readonly purchasedOpen = linkedSignal({ source: this.listId, computation: () => false });
+    private readonly lastChecked = linkedSignal({ source: this.listId, computation: (): ShoppingListItemId | null => null });
+    protected readonly undoItem = computed(() => this.purchasedItems().find(item => item.id === this.lastChecked()));
+    protected readonly editingId = linkedSignal({ source: this.listId, computation: (): ShoppingListItemId | null => null });
     private readonly settlingIds = signal<ReadonlySet<ShoppingListItemId>>(new Set());
-    private readonly settleTimers = new Set<ReturnType<typeof setTimeout>>();
+    private readonly settleTimers = new Map<ShoppingListItemId, ReturnType<typeof setTimeout>>();
     protected readonly pendingItems = computed(() =>
         this.itemViewModels().filter(item => !item.isChecked || this.settlingIds().has(item.id)),
     );
@@ -88,12 +103,18 @@ export class ShoppingListItemsPanelComponent {
         return buildShoppingListUnitOptions(key => this.translateService.instant(key));
     });
     protected readonly itemViewModels = computed(() => {
-        return buildShoppingListItemViewModels(this.items(), key => this.translateService.instant(key), this.activeLang());
+        return buildShoppingListItemViewModels(
+            this.items(),
+            (key, params) => this.translateService.instant(key, params),
+            this.activeLang(),
+        );
     });
+    protected readonly departments = computed(() => groupShoppingItems(this.pendingItems(), key => this.translateService.instant(key)));
 
     public readonly itemAdd = output();
     public readonly itemRemove = output<ShoppingListItemId>();
     public readonly itemEdit = output<ShoppingListItemId>();
+    public readonly itemQuantityChange = output<{ itemId: ShoppingListItemId; amount: number | null }>();
     public readonly itemCheckedChange = output<{ itemId: ShoppingListItemId; checked: boolean }>();
 
     public constructor() {
@@ -108,18 +129,99 @@ export class ShoppingListItemsPanelComponent {
     }
 
     protected toggleChecked(itemId: ShoppingListItemId, checked: boolean): void {
+        this.commitDraftAmount();
+        this.lastChecked.set(checked ? itemId : null);
+        clearTimeout(this.settleTimers.get(itemId));
         if (checked) {
             this.settlingIds.update(ids => new Set([...ids, itemId]));
             const timer = setTimeout(() => {
                 this.focusMovedItem(itemId);
-                this.settlingIds.update(ids => new Set([...ids].filter(id => id !== itemId)));
-                this.settleTimers.delete(timer);
+                this.finishSettling(itemId);
             }, CHECKED_SETTLE_MS);
-            this.settleTimers.add(timer);
+            this.settleTimers.set(itemId, timer);
         } else {
             this.focusMovedItem(itemId);
+            this.finishSettling(itemId);
         }
         this.itemCheckedChange.emit({ itemId, checked });
+    }
+
+    protected undoPurchase(): void {
+        const item = this.undoItem();
+        if (item !== undefined) {
+            this.toggleChecked(item.id, false);
+            afterNextRender(
+                () => {
+                    this.focusCheckbox(item.id);
+                },
+                { injector: this.injector },
+            );
+        }
+    }
+
+    protected editQuantity(item: ShoppingListItemViewModel): void {
+        if (this.isWorkspaceBusy() || item.id.startsWith('temp-') || !this.commitDraftAmount()) {
+            return;
+        }
+        if ((item.amount ?? null) === null && (item.quantity.length > 0 || (item.unit?.trim() ?? '').length === 0)) {
+            this.itemEdit.emit(item.id);
+            return;
+        }
+        this.editingId.set(item.id);
+    }
+
+    protected togglePurchased(): void {
+        if (this.commitDraftAmount()) {
+            this.purchasedOpen.update(open => !open);
+        }
+    }
+
+    // Moving a row destroys its editor. Save a valid draft before changing the group or focused item.
+    private commitDraftAmount(): boolean {
+        const id = this.editingId();
+        if (id === null) {
+            return true;
+        }
+        const amount = this.amountEditor()?.draftAmount();
+        if (amount === undefined || this.isWorkspaceBusy()) {
+            return false;
+        }
+        const item = this.itemViewModels().find(entry => entry.id === id);
+        if (item !== undefined) {
+            this.closeQuantity(item, amount, false);
+        }
+        return true;
+    }
+
+    protected closeQuantity(item: ShoppingListItemViewModel, amount?: number | null, restoreFocus = true): void {
+        if (amount !== undefined && amount !== (item.amount ?? null) && !this.isWorkspaceBusy()) {
+            this.itemQuantityChange.emit({ itemId: item.id, amount });
+        }
+        this.editingId.set(null);
+        if (!restoreFocus) {
+            return;
+        }
+        afterNextRender(
+            () => {
+                const button = [
+                    ...this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.shopping-list__item-quantity button'),
+                ].find(entry => entry.closest('li')?.getAttribute('data-row-id') === item.id);
+                button?.focus();
+            },
+            { injector: this.injector },
+        );
+    }
+
+    private finishSettling(itemId: ShoppingListItemId): void {
+        this.settlingIds.update(ids => new Set([...ids].filter(id => id !== itemId)));
+        this.settleTimers.delete(itemId);
+    }
+
+    private focusCheckbox(itemId: ShoppingListItemId): void {
+        const checkbox = [...this.host.nativeElement.querySelectorAll('fd-ui-checkbox[data-item-id]')]
+            .find(item => item.getAttribute('data-item-id') === itemId)
+            ?.querySelector<HTMLInputElement>('input[type="checkbox"]:not(:disabled)');
+        (checkbox ?? this.purchasedToggle() ?? this.addItemInput()).focus();
     }
 
     private focusMovedItem(itemId: ShoppingListItemId): void {
@@ -138,10 +240,7 @@ export class ShoppingListItemsPanelComponent {
                 if (focused.isConnected || this.document.activeElement !== this.document.body) {
                     return;
                 }
-                const checkbox = [...host.querySelectorAll('fd-ui-checkbox[data-item-id]')]
-                    .find(item => item.getAttribute('data-item-id') === itemId)
-                    ?.querySelector<HTMLInputElement>('input[type="checkbox"]:not(:disabled)');
-                (checkbox ?? this.purchasedToggle() ?? this.addItemInput()).focus();
+                this.focusCheckbox(itemId);
             },
             { injector: this.injector },
         );
@@ -154,6 +253,9 @@ export class ShoppingListItemsPanelComponent {
     protected onItemFormSubmit(event: SubmitEvent): void {
         event.preventDefault();
         if (this.itemForm()().invalid()) {
+            if (this.itemForm().amount().invalid() || this.itemForm().category().invalid() || this.itemForm().note().invalid()) {
+                this.areDetailsVisible.set(true);
+            }
             return;
         }
         this.itemAdd.emit();

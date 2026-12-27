@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiFocusWhenDirective, FdUiTextEnterDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiMenuComponent } from 'fd-ui-kit/menu/fd-ui-menu';
@@ -32,7 +33,9 @@ import {
     type ShoppingListBrowserResult,
 } from '../../dialogs/shopping-list-browser-dialog/shopping-list-browser-dialog';
 
-const QUICK_LIST_LIMIT = 3;
+const QUICK_LIST_LIMIT = 6;
+const LIST_SEARCH_THRESHOLD = 3;
+const PERCENT_SCALE = 100;
 
 @Component({
     selector: 'fd-shopping-list-manage-controls',
@@ -42,6 +45,7 @@ const QUICK_LIST_LIMIT = 3;
         TranslatePipe,
         ShoppingListBrowserComponent,
         FdUiButtonComponent,
+        FdUiCardComponent,
         FdUiIconComponent,
         FdUiMenuComponent,
         FdUiMenuDividerComponent,
@@ -49,7 +53,7 @@ const QUICK_LIST_LIMIT = 3;
         FdUiMenuTriggerDirective,
     ],
     templateUrl: './shopping-list-manage-controls.html',
-    styleUrl: '../shopping-list-page/shopping-list-page.scss',
+    styleUrl: './shopping-list-manage-controls.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListManageControlsComponent {
@@ -79,6 +83,24 @@ export class ShoppingListManageControlsComponent {
             .slice(0, QUICK_LIST_LIMIT);
     });
     protected readonly listsCount = computed(() => this.lists().length);
+    protected readonly canBrowse = computed(() => this.listsCount() > LIST_SEARCH_THRESHOLD || this.initialPage()?.hasMore === true);
+    protected readonly showPicker = computed(() => this.isMobile() && (this.listsCount() > 1 || this.initialPage()?.hasMore === true));
+    protected readonly progress = computed(() => {
+        const current = this.selectedList();
+        if (current === undefined) {
+            return null;
+        }
+        const total = current.itemsCount;
+        const remaining = current.remainingCount ?? total;
+        const checked = total - remaining;
+        return {
+            total,
+            checked,
+            remainingLabel: remaining > 0 ? ` ${remaining}` : '',
+            percent: total > 0 ? (checked * PERCENT_SCALE) / total : 0,
+            status: total === 0 ? 'SHOPPING_LIST.EMPTY_TITLE' : remaining > 0 ? 'SHOPPING_LIST.REMAINING_ITEMS' : 'SHOPPING_LIST.ALL_DONE',
+        };
+    });
     protected readonly editingListId = linkedSignal<boolean, ShoppingListId | null>({
         source: this.hasConflict,
         computation: (hasConflict, previous) => (hasConflict ? (previous?.value ?? null) : null),

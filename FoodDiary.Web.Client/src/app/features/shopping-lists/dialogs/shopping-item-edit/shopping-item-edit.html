@@ -1,25 +1,55 @@
-<fd-ui-dialog size="sm" [title]="'SHOPPING_LIST.EDIT_ITEM' | translate" (close)="close()">
-    <form method="post" class="fd-stack fd-gap-md" [formRoot]="fields" (submit)="save($event)">
-        <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_NAME' | translate" [formField]="fields.name" [controlReadonly]="isProductLinked" />
-        <fd-ui-input
-            type="number"
-            [label]="'SHOPPING_LIST.ADD_ITEM_AMOUNT' | translate"
-            [formField]="fields.amount"
-            [error]="fields.amount().invalid() ? ('SHOPPING_LIST.AMOUNT_ERROR' | translate) : null"
-        />
-        <fd-ui-select [label]="'SHOPPING_LIST.ADD_ITEM_UNIT' | translate" [formField]="fields.unit" [options]="units()" />
-        @if (isProductLinked) {
-            <p class="fd-ui-text-muted fd-ui-body-sm">{{ 'SHOPPING_LIST.PRODUCT_IDENTITY_HINT' | translate }}</p>
-        }
-        <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_NOTE' | translate" [formField]="fields.note" />
-        <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_CATEGORY' | translate" [formField]="fields.category" />
-        <div class="fd-row fd-justify-end fd-gap-actions">
-            <fd-ui-button variant="secondary" fill="text" (click)="close()">{{
+<form method="post" [formRoot]="fields" (submit)="save($event)">
+    <fd-ui-dialog size="md" bodyScrollInset="edge" [title]="'SHOPPING_LIST.ITEM_EDITOR_TITLE' | translate">
+        <div class="fd-stack fd-gap-card-content">
+            <fd-ui-input
+                [label]="'SHOPPING_LIST.ADD_ITEM_NAME' | translate"
+                [formField]="fields.name"
+                [controlReadonly]="isProductLinked"
+            />
+            <div class="item-edit__amount fd-grid fd-gap-card-header">
+                <fd-ui-input
+                    type="number"
+                    [localizedNumber]="true"
+                    [label]="'SHOPPING_LIST.ADD_ITEM_AMOUNT' | translate"
+                    [formField]="fields.amount"
+                    [error]="fields.amount().invalid() ? ('SHOPPING_LIST.AMOUNT_ERROR' | translate) : null"
+                />
+                <fd-ui-select [label]="'SHOPPING_LIST.ADD_ITEM_UNIT' | translate" [formField]="fields.unit" [options]="units()" />
+            </div>
+            @if (isProductLinked) {
+                <span class="fd-ui-text-muted fd-ui-body-sm">{{ 'SHOPPING_LIST.PRODUCT_IDENTITY_HINT' | translate }}</span>
+            }
+            <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_CATEGORY' | translate" [formField]="fields.category" />
+            <fd-ui-input [label]="'SHOPPING_LIST.ADD_ITEM_NOTE' | translate" [formField]="fields.note" />
+            @if (sources().length > 0) {
+                <section class="item-edit__sources fd-stack fd-gap-sm">
+                    <h3 class="fd-ui-section-title">{{ 'SHOPPING_LIST.ITEM_SOURCES' | translate }}</h3>
+                    <ul class="fd-stack fd-gap-sm">
+                        @for (source of sources(); track source.id) {
+                            <li class="fd-row fd-justify-between fd-gap-sm">
+                                <div class="fd-stack fd-gap-micro">
+                                    <span>{{ source.label }}</span>
+                                    <span class="fd-ui-text-muted fd-ui-body-sm" [hidden]="!source.context">{{ source.context }}</span>
+                                </div>
+                                <strong>{{ source.quantity }}</strong>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="close()">{{
                 'PUBLIC_RECIPES.SHOPPING_CANCEL' | translate
             }}</fd-ui-button>
-            <fd-ui-button type="submit" [disabled]="saveBlocked()" [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate">
+            <fd-ui-button
+                type="submit"
+                appearance="brand-action"
+                [disabled]="saveBlocked()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            >
                 {{ 'SHOPPING_LIST.SAVE_ITEM' | translate }}
             </fd-ui-button>
         </div>
-    </form>
-</fd-ui-dialog>
+    </fd-ui-dialog>
+</form>

@@ -1,0 +1,23 @@
+.item-edit__amount {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: start;
+}
+
+.item-edit__sources {
+    border-block-start: var(--fd-border-muted);
+    padding-block-start: var(--fd-space-card-content-gap);
+    overflow-wrap: anywhere;
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    strong {
+        flex-shrink: 0;
+        max-width: 45%;
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+}

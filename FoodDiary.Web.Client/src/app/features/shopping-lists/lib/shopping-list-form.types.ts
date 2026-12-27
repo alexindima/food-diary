@@ -10,7 +10,7 @@ export type ShoppingListItemFormModel = {
 };
 
 export type ShoppingListItemViewModel = {
-    meta: string;
     quantity: string;
+    unitLabel: string | undefined;
     detail: string;
 } & ShoppingListItem;

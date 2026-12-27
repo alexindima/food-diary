@@ -9,7 +9,9 @@
                 [formField]="fields.name"
             />
         }
-        <p class="fd-ui-action-text" [hidden]="count === undefined">{{ 'PUBLIC_RECIPES.SHOPPING_COUNT' | translate: { count: count } }}</p>
+        <p class="fd-ui-action-text" aria-live="polite" [hidden]="count() === undefined">
+            {{ (count() === 0 ? 'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' : 'PUBLIC_RECIPES.SHOPPING_COUNT') | translate: { count: count() } }}
+        </p>
         @if (item; as ingredient) {
             <p class="fd-ui-action-text">
                 {{ ingredient.name }}

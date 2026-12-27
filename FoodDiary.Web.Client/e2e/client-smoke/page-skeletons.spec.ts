@@ -4,6 +4,7 @@ import { FIXTURE_USER_ID } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { createClientApiResponse } from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
+import { shoppingOverview } from '../support/shopping-list-fixtures';
 
 const contract = new OpenApiFixtures();
 const horizontalTolerance = 20;
@@ -24,6 +25,16 @@ const scenarios: Scenario[] = [
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
             { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 40 },
             { selector: 'fd-dashboard-hydration-block', placeholderSelector: '[data-skeleton="hydration"]', tolerance: 48 },
+        ],
+    },
+    {
+        path: '/shopping-lists',
+        apiPath: '/shopping-lists/overview',
+        response: shoppingOverview(),
+        sections: [
+            { selector: '.shopping-list__summary', tolerance: 32 },
+            { selector: '.shopping-list__rail', tolerance: 36, desktopOnly: true, variableHeight: true },
+            { selector: '.shopping-list__workspace', tolerance: 36, variableHeight: true },
         ],
     },
     {

@@ -8,7 +8,9 @@ import type { ShoppingListItem, ShoppingListItemDto } from '../../../shared/mode
 import type { ShoppingListItemViewModel } from './shopping-list-form.types';
 import { isTextQuantity } from './shopping-list-merge';
 
-export type ShoppingListTranslateFn = (key: string) => string;
+export type ShoppingListTranslateFn = (key: string, params?: { count: number }) => string;
+
+export const SHOPPING_AMOUNT_FRACTION_DIGITS = 20;
 
 export function shoppingListCategoryLabel(
     category: string | null | undefined,
@@ -37,17 +39,39 @@ export function buildShoppingListItemViewModels(
     language: string | null | undefined = 'en',
 ): ShoppingListItemViewModel[] {
     return items.map(item => {
-        const note = item.note ?? '';
-        const hasTextQuantity = (item.amount === null || item.amount === undefined) && isTextQuantity(note);
+        const note = item.note?.trim() ?? '';
+        const amount = item.amount ?? null;
+        const hasTextQuantity = amount === null && isTextQuantity(note);
+        const quantity = amount === null ? '' : formatShoppingAmount(amount, item.unit, translate, language);
         return {
             ...item,
-            meta: formatShoppingListItemMeta(item, translate, language),
-            quantity: hasTextQuantity
-                ? note.trim()
-                : formatShoppingListItemMeta({ ...item, note: null, category: null, sources: [] }, translate, language),
-            detail: formatShoppingListItemMeta({ ...item, amount: null, note: hasTextQuantity ? null : item.note }, translate, language),
+            quantity: hasTextQuantity ? note : quantity,
+            unitLabel: getUnitLabel(item.unit, translate) ?? undefined,
+            detail: [hasTextQuantity ? '' : note, sourceSummary(item, translate)].filter(Boolean).join(' · '),
         };
     });
+}
+
+function sourceSummary(item: ShoppingListItem, translate: ShoppingListTranslateFn): string {
+    const sources = item.sources ?? [];
+    const source = sources[0]?.label.trim() ?? '';
+    if (sources.length < 2 || source.length === 0) {
+        return source;
+    }
+    return `${source} · ${translate('SHOPPING_LIST.MORE_SOURCES', { count: sources.length - 1 })}`;
+}
+
+export function formatShoppingAmount(
+    amount: number,
+    unit: string | null | undefined,
+    translate: ShoppingListTranslateFn,
+    language: string | null | undefined,
+): string {
+    const unitLabel = getUnitLabel(unit, translate);
+    const value = new Intl.NumberFormat(resolveAppLocale(language), { maximumFractionDigits: SHOPPING_AMOUNT_FRACTION_DIGITS }).format(
+        amount,
+    );
+    return unitLabel !== null ? `${value} ${unitLabel}` : value;
 }
 
 export function formatShoppingListItemMeta(
@@ -58,9 +82,7 @@ export function formatShoppingListItemMeta(
     const parts: string[] = [];
 
     if (item.amount !== null && item.amount !== undefined && !Number.isNaN(item.amount)) {
-        const unitLabel = getUnitLabel(item.unit, translate);
-        const amount = new Intl.NumberFormat(resolveAppLocale(language), { maximumFractionDigits: 20 }).format(item.amount);
-        parts.push(unitLabel !== null ? `${amount} ${unitLabel}` : amount);
+        parts.push(formatShoppingAmount(item.amount, item.unit, translate, language));
     }
 
     appendTextPart(parts, item.note);

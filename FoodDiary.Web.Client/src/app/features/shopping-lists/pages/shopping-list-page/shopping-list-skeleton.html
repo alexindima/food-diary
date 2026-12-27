@@ -1,0 +1,31 @@
+<fd-page-skeleton>
+    <div class="shopping-list__summary">
+        <div class="shopping-list__summary-body">
+            <fd-skeleton width="55%" height="var(--fd-size-control-xs)" />
+            <fd-skeleton width="90%" />
+            <fd-skeleton height="var(--fd-space-sm)" borderRadius="var(--fd-radius-pill)" />
+        </div>
+    </div>
+    <div class="shopping-list__grid" [class.shopping-list__grid--mobile]="isMobile()">
+        <fd-ui-card density="relaxed" class="shopping-list__rail" [hidden]="isMobile()">
+            <fd-skeleton width="60%" />
+            @for (width of ['85%', '75%', '65%']; track width) {
+                <div class="shopping-list__placeholder">
+                    <fd-skeleton variant="rect" height="var(--fd-size-control-xs)" width="var(--fd-size-control-xs)" /><fd-skeleton
+                        [width]="width"
+                    />
+                </div>
+            }
+        </fd-ui-card>
+        <fd-ui-card density="relaxed" class="shopping-list__workspace">
+            <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+            @for (width of ['45%', '60%', '50%', '30%', '55%']; track width) {
+                <div class="shopping-list__placeholder">
+                    <fd-skeleton variant="circle" height="var(--fd-size-control-xs)" />
+                    <fd-skeleton [width]="width" />
+                    <fd-skeleton variant="rect" width="var(--fd-size-control-xl)" height="var(--fd-size-control-xs)" />
+                </div>
+            }
+        </fd-ui-card>
+    </div>
+</fd-page-skeleton>

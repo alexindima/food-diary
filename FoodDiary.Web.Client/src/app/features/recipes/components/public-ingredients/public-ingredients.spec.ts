@@ -334,7 +334,7 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
 });
 
 describe('Public ingredient actions for mixed sources', () => {
-    it('adds only remaining visible ingredients and preserves unsupported or absent units', () => {
+    it('passes all visible ingredients for destination selection, including earlier additions, and preserves unsupported units', () => {
         TestBed.configureTestingModule({
             imports: [PublicIngredientsComponent],
             providers: [provideRouter([]), provideTranslateTesting()],
@@ -362,6 +362,7 @@ describe('Public ingredient actions for mixed sources', () => {
         add?.click();
 
         expect(addAll).toHaveBeenCalledExactlyOnceWith([
+            { index: 0, item: { name: 'rice', productId: null, amount: 200, unit: 'G', note: null, isChecked: false } },
             {
                 index: 1,
                 item: { name: 'Sauce', productId: null, amount: 1, unit: null, note: 'PUBLIC_RECIPES.SERVINGS', isChecked: false },

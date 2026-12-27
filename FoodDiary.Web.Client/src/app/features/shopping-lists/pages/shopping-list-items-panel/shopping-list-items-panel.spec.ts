@@ -62,20 +62,17 @@ async function setupItemsPanelAsync(items: ShoppingListItem[] = [CHECKED_ITEM]):
 }
 
 describe('ShoppingListItemsPanelComponent', () => {
-    it('renders exactly one purchased summary and only makes it interactive for purchased items', async () => {
+    it('renders the purchased toggle only when it has items', async () => {
         const { fixture } = await setupItemsPanelAsync([{ ...CHECKED_ITEM, isChecked: false }]);
         const element = fixture.nativeElement as HTMLElement;
-        expect(element.querySelectorAll('.shopping-list__purchased-summary')).toHaveLength(1);
         expect(element.querySelector('.shopping-list__purchased-toggle')).toBeNull();
 
         fixture.componentRef.setInput('items', [CHECKED_ITEM]);
         fixture.detectChanges();
-        expect(element.querySelector('.shopping-list__purchased-summary')).toBeNull();
         expect(element.querySelectorAll('.shopping-list__purchased-toggle')).toHaveLength(1);
 
         fixture.componentRef.setInput('items', [{ ...CHECKED_ITEM, isChecked: false }]);
         fixture.detectChanges();
-        expect(element.querySelectorAll('.shopping-list__purchased-summary')).toHaveLength(1);
         expect(element.querySelector('.shopping-list__purchased-toggle')).toBeNull();
     });
 
@@ -99,12 +96,12 @@ describe('ShoppingListItemsPanelComponent', () => {
         if (toggle === null) {
             throw new Error('Purchased group toggle is missing');
         }
-        expect(toggle.getAttribute('aria-expanded')).toBe('true');
-        expect(element.querySelectorAll('.shopping-list__purchased li')).toHaveLength(1);
-        toggle.click();
-        fixture.detectChanges();
         expect(toggle.getAttribute('aria-expanded')).toBe('false');
         expect(element.querySelectorAll('.shopping-list__purchased li')).toHaveLength(0);
+        toggle.click();
+        fixture.detectChanges();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        expect(element.querySelectorAll('.shopping-list__purchased li')).toHaveLength(1);
     });
 
     it('builds localized unit options and item view models', async () => {
@@ -116,7 +113,7 @@ describe('ShoppingListItemsPanelComponent', () => {
             name: CHECKED_ITEM.name,
             isChecked: true,
         });
-        expect(requiredItem(component['itemViewModels'](), 0).meta).toContain('2');
+        expect(requiredItem(component['itemViewModels'](), 0).quantity).toContain('2');
     });
 
     it('emits add, remove, and checked change events', async () => {
@@ -149,6 +146,104 @@ describe('ShoppingListItemsPanelComponent', () => {
     });
 });
 
+describe('ShoppingListItemsPanelComponent departments and quantities', () => {
+    const pending = { ...CHECKED_ITEM, isChecked: false };
+
+    it('groups by normalized department and keeps unclassified items last', async () => {
+        const { component } = await setupItemsPanelAsync([
+            { ...pending, id: entityId<'shopping-list-item'>('a'), category: null, aisle: null },
+            { ...pending, id: entityId<'shopping-list-item'>('b'), category: ' Cold   shelf ' },
+            { ...pending, id: entityId<'shopping-list-item'>('c'), category: null, aisle: 'COLD shelf' },
+            CHECKED_ITEM,
+        ]);
+        expect(component['departments']().map(group => [group.label, group.items.map(item => item.id)])).toEqual([
+            ['Cold shelf', ['b', 'c']],
+            ['SHOPPING_LIST.UNCATEGORIZED', ['a']],
+        ]);
+    });
+
+    it('edits a decimal amount with a comma and allows a fractional step before saving', async () => {
+        const { component, fixture } = await setupItemsPanelAsync([{ ...pending, amount: 2.5 }]);
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.itemQuantityChange.subscribe(save);
+        buttonIn('.shopping-list__item-quantity button', host).click();
+        fixture.detectChanges();
+        const input = host.querySelector<HTMLInputElement>('fd-shopping-amount-editor input');
+        if (input === null) {
+            throw new Error('Quantity editor is missing');
+        }
+        input.value = '2,51234';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        buttonIn('fd-shopping-amount-editor button[aria-label="SHOPPING_LIST.INCREASE"]', host).click();
+        fixture.detectChanges();
+        expect(save).not.toHaveBeenCalled();
+        buttonIn('fd-shopping-amount-editor button[type="submit"]', host).click();
+        fixture.detectChanges();
+        expect(save).toHaveBeenCalledExactlyOnceWith({ itemId: pending.id, amount: 2.61234 });
+        expect(document.activeElement).toBe(buttonIn('.shopping-list__item-quantity button', host));
+    });
+
+    it('keeps invalid quantities out of the list and cancels on Escape', async () => {
+        const { component, fixture } = await setupItemsPanelAsync([pending]);
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.itemQuantityChange.subscribe(save);
+        buttonIn('.shopping-list__item-quantity button', host).click();
+        fixture.detectChanges();
+        const input = host.querySelector<HTMLInputElement>('fd-shopping-amount-editor input');
+        if (input === null) {
+            throw new Error('Quantity editor is missing');
+        }
+        input.value = '0';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        buttonIn('fd-shopping-amount-editor button[type="submit"]', host).click();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-shopping-amount-editor [role="alert"]')?.textContent).toContain('SHOPPING_LIST.AMOUNT_ERROR');
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(host.querySelector('fd-shopping-amount-editor')).toBeNull();
+        expect(save).not.toHaveBeenCalled();
+    });
+
+    it('opens the full editor to choose a quantity with its unit for a bare item', async () => {
+        const { component, fixture } = await setupItemsPanelAsync([{ ...pending, amount: null, unit: null }]);
+        const host = fixture.nativeElement as HTMLElement;
+        const edit = vi.fn();
+        component.itemEdit.subscribe(edit);
+        buttonIn('.shopping-list__item-quantity button', host).click();
+        fixture.detectChanges();
+        expect(edit).toHaveBeenCalledExactlyOnceWith(pending.id);
+        expect(host.querySelector('fd-shopping-amount-editor')).toBeNull();
+    });
+});
+
+describe('ShoppingListItemsPanelComponent editing another row', () => {
+    it.each(['quantity', 'checkbox'])('keeps the draft when clicking another %s', async action => {
+        const pending = { ...CHECKED_ITEM, isChecked: false };
+        const other = { ...pending, id: entityId<'shopping-list-item'>('other') };
+        const { component, fixture } = await setupItemsPanelAsync([pending, other]);
+        const host = fixture.nativeElement as HTMLElement;
+        const save = vi.fn();
+        component.itemQuantityChange.subscribe(save);
+        buttonIn('.shopping-list__item-quantity button', host).click();
+        fixture.detectChanges();
+        buttonIn('fd-shopping-amount-editor button[aria-label="SHOPPING_LIST.INCREASE"]', host).click();
+        fixture.detectChanges();
+        const row = '[data-row-id="other"]';
+        if (action === 'checkbox') {
+            checkboxIn(row, host).click();
+        } else {
+            buttonIn(`${row} .shopping-list__item-quantity button`, host).click();
+        }
+        fixture.detectChanges();
+        expect(save).toHaveBeenCalledExactlyOnceWith({ itemId: pending.id, amount: 3 });
+        expect(component['editingId']()).toBe(action === 'checkbox' ? null : other.id);
+    });
+});
+
 describe('ShoppingListItemsPanelComponent localization', () => {
     it('updates fractional quantities when the interface language changes', async () => {
         const { fixture } = await setupItemsPanelAsync([{ ...CHECKED_ITEM, amount: 2.5, isChecked: false }]);
@@ -156,16 +251,18 @@ describe('ShoppingListItemsPanelComponent localization', () => {
         const element = fixture.nativeElement as HTMLElement;
         translateService.use('ru');
         fixture.detectChanges();
-        expect(element.querySelector('.shopping-list__item-quantity')?.textContent).toBe('2,5 l');
+        expect(element.querySelector('.shopping-list__item-quantity')?.textContent.trim()).toBe('2,5 l');
         translateService.use('en');
         fixture.detectChanges();
-        expect(element.querySelector('.shopping-list__item-quantity')?.textContent).toBe('2.5 l');
+        expect(element.querySelector('.shopping-list__item-quantity')?.textContent.trim()).toBe('2.5 l');
     });
 });
 
 describe('ShoppingListItemsPanelComponent focus after moving an item', () => {
     it.each([true, false])('focuses the same item when its purchased state becomes %s', async checked => {
         const { fixture, component } = await setupItemsPanelAsync([{ ...CHECKED_ITEM, isChecked: !checked }]);
+        component['purchasedOpen'].set(true);
+        fixture.detectChanges();
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         onTestFinished(() => {
             vi.useRealTimers();
@@ -244,11 +341,9 @@ it('focuses the purchased toggle when the moved checkbox is in a collapsed group
         vi.useRealTimers();
     });
     const host = fixture.nativeElement as HTMLElement;
-    const toggle = host.querySelector<HTMLButtonElement>('.shopping-list__purchased-toggle button');
-    toggle?.click();
-    fixture.detectChanges();
-    component.itemCheckedChange.subscribe(() => {
-        fixture.componentRef.setInput('items', [{ ...pending, isChecked: true }, CHECKED_ITEM]);
+    const toggle = buttonIn('.shopping-list__purchased-toggle button', host);
+    component.itemCheckedChange.subscribe(event => {
+        fixture.componentRef.setInput('items', [{ ...pending, isChecked: event.checked }, CHECKED_ITEM]);
     });
 
     const source = checkboxIn('.shopping-list__items', host);
@@ -259,9 +354,21 @@ it('focuses the purchased toggle when the moved checkbox is in a collapsed group
     fixture.detectChanges();
 
     expect(source.isConnected).toBe(false);
-    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(toggle);
+    buttonIn('.shopping-list__undo button', host).click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(checkboxIn('.shopping-list__items', host));
+    expect(component['undoItem']()).toBeUndefined();
 });
+
+function buttonIn(selector: string, host: HTMLElement): HTMLButtonElement {
+    const button = host.querySelector<HTMLButtonElement>(selector);
+    if (button === null) {
+        throw new Error(`Expected button for ${selector}`);
+    }
+    return button;
+}
 
 function checkboxIn(selector: string, host: HTMLElement): HTMLInputElement {
     const checkbox = host.querySelector<HTMLInputElement>(`${selector} input[type="checkbox"]`);

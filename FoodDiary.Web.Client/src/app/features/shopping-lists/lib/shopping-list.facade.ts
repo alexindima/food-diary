@@ -20,12 +20,12 @@ import type {
     ShoppingListSummary,
 } from '../../../shared/models/shopping-list.data';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
-import { ShoppingListService } from '../api/shopping-list.service';
+import { isMissingShoppingList, ShoppingListService } from '../api/shopping-list.service';
 import { mapShoppingListItemToDto, normalizeShoppingListAmount, rebuildShoppingListSortOrder } from './shopping-list-item.mapper';
 
-const REVISION_CONFLICT_STATUS = 409;
-
 type SelectedListRead = { id: ShoppingListId; conflict: boolean };
+
+const CONFLICT_STATUS = 409;
 
 export type ShoppingListDraftItem = {
     name: string;
@@ -72,7 +72,7 @@ export class ShoppingListFacade {
         params: this.requestedList,
         stream: ({ params, abortSignal }) =>
             this.shoppingListService.getById(params.id).pipe(
-                catchError(() => of(null)),
+                catchError((error: unknown) => of(params.conflict && isMissingShoppingList(error) ? ('deleted' as const) : null)),
                 map(
                     acceptCurrentResourceResult({ params, abortSignal }, this.requestedList, list => {
                         this.acceptSelectedList(params, list);
@@ -126,6 +126,8 @@ export class ShoppingListFacade {
     public readonly isClearing = signal(false);
     public readonly saveError = signal(false);
     public readonly conflictListId = signal<ShoppingListId | null>(null);
+    public readonly deletedListId = signal<ShoppingListId | null>(null);
+    private readonly copyingDraft = computed(() => this.deletedListId() !== null && this.isLoading());
     public readonly hasUnsavedChanges = computed(() => this.conflictListId() !== null || this.saveQueue.hasPending() || this.isSaving());
     public readonly initialPage = signal<ShoppingListPage | null>(null);
     private loadingListId: ShoppingListId | null = null;
@@ -267,7 +269,7 @@ export class ShoppingListFacade {
                 },
                 error: (error: unknown) => {
                     this.isSaving.set(false);
-                    if (this.handleRevisionConflict(error, listId)) {
+                    if (this.handleWriteConflict(error, listId)) {
                         return;
                     }
                     this.lists.set(previousLists);
@@ -294,17 +296,28 @@ export class ShoppingListFacade {
         this.performCreate();
     }
 
-    private performCreate(): void {
+    private performCreate(copyOf?: ShoppingList): void {
         this.creating.set(true);
-        const explicitName = this.requestedCreateName;
+        const explicitName = copyOf?.name ?? this.requestedCreateName;
         this.requestedCreateName = undefined;
         const name = explicitName ?? this.buildNewListName();
+        // Item IDs belong to the deleted list. Copy the latest draft including any edits made during the failed PATCH.
+        const data =
+            copyOf === undefined
+                ? { name }
+                : {
+                      name,
+                      items: this.items().map((item, index) => ({ ...mapShoppingListItemToDto(item, index), id: null })),
+                  };
         this.isLoading.set(true);
         this.shoppingListService
-            .create({ name })
+            .create(data)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: list => {
+                    if (copyOf !== undefined) {
+                        this.finishDeletedDraft(copyOf.id);
+                    }
                     this.overviewLoadError.set(false);
                     this.creating.set(false);
                     this.isLoading.set(false);
@@ -323,7 +336,7 @@ export class ShoppingListFacade {
 
     public addItem(draft: ShoppingListDraftItem): void {
         const current = this.list();
-        if (current === null) {
+        if (current === null || this.copyingDraft()) {
             return;
         }
 
@@ -332,6 +345,7 @@ export class ShoppingListFacade {
             return;
         }
 
+        const category = draft.category?.trim() ?? null;
         const nextItems = [
             ...this.items(),
             {
@@ -340,8 +354,8 @@ export class ShoppingListFacade {
                 name,
                 amount: normalizeShoppingListAmount(draft.amount),
                 unit: draft.unit ?? null,
-                category: draft.category?.trim() ?? null,
-                aisle: draft.category?.trim() ?? null,
+                category,
+                aisle: category,
                 note: draft.note?.trim() ?? null,
                 productId: null,
                 isChecked: false,
@@ -363,7 +377,7 @@ export class ShoppingListFacade {
 
     public editItem(itemId: ShoppingListItemId, draft: ShoppingListDraftItem): void {
         const name = draft.name.trim();
-        if (name.length === 0 || !this.items().some(item => item.id === itemId)) {
+        if (this.copyingDraft() || name.length === 0 || !this.items().some(item => item.id === itemId)) {
             return;
         }
         this.items.update(items =>
@@ -398,6 +412,9 @@ export class ShoppingListFacade {
     }
 
     public removeItem(itemId: ShoppingListItemId): void {
+        if (this.copyingDraft()) {
+            return;
+        }
         const items = this.items();
         const filtered = items.filter(item => item.id !== itemId);
         if (filtered.length === items.length) {
@@ -409,7 +426,7 @@ export class ShoppingListFacade {
 
     public toggleItemChecked(itemId: ShoppingListItemId, checked: boolean): void {
         const items = this.items();
-        if (!items.some(item => item.id === itemId)) {
+        if (this.copyingDraft() || !items.some(item => item.id === itemId)) {
             return;
         }
         const nextItems = items.map(entry =>
@@ -458,7 +475,7 @@ export class ShoppingListFacade {
                 error: (error: unknown) => {
                     this.isSaving.set(false);
                     this.isClearing.set(false);
-                    if (this.handleRevisionConflict(error, listId)) {
+                    if (this.handleWriteConflict(error, listId)) {
                         return;
                     }
                     this.pendingSave = false;
@@ -608,9 +625,20 @@ export class ShoppingListFacade {
         this.requestedList.set({ id, conflict: false });
     }
 
-    private acceptSelectedList(request: SelectedListRead, list: ShoppingList | null): void {
+    private acceptSelectedList(request: SelectedListRead, list: ShoppingList | 'deleted' | null): void {
         this.loadingListId = null;
         this.isLoading.set(false);
+        if (list === 'deleted') {
+            if (this.list()?.id === request.id) {
+                this.deletedListId.set(request.id);
+            } else {
+                // A different list was renamed or cleared. Keep any pending edits on the active list.
+                this.removeDeletedListSummary(request.id);
+                this.conflictListId.set(null);
+                this.saveQueue.scheduleIfPending();
+            }
+            return;
+        }
         if (list === null) {
             this.toastService.error(this.translateService.instant('SHOPPING_LIST.LOAD_ERROR'));
             return;
@@ -747,7 +775,7 @@ export class ShoppingListFacade {
                     this.pendingCreate.set(false);
                     this.requestedCreateName = undefined;
                     this.saveQueue.restore();
-                    if (!this.handleRevisionConflict(error, current.id)) {
+                    if (!this.handleWriteConflict(error, current.id)) {
                         this.saveError.set(true);
                         this.toastService.error(this.translateService.instant('SHOPPING_LIST.SAVE_ERROR'));
                     }
@@ -765,27 +793,62 @@ export class ShoppingListFacade {
         return baseline.pipe(switchMap(list => (list === null ? throwError(() => new Error('Shopping list unavailable')) : of(list))));
     }
 
-    private handleRevisionConflict(error: unknown, listId: ShoppingListId): boolean {
-        if (!(error instanceof HttpErrorResponse) || error.status !== REVISION_CONFLICT_STATUS) {
+    private handleWriteConflict(error: unknown, listId: ShoppingListId): boolean {
+        if (!(error instanceof HttpErrorResponse)) {
             return false;
         }
+        const deleted = this.list()?.id === listId && isMissingShoppingList(error);
+        if (!deleted && error.status !== CONFLICT_STATUS) {
+            return false;
+        }
+        this.deletedListId.set(deleted ? listId : null);
         this.conflictListId.set(listId);
         this.saveError.set(false);
         this.pendingSave = false;
         this.pendingSelection = null;
         this.pendingCreate.set(false);
         this.requestedCreateName = undefined;
-        this.saveQueue.clearPending();
-        this.saveQueue.restore();
+        if (this.list()?.id === listId) {
+            this.saveQueue.clearPending();
+            this.saveQueue.restore();
+        }
         return true;
     }
 
     public reloadConflict(listId: ShoppingListId): void {
-        if (this.conflictListId() !== listId || this.isLoading() || this.isSaving()) {
+        if (this.conflictListId() !== listId || this.deletedListId() !== null || this.isLoading() || this.isSaving()) {
             return;
         }
         this.isLoading.set(true);
         this.listResource.set(undefined);
         this.requestedList.set({ id: listId, conflict: true });
+    }
+
+    public saveDraftAsCopy(): void {
+        const current = this.list();
+        if (current !== null && this.canResolveDeletedDraft(current.id)) {
+            this.performCreate(current);
+        }
+    }
+
+    public discardDeletedDraft(): void {
+        const current = this.list();
+        if (current === null || !this.canResolveDeletedDraft(current.id)) {
+            return;
+        }
+        this.finishDeletedDraft(current.id);
+        this.applyEmptyListState();
+        this.initialize();
+    }
+
+    private canResolveDeletedDraft(id: ShoppingListId): boolean {
+        return this.deletedListId() === id && this.conflictListId() === id && !this.isLoading() && !this.isSaving();
+    }
+
+    private finishDeletedDraft(id: ShoppingListId): void {
+        this.discardPendingSave();
+        this.deletedListId.set(null);
+        this.conflictListId.set(null);
+        this.removeDeletedListSummary(id);
     }
 }

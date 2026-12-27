@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, type Type } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
@@ -6,11 +6,11 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInlineAlertComponent } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
-import { EMPTY, filter, finalize, merge, type Observable } from 'rxjs';
+import { distinctUntilChanged, EMPTY, filter, finalize, merge, type Observable, pairwise } from 'rxjs';
 
 import {
     ConfirmDeleteDialogComponent,
@@ -25,6 +25,7 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { ShoppingItemEditComponent, type ShoppingItemEditData } from '../../dialogs/shopping-item-edit/shopping-item-edit';
 import { ShoppingMergePreviewComponent } from '../../dialogs/shopping-merge-preview/shopping-merge-preview';
+import { parseShoppingItemName } from '../../lib/shopping-item-name.parser';
 import { type ShoppingListDraftItem, ShoppingListFacade } from '../../lib/shopping-list.facade';
 import { isShoppingListAmountValid } from '../../lib/shopping-list-amount.validation';
 import { planShoppingConsolidation, type ShoppingMergeGroup } from '../../lib/shopping-list-consolidation';
@@ -32,7 +33,10 @@ import type { ShoppingListItemFormModel } from '../../lib/shopping-list-form.typ
 import { SHOPPING_ITEM_CATEGORY_LIMIT, SHOPPING_ITEM_NAME_LIMIT, SHOPPING_ITEM_NOTE_LIMIT } from '../../lib/shopping-list-input.constants';
 import { ShoppingListItemsPanelComponent } from '../shopping-list-items-panel/shopping-list-items-panel';
 import { ShoppingListManageControlsComponent } from '../shopping-list-manage-controls/shopping-list-manage-controls';
+import { ShoppingListSkeletonComponent } from './shopping-list-skeleton';
 import { SHOPPING_LIST_TOUR } from './shopping-list-tour';
+
+const EMPTY_ITEM: ShoppingListItemFormModel = { name: '', amount: null, unit: null, category: null, note: null };
 
 @Component({
     selector: 'fd-shopping-list-page',
@@ -43,7 +47,8 @@ import { SHOPPING_LIST_TOUR } from './shopping-list-tour';
         FdUiButtonComponent,
         FdUiIconComponent,
         FdUiInlineAlertComponent,
-        FdUiLoaderComponent,
+        FdUiCardComponent,
+        ShoppingListSkeletonComponent,
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
@@ -61,7 +66,7 @@ export class ShoppingListPageComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly router = inject(Router);
     private readonly viewportService = inject(ViewportService);
-    private readonly facade = inject(ShoppingListFacade);
+    protected readonly facade = inject(ShoppingListFacade);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly approvedDepartureId = signal<number | undefined>(undefined);
@@ -88,7 +93,17 @@ export class ShoppingListPageComponent {
     protected readonly lists = this.facade.navigationLists;
     protected readonly renameRequestedListId = this.facade.renameRequestedListId;
     protected readonly isMobileView = this.viewportService.isMobile;
-    protected readonly isMobileManageVisible = signal(false);
+    protected readonly deletedListId = this.facade.deletedListId;
+    protected readonly isResolving = computed(() => this.isLoading() || this.isSaving());
+    protected readonly conflictMessage = computed(() =>
+        this.deletedListId() === null ? 'SHOPPING_LIST.CONFLICT_MESSAGE' : 'SHOPPING_LIST.DELETED_MESSAGE',
+    );
+    protected readonly conflictAction = computed(() =>
+        this.deletedListId() === null ? 'SHOPPING_LIST.CONFLICT_RELOAD' : 'SHOPPING_LIST.SAVE_COPY',
+    );
+    protected readonly createDisabledReason = computed(() =>
+        this.conflictListId() === null ? 'DISABLED_HINTS.OPERATION_BUSY' : this.conflictMessage(),
+    );
     protected readonly checkedItemsCount = computed(() => this.items().filter(item => item.isChecked).length);
     protected readonly hasLists = computed(() => this.lists().length > 0);
     protected readonly canDeleteList = computed(
@@ -96,13 +111,7 @@ export class ShoppingListPageComponent {
     );
     private readonly canClearPurchased = computed(() => this.checkedItemsCount() > 0 && !this.isSaving() && !this.isLoading());
     protected readonly selectedListId = this.facade.selectedListId;
-    protected readonly itemFormModel = signal<ShoppingListItemFormModel>({
-        name: '',
-        amount: null,
-        unit: null,
-        category: null,
-        note: null,
-    });
+    protected readonly itemFormModel = signal<ShoppingListItemFormModel>({ ...EMPTY_ITEM });
     protected readonly itemForm = form(this.itemFormModel, path => {
         required(path.name);
         validate(path.name, ({ value }) => (value().trim().length > 0 ? undefined : { kind: 'required' }));
@@ -129,13 +138,24 @@ export class ShoppingListPageComponent {
     }
 
     public constructor() {
-        effect(() => {
-            if (!this.isMobileView()) {
-                this.isMobileManageVisible.set(false);
-            }
-        });
-
         this.facade.initialize();
+        // Switch drafts only when a different list has actually finished loading.
+        const drafts = new Map<ShoppingListId, ShoppingListItemFormModel>();
+        this.listIdChanges
+            .pipe(
+                filter(id => id !== undefined),
+                distinctUntilChanged(),
+                pairwise(),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(([previous, current]) => {
+                const draft = this.itemFormModel();
+                if (Object.values(draft).some(value => value !== null && value !== '')) {
+                    drafts.set(previous, draft);
+                }
+                this.itemForm().reset(drafts.get(current) ?? { ...EMPTY_ITEM });
+                drafts.delete(current);
+            });
     }
 
     protected selectList(id: ShoppingListId): void {
@@ -153,20 +173,29 @@ export class ShoppingListPageComponent {
         }
 
         const value = this.itemFormModel();
+        const parsed = value.amount === null && value.unit === null ? parseShoppingItemName(value.name) : null;
         this.facade.addItem({
+            ...value,
             name: value.name.trim(),
-            amount: value.amount,
-            unit: value.unit ?? null,
+            ...parsed,
             category: value.category?.trim() ?? null,
             note: value.note?.trim() ?? null,
         });
 
-        this.itemForm().reset({
-            name: '',
-            amount: null,
-            unit: null,
-            category: null,
-            note: null,
+        this.itemForm().reset({ ...EMPTY_ITEM });
+    }
+
+    protected changeQuantity(itemId: ShoppingListItemId, amount: number | null): void {
+        const item = this.items().find(entry => entry.id === itemId);
+        if (item === undefined || this.isItemWorkspaceBusy() || !isShoppingListAmountValid(amount) || (item.amount ?? null) === amount) {
+            return;
+        }
+        this.facade.editItem(itemId, {
+            name: item.name,
+            unit: item.unit ?? null,
+            amount,
+            category: item.category ?? null,
+            note: item.note ?? null,
         });
     }
 
@@ -184,6 +213,7 @@ export class ShoppingListPageComponent {
                 preset: 'form',
                 data: {
                     productId: item.productId ?? null,
+                    sources: item.sources,
                     initial: {
                         name: item.name,
                         amount: item.amount ?? null,
@@ -227,17 +257,13 @@ export class ShoppingListPageComponent {
         this.facade.toggleItemChecked(itemId, checked);
     }
 
-    protected toggleMobileManage(): void {
-        this.isMobileManageVisible.update(value => !value);
-    }
-
     protected deleteListById(listId: ShoppingListId): void {
         const list = this.lists().find(entry => entry.id === listId);
         if (list === undefined || !this.canDeleteList()) {
             return;
         }
 
-        this.confirmDeleteList(list.id, list.name);
+        this.confirmDeleteList(list.id, list.name, list.itemsCount);
     }
 
     protected renameListById(listId: ShoppingListId, name: string): void {
@@ -248,13 +274,12 @@ export class ShoppingListPageComponent {
         this.facade.clearRenameRequest(listId);
     }
 
-    private confirmDeleteList(listId: ShoppingListId, listName: string): void {
+    private confirmDeleteList(listId: ShoppingListId, listName: string, count: number): void {
         const data: ConfirmDeleteDialogData = {
-            title: this.translateService.instant('CONFIRM_DELETE.TITLE', {
-                type: this.translateService.instant('SHOPPING_LIST.ENTITY_NAME'),
-            }),
-            message: this.translateService.instant('CONFIRM_DELETE.MESSAGE', {
+            title: this.translateService.instant('SHOPPING_LIST.DELETE_TITLE'),
+            message: this.translateService.instant(count === 0 ? 'SHOPPING_LIST.DELETE_EMPTY' : 'SHOPPING_LIST.DELETE_WITH_ITEMS', {
                 name: listName,
+                count,
             }),
         };
 
@@ -357,7 +382,37 @@ export class ShoppingListPageComponent {
         this.facade.retrySave();
     }
 
-    protected reloadConflict(): void {
+    protected confirmDiscardDraft(): void {
+        const listId = this.deletedListId();
+        if (listId === null || this.isResolving()) {
+            return;
+        }
+        this.openRouteDialog<ConfirmDeleteDialogComponent, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialogComponent, {
+            preset: 'confirm',
+            data: {
+                title: this.translateService.instant('SHOPPING_LIST.DISCARD_TITLE'),
+                message: this.translateService.instant('SHOPPING_LIST.DISCARD_MESSAGE'),
+                confirmLabel: this.translateService.instant('SHOPPING_LIST.DISCARD_DRAFT'),
+                cancelLabel: this.translateService.instant('CONFIRM_DELETE.CANCEL'),
+            },
+        }).subscribe(confirmed => {
+            if (confirmed === true && this.deletedListId() === listId && !this.isResolving()) {
+                this.facade.discardDeletedDraft();
+            }
+        });
+    }
+
+    protected resolveConflict(): void {
+        if (this.deletedListId() !== null) {
+            if (!this.isResolving()) {
+                this.facade.saveDraftAsCopy();
+            }
+            return;
+        }
+        this.reloadConflict();
+    }
+
+    private reloadConflict(): void {
         const listId = this.conflictListId();
         if (listId === null || this.isLoading() || this.isSaving()) {
             return;

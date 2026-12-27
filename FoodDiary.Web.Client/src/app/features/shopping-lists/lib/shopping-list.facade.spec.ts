@@ -1400,3 +1400,160 @@ describe('ShoppingListFacade conflicted mutations', () => {
         });
     });
 });
+
+describe('ShoppingListFacade recovery after remote deletion', () => {
+    it('copies the latest draft once with new identities, even when the original was deleted during autosave', async () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        list.items.push({
+            id: entityId<'shopping-list-item'>('bread'),
+            shoppingListId: list.id,
+            name: 'Bread',
+            productId: entityId<'product'>('whole-wheat'),
+            note: 'Sliced',
+            sortOrder: 1,
+            isChecked: false,
+        });
+        facade.initialize();
+        TestBed.tick();
+        const update = new Subject<ShoppingList>();
+        shoppingListService.update.mockReturnValueOnce(update);
+        addMilk(facade);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        facade.toggleItemChecked(requiredItem(facade.items(), 0).id, true);
+        facade.selectList(entityId<'shopping-list'>('other'));
+        update.error(missingShoppingList());
+        expect(facade.deletedListId()).toBe(list.id);
+        expect(facade.conflictListId()).toBe(list.id);
+        expect(facade.saveError()).toBe(false);
+        expect(await facade.saveBeforeLeaveAsync()).toBe(false);
+        facade.retrySave();
+        facade.reloadConflict(list.id);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update).toHaveBeenCalledOnce();
+        expect(shoppingListService.getById).not.toHaveBeenCalled();
+
+        const create = new Subject<ShoppingList>();
+        const copy = { ...list, id: entityId<'shopping-list'>('copy'), revision: 'c'.repeat(REVISION_LENGTH) };
+        shoppingListService.create.mockReturnValueOnce(create);
+        shoppingListService.getPage.mockReturnValueOnce(of([]));
+        facade.saveDraftAsCopy();
+        facade.saveDraftAsCopy();
+        facade.discardDeletedDraft();
+        addMilk(facade);
+        expect(facade.items()).toHaveLength(2);
+        expect(facade.deletedListId()).toBe(list.id);
+        expect(shoppingListService.create).toHaveBeenCalledExactlyOnceWith({
+            name: list.name,
+            items: [
+                expect.objectContaining({
+                    id: null,
+                    name: 'Bread',
+                    note: 'Sliced',
+                    productId: 'whole-wheat',
+                    isChecked: true,
+                    sortOrder: 1,
+                }),
+                expect.objectContaining({ id: null, name: 'Milk', isChecked: false, amount: 1, category: 'Dairy', sortOrder: 2 }),
+            ],
+        });
+        create.next(copy);
+        TestBed.tick();
+        expect(facade.list()).toEqual(copy);
+        expect(facade.lists().map(item => item.id)).toEqual([copy.id]);
+        expect(facade.deletedListId()).toBeNull();
+        expect(facade.conflictListId()).toBeNull();
+        expect(facade.hasUnsavedChanges()).toBe(false);
+        expect(await facade.saveBeforeLeaveAsync()).toBe(true);
+    });
+});
+
+describe('ShoppingListFacade discard after remote deletion', () => {
+    it('keeps the draft on creation failure and can discard it without deleting anything on the server', async () => {
+        const { facade, list, shoppingListService, toastService } = setupShoppingListFacade();
+        facade.initialize();
+        TestBed.tick();
+        shoppingListService.update.mockReturnValueOnce(throwError(missingShoppingList));
+        addMilk(facade);
+        facade.renameListById(list.id, 'Local name');
+        shoppingListService.create.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.saveDraftAsCopy();
+        expect(toastService.error).toHaveBeenCalledWith('SHOPPING_LIST.CREATE_ERROR');
+        expect(facade.list()?.name).toBe('Local name');
+        expect(facade.items()).toEqual([expect.objectContaining({ name: 'Milk' })]);
+        expect(facade.deletedListId()).toBe(list.id);
+        expect(await facade.saveBeforeLeaveAsync()).toBe(false);
+        shoppingListService.getOverview.mockReturnValueOnce(
+            of({ selectedList: null, lists: { items: [], hasMore: false, nextPage: null } }),
+        );
+        facade.discardDeletedDraft();
+        TestBed.tick();
+        expect(facade.list()).toBeNull();
+        expect(facade.items()).toEqual([]);
+        expect(facade.deletedListId()).toBeNull();
+        expect(facade.hasUnsavedChanges()).toBe(false);
+        expect(await facade.saveBeforeLeaveAsync()).toBe(true);
+        expect(shoppingListService.deleteById).not.toHaveBeenCalled();
+    });
+});
+
+describe('ShoppingListFacade missing list detection', () => {
+    it('offers to copy the existing draft if the list is deleted between a revision conflict and reload', () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        facade.initialize();
+        TestBed.tick();
+        shoppingListService.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        addMilk(facade);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(facade.deletedListId()).toBeNull();
+        shoppingListService.getById.mockReturnValueOnce(throwError(missingShoppingList));
+        facade.reloadConflict(list.id);
+        TestBed.tick();
+        expect(shoppingListService.getById).toHaveBeenCalledExactlyOnceWith(list.id);
+        expect(facade.deletedListId()).toBe(list.id);
+        expect(facade.conflictListId()).toBe(list.id);
+        expect(facade.items()).toEqual([expect.objectContaining({ name: 'Milk' })]);
+        expect(facade.isLoading()).toBe(false);
+    });
+
+    it('removes only a deleted nonselected conflict target and continues saving the active draft', () => {
+        const { facade, list, shoppingListService } = setupShoppingListFacade();
+        facade.initialize();
+        TestBed.tick();
+        const other = { ...list, id: entityId<'shopping-list'>('other') };
+        facade.lists.update(lists => [...lists, { id: other.id, name: other.name, createdAt: other.createdAt, itemsCount: 0 }]);
+        shoppingListService.getById.mockReturnValueOnce(of(other)).mockReturnValueOnce(throwError(missingShoppingList));
+        shoppingListService.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        addMilk(facade);
+        facade.renameListById(other.id, 'Other');
+        facade.reloadConflict(other.id);
+        TestBed.tick();
+        expect(facade.deletedListId()).toBeNull();
+        expect(facade.conflictListId()).toBeNull();
+        expect(facade.lists().map(entry => entry.id)).toEqual([list.id]);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(shoppingListService.update).toHaveBeenLastCalledWith(list.id, {
+            expectedRevision: list.revision,
+            items: [expect.objectContaining({ name: 'Milk' })],
+        });
+    });
+
+    it('keeps normal retry handling for an unrelated missing product', () => {
+        const { facade, shoppingListService } = setupShoppingListFacade();
+        facade.initialize();
+        TestBed.tick();
+        shoppingListService.update.mockReturnValueOnce(
+            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.NotFound, error: { code: 'Product.NotFound' } })),
+        );
+        addMilk(facade);
+        vi.advanceTimersByTime(AUTOSAVE_DEBOUNCE_MS);
+        expect(facade.deletedListId()).toBeNull();
+        expect(facade.conflictListId()).toBeNull();
+        expect(facade.saveError()).toBe(true);
+        facade.retrySave();
+        expect(shoppingListService.update).toHaveBeenCalledTimes(2);
+    });
+});
+
+function missingShoppingList(): HttpErrorResponse {
+    return new HttpErrorResponse({ status: HttpStatusCode.NotFound, error: { code: 'ShoppingList.NotFound' } });
+}

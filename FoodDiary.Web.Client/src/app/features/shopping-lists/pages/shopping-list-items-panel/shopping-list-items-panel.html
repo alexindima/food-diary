@@ -1,4 +1,4 @@
-<div class="shopping-list__panel">
+<div class="shopping-list__panel fd-stack fd-gap-card-content">
     <form method="post" class="shopping-list__add-form" [formRoot]="itemForm()" (submit)="onItemFormSubmit($event)">
         <div class="shopping-list__quick-add-row">
             <fd-ui-input
@@ -6,6 +6,7 @@
                 class="shopping-list__quick-add-input"
                 floatLabel="always"
                 enterKeyHint="done"
+                prefixIcon="shopping_cart"
                 [formField]="itemForm().name"
                 [error]="
                     itemForm().name().value().length > nameLimit
@@ -18,9 +19,8 @@
             <fd-ui-button
                 type="button"
                 class="shopping-list__details-button"
-                fill="outline"
+                appearance="card-action"
                 icon="tune"
-                [variant]="areDetailsVisible() ? 'primary' : 'secondary'"
                 [fdUiHint]="'SHOPPING_LIST.ADD_ITEM_DETAILS' | translate"
                 [ariaLabel]="'SHOPPING_LIST.ADD_ITEM_DETAILS' | translate"
                 [ariaExpanded]="areDetailsVisible()"
@@ -35,12 +35,14 @@
                 icon="add"
                 [fdUiHint]="'SHOPPING_LIST.ADD_ITEM_BUTTON' | translate"
                 [ariaLabel]="'SHOPPING_LIST.ADD_ITEM_BUTTON' | translate"
-            />
+                ><span class="shopping-list__button-label">{{ 'SHOPPING_LIST.ADD_ITEM_BUTTON' | translate }}</span></fd-ui-button
+            >
         </div>
         @if (areDetailsVisible()) {
             <div id="shopping-item-details" class="shopping-list__add-details">
                 <fd-ui-input
                     type="number"
+                    [localizedNumber]="true"
                     [formField]="itemForm().amount"
                     [error]="itemForm().amount().invalid() ? ('SHOPPING_LIST.AMOUNT_ERROR' | translate) : null"
                     [label]="'SHOPPING_LIST.ADD_ITEM_AMOUNT' | translate"
@@ -71,76 +73,133 @@
     </form>
 
     <section class="shopping-list__items-surface">
-        <ul class="shopping-list__items">
-            @for (item of pendingItems(); track item.id) {
-                <li class="shopping-list__item" [class.shopping-list__item--checked]="item.isChecked">
-                    <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: item }" />
+        @for (group of departments(); track group.key) {
+            <section class="shopping-list__department">
+                <h3 class="shopping-list__group-title fd-row fd-gap-xs" [hidden]="!group.key && $count === 1">
+                    <span class="shopping-list__group-icon fd-inline-center" [attr.data-icon]="group.icon"
+                        ><fd-ui-icon size="sm" [name]="group.icon"
+                    /></span>
+                    <span>{{ group.label }}</span>
+                    <span class="fd-ui-text-muted fd-ui-body-sm">{{ group.items.length }}</span>
+                </h3>
+                <ng-container *ngTemplateOutlet="rows; context: { $implicit: group.items, purchased: false }" />
+            </section>
+        }
+        <div class="shopping-list__empty-state" [hidden]="itemViewModels().length > 0">
+            <fd-ui-empty-state
+                appearance="compact"
+                icon="shopping_cart"
+                [title]="'SHOPPING_LIST.EMPTY_TITLE' | translate"
+                [message]="'SHOPPING_LIST.EMPTY_COPY' | translate"
+            />
+        </div>
+        @if (purchasedItems().length > 0) {
+            <div class="shopping-list__purchased-actions fd-row fd-gap-xs">
+                <fd-ui-button
+                    #purchasedToggle
+                    class="shopping-list__purchased-toggle"
+                    variant="ghost"
+                    fill="text"
+                    size="sm"
+                    ariaControls="shopping-list-purchased"
+                    [icon]="purchasedOpen() ? 'expand_more' : 'chevron_right'"
+                    [ariaExpanded]="purchasedOpen()"
+                    (click)="togglePurchased()"
+                    >{{ 'SHOPPING_LIST.PURCHASED' | translate }} · {{ purchasedItems().length }}</fd-ui-button
+                >
+                @let undo = undoItem();
+                <fd-ui-button
+                    class="shopping-list__undo"
+                    variant="ghost"
+                    fill="text"
+                    size="sm"
+                    icon="undo"
+                    [hidden]="!undo"
+                    [ariaLabel]="'SHOPPING_LIST.UNDO_CHECK_LABEL' | translate: { name: undo?.name }"
+                    (click)="undoPurchase()"
+                    >{{ 'SHOPPING_LIST.UNDO_CHECK' | translate }}</fd-ui-button
+                >
+            </div>
+            <ng-container *ngTemplateOutlet="rows; context: { $implicit: purchasedOpen() ? purchasedItems() : [], purchased: true }" />
+        }
+    </section>
+
+    <ng-template #rows let-entries let-purchased="purchased">
+        <ul
+            class="shopping-list__items"
+            [class.shopping-list__purchased]="purchased"
+            [attr.id]="purchased ? 'shopping-list-purchased' : null"
+        >
+            @for (item of entries; track item.id) {
+                <li
+                    class="shopping-list__item"
+                    [attr.data-row-id]="item.id"
+                    [class.shopping-list__item--checked]="item.isChecked"
+                    [class.shopping-list__item--editing]="editingId() === item.id"
+                >
+                    <fd-ui-checkbox
+                        class="shopping-list__item-body"
+                        [attr.data-item-id]="item.id"
+                        [checked]="item.isChecked"
+                        [disabled]="editingId() === item.id && editingInvalid()"
+                        (checkedChange)="toggleChecked(item.id, $event)"
+                    >
+                        <span class="shopping-list__details fd-stack">
+                            <span class="shopping-list__item-name">{{ item.name }}</span>
+                            <span class="shopping-list__item-meta fd-ui-text-muted" [hidden]="!item.detail || purchased">{{
+                                item.detail
+                            }}</span>
+                        </span>
+                    </fd-ui-checkbox>
+                    @if (editingId() === item.id) {
+                        <fd-shopping-amount-editor
+                            [amount]="item.amount ?? null"
+                            [unit]="item.unit ?? null"
+                            [unitLabel]="item.unitLabel"
+                            (saveAmount)="closeQuantity(item, $event)"
+                            (cancelEdit)="closeQuantity(item)"
+                        />
+                    } @else {
+                        @let quantity = item.quantity || ('SHOPPING_LIST.SET_AMOUNT' | translate);
+                        @let temporary = item.id.startsWith('temp-');
+                        <fd-ui-button
+                            class="shopping-list__item-quantity"
+                            variant="ghost"
+                            fill="text"
+                            size="sm"
+                            [fullWidth]="true"
+                            [ariaLabel]="'SHOPPING_LIST.EDIT_AMOUNT' | translate: { name: item.name, quantity: quantity }"
+                            [disabled]="temporary"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                            (click)="editQuantity(item)"
+                            ><span>{{ quantity }}</span></fd-ui-button
+                        >
+                        <div class="shopping-list__item-actions">
+                            <fd-ui-button
+                                appearance="muted-icon"
+                                variant="secondary"
+                                fill="text"
+                                icon="more_horiz"
+                                fdUiMenuAlign="end"
+                                [ariaLabel]="`${('COMMON.MORE_ACTIONS' | translate)}: ${item.name}`"
+                                [fdUiMenuTrigger]="isWorkspaceBusy() ? null : itemMenu"
+                            />
+                            <fd-ui-menu #itemMenu="fdUiMenu">
+                                <fd-ui-menu-item
+                                    [disabled]="temporary"
+                                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                                    (itemClick)="itemEdit.emit(item.id)"
+                                >
+                                    <fd-ui-icon name="edit" /><span>{{ 'SHOPPING_LIST.EDIT_ITEM' | translate }}</span>
+                                </fd-ui-menu-item>
+                                <fd-ui-menu-item variant="danger" (itemClick)="itemRemove.emit(item.id)">
+                                    <fd-ui-icon name="delete" /><span>{{ 'SHOPPING_LIST.REMOVE_ITEM' | translate }}</span>
+                                </fd-ui-menu-item>
+                            </fd-ui-menu>
+                        </div>
+                    }
                 </li>
             }
         </ul>
-        @if (itemViewModels().length === 0) {
-            <div class="shopping-list__empty-state">
-                <fd-ui-icon name="shopping_cart" size="xl" />
-                <h3>{{ 'SHOPPING_LIST.EMPTY_TITLE' | translate }}</h3>
-                <p>{{ 'SHOPPING_LIST.EMPTY_COPY' | translate }}</p>
-            </div>
-        } @else {
-            <ng-container *ngTemplateOutlet="purchasedSection" />
-        }
-    </section>
-    <ng-template #purchasedSection>
-        @if (purchasedItems().length === 0) {
-            <p class="shopping-list__purchased-summary">
-                {{ 'SHOPPING_LIST.PURCHASED_PROGRESS' | translate: { checked: 0, total: itemViewModels().length } }}
-            </p>
-        } @else {
-            <fd-ui-button
-                #purchasedToggle
-                class="shopping-list__purchased-toggle"
-                variant="ghost"
-                fill="text"
-                [icon]="purchasedOpen() ? 'expand_more' : 'chevron_right'"
-                [ariaExpanded]="purchasedOpen()"
-                (click)="purchasedOpen.set(!purchasedOpen())"
-            >
-                {{ 'SHOPPING_LIST.PURCHASED_PROGRESS' | translate: { checked: purchasedItems().length, total: itemViewModels().length } }}
-            </fd-ui-button>
-            <ul class="shopping-list__items shopping-list__purchased">
-                @for (item of purchasedOpen() ? purchasedItems() : []; track item.id) {
-                    <li class="shopping-list__item shopping-list__item--checked">
-                        <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: item }" />
-                    </li>
-                }
-            </ul>
-        }
-    </ng-template>
-    <ng-template #itemRow let-item>
-        <div class="shopping-list__item-body">
-            <fd-ui-checkbox [attr.data-item-id]="item.id" [checked]="item.isChecked" (checkedChange)="toggleChecked(item.id, $event)">
-                <span class="shopping-list__item-name">{{ item.name }}</span>
-            </fd-ui-checkbox>
-            <div class="shopping-list__item-meta" [hidden]="!item.detail">{{ item.detail }}</div>
-        </div>
-        <span class="shopping-list__item-quantity">{{ item.quantity }}</span>
-        <div class="shopping-list__item-actions">
-            <fd-ui-button
-                variant="ghost"
-                fill="text"
-                icon="more_horiz"
-                [ariaLabel]="`${('COMMON.MORE_ACTIONS' | translate)}: ${item.name}`"
-                [fdUiMenuTrigger]="isWorkspaceBusy() ? null : itemMenu"
-            />
-            <fd-ui-menu #itemMenu="fdUiMenu">
-                <fd-ui-menu-item
-                    [disabled]="item.id.startsWith('temp-')"
-                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                    (itemClick)="itemEdit.emit(item.id)"
-                    ><fd-ui-icon name="edit" /><span>{{ 'SHOPPING_LIST.EDIT_ITEM' | translate }}</span></fd-ui-menu-item
-                >
-                <fd-ui-menu-item class="fd-ui-menu-item--danger" (itemClick)="itemRemove.emit(item.id)"
-                    ><fd-ui-icon name="delete" /><span>{{ 'SHOPPING_LIST.REMOVE_ITEM' | translate }}</span></fd-ui-menu-item
-                >
-            </fd-ui-menu>
-        </div>
     </ng-template>
 </div>

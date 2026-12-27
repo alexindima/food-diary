@@ -247,11 +247,24 @@ describe('ShoppingListService failures', () => {
         expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status }));
     });
 
-    it('should return null on getById failure', async () => {
+    it('should return null on getById server failure', async () => {
         const pending = firstValueFrom(service.getById(entityId<'shopping-list'>('abc-123')));
 
         const req = httpMock.expectOne(`${BASE_URL}/abc-123`);
-        req.flush('Not Found', { status: 404, statusText: 'Not Found' });
+        req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).resolves.toBeNull();
+    });
+
+    it('preserves a missing list response for conflict recovery', async () => {
+        const pending = firstValueFrom(service.getById(MOCK_LIST.id));
+        const error = { code: 'ShoppingList.NotFound' };
+        httpMock.expectOne(`${BASE_URL}/${MOCK_LIST.id}`).flush(error, { status: HttpStatusCode.NotFound, statusText: 'Not Found' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.NotFound, error });
+    });
+
+    it('still returns null for a network error during a conflict reload', async () => {
+        const pending = firstValueFrom(service.getById(MOCK_LIST.id));
+        httpMock.expectOne(`${BASE_URL}/${MOCK_LIST.id}`).error(new ProgressEvent('error'));
         await expect(pending).resolves.toBeNull();
     });
 });

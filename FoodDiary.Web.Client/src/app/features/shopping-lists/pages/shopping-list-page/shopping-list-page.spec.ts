@@ -68,6 +68,9 @@ type ShoppingListFacadeMock = {
     isClearing: ReturnType<typeof signal<boolean>>;
     saveError: ReturnType<typeof signal<boolean>>;
     conflictListId: ReturnType<typeof signal<ShoppingList['id'] | null>>;
+    deletedListId: ReturnType<typeof signal<ShoppingList['id'] | null>>;
+    saveDraftAsCopy: ReturnType<typeof vi.fn>;
+    discardDeletedDraft: ReturnType<typeof vi.fn>;
     reloadConflict: ReturnType<typeof vi.fn>;
     retrySave: ReturnType<typeof vi.fn>;
     items: ReturnType<typeof signal<ShoppingListItem[]>>;
@@ -104,6 +107,9 @@ async function setupShoppingListPageAsync(initialUnsaved = false): Promise<Shopp
         isClearing: signal(false),
         saveError: signal(false),
         conflictListId: signal(null),
+        deletedListId: signal(null),
+        saveDraftAsCopy: vi.fn(),
+        discardDeletedDraft: vi.fn(),
         reloadConflict: vi.fn(),
         retrySave: vi.fn(),
         isCreating: signal(false),
@@ -274,6 +280,49 @@ describe('ShoppingListPageComponent pending clear', () => {
     });
 });
 
+describe('ShoppingListPageComponent quick entry and quantities', () => {
+    it('restores unsubmitted fields only for the list that owns the draft', async () => {
+        const { fixture, facade, component } = await setupShoppingListPageAsync();
+        fixture.detectChanges();
+        const draft = { name: 'Milk', amount: 1, unit: null, category: 'Dairy', note: 'Oat' };
+        component['itemFormModel'].set(draft);
+        facade.list.set({ ...SHOPPING_LIST, id: entityId<'shopping-list'>(SECOND_LIST_ID) });
+        fixture.detectChanges();
+        expect(component['itemFormModel']()).toEqual({ name: '', amount: null, unit: null, category: null, note: null });
+        facade.list.set(SHOPPING_LIST);
+        fixture.detectChanges();
+        expect(component['itemFormModel']()).toEqual(draft);
+    });
+
+    it('parses quick quantities and respects explicit amount fields', async () => {
+        const { facade, component } = await setupShoppingListPageAsync();
+        const name = 'Молоко 1,5 л';
+        component['itemFormModel'].update(value => ({ ...value, name }));
+        component['addItem']();
+        expect(facade.addItem).toHaveBeenCalledWith(expect.objectContaining({ name: 'Молоко', amount: 1500, unit: 'ML' }));
+        component['itemFormModel'].update(value => ({ ...value, name, amount: 2 }));
+        component['addItem']();
+        expect(facade.addItem).toHaveBeenLastCalledWith(expect.objectContaining({ name, amount: 2, unit: null }));
+    });
+
+    it('preserves details on an inline quantity change', async () => {
+        const { fixture, facade } = await setupShoppingListPageAsync();
+        const amount = 0.25;
+        const item = { ...SHOPPING_LIST_ITEM, name: 'Cheese', unit: 'kg', note: 'Gouda' };
+        facade.items.set([item]);
+        fixture.detectChanges();
+        const panel = fixture.debugElement.query(By.css('fd-shopping-list-items-panel'));
+        panel.triggerEventHandler('itemQuantityChange', { itemId: item.id, amount });
+        expect(facade.editItem).toHaveBeenCalledExactlyOnceWith(item.id, {
+            name: item.name,
+            amount,
+            unit: item.unit,
+            category: item.category,
+            note: item.note,
+        });
+    });
+});
+
 describe('ShoppingListPageComponent form and item actions', () => {
     it('passes the product link to the item editor', async () => {
         const { component, facade, dialogService } = await setupShoppingListPageAsync();
@@ -428,7 +477,7 @@ describe('ShoppingListPageComponent failed autosave', () => {
 
 describe('ShoppingListPageComponent invalid quantity', () => {
     it.each([0, -1, INVALID_SHOPPING_AMOUNT_ABOVE_MAXIMUM])(
-        'explains native invalid quantity %s and clears the error after correction',
+        'explains invalid quantity %s and accepts a localized decimal correction',
         async amount => {
             const { component, facade, fixture } = await setupShoppingListPageAsync();
             component['itemFormModel'].update(value => ({ ...value, name: 'Oats' }));
@@ -440,7 +489,7 @@ describe('ShoppingListPageComponent invalid quantity', () => {
             }
             details.click();
             fixture.detectChanges();
-            const input = element.querySelector<HTMLInputElement>('input[type="number"]');
+            const input = element.querySelector<HTMLInputElement>('.shopping-list__add-details input[inputmode="decimal"]');
             if (input === null) {
                 throw new Error('Missing shopping quantity input');
             }
@@ -455,10 +504,12 @@ describe('ShoppingListPageComponent invalid quantity', () => {
             assert.instanceOf(form, HTMLFormElement);
             form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             expect(facade.addItem).not.toHaveBeenCalled();
-            input.value = '1.5';
+            const correctedAmount = 1.5;
+            input.value = correctedAmount.toLocaleString('ru-RU');
             input.dispatchEvent(new Event('input', { bubbles: true }));
             fixture.detectChanges();
             await fixture.whenStable();
+            expect(component['itemFormModel']().amount).toBe(correctedAmount);
             expect(element.querySelector('[role="alert"]')).toBeNull();
             expect(input.getAttribute('aria-invalid')).not.toBe('true');
         },
@@ -571,17 +622,17 @@ describe('ShoppingListPageComponent list management', () => {
         expect(facade.clearListById).toHaveBeenCalledWith(FIRST_LIST_ID);
     });
 
-    it('closes mobile manage panel when viewport switches to desktop', async () => {
-        const { component, fixture, isMobile } = await setupShoppingListPageAsync();
+    it('switches between the mobile title picker and desktop navigation', async () => {
+        const { fixture, isMobile } = await setupShoppingListPageAsync();
+        const host = fixture.nativeElement as HTMLElement;
         isMobile.set(true);
-
-        component['toggleMobileManage']();
-        expect(component['isMobileManageVisible']()).toBe(true);
-
+        fixture.detectChanges();
+        expect(host.querySelector('.shopping-list__picker:not([hidden])')?.textContent).toContain(SHOPPING_LIST.name);
+        expect(host.querySelector('.shopping-list__rail:not([hidden])')).toBeNull();
         isMobile.set(false);
         fixture.detectChanges();
-
-        expect(component['isMobileManageVisible']()).toBe(false);
+        expect(host.querySelector('.shopping-list__picker:not([hidden])')).toBeNull();
+        expect(host.querySelector('.shopping-list__rail:not([hidden])')?.textContent).toContain(SHOPPING_LIST.name);
     });
 
     it('creates new list through facade', async () => {
@@ -618,6 +669,22 @@ describe('Shopping list merge preview', () => {
 });
 
 describe('Shopping list conflict confirmation', () => {
+    it('offers a copy of a deleted list and requires confirmation to discard it', async () => {
+        const { fixture, facade, dialogService } = await setupShoppingListPageAsync();
+        facade.conflictListId.set(SHOPPING_LIST.id);
+        facade.deletedListId.set(SHOPPING_LIST.id);
+        fixture.detectChanges();
+        const alert = fixture.debugElement.query(By.css('fd-ui-inline-alert[role="alert"]'));
+        alert.triggerEventHandler('primaryAction');
+        expect(facade.saveDraftAsCopy).toHaveBeenCalledOnce();
+        expect(facade.reloadConflict).not.toHaveBeenCalled();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(false) });
+        alert.triggerEventHandler('secondaryAction');
+        expect(facade.discardDeletedDraft).not.toHaveBeenCalled();
+        alert.triggerEventHandler('secondaryAction');
+        expect(facade.discardDeletedDraft).toHaveBeenCalledOnce();
+    });
+
     it('shows a reload action and preserves the draft when confirmation is cancelled', async () => {
         const { fixture, facade, dialogService } = await setupShoppingListPageAsync();
         facade.conflictListId.set(SHOPPING_LIST.id);
@@ -634,7 +701,7 @@ describe('Shopping list conflict confirmation', () => {
     it('reloads the captured conflict target only after confirmation', async () => {
         const { component, facade } = await setupShoppingListPageAsync();
         facade.conflictListId.set(SHOPPING_LIST.id);
-        component['reloadConflict']();
+        component['resolveConflict']();
         expect(facade.reloadConflict).toHaveBeenCalledExactlyOnceWith(SHOPPING_LIST.id);
     });
 });

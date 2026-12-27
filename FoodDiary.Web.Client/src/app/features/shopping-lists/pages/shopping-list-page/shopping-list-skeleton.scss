@@ -1,0 +1,14 @@
+@use './shopping-list-layout';
+.shopping-list__summary-body {
+    padding-top: var(--fd-space-xs);
+}
+.shopping-list__placeholder {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: var(--fd-size-control-touch);
+    gap: var(--fd-space-sm);
+}
+.shopping-list__workspace {
+    min-width: 0;
+}

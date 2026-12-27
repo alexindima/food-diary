@@ -32,9 +32,9 @@ const ITEM: ShoppingListItem = {
 };
 const VALID_DECIMAL_AMOUNT = 1.5;
 
-describe('shopping-list-item.mapper', () => {
-    const translate = (key: string): string => (key === 'GENERAL.UNITS.ML' ? 'ml' : key);
+const translate = (key: string): string => (key === 'GENERAL.UNITS.ML' ? 'ml' : key);
 
+describe('shopping-list-item.mapper', () => {
     it('should build localized unit options', () => {
         const options = buildShoppingListUnitOptions(translate);
 
@@ -73,10 +73,16 @@ describe('shopping-list-item.mapper', () => {
         expect(requiredItem(buildShoppingListItemViewModels([item], translate), 0).quantity).toBe('555 ml');
     });
 
-    it('should build item view models with meta', () => {
-        expect(buildShoppingListItemViewModels([ITEM], translate)).toEqual([
-            { ...ITEM, meta: '2 ml - Dairy', quantity: '2 ml', detail: 'Dairy' },
-        ]);
+    it('leaves the department out of the item caption', () => {
+        expect(buildShoppingListItemViewModels([ITEM], translate)).toEqual([{ ...ITEM, quantity: '2 ml', unitLabel: 'ml', detail: '' }]);
+    });
+
+    it('combines a note and the first source with a localized count of further sources', () => {
+        const sources = ['Salad', 'Sauce', 'Toast'].map(label => ({ id: label, sourceType: 'Recipe', label, amount: 2 }));
+        const [row] = buildShoppingListItemViewModels([{ ...ITEM, note: 'Fresh', sources }], (key, params) =>
+            key === 'SHOPPING_LIST.MORE_SOURCES' ? `${params?.count} more` : translate(key),
+        );
+        expect(row?.detail).toBe('Fresh · Salad · 2 more');
     });
 
     it('puts known text quantities on the right but retains freeform notes as details', () => {
@@ -90,7 +96,9 @@ describe('shopping-list-item.mapper', () => {
         expect(text).toMatchObject({ quantity: 'по вкусу', detail: '' });
         expect(note).toMatchObject({ quantity: '', detail: 'Купить на рынке' });
     });
+});
 
+describe('shopping list item DTOs', () => {
     it('should rebuild sort order from item positions', () => {
         expect(
             rebuildShoppingListSortOrder([

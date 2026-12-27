@@ -61,19 +61,17 @@ export class PublicIngredientsComponent {
     public readonly shoppingAdd = output<{ index: number; item: ShoppingListItemDto }>();
     public readonly shoppingAddAll = output<Array<{ index: number; item: ShoppingListItemDto }>>();
     public readonly shoppingChange = output();
-    protected readonly hasAvailableIngredients = computed(() =>
-        this.ingredients().some(ingredient => ingredient.isAvailable && ingredient.name !== null && ingredient.name.length > 0),
-    );
-    protected readonly remaining = computed(() =>
+    private readonly availableIngredients = computed(() =>
         this.ingredients()
             .map((ingredient, index) => ({ ingredient, index }))
-            .filter(
-                ({ ingredient, index }) =>
-                    ingredient.isAvailable && ingredient.name !== null && ingredient.name.length > 0 && !this.addedIngredients().has(index),
-            ),
+            .filter(({ ingredient }) => ingredient.isAvailable && ingredient.name !== null && ingredient.name.length > 0),
     );
+    protected readonly hasAvailableIngredients = computed(() => this.availableIngredients().length > 0);
+    protected readonly allAdded = computed(() => this.availableIngredients().every(({ index }) => this.addedIngredients().has(index)));
     protected addAll(): void {
-        this.shoppingAddAll.emit(this.remaining().map(({ ingredient, index }) => ({ index, item: this.shoppingItem(ingredient) })));
+        this.shoppingAddAll.emit(
+            this.availableIngredients().map(({ ingredient, index }) => ({ index, item: this.shoppingItem(ingredient) })),
+        );
     }
     public constructor() {
         effect(() => {

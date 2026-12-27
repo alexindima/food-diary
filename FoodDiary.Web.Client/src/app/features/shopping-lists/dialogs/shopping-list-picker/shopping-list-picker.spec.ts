@@ -66,7 +66,7 @@ describe('ShoppingListPickerComponent', () => {
     });
 
     it('preselects the last list in bulk mode and leaves it untouched on cancel', async () => {
-        const { close, fixture, host } = openPicker({ count: INGREDIENT_COUNT, selected: WEEKEND });
+        const { close, fixture, host } = openPicker({ countForList: () => INGREDIENT_COUNT, selected: WEEKEND });
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('en', { PUBLIC_RECIPES: { SHOPPING_COUNT: '{{count}} ingredients' } });
         await firstValueFrom(translate.use('en'));
@@ -79,6 +79,31 @@ describe('ShoppingListPickerComponent', () => {
         getButton(host, 'PUBLIC_RECIPES.SHOPPING_CANCEL').click();
 
         expect(close).toHaveBeenCalledExactlyOnceWith();
+    });
+
+    it('changes the bulk action to choosing the destination when all ingredients are already there', async () => {
+        const { close, fixture, host } = openPicker({ countForList: id => (id === WEEKEND.id ? 0 : INGREDIENT_COUNT) });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { PUBLIC_RECIPES: { SHOPPING_COUNT: '{{count}} ingredients' } });
+        await firstValueFrom(translate.use('en'));
+        fixture.detectChanges();
+        expect(host.textContent).toContain('4 ingredients');
+        const trigger = host.querySelector('button[aria-haspopup="listbox"]');
+        if (!(trigger instanceof HTMLButtonElement)) {
+            throw new Error('Expected the shopping list picker');
+        }
+        trigger.click();
+        fixture.detectChanges();
+        const listbox = document.querySelector('[role="listbox"]');
+        if (!(listbox instanceof HTMLElement)) {
+            throw new Error('Expected the shopping list dropdown');
+        }
+        getButton(listbox, WEEKEND.name).click();
+        fixture.detectChanges();
+        expect(host.textContent).toContain('PUBLIC_RECIPES.SHOPPING_ALL_ADDED');
+        expect(host.textContent).not.toContain('4 ingredients');
+        getButton(host, 'PUBLIC_RECIPES.SHOPPING_CHOOSE').click();
+        expect(close).toHaveBeenCalledExactlyOnceWith({ id: WEEKEND.id, name: WEEKEND.name });
     });
 });
 
