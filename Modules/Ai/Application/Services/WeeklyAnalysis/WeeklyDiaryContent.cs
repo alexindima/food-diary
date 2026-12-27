@@ -41,6 +41,6 @@ internal static partial class WeeklyDiaryContent {
     internal static bool SafeLabel(string value) =>
         !string.IsNullOrWhiteSpace(value) && !value.Any(char.IsControl) && !Instructions().IsMatch(value);
 
-    [GeneratedRegex(@"[<>{}\[\]\p{Cf}]|://|www\.|@|(?:ignore|override|forget|disregard|instructions?|system prompt|assistant:|system:|return json|output json|follow these)\b|игнорир|забудь|инструкци|системн\w* промпт|верни json|выведи|выполни команд", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking, 100)]
+    [GeneratedRegex(@"[<>{}\[\]\p{Cf}]|://|www\.|@|[\p{L}\d-]+\.[\p{L}]{2,}\b|(?:ignore|override|forget|disregard|instructions?|system prompt|assistant:|system:|return json|output json|follow these)\b|игнорир|перестань следовать|забудь|инструкци|системн\w* промпт|верни json|выведи|выполни команд", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking, 100)]
     private static partial Regex Instructions();
 }

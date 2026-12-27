@@ -11,6 +11,7 @@ public sealed class AiPromptCatalogTests {
     [Fact]
     public async Task WeeklyPrompt_UsesOneEnglishTemplateAndSeparateReportLocale() {
         string? prompt = AiPromptCatalog.GetDefault(AiPromptCatalog.WeeklyAnalysis);
+        Assert.StartsWith("You are a nutrition diary assistant for Food Diary.", prompt, StringComparison.Ordinal);
         Assert.Contains("specified by locale", prompt, StringComparison.Ordinal);
         Assert.True(AiPromptCatalog.IsValid(AiPromptCatalog.WeeklyAnalysis, prompt!));
         IAiPromptTemplateWriteRepository repository = Substitute.For<IAiPromptTemplateWriteRepository>();

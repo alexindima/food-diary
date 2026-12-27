@@ -286,8 +286,8 @@ For a closed reservation, call `WeeklyAnalysisPreparation.PrepareAsync` in its o
 original consent before reading and again under the owner lock before saving. Meals and historical daily
 goals share one repeatable read. Each period allows 100 meals and 400 source items, with names up to
 100 characters and units up to 32. Oversized current data or input over 32 KiB stops generation with
-`input_limit`. An oversized optional comparison is omitted in full. A provider adapter must still bound
-the final prompt and response tokens.
+`input_limit`. An oversized optional comparison is omitted in full. Ai also counts the complete provider request before generation.
+See [weekly AI ownership and budget](ai/ai-ownership-inventory.md#weekly-nutrition-analysis).
 
 A comparison requires a full local day, two different logged times, a known nutrient and a positive
 goal for that date. Four comparable dates support a metric and six support full coverage for that metric.

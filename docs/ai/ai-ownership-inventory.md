@@ -24,6 +24,34 @@ The seven sibling projects under `Modules/Ai` are Application, Application.Abstr
 - ApplicationAiTelemetry owns shared application instrumentation, not a handler-forwarding service.
 - UserAiUsageSummaryReadService and AiUserContextService are retired. Do not reintroduce services solely to forward one handler or copy an identical owner DTO.
 
+## Weekly nutrition analysis
+
+The `weekly_nutrition_analysis` operation accepts only an owner and a report ID.
+WeeklyCheckIn supplies the saved period, consent, attempt and versioned facts through
+`IWeeklyReportSource`. A host must register both the AI provider and weekly persistence.
+Registration alone schedules no work. The weekly source currently serves pending reservations.
+The processing worker must bind generation, publication and retry to its claimed attempt when it adds leases.
+
+AiPromptTemplates owns one English template for both trial and weekly analysis.
+The report pins a content fingerprint, schema version and text model at reservation.
+The resolver checks the built-in text, active template and bounded English revision history.
+Missing revisions and model or schema drift stop generation. The admin preview uses only synthetic data.
+Changing its sample language leaves the English template and revision history selected.
+
+Each transfer requires current authorization, including token counting. Reserve up to 5,000 input
+and 1,000 output tokens before counting. A trial uses a separate lifetime ledger key for at most
+five attempts of the original report. A paid entitlement uses the regular UTC monthly balance.
+Count and generation share one schema and one serialized input. Release unused reservations on
+preflight failure or definitive rejection. Leave ambiguous delivery pending for orphan accounting.
+Settle reported usage, even for a rejected answer. Repeating settlement reuses the same reservation.
+The HTTP client returns rate limiting and Retry-After to the worker without an internal retry loop.
+
+The token ceilings are provisional. Before rollout, measure actual input and output usage on approved
+synthetic samples. Review Russian and English results against the same facts after model or prompt
+changes. Include fully met goals, sparse diaries, mixed food names and attempts to embed instructions.
+Structural, script and phrase checks cannot establish semantic accuracy. Keep ordinary statistics
+available when validation fails.
+
 ## Runtime invariants and verification ownership
 
 AiPromptTemplates joins the caller transaction for template edits. Ai quotas and recognition jobs use independent short transactions with copied provider options. Preserve lock order, retry strategy and commit boundaries.
