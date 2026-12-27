@@ -34,6 +34,7 @@ internal sealed class NotificationWebPushOutboxProcessor(
             return Task.FromResult(0);
         }
         Queue<Recipient>? recipients = null;
+        DateTime? deferredUntilUtc = null;
         return OutboxProcessingEngine.ProcessDueAsync(
             context,
             messages,
@@ -43,6 +44,7 @@ internal sealed class NotificationWebPushOutboxProcessor(
             options.Value,
             timeProvider,
             async (message, token) => {
+                deferredUntilUtc = null;
                 DateTime now = timeProvider.GetUtcNow().UtcDateTime;
                 Notification notification = message.Notification;
                 if (notification.Type is NotificationTypes.EatingWindowStarted or NotificationTypes.FastingWindowStarted
@@ -80,6 +82,10 @@ internal sealed class NotificationWebPushOutboxProcessor(
                 WebPushDeliveryOutcome outcome = await webPushNotificationSender.SendBatchAsync(notification,
                     message.GetCompletedSubscriptionIds(), token);
                 message.RecordCompletedSubscriptions(outcome.CompletedSubscriptionIds);
+                deferredUntilUtc = outcome.DeferredUntilUtc;
+                if (deferredUntilUtc.HasValue) {
+                    return;
+                }
                 if (outcome.RequiresRetry) {
                     throw new HttpRequestException("Web push delivery has unfinished subscriptions.");
                 }
@@ -95,7 +101,8 @@ internal sealed class NotificationWebPushOutboxProcessor(
                 }
                 message.RecordCompletedSubscriptions(partial.CompletedSubscriptionIds);
                 return true;
-            });
+            },
+            getDeferredUntilUtc: _ => deferredUntilUtc);
 
         async Task<IReadOnlyCollection<Guid>> SelectNextMessageIdsAsync(DateTime nowUtc, CancellationToken token) {
             // Plan after the shared scope guard, then check availability again before each fenced claim.

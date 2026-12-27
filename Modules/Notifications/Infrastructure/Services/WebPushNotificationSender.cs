@@ -7,6 +7,8 @@ using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Domain.Entities;
 using FoodDiary.Modules.Notifications.Domain.ValueObjects;
+using FoodDiary.Modules.Notifications.Contracts.Common;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WebPush;
@@ -19,7 +21,8 @@ public sealed class WebPushNotificationSender(
     IOptions<WebPushOptions> optionsAccessor,
     IWebPushClientAdapter webPushClient,
     TimeProvider timeProvider,
-    ILogger<WebPushNotificationSender> logger)
+    ILogger<WebPushNotificationSender> logger,
+    IServiceScopeFactory? scopes = null)
     : IWebPushNotificationSender, IWebPushConfigurationProvider {
     private const int MaximumConcurrentDeliveries = 4;
     private static readonly TimeSpan DefaultDeliveryDeadline = TimeSpan.FromSeconds(35);
@@ -35,7 +38,7 @@ public sealed class WebPushNotificationSender(
 
     public async Task SendAsync(Notification notification, CancellationToken cancellationToken = default) {
         WebPushDeliveryOutcome outcome = await SendBatchAsync(notification, new HashSet<Guid>(), cancellationToken);
-        if (outcome.RequiresRetry) {
+        if (outcome.RequiresRetry || outcome.DeferredUntilUtc.HasValue) {
             throw new HttpRequestException("Web push delivery has unfinished subscriptions.");
         }
     }
@@ -57,8 +60,13 @@ public sealed class WebPushNotificationSender(
 
         var deliveredSubscriptions = new ConcurrentBag<Guid>();
         var invalidSubscriptions = new ConcurrentBag<WebPushDeliverySubscription>();
+        WeeklyAnalysisPushDecision? decision = null;
         try {
-            await SendToSubscriptionsAsync(notification, subscriptions, deliveredSubscriptions, invalidSubscriptions, cancellationToken);
+            if (notification.Type is NotificationTypes.WeeklyNutritionAnalysisReady) {
+                decision = await SendWeeklyAsync(notification, subscriptions, deliveredSubscriptions, invalidSubscriptions, cancellationToken);
+            } else {
+                await SendToSubscriptionsAsync(notification, subscriptions, deliveredSubscriptions, invalidSubscriptions, cancellationToken);
+            }
             if (!invalidSubscriptions.IsEmpty) {
                 try {
                     await deliveryAudienceService.RemoveInvalidSubscriptionsAsync(notification.UserId, invalidSubscriptions, cancellationToken);
@@ -69,6 +77,11 @@ public sealed class WebPushNotificationSender(
         } catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested && !deliveredSubscriptions.IsEmpty) {
             // Keep only provider acknowledgements. Invalid subscriptions may still need cleanup.
             throw new WebPushDeliveryInterruptedException([.. deliveredSubscriptions], ex, cancellationToken);
+        } catch (Exception error) when (error is not OperationCanceledException && !deliveredSubscriptions.IsEmpty &&
+            notification.Type is NotificationTypes.WeeklyNutritionAnalysisReady) {
+            // A later state read failed. Preserve earlier provider receipts on the fenced retry.
+            logger.LogWarning("Weekly push checks interrupted after partial delivery ({ErrorType}).", error.GetType().Name);
+            return new WebPushDeliveryOutcome([.. deliveredSubscriptions], subscriptions.Count - deliveredSubscriptions.Count);
         }
 
         logger.LogDebug(
@@ -79,7 +92,41 @@ public sealed class WebPushNotificationSender(
             invalidSubscriptions.Count,
             Math.Min(subscriptions.Count, WebPushDeliveryLimits.MaximumSubscriptionsPerUser));
         Guid[] completed = [.. deliveredSubscriptions.Concat(invalidSubscriptions.Select(subscription => subscription.Id))];
-        return new WebPushDeliveryOutcome(completed, subscriptions.Count - completed.Length);
+        return decision is { Allowed: false }
+            ? new WebPushDeliveryOutcome(completed, 0) { DeferredUntilUtc = decision.DeferredUntilUtc }
+            : new WebPushDeliveryOutcome(completed, subscriptions.Count - completed.Length);
+    }
+
+    private async Task<WeeklyAnalysisPushDecision> SendWeeklyAsync(
+        Notification notification, IReadOnlyList<WebPushDeliverySubscription> subscriptions,
+        ConcurrentBag<Guid> delivered, ConcurrentBag<WebPushDeliverySubscription> invalid, CancellationToken token) {
+        if (!Guid.TryParseExact(notification.ReferenceId, "D", out Guid reportId) || reportId == Guid.Empty) {
+            return WeeklyAnalysisPushDecision.Skip;
+        }
+        ArgumentNullException.ThrowIfNull(scopes);
+        // Serialize this small per-owner batch. Never reuse a tracked report or the outbox transaction.
+        foreach (WebPushDeliverySubscription candidate in subscriptions.Take(WebPushDeliveryLimits.MaximumSubscriptionsPerUser)) {
+            token.ThrowIfCancellationRequested();
+            WeeklyAnalysisPushDecision decision;
+            await using (AsyncServiceScope scope = scopes.CreateAsyncScope()) {
+                decision = await scope.ServiceProvider.GetRequiredService<IWeeklyAnalysisPushEligibility>()
+                    .CheckAsync(notification.UserId, reportId, token);
+            }
+            if (!decision.Allowed) {
+                return decision;
+            }
+            IReadOnlyList<WebPushDeliverySubscription> active = await deliveryAudienceService.GetActiveAudienceAsync(
+                notification.UserId, notification.Type, timeProvider.GetUtcNow().UtcDateTime, token);
+            WebPushDeliverySubscription? current = active.SingleOrDefault(subscription => subscription.Id == candidate.Id);
+            if (current is null) {
+                if (active.Count == 0) {
+                    return WeeklyAnalysisPushDecision.Skip;
+                }
+                continue;
+            }
+            await SendToSubscriptionsAsync(notification, [current], delivered, invalid, token);
+        }
+        return WeeklyAnalysisPushDecision.Send;
     }
 
     private bool ShouldSkipForConfiguration(Notification notification) {

@@ -25,7 +25,8 @@ public static class OutboxProcessingEngine {
         Action? ensureCleanEntry = null,
         IReadOnlyCollection<Guid>? allowedMessageIds = null,
         Func<DateTime, CancellationToken, Task<IReadOnlyCollection<Guid>>>? selectMessageIdsAsync = null,
-        Func<TMessage, OperationCanceledException, bool>? tryRecordProgress = null)
+        Func<TMessage, OperationCanceledException, bool>? tryRecordProgress = null,
+        Func<TMessage, DateTime?>? getDeferredUntilUtc = null)
         where TMessage : class, IOutboxMessage {
         if (batchSize <= 0 || allowedMessageIds is { Count: 0 }) {
             return 0;
@@ -87,6 +88,7 @@ public static class OutboxProcessingEngine {
                         logger,
                         tryReleaseUpdatedRevisionAsync,
                         tryRecordProgress,
+                        getDeferredUntilUtc,
                         cancellationToken).ConfigureAwait(false)) {
                     processed++;
                 }
@@ -117,6 +119,7 @@ public static class OutboxProcessingEngine {
         ILogger logger,
         Func<TMessage, CancellationToken, Task<OutboxCompletionResult>>? tryReleaseUpdatedRevisionAsync,
         Func<TMessage, OperationCanceledException, bool>? tryRecordProgress,
+        Func<TMessage, DateTime?>? getDeferredUntilUtc,
         CancellationToken cancellationToken)
         where TMessage : class, IOutboxMessage {
         string outcome;
@@ -125,8 +128,14 @@ public static class OutboxProcessingEngine {
             using var deadline = new CancellationTokenSource(options.DispatchTimeout, timeProvider);
             using var dispatchTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
             await dispatchAsync(message, dispatchTimeout.Token).ConfigureAwait(false);
-            message.MarkProcessed(timeProvider.GetUtcNow().UtcDateTime);
-            outcome = "processed";
+            if (getDeferredUntilUtc?.Invoke(message) is { } due) {
+                // Policy delays release the current claim under the same fence, without consuming a retry.
+                message.MarkReplayed(due);
+                outcome = "requeued";
+            } else {
+                message.MarkProcessed(timeProvider.GetUtcNow().UtcDateTime);
+                outcome = "processed";
+            }
         } catch (OperationCanceledException ex) {
             bool checkpoint = tryRecordProgress?.Invoke(message, ex) == true;
             if (cancellationToken.IsCancellationRequested) {

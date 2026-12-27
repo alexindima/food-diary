@@ -330,6 +330,8 @@ public sealed class WebPushNotificationSenderTests {
         { NotificationTypes.MealReminder, "2026-12-25", "/", "/dashboard?intent=log-meal" },
         { NotificationTypes.WeightReminder, "2026-12-21", "/", "/weight-history" },
         { NotificationTypes.WeeklyGoalReminder, null, "/", "/weekly-check-in" },
+        { NotificationTypes.WeeklyNutritionAnalysisReady, "aac2f741-5383-49ac-be9d-e29fdb47caeb", "/",
+            "/weekly-check-in?analysisId=aac2f741-5383-49ac-be9d-e29fdb47caeb" },
         { NotificationTypes.NewComment, null, "/", "/" },
         { NotificationTypes.WeeklyCheckIn, null, "/", "/" },
         { NotificationTypes.Hydration, null, "/", "/" },

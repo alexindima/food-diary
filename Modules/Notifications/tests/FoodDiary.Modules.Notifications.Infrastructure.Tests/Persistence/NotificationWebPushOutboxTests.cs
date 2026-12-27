@@ -9,6 +9,7 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Notifications.Infrastructure.Persistence;
 using FoodDiary.Modules.Notifications.PersistenceModel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Infrastructure.Services;
@@ -19,6 +20,78 @@ namespace FoodDiary.Modules.Notifications.Infrastructure.Tests.Persistence;
 
 [ExcludeFromCodeCoverage]
 public sealed class NotificationWebPushOutboxTests {
+    [Theory]
+    [InlineData("resume", 2)]
+    [InlineData("viewed", 1)]
+    [InlineData("disabled", 1)]
+    [InlineData("quiet", 2)]
+    public async Task WeeklyAnalysis_RechecksEveryDeviceAndRetainsReceiptsAcrossRestarts(string change, int expected) {
+        await using FoodDiaryDbContext context = CreateContext();
+        var user = User.Create("weekly@example.com", "hash");
+        var reportId = Guid.NewGuid();
+        var notification = Notification.Create(user.Id, NotificationTypes.WeeklyNutritionAnalysisReady, "{}", reportId.ToString("D"));
+        var time = new MutableTimeProvider();
+        var message = NotificationWebPushOutboxMessage.Create(notification.Id, time.UtcNow.UtcDateTime);
+        context.Users.Add(user);
+        context.Notifications.Add(notification);
+        context.NotificationWebPushOutbox.Add(message);
+        await context.SaveChangesAsync();
+
+        WebPushDeliverySubscription[] devices = [
+            new(Guid.NewGuid(), "https://push.example.com/one", PushTestKeys.PublicKey, PushTestKeys.Auth, "en"),
+            new(Guid.NewGuid(), "https://push.example.com/two", PushTestKeys.PublicKey, PushTestKeys.Auth, "en"),
+        ];
+        IWebPushDeliveryAudienceService audience = Substitute.For<IWebPushDeliveryAudienceService>();
+        bool enabled = true;
+        audience.GetActiveAudienceAsync(user.Id, notification.Type, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(_ => Task.FromResult<IReadOnlyList<WebPushDeliverySubscription>>(enabled ? devices : []));
+        IWeeklyAnalysisPushEligibility eligibility = Substitute.For<IWeeklyAnalysisPushEligibility>();
+        int checks = 0;
+        DateTime morning = time.UtcNow.AddHours(12).UtcDateTime;
+        eligibility.CheckAsync(user.Id, reportId, Arg.Any<CancellationToken>()).Returns(_ => {
+            checks++;
+            if (checks == 2) {
+                if (change is "quiet") {
+                    return Task.FromResult(WeeklyAnalysisPushDecision.Defer(morning));
+                }
+                return Task.FromException<WeeklyAnalysisPushDecision>(new TimeoutException("State unavailable"));
+            }
+            return Task.FromResult(checks > 2 && change is "viewed" ? WeeklyAnalysisPushDecision.Skip : WeeklyAnalysisPushDecision.Send);
+        });
+        await using ServiceProvider services = new ServiceCollection().AddSingleton(eligibility).BuildServiceProvider();
+        IWebPushClientAdapter client = Substitute.For<IWebPushClientAdapter>();
+        INotificationTextRenderer renderer = Substitute.For<INotificationTextRenderer>();
+        renderer.RenderFromPayload(notification.Type, notification.PayloadJson, "en").Returns(new NotificationText("Ready", "Open report"));
+        NotificationWebPushOutboxProcessor Restart() {
+            var sender = new WebPushNotificationSender(audience, renderer,
+                MsOptions.Create(new WebPushOptions { Enabled = true, Subject = "https://example.com", PublicKey = "public", PrivateKey = "private" }),
+                client, time, NullLogger<WebPushNotificationSender>.Instance, services.GetRequiredService<IServiceScopeFactory>());
+            return new NotificationWebPushOutboxProcessor(context, context.NotificationWebPushOutbox, sender,
+                MsOptions.Create(new OutboxProcessingOptions()), time, NullLogger<NotificationWebPushOutboxProcessor>.Instance,
+                Substitute.For<IFastingPushEligibility>(), Substitute.For<IWeeklyGoalPushEligibility>());
+        }
+
+        Assert.Equal(0, await Restart().ProcessDueAsync(1));
+        NotificationWebPushOutboxMessage pending = await context.NotificationWebPushOutbox.AsNoTracking().SingleAsync();
+        Assert.Null(pending.ProcessedOnUtc);
+        Assert.Null(pending.LockedBy);
+        Assert.Equal(devices[0].Id, Assert.Single(pending.GetCompletedSubscriptionIds()));
+        Assert.Equal(change is "quiet" ? 0 : 1, pending.AttemptCount);
+        if (change is "quiet") {
+            Assert.Equal(morning, pending.NextAttemptOnUtc);
+            Assert.Equal(0, await Restart().ProcessDueAsync(1));
+        }
+        enabled = change is not "disabled";
+        time.UtcNow = new DateTimeOffset(pending.NextAttemptOnUtc.AddSeconds(1));
+        Assert.Equal(1, await Restart().ProcessDueAsync(1));
+        Assert.Equal(0, await Restart().ProcessDueAsync(1));
+        Assert.False((await context.Notifications.AsNoTracking().SingleAsync()).IsRead);
+        await client.ReceivedWithAnyArgs(expected).SendNotificationAsync(default!, default!, default!, default);
+        await client.Received(1).SendNotificationAsync(Arg.Is<PushSubscription>(s => string.Equals(s.Endpoint, devices[0].Endpoint, StringComparison.Ordinal)),
+            Arg.Is<string>(text => text.Contains("/weekly-check-in?analysisId=" + reportId.ToString("D"), StringComparison.Ordinal)),
+            Arg.Any<VapidDetails>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task ProcessDueAsync_PausedTransportPreservesRetryUntilDeliveryResumes() {
         await using FoodDiaryDbContext context = CreateContext();
