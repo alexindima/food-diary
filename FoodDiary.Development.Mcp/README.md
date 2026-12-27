@@ -21,6 +21,11 @@ to compare Codex usage across local worktrees. The `usage` section counts
 external discovery calls by tool and pseudonymous session, with call duration,
 outcomes, cache attempts and retrieval warnings. Cache hits and misses count
 in-memory MCP command lookups. One call can use several cached commands.
+Use `errorCodes` to separate failed calls such as `snapshot_changed` from
+timeouts. Older snapshots contribute to `unclassifiedErrors`. A partial
+response can have several `componentFailures`, counted once per component
+per call. A failed graph refresh is listed separately from context search.
+Unknown categories map to `other`. No exception text or file path is recorded.
 The PowerShell disk cache is separate. A session marked `process` has no usable thread ID and can
 span chats. Confirmed gaps require the separate feedback step in `AGENTS.md`.
 The `truncated` count includes each call once. `flowTruncated` and
@@ -189,6 +194,11 @@ the checkout produces `invalid_repository_path`.
   `truncated` is true and `matchingContracts` retains the original count.
   `compactOmittedLinks` counts the sampled links recoverable by passing
   `includeDetailedContext: true`. Other limits still apply.
+  For a list of source names, broad navigation can follow up to twelve
+  matching sources instead of stopping at the first four. The six-link
+  sample favors distinct operations across callers. When present,
+  `additionalContractSymbols` names up to six contracts outside that
+  sample. Look up a symbol directly to see its consumers.
   Handler lookups still show the specific contracts the handler consumes.
   Compare `consumerCount`, `consumerAreaCount`, `testCount` and
   `handlerTestCount` before assuming a list is complete. These static
@@ -208,7 +218,7 @@ the checkout produces `invalid_repository_path`.
   A flow query can add paths reachable from the scope along indexed links.
   Unscoped discovery and directory exploration use the fast graph plan. The tool
   accepts the projection only for the exact Git/worktree fingerprint. A caller
-  waiting on a snapshot mismatch can reuse a complete projection published
+  waiting on a missing database or snapshot mismatch can reuse a complete projection published
   by another session. The server releases its writer gate before rechecking
   the snapshot or ranking each caller's results. Inspect the `context-search`
   stage `graph-wait` to separate time waiting for publication from SQL reads.
@@ -442,11 +452,14 @@ Development-context `retrievalAssessment` distinguishes ranked candidates, an
 ambiguous leader, a low-confidence leader, and unavailable fresh retrieval.
 `retrievalWarnings` makes weak evidence explicit without treating it as an
 execution failure or proof that a requested feature exists or is absent.
-For a list of two to eight PascalCase source names, a small score gap
-between two explicitly requested C# files can still support medium confidence.
-Each requested name must identify a single file in the candidate pool.
-Missing names, duplicate filenames, unexpected alternatives and cross-layer
-queries retain their normal checks. Scores and candidate order stay unchanged.
+For a list of two to twenty PascalCase C# names, use spaces or commas.
+The `.cs` suffix is optional. Each name gets a separate exact filename
+lookup even with a single planned C# file. Module and directory filters
+keep their existing scope. Navigation can show up to twenty paths for a
+list without expanding the test plan. A small score gap between two named
+production files can support medium confidence when every name resolves
+uniquely. Missing names, duplicate filenames, unexpected alternatives and
+cross-layer queries retain their normal checks.
 
 Explicit guidance questions recall long agent guides by named subjects in
 their body, with a bounded candidate pool, before applying the shared ranking.

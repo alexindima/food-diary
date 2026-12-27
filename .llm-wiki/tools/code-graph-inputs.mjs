@@ -78,7 +78,15 @@ export async function joinGraphTasks(...tasks) {
 // Give external parsers time to start while Markdown is read. Catalogue
 // staging only writes its own tables. Source rows stay unchanged until every
 // task finishes, so Roslyn can still resolve names from the previous graph.
-export async function prepareGraphProjections({ documentation, csharp, typescript, stageCatalogs, overlap }) {
+export async function prepareGraphProjections({ documentation, csharp, typescript, stageCatalogs, overlap, beforeBulkWrite }) {
+  if (beforeBulkWrite) {
+    // Large parser outputs need a responsive pipe reader. Keep synchronous
+    // SQLite work out of this phase and avoid staging an already obsolete build.
+    const results = await joinGraphTasks(documentation, csharp, typescript);
+    await beforeBulkWrite();
+    stageCatalogs();
+    return results;
+  }
   if (!overlap) {
     const [docs, roslyn] = await joinGraphTasks(documentation, csharp);
     const scripts = await typescript();

@@ -144,11 +144,12 @@ internal sealed class SqliteModuleContractReader(
         if (await command.ExecuteScalarAsync(cancellationToken) is null) {
             return Unavailable("backend-contract-edges-missing");
         }
-        if (OperatingSystem.IsWindows() && explicitSource is not null &&
-            Array.IndexOf(seeds, explicitSource.Replace('\\', '/')) is int index && index >= 0) {
-            seeds[index] = await ResolveWindowsSeedAsync(command, seeds[index], cancellationToken);
+        int anchorIndex = explicitSource is null ? -1 : Array.IndexOf(seeds, explicitSource.Replace('\\', '/'));
+        if (OperatingSystem.IsWindows() && anchorIndex >= 0) {
+            seeds[anchorIndex] = await ResolveWindowsSeedAsync(command, seeds[anchorIndex], cancellationToken);
             command.Parameters.Clear();
         }
+        string? anchor = anchorIndex >= 0 && seeds.Length > 1 ? seeds[anchorIndex] : null;
 
         Dictionary<string, Candidate> candidates = [with(StringComparer.Ordinal)];
         if (!await CollectCandidatesAsync(command, seeds, candidates, cancellationToken)) {
@@ -198,20 +199,28 @@ internal sealed class SqliteModuleContractReader(
             }
         }
 
-        bool DirectContract(Candidate c) => explicitSource is null && seeds.Length > 1 &&
-            c.IsOperation && !c.Shared && c.Via is null && seeds.Any(c.Consumers.ContainsKey);
+        bool broadSearch = explicitSource is null && seeds.Length > 1;
+        static bool DirectOperation(Candidate c, string seed) =>
+            c.IsOperation && !c.Shared && c.Via is null && (c.Consumers.ContainsKey(seed) || c.OwnerReferences.Contains(seed));
         bool NamedAnchor(Candidate c) => c.NamedReference ||
             (c.IsIdentifier && queryTerms?.Contains(c.Symbol, StringComparer.OrdinalIgnoreCase) is true);
+        bool IncidentalIdentifier(Candidate c) => c.IsIdentifier && !NamedAnchor(c) &&
+            !seeds.Contains(c.Declaration, StringComparer.Ordinal) &&
+            c.Consumers.Values.Distinct(StringComparer.Ordinal).Skip(ConsumerLimit).Any();
         Candidate[] matches = [.. candidates.Values.Where(c => c.Relevant(seeds))
-            .OrderByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
+            // A planned flow can reach many declarations. Keep the planned
+            // file's own contracts and calls ahead of the downstream sample.
+            .OrderByDescending(c => anchor is not null && string.Equals(c.Declaration, anchor, StringComparison.Ordinal))
+            .ThenByDescending(c => anchor is not null && (DirectOperation(c, anchor) ||
+                string.Equals(c.Via?.SourcePath, anchor, StringComparison.Ordinal)))
+            .ThenByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
             .ThenByDescending(NamedAnchor)
             // An earlier search hit may reference enough value types to crowd
             // direct calls across modules out of the bounded contract list.
-            .ThenByDescending(DirectContract)
+            .ThenByDescending(c => broadSearch && seeds.Any(seed => DirectOperation(c, seed)))
             // Reserve the bounded sample for more specific evidence across all
             // callers before spending a link on a widely shared identifier.
-            .ThenBy(c => c.IsIdentifier && !seeds.Contains(c.Declaration, StringComparer.Ordinal) &&
-                c.Consumers.Values.Distinct(StringComparer.Ordinal).Skip(ConsumerLimit).Any())
+            .ThenBy(IncidentalIdentifier)
             .ThenBy(c => Array.FindIndex(seeds, path => string.Equals(path, c.Declaration, StringComparison.Ordinal) ||
                 c.Consumers.ContainsKey(path) || c.OwnerReferences.Contains(path) || c.Origins.Contains(path) ||
                 string.Equals(c.Via?.SourcePath, path, StringComparison.Ordinal)))
@@ -220,15 +229,20 @@ internal sealed class SqliteModuleContractReader(
             .ThenBy(c => c.Consumers.Count)
             .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
         truncated |= matches.Length > LinkLimit;
-        if (matches.Length > LinkLimit && seeds.Length > 1 && explicitSource is null) {
-            // Keep declarations and named anchors first. Give each
-            // remaining seed a direct port or message before filling from the same caller.
-            IEnumerable<Candidate> priority = matches.Where(c =>
-                seeds.Contains(c.Declaration, StringComparer.Ordinal) || NamedAnchor(c));
-            IEnumerable<Candidate> direct = seeds.Select(seed =>
-                matches.FirstOrDefault(c => DirectContract(c) && c.Consumers.ContainsKey(seed))).OfType<Candidate>();
-            matches = [.. priority.Concat(direct).Concat(matches).Distinct()];
+        if (matches.Length > LinkLimit && broadSearch) {
+            // A shared port can be the first match for several handlers. Pick
+            // a different operation for each caller before filling spare slots.
+            List<Candidate> priority = [.. matches.Where(c =>
+                seeds.Contains(c.Declaration, StringComparer.Ordinal) || NamedAnchor(c))];
+            foreach (string seed in seeds) {
+                if (matches.FirstOrDefault(c => DirectOperation(c, seed) && !priority.Contains(c)) is { } next) {
+                    priority.Add(next);
+                }
+            }
+            matches = [.. priority.Concat(matches).Distinct()];
         }
+        string[] additionalSymbols = [.. matches.Skip(LinkLimit).Where(c => !IncidentalIdentifier(c))
+            .Take(LinkLimit).Select(c => c.Symbol)];
         List<ModuleContractLink> links = [];
         HashSet<string> sampledTests = [with(StringComparer.Ordinal)];
         HashSet<string> sampledConsumers = [with(StringComparer.Ordinal)];
@@ -258,7 +272,7 @@ internal sealed class SqliteModuleContractReader(
                 candidate.Declaration, consumers, tests, candidate.Consumers.Count,
                 allAreas.Length, candidate.Tests.Count,
                 SampleTests(handlerTests, areas, handlerTestLimit, seedTests, sampledTests), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
-                hasTypes ? SampleImplementations(candidate, limit) : null, candidate.Implementations.Count, candidate.Via,
+                hasTypes ? SampleImplementations(candidate, seeds, limit) : null, candidate.Implementations.Count, candidate.Via,
                 candidate.OwnerReferences.Count > 0
                     ? [.. seeds.Where(candidate.OwnerReferences.Contains).Union(candidate.OwnerReferences, StringComparer.Ordinal).Take(limit)]
                     : null, candidate.OwnerReferences.Count));
@@ -278,7 +292,9 @@ internal sealed class SqliteModuleContractReader(
         }
         return new ModuleContractScope(Ready: true, links, truncated,
             candidates.Values.Count(c => c.Conflicting), MatchingContracts: matches.Length, TransactionCalls: calls,
-            GeneratedClientReferences: clients);
+            GeneratedClientReferences: clients) {
+            AdditionalContractSymbols = additionalSymbols.Length > 0 ? additionalSymbols : null,
+        };
     }
 
     private static async Task<bool> CollectCandidatesAsync(
@@ -502,9 +518,11 @@ internal sealed class SqliteModuleContractReader(
         return [.. selected.Concat(ordered).Distinct(StringComparer.Ordinal).Take(limit)];
     }
 
-    private static string[] SampleImplementations(Candidate candidate, int limit) =>
-        [.. candidate.Implementations.DistinctBy(path => Area(path), StringComparer.Ordinal)
-            .Concat(candidate.Implementations).Distinct(StringComparer.Ordinal).Take(limit)];
+    private static string[] SampleImplementations(Candidate candidate, string[] seeds, int limit) {
+        string[] selected = [.. seeds.Where(candidate.Implementations.Contains).Take(limit)];
+        IEnumerable<string> areas = selected.Concat(candidate.Implementations).DistinctBy(path => Area(path), StringComparer.Ordinal);
+        return [.. selected.Concat(areas).Concat(candidate.Implementations).Distinct(StringComparer.Ordinal).Take(limit)];
+    }
 
     // Two contracts often point at the same test suite. Preserve evidence for the
     // actual seed handler and use spare slots for distinct consumers and tests.

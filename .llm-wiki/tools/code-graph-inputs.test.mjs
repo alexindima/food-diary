@@ -143,6 +143,27 @@ test('catalogues overlap incremental parsers and retain the same results as boun
   }
 });
 
+test('bulk builds drain concurrent parsers and check the snapshot before the first write', async () => {
+  const events = [];
+  const task = name => async () => {
+    events.push(name);
+    await new Promise(resolve => setImmediate(resolve));
+    events.push(name + '-done');
+    return name;
+  };
+  const prepare = beforeBulkWrite => inputs.prepareGraphProjections({
+    documentation: task('docs'), csharp: task('cs'), typescript: task('ts'),
+    stageCatalogs: () => events.push('write'), beforeBulkWrite,
+  });
+  const result = await prepare(async () => { events.push('check'); });
+  assert.deepEqual(result, ['docs', 'cs', 'ts']);
+  assert.deepEqual(events, ['docs', 'cs', 'ts', 'docs-done', 'cs-done', 'ts-done', 'check', 'write']);
+  events.length = 0;
+  await assert.rejects(prepare(async () => { throw new Error('snapshot changed'); }), /snapshot changed/);
+  assert.equal(events.includes('write'), false);
+  assert.equal(events.at(-1), 'ts-done');
+});
+
 test('an overlapping parser failure drains siblings before the writer rolls back staged catalogues', async () => {
   const db = new DatabaseSync(':memory:');
   try {

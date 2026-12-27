@@ -10,6 +10,7 @@ using Microsoft.Data.Sqlite;
 namespace FoodDiary.Development.Mcp.Wiki;
 
 public sealed class SqliteContextSearchReader {
+    internal const string ExplicitSourceReason = "explicit source in identifier list";
     private static readonly Regex CamelBoundary = new(
         @"(?<left>[\p{Ll}\p{N}])(?<right>[\p{Lu}])",
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
@@ -244,6 +245,7 @@ public sealed class SqliteContextSearchReader {
             }
             prepared ??= PrepareTerms(query, policy);
             int candidateLimit = policy.CandidatePoolLimit;
+            string[] sourceFiles = ExplicitSourceFiles(query, changeType, module, scopePaths, prepared.Ranking);
             List<RawCandidate> rawCandidates = await ReadCandidatesAsync(
                 connection,
                 query,
@@ -253,6 +255,9 @@ public sealed class SqliteContextSearchReader {
                 candidateLimit,
                 policy.IdentityCandidatePoolLimit,
                 cancellationToken, hasCompactFeatures, transaction);
+            if (sourceFiles.Length > 0) {
+                await RecallSourceFilesAsync(connection, transaction, rawCandidates, sourceFiles, cancellationToken);
+            }
             WikiContextSearchCandidate[] candidates = Rank(
                 rawCandidates,
                 query,
@@ -260,6 +265,7 @@ public sealed class SqliteContextSearchReader {
                 prepared.Direct,
                 prepared.Ranking,
                 prepared.NegativeRoles,
+                sourceFiles,
                 limit,
                 candidateLimit,
                 changeType,
@@ -689,6 +695,59 @@ public sealed class SqliteContextSearchReader {
         return candidates;
     }
 
+    // A planned .cs file anchors an architecture review. A directory or module
+    // scope, on the other hand, must still guide selection of the owning source.
+    private static string[] ExplicitSourceFiles(
+        string query, string changeType, string? module, IReadOnlyList<string>? scopePaths, string[] rankingTerms) {
+        if (changeType.ToLowerInvariant() is not ("any" or "backend" or "database" or "api") ||
+            !string.IsNullOrEmpty(module) || scopePaths is { Count: > 1 } ||
+            (scopePaths is [string scope] && !scope.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) ||
+            rankingTerms.Contains("test", StringComparer.Ordinal)) { return []; }
+        string[] words = query.Trim().Split([' ', ',', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length is < 2 or > 20) { return []; }
+        for (int i = 0; i < words.Length; i++) {
+            string name = words[i].EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? words[i][..^3] : words[i];
+            if (name.Length == 0 || name[0] is not (>= 'A' and <= 'Z') ||
+                !name.All(char.IsAsciiLetterOrDigit) || !CamelBoundary.IsMatch(name)) { return []; }
+            words[i] = name + ".cs";
+        }
+        string[] files = [.. words.Distinct(StringComparer.OrdinalIgnoreCase)];
+        return files.Length >= 2 ? files : [];
+    }
+
+    // Each explicit file has its own FTS path probe. A broad OR search can
+    // otherwise lose even an exact basename to more frequent terms. Two
+    // paths suffice to detect ambiguity, even when the caller requests one.
+    private static async Task RecallSourceFilesAsync(
+        SqliteConnection connection, SqliteTransaction? transaction, List<RawCandidate> candidates,
+        string[] files, CancellationToken cancellationToken) {
+        SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        await using IAsyncDisposable commandDisposal = command;
+        command.CommandTimeout = 2;
+        command.CommandText = """
+            SELECT record_key, path, source_path, COALESCE(category, ''), COALESCE(title, '')
+            FROM context_search
+            WHERE context_search MATCH $match AND record_type = 'code'
+                AND ('/' || path) LIKE '%/' || $file
+            ORDER BY path, rowid LIMIT 2;
+            """;
+        SqliteParameter match = command.Parameters.Add("$match", SqliteType.Text);
+        SqliteParameter file = command.Parameters.Add("$file", SqliteType.Text);
+        var keys = candidates.Select(CandidateKey).ToHashSet(StringComparer.Ordinal);
+        foreach (string name in files) {
+            match.Value = $"path : \"{name}\"";
+            file.Value = name;
+            SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+            await using IAsyncDisposable readerDisposal = reader;
+            while (await reader.ReadAsync(cancellationToken)) {
+                RawCandidate candidate = new("code", reader.GetString(0), reader.GetString(1), reader.GetString(2),
+                    reader.GetString(3), reader.GetString(4), 0);
+                if (keys.Add(CandidateKey(candidate))) { candidates.Add(candidate); }
+            }
+        }
+    }
+
     // Legacy projections can have paths only, or lack some of the compact rows.
     // Only pay for this check on queries asking for an entire script runtime.
     private static async Task<bool> HasExtensionProjectionAsync(
@@ -722,6 +781,7 @@ public sealed class SqliteContextSearchReader {
         IReadOnlyList<string> directQueryTerms,
         IReadOnlyList<string> rankingTerms,
         IReadOnlyList<HashSet<string>> negativeRoleGroups,
+        string[] sourceFiles,
         int limit,
         int candidateLimit,
         string changeType,
@@ -843,6 +903,22 @@ public sealed class SqliteContextSearchReader {
             preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation &&
             string.Equals(changeType, "Any", StringComparison.OrdinalIgnoreCase)
             ? NamedSources(trimmedQuery, candidates) : null;
+        if (sourceFiles.Length > 0) {
+            // The same two words can also denote a type and a member. Keep
+            // member lookup unless both words name production sources.
+            var positions = sourceFiles.Select((file, index) => (file, index))
+                .ToDictionary(pair => pair.file, pair => pair.index, StringComparer.OrdinalIgnoreCase);
+            HashSet<int> found = [];
+            namedSources ??= [with(ReferenceEqualityComparer.Instance)];
+            foreach (RawCandidate item in candidates) {
+                if (item.RecordType is "code" && !TestPath.IsMatch(item.Path) &&
+                    positions.TryGetValue(Path.GetFileName(item.Path), out int position)) {
+                    found.Add(position);
+                    namedSources[item] = (700_000 - (2 * position), ExplicitSourceReason);
+                }
+            }
+            if (found.Count >= 2) { declaringType = null; }
+        }
         bool workflow = directTerms.Contains("github") && directTerms.Overlaps(["actions", "workflow", "workflows", "yml", "yaml"]);
         bool angularView = !explicitlyRequestsTest && !browserSpec && !backendIntent && !requestsGuidance &&
             !directTerms.Overlaps(["template", "html", "scss", "css", "styles"]) &&
@@ -1511,13 +1587,10 @@ public sealed class SqliteContextSearchReader {
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
         // The margin between two requested files measures their order, not uncertainty
         // about which one was meant. Account for duplicates before applying the result limit.
-        bool completeSourceList = !explicitlyRequestsTest && sourceWords.Length is >= 2 and <= 8 &&
-            changeType.ToLowerInvariant() is "any" or "backend" or "database" &&
-            sourceWords.All(name => name[0] is >= 'A' and <= 'Z' && name.All(char.IsAsciiLetterOrDigit) &&
-                CamelBoundary.IsMatch(name) && fileNameCounts.GetValueOrDefault(name + ".cs") == 1);
+        bool completeSourceList = sourceFiles.Length > 0 &&
+            sourceFiles.All(name => fileNameCounts.GetValueOrDefault(name) == 1);
         bool IsListedSource(WikiContextSearchCandidate item) =>
-            item.RecordType is "code" && item.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
-            !TestPath.IsMatch(item.Path) && sourceNames.Contains(Path.GetFileNameWithoutExtension(item.Path));
+            item.RecordType is "code" && item.Reasons.Contains(ExplicitSourceReason, StringComparer.Ordinal);
         bool requestsMultipleLayers = policy.ConfidenceCalibration.MultiLayerQueryPattern is { Length: > 0 } pattern &&
             Regex.IsMatch(query, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
                 TimeSpan.FromMilliseconds(100));
@@ -1585,6 +1658,7 @@ public sealed class SqliteContextSearchReader {
                 if (selected.Take(10).Contains(item)) { continue; }
                 int slot = 9;
                 while (slot >= 6 && (ExactFileIdentity(selected[slot].Path, query) ||
+                    IsListedSource(selected[slot]) ||
                     subjects.Any(subject => string.Equals(subject.Path, selected[slot].Path, StringComparison.Ordinal)))) { slot--; }
                 if (slot < 6) { break; }
                 selected.Remove(item);
@@ -1622,7 +1696,7 @@ public sealed class SqliteContextSearchReader {
             int baseScore = item.RecordType is "code" ? priority : priority - 1;
             if (nameIndex >= 0) {
                 representedNames.Add(nameIndex);
-                matches[item] = (baseScore - (2 * nameIndex), "explicit source in identifier list");
+                matches[item] = (baseScore - (2 * nameIndex), ExplicitSourceReason);
             }
             string[] parts = path.Split('/', 4);
             if (parts is not ["Modules", _, _, _]) { continue; }

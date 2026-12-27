@@ -137,18 +137,21 @@ async function extractCSharp(database, candidates, inputSent) {
   return new Map(records.map((result) => [result.path, { language: 'csharp', ...result, projectReferences: [] }]));
 }
 
-async function extractTypeScript(candidates, inputSent) {
+async function extractTypeScript(candidates, inputSent, parallel) {
   const paths = candidates.map((item) => item.path);
   if (paths.length === 0) return new Map();
-  const output = await runGraphProcess(process.execPath, [typescriptExtractor], {
-    cwd: repositoryRoot,
-    input: JSON.stringify({ paths }),
-    inputSent,
-    encoding: 'utf8',
-    maxBuffer: 128 * 1024 * 1024,
-    signal: graphCancellation.signal,
-  });
-  return new Map(JSON.parse(output).map((result) => [result.path, result]));
+  const outputBudget = { bytes: 0 };
+  const extractBatch = async batch => JSON.parse(await runGraphProcess(process.execPath, [typescriptExtractor], {
+    cwd: repositoryRoot, input: JSON.stringify({ paths: batch }), inputSent, outputBudget,
+    maxBuffer: 128 * 1024 * 1024, signal: graphCancellation.signal,
+  }));
+  // Each syntax tree is independent. Restore input order even if the second
+  // half finishes first. Small batches avoid a second compiler startup.
+  const middle = Math.floor(paths.length / 2);
+  const records = parallel && paths.length >= 2048
+    ? (await joinGraphTasks(() => extractBatch(paths.slice(0, middle)), () => extractBatch(paths.slice(middle)))).flat()
+    : await extractBatch(paths);
+  return new Map(records.map(result => [result.path, result]));
 }
 
 function assertTypeScriptCompilerAvailable() {
@@ -1136,6 +1139,13 @@ function previousFiles(database) {
   return existing;
 }
 
+function requireSameSnapshot(start, end) {
+  if (end.fingerprint !== start.fingerprint) {
+    throw Object.assign(new Error('WIKI_SNAPSHOT_CHANGED: Worktree changed while the code graph was being refreshed. Retry after edits settle.'),
+      { code: 'WIKI_SNAPSHOT_CHANGED', fingerprint: end.fingerprint });
+  }
+}
+
 async function build(database, force = false, skipTypeScript = false, reuseCurrent = false) {
   const started = performance.now();
   const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
@@ -1222,10 +1232,20 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   phaseStarted = performance.now();
   if (!skipTypeScript && typescriptCandidates.length > 0) assertTypeScriptCompilerAvailable();
   const csharpCandidates = candidates.filter(item => !item.metadataOnly && languageOf(item.path) === 'csharp');
-  const overlap = statThreads > 0 && csharpCandidates.length <= 500 && typescriptCandidates.length <= 500;
+  const bulk = csharpCandidates.length > 500 || typescriptCandidates.length > 500;
+  const overlap = statThreads > 0 && !bulk;
+  // The first build has no previous inventory, so statThreads is zero.
+  // Keep CI, smoke workers, snapshots and small machines on the serial path.
+  const bulkWorkers = bulk ? inventoryThreads(paths.length, false) : 0;
+  const beforeBulkWrite = bulkWorkers >= 4 ? async () => {
+    const started = performance.now();
+    const current = await changeSetSnapshot();
+    recordGraphPhase('preWriteSnapshot', started);
+    requireSameSnapshot(startingChangeSet, current);
+  } : undefined;
   const readTypeScript = async inputSent => {
     const started = performance.now();
-    try { return skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates, inputSent); }
+    try { return skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates, inputSent, bulkWorkers >= 8); }
     finally { recordGraphPhase('typescriptExtraction', started); }
   };
   let writing = false;
@@ -1243,7 +1263,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     const [docs, roslynResults, typescriptResults] = await prepareGraphProjections({
       documentation: () => readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
       csharp: sent => extractCSharp(database, csharpCandidates, sent).finally(() => recordGraphPhase('csharpExtraction', phaseStarted)),
-      typescript: readTypeScript, stageCatalogs, overlap,
+      typescript: readTypeScript, stageCatalogs, overlap, beforeBulkWrite,
     });
     phaseStarted = performance.now();
     for (const [path, row] of existing) {
@@ -1306,10 +1326,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       });
     summary.ownership = checkedOwnership;
     phaseStarted = performance.now();
-    if (completedChangeSet.fingerprint !== startingChangeSet.fingerprint) {
-      throw Object.assign(new Error('WIKI_SNAPSHOT_CHANGED: Worktree changed while the code graph was being refreshed. Retry after edits settle.'),
-        { code: 'WIKI_SNAPSHOT_CHANGED', fingerprint: completedChangeSet.fingerprint });
-    }
+    requireSameSnapshot(startingChangeSet, completedChangeSet);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
       .run('change_set_fingerprint', completedChangeSet.fingerprint);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
@@ -2446,6 +2463,20 @@ function negatedRoleAlternatives(negativeRoleGroups) {
     .flatMap((term) => configured[term] ?? []))];
 }
 
+const explicitSourceReason = 'explicit source in identifier list';
+
+// Keep the grammar and scope restrictions aligned with ExplicitSourceFiles.
+function explicitSourceFiles(query, changeType, moduleTerm, scopes, explicitlyRequestsTest) {
+  if (!['any', 'backend', 'database', 'api'].includes(changeType) || moduleTerm ||
+      scopes.length > 1 || (scopes.length && !scopes[0].endsWith('.cs')) || explicitlyRequestsTest) return [];
+  const words = query.trim().split(/[ ,\t\n\r]+/).filter(Boolean);
+  if (words.length < 2 || words.length > 20) return [];
+  const names = words.map(word => word.replace(/\.cs$/i, ''));
+  if (!names.every(name => /^[A-Z][A-Za-z0-9]+$/.test(name) && /[a-z0-9][A-Z]/.test(name))) return [];
+  const files = [...new Set(names.map(name => name.toLowerCase() + '.cs'))];
+  return files.length >= 2 ? files : [];
+}
+
 // Mirror SqliteContextSearchReader.NamedSources. Literal lists outrank inferred
 // roles, with small margins below the single-symbol and member lookup scores.
 function namedSources(query, candidates) {
@@ -2467,7 +2498,7 @@ function namedSources(query, candidates) {
     const baseScore = item.recordType === 'code' ? priority : priority - 1;
     if (nameIndex >= 0) {
       representedNames.add(nameIndex);
-      matches.set(item, { score: baseScore - 2 * nameIndex, reason: 'explicit source in identifier list' });
+      matches.set(item, { score: baseScore - 2 * nameIndex, reason: explicitSourceReason });
     }
     const parts = path.split('/', 4);
     if (parts.length !== 4 || parts[0] !== 'Modules') continue;
@@ -2642,6 +2673,28 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const moduleTerm = String(filters.module ?? '').toLowerCase();
   const scopePaths = String(filters.path ?? '').split(';').filter(Boolean).map((path) => path.replaceAll('\\', '/').toLowerCase());
   const changeType = String(filters.changeType ?? 'Any').toLowerCase();
+  const sourceFiles = explicitSourceFiles(query, changeType, moduleTerm, scopePaths, explicitlyRequestsTest);
+  if (sourceFiles.length) {
+    // The OR pool may contain only common roles. Probe the indexed path once
+    // per requested basename, keeping a second match to detect ambiguity.
+    const probe = database.prepare(`
+      SELECT context_search.record_type recordType, record_key recordKey, context_search.path, source_path sourcePath,
+        category, title, features.layer, features.module, features.role, features.is_test isTest,
+        features.extension, 0.0 lexicalRank
+      FROM context_search
+      JOIN context_search_features features ON features.context_rowid = context_search.rowid
+      WHERE context_search MATCH ? AND context_search.record_type = 'code'
+        AND ('/' || context_search.path) LIKE '%/' || ?
+      ORDER BY context_search.path, context_search.rowid LIMIT 2
+    `);
+    const keys = new Set(candidates.map(item => item.recordType + '\0' + item.recordKey + '\0' + item.path));
+    for (const file of sourceFiles) {
+      for (const item of probe.all('path : "' + file + '"', file)) {
+        const key = item.recordType + '\0' + item.recordKey + '\0' + item.path;
+        if (!keys.has(key)) candidates.push(item);
+      }
+    }
+  }
   const browserSpec = directTerms.some(term => ['playwright', 'e2e'].includes(term)) &&
     !directTerms.some(term => ['config', 'configuration', 'fixture', 'fixtures', 'runner', 'setup'].includes(term));
   const stronglyRequestsTest = browserSpec || (explicitlyRequestsTest &&
@@ -2709,7 +2762,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const requestsDeclaredSymbolIdentity = /^[A-Za-z_$][\w$]*$/.test(trimmedQuery) && /[a-z][A-Z]/.test(trimmedQuery);
   const normalizedSymbolQuery = trimmedQuery.toLowerCase();
   const memberLookup = /^([A-Z][a-zA-Z0-9_]+)(?:\.|\s+)([A-Z][a-zA-Z0-9_]+)(?:\(\))?$/.exec(trimmedQuery);
-  const declaringType = memberLookup && /[a-z0-9][A-Z]/.test(memberLookup[1]) ? memberLookup[1] : null;
+  let declaringType = memberLookup && /[a-z0-9][A-Z]/.test(memberLookup[1]) ? memberLookup[1] : null;
   const genericIntentCounts = new Map();
   const countGenericIntent = intentTerms => {
     if (!genericIntentCounts.has(intentTerms)) {
@@ -2721,8 +2774,20 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const subjectMatches = new Map();
   const preserveSubjects = !scopePaths.length && !moduleTerm && !negativeRoleGroups.length &&
     !requestsGuidance && !frontendIntent && !wikiIntent && ['any', 'tests'].includes(changeType);
-  const named = preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation && changeType === 'any'
+  let named = preserveSubjects && !explicitlyRequestsTest && !conversational && !requestsDocumentation && changeType === 'any'
     ? namedSources(trimmedQuery, candidates) : null;
+  if (sourceFiles.length) {
+    named ??= new Map();
+    const found = new Set();
+    for (const item of candidates) {
+      if (item.recordType !== 'code' || /(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)/i.test(item.path)) continue;
+      const position = sourceFiles.indexOf(basename(item.path).toLowerCase());
+      if (position < 0) continue;
+      found.add(position);
+      named.set(item, { score: 700_000 - 2 * position, reason: explicitSourceReason });
+    }
+    if (found.size >= 2) declaringType = null;
+  }
   const workflow = directTerms.includes('github') &&
     directTerms.some(term => ['actions', 'workflow', 'workflows', 'yml', 'yaml'].includes(term));
   const angularView = !explicitlyRequestsTest && !browserSpec && !backendIntent && !requestsGuidance &&
@@ -3204,6 +3269,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     return normalizedPath === scope || normalizedPath.startsWith(`${scope}/`) || scope.startsWith(`${normalizedPath}/`);
   };
   const selectedRecords = records.slice(0, limit);
+  const isListedSource = item => item.recordType === 'code' && item.reasons.includes(explicitSourceReason);
   // Preserve the initial six navigation results, reserving at most four
   // places in the first ten for directly named file subjects.
   if (selectedRecords.length >= 10 && records.length > 10 && subjectMatches.size) {
@@ -3214,6 +3280,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       if (index >= 0 && index < 10) continue;
       let slot = 9;
       while (slot >= 6 && (exactFileIdentity(selectedRecords[slot].path, query) ||
+          isListedSource(selectedRecords[slot]) ||
           subjects.some(subject => subject.path === selectedRecords[slot].path))) slot--;
       if (slot < 6) break;
       if (index >= 0) selectedRecords.splice(index, 1);
@@ -3256,13 +3323,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   }
   // As in SqliteContextSearchReader, count names before the limit. Two files
   // requested together need not compete for the same identity.
-  const sourceWords = trimmedQuery.split(/[ ,\t\n\r]+/).filter(Boolean);
-  const completeSourceList = !explicitlyRequestsTest && sourceWords.length >= 2 && sourceWords.length <= 8 &&
-    ['any', 'backend', 'database'].includes(changeType) &&
-    sourceWords.every(name => /^[A-Z][A-Za-z0-9]+$/.test(name) &&
-      /[a-z0-9][A-Z]/.test(name) && fileNameCounts.get(name.toLowerCase() + '.cs') === 1);
-  const isListedSource = item => item.recordType === 'code' && /\.cs$/i.test(item.path) &&
-    !/(^|\/)(?:tests?|[^/]+\.tests?)(\/|$)/i.test(item.path) && sourceNames.has(basename(item.path).slice(0, -3).toLowerCase());
+  const completeSourceList = sourceFiles.length > 0 && sourceFiles.every(file => fileNameCounts.get(file) === 1);
   const exactCount = records.filter(candidate => exactFileIdentity(candidate.path, query)).length;
   const confidenceCalibration = contextSearchRanking.confidenceCalibration ?? {};
   const ambiguityMaximumMargin = Number(confidenceCalibration.ambiguityMaximumMargin ?? 15);

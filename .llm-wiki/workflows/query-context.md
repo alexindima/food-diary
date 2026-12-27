@@ -90,13 +90,18 @@ directory discovery runs only on a cache miss.
 
 CLI and MCP context ranking share `FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs`. The CLI adapter restores indexed layer, module, role, and test features while preserving its response shape. Identical concurrent MCP command-cache misses share a bounded gate; cancelling a waiter leaves the running command intact.
 
-For an architecture review, list two to eight distinct PascalCase source names.
-If each maps to a single C# file in the candidate pool, close scores between
+For an architecture review, list two to twenty distinct PascalCase C# names
+separated by spaces or commas. The `.cs` suffix is optional. Each name gets
+an exact filename lookup, including when a planned C# file anchors the review.
+If each maps to a single source file, close scores between
 the named production files can support medium confidence. An unexpected
 alternative, missing name or duplicate still calls for a closer look.
 Compact MCP navigation favors a specific cross-module operation over shared
 IDs with more consumer areas than the sample can show. Check
 `compactOmittedLinks` and use `includeDetailedContext` to inspect those links.
+For a broad list, navigation can show twenty source paths and use twelve
+sources for contract discovery. Follow `additionalContractSymbols` with a
+focused query to inspect contracts beyond the six sampled links.
 
 One- and two-character query terms use exact FTS tokens in both lexical and
 path/title recall. Longer terms retain prefix matching. This keeps framework
@@ -301,6 +306,10 @@ process publishes its own snapshot asynchronously. Calls to the four
 discovery tools contribute duration, errors, cache attempts and signals such
 as low confidence or truncation. A request can involve several cache lookups.
 Signals can overlap and need source confirmation before they count as misses.
+For failed calls, inspect `errorCodes` across sessions or per tool.
+Older snapshots report `unclassifiedErrors`. For partial responses,
+`componentFailures` counts each failing component once per call, including
+`graph-refresh`. Unrecognized categories become `other`. No free text is stored.
 Use `flowTruncated` for graph limits and `contractsTruncated` for contract
 limits. `compactContractsFiltered` counts requests that intentionally retain
 only direct links for an exact declaration. Older snapshots contribute to

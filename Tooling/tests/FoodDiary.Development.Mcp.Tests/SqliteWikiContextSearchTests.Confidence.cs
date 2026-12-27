@@ -5,6 +5,63 @@ namespace FoodDiary.Development.Mcp.Tests;
 
 public sealed partial class SqliteWikiContextSearchTests {
     [Theory]
+    [InlineData("Database", "Area/GetItem8QueryHandler.cs", 10)]
+    [InlineData("Backend", null, 3)]
+    [InlineData("Any", null, 9)]
+    public async Task SearchAsync_RecallsEveryNamedSourceOutsideBothPoolsBeforeRoleMatches(
+        string changeType, string? anchor, int limit) {
+        string policyPath = Path.Combine(_fixtureRoot, ".llm-wiki", "policies", "context-search-ranking.json");
+        JsonNode policy = JsonNode.Parse(await File.ReadAllTextAsync(policyPath))!;
+        policy["candidatePoolLimit"] = 1;
+        policy["identityCandidatePoolLimit"] = 1;
+        await File.WriteAllTextAsync(policyPath, policy.ToJsonString());
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            WITH RECURSIVE items(id) AS (SELECT 1 UNION ALL SELECT id+1 FROM items WHERE id<9)
+            INSERT INTO context_search SELECT 'code','item-' || id,'Area/GetItem' || id || 'QueryHandler.cs',
+                '','csharp','','' FROM items;
+            INSERT INTO context_search VALUES
+                ('code','similar','Area/GetItemOverviewQueryHandler.cs','','csharp','Get Item Query Handler',''),
+                ('code','partial','Area/Other.GetItem1QueryHandler.cs','','csharp','Get Item Query Handler',''),
+                ('query-document','shadow','Area/GetItem1QueryHandler.cs','','catalog','Get Item Query Handler','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        string[] names = [.. Enumerable.Range(1, 9).Select(id => FormattableString.Invariant($"GetItem{id}QueryHandler"))];
+        string query = string.Join(", ", names) + ".cs";
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            query, limit, changeType, module: null, scopePaths: anchor is null ? null : [anchor],
+            CancellationToken.None, "fixture-change-set");
+        Assert.Multiple(
+            () => Assert.Equal(names.Take(limit).Select(name => $"Area/{name}.cs"),
+                result.Candidates.Take(9).Select(item => item.Path), StringComparer.Ordinal),
+            () => Assert.All(result.Candidates.Take(9), item => Assert.Equal("code", item.RecordType)),
+            () => Assert.Equal("medium", result.Candidates[0].Confidence),
+            () => Assert.True(result.Candidates.Count <= limit));
+    }
+
+    [Theory]
+    [InlineData("Tests", null, null)]
+    [InlineData("Frontend", null, null)]
+    [InlineData("Any", "Stock", null)]
+    [InlineData("Backend", null, "Modules/Stock")]
+    public async Task SearchAsync_AFileListDoesNotOverrideOtherScopes(string changeType, string? module, string? scope) {
+        ExecuteBatchFixtureSql("""
+            DELETE FROM context_search;
+            DELETE FROM context_search_identity;
+            INSERT INTO context_search VALUES
+                ('code','stock','Modules/Stock/StockStore.cs','','csharp','StockStore',''),
+                ('code','catalog','Modules/Catalog/CatalogReader.cs','','csharp','CatalogReader','');
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search;
+            """);
+        WikiContextSearchResult result = await new SqliteContextSearchReader(_fixtureRoot).SearchAsync(
+            "CatalogReader StockStore", 10, changeType, module, scopePaths: scope is null ? null : [scope],
+            CancellationToken.None, "fixture-change-set");
+        Assert.DoesNotContain(result.Candidates, item =>
+            item.Reasons.Contains(SqliteContextSearchReader.ExplicitSourceReason, StringComparer.Ordinal));
+    }
+
+    [Theory]
     [InlineData("GetAppleQueryHandler GetBerryQueryHandler GetPeachQueryHandler", "Any", false, null)]
     [InlineData("GetAppleQueryHandler, GetBerryQueryHandler GetPeachQueryHandler", "Database", false, null)]
     [InlineData("GetAppleQueryHandler GetBerryQueryHandler GetPeachQueryHandler", "Any", true, "top-score-margin")]
