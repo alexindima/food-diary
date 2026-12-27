@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Notifications/Application/FoodDiary.Modules.Notifications.Application.csproj`
 - Business-module dependencies: Users
 - Abstraction-contract dependencies: Users
-- Business-module consumers: Dietologist, Fasting, Identity, RecipeCommunity, WeeklyGoals
+- Business-module consumers: Dietologist, Fasting, Identity, RecipeCommunity, WeeklyCheckIn, WeeklyGoals
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -32,6 +32,7 @@ sources:
 | Fasting | `Notifications.Contracts` | `Modules/Fasting/Application/Commands/SendFastingNotifications/SendFastingNotificationsCommandHandler.cs:4` |
 | Identity | `Notifications.Contracts` | `Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommandHandler.cs:10` |
 | RecipeCommunity | `Notifications.Contracts` | `Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs:4` |
+| WeeklyCheckIn | `Notifications.Contracts` | `Modules/WeeklyCheckIn/Application/DependencyInjection.cs:4` |
 | WeeklyGoals | `Notifications.Contracts` | `Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs:3` |
 
 ## Source Areas
@@ -80,7 +81,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Notification, WebPushSubscription, NotificationWebPushOutboxMessage
 - Public contract files: 35
-- Observed external consumer groups: 8
+- Observed external consumer groups: 9
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface

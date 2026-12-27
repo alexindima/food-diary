@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5552,
-    "symbols": 5536,
+    "sourceFiles": 5555,
+    "symbols": 5539,
     "interfaceImplementationLinks": 263,
     "dependencyInjectionRegistrations": 93,
     "kinds": {
       "class": 2828,
       "enum": 89,
-      "interface": 524,
-      "record": 1930,
+      "interface": 525,
+      "record": 1932,
       "record class": 5,
       "record struct": 150,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2472,
+      "Other": 2475,
       "Query": 347,
       "QueryHandler": 256,
       "ReadModelRepository": 33,
@@ -26210,6 +26210,13 @@
       "line": 3
     },
     {
+      "name": "IWeeklyAnalysisPushEligibility",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs",
+      "line": 5
+    },
+    {
       "name": "IWeeklyGoalPushEligibility",
       "kind": "interface",
       "role": "Other",
@@ -26277,6 +26284,20 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Notifications/Contracts/Common/RecommendationCommentTarget.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisNotificationPayload",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/WeeklyAnalysisNotificationPayload.cs",
+      "line": 3
+    },
+    {
+      "name": "WeeklyAnalysisPushDecision",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs",
       "line": 3
     },
     {
@@ -26445,7 +26466,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "WebPushSocketsHttpHandlerFactory",
@@ -34278,7 +34299,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "AnalysisAdvice",
@@ -34474,7 +34495,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "WeeklyAnalysisOptions",
@@ -41191,7 +41212,7 @@
       "implementation": "WeeklyReportSource",
       "lifetime": "Scoped",
       "path": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
-      "line": 17
+      "line": 19
     },
     {
       "service": "IWeeklyGoalPushEligibility",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "freshness": {
-    "sourceFingerprint": "bdad7e77db773d6e5e966b2c1dafe85a571545c743602f3fb6d7fc22f8aa4f0c",
-    "sourceFileCount": 5553
+    "sourceFingerprint": "5a3d20015adffbac9203d175990f48977977831092dcd6344021d301d86c0fa4",
+    "sourceFileCount": 5556
   },
   "summary": {
     "composeServices": 20,
@@ -2540,6 +2540,7 @@
       "behaviorSignals": [
         "cancellation-propagation-candidate",
         "concurrency-control",
+        "outbox-delivery",
         "retry-or-resilience",
         "timeout-or-delay"
       ],

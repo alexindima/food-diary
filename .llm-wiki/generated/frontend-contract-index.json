@@ -7,7 +7,7 @@
     "outputs": 733,
     "apiCalls": 364,
     "templatesWithTranslations": 461,
-    "translationKeys": 2659,
+    "translationKeys": 2660,
     "consumerEdges": 1719,
     "consumedComponents": 437,
     "unconsumedComponents": 197
@@ -33510,7 +33510,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "keys": [
         "WEEKLY_CHECK_IN.ANALYSIS.PREVIOUS",
-        "WEEKLY_CHECK_IN.ANALYSIS.RETRY"
+        "WEEKLY_CHECK_IN.ANALYSIS.RETRY",
+        "WEEKLY_CHECK_IN.ANALYSIS.UNAVAILABLE_LINK"
       ]
     },
     {

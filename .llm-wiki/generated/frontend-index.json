@@ -7921,7 +7921,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-analysis.facade.ts",
-      "line": 21
+      "line": 23
     },
     {
       "name": "WeeklyCheckInFacade",
@@ -9763,8 +9763,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 4844,
-      "russianProperties": 4844,
+      "englishProperties": 4845,
+      "russianProperties": 4845,
       "countsMatch": true
     },
     {

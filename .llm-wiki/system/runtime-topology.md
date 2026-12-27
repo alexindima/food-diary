@@ -19,6 +19,9 @@ sources:
   - FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs
   - Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs
   - Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs
+  - Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs
+  - Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs
+  - Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs
   - Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs
   - Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/PersistenceRepositoryCoverageIntegrationTests.Billing.cs
 ---
@@ -53,8 +56,17 @@ rollout instant before enabling generation. All three switches default to off.
   Replaying a paid provider call can incur a second charge.
 - `NotificationEnabled` polls completed reports every five minutes. A non-null
   `NextAttemptAtUtc` on a completed report means an in-app notice is pending.
-  Publication clears that timestamp in the notification transaction. Retrying
-  delivery never schedules generation. This worker currently leaves push off.
+  Publication clears that timestamp in the same transaction as the feed entry
+  and an optional Web Push outbox record. A paid notice is due at the later of
+  completion and Monday 09:00 in the report zone. A trial notice is due at
+  completion. A viewed report still gets a feed entry.
+
+The Web Push sender checks the owner, original consent, report and device
+preferences before each delivery. It defers quiet hours to 09:00 in the saved
+report zone. The window closes at 21:00. Retries retain acknowledged device
+IDs and never schedule generation. Provider acceptance does not mark the
+report viewed. The authenticated weekly page resolves the exact report using
+the `analysisId` query parameter.
 
 See [ADR 0069](../../docs/adr/0069-weekly-ai-nutrition-analysis.md) for ownership,
 consent and trial overlap rules.

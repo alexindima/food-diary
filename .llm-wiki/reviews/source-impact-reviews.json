@@ -177,8 +177,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "eb882995bc25008bc80af8b39f3dab9d9682a78a71b3b6db5a3724ca19252db3",
+          "reviewReason": "The weekly module uses a narrow Notifications contract. Report eligibility stays with WeeklyCheckIn and subscription mutation remains in Notifications. Existing module boundary rules still apply."
         },
         {
           "path": "docs/BACKEND_MODULE_MAP.md",
@@ -192,14 +192,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "ac9f6b22fb142245f90fa9e2369a0140cd74899ff91788a81f2e45b8ae2f87c3",
-          "reviewReason": "The existing JobManager host composes weekly analysis services and persistence. Application policy remains in WeeklyCheckIn and notification records remain owned by Notifications. The runtime and module placement rules still hold."
+          "sha256": "8d84c45ab92ed02a1cd58dfd02192af0f908d240ced0aa40f1d3c6887ba55de3",
+          "reviewReason": "The weekly module uses a narrow Notifications contract. Report eligibility stays with WeeklyCheckIn and subscription mutation remains in Notifications. Existing module boundary rules still apply."
         }
       ],
-      "reason": "The existing JobManager host composes weekly analysis services and persistence. Application policy remains in WeeklyCheckIn and notification records remain owned by Notifications. The runtime and module placement rules still hold.",
-      "baseRef": "dc5de4af0f",
-      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
-      "reviewedAtUtc": "2026-12-27T16:46:21.8832665Z"
+      "reason": "The weekly module uses a narrow Notifications contract. Report eligibility stays with WeeklyCheckIn and subscription mutation remains in Notifications. Existing module boundary rules still apply.",
+      "baseRef": "6ce4fa28e9",
+      "gitHead": "ef95922a245454b68a7c226c41e060334e521ba2",
+      "reviewedAtUtc": "2026-12-27T18:08:12.9024360Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -208,19 +208,19 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "eb882995bc25008bc80af8b39f3dab9d9682a78a71b3b6db5a3724ca19252db3",
+          "reviewReason": "Reviewed the WeeklyCheckIn Notifications.Contracts reference and aligned AI and Notifications edges. Affected matrix and graph tests passed and the generated index was refreshed."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "ac9f6b22fb142245f90fa9e2369a0140cd74899ff91788a81f2e45b8ae2f87c3",
-          "reviewReason": "The JobManager references to WeeklyCheckIn application, infrastructure and Users identifiers increase the production edge count by three. The matrix check passed with no drift or unused allowances and the index interpretation is unchanged."
+          "sha256": "8d84c45ab92ed02a1cd58dfd02192af0f908d240ced0aa40f1d3c6887ba55de3",
+          "reviewReason": "Reviewed the WeeklyCheckIn Notifications.Contracts reference and aligned AI and Notifications edges. Affected matrix and graph tests passed and the generated index was refreshed."
         }
       ],
-      "reason": "The JobManager references to WeeklyCheckIn application, infrastructure and Users identifiers increase the production edge count by three. The matrix check passed with no drift or unused allowances and the index interpretation is unchanged.",
-      "baseRef": "dc5de4af0f",
-      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
-      "reviewedAtUtc": "2026-12-27T16:46:21.2964762Z"
+      "reason": "Reviewed the WeeklyCheckIn Notifications.Contracts reference and aligned AI and Notifications edges. Affected matrix and graph tests passed and the generated index was refreshed.",
+      "baseRef": "6ce4fa28e9",
+      "gitHead": "ef95922a245454b68a7c226c41e060334e521ba2",
+      "reviewedAtUtc": "2026-12-27T18:08:12.4667791Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -432,8 +432,8 @@
         },
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "eb882995bc25008bc80af8b39f3dab9d9682a78a71b3b6db5a3724ca19252db3",
+          "reviewReason": "The weekly graph adds two dependencies of an existing module. No project, owner or catalog navigation changes are required. Regenerated the catalog."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -441,51 +441,41 @@
           "reviewReason": "Reviewed the production initial-size ceiling in the Angular workspace. Project names, build entry points, and ownership represented in the catalog still match the current workspace."
         }
       ],
-      "reason": "WeeklyCheckIn now owns the analysis aggregate, owner store and EF model. The dependency matrix, Docker copies, module map and generated catalog include the new siblings. Users supplies account and coverage evidence through its contract. Existing architecture navigation, catalog procedures and MailRelay boundaries still apply.",
-      "baseRef": "7a5e63bfa0",
-      "gitHead": "37eedbc3f95b6032969ac806409ea42db35c177e",
-      "reviewedAtUtc": "2026-12-27T05:09:19.5709279Z"
+      "reason": "The weekly graph adds two dependencies of an existing module. No project, owner or catalog navigation changes are required. Regenerated the catalog.",
+      "baseRef": "6ce4fa28e9",
+      "gitHead": "ef95922a245454b68a7c226c41e060334e521ba2",
+      "reviewedAtUtc": "2026-12-27T18:08:13.2985636Z"
     },
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "881a1de322f12d330eeacd1f6ac48d38e34d2bb7f57566677511d56932ea3e4e",
+      "pageSha256": "69d7cb560c6f0ca5cef420fcf106e08e600862024c953dcfb4e8b23cafa9d4ec",
       "sources": [
         {
-          "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-          "sha256": "63649506475a896dd7647500b2727a18c3b173863024e3bcee4af5092451cc4f",
-          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
-        },
-        {
           "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
-          "sha256": "1de227a1fb752a426ac8af6471f2392a6ba242def1bbfa369499f93a6b3c1fe7",
-          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
+          "sha256": "4c37cd6668ecfef07682ce946ad029f86fab464ec8683b360066c51cb4c687d2",
+          "reviewReason": "Updated the notification worker description after checking atomic publication, optional outbox staging, per-device eligibility checks and deferred delivery against the sender and processor."
         },
         {
-          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisProcessingJob.cs",
-          "sha256": "02b0f443310410c2d248977f53311d907156b4a72633f1f0a3f986bbdad0b40c",
-          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
+          "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
+          "sha256": "0d9533c10448b6662db77c62481dbebfe3b532e3c2e192c0dbc442c036ca4fac",
+          "reviewReason": "Updated the notification worker description after checking atomic publication, optional outbox staging, per-device eligibility checks and deferred delivery against the sender and processor."
         },
         {
-          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
-          "sha256": "26627e3dce01357afc5fda54c1b4091a14c6e9e3d3227904caba25a08c827755",
-          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
+          "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+          "sha256": "d150279397acac2b5f8ffa2f1604e54ec5e774d9773b6f351fc6a5debb886c8a",
+          "reviewReason": "Updated the notification worker description after checking atomic publication, optional outbox staging, per-device eligibility checks and deferred delivery against the sender and processor."
         },
         {
-          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
-          "sha256": "1da5592577eb6ccc212d3dbaa380ad3cfad8fd95a2a5e202021c621fb6e6d1a0",
-          "reviewReason": "Updated the topology guide for all three weekly jobs, the stored notification timestamp, local scheduling, distributed leases, independent opt-in flags, in-app-only delivery and treatment of ambiguous charges."
-        },
-        {
-          "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
-          "sha256": "c3451229cb4dae79ae43c768a41dc4fc8bc42f4f04ee883135991a1c2aa17c19",
-          "reviewReason": "WeeklyAnalysisStore adds owner-scoped projections for history and report details. The viewed flag suppresses pending notices. The JobManager tick schedule, default switches, admission and settlement described in this page remain unchanged."
+          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+          "sha256": "3f3c6590de6d22bce9b7a83b6bb662247dce260e61b675f38e3729d2a0faf031",
+          "reviewReason": "Updated the notification worker description after checking atomic publication, optional outbox staging, per-device eligibility checks and deferred delivery against the sender and processor."
         }
       ],
-      "reason": "WeeklyAnalysisStore adds owner-scoped projections for history and report details. The viewed flag suppresses pending notices. The JobManager tick schedule, default switches, admission and settlement described in this page remain unchanged.",
-      "baseRef": "d15c0a343b",
-      "gitHead": "252a98c6490995af3ce9d32cf1eb6823617cfb12",
-      "reviewedAtUtc": "2026-12-27T17:29:26.5399577Z"
+      "reason": "Updated the notification worker description after checking atomic publication, optional outbox staging, per-device eligibility checks and deferred delivery against the sender and processor.",
+      "baseRef": "6ce4fa28e9",
+      "gitHead": "ef95922a245454b68a7c226c41e060334e521ba2",
+      "reviewedAtUtc": "2026-12-27T18:08:13.6574338Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -623,14 +613,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "ac9f6b22fb142245f90fa9e2369a0140cd74899ff91788a81f2e45b8ae2f87c3",
-          "reviewReason": "Confirmed all three additional host project references against the production matrix and generated health index. The review commands, ownership model and drift checks are unchanged."
+          "sha256": "8d84c45ab92ed02a1cd58dfd02192af0f908d240ced0aa40f1d3c6887ba55de3",
+          "reviewReason": "The added contract dependency is intentional and tested in the existing matrix. Both default and runtime lock files were checked. The review procedure is unchanged."
         }
       ],
-      "reason": "Confirmed all three additional host project references against the production matrix and generated health index. The review commands, ownership model and drift checks are unchanged.",
-      "baseRef": "dc5de4af0f",
-      "gitHead": "5867611d04e4899ac5a1b787e42b212ced1528b3",
-      "reviewedAtUtc": "2026-12-27T16:46:22.3249188Z"
+      "reason": "The added contract dependency is intentional and tested in the existing matrix. Both default and runtime lock files were checked. The review procedure is unchanged.",
+      "baseRef": "6ce4fa28e9",
+      "gitHead": "ef95922a245454b68a7c226c41e060334e521ba2",
+      "reviewedAtUtc": "2026-12-27T18:08:14.0831905Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1400,14 +1390,14 @@
       "sources": [
         {
           "path": "docs/architecture/module-dependencies.json",
-          "sha256": "0fabf1c2bf99088307e64a4c846ddfee68feabacaffe9b13f8fe4a3c04dd3ddb",
-          "reviewReason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable."
+          "sha256": "eb882995bc25008bc80af8b39f3dab9d9682a78a71b3b6db5a3724ca19252db3",
+          "reviewReason": "Verified the weekly AI and Notifications edges against direct references. The graph still identifies the same owners and no ownership workflow changes are required."
         }
       ],
-      "reason": "Updated the ownership guide and module map for the four consumer contracts. The SQL composition root and HTTP entrypoint remain stable.",
-      "baseRef": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "gitHead": "f999d38bc1ae5a0cb3fd89f8394d51c201f40e01",
-      "reviewedAtUtc": "2026-12-26T14:22:34.1665092Z"
+      "reason": "Verified the weekly AI and Notifications edges against direct references. The graph still identifies the same owners and no ownership workflow changes are required.",
+      "baseRef": "6ce4fa28e9",
+      "gitHead": "ef95922a245454b68a7c226c41e060334e521ba2",
+      "reviewedAtUtc": "2026-12-27T18:08:14.7138802Z"
     },
     {
       "pageId": "workflow-performance-observability-review",

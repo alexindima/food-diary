@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1959,
+    "contracts": 1961,
     "ambiguousContracts": 36,
-    "consumerEdges": 20622,
-    "productionConsumerEdges": 11637,
-    "testConsumerEdges": 8985,
-    "consumedContracts": 1959,
+    "consumerEdges": 20634,
+    "productionConsumerEdges": 11645,
+    "testConsumerEdges": 8989,
+    "consumedContracts": 1961,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -22582,6 +22582,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "IWeeklyAnalysisPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "IWeeklyAnalysisReader",
       "roles": [
         "Other"
@@ -32890,6 +32907,23 @@
       ],
       "definitionPaths": [
         "Modules/WeeklyCheckIn/Presentation/Responses/WeeklyAnalysisHistoryHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "WeeklyAnalysisPushDecision",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -118786,7 +118820,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "ICurrentUserAccessService",
@@ -129134,7 +129168,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 16
+      "referenceCount": 17
     },
     {
       "contract": "IFastingSessionReadRepository",
@@ -150810,7 +150844,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "INotificationTextRenderer",
@@ -151681,7 +151715,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 6
     },
     {
       "contract": "INotificationWriter",
@@ -203421,7 +203455,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "IWebPushClientAdapter",
@@ -203668,7 +203702,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "IWebPushDeliveryAudienceService",
@@ -204620,6 +204654,71 @@
       "referenceCount": 11
     },
     {
+      "contract": "IWeeklyAnalysisPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/DependencyInjection.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWeeklyAnalysisPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IWeeklyAnalysisPushEligibility",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "IWeeklyAnalysisReader",
       "roles": [
         "Other"
@@ -204877,7 +204976,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 15
+      "referenceCount": 16
     },
     {
       "contract": "IWeeklyGoalReminderBatch",
@@ -211702,7 +211801,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "MealAiItemHttpRequest",
@@ -220111,19 +220210,6 @@
         "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "NotificationIntent",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Common/DietologistNotificationFactory.cs",
       "isTest": false,
       "referenceCount": 17
@@ -220228,6 +220314,19 @@
         "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "NotificationIntent",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyGoals/Application/Commands/SendWeeklyGoalReminders/SendWeeklyGoalRemindersCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -220243,7 +220342,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationIntentTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
+    },
+    {
+      "contract": "NotificationIntent",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationIntent.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Resources/NotificationResourceRendererTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "NotificationIntent",
@@ -220553,19 +220665,6 @@
         "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "NotificationRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application/Commands/CreateRecommendationComment/CreateRecommendationCommentCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -220725,6 +220824,19 @@
       "consumerPath": "Modules/RecipeCommunity/Application/RecipeComments/Commands/CreateRecipeComment/CreateRecipeCommentCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "NotificationRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "NotificationRequest",
@@ -220956,19 +221068,6 @@
         "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
-      "isTest": true,
-      "referenceCount": 1
-    },
-    {
-      "contract": "NotificationRequest",
-      "roles": [
-        "Request"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Contracts/Common/NotificationRequest.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs",
       "isTest": true,
       "referenceCount": 1
@@ -221075,7 +221174,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application.Abstractions/Common/NotificationTargetUrlResolver.cs",
       "isTest": false,
-      "referenceCount": 21
+      "referenceCount": 22
     },
     {
       "contract": "NotificationTypes",
@@ -221205,7 +221304,20 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Infrastructure/Resources/NotificationResourceRenderer.cs",
       "isTest": false,
-      "referenceCount": 8
+      "referenceCount": 9
+    },
+    {
+      "contract": "NotificationTypes",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "isTest": false,
+      "referenceCount": 2
     },
     {
       "contract": "NotificationTypes",
@@ -221517,7 +221629,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 11
     },
     {
       "contract": "NotificationTypes",
@@ -221569,7 +221681,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Services/WebPushNotificationSenderTests.cs",
       "isTest": true,
-      "referenceCount": 58
+      "referenceCount": 59
     },
     {
       "contract": "NotificationTypes",
@@ -226522,7 +226634,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "ProcessBillingWebhookCommand",
@@ -266404,7 +266516,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "UserAnalysisAccess",
@@ -281263,6 +281375,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Contracts/Common/INotificationDeduplicationService.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -299535,6 +299660,71 @@
       "consumerPath": "Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Presentation.Tests/WeeklyCheckInHttpMappingsTests.cs",
       "isTest": true,
       "referenceCount": 1
+    },
+    {
+      "contract": "WeeklyAnalysisPushDecision",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Contracts/Common/IWeeklyAnalysisPushEligibility.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "WeeklyAnalysisPushDecision",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
+      "isTest": false,
+      "referenceCount": 6
+    },
+    {
+      "contract": "WeeklyAnalysisPushDecision",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
+      "isTest": false,
+      "referenceCount": 4
+    },
+    {
+      "contract": "WeeklyAnalysisPushDecision",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Persistence/NotificationWebPushOutboxTests.cs",
+      "isTest": true,
+      "referenceCount": 4
+    },
+    {
+      "contract": "WeeklyAnalysisPushDecision",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/WeeklyAnalysisPushDecision.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/WeeklyAnalysisIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 7
     },
     {
       "contract": "WeeklyAnalysisReportHttpResponse",

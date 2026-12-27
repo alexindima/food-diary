@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1863,
+    "productionProjectEdges": 1864,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -57,9 +57,23 @@
       "role": "aggregate-owner"
     },
     {
+      "module": "Notifications",
+      "fanIn": 6,
+      "fanOut": 1,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
       "module": "Recipes",
       "fanIn": 2,
       "fanOut": 5,
+      "level": "informational",
+      "role": "aggregate-owner"
+    },
+    {
+      "module": "Ai",
+      "fanIn": 3,
+      "fanOut": 3,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -71,16 +85,9 @@
       "role": "aggregate-owner"
     },
     {
-      "module": "Notifications",
-      "fanIn": 5,
-      "fanOut": 1,
-      "level": "informational",
-      "role": "aggregate-owner"
-    },
-    {
-      "module": "Ai",
-      "fanIn": 2,
-      "fanOut": 3,
+      "module": "WeeklyCheckIn",
+      "fanIn": 0,
+      "fanOut": 6,
       "level": "informational",
       "role": "aggregate-owner"
     },
@@ -160,13 +167,6 @@
       "fanOut": 4,
       "level": "informational",
       "role": "read-composer"
-    },
-    {
-      "module": "WeeklyCheckIn",
-      "fanIn": 0,
-      "fanOut": 4,
-      "level": "informational",
-      "role": "aggregate-owner"
     },
     {
       "module": "DailyAdvices",

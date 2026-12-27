@@ -18,7 +18,7 @@ sources:
 - Extracted project: `Modules/Ai/Application/FoodDiary.Modules.Ai.Application.csproj`
 - Business-module dependencies: AiPromptTemplates, Images, Users
 - Abstraction-contract dependencies: AiPromptTemplates, Images, Users
-- Business-module consumers: Admin, Meals
+- Business-module consumers: Admin, Meals, WeeklyCheckIn
 - Host/adapter consumers: FoodDiary.Initializer, FoodDiary.JobManager, FoodDiary.Web.Api
 - Evidence model: compile-time namespaces plus project/composition source evidence; runtime DI/reflection may be incomplete.
 
@@ -85,7 +85,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiQuotaPeriod, AiQuotaReservation
 - Public contract files: 32
-- Observed external consumer groups: 5
+- Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
