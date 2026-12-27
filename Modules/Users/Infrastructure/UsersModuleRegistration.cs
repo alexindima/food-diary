@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Persistence.Abstractions;
 using FoodDiary.Modules.Users.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +29,8 @@ public static class UsersModuleRegistration {
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, TelegramIdentityConflictInterceptor>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ISaveChangesInterceptor, PasswordlessIdentityConflictInterceptor>());
         services.AddScoped<UserProfileProjectionService>(provider => new UserProfileProjectionService(
-            provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider), provider.GetService<TimeProvider>()));
+            provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider),
+            provider.GetService<TimeProvider>(), provider.GetService<IReadSnapshotExecutor>()));
         services.AddScoped<UserRelatedDataReadService>(provider => new UserRelatedDataReadService(
             provider.GetRequiredService<UsersDbContext>().Users, CreateTransactionSynchronizer(provider)));
         services.AddScoped<IUserFastingReminderReadService>(static provider => provider.GetRequiredService<UserRelatedDataReadService>());

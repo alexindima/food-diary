@@ -1,4 +1,5 @@
 using System.Reflection;
+using FoodDiary.Modules.Dietologist.Application.EventHandlers;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
@@ -135,7 +136,7 @@ public sealed class DietologistResidualCoverageTests {
             dispatches,
             dispatches,
             Substitute.For<IDietologistInvitationReadModelRepository>(),
-            users);
+            users, new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
 
         Result<BulkRecommendationResultModel> result = await handler.Handle(
             new BulkCreateRecommendationsCommand(

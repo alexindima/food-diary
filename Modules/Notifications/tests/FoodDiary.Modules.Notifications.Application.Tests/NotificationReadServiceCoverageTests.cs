@@ -164,6 +164,7 @@ public sealed class NotificationReadServiceCoverageTests {
         var subscription = WebPushSubscription.Create(user.Id, "https://push.example.com/test", "p256", "auth", locale: "ru");
         IWebPushSubscriptionReadRepository reader = Substitute.For<IWebPushSubscriptionReadRepository>();
         reader.GetByUserAsync(user.Id, Arg.Any<CancellationToken>()).Returns([subscription]);
+        reader.HasActiveAsync(user.Id, Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(_ => true);
         var service = new WebPushDeliveryAudienceService(reader, Substitute.For<IWebPushSubscriptionCleanup>(), CreateUserProfileService(user));
         DateTime now = DateTime.UtcNow;
 

@@ -79,9 +79,7 @@ public sealed class DeleteRecipeCommandHandler(
 
         if (detached.Count > 0) {
             await transactionRunner.FlushImageReferencesAsync(cancellationToken);
-            foreach (ImageAssetId id in detached) {
-                await imageAssetCleanupService.DeleteIfUnusedAsync(id, cancellationToken);
-            }
+            await imageAssetCleanupService.DeleteUnusedAsync(detached, cancellationToken);
         }
 
         return Result.Success();

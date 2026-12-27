@@ -1223,7 +1223,8 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
         await occurrenceRepository.UpdateAsync(active);
         await context.SaveChangesAsync();
 
-        Assert.NotEmpty(await occurrenceRepository.GetActiveAsync());
+        Assert.NotEmpty((await occurrenceRepository.GetNotificationPageAsync(
+            now.AddHours(20), after: null, 256, CancellationToken.None)).Candidates);
         Assert.NotNull(await occurrenceRepository.GetCurrentAsync(userId, asTracking: true));
         Assert.NotNull(await occurrenceRepository.GetByIdAsync(active.Id, asTracking: true));
         Assert.Equal(2, (await occurrenceRepository.GetByPlanAsync(planId, includeCompleted: false)).Count);

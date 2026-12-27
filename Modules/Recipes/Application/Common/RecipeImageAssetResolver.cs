@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Results;
@@ -7,6 +8,31 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Recipes.Application.Common;
 
 internal static class RecipeImageAssetResolver {
+    public static Task<IImageAssetAccessService> PrepareAsync(
+        IImageAssetAccessService service, UserId owner, Guid? cover, IReadOnlyList<Guid>? gallery,
+        IReadOnlyList<RecipeStepInput>? steps, CancellationToken cancellationToken) {
+        var ids = new HashSet<ImageAssetId>();
+        Add(cover, gallery);
+        foreach (RecipeStepInput step in steps ?? []) {
+            Add(step.ImageAssetId, step.ImageAssetIds);
+        }
+        // Keep validation and error ordering at each original use site.
+        return ids.Count == 0 ? Task.FromResult(service) : service.PrepareBatchAsync(ids, owner, cancellationToken);
+
+        void Add(Guid? id, IReadOnlyList<Guid>? images) {
+            if (id.HasValue && id.Value != Guid.Empty) {
+                ids.Add((ImageAssetId)id.Value);
+            }
+            if (images is { Count: <= 5 }) {
+                foreach (Guid image in images) {
+                    if (image != Guid.Empty) {
+                        ids.Add((ImageAssetId)image);
+                    }
+                }
+            }
+        }
+    }
+
     public static async Task<Result<IReadOnlyList<RecipeImage>?>> ResolveGalleryAsync(
         IReadOnlyList<Guid>? ids, UserId userId, IImageAssetAccessService service, CancellationToken cancellationToken) {
         if (ids is null) { return Result.Success<IReadOnlyList<RecipeImage>?>(value: null); }

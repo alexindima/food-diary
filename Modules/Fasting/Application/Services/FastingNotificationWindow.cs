@@ -5,10 +5,13 @@ namespace FoodDiary.Modules.Fasting.Application.Services;
 internal static class FastingNotificationWindow {
     // These are elapsed hours from a UTC instant. Catch up at most one 24-hour
     // cycle, excluding both the previously committed instant and the lower bound.
-    public static bool IsDue(FastingOccurrence occurrence, int hour, DateTime nowUtc) {
-        return IsWithinWindow(nowUtc - occurrence.StartedAtUtc, hour) &&
-               (occurrence.NotificationsProcessedThroughUtc is not { } throughUtc ||
-                hour * TimeSpan.TicksPerHour > (throughUtc - occurrence.StartedAtUtc).Ticks);
+    public static bool IsDue(FastingOccurrence occurrence, int hour, DateTime nowUtc) =>
+        IsDue(occurrence.StartedAtUtc, occurrence.NotificationsProcessedThroughUtc, hour, nowUtc);
+
+    internal static bool IsDue(DateTime start, DateTime? processedThrough, int hour, DateTime nowUtc) {
+        return IsWithinWindow(nowUtc - start, hour) &&
+               (processedThrough is not { } throughUtc ||
+                hour * TimeSpan.TicksPerHour > (throughUtc - start).Ticks);
     }
 
     public static bool IsWithinWindow(TimeSpan elapsed, int hour) {

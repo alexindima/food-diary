@@ -1,3 +1,6 @@
+using FoodDiary.Modules.Dietologist.Contracts.Models;
+using FoodDiary.Modules.Dietologist.Application.EventHandlers;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -15,7 +18,8 @@ public sealed class BulkCreateRecommendationsCommandHandler(
     IRecommendationBulkDispatchLookupRepository dispatchLookupRepository,
     IRecommendationBulkDispatchWriteRepository dispatchWriteRepository,
     IDietologistInvitationReadModelRepository invitationRepository,
-    ICurrentUserAccessService userContextService)
+    ICurrentUserAccessService userContextService,
+    RecommendationAuthorLabels authors)
     : ICommandHandler<BulkCreateRecommendationsCommand, Result<BulkRecommendationResultModel>> {
     public async Task<Result<BulkRecommendationResultModel>> Handle(
         BulkCreateRecommendationsCommand command,
@@ -42,6 +46,11 @@ public sealed class BulkCreateRecommendationsCommandHandler(
             dispatch => dispatch.ClientUserId,
             dispatch => dispatch.RecommendationId);
 
+        UserId[] pending = [.. clientIds.Where(id => !existingByClient.ContainsKey(id.Value))];
+        IReadOnlyDictionary<UserId, DietologistPermissionsReadModel> permissions = pending.Length == 0
+            ? new Dictionary<UserId, DietologistPermissionsReadModel>()
+            : await invitationRepository.GetActivePermissionsAsync(dietologistId, pending, cancellationToken);
+        List<RecommendationId> created = [];
         List<BulkRecommendationRecipientResultModel> results = [with(capacity: clientIds.Length)];
         foreach (UserId clientId in clientIds) {
             BulkRecommendationRecipientResultModel result = await ProcessClientAsync(
@@ -50,10 +59,15 @@ public sealed class BulkCreateRecommendationsCommandHandler(
                 command.Text,
                 idempotencyKey,
                 existingByClient,
+                permissions,
                 cancellationToken);
             results.Add(result);
+            if (result is BulkRecommendationRecipientResultModel.Created added) {
+                created.Add(new RecommendationId(added.Id));
+            }
         }
 
+        authors.RegisterBatch(dietologistId, created);
         return Result.Success(new BulkRecommendationResultModel(idempotencyKey, results));
     }
 
@@ -63,21 +77,17 @@ public sealed class BulkCreateRecommendationsCommandHandler(
         string text,
         string idempotencyKey,
         IReadOnlyDictionary<Guid, Guid> existingByClient,
+        IReadOnlyDictionary<UserId, DietologistPermissionsReadModel> permissions,
         CancellationToken cancellationToken) {
         if (existingByClient.TryGetValue(clientId.Value, out Guid recommendationId)) {
             return new BulkRecommendationRecipientResultModel.AlreadyProcessed(clientId.Value, recommendationId);
         }
 
-        Result<DietologistPermissionsModel> accessResult = await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-            invitationRepository,
-            dietologistId,
-            clientId,
-            cancellationToken);
-        if (accessResult.IsFailure) {
-            return new BulkRecommendationRecipientResultModel.Rejected(clientId.Value, accessResult.Error.Code);
+        if (!permissions.TryGetValue(clientId, out DietologistPermissionsReadModel? access)) {
+            return new BulkRecommendationRecipientResultModel.Rejected(clientId.Value, DietologistErrors.AccessDenied.Code);
         }
 
-        Error? permissionError = DietologistAccessPolicy.EnsureRecommendationPermission(accessResult.Value);
+        Error? permissionError = DietologistAccessPolicy.EnsureRecommendationPermission(access.ToApplicationModel());
         if (permissionError is not null) {
             return new BulkRecommendationRecipientResultModel.Rejected(clientId.Value, permissionError.Code);
         }

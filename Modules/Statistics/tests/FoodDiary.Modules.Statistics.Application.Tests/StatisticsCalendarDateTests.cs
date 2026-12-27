@@ -33,11 +33,9 @@ public sealed class StatisticsCalendarDateTests {
         var schedule = new UserCalorieSchedule(0, cycling, MondayCalories: null, TuesdayCalories: null,
             WednesdayCalories: null, ThursdayCalories: dayOverride, FridayCalories: null, SaturdayCalories: null, SundayCalories: null);
         var goals = new UserDailyGoals(schedule, 220, 75, 113, 13, 4108, HydrationGoal: null, StepGoal: null);
-        var profile = new UserDashboardProfileModel(owner.Value, DashboardLayoutJson: null, DesiredWeightKg: null,
-            DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null, ProteinTarget: null, FatTarget: null,
-            CarbTarget: null, FiberTarget: null, CalorieSchedule: default, GoalHistory: new UserGoalTimeline([new(1, day, goals)]));
-        IUserDashboardProfileReadService profiles = Substitute.For<IUserDashboardProfileReadService>();
-        profiles.GetDashboardProfileAsync(owner, Arg.Any<CancellationToken>(), day, day).Returns(Result.Success(profile));
+        var profile = new UserReportGoalsModel(owner.Value, goals, new UserGoalTimeline([new(1, day, goals)]));
+        IUserDiaryGoalsReadService profiles = Substitute.For<IUserDiaryGoalsReadService>();
+        profiles.GetReportGoalsAsync(owner, day, day, Arg.Any<CancellationToken>()).Returns(Result.Success(profile));
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<ReadMealNutritionStatisticsQuery>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>([
@@ -67,12 +65,12 @@ public sealed class StatisticsCalendarDateTests {
         var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         DateTime end = start.AddDays(1).AddTicks(-1);
         var query = new GetStatisticsSummaryQuery(owner.Value, start, end, 1, date, date, "UTC");
-        var otherProfile = new UserDashboardProfileModel(Guid.NewGuid(), DashboardLayoutJson: null, DesiredWeightKg: null,
-            DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null, ProteinTarget: null, FatTarget: null,
-            CarbTarget: null, FiberTarget: null, CalorieSchedule: default);
-        IUserDashboardProfileReadService profiles = Substitute.For<IUserDashboardProfileReadService>();
-        profiles.GetDashboardProfileAsync(owner, Arg.Any<CancellationToken>(), date, date).Returns(readFailed
-            ? Result.Failure<UserDashboardProfileModel>(new Error("Profile.Unavailable", "Dated goals unavailable."))
+        var otherProfile = new UserReportGoalsModel(Guid.NewGuid(),
+            new UserDailyGoals(default, ProteinTarget: null, FatTarget: null, CarbTarget: null, FiberTarget: null,
+                WaterGoal: null, HydrationGoal: null, StepGoal: null), new UserGoalTimeline([]));
+        IUserDiaryGoalsReadService profiles = Substitute.For<IUserDiaryGoalsReadService>();
+        profiles.GetReportGoalsAsync(owner, date, date, Arg.Any<CancellationToken>()).Returns(readFailed
+            ? Result.Failure<UserReportGoalsModel>(new Error("Profile.Unavailable", "Dated goals unavailable."))
             : Result.Success(otherProfile));
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<ReadMealNutritionStatisticsQuery>(), Arg.Any<CancellationToken>())
@@ -100,12 +98,10 @@ public sealed class StatisticsCalendarDateTests {
             HydrationGoal: null, StepGoal: null, ScaleMacrosWithCalories: true);
         UserDailyGoals newGoals = oldGoals with { HydrationGoal = 2100, ScaleMacrosWithCalories = false };
         var history = new UserGoalTimeline([new(1, sunday, oldGoals), new(2, monday, newGoals)]);
-        var profile = new UserDashboardProfileModel(owner.Value, DashboardLayoutJson: null, DesiredWeightKg: null,
-            DesiredWaistCm: null, HydrationGoal: null, WaterGoal: null, ProteinTarget: null, FatTarget: null,
-            CarbTarget: null, FiberTarget: null, CalorieSchedule: default, TimeZoneId: zone, GoalHistory: history);
+        var profile = new UserReportGoalsModel(owner.Value, newGoals, history);
         using var cancellation = new CancellationTokenSource();
-        IUserDashboardProfileReadService profiles = Substitute.For<IUserDashboardProfileReadService>();
-        profiles.GetDashboardProfileAsync(owner, cancellation.Token, sunday, monday).Returns(Result.Success(profile));
+        IUserDiaryGoalsReadService profiles = Substitute.For<IUserDiaryGoalsReadService>();
+        profiles.GetReportGoalsAsync(owner, sunday, monday, cancellation.Token).Returns(Result.Success(profile));
         ISender sender = Substitute.For<ISender>();
         sender.Send(Arg.Any<ReadMealNutritionStatisticsQuery>(), cancellation.Token)
             .Returns(Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>([
@@ -144,7 +140,7 @@ public sealed class StatisticsCalendarDateTests {
             () => Assert.Equal([0L, 0, 0, 0, 0], last.WaterByTimeMl),
             () => Assert.Empty(last.Meals));
         await sender.Received(1).Send(hydration, cancellation.Token);
-        await profiles.Received(1).GetDashboardProfileAsync(owner, cancellation.Token, sunday, monday);
+        await profiles.Received(1).GetReportGoalsAsync(owner, sunday, monday, cancellation.Token);
 
         sender.ClearReceivedCalls();
         profiles.ClearReceivedCalls();
@@ -185,7 +181,7 @@ public sealed class StatisticsCalendarDateTests {
         using var cancellation = new CancellationTokenSource();
         var query = new GetStatisticsSummaryQuery(userId.Value, from, to, 1, day, day, zoneId);
 
-        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDashboardProfileReadService>()).Handle(query, cancellation.Token);
+        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDiaryGoalsReadService>()).Handle(query, cancellation.Token);
 
         ResultAssert.Success(result);
         Assert.Multiple(
@@ -197,7 +193,7 @@ public sealed class StatisticsCalendarDateTests {
         Assert.True((await new GetStatisticsSummaryQueryValidator().ValidateAsync(query, cancellation.Token)).IsValid);
 
         sender.ClearReceivedCalls();
-        ResultAssert.Success(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDashboardProfileReadService>())
+        ResultAssert.Success(await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDiaryGoalsReadService>())
             .Handle(query with { BodyDateFrom = null, BodyDateTo = null }, cancellation.Token));
         await sender.Received(1).Send(Arg.Is<ReadWeightSummariesQuery>(q => q.DateFrom == calendarDate && q.DateTo == calendarDate), cancellation.Token);
         await sender.Received(1).Send(Arg.Is<ReadWaistSummariesQuery>(q => q.DateFrom == calendarDate && q.DateTo == calendarDate), cancellation.Token);
@@ -216,7 +212,7 @@ public sealed class StatisticsCalendarDateTests {
         ISender sender = Substitute.For<ISender>();
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         access.EnsureCanAccessAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<Error?>(null));
-        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDashboardProfileReadService>()).Handle(query, CancellationToken.None);
+        Result<StatisticsSummaryModel> result = await new GetStatisticsSummaryQueryHandler(sender, access, new TestReadSnapshot(), Substitute.For<IUserDiaryGoalsReadService>()).Handle(query, CancellationToken.None);
         ResultAssert.Failure(result, "Validation.Invalid");
         Assert.Empty(sender.ReceivedCalls());
         Assert.False((await new GetStatisticsSummaryQueryValidator().ValidateAsync(query)).IsValid);

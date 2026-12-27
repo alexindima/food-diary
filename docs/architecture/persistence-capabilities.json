@@ -335,7 +335,7 @@
         "write:TelegramOperation"
       ],
       "reason": "Identity-owned Telegram operation journal. Parameterized insert deduplicates bot/update pairs. Conditional updates enforce leases and cancellation. Resumption compares the protected checkpoint within the current bot, user and security version and invalidates the previous lease. Pending payloads and checkpoints are protected per operation. Terminal content is erased immediately; bounded bot-scoped cleanup removes legacy completed content while retaining deduplication identities. User cancellation clears terminal content too. No foreign aggregate access or shared SaveChanges. Diary transfer checks for pending operations using the exact source owner.",
-      "technicalSourceSha256": "8727a012ac5fd8cc752103ff35a38b3ca4957711f050aeca0c58c663e9da75e7"
+      "technicalSourceSha256": "5ad95a40e3980252e211109a218137df3c7592946cce15d2b6be759ad077ec0d"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/PasskeyStore.cs": {
       "module": "Identity",
@@ -956,7 +956,7 @@
         "tracked:UserRefreshTokenSession"
       ],
       "reason": "Identity binds session and login-event repositories to the live shared transaction and preserves scoped aliases.",
-      "technicalSourceSha256": "04c19edcf69896e29682b3669303e862de365db4439c3586746387ada86764ab"
+      "technicalSourceSha256": "7e13a2ff111206ea96428013983dea69afcf82ab5bf3756bdb4439371e947fe8"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/TelegramAssertionReplayGuard.cs": {
       "module": "Identity",
@@ -1188,7 +1188,7 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned context and supplies owner sets. The worker retains its shared scope guard and checks pending personal reminders through a read-only eligibility port. Replay and purge retain shared transaction coordination.",
-      "technicalSourceSha256": "9378196c5f6ae236197878c639975576c92405392ad8ee1635a1068aa8d8a5fe"
+      "technicalSourceSha256": "7f6c9c6baa5b8435f85298eed164e92c341b64cf90ad8adfb153824cdba84af1"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",
@@ -1617,7 +1617,7 @@
         "write:FoodRecognitionJob"
       ],
       "reason": "Ai-owned durable recognition queue. Fresh contexts and retry strategy wrap short admission and SKIP LOCKED claim transactions; user-scoped admission lock bounds outstanding tasks. Provider-only verified COMMIT preserves the original claimed job on confirmed commit and forbids replay on unknown outcome. External AI calls occur after committed claim. A fresh server-generated ClaimId is committed with Running. Both values fence checkpoints and completion against old workers even when a deleted job ID is reused. Maintenance expires ambiguous work without replay and removes retained results after seven days. Explicit collection loading reads only Ai-owned job images after the row lock, avoiding nullable joins in FOR UPDATE. History pagination counts and reads the same owner-scoped, seven-day no-tracking query with optional label filtering and deterministic CreatedOnUtc/Id ordering. No foreign aggregate writes.",
-      "technicalSourceSha256": "fec1ef77354d5ef8880d343df2b0a36ad5213e4f15175af5d1c20b7350235380"
+      "technicalSourceSha256": "c42b975d5f4ae17f687287c4fbba5a62bff67fc1b41d0ce5d135ed67f415c964"
     },
     "FoodDiary.ReadModel.Composition/Admin/AdminBillingRepository.cs": {
       "module": "ReadModelComposition",
@@ -2065,7 +2065,7 @@
         "tracked:WeightGoal"
       ],
       "reason": "Owner context saves before shared and dependent contexts using the declared AccountPrincipals priority. It registers owned sets, transaction synchronizers, Telegram conflict and account lifecycle write guards, and an owner purge participant for atomic receipts. Registration performs no queries or writes.",
-      "technicalSourceSha256": "5ba8670ad2247b4f1cbc0e3fffe663b62011070b4b68d16c792205ec04a128b0"
+      "technicalSourceSha256": "e235900e9908a1626a591871f68433d3447f8996eb6a49afe48336a955edaf9d"
     },
     "Modules/ContentReports/Infrastructure/Persistence/ContentReportsDbContext.cs": {
       "module": "ContentReports",

@@ -11,6 +11,19 @@ namespace FoodDiary.Modules.Ai.Application.Tests.Ai;
 
 [ExcludeFromCodeCoverage]
 public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EmptyPoll_AlwaysChecksForWorkAndRunsOnlyScheduledMaintenance(bool scheduled) {
+        IFoodRecognitionJobStore store = Substitute.For<IFoodRecognitionJobStore>();
+        var handler = new ProcessNextFoodRecognitionCommandHandler(store, Substitute.For<ISender>());
+
+        Assert.False(await handler.Handle(new ProcessNextFoodRecognitionCommand(scheduled), CancellationToken.None));
+
+        await store.Received(scheduled ? 1 : 0).MaintainAsync(CancellationToken.None);
+        await store.Received(1).ClaimAsync(CancellationToken.None);
+    }
+
     [Fact]
     public async Task ProductLabel_PersistsDirectResultAndSkipsEstimatedNutrition() {
         IFoodRecognitionJobStore store = Substitute.For<IFoodRecognitionJobStore>();

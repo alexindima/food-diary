@@ -15,7 +15,7 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Statistics.Application.Queries.GetDiaryStatistics;
 
-public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService accessService,
+public sealed class GetDiaryStatisticsQueryHandler(
     IUserCalendarProfileReadService calendars, IUserDiaryGoalsReadService goals,
     ISender sender, TimeProvider timeProvider, IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetDiaryStatisticsQuery, Result<DiaryStatisticsSummaryModel>> {
@@ -26,21 +26,17 @@ public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService acc
 
     internal async Task<Result<DiaryStatisticsSummaryModel>> HandleAsync(GetDiaryStatisticsQuery query,
         Func<string, TimeZoneInfo> resolveTimeZone, CancellationToken cancellationToken) {
-        Result<UserId> owner = await CurrentUserAccessResolver.ResolveAsync(query.UserId, accessService, cancellationToken);
-        if (owner.IsFailure) {
-            return Result.Failure<DiaryStatisticsSummaryModel>(owner.Error);
+        Result<UserCalendarProfileModel> profileResult = await CurrentUserAccessResolver.ResolveAsync(
+            query.UserId, calendars.GetCalendarProfileAsync, static profile => profile.Id, cancellationToken,
+            new Error("Statistics.ProfileNotFound", "Profile was not found.", ErrorKind.NotFound));
+        if (profileResult.IsFailure) {
+            return Result.Failure<DiaryStatisticsSummaryModel>(profileResult.Error);
         }
         if (query.Days is not (1 or 7)) {
             return Result.Failure<DiaryStatisticsSummaryModel>(new Error("Statistics.InvalidDays", "Choose one or seven calendar days.", ErrorKind.Validation));
         }
-        Result<UserCalendarProfileModel> profileResult = await calendars.GetCalendarProfileAsync(owner.Value, cancellationToken);
-        if (profileResult.IsFailure) {
-            return Result.Failure<DiaryStatisticsSummaryModel>(profileResult.Error);
-        }
         UserCalendarProfileModel profile = profileResult.Value;
-        if (profile.Id != owner.Value.Value) {
-            return Result.Failure<DiaryStatisticsSummaryModel>(new Error("Statistics.ProfileNotFound", "Profile was not found.", ErrorKind.NotFound));
-        }
+        var owner = new UserId(profile.Id);
         string zone = profile.TimeZoneId ?? "UTC";
         IReadOnlyList<LocalStatisticsDay> days;
         try {
@@ -51,18 +47,18 @@ public sealed class GetDiaryStatisticsQueryHandler(ICurrentUserAccessService acc
             return InvalidTimeZone();
         }
         Result<UserDiaryGoalsModel> datedGoals = await goals.GetDiaryGoalsAsync(
-            owner.Value, days[0].Date, days[^1].Date, cancellationToken);
+            owner, days[0].Date, days[^1].Date, cancellationToken);
         if (datedGoals.IsFailure) {
             return Result.Failure<DiaryStatisticsSummaryModel>(datedGoals.Error);
         }
         var intervals = new LocalDayIntervals(days[0].Date, [.. days.Select(day => day.StartUtc), days[^1].EndExclusiveUtc]);
         Result<IReadOnlyDictionary<DateOnly, MealDayNutrition>> nutrition = await sender.Send(
-            new ReadMealNutritionByDayQuery(owner.Value, intervals), cancellationToken);
+            new ReadMealNutritionByDayQuery(owner, intervals), cancellationToken);
         if (nutrition.IsFailure) {
             return Result.Failure<DiaryStatisticsSummaryModel>(nutrition.Error);
         }
         IReadOnlyDictionary<DateOnly, long> water = await sender.Send(
-            new ReadHydrationByDayQuery(owner.Value, intervals), cancellationToken);
+            new ReadHydrationByDayQuery(owner, intervals), cancellationToken);
 
         List<DiaryStatisticsDayModel> summaries = [with(capacity: days.Count)];
         foreach (LocalStatisticsDay day in days) {

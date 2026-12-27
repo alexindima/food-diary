@@ -4,7 +4,6 @@ using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationByDay;
 using FoodDiary.Modules.Meals.Contracts.Queries.ReadMealNutritionByDay;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Meals.Contracts.Models;
-using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Statistics.Application.Models;
@@ -24,7 +23,7 @@ public sealed partial class DiaryStatisticsQueryTests {
         calendars.GetCalendarProfileAsync(owner, Arg.Any<CancellationToken>()).Returns(Result.Success(Profile(owner)));
         ISender statistics = Substitute.For<ISender>();
         ISender hydration = Substitute.For<ISender>();
-        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), calendars, goals,
+        var handler = new GetDiaryStatisticsQueryHandler(calendars, goals,
             RequestTestSender.Route((statistics, [typeof(ReadMealNutritionByDayQuery)]), (hydration, [typeof(ReadHydrationByDayQuery)])),
             new Clock(), new TestReadSnapshot());
 
@@ -45,21 +44,20 @@ public sealed partial class DiaryStatisticsQueryTests {
     [InlineData("zone", "Statistics.InvalidTimeZone")]
     public async Task InvalidRequestOrProfile_DoesNotQueryNutritionOrHydration(string scenario, string expectedCode) {
         var owner = new UserId(Guid.NewGuid());
-        ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
-        if (string.Equals(scenario, "access", StringComparison.Ordinal)) {
-            access.EnsureCanAccessAsync(owner, Arg.Any<CancellationToken>()).Returns(new Error("User.AccessDenied", "Denied"));
-        }
         IUserCalendarProfileReadService calendars = Substitute.For<IUserCalendarProfileReadService>();
         IUserDiaryGoalsReadService goals = Substitute.For<IUserDiaryGoalsReadService>();
         UserCalendarProfileModel profile = Profile(owner) with {
             Id = string.Equals(scenario, "owner", StringComparison.Ordinal) ? Guid.NewGuid() : owner.Value,
             TimeZoneId = string.Equals(scenario, "zone", StringComparison.Ordinal) ? "Unknown/Zone" : "UTC",
         };
-        calendars.GetCalendarProfileAsync(owner, Arg.Any<CancellationToken>()).Returns(string.Equals(scenario, "profile", StringComparison.Ordinal)
-            ? Result.Failure<UserCalendarProfileModel>(new Error("Profile.Unavailable", "Unavailable")) : Result.Success(profile));
+        calendars.GetCalendarProfileAsync(owner, Arg.Any<CancellationToken>()).Returns(scenario switch {
+            "access" => Result.Failure<UserCalendarProfileModel>(new Error("User.AccessDenied", "Denied")),
+            "profile" => Result.Failure<UserCalendarProfileModel>(new Error("Profile.Unavailable", "Unavailable")),
+            _ => Result.Success(profile),
+        });
         ISender statistics = Substitute.For<ISender>();
         ISender hydration = Substitute.For<ISender>();
-        var handler = new GetDiaryStatisticsQueryHandler(access, calendars, goals,
+        var handler = new GetDiaryStatisticsQueryHandler(calendars, goals,
             RequestTestSender.Route((statistics, [typeof(ReadMealNutritionByDayQuery)]), (hydration, [typeof(ReadHydrationByDayQuery)])),
             new Clock(), new TestReadSnapshot());
         var query = new GetDiaryStatisticsQuery(owner.Value,
@@ -97,7 +95,7 @@ public sealed partial class DiaryStatisticsQueryTests {
             [to] = 250L,
         };
         hydration.Send(Arg.Is<ReadHydrationByDayQuery>(query => query.UserId == owner), source.Token).Returns(water);
-        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), calendars, goals,
+        var handler = new GetDiaryStatisticsQueryHandler(calendars, goals,
             RequestTestSender.Route((statistics, [typeof(ReadMealNutritionByDayQuery)]), (hydration, [typeof(ReadHydrationByDayQuery)])),
             new Clock(to), new TestReadSnapshot());
 
@@ -151,7 +149,7 @@ public sealed partial class DiaryStatisticsQueryTests {
             .Returns(Result.Success<IReadOnlyDictionary<DateOnly, MealDayNutrition>>(new Dictionary<DateOnly, MealDayNutrition>()));
         sender.Send(Arg.Any<ReadHydrationByDayQuery>(), Arg.Any<CancellationToken>())
             .Returns(new Dictionary<DateOnly, long>());
-        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), calendars, goals,
+        var handler = new GetDiaryStatisticsQueryHandler(calendars, goals,
             sender, new Clock(), new TestReadSnapshot());
 
         DiaryStatisticsSummaryModel result = ResultAssert.Success(await handler.Handle(
@@ -178,7 +176,7 @@ public sealed partial class DiaryStatisticsQueryTests {
         statistics.Send(Arg.Is<ReadMealNutritionByDayQuery>(query => query.UserId == owner && query.Days.Count == 1), Arg.Any<CancellationToken>())
             .Returns(Result.Failure<IReadOnlyDictionary<DateOnly, MealDayNutrition>>(new Error("Statistics.Unavailable", "Unavailable.", ErrorKind.Internal)));
         ISender hydration = Substitute.For<ISender>();
-        var handler = new GetDiaryStatisticsQueryHandler(Substitute.For<ICurrentUserAccessService>(), calendars, goals,
+        var handler = new GetDiaryStatisticsQueryHandler(calendars, goals,
             RequestTestSender.Route((statistics, [typeof(ReadMealNutritionByDayQuery)]), (hydration, [typeof(ReadHydrationByDayQuery)])),
             new Clock(), new TestReadSnapshot());
 

@@ -458,6 +458,13 @@ public partial class DietologistFeatureTests {
                 i => i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId
                      && i.Status == DietologistInvitationStatus.Accepted));
 
+        public Task<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>> GetActivePermissionsAsync(
+            UserId dietologistUserId, IReadOnlyCollection<UserId> clientIds, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>>(
+                _invitations.Where(i => i.DietologistUserId == dietologistUserId && clientIds.Contains(i.ClientUserId)
+                                        && i.Status == DietologistInvitationStatus.Accepted)
+                    .ToDictionary(i => i.ClientUserId, i => ToReadModel(i)!.Permissions));
+
         public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(
             UserId dietologistUserId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<DietologistInvitationReadModel>>(

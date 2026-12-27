@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Application.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Application.Contracts.Common.Validation;
@@ -23,11 +24,13 @@ internal static class CreateRecipeValuePreparer {
         }
 
         UserId userId = userIdResult.Value;
+        IImageAssetAccessService images = await RecipeImageAssetResolver.PrepareAsync(
+            imageAssetAccessService, userId, command.ImageAssetId, command.ImageAssetIds, command.Steps, cancellationToken);
         Result<ImageAssetResolution> imageAssetResult = await ImageAssetResolver.ResolveOptionalAsync(
             command.ImageAssetId,
             nameof(command.ImageAssetId),
             userId,
-            imageAssetAccessService,
+            images,
             cancellationToken);
         if (imageAssetResult.IsFailure) {
             return Result.Failure<CreateRecipeValues>(imageAssetResult.Error);
@@ -44,6 +47,7 @@ internal static class CreateRecipeValuePreparer {
         return Result.Success(new CreateRecipeValues(
             userId,
             visibilityResult.Value,
+            images,
             imageAssetResult.Value.ImageAssetId,
             imageAssetResult.Value.ImageAsset));
     }

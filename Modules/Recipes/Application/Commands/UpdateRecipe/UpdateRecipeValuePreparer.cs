@@ -85,11 +85,13 @@ internal static class UpdateRecipeValuePreparer {
             return Result.Failure<UpdateRecipeValues>(ingredientAccessResult.Error);
         }
 
+        IImageAssetAccessService images = await RecipeImageAssetResolver.PrepareAsync(
+            imageAssetAccessService, userId, command.ImageAssetId, command.ImageAssetIds, command.Steps, cancellationToken);
         Result<ImageAssetResolution> imageAssetResult = await ImageAssetResolver.ResolveOptionalAsync(
             command.ImageAssetId,
             nameof(command.ImageAssetId),
             userId,
-            imageAssetAccessService,
+            images,
             cancellationToken);
         if (imageAssetResult.IsFailure) {
             return Result.Failure<UpdateRecipeValues>(imageAssetResult.Error);
@@ -100,6 +102,7 @@ internal static class UpdateRecipeValuePreparer {
             recipeId,
             recipe,
             visibilityResult.Value,
+            images,
             imageAssetResult.Value.ImageAssetId,
             imageAssetResult.Value.ImageAsset,
             command,

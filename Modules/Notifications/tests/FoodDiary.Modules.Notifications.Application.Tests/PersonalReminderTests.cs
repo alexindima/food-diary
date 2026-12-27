@@ -85,19 +85,63 @@ public sealed class PersonalReminderTests {
         IPersonalReminderReader reader = Substitute.For<IPersonalReminderReader>();
         reader.GetSchedulesAsync(after: null, Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns([schedule]);
         reader.IsMealPendingAsync(schedule, Sunday.Date, Sunday.Date.AddDays(1), Sunday, Sunday, Arg.Any<CancellationToken>()).Returns(_ => true);
-        INotificationDeduplicationService deduplication = Substitute.For<INotificationDeduplicationService>();
+        IPersonalReminderHistory history = Substitute.For<IPersonalReminderHistory>();
+        var existing = new HashSet<PersonalReminderKey>();
+        history.GetExistingAsync(Arg.Any<IReadOnlyCollection<PersonalReminderKey>>(), Arg.Any<CancellationToken>()).Returns(existing);
         INotificationWriter writer = Substitute.For<INotificationWriter>();
         IUnitOfWork unit = Substitute.For<IUnitOfWork>();
-        var handler = new SendPersonalRemindersCommandHandler(reader, deduplication, writer, unit, new Clock(Sunday));
+        var handler = new SendPersonalRemindersCommandHandler(reader, history, writer, unit, new Clock(Sunday));
         var request = new SendPersonalRemindersCommand();
 
         Assert.Equal(1, await handler.Handle(request, CancellationToken.None));
-        deduplication.ExistsAsync(schedule.UserId, NotificationTypes.MealReminder, "2026-01-04", Arg.Any<CancellationToken>()).Returns(_ => true);
+        existing.Add(new PersonalReminderKey(schedule.UserId, NotificationTypes.MealReminder, "2026-01-04"));
         Assert.Equal(0, await handler.Handle(request, CancellationToken.None));
         await writer.Received(1).AddAsync(Arg.Is<NotificationRequest>(n =>
             n.UserId == schedule.UserId && n.Type == NotificationTypes.MealReminder && n.ReferenceId == "2026-01-04"),
             sendWebPush: true, Arg.Any<CancellationToken>());
         await unit.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(256)]
+    public async Task Handle_BatchesBothReminderTypesBeforeReadingPendingStateAsync(int users) {
+        PersonalReminderSchedule[] page = [.. Enumerable.Range(0, users).Select(_ => Schedule())];
+        IPersonalReminderReader reader = Substitute.For<IPersonalReminderReader>();
+        reader.GetSchedulesAsync(after: null, 256, Arg.Any<CancellationToken>()).Returns(page);
+        reader.GetSchedulesAsync(page[^1], 256, Arg.Any<CancellationToken>()).Returns(Array.Empty<PersonalReminderSchedule>());
+        IPersonalReminderHistory history = Substitute.For<IPersonalReminderHistory>();
+        history.GetExistingAsync(Arg.Any<IReadOnlyCollection<PersonalReminderKey>>(), Arg.Any<CancellationToken>())
+            .Returns(call => (IReadOnlySet<PersonalReminderKey>)call.Arg<IReadOnlyCollection<PersonalReminderKey>>().ToHashSet());
+        INotificationWriter writer = Substitute.For<INotificationWriter>();
+        var handler = new SendPersonalRemindersCommandHandler(reader, history, writer, Substitute.For<IUnitOfWork>(), new Clock(Sunday));
+
+        Assert.Equal(0, await handler.Handle(new SendPersonalRemindersCommand(), CancellationToken.None));
+        await history.Received(1).GetExistingAsync(
+            Arg.Is<IReadOnlyCollection<PersonalReminderKey>>(keys => keys.Distinct().Count() == users * 2), Arg.Any<CancellationToken>());
+        Assert.All(reader.ReceivedCalls(), call => Assert.Equal(nameof(reader.GetSchedulesAsync), call.GetMethodInfo().Name));
+        Assert.Empty(writer.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Handle_SkipsWindowThatExpiresDuringHistoryLookupAsync() {
+        var clock = new Clock(Sunday);
+        PersonalReminderSchedule schedule = Schedule();
+        IPersonalReminderReader reader = Substitute.For<IPersonalReminderReader>();
+        reader.GetSchedulesAsync(after: null, 256, Arg.Any<CancellationToken>()).Returns([schedule]);
+        IPersonalReminderHistory history = Substitute.For<IPersonalReminderHistory>();
+        history.GetExistingAsync(Arg.Any<IReadOnlyCollection<PersonalReminderKey>>(), Arg.Any<CancellationToken>())
+            .Returns(_ => {
+                clock.Now = Sunday.AddMinutes(15);
+                return (IReadOnlySet<PersonalReminderKey>)new HashSet<PersonalReminderKey>();
+            });
+        INotificationWriter writer = Substitute.For<INotificationWriter>();
+        var handler = new SendPersonalRemindersCommandHandler(reader, history, writer, Substitute.For<IUnitOfWork>(), clock);
+
+        Assert.Equal(0, await handler.Handle(new SendPersonalRemindersCommand(), CancellationToken.None));
+        Assert.Single(history.ReceivedCalls());
+        Assert.Single(reader.ReceivedCalls());
+        Assert.Empty(writer.ReceivedCalls());
     }
 
     [Fact]
@@ -121,7 +165,9 @@ public sealed class PersonalReminderTests {
         await reader.Received(2).IsWeightPendingAsync(schedule, Sunday.Date.AddDays(-6), Sunday.Date.AddDays(1), Arg.Any<CancellationToken>());
     }
 
+    [ExcludeFromCodeCoverage]
     private sealed class Clock(DateTime now) : TimeProvider {
-        public override DateTimeOffset GetUtcNow() => new(now);
+        public DateTime Now { get; set; } = now;
+        public override DateTimeOffset GetUtcNow() => new(Now);
     }
 }

@@ -5,11 +5,13 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace FoodDiary.Modules.Identity.Infrastructure.Persistence.Authentication;
 
 public sealed class TelegramOperationStore(IdentityDbContext context, IDataProtectionProvider protectionProvider,
-    TimeProvider timeProvider, Func<CancellationToken, Task>? synchronizeTransactionAsync = null) : ITelegramOperationStore {
+    TimeProvider timeProvider, Func<CancellationToken, Task>? synchronizeTransactionAsync = null, IMemoryCache? maintenanceCache = null) : ITelegramOperationStore {
+    private static readonly TimeSpan LegacySweepInterval = TimeSpan.FromMinutes(1);
     private const int MaximumPayloadBytes = 32768;
     private readonly IDataProtector _protector = protectionProvider.CreateProtector("FoodDiary.Telegram.Operations.v1");
 
@@ -164,6 +166,15 @@ public sealed class TelegramOperationStore(IdentityDbContext context, IDataProte
     }
 
     private async Task ClearCompletedContentAsync(long botId, CancellationToken cancellationToken) {
+        // Only throttle empty legacy sweeps. Terminal writes erase content immediately, and a
+        // backlog continues draining on each poll. Never cache ready IDs or lease state.
+        (Type Store, long BotId) key = (typeof(TelegramOperationStore), botId);
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        if (maintenanceCache is not null && maintenanceCache.TryGetValue(key, out DateTimeOffset lastEmpty) &&
+            now >= lastEmpty && now - lastEmpty < LegacySweepInterval) {
+            return;
+        }
+
         // Keep the deduplication identity; only terminal private content is no longer needed.
         // Bounded batches also cover checkpoints written before immediate erasure was introduced.
         List<Guid> ids = await context.Set<TelegramOperation>().AsNoTracking()
@@ -172,6 +183,7 @@ public sealed class TelegramOperationStore(IdentityDbContext context, IDataProte
             .OrderBy(item => item.Id).Take(100).Select(item => item.Id)
             .ToListAsync(cancellationToken);
         if (ids.Count == 0) {
+            maintenanceCache?.Set(key, now, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = LegacySweepInterval, Size = 1 });
             return;
         }
         await context.Set<TelegramOperation>().Where(item => item.BotId == botId && item.Completed && ids.Contains(item.Id))
