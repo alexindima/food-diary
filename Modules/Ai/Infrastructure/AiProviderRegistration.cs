@@ -59,6 +59,7 @@ public static class AiProviderRegistration {
                 "OpenAi:MaxOutputTokens must be between 1 and 32768.")
             .ValidateOnStart();
         services.AddHttpClient<IOpenAiFoodClient, OpenAiFoodClient>(client => client.Timeout = TimeSpan.FromSeconds(60))
+        .AddTypedClient<IWeeklyAnalysisClient, OpenAiFoodClient>()
         .AddResilienceHandler("openai-circuit-breaker", builder => {
             builder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions {
                 FailureRatio = 0.5,

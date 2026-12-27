@@ -1,0 +1,76 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using FoodDiary.Integrations.Http.Http;
+using FoodDiary.Modules.Ai.Application.Abstractions.Common;
+using FoodDiary.Modules.Ai.Application.Abstractions.Prompts;
+using Polly.CircuitBreaker;
+
+namespace FoodDiary.Modules.Ai.Infrastructure.Providers.Services.OpenAi;
+
+public sealed partial class OpenAiFoodClient : IWeeklyAnalysisClient {
+    public string WeeklyModel => _options.TextModel;
+
+    public Task<WeeklyProviderResponse> CountWeeklyAsync(string system, string data, CancellationToken cancellationToken) =>
+        WeeklyPostAsync(system, data, count: true, cancellationToken);
+
+    public Task<WeeklyProviderResponse> SendWeeklyAsync(string system, string data, CancellationToken cancellationToken) =>
+        WeeklyPostAsync(system, data, count: false, cancellationToken);
+
+    // One HTTP attempt per call. The report worker owns retries and must recheck access before every attempt.
+    private async Task<WeeklyProviderResponse> WeeklyPostAsync(string system, string data, bool count, CancellationToken token) {
+        if (string.IsNullOrWhiteSpace(_options.ApiKey) || string.IsNullOrWhiteSpace(WeeklyModel)) {
+            return new WeeklyProviderResponse("configuration");
+        }
+        JsonObject payload = JsonSerializer.SerializeToNode(WeeklyReportRequest.Build(WeeklyModel, system, data))!.AsObject();
+        if (count) {
+            payload.Remove("max_output_tokens");
+            payload.Remove("store");
+        }
+        string address = count ? "https://api.openai.com/v1/responses/input_tokens" : "https://api.openai.com/v1/responses";
+        using var request = new HttpRequestMessage(HttpMethod.Post, address);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
+        request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(_overallRequestTimeout);
+        WeeklyProviderResponse result;
+        try {
+            using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+            result = await ReadWeeklyAsync(response, count, deadline.Token);
+        } catch (OperationCanceledException) when (!token.IsCancellationRequested) {
+            result = new WeeklyProviderResponse("timeout");
+        } catch (Exception error) when (error is HttpRequestException or BrokenCircuitException or IOException or TimeoutException) {
+            result = new WeeklyProviderResponse("transport");
+        } catch (Exception error) when (error is JsonException or InvalidDataException) {
+            result = new WeeklyProviderResponse("invalid_response");
+        }
+        RecordAiRequest(count ? "weekly_input_tokens" : WeeklyReportFormat.Operation, WeeklyModel, result.Failure ?? "success");
+        return result;
+    }
+
+    private static async Task<WeeklyProviderResponse> ReadWeeklyAsync(HttpResponseMessage response, bool count, CancellationToken token) {
+        if (!response.IsSuccessStatusCode) {
+            return new WeeklyProviderResponse(response.StatusCode switch {
+                HttpStatusCode.TooManyRequests => "rate_limited",
+                HttpStatusCode.RequestTimeout => "timeout",
+                >= HttpStatusCode.InternalServerError => "provider_error",
+                _ => "rejected",
+            });
+        }
+
+        string body = await BoundedHttpContentReader.ReadAsStringAsync(response.Content, 128 * 1024,
+            BoundedHttpContentReader.DefaultReadTimeout, token);
+        using var json = JsonDocument.Parse(body, new JsonDocumentOptions { MaxDepth = 16, AllowDuplicateProperties = false });
+        JsonElement root = json.RootElement;
+        if (count) {
+            return root.ValueKind == JsonValueKind.Object && TryGetNonNegativeInt32(root, "input_tokens", out int tokens) && tokens > 0
+                ? new WeeklyProviderResponse(InputTokens: tokens) : new WeeklyProviderResponse("invalid_response");
+        }
+
+        string? text = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("status", out JsonElement status) &&
+            status.ValueKind == JsonValueKind.String && status.ValueEquals("completed") ? ExtractOutputText(json) : null;
+        return new WeeklyProviderResponse(string.IsNullOrWhiteSpace(text) ? "invalid_response" : null, Output: text, Usage: ExtractUsage(json));
+    }
+}
