@@ -34,6 +34,7 @@ public sealed partial class OpenAiFoodService {
             long estimatedTokens = (long)Math.Ceiling(audio.Value.DurationSeconds * 64);
             var budget = new AiProviderTokenBudget(estimatedTokens, estimatedTokens);
             string transcriptionId = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(requestId + ":recipe-transcription")));
+            using IDisposable metrics = ApplicationAiTelemetry.Begin("recipe-transcription");
             stage = "reserve_transcription_quota";
             Result reservation = await ReserveAsync(transcriptionId, userId, "recipe-transcription", context.Value, budget, deadline.Token);
             if (reservation.IsFailure) {
@@ -42,6 +43,7 @@ public sealed partial class OpenAiFoodService {
             stage = "transcribe_audio";
             Result<OpenAiFoodClientResponse<string>> response = await openAiFoodClient.TranscribeRecipeAudioAsync(audio.Value, deadline.Token);
             Result<string> transcript = await ReconcileAsync(transcriptionId, response, budget);
+            metrics.Dispose();
             if (transcript.IsFailure) {
                 return FailVideoImport(transcript.Error, stage);
             }

@@ -47,6 +47,7 @@ public sealed partial class OpenAiFoodService {
     private async Task<Result<RecipeImportDraftModel>> ParseRecipeSourceAsync(
         string sourceText, string? canonicalUrl, UserId userId, string requestId, UserAiProfileModel context, CancellationToken cancellationToken) {
         const string operation = "recipe-import";
+        using IDisposable metrics = ApplicationAiTelemetry.Begin(operation);
         Result<AiProviderTokenBudget> budget = await openAiFoodClient.GetRecipeImportTokenBudgetAsync(
             sourceText, context.Language, cancellationToken);
         if (budget.IsFailure) {

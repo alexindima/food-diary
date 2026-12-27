@@ -10,6 +10,9 @@ internal static class IntegrationsTelemetry {
     public static readonly Counter<long> AiRequestCounter = Meter.CreateCounter<long>(
         "fooddiary.ai.requests");
 
+    public static readonly Counter<long> AiHttpAttempts = Meter.CreateCounter<long>("fooddiary.ai.http.attempts");
+    public static readonly Histogram<double> AiHttpDuration = Meter.CreateHistogram<double>("fooddiary.ai.http.duration", "ms");
+
     public static readonly Counter<long> AiFallbackCounter = Meter.CreateCounter<long>(
         "fooddiary.ai.fallbacks");
 

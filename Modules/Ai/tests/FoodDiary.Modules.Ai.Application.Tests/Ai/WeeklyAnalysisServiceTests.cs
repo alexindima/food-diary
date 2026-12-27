@@ -115,6 +115,7 @@ public sealed class WeeklyAnalysisServiceTests {
     [Theory]
     [InlineData("transport", false)]
     [InlineData("rate_limited", true)]
+    [InlineData("provider_balance", true)]
     public async Task AmbiguousSendKeepsTheReservationButRejectedSendCanRetry(string failure, bool release) {
         await PrepareAsync();
         _client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())

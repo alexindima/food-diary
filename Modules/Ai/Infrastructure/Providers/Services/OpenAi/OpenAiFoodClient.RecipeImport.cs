@@ -15,7 +15,7 @@ public sealed partial class OpenAiFoodClient {
             return Result.Failure<AiProviderTokenBudget>(AiErrors.OpenAiFailed("OpenAI API key is not configured."));
         }
         Result<long> count = await CountInputTokensAsync(
-            BuildRecipeImportRequest(text, userLanguage), cancellationToken);
+            BuildRecipeImportRequest(text, userLanguage), "recipe-import", _options.TextModel, cancellationToken);
         return count.IsFailure
             ? Result.Failure<AiProviderTokenBudget>(count.Error)
             : Result.Success(new AiProviderTokenBudget(count.Value, _options.MaxOutputTokens));

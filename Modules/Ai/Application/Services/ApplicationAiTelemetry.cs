@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 
@@ -7,6 +8,30 @@ internal static class ApplicationAiTelemetry {
     public const string MeterName = "FoodDiary.Application.Ai";
 
     private static readonly Meter Meter = new(MeterName);
+
+    private static readonly Counter<long> Operations = Meter.CreateCounter<long>("fooddiary.ai.operations");
+    private static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("fooddiary.ai.operation.duration", "ms");
+
+    public static IDisposable Begin(string operation) => new Measurement(operation);
+
+    private sealed class Measurement(string operation) : IDisposable {
+        private readonly long _start = Stopwatch.GetTimestamp();
+        private readonly AiOperationContext _context = new();
+        private bool _finished;
+
+        public void Dispose() {
+            if (_finished) {
+                return;
+            }
+            _finished = true;
+            _context.Dispose();
+            var tags = new TagList {
+                { "fooddiary.ai.operation", operation }, { "fooddiary.ai.outcome", _context.Outcome },
+            };
+            Operations.Add(1, tags);
+            Duration.Record(Stopwatch.GetElapsedTime(_start).TotalMilliseconds, tags);
+        }
+    }
 
     public static readonly Counter<long> QuotaRejectionCounter = Meter.CreateCounter<long>(
         "fooddiary.ai.quota_rejections");

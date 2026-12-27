@@ -46,6 +46,7 @@ public sealed partial class OpenAiFoodService(
                 return Result.Failure<FoodVisionModel>(contextResult.Error);
             }
 
+            using IDisposable metrics = ApplicationAiTelemetry.Begin(operation);
             string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
                 new ResolveAiPromptQuery(product is null ? operation : "product-label", contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetAnalyzeFoodImageTokenBudgetAsync(
@@ -89,6 +90,7 @@ public sealed partial class OpenAiFoodService(
                 return Result.Failure<FoodVisionModel>(contextResult.Error);
             }
 
+            using IDisposable metrics = ApplicationAiTelemetry.Begin(operation);
             string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
                 new ResolveAiPromptQuery(operation, contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetParseFoodTextTokenBudgetAsync(
@@ -130,6 +132,7 @@ public sealed partial class OpenAiFoodService(
                 return Result.Failure<FoodNutritionModel>(contextResult.Error);
             }
 
+            using IDisposable metrics = ApplicationAiTelemetry.Begin(operation);
             string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
                 new ResolveAiPromptQuery(operation, contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetCalculateNutritionTokenBudgetAsync(
@@ -201,6 +204,9 @@ public sealed partial class OpenAiFoodService(
         CancellationToken cancellationToken) {
         DateTime nowUtc = dateTimeProvider.GetUtcNow().UtcDateTime;
         var window = AiQuotaWindow.Resolve(context, nowUtc);
+        if (AiOperationContext.Current is { } metrics) {
+            metrics.Trial = window.IsTrial;
+        }
         if (AiQuotaWindow.HasExpiredTrialOnlyAccess(context, nowUtc)) {
             return Result.Failure(AiErrors.TrialEnded());
         }
@@ -225,6 +231,9 @@ public sealed partial class OpenAiFoodService(
             return Result.Success();
         }
 
+        if (AiOperationContext.Current is { } rejected) {
+            rejected.Outcome = "quota";
+        }
         ApplicationAiTelemetry.RecordQuotaRejection(operation);
         return Result.Failure(window.IsTrial && status == AiQuotaReservationStatus.QuotaExceeded
             ? AiErrors.TrialQuotaExceeded()
@@ -263,6 +272,9 @@ public sealed partial class OpenAiFoodService(
                 isEstimated: response.Usage is null),
             timeout.Token);
         ApplicationAiTelemetry.RecordQuotaReconciliation(response.Operation, response.Usage is null ? "estimated" : "actual");
+        if (AiOperationContext.Current is { } metrics) {
+            metrics.Outcome = response.Output.IsFailure ? "schema" : "success";
+        }
         return response.Output;
     }
 

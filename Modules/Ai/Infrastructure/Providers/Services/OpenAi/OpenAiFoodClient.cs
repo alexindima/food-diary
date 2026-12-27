@@ -50,7 +50,7 @@ public sealed partial class OpenAiFoodClient(
         }
 
         object primary = BuildVisionRequest(_options.VisionModel, imageUrl, userLanguage, description, promptTemplate, _options.MaxOutputTokens, product);
-        Result<long> primaryCount = await CountInputTokensAsync(primary, cancellationToken);
+        Result<long> primaryCount = await CountInputTokensAsync(primary, "vision", _options.VisionModel, cancellationToken);
         if (primaryCount.IsFailure) {
             return Result.Failure<AiProviderTokenBudget>(primaryCount.Error);
         }
@@ -58,7 +58,7 @@ public sealed partial class OpenAiFoodClient(
         long inputTokens = primaryCount.Value;
         if (!string.Equals(_options.VisionFallbackModel, _options.VisionModel, StringComparison.Ordinal)) {
             object fallback = BuildVisionRequest(_options.VisionFallbackModel, imageUrl, userLanguage, description, promptTemplate, _options.MaxOutputTokens, product);
-            Result<long> fallbackCount = await CountInputTokensAsync(fallback, cancellationToken);
+            Result<long> fallbackCount = await CountInputTokensAsync(fallback, "vision", _options.VisionFallbackModel, cancellationToken);
             if (fallbackCount.IsFailure) {
                 return Result.Failure<AiProviderTokenBudget>(fallbackCount.Error);
             }
@@ -116,7 +116,7 @@ public sealed partial class OpenAiFoodClient(
         }
 
         object request = BuildTextParseRequest(_options.TextModel, text, userLanguage, promptTemplate, _options.MaxOutputTokens);
-        Result<long> count = await CountInputTokensAsync(request, cancellationToken);
+        Result<long> count = await CountInputTokensAsync(request, "text-parse", _options.TextModel, cancellationToken);
         return count.IsFailure
             ? Result.Failure<AiProviderTokenBudget>(count.Error)
             : Result.Success(new AiProviderTokenBudget(count.Value, _options.MaxOutputTokens));
@@ -153,7 +153,7 @@ public sealed partial class OpenAiFoodClient(
         }
 
         object request = BuildNutritionRequest(_options.TextModel, items, promptTemplate, _options.MaxOutputTokens);
-        Result<long> count = await CountInputTokensAsync(request, cancellationToken);
+        Result<long> count = await CountInputTokensAsync(request, "nutrition", _options.TextModel, cancellationToken);
         return count.IsFailure
             ? Result.Failure<AiProviderTokenBudget>(count.Error)
             : Result.Success(new AiProviderTokenBudget(count.Value, _options.MaxOutputTokens));
@@ -180,7 +180,7 @@ public sealed partial class OpenAiFoodClient(
         return FromProviderOutput(parsed, operation, requestModel, success.Usage);
     }
 
-    private async Task<Result<long>> CountInputTokensAsync(object payload, CancellationToken cancellationToken) {
+    private async Task<Result<long>> CountInputTokensAsync(object payload, string operation, string model, CancellationToken cancellationToken) {
         JsonObject inputTokenPayload = JsonSerializer.SerializeToNode(payload) as JsonObject
             ?? throw new InvalidOperationException("OpenAI input token payload must be a JSON object.");
         inputTokenPayload.Remove("max_output_tokens");
@@ -190,6 +190,8 @@ public sealed partial class OpenAiFoodClient(
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
         request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
+        using var log = new AttemptLog(logger, _timeProvider, operation, model, "count",
+            AiOperationContext.Current?.Id ?? Guid.NewGuid(), 1, cancellationToken);
         HttpResponseMessage response;
         try {
             response = await httpClient.SendAsync(
@@ -199,11 +201,12 @@ public sealed partial class OpenAiFoodClient(
         } catch (Exception ex) when (ex is HttpRequestException or BrokenCircuitException) {
             return HandleInputTokenTransportFailure(ex);
         } catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) {
-            logger.LogWarning("OpenAI input token count request timed out.");
+            log.Failure = "timeout";
             return Result.Failure<long>(AiErrors.OpenAiFailed("OpenAI input token count request timed out."));
         }
 
         using HttpResponseMessage _ = response;
+        log.Observe(response);
         string responseBody;
         try {
             responseBody = await BoundedHttpContentReader.ReadAsStringAsync(
@@ -212,14 +215,13 @@ public sealed partial class OpenAiFoodClient(
                 BoundedHttpContentReader.DefaultReadTimeout,
                 cancellationToken);
         } catch (Exception exception) when (exception is InvalidDataException or TimeoutException) {
-            logger.LogWarning("OpenAI input token count response body was oversized or exceeded its read deadline.");
+            log.Failure ??= exception is TimeoutException ? "timeout" : "invalid_response";
             return Result.Failure<long>(AiErrors.InvalidResponse("OpenAI input token count response was invalid."));
         }
         if (!response.IsSuccessStatusCode) {
-            logger.LogWarning(
-                "OpenAI input token count request failed. Status={Status} Summary={Summary}",
-                (int)response.StatusCode,
-                OpenAiErrorMetadata.Read(responseBody).Summary);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests && BalanceExhausted(responseBody)) {
+                log.Failure = "provider_balance";
+            }
             return Result.Failure<long>(AiErrors.OpenAiFailed("OpenAI input token count request was rejected."));
         }
 
@@ -232,22 +234,24 @@ public sealed partial class OpenAiFoodClient(
                 tokensElement.ValueKind == JsonValueKind.Number &&
                 tokensElement.TryGetInt64(out long inputTokens) &&
                 inputTokens > 0) {
+                log.Count = inputTokens;
                 return Result.Success(inputTokens);
             }
-        } catch (JsonException ex) {
-            logger.LogWarning(ex, "OpenAI input token count response was invalid JSON.");
+        } catch (JsonException) {
+            // Only a fixed code may cross the logging boundary.
         }
 
+        log.Failure = "invalid_response";
         return Result.Failure<long>(AiErrors.InvalidResponse("OpenAI input token count response was invalid."));
     }
 
     private Result<long> HandleInputTokenTransportFailure(Exception exception) {
         if (exception is BrokenCircuitException) {
-            logger.LogWarning(exception, "OpenAI input token count circuit is open.");
+            logger.LogWarning("OpenAI input token count circuit is open.");
             return Result.Failure<long>(AiErrors.OpenAiFailed("OpenAI is temporarily unavailable."));
         }
 
-        logger.LogWarning(exception, "OpenAI input token count request failed due to transport error.");
+        logger.LogWarning("OpenAI input token count request failed due to transport error.");
         return Result.Failure<long>(AiErrors.OpenAiFailed("OpenAI input token count request failed."));
     }
 
@@ -285,8 +289,11 @@ public sealed partial class OpenAiFoodClient(
         using var overallDeadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         overallDeadline.CancelAfter(_overallRequestTimeout);
 
+        Guid correlation = AiOperationContext.Current?.Id ?? Guid.NewGuid();
         for (int attempt = 0; attempt <= MaxTransientRetries; attempt++) {
             using HttpRequestMessage request = CreateResponseRequest(requestBody);
+            using var log = new AttemptLog(logger, _timeProvider, operation, model, "generation", correlation,
+                attempt + 1, cancellationToken);
 
             HttpResponseMessage response;
             try {
@@ -296,19 +303,21 @@ public sealed partial class OpenAiFoodClient(
                     overallDeadline.Token);
             } catch (Exception ex) when (ex is HttpRequestException or BrokenCircuitException) {
                 return HandleResponseTransportFailure(ex, operation, model);
-            } catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested) {
-                logger.LogWarning(ex, "OpenAI request timed out.");
+            } catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) {
+                log.Failure = "timeout";
                 RecordAiRequest(operation, model, "timeout");
                 return new RequestOutcome.Failure(AiErrors.OpenAiFailed("OpenAI request timed out."));
             }
 
             using HttpResponseMessage _ = response;
+            log.Observe(response);
             (bool IsSuccess, string? Body, Error Error) responseBody = await ReadResponseBodyWithinDeadlineAsync(
                 response.Content, operation,
                 model,
                 overallDeadline.Token,
                 cancellationToken);
             if (!responseBody.IsSuccess) {
+                log.Failure ??= overallDeadline.IsCancellationRequested ? "timeout" : "invalid_response";
                 return new RequestOutcome.Failure(responseBody.Error);
             }
 
@@ -318,7 +327,7 @@ public sealed partial class OpenAiFoodClient(
                 try {
                     failedResponse = await HandleFailedResponseAsync(
                         response,
-                        metadata.Summary,
+                        metadata, log,
                         attempt,
                         operation,
                         model,
@@ -336,7 +345,13 @@ public sealed partial class OpenAiFoodClient(
                     : new RequestOutcome.Failure(failedResponse.Error);
             }
 
-            return ParseSuccessfulResponse(responseBody.Body!, operation, model);
+            RequestOutcome parsed = ParseSuccessfulResponse(responseBody.Body!, operation, model);
+            if (parsed is RequestOutcome.Success success) {
+                log.Usage = success.Usage;
+            } else {
+                log.Failure = "invalid_json";
+            }
+            return parsed;
         }
 
         RecordAiRequest(operation, model, "retry_exhausted");
@@ -348,12 +363,12 @@ public sealed partial class OpenAiFoodClient(
         string operation,
         string model) {
         if (exception is BrokenCircuitException) {
-            logger.LogWarning(exception, "OpenAI request circuit is open.");
+            logger.LogWarning("OpenAI request circuit is open.");
             RecordAiRequest(operation, model, "circuit_open");
             return new RequestOutcome.Failure(AiErrors.OpenAiFailed("OpenAI is temporarily unavailable."));
         }
 
-        logger.LogWarning(exception, "OpenAI request failed due to transport error.");
+        logger.LogWarning("OpenAI request failed due to transport error.");
         RecordAiRequest(operation, model, "transport_error");
         return new RequestOutcome.Failure(AiErrors.OpenAiFailed("OpenAI transport error."));
     }
@@ -410,16 +425,6 @@ public sealed partial class OpenAiFoodClient(
             });
             RecordAiRequest(operation, model, "success");
             AiTokenUsage? usage = ExtractUsage(json);
-            if (usage is not null) {
-                IntegrationsTelemetry.AiTokenCounter.Add(usage.InputTokens,
-                    new KeyValuePair<string, object?>("fooddiary.ai.operation", operation),
-                    new KeyValuePair<string, object?>("fooddiary.ai.model", model),
-                    new KeyValuePair<string, object?>("fooddiary.ai.token_type", "input"));
-                IntegrationsTelemetry.AiTokenCounter.Add(usage.OutputTokens,
-                    new KeyValuePair<string, object?>("fooddiary.ai.operation", operation),
-                    new KeyValuePair<string, object?>("fooddiary.ai.model", model),
-                    new KeyValuePair<string, object?>("fooddiary.ai.token_type", "output"));
-            }
             return new RequestOutcome.Success(json, usage);
         } catch (JsonException) {
             RecordAiRequest(operation, model, "invalid_json");
@@ -440,34 +445,22 @@ public sealed partial class OpenAiFoodClient(
 
     private async Task<(bool ShouldRetry, Error Error)> HandleFailedResponseAsync(
         HttpResponseMessage response,
-        string summary,
+        OpenAiErrorMetadata metadata, AttemptLog log,
         int attempt,
         string operation,
         string model,
         CancellationToken cancellationToken) {
         int statusCode = (int)response.StatusCode;
-        string? requestId = response.Headers.TryGetValues("x-request-id", out IEnumerable<string>? values)
-            ? string.Join(',', values)
-            : null;
-
         if (response.StatusCode == HttpStatusCode.TooManyRequests) {
-            if (attempt < MaxTransientRetries) {
-                logger.LogWarning(
-                    "OpenAI transient failure on attempt {Attempt}. Status={Status} RequestId={RequestId} Summary={Summary}. Retrying.",
-                    attempt + 1,
-                    statusCode,
-                    requestId ?? "n/a",
-                    summary);
-                await Task.Delay(ResolveRetryDelay(response, attempt), _timeProvider, cancellationToken);
-            } else {
-                logger.LogWarning(
-                    "OpenAI transient failure exhausted retries. Status={Status} RequestId={RequestId} Summary={Summary}",
-                    statusCode,
-                    requestId ?? "n/a",
-                    summary);
+            if (metadata.Code is "insufficient_quota" or "billing_hard_limit_reached") {
+                log.Failure = "provider_balance";
+                RecordAiRequest(operation, model, "provider_balance");
+                return (false, AiErrors.OpenAiFailed("OpenAI provider quota exhausted."));
             }
-
             if (attempt < MaxTransientRetries) {
+                TimeSpan delay = ResolveRetryDelay(response, attempt);
+                log.Record(delay);
+                await Task.Delay(delay, _timeProvider, cancellationToken);
                 return (true, Error.None);
             }
 
@@ -475,14 +468,8 @@ public sealed partial class OpenAiFoodClient(
             return (false, AiErrors.OpenAiFailed("OpenAI rate limit retries were exhausted."));
         }
 
-        logger.LogWarning(
-            "OpenAI request failed. Status={Status} RequestId={RequestId} Summary={Summary}",
-            statusCode,
-            requestId ?? "n/a",
-            summary);
-
         RecordAiRequest(operation, model, string.Create(CultureInfo.InvariantCulture, $"http_{statusCode}"));
-        return (false, AiErrors.OpenAiFailed($"OpenAI error {response.StatusCode}: {summary}"));
+        return (false, AiErrors.OpenAiFailed($"OpenAI error {response.StatusCode}: {metadata.Summary}"));
     }
 
     private static object BuildVisionRequest(

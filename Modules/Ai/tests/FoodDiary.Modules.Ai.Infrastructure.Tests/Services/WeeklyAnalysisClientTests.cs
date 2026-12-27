@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text.Json;
 using FoodDiary.Modules.Ai.Application.Abstractions.Common;
@@ -9,7 +10,48 @@ using Microsoft.Extensions.Options;
 namespace FoodDiary.Modules.Ai.Infrastructure.Tests.Services;
 
 [ExcludeFromCodeCoverage]
+[Collection("OpenAI provider")]
 public sealed class WeeklyAnalysisClientTests {
+    [Fact]
+    public async Task WeeklyRetryCountsBothPostsAndOnlyTheSuccessfulGenerationUsage() {
+        var attempts = new List<(string Stage, string Retry, string Status)>();
+        long usage = 0;
+        using var meter = new MeterListener();
+        meter.InstrumentPublished = (instrument, listener) => {
+            if (instrument.Name is "fooddiary.ai.http.attempts" or "fooddiary.ai.tokens") {
+                listener.EnableMeasurementEvents(instrument);
+            }
+        };
+        meter.SetMeasurementEventCallback<long>((instrument, value, tags, _) => {
+            Dictionary<string, string> data = tags.ToArray().ToDictionary(x => x.Key, x => (string)x.Value!, StringComparer.Ordinal);
+            if (data["fooddiary.ai.operation"] is not "weekly_nutrition_analysis") {
+                return;
+            }
+            Assert.DoesNotContain("private", string.Join(',', data.Values), StringComparison.Ordinal);
+            if (instrument.Name is "fooddiary.ai.tokens") {
+                Assert.Equal("trial", data["fooddiary.ai.access"]);
+                usage += value;
+            } else {
+                Assert.Equal(7, tags.Length);
+                attempts.Add((data["fooddiary.ai.stage"], data["fooddiary.ai.retry"], data["fooddiary.ai.status"]));
+            }
+        });
+        meter.Start();
+        var operation = Guid.NewGuid();
+        using var throttled = new HttpClient(new Handler(HttpStatusCode.TooManyRequests));
+        using var success = new HttpClient(new Handler(HttpStatusCode.OK));
+        using (new AiOperationContext(operation) { Trial = true }) {
+            await Create(success).CountWeeklyAsync("private", "private", CancellationToken.None);
+            await Create(throttled).SendWeeklyAsync("private", "private", CancellationToken.None);
+        }
+        using (new AiOperationContext(operation, 2) { Trial = true }) {
+            await Create(success).SendWeeklyAsync("private", "private", CancellationToken.None);
+        }
+        Assert.Null(AiOperationContext.Current);
+        Assert.Equal([("count", "no", "200"), ("generation", "no", "429"), ("generation", "yes", "200")], attempts);
+        Assert.Equal(4730, usage);
+    }
+
     [Fact]
     public async Task CountsTheSameStructuredRequestAndReadsUsage() {
         using var handler = new Handler(HttpStatusCode.OK);

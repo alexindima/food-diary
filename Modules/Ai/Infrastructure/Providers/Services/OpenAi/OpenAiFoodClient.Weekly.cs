@@ -35,18 +35,29 @@ public sealed partial class OpenAiFoodClient : IWeeklyAnalysisClient {
         request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(_overallRequestTimeout);
+        AiOperationContext? context = AiOperationContext.Current;
+        using var log = new AttemptLog(logger, _timeProvider, WeeklyReportFormat.Operation, WeeklyModel,
+            count ? "count" : "generation", context?.Id ?? Guid.NewGuid(), context?.Attempt ?? 1, token);
         WeeklyProviderResponse result;
         try {
             using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
-            result = await ReadWeeklyAsync(response, count, deadline.Token);
+            log.Observe(response);
+            result = await BalanceExhaustedAsync(response, deadline.Token)
+                ? new WeeklyProviderResponse("provider_balance")
+                : await ReadWeeklyAsync(response, count, deadline.Token);
         } catch (OperationCanceledException) when (!token.IsCancellationRequested) {
             result = new WeeklyProviderResponse("timeout");
         } catch (Exception error) when (error is HttpRequestException or BrokenCircuitException or IOException or TimeoutException) {
-            result = new WeeklyProviderResponse("transport");
+            result = new WeeklyProviderResponse(error is TimeoutException ? "timeout" : "transport");
         } catch (Exception error) when (error is JsonException or InvalidDataException) {
             result = new WeeklyProviderResponse("invalid_response");
         }
-        RecordAiRequest(count ? "weekly_input_tokens" : WeeklyReportFormat.Operation, WeeklyModel, result.Failure ?? "success");
+        log.Count = result.InputTokens;
+        log.Usage = result.Usage;
+        if (result.Failure is not "rejected" || log.Failure is null) {
+            log.Failure = result.Failure;
+        }
+        log.Record(result.RetryAfter);
         return result;
     }
 

@@ -47,6 +47,7 @@ public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sourc
             return new WeeklyReportOutcome("unavailable");
         }
 
+        using var context = new AiOperationContext(reportId, attempt) { Trial = job.Trial };
         AiQuotaReservationRequest request = Reservation(job, profile.Value, clock.GetUtcNow().UtcDateTime);
         AiQuotaReservationStatus status = await quota.ReserveAsync(request, token);
         ApplicationAiTelemetry.RecordQuotaReservation(Operation, status);
@@ -76,7 +77,7 @@ public sealed class WeeklyAnalysisService(IEnumerable<IWeeklyReportSource> sourc
             release = false;
             WeeklyProviderResponse response = await client.SendWeeklyAsync(prompt, content, token);
             if (response.Usage is null && response.Failure is not null) {
-                release = response.Failure is "rate_limited" or "rejected" or "configuration";
+                release = response.Failure is "provider_balance" or "rate_limited" or "rejected" or "configuration";
                 return new WeeklyReportOutcome(response.Failure, ReservationId: id, RetryAfter: response.RetryAfter);
             }
             if (response.Usage is { InputTokens: > Input } or { OutputTokens: > Output }) {

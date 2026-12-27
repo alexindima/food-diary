@@ -67,7 +67,8 @@ public sealed class OpenAiFoodServiceTests {
             durations.Add((value, GetTagValue(tags, "fooddiary.ai.outcome")));
         });
         listener.SetMeasurementEventCallback<long>((_, value, tags, _) => {
-            Assert.Equal(3, tags.Length);
+            Assert.Equal(4, tags.Length);
+            Assert.Equal("premium", GetTagValue(tags, "fooddiary.ai.access"));
             tokens.Add((value, GetTagValue(tags, "fooddiary.ai.token_type")));
         });
         listener.Start();
@@ -487,6 +488,20 @@ public sealed class OpenAiFoodServiceTests {
 
     [Fact]
     public async Task AnalyzeFoodImageAsync_WhenRateLimited_RetriesPrimaryModelAndReturnsUsage() {
+        var attempts = new List<(string Status, string Retry, string Outcome)>();
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, meter) => {
+            if (instrument.Name is "fooddiary.ai.http.attempts") {
+                meter.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((_, _, tags, _) => {
+            if (GetTagValue(tags, "fooddiary.ai.model") is "vision-primary") {
+                attempts.Add((GetTagValue(tags, "fooddiary.ai.status") ?? string.Empty, GetTagValue(tags, "fooddiary.ai.retry") ?? string.Empty,
+                    GetTagValue(tags, "fooddiary.ai.outcome") ?? string.Empty));
+            }
+        });
+        listener.Start();
         var responses = new Queue<HttpResponseMessage>([
             new(HttpStatusCode.TooManyRequests) {
                 Content = new StringContent("{\"error\":\"temporary\"}"),
@@ -513,6 +528,22 @@ public sealed class OpenAiFoodServiceTests {
         Assert.Equal("vision", result.Value.Operation);
         Assert.Equal("vision-primary", result.Value.Model);
         Assert.Equal(18, result.Value.Usage?.TotalTokens);
+        Assert.Equal([("429", "no", "rate_limited"), ("200", "yes", "success")], attempts);
+    }
+
+    [Fact]
+    public async Task AnalyzeFoodImageAsync_ExhaustedBalanceDoesNotSpendMoreRequests() {
+        var responses = new Queue<HttpResponseMessage>([
+            new(HttpStatusCode.TooManyRequests) { Content = new StringContent("""{"error":{"code":"insufficient_quota"}}""") },
+            CreateVisionSuccessResponse(),
+        ]);
+        using var http = new HttpClient(new SequenceHttpMessageHandler(responses));
+        OpenAiFoodClient client = CreateClient(http, new OpenAiOptions { ApiKey = "test-key" });
+        Result<OpenAiFoodClientResponse<FoodVisionModel>> result = await client.AnalyzeFoodImageAsync(
+            "https://cdn.example.com/meal.webp", "en", description: null, VisionPrompt, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Single(responses).Dispose();
     }
 
     [Fact]
