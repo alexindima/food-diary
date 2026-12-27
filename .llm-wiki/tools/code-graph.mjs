@@ -13,7 +13,7 @@ import { findIdentityCandidates } from './code-graph-identity.mjs';
 import { createContextSourceReader, prefetchContextCatalog, replaceContextSearchRecords, repairMissingContextMirrors, contextRowRange, hasDenseContextProjection } from './code-graph-context-projection.mjs';
 import { runGraphProcess } from './code-graph-process.mjs';
 import { extractWithRoslyn, resolveRoslynRuntime } from './code-graph-dotnet-runtime.mjs';
-import { buildStableSnapshot, collectGraphInputs, frontendResourceKind, frontendResourceTerms, inventoryThreads, joinGraphTasks, prefetchTrackedPaths, selectCSharpContextPaths } from './code-graph-inputs.mjs';
+import { buildStableSnapshot, collectGraphInputs, csharpExtractionRequest, frontendResourceKind, frontendResourceTerms, inventoryThreads, joinGraphTasks, prefetchTrackedPaths } from './code-graph-inputs.mjs';
 import { discoverProjectOwnership, createProjectOwnershipResolver, inspectProjectionOwnership } from './code-graph-maintenance.mjs';
 import { traceCandidateMatchesScope } from './code-graph-trace-scope.mjs';
 import { createFrontendTraceSourceReader } from './code-graph-frontend-trace.mjs';
@@ -42,8 +42,8 @@ function recordGraphPhase(name, started) {
   if (graphProfileDirectory) graphPhaseMs[name] = (graphPhaseMs[name] ?? 0) + performance.now() - started;
 }
 
-function publishGraphDependencyFingerprint(databasePath, result) {
-  const fingerprint = sha256(JSON.stringify({
+function graphDependencyInputs(result) {
+  return {
     parserVersion,
     contextSearchSchemaVersion,
     files: result.files,
@@ -62,10 +62,7 @@ function publishGraphDependencyFingerprint(databasePath, result) {
       + readFileSync(resolve(import.meta.dirname, 'code-graph-identity.mjs'), 'utf8')),
     ownershipImplementationFingerprint: sha256(readFileSync(resolve(import.meta.dirname, 'code-graph-maintenance.mjs'), 'utf8')),
     changeSetFingerprint: result.changeSetFingerprint ?? null,
-    ownershipFingerprint: result.ownership?.fingerprint ?? null,
-  }));
-  writeFileSync(graphDependencyFingerprintPath(databasePath), `${fingerprint}\n`, 'utf8');
-  return fingerprint;
+  };
 }
 
 function graphDependencyFingerprintPath(databasePath) {
@@ -130,20 +127,11 @@ function isProcessAlive(pid) {
   }
 }
 
-async function extractCSharp(database, candidates, knownPaths) {
-  const paths = candidates.map((item) => item.path);
-  if (paths.length === 0) return new Map();
+async function extractCSharp(database, candidates) {
+  if (candidates.length === 0) return new Map();
   const roslynDll = await resolveRoslynRuntime(repositoryRoot, { signal: graphCancellation.signal });
-  let contextPaths;
-  if (paths.length > 500) {
-    contextPaths = [...knownPaths].filter((path) => path.endsWith('.cs'));
-  } else {
-    const identifiers = [...new Set(candidates.flatMap((item) => [...item.text.matchAll(/\b[A-Za-z_]\w{2,}\b/g)].map((match) => match[0])))];
-    const declarationPaths = selectCSharpContextPaths(database, identifiers, candidates);
-    contextPaths = [...new Set([...paths, ...declarationPaths])].filter((path) => existsSync(resolve(repositoryRoot, path)));
-  }
-  const { records, mode } = await extractWithRoslyn(roslynDll, repositoryRoot,
-    { paths, contextPaths, semantic: paths.length <= 500 },
+  const request = csharpExtractionRequest(database, candidates, path => existsSync(resolve(repositoryRoot, path)));
+  const { records, mode } = await extractWithRoslyn(roslynDll, repositoryRoot, request,
     { primary: databasePath === defaultDatabasePath, signal: graphCancellation.signal });
   roslynMode = mode;
   return new Map(records.map((result) => [result.path, { language: 'csharp', ...result, projectReferences: [] }]));
@@ -1383,7 +1371,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   let queryCategoriesRefreshed = 0;
   let compiledIndexes;
   let contextSearch;
-  let ownership;
+  let summary;
   const dirtyPaths = new Set(startingChangeSet.changedPaths);
   const paths = gitPaths();
   const statThreads = inventoryThreads(paths.length, force);
@@ -1410,7 +1398,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   // needs the other's output, and both are covered by the final snapshot check.
   const [docs, roslynResults] = await joinGraphTasks(
     () => readContextDocumentation().finally(() => recordGraphPhase('contextDocumentation', phaseStarted)),
-    () => extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'), knownPaths)
+    () => extractCSharp(database, candidates.filter((item) => !item.metadataOnly && languageOf(item.path) === 'csharp'))
       .finally(() => recordGraphPhase('csharpExtraction', phaseStarted)));
   phaseStarted = performance.now();
   const typescriptResults = skipTypeScript ? new Map() : await extractTypeScript(typescriptCandidates);
@@ -1460,6 +1448,19 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       .run(String(contextSearch.documents));
     recordGraphPhase('contextSearch', phaseStarted);
     phaseStarted = performance.now();
+    summary = {
+      files: knownPaths.size,
+      symbols: database.prepare('SELECT COUNT(*) count FROM symbols').get().count,
+      tokens: database.prepare('SELECT COUNT(*) count FROM file_tokens').get().count,
+      typedEdges: database.prepare('SELECT COUNT(*) count FROM typed_edges').get().count,
+      compiledIndexes,
+      contextSearch,
+      changeSetFingerprint: startingChangeSet.fingerprint,
+      changeSetGitHead: startingChangeSet.head,
+    };
+    const dependencies = graphDependencyInputs(summary);
+    recordGraphPhase('buildSummary', phaseStarted);
+    phaseStarted = performance.now();
     // All source reads are complete. Validate the SQLite projection while Git
     // scans the worktree. A mismatch rolls back ownership repairs as well.
     const [completedChangeSet, checkedOwnership] = await joinGraphTasks(
@@ -1469,7 +1470,7 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
         recordGraphPhase('ownershipValidation', phaseStarted);
         return checked;
       });
-    ownership = checkedOwnership;
+    summary.ownership = checkedOwnership;
     phaseStarted = performance.now();
     if (completedChangeSet.fingerprint !== startingChangeSet.fingerprint) {
       throw Object.assign(new Error('WIKI_SNAPSHOT_CHANGED: Worktree changed while the code graph was being refreshed. Retry after edits settle.'),
@@ -1479,8 +1480,13 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       .run('change_set_fingerprint', completedChangeSet.fingerprint);
     database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
       .run('change_set_git_head', completedChangeSet.head);
-    // A crash after COMMIT must not pair this snapshot with the previous sidecar.
-    database.exec("DELETE FROM metadata WHERE key = 'published_graph_dependency_fingerprint'");
+    // Commit the expected sidecar value with its snapshot. A waiter compares
+    // both copies, including after a failed or interrupted post-commit write.
+    summary.graphDependencyFingerprint = sha256(JSON.stringify({
+      ...dependencies, ownershipFingerprint: checkedOwnership?.fingerprint ?? null,
+    }));
+    database.prepare('INSERT OR REPLACE INTO metadata(key, value) VALUES (?, ?)')
+      .run('published_graph_dependency_fingerprint', summary.graphDependencyFingerprint);
     database.exec('COMMIT');
     recordGraphPhase('transactionCommit', phaseStarted);
   } catch (error) {
@@ -1491,31 +1497,20 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     }
     throw error;
   }
-  phaseStarted = performance.now();
-  const result = {
+  return {
     action: 'build',
     databasePath: database.filename ?? defaultDatabasePath,
-    files: knownPaths.size,
+    ...summary,
     scanned,
     verifiedDirtyFiles,
     updated,
     unchanged,
     removed,
-    symbols: database.prepare('SELECT COUNT(*) count FROM symbols').get().count,
-    tokens: database.prepare('SELECT COUNT(*) count FROM file_tokens').get().count,
-    typedEdges: database.prepare('SELECT COUNT(*) count FROM typed_edges').get().count,
     queryCategoriesRefreshed,
-    compiledIndexes,
-    contextSearch,
-    ownership,
-    changeSetFingerprint: startingChangeSet.fingerprint,
-    changeSetGitHead: startingChangeSet.head,
     ...(idleCheckpoint && statSync(databasePath + '-wal', { throwIfNoEntry: false })?.size >= 4096000
       ? { checkpointRequested: true } : {}),
     durationMs: Math.round((performance.now() - started) * 100) / 100,
   };
-  recordGraphPhase('buildSummary', phaseStarted);
-  return result;
 }
 
 function buildPlan(database, force = false) {
@@ -2751,24 +2746,33 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   // Recall long guides by the literal subject, independently of the broad OR pool.
   const guidanceSubjects = requestsGuidance ? [...new Set([...String(query).matchAll(/\b[A-Z][A-Za-z0-9]{3,}\b/g)]
     .map(match => match[0].toLowerCase()).filter(term => terms.includes(term)))].slice(0, 8) : [];
-  if (guidanceSubjects.length > 0) {
-    const guidanceMatch = guidanceSubjects.map(term => `body : "${term}"*`).join(' AND ');
-    const guides = database.prepare(`
+  // In a mixed incident report, broad OR recall can bury the first symptom.
+  // C# bodies contain identifiers, not log text. Require both leading terms
+  // and a warning/error logging token in the same indexed source.
+  const diagnostic = !requestsGuidance && !explicitlyRequestsTest && directTerms.length >= 3 &&
+    directTerms.slice(0, 2).every(term => /^[a-z]{3,}$/.test(term)) &&
+    directTerms.slice(2, 6).some(term => ['paused', 'stalled', 'failed'].includes(term) || term.endsWith('exception'));
+  if (guidanceSubjects.length > 0 || diagnostic) {
+    const subjectMatch = diagnostic
+      ? `body : ("${directTerms[0]}" AND "${directTerms[1]}" AND (LogWarning OR LogError OR LogCritical))`
+      : guidanceSubjects.map(term => `body : "${term}"*`).join(' AND ');
+    const recalled = database.prepare(`
       SELECT context_search.record_type recordType, record_key recordKey, context_search.path, source_path sourcePath,
         category, title, features.layer, features.module, features.role, features.is_test isTest,
         features.extension, bm25(context_search, 0.0, 0.0, 6.0, 0.0, 0.0, 4.0, 1.0) lexicalRank
       FROM context_search
       JOIN context_search_features features ON features.context_rowid = context_search.rowid
-      WHERE context_search MATCH ? AND context_search.record_type = 'agent-guide'
+      WHERE context_search MATCH ? AND context_search.record_type = ?
       ORDER BY lexicalRank, context_search.path
       LIMIT ?
-    `).all(guidanceMatch, identityLimit).map(item => ({ ...item, guidanceSubjectMatch: true }));
-    const guideKeys = new Set(guides.map(item => `${item.recordType}\0${item.recordKey}\0${item.path}`));
+    `).all(subjectMatch, diagnostic ? 'code' : 'agent-guide', diagnostic ? Math.min(identityLimit, 8) : identityLimit)
+      .map(item => diagnostic ? { ...item, diagnosticSubjectMatch: true } : { ...item, guidanceSubjectMatch: true });
+    const recalledKeys = new Set(recalled.map(item => `${item.recordType}\0${item.recordKey}\0${item.path}`));
     for (let index = candidates.length - 1; index >= 0; index -= 1) {
       const item = candidates[index];
-      if (guideKeys.has(`${item.recordType}\0${item.recordKey}\0${item.path}`)) candidates.splice(index, 1);
+      if (recalledKeys.has(`${item.recordType}\0${item.recordKey}\0${item.path}`)) candidates.splice(index, 1);
     }
-    candidates.unshift(...guides);
+    candidates.unshift(...recalled);
   }
   const normalizedQueryForRuntime = expandSearchText(query).toLowerCase();
   const runtimeSuffixes = /(^|\s)(?:node|javascript|mjs)(\s|$)/.test(normalizedQueryForRuntime)
@@ -2896,6 +2900,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const componentNames = new Set(directTerms.filter(term => term.length > 'component'.length && term.endsWith('component')));
   const pairComponents = componentNames.size > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
     !directTerms.some(term => ['spec', 'scss', 'css', 'styles'].includes(term));
+  const facadeIntent = frontendFiles && !explicitlyRequestsTest && !browserSpec &&
+    !directTerms.some(term => ['spec', 'template', 'html', 'scss', 'css', 'styles'].includes(term));
+  const chartQuery = facadeIntent && preserveSubjects && !requestsDocumentation &&
+    directTerms.includes('chart') && directTerms.some(term => term.endsWith('queryhandler'));
+  const chartFacades = new Set();
   const namedComponents = new Set();
   const relatedDialogs = new Set();
   const routeTest = explicitlyRequestsTest && boostTerms.some(term => ['app', 'angular', 'frontend'].includes(term)) &&
@@ -2913,6 +2922,14 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   for (const item of candidates) {
     const path = String(item.path).replaceAll('\\', '/').toLowerCase();
     if (!lexicalPathRanks.has(path)) lexicalPathRanks.set(path, lexicalPathRanks.size);
+    // A chart plus an explicitly named query handler can span both layers.
+    // Infer a sibling facade only for the handler's own named module.
+    if (chartQuery && item.recordType === 'code' && path.startsWith('modules/') && path.endsWith('queryhandler.cs')) {
+      const [, owner, layer] = path.split('/', 3);
+      if (layer === 'application' && directTerms.includes(owner) && directTerms.includes(basename(path, '.cs'))) {
+        chartFacades.add(owner + 'facade');
+      }
+    }
     // Only the declaration line identifies the component. References in later lines
     // must not make a consumer's template look like the component's own template.
     if (componentNames.size && item.recordType === 'code' && path.endsWith('.ts') && !path.endsWith('.spec.ts')) {
@@ -2958,6 +2975,10 @@ function searchContext(database, query, limit, filters = {}, batchState) {
     // Prefer the requested executable artifact to helpers mentioning it.
     // File words disambiguate specs and workflows in the same directory.
     if (item.recordType === 'code') {
+      if (item.diagnosticSubjectMatch && !isTest) {
+        score += 500;
+        reasons.push('diagnostic subjects with logging evidence');
+      }
       const e2eSpec = browserSpec && normalizedPath.includes('/e2e/') && normalizedPath.endsWith('.spec.ts');
       if (e2eSpec ||
         (workflow && normalizedPath.startsWith('.github/workflows/')) ||
@@ -3006,10 +3027,17 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         }
       }
       if (normalizedPath.endsWith('.ts') && !isTest && !browserSpec) {
-        const explicit = sourceNames.has(fileName.toLowerCase()) || namedComponents.has(normalizedPath);
+        const facade = facadeIntent && normalizedPath.endsWith('.facade.ts')
+          ? fileName.slice(0, -3).toLowerCase().replace(/[.-]/g, '') : '';
+        const declared = facade && String(item.title).split('\n', 1)[0].toLowerCase().split(/\s+/).includes(facade);
+        const explicit = sourceNames.has(fileName.toLowerCase()) || namedComponents.has(normalizedPath) ||
+          (declared && directTerms.includes(facade));
         if (explicit) {
           score += 700;
           reasons.push('named TypeScript source');
+        } else if (declared && chartFacades.has(facade)) {
+          score += 1000;
+          reasons.push('chart facade in named query module');
         } else if (angularView && normalizedPath.includes('/components/')) {
           const stem = fileName.slice(0, -3).toLowerCase();
           if (normalizedPath.endsWith('/' + stem + '/' + stem + '.ts') && stem.split('-').every(term => boostTerms.includes(term))) {
@@ -3555,14 +3583,11 @@ try {
             changeSetSnapshot, graphCancellation.signal);
           if (buildResult.reusedCurrent) return buildResult;
           const publishStarted = performance.now();
-          const graphDependencyFingerprint = publishGraphDependencyFingerprint(databasePath, buildResult);
-          database.prepare('INSERT INTO metadata(key, value) VALUES (?, ?)')
-            .run('published_graph_dependency_fingerprint', graphDependencyFingerprint);
+          writeFileSync(graphDependencyFingerprintPath(databasePath), `${buildResult.graphDependencyFingerprint}\n`, 'utf8');
           recordGraphPhase('fingerprintPublication', publishStarted);
           if (writerProfile) writerProfile.walFileBytesAfter = statSync(databasePath + '-wal', { throwIfNoEntry: false })?.size ?? 0;
           return {
             ...buildResult,
-            graphDependencyFingerprint,
             recoveredFromCorruption: opened.recoveredFromCorruption,
             quarantinedPaths: opened.quarantinedPaths,
           };

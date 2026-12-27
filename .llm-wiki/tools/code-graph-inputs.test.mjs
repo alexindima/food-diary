@@ -10,6 +10,24 @@ import { dirname, join, resolve } from 'node:path';
 import { collectGraphInputs, frontendResourceKind, frontendResourceTerms, selectCSharpContextPaths } from './code-graph-inputs.mjs';
 import * as inputs from './code-graph-inputs.mjs';
 
+test('large syntax-only Roslyn batches parse just the changed targets and semantic batches keep their declarations', () => {
+  const targets = Array.from({ length: 501 }, (_, i) => ({ path: `Targets/${i}.cs`, text: 'class Caller : IContract {}' }));
+  const paths = targets.map(item => item.path);
+  const syntax = inputs.csharpExtractionRequest(null, targets, () => assert.fail('unexpected context probe'));
+  assert.deepEqual(syntax, { paths, contextPaths: paths, semantic: false });
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`
+      CREATE TABLE files(id INTEGER PRIMARY KEY, path TEXT, language TEXT);
+      CREATE TABLE symbols(file_id INTEGER, name TEXT, kind TEXT);
+      CREATE TABLE typed_edges(file_id INTEGER, kind TEXT, target TEXT);
+      INSERT INTO files VALUES (1,'IContract.cs','csharp'), (2,'Removed.cs','csharp');
+      INSERT INTO symbols VALUES (1,'IContract','interface'), (2,'IContract','interface');`);
+    const request = inputs.csharpExtractionRequest(db, targets.slice(0, 500), path => path !== 'Removed.cs');
+    assert.deepEqual(request, { paths: paths.slice(0, 500), contextPaths: [...paths.slice(0, 500), 'IContract.cs'], semantic: true });
+  } finally { db.close(); }
+});
+
 test('Roslyn context reserves its 300 paths for distinct C# declarations with exact names across batches', () => {
   const db = new DatabaseSync(':memory:');
   try {
@@ -167,7 +185,7 @@ test('MCP publishes a durable WAL snapshot before passive maintenance and keeps 
   const tools = join(root, '.llm-wiki/tools');
   const graph = join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite');
   const run = (file, args = [], enabled = true) => execFileSync(process.execPath, [join(tools, file), ...args], {
-    cwd: root, encoding: 'utf8', timeout: 30000,
+    cwd: root, encoding: 'utf8', timeout: 30000, stdio: 'pipe',
     env: { ...process.env, FOODDIARY_MCP_IDLE_CHECKPOINT: enabled ? '1' : '0' },
   });
   let reader;
@@ -223,6 +241,36 @@ test('MCP publishes a durable WAL snapshot before passive maintenance and keeps 
     writeFileSync(join(root, 'Source.ps1'), 'function Get-Fourth {}');
     assert.equal(build(false).checkpointRequested, undefined);
     assert.equal(count(), 3);
+    const sidecar = join(dirname(graph), 'code-graph.fingerprint');
+    const original = readFileSync(sidecar, 'utf8');
+    const publication = () => reader.prepare("SELECT value FROM metadata WHERE key='published_graph_dependency_fingerprint'").get().value;
+    const symbol = () => reader.prepare('SELECT name FROM symbols').get().name;
+    const control = new DatabaseSync(graph);
+    try {
+      control.exec(`DROP TRIGGER large_update;
+        CREATE TRIGGER abort_publication BEFORE INSERT ON metadata
+        WHEN NEW.key='published_graph_dependency_fingerprint'
+        BEGIN SELECT RAISE(ABORT, 'publication rejected'); END;`);
+      writeFileSync(join(root, 'Source.ps1'), 'function Get-Fifth {}');
+      assert.throws(() => build(), /publication rejected/);
+      assert.equal(symbol(), 'Get-Fourth');
+      assert.equal(publication(), original.trim());
+      assert.equal(readFileSync(sidecar, 'utf8'), original);
+      control.exec('DROP TRIGGER abort_publication');
+    } finally { control.close(); }
+
+    // A sidecar failure happens after the database commit. Even if the old
+    // sidecar comes back, a waiter must validate the projection again.
+    rmSync(sidecar);
+    mkdirSync(sidecar);
+    assert.throws(() => run('code-graph.mjs', ['build']), /EISDIR|EPERM|EACCES/);
+    assert.equal(symbol(), 'Get-Fifth');
+    assert.notEqual(publication(), original.trim());
+    rmSync(sidecar, { recursive: true });
+    writeFileSync(sidecar, original);
+    assert.notEqual(build().reusedCurrent, true);
+    assert.equal(readFileSync(sidecar, 'utf8').trim(), publication());
+    assert.equal(build().reusedCurrent, true);
     assert.equal(reader.prepare('PRAGMA quick_check').get().quick_check, 'ok');
   } finally {
     reader?.close();
@@ -293,6 +341,9 @@ test('the graph writer inventories new sources, documentation and projects again
     assert.equal(build.verifiedDirtyFiles, 7);
     const db = new DatabaseSync(join(root, '.artifacts/llm-wiki/code-graph/code-graph.sqlite'), { readOnly: true });
     try {
+      const receipt = db.prepare("SELECT value FROM metadata WHERE key='published_graph_dependency_fingerprint'").get().value;
+      assert.equal(build.graphDependencyFingerprint, receipt);
+      assert.equal(readFileSync(join(root, '.artifacts/llm-wiki/code-graph/code-graph.fingerprint'), 'utf8').trim(), receipt);
       assert.deepEqual(db.prepare('SELECT path FROM files ORDER BY id').all().map(row => row.path),
         ['Moved/FoodDiary.Modules.Sample.Application.csproj', 'Moved/New.ps1', 'Moved/Новый файл.ps1',
           'FoodDiary.Sample/Dockerfile', 'infra/observability/probe.py', 'infra/observability/test_probe.py', 'Tracked.ps1']);

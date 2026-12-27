@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2211,
-      "decisionPoints": 700,
+      "nonBlankLines": 2246,
+      "decisionPoints": 730,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1094.22
+      "structuralRiskScore": 1139.92
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -72,11 +72,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 795,
-      "decisionPoints": 209,
+      "nonBlankLines": 800,
+      "decisionPoints": 213,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 329.4
+      "structuralRiskScore": 335.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/push-notification.service.ts",
@@ -112,11 +112,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 513,
-      "decisionPoints": 159,
+      "nonBlankLines": 525,
+      "decisionPoints": 164,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 248.76
+      "structuralRiskScore": 256.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/cycles.service.ts",
@@ -3266,11 +3266,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2211,
-      "decisionPoints": 700,
+      "nonBlankLines": 2246,
+      "decisionPoints": 730,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1094.22
+      "structuralRiskScore": 1139.92
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -3282,11 +3282,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 513,
-      "decisionPoints": 159,
+      "nonBlankLines": 525,
+      "decisionPoints": 164,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 248.76
+      "structuralRiskScore": 256.5
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
@@ -3370,11 +3370,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 795,
-      "decisionPoints": 209,
+      "nonBlankLines": 800,
+      "decisionPoints": 213,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 329.4
+      "structuralRiskScore": 335.5
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeMetrics.cs",
@@ -7882,19 +7882,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.stories.ts",
-      "nonBlankLines": 119,
-      "decisionPoints": 6,
+      "nonBlankLines": 126,
+      "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.38
+      "structuralRiskScore": 10.02
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
-      "nonBlankLines": 192,
-      "decisionPoints": 30,
+      "nonBlankLines": 217,
+      "decisionPoints": 36,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 48.84
+      "structuralRiskScore": 58.34
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/types/enter-key-hint.type.ts",
@@ -18458,11 +18458,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-nutrition-trend-card/statistics-trend-data.ts",
-      "nonBlankLines": 111,
+      "nonBlankLines": 113,
       "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 35.22
+      "structuralRiskScore": 35.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/components/statistics-overview-card/statistics-overview-card.ts",
@@ -58042,11 +58042,11 @@
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/UserCalorieSchedule.cs",
-      "nonBlankLines": 88,
-      "decisionPoints": 25,
+      "nonBlankLines": 87,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 39.26
+      "structuralRiskScore": 33.24
     },
     {
       "path": "Modules/Users/Domain.Contracts/ValueObjects/UserDailyGoals.cs",
@@ -71137,11 +71137,12 @@
       "role": "QueryHandler",
       "path": "Modules/Statistics/Application/Queries/GetDiaryStatistics/GetDiaryStatisticsQueryHandler.cs",
       "line": 18,
-      "testReferenceCount": 3,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.DatedProfile.cs",
         "Modules/Statistics/tests/FoodDiary.Modules.Statistics.Application.Tests/DiaryStatisticsQueryTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/WriteBoundaryTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/WriteBoundaryTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []

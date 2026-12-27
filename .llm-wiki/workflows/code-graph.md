@@ -174,7 +174,9 @@ together. The profile times for these two checks overlap.
 If the worktree changes during a build, the retry enumerates Git paths again,
 including new files, documentation and project ownership inputs. Concurrent
 discovery calls on one MCP process wait for the active refresh and check the
-result against their own snapshot before requesting another build.
+result against their own snapshot before requesting another build. The gate
+protects publication only. Independent searches can finish in either order.
+Each caller checks freshness again before returning its navigation results.
 Across sessions the Node writer checks again under the shared build lock
 when MCP reports a snapshot mismatch. Reuse requires matching worktree and
 HEAD fingerprints, a complete TypeScript projection and dense search mirrors
@@ -366,7 +368,9 @@ back to the ordinary extractor unless the writer has been cancelled.
 CI, smoke groups, read-only snapshots, custom databases, unprepared runtimes
 and syntax-only rebuilds use separate processes. When graph profiling is
 enabled, `roslynMode` records `once`, `started`, `warm` or `fallback` for builds
-that actually run C# extraction.
+that actually run C# extraction. With more than 500 changed C# targets the
+syntax-only pass parses just those targets. At or below 500, semantic
+extraction still uses the referenced declarations as additional context.
 
 The public `context` facade delegates graph preparation to the resolver rather
 than eagerly forcing a full graph build. A backend request can therefore create
@@ -876,7 +880,9 @@ An exact module port lookup samples up to eight paths per group for
 implementations, external consumers, owner references and direct tests.
 Broad queries use smaller samples. With multiple sources and no explicit
 path, direct consumers of another module's interface outrank incidental
-value types from earlier matches. Exact declarations and named implementations
+value types from earlier matches. Access contracts and dispatched commands
+or queries with an indexed owner handler participate in this selection.
+Exact declarations and named implementations
 keep their priority. Compare `ownerReferenceCount` with
 `ownerReferencePaths` to see whether callers within the module were omitted.
 The reader samples implementations across module boundaries before adding
@@ -958,7 +964,10 @@ index changes can stay in the cache until commit. Full builds, recovery
 and ordinary CLI invocations keep the 64 MiB limit.
 With `LLM_WIKI_GRAPH_PROFILE_DIRECTORY` set, compare `transactionCommit`
 with `databaseOpen`, `buildSummary`, `fingerprintPublication` and
-`databaseClose` in `phasesMs`. A last close can include a checkpoint.
+`databaseClose` in `phasesMs`. The summary includes dependency reads before the
+final Git scan. The transaction commits the expected dependency fingerprint
+alongside the projection. Publication then writes the sidecar. Reuse requires
+both copies to agree. A last close can include a checkpoint.
 The optional `writer` section records the cache setting, idle checkpoint
 mode and WAL file lengths around a write. Existing WAL space may be reused.
 Do not interpret the difference in file lengths as transaction size.

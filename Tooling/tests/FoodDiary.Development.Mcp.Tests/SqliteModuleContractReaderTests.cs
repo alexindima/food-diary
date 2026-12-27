@@ -38,6 +38,61 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Theory]
+    [InlineData("EnsureUserPremiumRoleCommand")]
+    [InlineData("ReadAccountQuery")]
+    public async Task ReadAsync_BroadSearchKeepsMessageCallerAndIndexedOwnerHandler(string symbol) {
+        const string first = "Modules/Statistics/Application/GetDiaryStatisticsQueryHandler.cs";
+        const string caller = "Modules/Billing/Application/Services/BillingAccessService.cs";
+        string declaration = $"Modules/Users/Contracts/{symbol}.cs";
+        string handler = $"Modules/Users/Application/Features/{symbol}Handler.cs";
+        string test = $"Modules/Users/tests/{symbol}HandlerTests.cs";
+        for (int i = 0; i < 7; i++) {
+            string port = FormattableString.Invariant($"IProfile{i}");
+            AddEdge(first, port, [$"Modules/Users/Contracts/{port}.cs"]);
+        }
+        AddEdge(caller, symbol, [declaration]);
+        AddEdge($"Modules/Users/Infrastructure/{symbol}Handler.cs", symbol, [declaration]);
+        AddEdge("Modules/Users/Application/UnrelatedHandler.cs", symbol, [declaration]);
+        AddEdge(test, symbol + "Handler", [handler], isTest: true);
+
+        ModuleContractScope incomplete = await _reader.ReadAsync([first, caller], "current", CancellationToken.None);
+        Assert.DoesNotContain(incomplete.Links, link => string.Equals(link.Symbol, symbol, StringComparison.Ordinal));
+
+        AddEdge(handler, symbol, [declaration]);
+        ModuleContractScope result = await _reader.ReadAsync([first, caller], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links, l => string.Equals(l.Symbol, symbol, StringComparison.Ordinal));
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(8, result.MatchingContracts),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.Equal([caller], link.ConsumerPaths),
+            () => Assert.Equal(1, link.ConsumerCount),
+            () => Assert.Equal([handler], link.OwnerReferencePaths),
+            () => Assert.Equal([test], link.HandlerTestPaths),
+            () => Assert.Empty(link.TestPaths));
+    }
+
+    [Fact]
+    public async Task ReadAsync_RecognizesAccessContractsWithoutMatchingSimilarDirectories() {
+        const string port = "Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs";
+        const string symbol = "ICurrentUserAccessService";
+        const string caller = "Modules/Statistics/Application/GetDiaryStatisticsQueryHandler.cs";
+        const string local = "Modules/Users/Application/GetUserQueryHandler.cs";
+        AddEdge(caller, symbol, [port]);
+        AddEdge(local, symbol, [port]);
+        AddEdge(caller, "IUnrelatedAccess", ["Modules/Users/Access.ContractsExtra/IUnrelatedAccess.cs"]);
+        foreach (string seed in new[] { caller, port }) {
+            ModuleContractScope result = await _reader.ReadAsync([seed], "current", CancellationToken.None);
+            ModuleContractLink link = Assert.Single(result.Links);
+            Assert.Multiple(
+                () => Assert.Equal("Users", link.OwnerModule),
+                () => Assert.Equal(port, link.DeclarationPath),
+                () => Assert.Equal([caller], link.ConsumerPaths),
+                () => Assert.Equal([local], link.OwnerReferencePaths));
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task ReadAsync_BroadSearchReservesADirectPortForALaterCaller(bool sharedCaller) {
@@ -593,6 +648,22 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         AddEdge("Modules/Meals/Infrastructure/ModuleRegistration.cs", "IUserDataParticipant", [Participant]);
         AddEdge(Test, "IUserDataParticipant", [Participant], isTest: true);
         AddEdge(Provider, "IUnrelated", ["Modules/Other/Contracts/IUnrelated.cs"]);
+    }
+
+    [Fact]
+    public async Task ReadAsync_DirectMessageRanksBeforeIndirectParticipantsForSingleHandler() {
+        AddImplementationGraph();
+        const string symbol = "ReadUsageQuery";
+        const string declaration = "Modules/Meals/Contracts/ReadUsageQuery.cs";
+        const string handler = "Modules/Meals/Application/Queries/ReadUsage/ReadUsageQueryHandler.cs";
+        AddEdge(CleanupHandler, symbol, [declaration]);
+        AddEdge(handler, symbol, [declaration]);
+        ModuleContractScope result = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        Assert.Equal(2, result.Links.Count);
+        Assert.Multiple(
+            () => Assert.Equal(symbol, result.Links[0].Symbol),
+            () => Assert.Equal([handler], result.Links[0].OwnerReferencePaths),
+            () => Assert.Equal(CleanupImplementation, result.Links[1].Via!.ImplementationPath));
     }
 
     [Fact]

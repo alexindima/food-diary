@@ -165,46 +165,52 @@ public sealed class WikiQueryService(
         bool refreshAttempted = false;
         bool refreshSucceeded = false;
         if (!hasRevisionRange && contextSearch is not null && ShouldRefreshSqlContext(sqlContext)) {
-            // Each waiter reads its own query against a verified snapshot. Only the
-            // writer is shared, never the response or another caller's cancellation.
-            await _refreshGate.WaitAsync(cancellationToken);
-            try {
-                if (generation != Interlocked.Read(ref _refreshGeneration)) {
-                    fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
-                    sqlContext = await SearchSqlContextAsync(
-                        contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+            // Serialize only publication. All callers (including the writer) then
+            // validate their own Git snapshot and search independently.
+            async Task<WikiCommandResult?> PublishAndReadAsync(CancellationToken writerToken) {
+                WikiCommandResult? publication = null;
+                long queued = Stopwatch.GetTimestamp();
+                await _refreshGate.WaitAsync(writerToken);
+                try {
+                    _telemetry.RecordCommandStage("context-search", "graph-wait", Stopwatch.GetElapsedTime(queued));
+                    if (generation == Interlocked.Read(ref _refreshGeneration)) {
+                        refreshAttempted = true;
+                        publication = await RefreshGraphAsync(sqlContext, writerToken);
+                    }
+                    generation = Interlocked.Read(ref _refreshGeneration);
+                } finally {
+                    _refreshGate.Release();
                 }
-                if (ShouldRefreshSqlContext(sqlContext)) {
-                    refreshAttempted = true;
-                    WikiCommandResult publication = await RefreshGraphAsync(sqlContext, cancellationToken);
-                    fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
-                    sqlContext = await SearchSqlContextAsync(
-                        contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
-                    // A save during COMMIT or hand-off can invalidate a successful
-                    // publication. Never loop on a broken projection or active edits.
-                    if (routingStopwatch.Elapsed < TimeSpan.FromSeconds(90) &&
-                        HasNewerWorkspace(publication, sqlContext, fullSnapshot)) {
-                        await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
-                        ChangeSetSnapshot settled = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
-                        if (string.Equals(settled.Fingerprint, fullSnapshot.Fingerprint, StringComparison.Ordinal)) {
-                            using var retry = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                            retry.CancelAfter(TimeSpan.FromSeconds(30));
-                            try {
-                                await RefreshGraphAsync(sqlContext, retry.Token);
-                                fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
-                                sqlContext = await SearchSqlContextAsync(
-                                    contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
-                            } catch (OperationCanceledException) when (retry.IsCancellationRequested && !cancellationToken.IsCancellationRequested) {
-                                refreshFailureReason = $"graph-refresh-{DevelopmentMcpErrorCodes.Timeout}";
-                            }
+                fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                sqlContext = await SearchSqlContextAsync(
+                    contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+                return publication;
+            }
+
+            try {
+                WikiCommandResult? publication = await PublishAndReadAsync(cancellationToken);
+                if (!refreshAttempted && ShouldRefreshSqlContext(sqlContext)) {
+                    // Another writer published while we waited, but its projection
+                    // cannot answer this request. Compete once for the next build.
+                    publication = await PublishAndReadAsync(cancellationToken);
+                }
+                if (routingStopwatch.Elapsed < TimeSpan.FromSeconds(90) &&
+                    HasNewerWorkspace(publication, sqlContext, fullSnapshot)) {
+                    await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
+                    ChangeSetSnapshot settled = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                    if (string.Equals(settled.Fingerprint, fullSnapshot.Fingerprint, StringComparison.Ordinal)) {
+                        using var retry = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        retry.CancelAfter(TimeSpan.FromSeconds(30));
+                        try {
+                            await PublishAndReadAsync(retry.Token);
+                        } catch (OperationCanceledException) when (retry.IsCancellationRequested && !cancellationToken.IsCancellationRequested) {
+                            refreshFailureReason = $"graph-refresh-{DevelopmentMcpErrorCodes.Timeout}";
                         }
                     }
-                    refreshSucceeded = sqlContext is { Ready: true, Fresh: true };
                 }
+                refreshSucceeded = refreshAttempted && sqlContext is { Ready: true, Fresh: true };
             } catch (DevelopmentMcpException exception) {
                 refreshFailureReason = $"graph-refresh-{exception.ErrorCode}";
-            } finally {
-                _refreshGate.Release();
             }
         }
         bool useSqlContext = sqlContext is { Ready: true, Fresh: true, Candidates.Count: > 0 };

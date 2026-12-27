@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +10,7 @@ function readServerValues(text, serverName) {
     .map(([, key, value]) => [key, JSON.parse(value.trim())]));
 }
 
-export function readDevelopmentMcpConfiguration(repositoryRoot) {
+export function readDevelopmentMcpConfiguration(repositoryRoot, localNavigation = false) {
   const configPath = resolve(repositoryRoot, '.codex/config.toml');
   const text = readFileSync(configPath, 'utf8');
   const values = readServerValues(text, 'fooddiary_development');
@@ -24,7 +24,9 @@ export function readDevelopmentMcpConfiguration(repositoryRoot) {
       : statSync(configuredCwd, { throwIfNoEntry: false })?.isDirectory() !== true ? 'working-directory-not-found' : null;
     return reason ? [{ serverName, configuredCwd, reason }] : [];
   });
-  const cwd = resolve(values.cwd ?? '.');
+  // Only the explicit navigation route runs the checkout's own launcher.
+  // Diagnostics must keep probing the actual desktop configuration.
+  const cwd = localNavigation ? resolve(repositoryRoot) : resolve(values.cwd ?? '.');
   const fileIndex = values.args.indexOf('-File');
   const launcherPath = fileIndex >= 0 ? resolve(cwd, values.args[fileIndex + 1]) : null;
   return { configPath, configuredCwd: values.cwd ?? null, cwd, workingDirectoryIssues,
@@ -44,9 +46,13 @@ function readStatusPayload(status) {
   return null;
 }
 
-export async function diagnoseDevelopmentMcp(repositoryRoot, timeoutMilliseconds = 120000) {
-  const configuration = readDevelopmentMcpConfiguration(repositoryRoot);
-  if (configuration.workingDirectoryIssues.length > 0) return {
+export async function diagnoseDevelopmentMcp(repositoryRoot, timeoutMilliseconds = 120000, navigation = null) {
+  if (navigation && !navigation.query?.trim()) throw new Error('Provide a non-empty --navigate query.');
+  const configuration = readDevelopmentMcpConfiguration(repositoryRoot, Boolean(navigation));
+  if (navigation && !configuration.enabledTools.includes('get_development_context')) {
+    return { ok: false, reason: 'navigation-disabled' };
+  }
+  if (!navigation && configuration.workingDirectoryIssues.length > 0) return {
     ok: false, configuration, reason: 'invalid-working-directory', workingDirectoryIssues: configuration.workingDirectoryIssues,
     recoveryActions: ['Set an absolute cwd pointing to an existing directory for each listed enabled MCP server. Relative or omitted cwd depends on the Codex launching process, not the repository.'],
   };
@@ -93,6 +99,26 @@ export async function diagnoseDevelopmentMcp(repositoryRoot, timeoutMilliseconds
     const payload = readStatusPayload(status);
     const ok = status.isError !== true && payload?.success === true && missingTools.length === 0;
     const runtime = payload?.success === true ? payload.data : null;
+    if (navigation) {
+      // HEAD can be identical in two worktrees with different uncommitted edits.
+      // Refuse to send even the query to a server bound to a different checkout.
+      if (status.isError || !runtime?.repositoryRoot || !toolNames.includes('get_development_context')) {
+        return { ok: false, reason: 'navigation-unavailable' };
+      }
+      if (realpathSync.native(runtime.repositoryRoot) !== realpathSync.native(repositoryRoot)) {
+        return { ok: false, reason: 'worktree-mismatch' };
+      }
+      if (runtime.runningCodeIncludesWorktreeChanges !== true) return { ok: false, reason: 'stale-runtime' };
+      const result = await request('tools/call', {
+        name: 'get_development_context',
+        arguments: { query: navigation.query, intent: navigation.query, navigationOnly: true, plannedPath: navigation.plannedPath },
+        _meta: { threadId: process.env.CODEX_THREAD_ID },
+      });
+      const context = readStatusPayload(result);
+      const usable = !result.isError && context?.success === true && context.data?.navigationOnly === true &&
+        context.data.contextRetrievalSource === 'sqlite';
+      return { ok: usable, repositoryRoot: runtime.repositoryRoot, context };
+    }
     const mayMissOptionalStartupWindow = !configuration.required && configuration.optionalStartupGraceMilliseconds > 0
       && catalogReadyMilliseconds >= configuration.optionalStartupGraceMilliseconds;
     const connectionAssessment = {
@@ -135,7 +161,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const rootArgument = process.argv.indexOf('--repository-root');
   const repositoryRoot = rootArgument >= 0 ? resolve(process.argv[rootArgument + 1]) : resolve(import.meta.dirname, '../..');
   try {
-    const result = await diagnoseDevelopmentMcp(repositoryRoot);
+    const navigate = process.argv.indexOf('--navigate');
+    const planned = process.argv.indexOf('--planned-path');
+    const navigation = navigate < 0 ? null : { query: process.argv[navigate + 1],
+      plannedPath: planned < 0 ? undefined : process.argv[planned + 1] };
+    if (planned >= 0 && !navigation?.plannedPath?.trim()) throw new Error('Use --planned-path <file> with --navigate.');
+    const result = navigation
+      ? await diagnoseDevelopmentMcp(repositoryRoot, 210000, navigation)
+      : await diagnoseDevelopmentMcp(repositoryRoot);
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     if (!result.ok) process.exitCode = 1;
   } catch (error) {

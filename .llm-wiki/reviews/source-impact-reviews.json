@@ -18,8 +18,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
-          "reviewReason": "Reviewed local usefulness labels. The entrypoint and navigation remain unchanged and the query-context workflow documents the new command."
+          "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
+          "reviewReason": "The local worktree instructions still direct discovery through Development MCP with subsequent code checks. No index link or repository guide destination changed."
         },
         {
           "path": "docs/ARCHITECTURE.md",
@@ -52,10 +52,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
-      "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T02:53:03.8427183Z"
+      "reason": "The local worktree instructions still direct discovery through Development MCP with subsequent code checks. No index link or repository guide destination changed.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:46.0274865Z"
     },
     {
       "pageId": "module.frontend",
@@ -96,7 +96,7 @@
       "reason": "The frontend SDK schema from master now includes StatisticsDayHttpResponse with calorie and macronutrient goals, waterGoalMl, waterMl and waterByTimeMl. The frontend still consumes its generated API contract.",
       "baseRef": "6bccb8bd68",
       "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T05:02:28.7544940Z"
+      "reviewedAtUtc": "2026-12-27T05:02:28.754494Z"
     },
     {
       "pageId": "module.mail-services",
@@ -234,8 +234,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "ddb62d1f7b7657230f73aa69a9945efa5867bd2df163bdbac510286f6ca8dbc4",
-          "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
+          "sha256": "03c1f6c27793c6b54d171cf3f8f0b879938fc2b20eb949309c1554c51a0bb470",
+          "reviewReason": "The two additional test edges come from contract reader fixtures. The count and ordering changed while production edges, declaration ownership, and schema remain intact."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
@@ -243,10 +243,10 @@
           "reviewReason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter."
         }
       ],
-      "reason": "The merged statistics summary retains the trend and water bands contract from master. The diary query counts owner aggregates by day. Export continues to document Forbidden through the shared filter.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:19.9914414Z"
+      "reason": "The two additional test edges come from contract reader fixtures. The count and ordering changed while production edges, declaration ownership, and schema remain intact.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:47.5102179Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -370,8 +370,8 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
-          "reviewReason": "Optional pseudonymous usefulness events stay in the common Git directory. They do not alter the source of truth, compiled pages or knowledge model."
+          "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
+          "reviewReason": "Local navigation uses the existing discovery tool and preserves the authority of project guides, current code and tests in the selected worktree."
         },
         {
           "path": "docs/adr/README.md",
@@ -384,10 +384,10 @@
           "reviewReason": "Reviewed the combined EF model and generated contracts after integrating the Facebook identity migration, plus the Admin registry, tester membership, purge guard, bounded read model, atomic audit, generated SDKs and locale changes. The shared authorization attribute composes with existing roles. The new migration and capability inventories reflect these paths. The rollout guide covers the lifecycle and the PostgreSQL, HTTP and browser scenarios cover denial, rollback and revocation. No existing feature or unauthenticated flow is enrolled."
         }
       ],
-      "reason": "ADR 0069 adds a proposed weekly AI nutrition report to the index. The distinction between proposed and accepted decisions, the sources of current behavior and the architecture review triggers remain unchanged.",
+      "reason": "Local navigation uses the existing discovery tool and preserves the authority of project guides, current code and tests in the selected worktree.",
       "baseRef": "HEAD",
-      "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T03:32:27.9187988Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:42.9057141Z"
     },
     {
       "pageId": "system.quality-index",
@@ -401,14 +401,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "3b93f0ff287016ca61f8348ccae916705462a600cc3f3a3de4e893a2b80aee08",
-          "reviewReason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references."
+          "sha256": "82415fe4e4f171e1ed8e219b3571b3bc6d45e6b35f76e8fcfd4148c1ec24f759",
+          "reviewReason": "Regeneration updates complexity and test reference data for the MCP changes. The documented risk filters and distinctions between tests and product files remain applicable."
         }
       ],
-      "reason": "Combined hourly and daily water read capabilities and kept both statistics endpoint tests. Reviewed call sites and registration references.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:24.1787289Z"
+      "reason": "Regeneration updates complexity and test reference data for the MCP changes. The documented risk filters and distinctions between tests and product files remain applicable.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:41.6764041Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -454,7 +454,7 @@
       "reason": "Updated the owning guides and backend map for Users access, Admin composition, Dashboard, Dietologist, nutrition and bounded day queries.",
       "baseRef": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
       "gitHead": "b5dec1e648a9f8ed6d772698d9bf20d40bd4cb3c",
-      "reviewedAtUtc": "2026-12-27T02:53:23.9311980Z"
+      "reviewedAtUtc": "2026-12-27T02:53:23.931198Z"
     },
     {
       "pageId": "system.runtime-topology",
@@ -463,8 +463,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3395647155934696b5d43954334363413fcbbb2e7421aa954d9e29e6c3e0c4d1",
-          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
+          "sha256": "809fc9c895effd1f806c0fbb355be0afebf3e7e8ee87df7d735e6328eb8ac735",
+          "reviewReason": "Only the runtime index fingerprint changed. The launcher still binds to a single root and the hosted components and transports remain the same."
         },
         {
           "path": "docker-compose.yml",
@@ -507,10 +507,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:26.8724951Z"
+      "reason": "Only the runtime index fingerprint changed. The launcher still binds to a single root and the hosted components and transports remain the same.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:42.0458892Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -674,14 +674,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
-          "reviewReason": "The hosted SQLite writer cache and Angular candidate scores leave the production and test views, usage classification and exact backend source hash checks intact."
+          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
+          "reviewReason": "Publishing graph metadata transactionally keeps the same SQLite projection and index reader. Contract review still checks declared owners and consumers against source."
         }
       ],
-      "reason": "The hosted SQLite writer cache and Angular candidate scores leave the production and test views, usage classification and exact backend source hash checks intact.",
+      "reason": "Publishing graph metadata transactionally keeps the same SQLite projection and index reader. Contract review still checks declared owners and consumers against source.",
       "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:24.9109567Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:45.267266Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -1010,14 +1010,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
-          "reviewReason": "Named component ranking and hosted writer timing leave the adaptive workflow, execution gates, graph ownership and planning cache rules intact."
+          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
+          "reviewReason": "Waiting readers now leave the writer gate before their own snapshot checks. Existing cache scoping, cancellation, and stale result requirements remain unchanged."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "f63413c3bae30bdbaeebe0aad3b4b7dc19b7c9863b7c121cab9c3c2c6622d70d",
+          "reviewReason": "Waiting readers now leave the writer gate before their own snapshot checks. Existing cache scoping, cancellation, and stale result requirements remain unchanged."
         }
       ],
-      "reason": "Named component ranking and hosted writer timing leave the adaptive workflow, execution gates, graph ownership and planning cache rules intact.",
+      "reason": "Waiting readers now leave the writer gate before their own snapshot checks. Existing cache scoping, cancellation, and stale result requirements remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:25.2055154Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:44.7072227Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1152,8 +1157,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
-          "reviewReason": "The writer retains the same projection and the same simulated change packet inputs. Angular pair ranking affects interactive context, outside dependency closure and simulation scope."
+          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
+          "reviewReason": "The syntax extractor removes extra non-target input only when semantic analysis is already disabled. Impact traversal, limits, and ownership checks stay unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1166,10 +1171,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "The writer retains the same projection and the same simulated change packet inputs. Angular pair ranking affects interactive context, outside dependency closure and simulation scope.",
+      "reason": "The syntax extractor removes extra non-target input only when semantic analysis is already disabled. Impact traversal, limits, and ownership checks stay unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:25.5273252Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:43.7777283Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1534,8 +1539,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
-          "reviewReason": "The writer records optional phase durations and WAL lengths. Sensitive-data classification, scoped privacy queries and record selection remain unchanged."
+          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
+          "reviewReason": "Diagnostic search uses indexed tokens and keeps SQL parameters separate. It does not persist log messages, prompts or paths in usage counters."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1543,10 +1548,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Profile, current user authorization and impersonation checks remain intact. No retention or new external transmission is introduced.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:35.2199383Z"
+      "reason": "Diagnostic search uses indexed tokens and keeps SQL parameters separate. It does not persist log messages, prompts or paths in usage counters.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:42.5867882Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1752,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3395647155934696b5d43954334363413fcbbb2e7421aa954d9e29e6c3e0c4d1",
-          "reviewReason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes."
+          "sha256": "809fc9c895effd1f806c0fbb355be0afebf3e7e8ee87df7d735e6328eb8ac735",
+          "reviewReason": "The generated runtime topology has a fresh dependency fingerprint with no new services, ownership transitions or deployment dependencies."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1766,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:39.6237186Z"
+      "reason": "The generated runtime topology has a fresh dependency fingerprint with no new services, ownership transitions or deployment dependencies.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:44.2865836Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1778,8 +1783,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "eb1d73953b8ca08033792c052a4185e11a38d02ca7d242091e7e36ff716cfbd5",
-          "reviewReason": "API wrapper and query handler ranking for mixed requests does not modify security review scoping, ambiguity handling, snapshot integrity checks or outbound evidence collection."
+          "sha256": "1f1471e6cd8a0c8a18daf3bd4a57cf8b50f5743459b5e945b7cb0c4479287d63",
+          "reviewReason": "The adjusted administrative account list terminology is limited to a co-occurrence of administrator, user and accounts. Scoping the recipe and meal calculation role to application sources does not change security review scope, access checks or data exposure."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1797,10 +1802,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "API wrapper and query handler ranking for mixed requests does not modify security review scoping, ambiguity handling, snapshot integrity checks or outbound evidence collection.",
+      "reason": "The adjusted administrative account list terminology is limited to a co-occurrence of administrator, user and accounts. Scoping the recipe and meal calculation role to application sources does not change security review scope, access checks or data exposure.",
       "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:44:26.8047481Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:50:50.7876150Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2050,14 +2055,14 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
-          "reviewReason": "The optional label after a verified discovery does not change any approval, evidence or change-policy gate."
+          "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
+          "reviewReason": "The checkout selection advice does not change change classifications, architecture obligations, or the canonical ranking tests."
         }
       ],
-      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:33.0199748Z"
+      "reason": "The checkout selection advice does not change change classifications, architecture obligations, or the canonical ranking tests.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:46.3853598Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2154,29 +2159,39 @@
         },
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "eb1d73953b8ca08033792c052a4185e11a38d02ca7d242091e7e36ff716cfbd5",
-          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+          "sha256": "1f1471e6cd8a0c8a18daf3bd4a57cf8b50f5743459b5e945b7cb0c4479287d63",
+          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
-          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
+          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "e532cbfe81a1de50c2724667d4b3859940708b0ca7f493a9667e9cba57a2fc66",
-          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+          "sha256": "500abfaa881f324888732b166c0311f9ec669b6a2eff51b1e9640ca1426fb4d1",
+          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
+          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "ed3919a799a8e5e5c22f5e538041b03768c59d8d357cf604ff408129dfc1c3ca",
-          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+          "sha256": "b5f8fc25a2013c80ff2662282e1ebda55c5da2215bf064111367a080fa4d2f85",
+          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "f63413c3bae30bdbaeebe0aad3b4b7dc19b7c9863b7c121cab9c3c2c6622d70d",
+          "reviewReason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds."
         }
       ],
-      "reason": "The merged catalog retains ADR 0069 and the weekly report plan from master along with the Users access contract guide and module ownership changes.",
-      "baseRef": "fcd0b85c6c",
-      "gitHead": "fcd0b85c6c0fbeb9d100511741f74b93ee20d6d8",
-      "reviewedAtUtc": "2026-12-27T04:59:37.8230068Z"
+      "reason": "Admin now owns the paged user list. The existing plural administrator query expands to admin, users and page and reaches GetAdminUsersQueryHandler. The meal snapshot role now targets application calculations and avoids promoting an infrastructure statistics reader. Probe 2 and recipe-en keep their original questions and thresholds.",
+      "baseRef": "HEAD",
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:50:50.3278373Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2190,14 +2205,14 @@
         },
         {
           "path": "AGENTS.md",
-          "sha256": "c7a19f5c3abc19e781d335511a12f21ce579282511b52faf3d1d4673afbcbe86",
-          "reviewReason": "The optional local usefulness record does not affect what a diff review must prove or which findings must be reported."
+          "sha256": "54e01ea8d9f18e35460d5b5b1025fe46234bb90091791badb2629cded32be5aa",
+          "reviewReason": "Targeted follow-ups for truncated contract links retain the existing diff review scope and the requirement for direct verification."
         }
       ],
-      "reason": "The optional local usefulness record does not affect what a diff review must prove or which findings must be reported.",
+      "reason": "Targeted follow-ups for truncated contract links retain the existing diff review scope and the requirement for direct verification.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:06:22.0814648Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:43.3944489Z"
     },
     {
       "pageId": "workflow.self-maintenance",
@@ -2231,14 +2246,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
-          "reviewReason": "Connection-local cache limits and writer timing preserve the projection layout, checksum, ownership reconciliation, transactional repair and rollback procedures."
+          "sha256": "5983f37c9e4acfd0ff18d5fc4b2b6bfc3c240bdc66a9b901d4d0c5a2ebba9869",
+          "reviewReason": "The graph dependency receipt now commits with the graph and reuse still requires the sidecar. The default standalone MCP probe and its interpretation remain unchanged."
         }
       ],
-      "reason": "Connection-local cache limits and writer timing preserve the projection layout, checksum, ownership reconciliation, transactional repair and rollback procedures.",
+      "reason": "The graph dependency receipt now commits with the graph and reuse still requires the sidecar. The default standalone MCP probe and its interpretation remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
-      "reviewedAtUtc": "2026-12-27T01:37:27.4163101Z"
+      "gitHead": "365f6806775f260e1ee093dbdf5882df87f5b47e",
+      "reviewedAtUtc": "2026-12-27T11:34:45.8399386Z"
     }
   ]
 }

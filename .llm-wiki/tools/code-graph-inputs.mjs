@@ -112,6 +112,17 @@ export async function buildStableSnapshot(build, snapshot, signal) {
   }
 }
 
+export function csharpExtractionRequest(database, candidates, exists) {
+  const paths = candidates.map(item => item.path);
+  // Roslyn parses every context file even in syntax-only mode. In that mode
+  // it visits each target in isolation, so other syntax trees are never read.
+  if (paths.length > 500) return { paths, contextPaths: paths, semantic: false };
+  const identifiers = [...new Set(candidates.flatMap(item => [...item.text.matchAll(/\b[A-Za-z_]\w{2,}\b/g)].map(match => match[0])))];
+  const declarations = selectCSharpContextPaths(database, identifiers, candidates);
+  const contextPaths = [...new Set([...paths, ...declarations])].filter(exists);
+  return { paths, contextPaths, semantic: true };
+}
+
 export function selectCSharpContextPaths(database, identifiers, candidates = []) {
   const paths = new Set();
   const methodPaths = new Set();

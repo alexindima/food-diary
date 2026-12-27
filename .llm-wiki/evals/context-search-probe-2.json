@@ -54,7 +54,7 @@
       "id": "user-administration-reader-probe-2",
       "query": "read administrator views of user accounts",
       "changeType": "Backend",
-      "expectedPaths": ["Modules/Users/Application/Queries/GetUsersForAdministration/GetUsersForAdministrationQueryHandler.cs"]
+      "expectedPaths": ["Modules/Admin/Application/Queries/GetAdminUsers/GetAdminUsersQueryHandler.cs"]
     },
     {
       "id": "achievement-reconciliation-handler-probe-2",
