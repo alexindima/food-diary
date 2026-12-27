@@ -846,6 +846,13 @@ public sealed class SqliteContextSearchReader {
             string.Equals(changeType, "Frontend", StringComparison.OrdinalIgnoreCase)) &&
             !backendIntent && !requestsGuidance && !wikiIntent;
         bool template = terms.Overlaps(["template", "html"]);
+        HashSet<string> componentNames = [with(
+            directTerms.Where(term => term.Length > "component".Length && term.EndsWith("component", StringComparison.Ordinal)),
+            StringComparer.OrdinalIgnoreCase)];
+        bool pairComponents = componentNames.Count > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
+            !directTerms.Overlaps(["spec", "scss", "css", "styles"]);
+        HashSet<string> namedComponents = [with(StringComparer.Ordinal)];
+        HashSet<string> relatedDialogs = [with(StringComparer.Ordinal)];
         bool routeTest = explicitlyRequestsTest && terms.Overlaps(["app", "angular", "frontend"]) &&
             terms.Overlaps(["route", "routes", "routing"]);
         HashSet<string> subjectTerms = [with(directTerms, StringComparer.Ordinal)];
@@ -869,6 +876,19 @@ public sealed class SqliteContextSearchReader {
         foreach (RawCandidate candidate in candidates) {
             string path = NormalizePath(candidate.Path).ToLowerInvariant();
             lexicalPathRanks.TryAdd(path, lexicalPathRanks.Count);
+            // Only declarations identify a template owner. Later lines contain references.
+            if (componentNames.Count > 0 && candidate.RecordType is "code" &&
+                path.EndsWith(".ts", StringComparison.Ordinal) && !path.EndsWith(".spec.ts", StringComparison.Ordinal)) {
+                foreach (string name in candidate.Title.Split('\n', 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) {
+                    if (!name.EndsWith("Component", StringComparison.Ordinal)) { continue; }
+                    if (componentNames.Contains(name)) {
+                        namedComponents.Add(path);
+                    } else if (name.EndsWith("DialogComponent", StringComparison.Ordinal) &&
+                        componentNames.Contains(name[..^"DialogComponent".Length] + "DrawerComponent")) {
+                        relatedDialogs.Add(path);
+                    }
+                }
+            }
         }
         for (int index = 0; index < candidates.Count; index++) {
             RawCandidate candidate = candidates[index];
@@ -937,11 +957,21 @@ public sealed class SqliteContextSearchReader {
                     bool view = stemWords[^1] is "card" or "page" or "form" or "component";
                     bool translated = !spec && (template || (view && stemWords.Length >= 3));
                     bool complete = translated ? stemWords.All(terms.Contains) : stemWords.All(directTerms.Contains);
+                    string source = pairComponents && normalizedPath.EndsWith(".html", StringComparison.Ordinal)
+                        ? Path.ChangeExtension(normalizedPath, ".ts") : normalizedPath;
+                    bool relatedDialog = namedComponents.Count == 0 && relatedDialogs.Contains(source);
                     if (spec && (sourceNames.Contains(fileName) ||
                         (explicitlyRequestsTest && !browserSpec && stemWords.Length > 1 && complete) ||
                         (routeTest && stemName.EndsWith(".routes.integration", StringComparison.Ordinal) && (terms.Contains("integration") || complete)))) {
                         score += 700;
                         reasons.Add("named frontend test");
+                    } else if (pairComponents && !isTest && normalizedPath.EndsWith(".html", StringComparison.Ordinal) &&
+                        (namedComponents.Contains(source) || relatedDialog)) {
+                        score += template ? 1200 : 250;
+                        reasons.Add(relatedDialog ? "related dialog template" : "named component template");
+                    } else if (pairComponents && !isTest && relatedDialog) {
+                        score += 500;
+                        reasons.Add("related dialog source");
                     } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
                         ((template && normalizedPath.EndsWith(".html", StringComparison.Ordinal)) ||
                          (!template && view && stemWords.Length > 1 && normalizedPath.EndsWith(".ts", StringComparison.Ordinal) &&
@@ -951,8 +981,7 @@ public sealed class SqliteContextSearchReader {
                     }
                 }
                 if (normalizedPath.EndsWith(".ts", StringComparison.Ordinal) && !isTest && !browserSpec) {
-                    if (sourceNames.Contains(fileName) || candidate.Title.Split('\n')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                        .Any(name => name.EndsWith("Component", StringComparison.Ordinal) && sourceNames.Contains(name))) {
+                    if (sourceNames.Contains(fileName) || namedComponents.Contains(normalizedPath)) {
                         score += 700;
                         reasons.Add("named TypeScript source");
                     } else if (angularView && normalizedPath.Contains("/components/", StringComparison.Ordinal)) {

@@ -119,10 +119,11 @@ public sealed record DevelopmentContext(
             return contracts;
         }
 
-        ModuleContractLink[] direct = [.. contracts.Links.Where(link =>
-            string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal))];
-        return direct.Length > 0 && direct.Length < contracts.Links.Count
-            ? contracts with { Links = direct, Truncated = true, CompactOmittedLinks = contracts.Links.Count - direct.Length }
+        ModuleContractLink[] focused = [.. contracts.Links.Where(link =>
+            string.Equals(link.DeclarationPath, first.Path, StringComparison.Ordinal) ||
+            string.Equals(link.Via?.DeclarationPath, first.Path, StringComparison.Ordinal))];
+        return focused.Length > 0 && focused.Length < contracts.Links.Count
+            ? contracts with { Links = focused, Truncated = true, CompactOmittedLinks = contracts.Links.Count - focused.Length }
             : contracts;
     }
 }

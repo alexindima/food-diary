@@ -157,12 +157,21 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('files','typed_edges','symbols');";
         bool hasTypes = await command.ExecuteScalarAsync(cancellationToken) is 3L;
         if (hasTypes) {
+            // A focused interface can start the same one-hop lookup as a
+            // handler. An internal Application port is only a starting point,
+            // never a cross-module contract in its own right.
+            if (seeds.Length == 1 && seeds[0].StartsWith("Modules/", StringComparison.Ordinal) &&
+                candidates.TryGetValue(Path.GetFileNameWithoutExtension(seeds[0]), out Candidate? entry) &&
+                entry.IsPort && !entry.Conflicting && string.Equals(entry.Declaration, seeds[0], StringComparison.Ordinal) &&
+                (entry.Owner is not null || string.Equals(seeds[0].Split('/')[2], "Application", StringComparison.Ordinal))) {
+                entry.Origins.Add(seeds[0]);
+            }
             await ReadImplementationsAsync(command, candidates.Values, cancellationToken);
             // Follow at most one hop through the contract owner's implementation.
             // Registrations and other references are not implementation evidence.
             ModuleContractBridge[] bridges = [.. candidates.Values
                 .Where(c => !c.Conflicting && c.IsPort && c.Origins.Count != 0 && c.Implementations.Count == 1 &&
-                    string.Equals(Area(c.Implementations.Min!), c.Owner, StringComparison.Ordinal) &&
+                    string.Equals(Area(c.Implementations.Min!), c.Owner ?? Area(c.Declaration), StringComparison.Ordinal) &&
                     c.Origins.Any(path => !string.Equals(path, c.Implementations.Min, StringComparison.Ordinal)))
                 .Select(c => new ModuleContractBridge(seeds.First(path => c.Origins.Contains(path) &&
                     !string.Equals(path, c.Implementations.Min, StringComparison.Ordinal)), c.Symbol, c.Declaration, c.Implementations.Min!))
@@ -188,13 +197,14 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             }
         }
 
+        bool DirectPort(Candidate c) => explicitSource is null && seeds.Length > 1 &&
+            c.IsPort && !c.Shared && c.Via is null && seeds.Any(c.Consumers.ContainsKey);
         Candidate[] matches = [.. candidates.Values.Where(c => c.Relevant(seeds))
             .OrderByDescending(c => seeds.Contains(c.Declaration, StringComparer.Ordinal))
             .ThenByDescending(c => c.NamedReference)
             // An earlier search hit may reference enough value types to crowd
             // direct calls across modules out of the bounded contract list.
-            .ThenByDescending(c => explicitSource is null && seeds.Length > 1 &&
-                c.IsPort && !c.Shared && c.Via is null && seeds.Any(c.Consumers.ContainsKey))
+            .ThenByDescending(DirectPort)
             .ThenBy(c => Array.FindIndex(seeds, path => string.Equals(path, c.Declaration, StringComparison.Ordinal) ||
                 c.Consumers.ContainsKey(path) || c.OwnerReferences.Contains(path) || c.Origins.Contains(path) ||
                 string.Equals(c.Via?.SourcePath, path, StringComparison.Ordinal)))
@@ -203,14 +213,25 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
             .ThenBy(c => c.Consumers.Count)
             .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
         truncated |= matches.Length > LinkLimit;
+        if (matches.Length > LinkLimit && seeds.Length > 1 && explicitSource is null) {
+            // Keep declarations and named implementations first. Give each
+            // remaining seed a direct port before filling from the same caller.
+            IEnumerable<Candidate> priority = matches.Where(c =>
+                seeds.Contains(c.Declaration, StringComparer.Ordinal) || c.NamedReference);
+            IEnumerable<Candidate> ports = seeds.Select(seed =>
+                matches.FirstOrDefault(c => DirectPort(c) && c.Consumers.ContainsKey(seed))).OfType<Candidate>();
+            matches = [.. priority.Concat(ports).Concat(matches).Distinct()];
+        }
         List<ModuleContractLink> links = [];
         HashSet<string> sampledTests = [with(StringComparer.Ordinal)];
+        HashSet<string> sampledConsumers = [with(StringComparer.Ordinal)];
         foreach (Candidate candidate in matches.Take(LinkLimit)) {
             cancellationToken.ThrowIfCancellationRequested();
             bool focused = !candidate.Shared && seeds.Length == 1 &&
                 string.Equals(seeds[0], candidate.Declaration, StringComparison.Ordinal);
             int limit = focused && candidate.IsPort ? FocusedPathLimit : ConsumerLimit;
-            string[] consumers = SelectConsumers(candidate, seeds, limit);
+            string[] consumers = SelectConsumers(candidate, seeds, limit, sampledConsumers);
+            sampledConsumers.UnionWith(consumers);
             string[] areas = [.. consumers.Select(path => candidate.Consumers[path]).Distinct(StringComparer.Ordinal)];
             string[] allAreas = [.. areas.Concat(candidate.Consumers.Values.Order(StringComparer.Ordinal)).Distinct(StringComparer.Ordinal)];
             // A single declaration has ten test slots. Commands and DTOs can
@@ -368,7 +389,7 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
 
     private static async Task ReadImplementationsAsync(
         SqliteCommand command, IEnumerable<Candidate> candidates, CancellationToken cancellationToken) {
-        var ports = candidates.Where(c => c.IsPort && c.Owner is not null && !c.Conflicting)
+        var ports = candidates.Where(c => c.IsPort && (c.Owner is not null || c.Origins.Count > 0) && !c.Conflicting)
             .ToDictionary(c => c.Symbol, StringComparer.Ordinal);
         if (ports.Count == 0) { return; }
         command.Parameters.Clear();
@@ -443,9 +464,13 @@ internal sealed class SqliteModuleContractReader(string repositoryRoot, string? 
         }
     }
 
-    private static string[] SelectConsumers(Candidate candidate, string[] seeds, int limit) {
+    private static string[] SelectConsumers(Candidate candidate, string[] seeds, int limit, HashSet<string> sampled) {
         Dictionary<string, string> consumers = candidate.Consumers;
-        string[] ordered = [.. consumers.Keys.OrderByDescending(candidate.Implementations.Contains).ThenBy(path => path, StringComparer.Ordinal)];
+        string[] ordered = [.. consumers.Keys.OrderByDescending(candidate.Implementations.Contains)
+            .ThenBy(path => path.EndsWith("Registration.cs", StringComparison.Ordinal) ||
+                path.EndsWith("/DependencyInjection.cs", StringComparison.Ordinal))
+            .ThenBy(sampled.Contains)
+            .ThenBy(path => path, StringComparer.Ordinal)];
         HashSet<string> seen = [with(StringComparer.Ordinal)];
         List<string> selected = [.. seeds.Where(consumers.ContainsKey).Take(limit)];
         foreach (string seed in selected) { seen.Add(consumers[seed]); }

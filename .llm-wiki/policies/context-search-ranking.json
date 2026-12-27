@@ -3386,6 +3386,37 @@
       "excludeTests": true
     },
     {
+      "id": "client-request-api-service",
+      "queryTerms": ["frontend", "request", "api", "handler"],
+      "minimumMatches": 3,
+      "excludedQueryTerms": ["sdk", "generated", "test"],
+      "minimumQueryIdentityMatches": 1,
+      "score": 450,
+      "identityScope": "file",
+      "affinityDirectOnly": false,
+      "changeTypes": ["Any"],
+      "recordTypes": ["code"],
+      "pathPrefixes": ["FoodDiary.Web.Client/src/app/shared/api/"],
+      "excludedPathPrefixes": ["FoodDiary.Web.Client/src/app/shared/api/sdk/"],
+      "pathSuffixes": [".service.ts"],
+      "excludeTests": true
+    },
+    {
+      "id": "client-request-query-handler",
+      "queryTerms": ["frontend", "request", "handler"],
+      "minimumMatches": 3,
+      "excludedQueryTerms": ["test"],
+      "minimumQueryIdentityMatches": 3,
+      "score": 400,
+      "identityScope": "file",
+      "affinityDirectOnly": false,
+      "changeTypes": ["Any"],
+      "recordTypes": ["code"],
+      "pathPrefixes": ["Modules/"],
+      "pathSuffixes": ["QueryHandler.cs"],
+      "excludeTests": true
+    },
+    {
       "id": "frontend-shared-api-service-role",
       "queryTerms": ["frontend", "api", "method", "service"],
       "minimumMatches": 3,
@@ -3488,23 +3519,6 @@
       "pathSuffixes": ["Mappings.cs"],
       "excludedQueryTerms": ["extension"],
       "excludeTests": true
-    },
-    {
-      "id": "s3-storage-behavior-test-role",
-      "queryTerms": ["test", "s3", "image", "storage", "behavior", "confirm"],
-      "minimumMatches": 3,
-      "candidateTerms": ["s3", "image", "storage", "tests"],
-      "minimumCandidateMatches": 3,
-      "minimumQueryIdentityMatches": 3,
-      "score": 820,
-      "scorePerQueryIdentityMatch": 100,
-      "maximumQueryIdentityScore": 500,
-      "identityScope": "file",
-      "affinityDirectOnly": false,
-      "changeTypes": ["Tests"],
-      "recordTypes": ["code"],
-      "pathPrefixes": ["Platform/tests/FoodDiary.Infrastructure.Tests/"],
-      "pathSuffixes": ["Tests.cs"]
     },
     {
       "id": "user-object-cleanup-service-role",
@@ -4269,21 +4283,6 @@
       "recordTypes": ["code"],
       "pathPrefixes": [".llm-wiki/tools/"],
       "pathSuffixes": [".ps1"]
-    },
-    {
-      "id": "weekly-goal-reminder-processor-role",
-      "queryTerms": ["send", "weekly", "goal", "reminder", "progress", "behind"],
-      "minimumMatches": 4,
-      "candidateTerms": ["weekly", "goal", "reminder", "processor"],
-      "minimumCandidateMatches": 3,
-      "minimumQueryIdentityMatches": 3,
-      "score": 1100,
-      "identityScope": "file",
-      "affinityDirectOnly": false,
-      "changeTypes": ["Backend"],
-      "recordTypes": ["code"],
-      "pathSuffixes": ["Processor.cs"],
-      "excludeTests": true
     },
     {
       "id": "start-fasting-command-handler-role",

@@ -63,14 +63,14 @@
       "expectedLayers": [],
       "expectedPaths": [
         "Modules/Meals/Contracts/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQuery.cs",
-        "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
+        "Modules/Gamification/Application/Services/AchievementMetricCollector.cs",
         "Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs",
         "Modules/Meals/Application/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQueryHandler.cs"
       ],
       "requiredContract": {
         "declarationPath": "Modules/Meals/Contracts/Queries/ReadDistinctMealDates/ReadDistinctMealDatesQuery.cs",
         "consumerPaths": [
-          "Modules/Gamification/Application/Commands/ReconcileAchievements/ReconcileAchievementsCommandHandler.cs",
+          "Modules/Gamification/Application/Services/AchievementMetricCollector.cs",
           "Modules/WeeklyGoals/Application/Common/WeeklyGoalProgressReader.cs"
         ]
       }
@@ -118,11 +118,11 @@
       "plannedPath": null,
       "expectedLayers": [],
       "expectedPaths": [
-        "Modules/Recipes/Contracts/Common/IRecipeLookupService.cs",
+        "Modules/Recipes/Contracts/Common/IRecipeNutritionReadService.cs",
         "Modules/Meals/Application/Services/MealNutritionService.cs"
       ],
       "requiredContract": {
-        "declarationPath": "Modules/Recipes/Contracts/Common/IRecipeLookupService.cs",
+        "declarationPath": "Modules/Recipes/Contracts/Common/IRecipeNutritionReadService.cs",
         "consumerPaths": [
           "Modules/Meals/Application/Services/MealNutritionService.cs"
         ]
@@ -169,11 +169,11 @@
       "plannedPath": null,
       "expectedLayers": [],
       "expectedPaths": [
-        "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
+        "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs",
         "Modules/Meals/Application/Services/MealNutritionCalculator.cs"
       ],
       "requiredContract": {
-        "declarationPath": "Modules/Products/Contracts/Models/ProductOverviewReadItem.cs",
+        "declarationPath": "Modules/Products/Contracts/Models/ProductNutritionSnapshot.cs",
         "consumerPaths": [
           "Modules/Meals/Application/Services/MealNutritionCalculator.cs"
         ]

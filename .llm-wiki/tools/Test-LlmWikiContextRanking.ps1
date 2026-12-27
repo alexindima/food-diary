@@ -109,7 +109,19 @@ $workflowOwners = @('.llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1', '.llm-wik
 $weeklyCalculator = 'Modules/WeeklyCheckIn/Application/Services/WeeklyCheckInCalculator.cs'
 $weeklyTests = 'Modules/WeeklyCheckIn/tests/FoodDiary.Modules.WeeklyCheckIn.Application.Tests/WeeklyCheckInCalculatorTests.cs'
 $authView = 'FoodDiary.Web.Client/src/app/features/auth/components/auth'
+$cycleEditor = 'FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog'
+$cyclePage = 'FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page'
 $ownerCases = @(
+    @{ query = 'Найди клиентский запрос экспорта дневника и серверный обработчик этого экспорта.'; paths = @(
+        'FoodDiary.Web.Client/src/app/shared/api/export.service.ts',
+        'Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs'
+    ); maxRank = 2 },
+    @{ query = 'CycleDayEditorDialogComponent'; paths = @("$cycleEditor.ts"); maxRank = 1 },
+    @{ query = 'Где шаблон «CycleDayEditorDialogComponent»?'; paths = @("$cycleEditor.html"); maxRank = 1 },
+    @{ query = 'CycleDayEditorDrawerComponent template'; paths = @("$cycleEditor.html"); maxRank = 1 },
+    @{ query = 'CycleTrackingPageComponent openJournal cycle-period-entry cycle-day-editor-dialog fd-ui-dialog'; paths = @(
+        "$cyclePage.ts", "$cyclePage.html", "$cycleEditor.ts", "$cycleEditor.html"
+    ); maxRank = 4 },
     @{ query = 'render weight history chart in Angular'; paths = @('FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts'); maxRank = 1 },
     @{ query = 'client smoke test'; paths = @('FoodDiary.Web.Client/e2e/client-smoke/client-smoke.spec.ts'); maxRank = 1 },
     @{ query = 'интеграционные тесты маршрутов Angular'; paths = @('FoodDiary.Web.Client/src/app/app.routes.integration.spec.ts'); maxRank = 1 },

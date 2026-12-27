@@ -36,6 +36,7 @@ if (contextSearchRanking.schemaVersion !== 1) throw new Error(`Unsupported conte
 const graphProfileDirectory = process.env.LLM_WIKI_GRAPH_PROFILE_DIRECTORY;
 const graphProfileStarted = performance.now();
 const graphPhaseMs = {};
+let writerProfile;
 let roslynMode;
 function recordGraphPhase(name, started) {
   if (graphProfileDirectory) graphPhaseMs[name] = (graphPhaseMs[name] ?? 0) + performance.now() - started;
@@ -1322,11 +1323,17 @@ function previousFiles(database) {
 
 async function build(database, force = false, skipTypeScript = false, reuseCurrent = false) {
   const started = performance.now();
-  // Bound this writer connection's on-demand page cache. Full projection and
-  // recovery writes otherwise churn SQLite's default ~2 MiB cache repeatedly.
-  const writeCacheKiB = Number(options['write-cache-kib'] ?? 65536);
-  if (!Number.isInteger(writeCacheKiB) || writeCacheKiB < 2048 || writeCacheKiB > 65536) {
-    throw new Error('Graph write cache must be an integer from 2048 to 65536 KiB.');
+  const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
+  if (storedParserVersion !== parserVersion) force = true;
+  const idleCheckpoint = reuseCurrent && !force && !skipTypeScript &&
+    databasePath === defaultDatabasePath && process.env.FOODDIARY_MCP_IDLE_CHECKPOINT === '1';
+  // A regenerated contract catalogue can dirty over 90 MiB in one refresh.
+  // Keep those pages in the hosted writer's on-demand cache until COMMIT.
+  // CLI, recovery and full builds retain their smaller connection-local cap.
+  const maxCacheKiB = idleCheckpoint ? 196608 : 65536;
+  const writeCacheKiB = Number(options['write-cache-kib'] ?? maxCacheKiB);
+  if (!Number.isInteger(writeCacheKiB) || writeCacheKiB < 2048 || writeCacheKiB > maxCacheKiB) {
+    throw new Error(`Graph write cache must be an integer from 2048 to ${maxCacheKiB} KiB.`);
   }
   database.exec(`PRAGMA cache_size = -${writeCacheKiB}`);
   // Let SQLite map up to 512 MiB of the local graph for read-heavy scans,
@@ -1334,8 +1341,6 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   database.exec('PRAGMA mmap_size = 536870912');
   // A retry after rollback must include paths added or moved since the first inventory.
   repositoryPathsCache = undefined;
-  const storedParserVersion = database.prepare("SELECT value FROM metadata WHERE key='parser_version'").get()?.value;
-  if (storedParserVersion !== parserVersion) force = true;
   const early = inventoryThreads(database.prepare('SELECT COUNT(*) count FROM files').get().count, force) > 0;
   const list = () => readGit(['-C', repositoryRoot, 'ls-files', '-z', '--cached']);
   const [startingChangeSet, speculative, existing] = await joinGraphTasks(
@@ -1351,9 +1356,12 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
   // durable commits now, then let the host checkpoint outside the lookup.
   // SQLite still checkpoints on last close and at ~256 MiB (4 KiB pages)
   // if the host exits, the worker fails or writes outrun it.
-  const idleCheckpoint = reuseCurrent && !force && !skipTypeScript &&
-    databasePath === defaultDatabasePath && process.env.FOODDIARY_MCP_IDLE_CHECKPOINT === '1';
   if (idleCheckpoint) database.exec('PRAGMA synchronous = FULL; PRAGMA wal_autocheckpoint = 65536');
+  if (graphProfileDirectory) {
+    // File length is a high-water mark. SQLite may reuse existing WAL frames.
+    writerProfile = { idleCheckpoint, writeCacheKiB,
+      walFileBytesBefore: statSync(databasePath + '-wal', { throwIfNoEntry: false })?.size ?? 0 };
+  }
   let phaseStarted = performance.now();
   // Only the tracked block can be prefetched. Untracked paths and generated
   // input contents must reflect the completed worktree snapshot.
@@ -1483,7 +1491,8 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
     }
     throw error;
   }
-  return {
+  phaseStarted = performance.now();
+  const result = {
     action: 'build',
     databasePath: database.filename ?? defaultDatabasePath,
     files: knownPaths.size,
@@ -1505,6 +1514,8 @@ async function build(database, force = false, skipTypeScript = false, reuseCurre
       ? { checkpointRequested: true } : {}),
     durationMs: Math.round((performance.now() - started) * 100) / 100,
   };
+  recordGraphPhase('buildSummary', phaseStarted);
+  return result;
 }
 
 function buildPlan(database, force = false) {
@@ -2882,6 +2893,11 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   const frontendFiles = ['any', 'tests', 'frontend'].includes(changeType) &&
     !backendIntent && !requestsGuidance && !wikiIntent;
   const template = boostTerms.includes('template') || boostTerms.includes('html');
+  const componentNames = new Set(directTerms.filter(term => term.length > 'component'.length && term.endsWith('component')));
+  const pairComponents = componentNames.size > 0 && frontendFiles && !explicitlyRequestsTest && !browserSpec &&
+    !directTerms.some(term => ['spec', 'scss', 'css', 'styles'].includes(term));
+  const namedComponents = new Set();
+  const relatedDialogs = new Set();
   const routeTest = explicitlyRequestsTest && boostTerms.some(term => ['app', 'angular', 'frontend'].includes(term)) &&
     boostTerms.some(term => ['route', 'routes', 'routing'].includes(term));
   const subjectTerms = new Set([...directTerms, ...directTerms.filter(term => term.endsWith('s')).flatMap(term => directTermVariants.get(term))]);
@@ -2897,6 +2913,18 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   for (const item of candidates) {
     const path = String(item.path).replaceAll('\\', '/').toLowerCase();
     if (!lexicalPathRanks.has(path)) lexicalPathRanks.set(path, lexicalPathRanks.size);
+    // Only the declaration line identifies the component. References in later lines
+    // must not make a consumer's template look like the component's own template.
+    if (componentNames.size && item.recordType === 'code' && path.endsWith('.ts') && !path.endsWith('.spec.ts')) {
+      for (const name of String(item.title).split('\n', 1)[0].split(/\s+/)) {
+        if (!name.endsWith('Component')) continue;
+        if (componentNames.has(name.toLowerCase())) namedComponents.add(path);
+        else if (name.endsWith('DialogComponent') &&
+                 componentNames.has(name.slice(0, -'DialogComponent'.length).toLowerCase() + 'drawercomponent')) {
+          relatedDialogs.add(path);
+        }
+      }
+    }
   }
   const ranked = candidates.map((item) => {
     const path = String(item.path ?? '').replaceAll('\\', '/');
@@ -2955,11 +2983,20 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         const view = ['card', 'page', 'form', 'component'].includes(words.at(-1));
         const translated = !spec && (template || (view && words.length >= 3));
         const complete = words.every(word => (translated ? boostTerms : directTerms).includes(word));
+        const source = pairComponents && normalizedPath.endsWith('.html') ? normalizedPath.slice(0, -5) + '.ts' : normalizedPath;
+        const relatedDialog = !namedComponents.size && relatedDialogs.has(source);
         if (spec && (sourceNames.has(fileName.toLowerCase()) ||
             (explicitlyRequestsTest && !browserSpec && words.length > 1 && complete) ||
             (routeTest && stem.endsWith('.routes.integration') && (boostTerms.includes('integration') || complete)))) {
           score += 700;
           reasons.push('named frontend test');
+        } else if (pairComponents && !isTest && normalizedPath.endsWith('.html') &&
+                   (namedComponents.has(source) || relatedDialog)) {
+          score += template ? 1200 : 250;
+          reasons.push(relatedDialog ? 'related dialog template' : 'named component template');
+        } else if (pairComponents && !isTest && relatedDialog) {
+          score += 500;
+          reasons.push('related dialog source');
         } else if (!isTest && !explicitlyRequestsTest && !browserSpec && complete &&
             ((template && normalizedPath.endsWith('.html')) ||
              (!template && view && words.length > 1 && normalizedPath.endsWith('.ts') &&
@@ -2969,8 +3006,7 @@ function searchContext(database, query, limit, filters = {}, batchState) {
         }
       }
       if (normalizedPath.endsWith('.ts') && !isTest && !browserSpec) {
-        const explicit = sourceNames.has(fileName.toLowerCase()) ||
-          String(item.title).split('\n')[0].split(/\s+/).some(name => name.endsWith('Component') && sourceNames.has(name.toLowerCase()));
+        const explicit = sourceNames.has(fileName.toLowerCase()) || namedComponents.has(normalizedPath);
         if (explicit) {
           score += 700;
           reasons.push('named TypeScript source');
@@ -3507,7 +3543,9 @@ try {
   let result;
   if (action === 'build') {
     result = await withBuildLock(async () => {
+      const openStarted = performance.now();
       let opened = openDatabaseForBuild(databasePath);
+      recordGraphPhase('databaseOpen', openStarted);
       database = opened.database;
       try {
         const completeBuild = async () => {
@@ -3516,9 +3554,12 @@ try {
               options['reuse-current'] === 'true' && !opened.recoveredFromCorruption),
             changeSetSnapshot, graphCancellation.signal);
           if (buildResult.reusedCurrent) return buildResult;
+          const publishStarted = performance.now();
           const graphDependencyFingerprint = publishGraphDependencyFingerprint(databasePath, buildResult);
           database.prepare('INSERT INTO metadata(key, value) VALUES (?, ?)')
             .run('published_graph_dependency_fingerprint', graphDependencyFingerprint);
+          recordGraphPhase('fingerprintPublication', publishStarted);
+          if (writerProfile) writerProfile.walFileBytesAfter = statSync(databasePath + '-wal', { throwIfNoEntry: false })?.size ?? 0;
           return {
             ...buildResult,
             graphDependencyFingerprint,
@@ -3541,7 +3582,10 @@ try {
           return await completeBuild();
         }
       } finally {
+        // Last close can synchronously checkpoint the WAL when there is no MCP reader.
+        const closeStarted = performance.now();
         database?.close();
+        recordGraphPhase('databaseClose', closeStarted);
         database = undefined;
       }
     }, duration => { if (graphProfileDirectory) graphPhaseMs.lockWait = duration; }, graphCancellation.signal);
@@ -3636,7 +3680,7 @@ try {
     mkdirSync(graphProfileDirectory, { recursive: true });
     writeFileSync(resolve(graphProfileDirectory, `${process.pid}-${randomUUID()}.json`), JSON.stringify({
       schemaVersion: 1, action, databasePath, succeeded: graphProfileSucceeded,
-      totalMs: performance.now() - graphProfileStarted, phasesMs: graphPhaseMs, roslynMode,
+      totalMs: performance.now() - graphProfileStarted, phasesMs: graphPhaseMs, roslynMode, writer: writerProfile,
     }));
   }
 }

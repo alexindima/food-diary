@@ -322,6 +322,32 @@ test('catalogue insertions reuse FTS rows and expose current keys for duplicate,
         ({ path: 'Auth.ts', method: 'POST', line: i < 2 ? 0 : 43, urlExpression })),
     }));
     assert.equal(run('build').contextSearch.writtenRecords, 7);
+    // This fixture owns its default graph. A hosted incremental refresh gets
+    // a larger cache, while initial builds and explicit limits remain bounded.
+    const profiledBuild = (name, ...args) => {
+      const directory = resolve(root, name);
+      execFileSync(process.execPath,
+        ['--input-type=module', '-e', script, 'code-graph.mjs', 'build', '--reuse-current=true', ...args],
+        { cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env,
+          FOODDIARY_MCP_IDLE_CHECKPOINT: '1', LLM_WIKI_GRAPH_PROFILE_DIRECTORY: directory } });
+      const [file] = readdirSync(directory);
+      const profile = JSON.parse(readFileSync(resolve(directory, file), 'utf8'));
+      for (const phase of ['databaseOpen', 'transactionCommit', 'buildSummary', 'fingerprintPublication', 'databaseClose']) {
+        assert.ok(profile.phasesMs[phase] >= 0, phase);
+      }
+      assert.ok(profile.writer.walFileBytesBefore >= 0);
+      assert.ok(profile.writer.walFileBytesAfter > 0);
+      // A missing publication prevents the next waiter from reusing this build.
+      rmSync(resolve(root, '.artifacts/llm-wiki/code-graph/code-graph.fingerprint'));
+      return profile.writer;
+    };
+    const initialWriter = profiledBuild('initial');
+    assert.equal(initialWriter.idleCheckpoint, false);
+    assert.equal(initialWriter.writeCacheKiB, 65536);
+    const hosted = profiledBuild('hosted');
+    assert.equal(hosted.idleCheckpoint, true);
+    assert.equal(hosted.writeCacheKiB, 196608);
+    assert.equal(profiledBuild('limited', '--write-cache-kib=4096').writeCacheKiB, 4096);
     const read = () => {
       const db = new DatabaseSync(dbPath, { readOnly: true });
       try {

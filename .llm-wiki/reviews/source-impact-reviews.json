@@ -55,7 +55,7 @@
       "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
       "baseRef": "46df4e34a5f5e4af241492a4555a344a72433401",
       "gitHead": "46df4e34a5f5e4af241492a4555a344a72433401",
-      "reviewedAtUtc": "2026-12-26T23:21:42.2595670Z"
+      "reviewedAtUtc": "2026-12-26T23:21:42.259567Z"
     },
     {
       "pageId": "module.frontend",
@@ -390,20 +390,15 @@
       "pageSha256": "3267886afdde55adba6dc5f88a736d87b332315e7229ce0fa40dcc8d11a8614f",
       "sources": [
         {
-          "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "b1d58a14b2c30ab5259af77747e8df89a94edc3b19e34c8865b1ed270f993c63",
-          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
-        },
-        {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "bac95baab5a5a20af5c087bf1a5a714f4953029f4099096eae82612cae5ffe27",
-          "reviewReason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers."
+          "sha256": "705f4c8f0e16b33faddca71d573362709341567fac0077aaf01da3d0555bdc11",
+          "reviewReason": "The integrated index reflects the two MCP readers and the existing cycle journal files. Only line counts, decisions and risk ordering changed. The documented test references and product and tooling area filters still apply."
         }
       ],
-      "reason": "PostgreSQL coverage exercises concurrent deletion and membership. Module tests cover clock boundaries, audit metadata, reduced permissions and achievement calendar differences. The architecture inventory includes newly reviewed no-tracking readers.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:52:59.5338679Z"
+      "reason": "The integrated index reflects the two MCP readers and the existing cycle journal files. Only line counts, decisions and risk ordering changed. The documented test references and product and tooling area filters still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "994f29fdacadd5ac6a3f4d1025d74ebb18ec395c",
+      "reviewedAtUtc": "2026-12-27T02:16:21.8194213Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -458,8 +453,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cc5ab32f1aafa490e2bd621bba57c600a11caf423174327b190e54d1adda85b7",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "7d4f41daa219dfdcda9bf2c741779d9c057649a2784a9fcf05039e540640da65",
+          "reviewReason": "Only the input freshness fingerprint changed. The host, worker, provider and recurring job records remain identical for the MCP source changes."
         },
         {
           "path": "docker-compose.yml",
@@ -502,10 +497,10 @@
           "reviewReason": "Checked the refreshed topology with the dialog count guard and analyzer. Both are local changes, with no additional job, outbox processor, provider or service following the earlier reactivation and Stripe replay changes."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:01.1463807Z"
+      "reason": "Only the input freshness fingerprint changed. The host, worker, provider and recurring job records remain identical for the MCP source changes.",
+      "baseRef": "HEAD",
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:24.6727916Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -664,14 +659,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
-          "reviewReason": "Checked the SQLite refresh and reader boundary. Only checkpoint timing and sampling of test evidence change. Contract inventory, edge meanings and ownership rules remain the same."
+          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
+          "reviewReason": "The hosted SQLite writer cache and Angular candidate scores leave the production and test views, usage classification and exact backend source hash checks intact."
         }
       ],
-      "reason": "Checked the SQLite refresh and reader boundary. Only checkpoint timing and sampling of test evidence change. Contract inventory, edge meanings and ownership rules remain the same.",
+      "reason": "The hosted SQLite writer cache and Angular candidate scores leave the production and test views, usage classification and exact backend source hash checks intact.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:18.6584084Z"
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:24.9109567Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -1000,14 +995,14 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
-          "reviewReason": "Inspected the bounded one-shot WAL maintenance after the read-only client obtains a committed graph. The existing benchmark and client launch instructions still apply."
+          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
+          "reviewReason": "Named component ranking and hosted writer timing leave the adaptive workflow, execution gates, graph ownership and planning cache rules intact."
         }
       ],
-      "reason": "Inspected the bounded one-shot WAL maintenance after the read-only client obtains a committed graph. The existing benchmark and client launch instructions still apply.",
+      "reason": "Named component ranking and hosted writer timing leave the adaptive workflow, execution gates, graph ownership and planning cache rules intact.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:18.9360895Z"
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:25.2055154Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1142,8 +1137,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
-          "reviewReason": "Verified existing change-set checks and graph publication are preserved, including a reader snapshot held across passive checkpoints. Change impact rules are unchanged."
+          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
+          "reviewReason": "The writer retains the same projection and the same simulated change packet inputs. Angular pair ranking affects interactive context, outside dependency closure and simulation scope."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1156,10 +1151,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Verified existing change-set checks and graph publication are preserved, including a reader snapshot held across passive checkpoints. Change impact rules are unchanged.",
+      "reason": "The writer retains the same projection and the same simulated change packet inputs. Angular pair ranking affects interactive context, outside dependency closure and simulation scope.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:19.2186437Z"
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:25.5273252Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1518,14 +1513,9 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
-          "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "32becd31280279bfe63126f1ad873b3bf155891d498c2084e5b5a0d8f9186714",
-          "reviewReason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
-          "reviewReason": "Confirmed the background process takes a fixed graph path only and the new usefulness event stores outcome, UTC day, tool and optional thread pseudonym without query text or paths."
+          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
+          "reviewReason": "The writer records optional phase durations and WAL lengths. Sensitive-data classification, scoped privacy queries and record selection remain unchanged."
         },
         {
           "path": "docs/backend/PERSONAL_DATA_LIFECYCLE.md",
@@ -1533,10 +1523,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Applicant IDs are filtered before the limit and only page results leave SQL. Dashboard rechecks the same invitation and current consent before required auditing. An invalid or reduced scope cannot release client fields.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:18.6724910Z"
+      "reason": "The writer records optional phase durations and WAL lengths. Sensitive-data classification, scoped privacy queries and record selection remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:25.8981488Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1742,8 +1732,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cc5ab32f1aafa490e2bd621bba57c600a11caf423174327b190e54d1adda85b7",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "sha256": "7d4f41daa219dfdcda9bf2c741779d9c057649a2784a9fcf05039e540640da65",
+          "reviewReason": "The MCP edits refresh the topology fingerprint without changing runtime records. Existing instructions on source validation and runtime boundary inspection still apply."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1756,10 +1746,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:22.2594904Z"
+      "reason": "The MCP edits refresh the topology fingerprint without changing runtime records. Existing instructions on source validation and runtime boundary inspection still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:26.6947216Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1768,8 +1758,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "7a7a73f8fc3dc2b6693508004e2e460d1010f7324b0e614fe91903fd8886e1e2",
-          "reviewReason": "Reviewed the dashboard and measurement synonyms, chart rendering, extension and learning retrieval and removal of the obsolete Identity email folder boost. They only affect ranking. Security-review evidence and mandatory verifications are unchanged."
+          "sha256": "eb1d73953b8ca08033792c052a4185e11a38d02ca7d242091e7e36ff716cfbd5",
+          "reviewReason": "API wrapper and query handler ranking for mixed requests does not modify security review scoping, ambiguity handling, snapshot integrity checks or outbound evidence collection."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1787,10 +1777,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "Reviewed the dashboard and measurement synonyms, chart rendering, extension and learning retrieval and removal of the obsolete Identity email folder boost. They only affect ranking. Security-review evidence and mandatory verifications are unchanged.",
+      "reason": "API wrapper and query handler ranking for mixed requests does not modify security review scoping, ambiguity handling, snapshot integrity checks or outbound evidence collection.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:20.2293305Z"
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:44:26.8047481Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2047,13 +2037,18 @@
       "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
       "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
       "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:09.3332100Z"
+      "reviewedAtUtc": "2026-12-27T00:53:09.33321Z"
     },
     {
       "pageId": "workflow.evals",
       "pagePath": ".llm-wiki/workflows/evals.md",
       "pageSha256": "a5900e47793654ccacc3c0c0374cef48e31f7c154b12918d51e6eaa75f7e3073",
       "sources": [
+        {
+          "path": ".llm-wiki/evals/development-context-cross-module.json",
+          "sha256": "03be3db43cf04a3f5f7dc2ce3dd0e91af1db30367ae88608679983b0c0b9e36e",
+          "reviewReason": "Three cross-module examples now point to AchievementMetricCollector, IRecipeNutritionReadService and ProductNutritionSnapshot following module refactoring. The queries, link requirements, consumer counts and thresholds remain identical."
+        },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
           "sha256": "877972221f5db61f1a533a50719400457ec3a32b6c6cfb1eba70458af7c939a4",
@@ -2065,10 +2060,10 @@
           "reviewReason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved."
         }
       ],
-      "reason": "Only bounded context ranking changed in the graph. Extraction, ownership, privacy projections and public graph-build retain their contracts. The full test planner skips lower-ranked scans only when changed tests fill the cap and still checks consumers. Policy path order, exclusions, checks, evidence and brief inputs are preserved.",
+      "reason": "Three cross-module examples now point to AchievementMetricCollector, IRecipeNutritionReadService and ProductNutritionSnapshot following module refactoring. The queries, link requirements, consumer counts and thresholds remain identical.",
       "baseRef": "HEAD",
-      "gitHead": "84d95536b0b3aafd156c1daaeed6aeac1fd22164",
-      "reviewedAtUtc": "2026-12-17T13:54:44.2564659Z"
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T02:09:57.8727565Z"
     },
     {
       "pageId": "workflow.evidence-bundle",
@@ -2133,15 +2128,30 @@
       "pageSha256": "fecc8d89a51c48ef1d96d15b21a8eb380990e2b8a5ae8b43274f3a1abd778ab1",
       "sources": [
         {
-          "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "9cdca3eeb024632ec40236122e3e3822ad089e53dacc044cc64e9017355b18ae",
-          "reviewReason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar."
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "eb1d73953b8ca08033792c052a4185e11a38d02ca7d242091e7e36ff716cfbd5",
+          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
+          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+        },
+        {
+          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
+          "sha256": "e532cbfe81a1de50c2724667d4b3859940708b0ca7f493a9667e9cba57a2fc66",
+          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "ed3919a799a8e5e5c22f5e538041b03768c59d8d357cf604ff408129dfc1c3ca",
+          "reviewReason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply."
         }
       ],
-      "reason": "The backend map and scoped guides describe the new read ports, the Dietologist access scope, historical state adapter and award calendar.",
-      "baseRef": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "gitHead": "dc30a3263c814aa97fdf8592044c8ae8ce5f0321",
-      "reviewedAtUtc": "2026-12-27T00:53:20.5157509Z"
+      "reason": "The two ranking paths and real-source checks prefer named Angular template siblings and surface both sides of client and handler searches in the existing candidate pool. The documented planned scope, ranking interpretation and freshness checks still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:44:26.1155573Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2196,14 +2206,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "5a108410abd36c08e2dca0d1b4c2c4a4169f80338996577b31dcb716d531ccb4",
-          "reviewReason": "Graph recovery still validates fingerprints and ownership before commit. A passive checkpoint on an existing WAL cannot republish a stale snapshot. CLI maintenance is unchanged."
+          "sha256": "50fe958094929cb7df5a06b0e48550c29c0d46620e6143e57b34adda3bec0a7f",
+          "reviewReason": "Connection-local cache limits and writer timing preserve the projection layout, checksum, ownership reconciliation, transactional repair and rollback procedures."
         }
       ],
-      "reason": "Graph recovery still validates fingerprints and ownership before commit. A passive checkpoint on an existing WAL cannot republish a stale snapshot. CLI maintenance is unchanged.",
+      "reason": "Connection-local cache limits and writer timing preserve the projection layout, checksum, ownership reconciliation, transactional repair and rollback procedures.",
       "baseRef": "HEAD",
-      "gitHead": "adefd32ba3623a4db520a5686cf2e470e6b841d0",
-      "reviewedAtUtc": "2026-12-26T17:26:20.5904668Z"
+      "gitHead": "1b97032c918cc31891321d9b4ab86c395e79a88a",
+      "reviewedAtUtc": "2026-12-27T01:37:27.4163101Z"
     }
   ]
 }

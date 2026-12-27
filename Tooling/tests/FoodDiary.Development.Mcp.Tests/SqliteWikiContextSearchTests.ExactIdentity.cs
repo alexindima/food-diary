@@ -48,6 +48,38 @@ public sealed partial class SqliteWikiContextSearchTests {
         Assert.DoesNotContain(found.Candidates, item => item.Reasons.Contains(reason, StringComparer.Ordinal));
     }
 
+    [Theory]
+    [InlineData("InviteEditorDialogComponent", "ts", "named TypeScript source")]
+    [InlineData("Где шаблон «InviteEditorDialogComponent»?", "html", "named component template")]
+    [InlineData("InviteEditorDrawerComponent template", "html", "related dialog template")]
+    [InlineData("InviteEditorDrawerComponent", "ts", "related dialog source")]
+    public async Task SearchAsync_ComponentSelectsItsOwnViewAndKeepsTheSibling(string query, string extension, string reason) {
+        SeedArtifactSources();
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult result = await reader.SearchAsync(query, 2, "Any", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set");
+
+        const string owner = "FoodDiary.Web.Client/dialogs/invite-editor";
+        Assert.Equal($"{owner}.{extension}", result.Candidates[0].Path);
+        Assert.Contains(reason, result.Candidates[0].Reasons, StringComparer.Ordinal);
+        Assert.Equal(extension is "ts" ? $"{owner}.html" : $"{owner}.ts", result.Candidates[1].Path);
+    }
+
+    [Theory]
+    [InlineData("InviteEditorDialogComponent tests", "named component template")]
+    [InlineData("InviteEditorDialogComponent styles", "named component template")]
+    [InlineData("InviteFormDrawerComponent template", "related dialog template")]
+    [InlineData("InviteEditorDrawerComponent.spec.ts", "related dialog source")]
+    public async Task SearchAsync_SiblingInferenceHonorsArtifactIntentAndExactDrawers(string query, string excludedReason) {
+        SeedArtifactSources();
+        var reader = new SqliteContextSearchReader(_fixtureRoot);
+        WikiContextSearchResult result = await reader.SearchAsync(query, 20, "Frontend", module: null, scopePaths: null,
+            CancellationToken.None, "fixture-change-set");
+
+        Assert.NotEmpty(result.Candidates);
+        Assert.DoesNotContain(result.Candidates, item => item.Reasons.Contains(excludedReason, StringComparer.Ordinal));
+    }
+
     private void SeedArtifactSources() => ExecuteBatchFixtureSql("""
         DELETE FROM context_search;
         DELETE FROM context_search_identity;
@@ -63,6 +95,13 @@ public sealed partial class SqliteWikiContextSearchTests {
             ('code','form-template','FoodDiary.Web.Client/components/invite/invite-form/invite-form.html','','html','',''),
             ('code','view','FoodDiary.Web.Client/components/invite/invite.ts','','typescript','InviteComponent',''),
             ('code','form','FoodDiary.Web.Client/components/invite/invite-form/invite-form.ts','','typescript','InviteFormComponent',''),
+            ('code','editor','FoodDiary.Web.Client/dialogs/invite-editor.ts','','typescript','InviteEditorDialogComponent',''),
+            ('code','editor-html','FoodDiary.Web.Client/dialogs/invite-editor.html','','html','',''),
+            ('code','consumer','FoodDiary.Web.Client/pages/invite-editor.ts','','typescript','InvitePageComponent' || char(10) || 'InviteEditorDialogComponent',''),
+            ('code','consumer-html','FoodDiary.Web.Client/pages/invite-editor.html','','html','',''),
+            ('code','drawer','FoodDiary.Web.Client/drawers/invite-form-drawer.ts','','typescript','InviteFormDrawerComponent',''),
+            ('code','dialog','FoodDiary.Web.Client/dialogs/invite-form-dialog.ts','','typescript','InviteFormDialogComponent',''),
+            ('code','dialog-html','FoodDiary.Web.Client/dialogs/invite-form-dialog.html','','html','',''),
             ('code','workflow','.github/workflows/publish.yml','','yaml','',''),
             ('code','hub','FoodDiary.Sample/PublishHub.cs','','csharp','PublishHub','publish workflow'),
             ('code','docker','FoodDiary.Sample/Dockerfile','','dockerfile','build',''),

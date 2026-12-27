@@ -196,6 +196,23 @@ public sealed class ProtocolCompactionTests {
     }
 
     [Fact]
+    public void CompactNavigation_ExactPortRetainsEvidenceThroughItsImplementation() {
+        const string path = "Modules/Users/Contracts/IUserCleanup.cs";
+        ModuleContractLink declaration = new("Users", "IUserCleanup", path, ["RunCleanupJob.cs"], []);
+        ModuleContractLink participant = new("Users", "IParticipant", "Modules/Users/Contracts/IParticipant.cs",
+            ["MealCleanup.cs"], [], Via: new ModuleContractBridge(path, "IUserCleanup", path, "UserCleanup.cs"));
+        ModuleContractLink dependency = new("Users", "UserId", "Modules/Users/Domain.Contracts/UserId.cs", [path], []);
+        ModuleContractScope contracts = new(Ready: true, [declaration, participant, dependency], Truncated: false,
+            AmbiguousContracts: 0, MatchingContracts: 3);
+        ModuleContractScope compact = Assert.IsType<ModuleContractScope>(CreateNavigation(path, contracts).ToCompact().ModuleContracts);
+        Assert.Multiple(
+            () => Assert.Equal([declaration, participant], compact.Links),
+            () => Assert.Equal(1, compact.CompactOmittedLinks),
+            () => Assert.True(compact.Truncated),
+            () => Assert.Equal(3, compact.MatchingContracts));
+    }
+
+    [Fact]
     public void CompactNavigation_PreservesHandlerDependenciesAndUnfocusedLookups() {
         const string path = "Modules/RecentItems/Contracts/Common/IRecentItemUsageRecorder.cs";
         const string handler = "Modules/Meals/Application/Commands/CreateMeal/CreateMealCommandHandler.cs";

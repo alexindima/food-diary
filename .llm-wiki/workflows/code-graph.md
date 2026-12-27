@@ -540,6 +540,16 @@ timezone calculations from a request to assemble a snapshot for a local day.
 Background processing verbs exclude the generic semantic-service boost, and
 card intent selects TypeScript component sources alongside dialog and directive
 intent.
+For an explicit Angular component class, both readers match the declaration
+in a ranked TypeScript source and favor its same-stem HTML candidate. A
+template request favors the HTML file. Test and style requests keep their
+own ranking. If a named DrawerComponent is absent from the pool, a matching
+DialogComponent is a related candidate. Verify the template URL and any
+rename in source.
+For mixed client and handler requests, the shared policy favors a matching
+application API service outside the generated SDK. A module query handler
+matching several request terms can appear beside it. Confirm the endpoint
+in source before treating these two search results as a call chain.
 Administrative mutation affinity applies to production administration services
 and command handlers only when at least two query identities match, with template
 plural normalization.
@@ -942,8 +952,16 @@ syntax extraction uses the same limit and skips runtime references. Indexed resu
 slots preserve source, symbol and edge order; semantic compilation still owns
 its original project boundaries and reuses runtime references within that call.
 Regression checks compare complete serial and parallel results in both modes.
-The graph writer uses a connection-local page cache capped at 64 MiB, growing
-on demand, to reduce repeated page churn during projection and recovery writes.
+The graph writer uses an on-demand, connection-local page cache. Incremental
+MCP refreshes with idle checkpointing allow up to 192 MiB so large contract
+index changes can stay in the cache until commit. Full builds, recovery
+and ordinary CLI invocations keep the 64 MiB limit.
+With `LLM_WIKI_GRAPH_PROFILE_DIRECTORY` set, compare `transactionCommit`
+with `databaseOpen`, `buildSummary`, `fingerprintPublication` and
+`databaseClose` in `phasesMs`. A last close can include a checkpoint.
+The optional `writer` section records the cache setting, idle checkpoint
+mode and WAL file lengths around a write. Existing WAL space may be reused.
+Do not interpret the difference in file lengths as transaction size.
 It also asks SQLite to map up to 512 MiB of the local database file for
 reads during the build, including the ownership scan. The mapping limit
 controls virtual address space. SQLite can use its ordinary page reads

@@ -37,6 +37,49 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         AddEdge("Modules/Recipes/Application/UnrelatedHandler.cs", "IUnrelated", ["Modules/Other/Contracts/IUnrelated.cs"]);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadAsync_BroadSearchReservesADirectPortForALaterCaller(bool sharedCaller) {
+        const string first = "Modules/Meals/Application/Services/MealStatisticsReader.cs";
+        if (sharedCaller) { AddEdge(first); }
+        for (int i = 0; i < 7; i++) {
+            string port = FormattableString.Invariant($"ICatalogReader{i}");
+            AddEdge(first, port, [$"Modules/Products/Contracts/{port}.cs"]);
+        }
+
+        ModuleContractScope result = await _reader.ReadAsync([first, Create], "current", CancellationToken.None);
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(8, result.MatchingContracts),
+            () => Assert.Equal(6, result.Links.Count),
+            () => Assert.Equal("ICatalogReader0", result.Links[0].Symbol),
+            () => Assert.Equal(Symbol, result.Links[1].Symbol),
+            () => Assert.Equal(Create, result.Links[1].ConsumerPaths[sharedCaller ? 1 : 0]));
+    }
+
+    [Fact]
+    public async Task ReadAsync_SamplesDistinctCallersAcrossPortsBeforeRegistrationFiles() {
+        const string second = "ISecond";
+        const string port = "Modules/Products/Contracts/ISecond.cs";
+        foreach (string name in new[] { "ARegistration", "B", "C", "D", "E", "F", "G" }) {
+            string path = $"Modules/Meals/Application/{name}.cs";
+            AddEdge(path);
+            AddEdge(path, second, [port]);
+        }
+        AddEdge(Create, second, [port]);
+
+        ModuleContractScope result = await _reader.ReadAsync([Create], "current", CancellationToken.None);
+        Assert.True(result.Truncated);
+        Assert.Equal(2, result.Links.Count);
+        Assert.All(result.Links, link => {
+            Assert.Equal(4, link.ConsumerPaths.Count);
+            Assert.Equal(Create, link.ConsumerPaths[0]);
+            Assert.DoesNotContain(link.ConsumerPaths, p => p.EndsWith("Registration.cs", StringComparison.Ordinal));
+        });
+        Assert.Equal(7, result.Links.SelectMany(link => link.ConsumerPaths).Distinct(StringComparer.Ordinal).Count());
+    }
+
     [Fact]
     public async Task ReadAsync_BroadSearchKeepsDirectPortsWhenEarlierSeedsUseManyValueTypes() {
         const string first = "Modules/Meals/Application/Services/MealStatisticsReader.cs";
@@ -590,6 +633,41 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_FocusedLocalDeclarationFindsParticipantsThroughItsOnlyOwnerImplementation() {
+        AddImplementationGraph();
+        ModuleContractScope result = await _reader.ReadAsync([CleanupPort], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal("IUserDataParticipant", link.Symbol),
+            () => Assert.Equal(new ModuleContractBridge(CleanupPort, "IUserCleanup", CleanupPort, CleanupImplementation), link.Via),
+            () => Assert.Equal([Provider], link.ImplementationPaths!),
+            () => Assert.Equal(2, link.ConsumerCount),
+            () => Assert.Equal([Test], link.TestPaths));
+
+        ModuleContractScope broad = await _reader.ReadAsync([CleanupPort, Definition], "current", CancellationToken.None);
+        Assert.Equal(Symbol, Assert.Single(broad.Links).Symbol);
+    }
+
+    [Fact]
+    public async Task ReadAsync_ApplicationInterfaceOnlyAnchorsAnOwnerBridge() {
+        AddImplementationGraph();
+        const string localPort = "Modules/Users/Application/Common/IUserCleanup.cs";
+        Execute("UPDATE module_contract_edges SET declaration = $value WHERE symbol = 'IUserCleanup'", localPort);
+        AddEdge(Create, "IUserCleanup", [localPort]);
+        ModuleContractScope result = await _reader.ReadAsync([localPort], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Equal("IUserDataParticipant", link.Symbol);
+        Assert.Equal(new ModuleContractBridge(localPort, "IUserCleanup", localPort, CleanupImplementation), link.Via);
+        const string foreign = "Modules/Other/Infrastructure/OtherCleanup.cs";
+        Execute("UPDATE files SET path=$value WHERE id=1", foreign);
+        Execute("UPDATE module_contract_edges SET consumer=$value WHERE consumer='Modules/Users/Infrastructure/AccountCleanupService.cs'", foreign);
+        AddEdge(foreign, "IOtherParticipant", ["Modules/Other/Contracts/IOtherParticipant.cs"]);
+        AddEdge(Create, "IOtherParticipant", ["Modules/Other/Contracts/IOtherParticipant.cs"]);
+        ModuleContractScope moved = await _reader.ReadAsync([localPort], "current", CancellationToken.None);
+        Assert.Empty(moved.Links);
+    }
+
+    [Fact]
     public async Task ReadAsync_EntryFromAnotherModuleCanReachTheServiceOwnersParticipants() {
         AddImplementationGraph();
         AddEdge(Create, "IUserCleanup", [CleanupPort]);
@@ -645,6 +723,8 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             """, "");
         ModuleContractScope several = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
         Assert.Empty(several.Links);
+        ModuleContractScope declaration = await _reader.ReadAsync([CleanupPort], "current", CancellationToken.None);
+        Assert.Empty(declaration.Links);
         Execute("DELETE FROM typed_edges WHERE target='IUserCleanup'", "");
         ModuleContractScope none = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
         Assert.Empty(none.Links);

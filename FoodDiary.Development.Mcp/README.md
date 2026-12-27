@@ -133,7 +133,10 @@ the checkout produces `invalid_repository_path`.
   When sampling, tests that reference a seed handler take priority. The
   sample spans different consumer areas and favors test paths that earlier
   links have not shown. Counts still include all known tests for each link.
-  Implementations across different modules take priority over registrations.
+  In a broad search, direct calls from different candidates get space
+  before more ports from the same caller. Consumer samples keep the seed
+  paths first, prefer implementations and cover different areas. Remaining
+  slots favor consumers not shown for earlier links over repeated paths.
   `ownerReferencePaths` and `ownerReferenceCount` report uses within the
   declaring module separately from external consumers.
   For same-named server and generated client DTOs, inspect up to four
@@ -143,6 +146,11 @@ the checkout produces `invalid_repository_path`.
   For module ports, inspect `implementationPaths` for indexed inheritance
   evidence, including local implementations. A handler may reach a foreign
   participant through one uniquely implemented service in the contract owner's module.
+  Looking up that interface directly also follows this single hop. This works
+  for module ports and a named interface under the module's Application folder.
+  An internal interface can start the lookup without becoming a public contract.
+  Interfaces on the same class can serve independent use cases. Check which
+  methods each consumer actually invokes before changing the scope.
   Follow `via` from the source to that service, then inspect the link's
   declaration and implementations. For example, `CleanupDeletedUsersCommandHandler`
   leads through `IUserCleanupService` to `IUserDataPurgeParticipant`.
@@ -153,7 +161,8 @@ the checkout produces `invalid_repository_path`.
   evidence on older graphs leaves direct contract navigation available.
   These hints do not expand the edit or test-planning scope.
   For a unique exact contract file, compact navigation keeps the links
-  declared in that file. When it omits dependencies such as `UserId`,
+  declared in that file and links reached through its implementation.
+  When it omits dependencies such as `UserId`,
   `truncated` is true and `matchingContracts` retains the original count.
   `compactOmittedLinks` counts the sampled links recoverable by passing
   `includeDetailedContext: true`. Other limits still apply.
