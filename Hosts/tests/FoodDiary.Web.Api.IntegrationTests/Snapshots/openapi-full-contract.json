@@ -44124,6 +44124,19 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "weeklyAnalysisAcceptedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "weeklyAnalysisNoticeVersion",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         }
       ]
     },

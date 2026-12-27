@@ -52,6 +52,8 @@ export type UserPrivacyState = {
     healthDeclinedAtUtc: string | null;
     aiAcceptedAtUtc: string | null;
     marketingAcceptedAtUtc: string | null;
+    weeklyAnalysisAcceptedAtUtc?: string | null;
+    weeklyAnalysisNoticeVersion?: string | null;
 };
 
 type UserRead = { session: number; revision: number };
@@ -95,6 +97,8 @@ export class UserService {
                     healthDeclinedAtUtc: value.healthDeclinedAtUtc ?? null,
                     aiAcceptedAtUtc: value.aiAcceptedAtUtc ?? null,
                     marketingAcceptedAtUtc: value.marketingAcceptedAtUtc ?? null,
+                    weeklyAnalysisAcceptedAtUtc: value.weeklyAnalysisAcceptedAtUtc ?? null,
+                    weeklyAnalysisNoticeVersion: value.weeklyAnalysisNoticeVersion ?? null,
                 };
             }),
         );

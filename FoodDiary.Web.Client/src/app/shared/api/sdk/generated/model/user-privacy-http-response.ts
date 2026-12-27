@@ -14,4 +14,6 @@ export interface UserPrivacyHttpResponse {
     healthDeclinedAtUtc?: string | null;
     marketingAcceptedAtUtc?: string | null;
     noticeVersion?: string;
+    weeklyAnalysisAcceptedAtUtc?: string | null;
+    weeklyAnalysisNoticeVersion?: string | null;
 }

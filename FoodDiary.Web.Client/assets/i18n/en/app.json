@@ -1039,6 +1039,11 @@
         "VOICE_ERROR_GENERIC": "Voice recognition failed. Try again or enter your meal as text.",
         "TEXT_NUTRITION_ERROR": "Failed to calculate nutrition for the recognized items. Please try again."
     },
+    "WEEKLY_ANALYSIS_CONSENT": {
+        "TITLE": "Weekly AI nutrition analysis",
+        "TEXT": "I allow Food Diary to send food and recipe names, quantities, meal times, calories, nutrients and goals to OpenAI once a week for a personal review. At the end of my trial, Food Diary will prepare one report covering the seven days. Processing may finish after access expires. I can turn off automatic analysis in settings at any time.",
+        "ACCEPT": "Enable automatic analysis"
+    },
     "AI_CONSENT": {
         "TITLE": "AI Usage Consent",
         "TEXT": "<p>We use AI (e.g., OpenAI) to recognize food.</p><p>When using AI features:</p><ul><li>your data (text, voice, photos) is sent for processing</li><li>data may be processed by third-party services</li><li>data may be transferred outside the EU</li></ul><p>You can disable AI in settings at any time.</p><p><a href='/privacy-policy' target='_blank'>More in Privacy Policy</a></p>",

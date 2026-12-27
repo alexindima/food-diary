@@ -13,5 +13,6 @@ internal static class UserPrivacyHttpMappings {
         new(userId, request.Purpose, request.Granted, request.NoticeVersion);
 
     public static UserPrivacyHttpResponse ToHttpResponse(this UserPrivacyStateModel value) =>
-        new(value.NoticeVersion, value.HealthAcceptedAtUtc, value.AiAcceptedAtUtc, value.MarketingAcceptedAtUtc, value.HealthDeclinedAtUtc);
+        new(value.NoticeVersion, value.HealthAcceptedAtUtc, value.AiAcceptedAtUtc, value.MarketingAcceptedAtUtc, value.HealthDeclinedAtUtc,
+            value.WeeklyAnalysisAcceptedAtUtc, value.WeeklyAnalysisNoticeVersion);
 }

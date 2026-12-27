@@ -15,6 +15,8 @@ internal sealed class UserPrivacyStateReader(UsersDbContext context) : IUserPriv
                     || (PrivacyNoticeVersions.Current == PrivacyNoticeVersions.LegacyCompatibleAiNotice && (user.AiConsentNoticeVersion == null || user.AiConsentNoticeVersion == PrivacyNoticeVersions.LegacyUnversioned))
                     ? user.AiConsentAcceptedAt : null,
                 user.MarketingConsentNoticeVersion == PrivacyNoticeVersions.Current ? user.MarketingConsentAcceptedAtUtc : null,
-                user.HealthConsentDeclinedAtUtc))
+                user.HealthConsentDeclinedAtUtc,
+                user.WeeklyAnalysisNoticeVersion == PrivacyNoticeVersions.WeeklyNutritionAnalysis ? user.WeeklyAnalysisAcceptedAtUtc : null,
+                PrivacyNoticeVersions.WeeklyNutritionAnalysis))
             .SingleOrDefaultAsync(cancellationToken);
 }

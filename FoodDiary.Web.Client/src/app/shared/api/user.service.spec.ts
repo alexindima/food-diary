@@ -724,6 +724,8 @@ describe('UserService privacy', () => {
             healthDeclinedAtUtc: health === 'declined' ? '2026-11-01T00:00:00Z' : null,
             aiAcceptedAtUtc: '2026-11-02T01:00:00Z',
             marketingAcceptedAtUtc: '2026-11-02T02:00:00Z',
+            weeklyAnalysisAcceptedAtUtc: '2026-12-27T03:00:00Z',
+            weeklyAnalysisNoticeVersion: 'weekly-nutrition-2026-12-27',
         };
         const next = vi.fn();
         service.getPrivacy().subscribe(next);
@@ -743,6 +745,8 @@ describe('UserService privacy', () => {
             healthDeclinedAtUtc: null,
             aiAcceptedAtUtc: null,
             marketingAcceptedAtUtc: null,
+            weeklyAnalysisAcceptedAtUtc: null,
+            weeklyAnalysisNoticeVersion: null,
         });
     });
 

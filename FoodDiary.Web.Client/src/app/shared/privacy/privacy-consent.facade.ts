@@ -13,7 +13,7 @@ import { SessionEventsService } from '../auth/session-events.service';
 import { MarketingConsentService } from '../marketing/marketing-consent.service';
 import { BrowserStorageService } from '../platform/browser-storage.service';
 import { PrivacyConsentPurpose, type PrivacyConsentPurposeValue } from './privacy-consent-purpose';
-import { PRIVACY_NOTICE_VERSION } from './privacy-notice-version';
+import { PRIVACY_NOTICE_VERSION, WEEKLY_ANALYSIS_NOTICE_VERSION } from './privacy-notice-version';
 
 @Service()
 export class PrivacyConsentFacade {
@@ -157,10 +157,12 @@ export class PrivacyConsentFacade {
         userId: string | undefined,
     ): Promise<boolean> {
         const state = await this.readPrivacyAsync();
-        if (session !== this.sessionVersion || (granted && !this.checkNotice(state))) {
+        const weekly = purpose === PrivacyConsentPurpose.WeeklyNutritionAnalysis;
+        const version = weekly ? WEEKLY_ANALYSIS_NOTICE_VERSION : PRIVACY_NOTICE_VERSION;
+        if (session !== this.sessionVersion || (granted && !this.checkNotice(state, weekly))) {
             return false;
         }
-        await firstValueFrom(this.users.updatePrivacy(purpose, granted, PRIVACY_NOTICE_VERSION));
+        await firstValueFrom(this.users.updatePrivacy(purpose, granted, version));
         if (userId !== undefined && purpose === PrivacyConsentPurpose.MarketingAttribution) {
             this.storage.removeItem('local', `fd_marketing_withdrawal:${userId}`);
         }
@@ -171,8 +173,8 @@ export class PrivacyConsentFacade {
         return session === this.sessionVersion && isGranted(confirmed, purpose) === granted;
     }
 
-    private checkNotice(state: UserPrivacyState): boolean {
-        if (state.noticeVersion === PRIVACY_NOTICE_VERSION) {
+    private checkNotice(state: UserPrivacyState, weekly = false): boolean {
+        if (weekly ? state.weeklyAnalysisNoticeVersion === WEEKLY_ANALYSIS_NOTICE_VERSION : state.noticeVersion === PRIVACY_NOTICE_VERSION) {
             return true;
         }
         this.failedState.set(true);
@@ -256,6 +258,9 @@ function isGranted(state: UserPrivacyState, purpose: PrivacyConsentPurposeValue)
         }
         case PrivacyConsentPurpose.AiProcessing: {
             return state.aiAcceptedAtUtc !== null;
+        }
+        case PrivacyConsentPurpose.WeeklyNutritionAnalysis: {
+            return Boolean(state.weeklyAnalysisAcceptedAtUtc);
         }
         case PrivacyConsentPurpose.MarketingAttribution: {
             return state.marketingAcceptedAtUtc !== null;
