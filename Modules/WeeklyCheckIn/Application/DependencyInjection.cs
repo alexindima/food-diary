@@ -9,6 +9,7 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application;
 public static class DependencyInjection {
     public static IServiceCollection AddWeeklyAnalysisPreparation(this IServiceCollection services) {
         services.AddScoped<WeeklyAnalysisRegistry>();
+        services.AddScoped<WeeklyAnalysisScheduler>();
         services.AddScoped<AnalysisSnapshotBuilder>();
         services.AddScoped<WeeklyAnalysisPreparation>();
         services.AddScoped<IWeeklyReportSource, WeeklyReportSource>();

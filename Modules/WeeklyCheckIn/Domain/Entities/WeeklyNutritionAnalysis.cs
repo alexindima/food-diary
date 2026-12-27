@@ -34,7 +34,7 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     private WeeklyNutritionAnalysis() { }
 
     public static WeeklyNutritionAnalysis Reserve(AnalysisAuthorization grant, AnalysisPeriod period, DateTime nowUtc,
-        WeeklyNutritionAnalysis? trial = null) {
+        WeeklyNutritionAnalysis? trial = null, DateTime? scheduledAtUtc = null) {
         ArgumentNullException.ThrowIfNull(grant);
         ArgumentNullException.ThrowIfNull(period);
         DomainGuard.Defined(grant.Basis, nameof(grant));
@@ -53,6 +53,10 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
             throw new ArgumentException("Invalid trial reference.", nameof(trial));
         }
 
+        if (scheduledAtUtc is { } scheduled) {
+            DomainGuard.RequiredUtc(scheduled, nameof(scheduledAtUtc));
+            ArgumentOutOfRangeException.ThrowIfLessThan(scheduled, period.EndUtc, nameof(scheduledAtUtc));
+        }
         var report = new WeeklyNutritionAnalysis {
             Id = Guid.NewGuid(),
             UserId = grant.UserId,
@@ -65,7 +69,7 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
             TimeZoneId = DomainGuard.RequiredText(period.TimeZoneId, 100, nameof(period)),
             StartUtc = period.StartUtc,
             EndUtc = period.EndUtc,
-            ScheduledAtUtc = period.EndUtc,
+            ScheduledAtUtc = scheduledAtUtc ?? period.EndUtc,
             TrialReportId = trial?.Id,
             Status = trial is null ? AnalysisStatus.Pending : AnalysisStatus.LinkedToTrial,
         };

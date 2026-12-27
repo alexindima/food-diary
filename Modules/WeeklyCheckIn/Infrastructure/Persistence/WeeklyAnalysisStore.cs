@@ -25,5 +25,13 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
     public Task<WeeklyNutritionAnalysis?> FindAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) =>
         context.Reports.SingleOrDefaultAsync(report => report.UserId == owner && report.Id == reportId, cancellationToken);
 
+    public async Task<IReadOnlySet<(UserId Owner, DateTime? Trial)>> ReservedAsync(
+        UserId[] owners, DateOnly? monday, CancellationToken cancellationToken) {
+        var rows = await context.Reports.AsNoTracking().Where(report => Enumerable.Contains(owners, report.UserId) &&
+                (monday == null ? report.Basis == AnalysisBasis.Trial : report.Basis != AnalysisBasis.Trial && report.LocalStart == monday))
+            .Select(report => new { report.UserId, report.StartUtc }).ToListAsync(cancellationToken);
+        return rows.Select(row => (row.UserId, monday.HasValue ? (DateTime?)null : row.StartUtc)).ToHashSet();
+    }
+
     public void Add(WeeklyNutritionAnalysis report) => context.Reports.Add(report);
 }

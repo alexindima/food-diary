@@ -8,6 +8,27 @@ namespace FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
 
 internal sealed class UserAnalysisAccessService(UsersDbContext context, IModuleTransactionCoordinator transactions)
     : IUserAnalysisAccess {
+    public async Task<IReadOnlyList<AnalysisCandidate>> ReadCandidatesAsync(long afterId, DateTime? closeAnchorUtc,
+        DateTime sinceUtc, DateTime nowUtc, CancellationToken cancellationToken) {
+        DateTime lower = closeAnchorUtc?.AddDays(-1) ?? sinceUtc;
+        DateTime upper = closeAnchorUtc?.AddDays(1) ?? nowUtc;
+        bool trial = !closeAnchorUtc.HasValue;
+        return await (from window in context.WeeklyAnalysisWindows.AsNoTracking()
+                      join user in context.Users.AsNoTracking() on window.UserId equals user.Id
+                      where window.Id > afterId && user.IsActive && user.DeletedAt == null &&
+                          window.ConsentId == user.WeeklyAnalysisConsentId &&
+                          (trial
+                              ? window.TrialStartUtc != null && window.TrialStartUtc <= nowUtc &&
+                                window.TrialStartUtc == user.PremiumTrialStartedAtUtc && user.PremiumTrialEndsAtUtc > sinceUtc
+                              : window.FromUtc < upper && (window.UntilUtc == null || window.UntilUtc >= lower) &&
+                                ((window.HasPremiumRole && (window.PremiumEndsAtUtc == null || window.PremiumEndsAtUtc >= lower)) ||
+                                 window.ManualEndsAtUtc >= lower))
+                      orderby window.Id
+                      select new AnalysisCandidate(window.Id, window.UserId, window.TrialStartUtc,
+                          window.TimeZoneId ?? user.Preferences.TimeZoneId))
+            .Take(128).ToListAsync(cancellationToken);
+    }
+
     public async Task<UserAnalysisAccess?> LockAsync(UserId userId, CancellationToken cancellationToken) {
         await context.Database.UseTransactionAsync(transactions.CurrentTransaction ??
             throw new InvalidOperationException("Analysis requires an owner transaction."), cancellationToken);

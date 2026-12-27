@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
 
@@ -50,6 +52,19 @@ internal sealed record WeeklyAnalysisPeriod {
     // A grant ending at Monday midnight covers Sunday. One starting then cannot cover it.
     public bool CoveredAtClose(DateTime grantedAtUtc, DateTime? expiresAtUtc) =>
         grantedAtUtc < EndUtc && (expiresAtUtc is null || expiresAtUtc >= EndUtc);
+
+    public DateTime SlotUtc(Guid owner) {
+        Span<byte> key = stackalloc byte[20];
+        owner.TryWriteBytes(key);
+        BinaryPrimitives.WriteInt32LittleEndian(key[16..], LocalStart.DayNumber);
+        uint seconds = BinaryPrimitives.ReadUInt32LittleEndian(SHA256.HashData(key)) % 10800;
+        return MondayAtUtc(6).AddSeconds(seconds);
+    }
+
+    public DateTime MondayAtUtc(int hour) {
+        var local = LocalStart.AddDays(7).ToDateTime(new TimeOnly(hour, 0));
+        return TimeZoneInfo.ConvertTimeToUtc(local, Zone);
+    }
 
     public AnalysisPeriod ToPeriod() => new(LocalStart, Zone.Id, StartUtc, EndUtc);
 

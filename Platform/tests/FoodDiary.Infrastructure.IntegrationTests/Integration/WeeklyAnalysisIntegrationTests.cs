@@ -39,6 +39,30 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     private static readonly DateOnly Week = DateOnly.FromDateTime(Monday);
 
     [RequiresDockerFact]
+    public async Task Scheduler_ReplaysMissedLocalClosesAndMidweekTrialOnceAfterNine() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        User paid = Enroll();
+        paid.SetTimeZone("Asia/Tokyo");
+        paid.SetManualPremiumGrant(Monday.AddDays(14), "Two missed weeks");
+        User trial = Enroll();
+        trial.StartPremiumTrial(Monday.AddDays(2).AddHours(17), TimeSpan.FromDays(7));
+        context.Users.AddRange(paid, trial);
+        await context.SaveChangesAsync();
+        var clock = new Clock(Monday.AddDays(14).AddHours(4));
+        await using ServiceProvider provider = CreateServices(context, clock, Monday);
+        for (int i = 0; i < 2; i++) {
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisScheduler>().RunAsync(CancellationToken.None);
+        }
+
+        List<WeeklyNutritionAnalysis> rows = await context.Set<WeeklyNutritionAnalysis>().AsNoTracking().ToListAsync();
+        Assert.Equal(3, rows.Count);
+        Assert.Equal(Monday.AddDays(9).AddHours(17), Assert.Single(rows, row => row.UserId == trial.Id).ScheduledAtUtc);
+        Assert.All(rows.Where(row => row.UserId == paid.Id), row =>
+            Assert.InRange(row.ScheduledAtUtc, row.EndUtc.AddHours(6), row.EndUtc.AddHours(9).AddTicks(-1)));
+    }
+
+    [RequiresDockerFact]
     public async Task ConcurrentRecovery_LinksTheCoveredWeekToTheOriginalTrialAndRejectsDuplicates() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         DateTime start = Monday.AddHours(5);

@@ -5,6 +5,15 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Tests;
 public sealed class WeeklyAnalysisPeriodTests {
     private static readonly DateOnly Monday = new(2026, 12, 28);
 
+    [Fact]
+    public void Slot_ReplaysInLocalMorningAfterDaylightSavingChange() {
+        WeeklyAnalysisPeriod week = WeeklyAnalysisPeriod.Week(new DateOnly(2026, 3, 2), "America/New_York")!;
+        var owner = Guid.NewGuid();
+        DateTime slot = week.SlotUtc(owner);
+        Assert.Equal(slot, week.SlotUtc(owner));
+        Assert.InRange(TimeZoneInfo.ConvertTimeFromUtc(slot, week.Zone).Hour, 6, 8);
+    }
+
     [Theory]
     [InlineData(3, 2, 167)]
     [InlineData(10, 26, 169)]

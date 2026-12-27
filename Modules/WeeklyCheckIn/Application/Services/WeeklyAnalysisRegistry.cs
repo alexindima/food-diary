@@ -61,7 +61,7 @@ public sealed class WeeklyAnalysisRegistry(
                 break;
             }
             WeeklyNutritionAnalysis? linked = trial is not null && week.IsCoveredByTrial(trial.StartUtc, trial.EndUtc) ? trial : null;
-            var report = WeeklyNutritionAnalysis.Reserve(grant with { Basis = basis }, week.ToPeriod(), now, linked);
+            var report = WeeklyNutritionAnalysis.Reserve(grant with { Basis = basis }, week.ToPeriod(), now, linked, week.SlotUtc(owner.Value));
             report.PinGeneration(version.Prompt, version.Schema, version.Model);
             store.Add(report);
             return new AnalysisReservation(trial?.Id, report.Id);
