@@ -47,8 +47,6 @@ public sealed class WeeklyNutritionAnalysisNotificationJob(WeeklyAnalysisOptions
         await using AsyncServiceScope scope = scopes.CreateAsyncScope();
         INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
         WeeklyAnalysisDelivery publisher = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
-        return await publisher.DeliverAsync(owner, reportId, (recipient, id, inner) =>
-            writer.AddAsync(new NotificationRequest(recipient, NotificationIntent.WeeklyNutritionAnalysisReady(id)),
-                sendWebPush: false, inner), token);
+        return await publisher.DeliverAsync(owner, reportId, writer.AddAsync, token);
     }
 }

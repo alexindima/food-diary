@@ -11,6 +11,7 @@ using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Infrastructure;
 using FoodDiary.Modules.Notifications.Application;
 using FoodDiary.Modules.Notifications.Contracts.Common;
+using FoodDiary.Modules.Notifications.Domain.Entities;
 using FoodDiary.Modules.Notifications.Infrastructure;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
@@ -421,6 +422,7 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
     public async Task Notification_RollbackAndRacingDeliveriesPublishOnceWithoutRegeneration() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         (User user, _) = await SeedDiaryAsync(db, trial: true);
+        await EnableWeeklyPushAsync(db, user);
         var clock = new Clock(Monday.AddDays(8));
         IWeeklyAnalysisClient client = WeeklyClient();
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
@@ -435,9 +437,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
             await using AsyncServiceScope scope = provider.CreateAsyncScope();
             INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
             return await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>().DeliverAsync(user.Id, id,
-                async (owner, report, token) => {
-                    var intent = NotificationIntent.WeeklyNutritionAnalysisReady(report);
-                    await writer.AddAsync(new NotificationRequest(owner, intent), sendWebPush: false, token);
+                async (request, push, token) => {
+                    await writer.AddAsync(request, push, token);
                     if (crash) {
                         throw new IOException("Simulated failure before commit.");
                     }
@@ -446,10 +447,14 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
 
         await Assert.ThrowsAsync<IOException>(() => DeliverAsync(crash: true));
         Assert.Empty(await db.Notifications.AsNoTracking().ToListAsync());
+        Assert.Empty(await db.NotificationWebPushOutbox.AsNoTracking().ToListAsync());
         bool[] published = await Task.WhenAll(DeliverAsync(crash: false), DeliverAsync(crash: false));
         Assert.Single(published, value => value);
         Assert.Empty(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None));
-        Assert.Equal(id.ToString("D"), (await db.Notifications.AsNoTracking().SingleAsync()).ReferenceId);
+        Notification notice = await db.Notifications.AsNoTracking().SingleAsync();
+        Assert.Equal(id.ToString("D"), notice.ReferenceId);
+        Assert.Equal(NotificationIntent.WeeklyNutritionAnalysisReady(id, trial: true).PayloadJson, notice.PayloadJson);
+        Assert.Equal(notice.Id, (await db.NotificationWebPushOutbox.AsNoTracking().SingleAsync()).NotificationId);
         Assert.False(await ProcessAsync(provider));
         await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
     }
@@ -512,10 +517,39 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal(WeeklyAnalysisPushDecision.Skip, await CheckAsync(id));
     }
 
+    private static async Task EnableWeeklyPushAsync(FoodDiaryDbContext db, User user) {
+        user.UpdatePreferences(new UserPreferenceUpdate(ReminderDelays: default, PushNotificationsEnabled: true, WeeklyAnalysisPushEnabled: true));
+        // Synthetic subscriptions exercise the audience projection without calling a provider.
+        const string point = "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU";
+        foreach (string device in new[] { "one", "two" }) {
+            db.Set<WebPushSubscription>().Add(WebPushSubscription.Create(user.Id, "https://example.invalid/" + device,
+                point, "AAECAwQFBgcICQoLDA0ODw"));
+        }
+        await db.SaveChangesAsync();
+    }
+
+    [RequiresDockerFact]
+    public async Task Notification_PaidReportCompletedAt0917IsDueImmediatelyWithoutPushOptIn() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db);
+        var clock = new Clock(Monday.AddDays(7).AddHours(9).AddMinutes(17));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: WeeklyClient());
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
+        Assert.True(await ProcessAsync(provider));
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        WeeklyAnalysisDelivery delivery = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
+        Assert.Equal(id, Assert.Single(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None)).ReportId);
+        INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
+        Assert.True(await delivery.DeliverAsync(user.Id, id, writer.AddAsync, CancellationToken.None));
+        Assert.Equal("{}", (await db.Notifications.AsNoTracking().SingleAsync()).PayloadJson);
+        Assert.Empty(await db.NotificationWebPushOutbox.AsNoTracking().ToListAsync());
+    }
+
     [RequiresDockerFact]
     public async Task Notification_PaidReportIsReadyBeforeNineButNoticeWaitsForLocalMorning() {
         await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
         (User user, _) = await SeedDiaryAsync(db);
+        await EnableWeeklyPushAsync(db, user);
         var clock = new Clock(Monday.AddDays(7).AddHours(9).AddTicks(-10));
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: WeeklyClient());
         Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).WeekId);
@@ -525,8 +559,21 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
         WeeklyAnalysisDelivery delivery = scope.ServiceProvider.GetRequiredService<WeeklyAnalysisDelivery>();
         Assert.Empty(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None));
+        await using (AsyncServiceScope viewScope = provider.CreateAsyncScope()) {
+            MarkWeeklyAnalysisViewedCommandHandler view = ActivatorUtilities.CreateInstance<MarkWeeklyAnalysisViewedCommandHandler>(
+                viewScope.ServiceProvider, Substitute.For<ICurrentUserAccessService>());
+            Assert.True((await view.Handle(new MarkWeeklyAnalysisViewedCommand(user.Id.Value, id), CancellationToken.None)).IsSuccess);
+        }
+
         clock.Now = clock.Now.AddTicks(10);
         Assert.Equal(id, Assert.Single(await delivery.DueAsync(afterUtc: null, Guid.Empty, CancellationToken.None)).ReportId);
+        INotificationWriter writer = scope.ServiceProvider.GetRequiredService<INotificationWriter>();
+        Assert.True(await delivery.DeliverAsync(user.Id, id, writer.AddAsync, CancellationToken.None));
+        Assert.Single(await db.Notifications.AsNoTracking().ToListAsync());
+        Assert.Empty(await db.NotificationWebPushOutbox.AsNoTracking().ToListAsync());
+        await using AsyncServiceScope check = provider.CreateAsyncScope();
+        Assert.Equal(WeeklyAnalysisPushDecision.Skip, await check.ServiceProvider.GetRequiredService<IWeeklyAnalysisPushEligibility>()
+            .CheckAsync(user.Id, id, CancellationToken.None));
     }
 
     [RequiresDockerFact]

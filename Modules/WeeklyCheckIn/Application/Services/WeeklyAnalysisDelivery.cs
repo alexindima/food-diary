@@ -41,8 +41,8 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
     public Task<IReadOnlyList<(UserId Owner, Guid ReportId, DateTime Due)>> DueAsync(DateTime? afterUtc, Guid afterId, CancellationToken cancellationToken) =>
         store.NotificationsDueAsync(clock.GetUtcNow().UtcDateTime, afterUtc, afterId, cancellationToken);
 
-    // The callback stages an in-app notice in this transaction. No transport or AI calls.
-    public Task<bool> DeliverAsync(UserId owner, Guid reportId, Func<UserId, Guid, CancellationToken, Task> enqueue,
+    // Stage the feed entry and any eligible push in the same owner transaction.
+    public Task<bool> DeliverAsync(UserId owner, Guid reportId, Func<NotificationRequest, bool, CancellationToken, Task> enqueue,
         CancellationToken cancellationToken) =>
         store.ExecuteAsync(async token => {
             UserAnalysisAccess? profile = await access.LockAsync(owner, token);
@@ -54,7 +54,8 @@ public sealed class WeeklyAnalysisDelivery(IWeeklyAnalysisStore store, IUserAnal
             }
             bool allowed = HasConsent(profile, report);
             if (allowed) {
-                await enqueue(owner, reportId, token);
+                var intent = NotificationIntent.WeeklyNutritionAnalysisReady(reportId, report.Kind == AnalysisKind.Trial);
+                await enqueue(new NotificationRequest(owner, intent), report.ViewedAtUtc is null, token);
             }
             report.CloseNotification(now);
             return allowed;
