@@ -33,5 +33,42 @@ internal sealed class WeeklyAnalysisStore(WeeklyCheckInDbContext context, IModul
         return rows.Select(row => (row.UserId, monday.HasValue ? (DateTime?)null : row.StartUtc)).ToHashSet();
     }
 
+    public async Task<IReadOnlyList<AnalysisClaim>> ExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+        await context.Reports.AsNoTracking().Where(row => row.Status == AnalysisStatus.Processing && row.LeaseUntilUtc <= nowUtc)
+            .OrderBy(row => row.LeaseUntilUtc).ThenBy(row => row.Id)
+            .Select(row => new AnalysisClaim(row.UserId, row.Id, row.Attempt, row.FailureCode == "dispatching"))
+            .Take(3).ToListAsync(cancellationToken);
+
+    public Task<AnalysisClaim?> ClaimAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+        ExecuteAsync<AnalysisClaim?>(async token => {
+            // Serialize admission only. The next READ COMMITTED statement sees other hosts' committed leases.
+            await context.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(87123, 41001)", token);
+            int active = await context.Reports.AsNoTracking()
+                .CountAsync(row => row.Status == AnalysisStatus.Processing && row.LeaseUntilUtc > nowUtc, token);
+            if (active >= 3) {
+                return null;
+            }
+
+            int throttled = await context.Reports.AsNoTracking().Where(row => row.Status == AnalysisStatus.RetryScheduled &&
+                row.FailureCode == "rate_limited" && row.NextAttemptAtUtc > nowUtc).Take(3).CountAsync(token);
+            if (throttled >= 3) {
+                return null;
+            }
+
+            List<WeeklyNutritionAnalysis> rows = await context.Reports.FromSql($"""
+                SELECT r.*, r.xmin FROM "WeeklyNutritionAnalyses" r
+                WHERE ("Status" = 'Pending' AND "ScheduledAtUtc" <= {nowUtc})
+                   OR ("Status" = 'RetryScheduled' AND "NextAttemptAtUtc" <= {nowUtc})
+                ORDER BY COALESCE("NextAttemptAtUtc", "ScheduledAtUtc"), "Id"
+                LIMIT 1 FOR UPDATE SKIP LOCKED
+                """).AsTracking().ToListAsync(token);
+            if (rows.Count == 0) {
+                return null;
+            }
+            WeeklyNutritionAnalysis report = rows[0];
+            report.Claim(nowUtc);
+            return new AnalysisClaim(report.UserId, report.Id, report.Attempt);
+        }, cancellationToken);
+
     public void Add(WeeklyNutritionAnalysis report) => context.Reports.Add(report);
 }

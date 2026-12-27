@@ -10,6 +10,7 @@ public static class DependencyInjection {
     public static IServiceCollection AddWeeklyAnalysisPreparation(this IServiceCollection services) {
         services.AddScoped<WeeklyAnalysisRegistry>();
         services.AddScoped<WeeklyAnalysisScheduler>();
+        services.AddScoped<WeeklyAnalysisProcessor>();
         services.AddScoped<AnalysisSnapshotBuilder>();
         services.AddScoped<WeeklyAnalysisPreparation>();
         services.AddScoped<IWeeklyReportSource, WeeklyReportSource>();

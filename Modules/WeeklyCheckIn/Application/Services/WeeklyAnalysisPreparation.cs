@@ -8,12 +8,15 @@ namespace FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 
 public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserAnalysisAccess access,
     AnalysisSnapshotBuilder builder, WeeklyAnalysisOptions options, TimeProvider clock) {
-    public async Task<PreparedAnalysis?> PrepareAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) {
+    public Task<PreparedAnalysis?> PrepareAsync(UserId owner, Guid reportId, CancellationToken cancellationToken) =>
+        PrepareAsync(owner, reportId, attempt: 0, cancellationToken);
+
+    internal async Task<PreparedAnalysis?> PrepareAsync(UserId owner, Guid reportId, int attempt, CancellationToken cancellationToken) {
         if (!options.IsEnabled(clock.GetUtcNow())) {
             return null;
         }
         WeeklyNutritionAnalysis? report = await LoadAsync(owner, reportId, cancellationToken);
-        if (report is null || report.Status != AnalysisStatus.Pending || report.EndUtc > clock.GetUtcNow().UtcDateTime) {
+        if (report?.CanPrepare(attempt, clock.GetUtcNow().UtcDateTime) != true) {
             return null;
         }
 
@@ -27,7 +30,7 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
         PreparedAnalysis? candidate = await BuildAsync(report, period, cancellationToken);
         return await store.ExecuteAsync(async token => {
             WeeklyNutritionAnalysis? current = await AuthorizedAsync(owner, reportId, token);
-            if (current is null || current.Status != AnalysisStatus.Pending || current.ConsentId != report.ConsentId) {
+            if (current?.CanPrepare(attempt, clock.GetUtcNow().UtcDateTime) != true || current.ConsentId != report.ConsentId) {
                 return null;
             }
             if (current.DataVersion is not null) {
@@ -66,7 +69,7 @@ public sealed class WeeklyAnalysisPreparation(IWeeklyAnalysisStore store, IUserA
     internal Task<WeeklyNutritionAnalysis?> LoadAsync(UserId owner, Guid id, CancellationToken token) =>
         store.ExecuteAsync(inner => AuthorizedAsync(owner, id, inner), token);
 
-    private async Task<WeeklyNutritionAnalysis?> AuthorizedAsync(UserId owner, Guid id, CancellationToken token) {
+    internal async Task<WeeklyNutritionAnalysis?> AuthorizedAsync(UserId owner, Guid id, CancellationToken token) {
         UserAnalysisAccess? profile = await access.LockAsync(owner, token);
         if (profile is null) {
             return null;

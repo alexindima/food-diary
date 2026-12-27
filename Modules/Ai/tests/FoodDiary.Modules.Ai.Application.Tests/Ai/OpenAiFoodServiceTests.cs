@@ -627,6 +627,8 @@ public sealed class OpenAiFoodServiceTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class RecordingAiQuotaRepository : IAiQuotaRepository {
+        public Task<bool> WasReleasedAsync(string requestId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public AiQuotaReservationStatus ReserveStatus { get; init; } = AiQuotaReservationStatus.Acquired;
         public List<AiQuotaReservationRequest> Reservations { get; } = [];
         public List<AiQuotaUsage> Reconciliations { get; } = [];

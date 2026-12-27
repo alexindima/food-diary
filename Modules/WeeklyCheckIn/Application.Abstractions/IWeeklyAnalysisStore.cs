@@ -10,5 +10,7 @@ public interface IWeeklyAnalysisStore : IWriteCapability {
     Task<WeeklyNutritionAnalysis?> FindTrialAsync(UserId owner, DateTime startUtc, CancellationToken cancellationToken);
     Task<WeeklyNutritionAnalysis?> FindAsync(UserId owner, Guid reportId, CancellationToken cancellationToken);
     Task<IReadOnlySet<(UserId Owner, DateTime? Trial)>> ReservedAsync(UserId[] owners, DateOnly? monday, CancellationToken cancellationToken);
+    Task<AnalysisClaim?> ClaimAsync(DateTime nowUtc, CancellationToken cancellationToken);
+    Task<IReadOnlyList<AnalysisClaim>> ExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken);
     void Add(WeeklyNutritionAnalysis report);
 }

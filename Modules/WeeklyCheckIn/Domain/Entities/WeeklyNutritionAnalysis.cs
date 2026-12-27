@@ -18,7 +18,7 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public Guid? TrialReportId { get; private set; }
     public DateTime ScheduledAtUtc { get; private set; }
     public DateTime? NextAttemptAtUtc { get; private set; }
-    public int Attempt { get; private init; }
+    public int Attempt { get; private set; }
     public DateTime? LeaseUntilUtc { get; private set; }
     public string? FailureCode { get; private set; }
     public string? DataVersion { get; private set; }
@@ -26,9 +26,9 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
     public string? SchemaVersion { get; private set; }
     public string? Model { get; private set; }
     public Guid? UsageId { get; private init; }
-    public string? VerifiedResultJson { get; private init; }
+    public string? VerifiedResultJson { get; private set; }
     public string? FactsJson { get; private set; }
-    public DateTime? CompletedAtUtc { get; private init; }
+    public DateTime? CompletedAtUtc { get; private set; }
     public DateTime? ViewedAtUtc { get; private init; }
 
     private WeeklyNutritionAnalysis() { }
@@ -92,6 +92,69 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
         ConsentId == currentConsentId && EndUtc <= nowUtc && Status is
             AnalysisStatus.Pending or AnalysisStatus.Processing or AnalysisStatus.RetryScheduled;
 
+    public bool OwnsLease(int attempt, DateTime nowUtc) =>
+        Status == AnalysisStatus.Processing && Attempt == attempt && LeaseUntilUtc > nowUtc;
+
+    public bool CanPrepare(int attempt, DateTime nowUtc) =>
+        EndUtc <= nowUtc && (attempt == 0 ? Status == AnalysisStatus.Pending : OwnsLease(attempt, nowUtc));
+
+    public void Claim(DateTime nowUtc) {
+        DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc));
+        if (Status is not (AnalysisStatus.Pending or AnalysisStatus.RetryScheduled) ||
+            (NextAttemptAtUtc ?? ScheduledAtUtc) > nowUtc || EndUtc > nowUtc) {
+            throw new InvalidOperationException("Report is not due.");
+        }
+        Status = AnalysisStatus.Processing;
+        Attempt++;
+        FailureCode = null;
+        NextAttemptAtUtc = null;
+        LeaseUntilUtc = nowUtc.AddMinutes(3);
+        SetModified(nowUtc);
+    }
+
+    public bool Renew(int attempt, DateTime nowUtc, bool beginTransfer) {
+        if (!OwnsLease(attempt, nowUtc) || (beginTransfer && string.Equals(FailureCode, "dispatching", StringComparison.Ordinal))) {
+            return false;
+        }
+        if (beginTransfer) {
+            // Persist the uncertainty boundary before releasing the transaction for HTTP.
+            FailureCode = "dispatching";
+        }
+        LeaseUntilUtc = nowUtc.AddMinutes(3);
+        SetModified(nowUtc);
+        return true;
+    }
+
+    public bool Complete(int attempt, DateTime nowUtc, string result, DateTime notifyAtUtc) {
+        if (!OwnsLease(attempt, nowUtc) || !string.Equals(FailureCode, "dispatching", StringComparison.Ordinal) || DataVersion is null) {
+            return false;
+        }
+        ArgumentException.ThrowIfNullOrWhiteSpace(result);
+        DomainGuard.RequiredUtc(notifyAtUtc, nameof(notifyAtUtc));
+        VerifiedResultJson = result;
+        CompletedAtUtc = nowUtc;
+        Status = AnalysisStatus.Completed;
+        FailureCode = null;
+        LeaseUntilUtc = null;
+        // On a completed report this timestamp is the durable notification obligation.
+        NextAttemptAtUtc = notifyAtUtc > nowUtc ? notifyAtUtc : nowUtc;
+        SetModified(nowUtc);
+        return true;
+    }
+
+    public bool Fail(int attempt, DateTime nowUtc, string code, DateTime? retryUtc, bool expired = false) {
+        if (Status != AnalysisStatus.Processing || Attempt != attempt || expired != (LeaseUntilUtc <= nowUtc) ||
+            VerifiedResultJson is not null) {
+            return false;
+        }
+        FailureCode = DomainGuard.RequiredText(code, 64, nameof(code));
+        Status = retryUtc.HasValue ? AnalysisStatus.RetryScheduled : AnalysisStatus.Failed;
+        LeaseUntilUtc = null;
+        NextAttemptAtUtc = retryUtc;
+        SetModified(nowUtc);
+        return true;
+    }
+
     public void RecordSnapshot(string version, string displayFacts, bool sufficient, DateTime nowUtc) {
         EnsureUnprepared(nowUtc);
         string dataVersion = DomainGuard.RequiredText(version, 128, nameof(version));
@@ -100,6 +163,7 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
         FactsJson = displayFacts;
         if (!sufficient) {
             Status = AnalysisStatus.InsufficientData;
+            LeaseUntilUtc = null;
         }
         SetModified(nowUtc);
     }
@@ -108,12 +172,13 @@ public sealed class WeeklyNutritionAnalysis : Entity<Guid> {
         EnsureUnprepared(nowUtc);
         Status = AnalysisStatus.Failed;
         FailureCode = "input_limit";
+        LeaseUntilUtc = null;
         SetModified(nowUtc);
     }
 
     private void EnsureUnprepared(DateTime nowUtc) {
         DomainGuard.RequiredUtc(nowUtc, nameof(nowUtc));
-        if (Status != AnalysisStatus.Pending || DataVersion is not null || EndUtc > nowUtc) {
+        if (!CanPrepare(Attempt, nowUtc) || DataVersion is not null) {
             throw new InvalidOperationException("Only a closed pending period can receive its first snapshot.");
         }
     }

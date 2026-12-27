@@ -18,6 +18,7 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.ValueObjects;
 using FoodDiary.Modules.Users.Infrastructure;
 using FoodDiary.Modules.Users.Infrastructure.Persistence.Users;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Modules.WeeklyCheckIn.Domain.Entities;
@@ -308,13 +309,8 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         client.WeeklyModel.Returns("test-model");
         client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(InputTokens: 3700));
-        const string reply = """
-            {"status":"complete","summary":"В записях есть наблюдения о калориях.","evidenceIds":["f1"],
-            "strengths":[],"observations":[],"recommendations":[],
-            "weeklyFocus":{"category":"logging","title":"Продолжать вести дневник","targetDays":null,"evidenceIds":["f1"]}}
-            """;
         client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(new WeeklyProviderResponse(Output: reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
+            .Returns(new WeeklyProviderResponse(Output: Reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
         await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
         Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
         WeeklyNutritionAnalysis saved = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(r => r.Id == id);
@@ -323,8 +319,10 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Equal("test-model", saved.Model);
         Assert.Null((await GenerateAsync(provider, user, id)).VerifiedJson);
         clock.Now = Monday.AddDays(8);
+        await using AsyncServiceScope worker = provider.CreateAsyncScope();
+        Assert.NotNull(await worker.ServiceProvider.GetRequiredService<IWeeklyAnalysisStore>().ClaimAsync(clock.Now, CancellationToken.None));
         Assert.Null((await GenerateAsync(provider, other, id)).VerifiedJson);
-        Assert.Equal(reply, (await GenerateAsync(provider, user, id)).VerifiedJson);
+        Assert.Equal(Reply, (await GenerateAsync(provider, user, id)).VerifiedJson);
         Assert.Equal("duplicate", (await GenerateAsync(provider, user, id)).Failure);
         await client.Received(1).CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
         await client.Received(1).SendWeeklyAsync(Arg.Is<string>(s => s.StartsWith("You are", StringComparison.Ordinal)),
@@ -333,10 +331,116 @@ public sealed class WeeklyAnalysisIntegrationTests(PostgresDatabaseFixture datab
         Assert.Single(await db.AiQuotaReservations.Where(r => r.UserId == user.Id.Value).ToListAsync());
     }
 
+    [RequiresDockerFact]
+    public async Task Queue_ConcurrentWorkersShareThreeSlotsAndFenceExpiredAttempts() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        var clock = new Clock(Monday.AddDays(8));
+        await using ServiceProvider provider = CreateServices(db, clock);
+        for (int i = 0; i < 4; i++) {
+            (User owner, _) = await SeedDiaryAsync(db, trial: true);
+            await ReserveAsync(provider, owner, Week);
+        }
+        async Task<AnalysisClaim?> ClaimAsync() {
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IWeeklyAnalysisStore>().ClaimAsync(clock.Now, CancellationToken.None);
+        }
+
+        AnalysisClaim?[] results = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => ClaimAsync()));
+        Assert.Equal(3, results.OfType<AnalysisClaim>().Select(row => row.ReportId).Distinct().Count());
+        Assert.Equal(3, results.Count(row => row is null));
+        clock.Now = clock.Now.AddMinutes(4);
+        await RecoverAsync(provider);
+        Assert.Equal(3, await db.Set<WeeklyNutritionAnalysis>().CountAsync(row => row.Status == AnalysisStatus.RetryScheduled));
+        clock.Now = clock.Now.AddMinutes(6);
+        Assert.NotNull(await ClaimAsync());
+        AnalysisClaim next = Assert.IsType<AnalysisClaim>(await ClaimAsync());
+        Assert.Equal(2, next.Attempt);
+        WeeklyNutritionAnalysis report = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync(row => row.Id == next.ReportId);
+        Assert.False(report.Renew(1, clock.Now, beginTransfer: true));
+        Assert.False(report.Fail(1, clock.Now, "timeout", clock.Now));
+        Assert.False(report.Complete(1, clock.Now, Reply, clock.Now));
+        Assert.True(report.Renew(2, clock.Now, beginTransfer: false));
+    }
+
+    [RequiresDockerFact]
+    public async Task Queue_CrashAfterSettlementNeverRedispatchesThePaidRequest() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db, trial: true);
+        var clock = new Clock(Monday.AddDays(8));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        Guid id = Assert.IsType<Guid>((await ReserveAsync(provider, user, Week)).TrialId);
+        await using AsyncServiceScope worker = provider.CreateAsyncScope();
+        Assert.NotNull(await worker.ServiceProvider.GetRequiredService<IWeeklyAnalysisStore>().ClaimAsync(clock.Now, CancellationToken.None));
+        Assert.NotNull((await GenerateAsync(provider, user, id)).VerifiedJson);
+        // Simulate a process exit before publication.
+        clock.Now = clock.Now.AddMinutes(4);
+        await RecoverAsync(provider);
+        Assert.False(await ProcessAsync(provider));
+        WeeklyNutritionAnalysis row = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync();
+        Assert.Equal(AnalysisStatus.Failed, row.Status);
+        Assert.Equal("ambiguous_charge", row.FailureCode);
+        Assert.Null(row.VerifiedResultJson);
+        await client.ReceivedWithAnyArgs(1).SendWeeklyAsync(default!, default!, default);
+    }
+
+    [RequiresDockerFact]
+    public async Task Queue_RespectsRetryAfterAndAtomicallySchedulesNotificationOnSuccess() {
+        await using FoodDiaryDbContext db = await databaseFixture.CreateDbContextAsync();
+        (User user, _) = await SeedDiaryAsync(db, trial: true);
+        var clock = new Clock(Monday.AddDays(8));
+        IWeeklyAnalysisClient client = WeeklyClient();
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse("rate_limited", RetryAfter: TimeSpan.FromMinutes(11)),
+                new WeeklyProviderResponse(Output: Reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
+        await using ServiceProvider provider = CreateServices(db, clock, weeklyClient: client);
+        await ReserveAsync(provider, user, Week);
+        Assert.True(await ProcessAsync(provider));
+        WeeklyNutritionAnalysis row = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync();
+        Assert.Equal(AnalysisStatus.RetryScheduled, row.Status);
+        Assert.InRange(row.NextAttemptAtUtc!.Value, clock.Now.AddMinutes(11), clock.Now.AddMinutes(11.5));
+        Assert.False(await ProcessAsync(provider));
+        clock.Now = row.NextAttemptAtUtc.Value;
+        Assert.True(await ProcessAsync(provider));
+        row = await db.Set<WeeklyNutritionAnalysis>().AsNoTracking().SingleAsync();
+        Assert.Equal(2, row.Attempt);
+        Assert.Equal(AnalysisStatus.Completed, row.Status);
+        Assert.NotNull(row.VerifiedResultJson);
+        Assert.Equal(clock.Now, row.NextAttemptAtUtc);
+        Assert.False(await ProcessAsync(provider));
+        await client.ReceivedWithAnyArgs(2).SendWeeklyAsync(default!, default!, default);
+    }
+
+    private static IWeeklyAnalysisClient WeeklyClient() {
+        IWeeklyAnalysisClient client = Substitute.For<IWeeklyAnalysisClient>();
+        client.WeeklyModel.Returns("test-model");
+        client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse(InputTokens: 3700));
+        client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new WeeklyProviderResponse(Output: Reply, Usage: AiTokenUsage.FromCounts(3700, 580, 4280)));
+        return client;
+    }
+
+    private static async Task<bool> ProcessAsync(ServiceProvider provider) {
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisProcessor>().ProcessOneAsync(CancellationToken.None);
+    }
+
+    private static async Task RecoverAsync(ServiceProvider provider) {
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<WeeklyAnalysisProcessor>().RecoverAsync(CancellationToken.None);
+    }
+
+    private const string Reply = """
+            {"status":"complete","summary":"В записях есть наблюдения о калориях.","evidenceIds":["f1"],
+            "strengths":[],"observations":[],"recommendations":[],
+            "weeklyFocus":{"category":"logging","title":"Продолжать вести дневник","targetDays":null,"evidenceIds":["f1"]}}
+            """;
+
     private static async Task<WeeklyReportOutcome> GenerateAsync(ServiceProvider provider, User owner, Guid id) {
         await using AsyncServiceScope scope = provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IWeeklyReportGenerator>()
-            .GenerateAsync(owner.Id.Value, id, CancellationToken.None);
+            .GenerateAsync(owner.Id.Value, id, attempt: 1, CancellationToken.None);
     }
 
     private static async Task<(User User, Meal[] Meals)> SeedDiaryAsync(FoodDiaryDbContext db, bool trial = false) {

@@ -12,6 +12,12 @@ namespace FoodDiary.Modules.Ai.Infrastructure.Persistence;
 public sealed class AiQuotaRepository(
     DbContextOptions<AiDbContext> contextOptions,
     TimeProvider timeProvider) : IAiQuotaRepository {
+    public async Task<bool> WasReleasedAsync(string requestId, CancellationToken cancellationToken) {
+        await using var context = new AiDbContext(contextOptions);
+        return await context.AiQuotaReservations.AsNoTracking().AnyAsync(
+            row => row.RequestId == requestId && row.State == AiQuotaReservationState.Released, cancellationToken);
+    }
+
     public async Task<AiQuotaReservationStatus> ReserveAsync(
         AiQuotaReservationRequest request,
         CancellationToken cancellationToken = default) {

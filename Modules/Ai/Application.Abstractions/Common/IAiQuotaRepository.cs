@@ -1,6 +1,8 @@
 namespace FoodDiary.Modules.Ai.Application.Abstractions.Common;
 
 public interface IAiQuotaRepository {
+    Task<bool> WasReleasedAsync(string requestId, CancellationToken cancellationToken);
+
     Task<AiQuotaReservationStatus> ReserveAsync(
         AiQuotaReservationRequest request,
         CancellationToken cancellationToken = default);

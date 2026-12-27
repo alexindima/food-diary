@@ -32,7 +32,7 @@ public sealed class WeeklyAnalysisServiceTests {
         _prompts = new WeeklyPromptResolver(_sender, _client);
         _service = new WeeklyAnalysisService([_source], _prompts, _client, _profiles, _ledger, TimeProvider.System);
         _sender.Send(new ResolveAiPromptQuery("weekly_nutrition_analysis", "en"), Arg.Any<CancellationToken>()).Returns("Pinned");
-        _source.IsCurrentAsync(Arg.Any<WeeklyReportJob>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        _source.IsCurrentAsync(Arg.Any<WeeklyReportJob>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
         _profiles.GetAiProfileAsync((UserId)_owner, Arg.Any<CancellationToken>()).Returns(Result.Success(
             new UserAiProfileModel((UserId)_owner, "ru", 60000, 10000, HasAcceptedAiConsent: true,
                 PremiumTrialStartedAtUtc: Start, PremiumTrialEndsAtUtc: Start.AddDays(7))));
@@ -45,7 +45,7 @@ public sealed class WeeklyAnalysisServiceTests {
     private async Task<WeeklyReportJob> PrepareAsync(bool trial = true) {
         var job = new WeeklyReportJob(_owner, _id, Start, Start.AddDays(7), trial, 1, "v1",
             await _prompts.CurrentAsync(CancellationToken.None), WeeklyReportValidationTests.Diary("en"));
-        _source.PrepareAsync(_owner, _id, Arg.Any<CancellationToken>()).Returns(job);
+        _source.PrepareAsync(_owner, _id, 1, Arg.Any<CancellationToken>()).Returns(job);
         return job;
     }
 
@@ -56,7 +56,7 @@ public sealed class WeeklyAnalysisServiceTests {
         await PrepareAsync(trial);
         _ledger.ReconcileAsync(Arg.Any<string>(), Arg.Any<AiQuotaUsage>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException(new IOException()), Task.CompletedTask);
-        WeeklyReportOutcome result = await _service.GenerateAsync(_owner, _id, CancellationToken.None);
+        WeeklyReportOutcome result = await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None);
         Assert.Equal(WeeklyReportValidationTests.English, result.VerifiedJson);
         await _ledger.Received(1).ReserveAsync(Arg.Is<AiQuotaReservationRequest>(r => r.UserId.Value == _owner &&
             r.InputTokenLimit == (trial ? 25000 : 60000) && (r.PeriodStartUtc == AiQuotaReservationRequest.TrialReportKeyUtc) == trial),
@@ -72,7 +72,7 @@ public sealed class WeeklyAnalysisServiceTests {
         _sender.Send(Arg.Any<ResolveAiPromptQuery>(), Arg.Any<CancellationToken>()).Returns("New English");
         _sender.Send(Arg.Any<GetAiPromptRevisionsQuery>(), Arg.Any<CancellationToken>()).Returns(
             new[] { new AiPromptRevisionReadModel(Guid.NewGuid(), "Pinned", 1, IsActive: true, Start, Start) });
-        Assert.NotNull((await _service.GenerateAsync(_owner, _id, CancellationToken.None)).VerifiedJson);
+        Assert.NotNull((await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None)).VerifiedJson);
         await _client.Received(1).SendWeeklyAsync("Pinned", Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
@@ -81,8 +81,8 @@ public sealed class WeeklyAnalysisServiceTests {
         WeeklyReportJob job = await PrepareAsync();
         foreach (WeeklyReportJob invalid in new[] { job with { Owner = Guid.NewGuid() }, job with { ReportId = Guid.NewGuid() },
             job with { StartUtc = Start.AddDays(1) }, job with { Attempt = 6 }, job with { Version = job.Version with { Model = "other" } }, }) {
-            _source.PrepareAsync(_owner, _id, Arg.Any<CancellationToken>()).Returns(invalid);
-            Assert.Null((await _service.GenerateAsync(_owner, _id, CancellationToken.None)).VerifiedJson);
+            _source.PrepareAsync(_owner, _id, 1, Arg.Any<CancellationToken>()).Returns(invalid);
+            Assert.Null((await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None)).VerifiedJson);
         }
         Assert.Empty(_ledger.ReceivedCalls());
         await _client.DidNotReceiveWithAnyArgs().CountWeeklyAsync(default!, default!, default);
@@ -95,7 +95,7 @@ public sealed class WeeklyAnalysisServiceTests {
     public async Task RefusedReservationStopsBeforeTransfer(AiQuotaReservationStatus status) {
         await PrepareAsync();
         _ledger.ReserveAsync(Arg.Any<AiQuotaReservationRequest>(), Arg.Any<CancellationToken>()).Returns(status);
-        Assert.Null((await _service.GenerateAsync(_owner, _id, CancellationToken.None)).VerifiedJson);
+        Assert.Null((await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None)).VerifiedJson);
         await _client.DidNotReceiveWithAnyArgs().CountWeeklyAsync(default!, default!, default);
     }
 
@@ -106,8 +106,8 @@ public sealed class WeeklyAnalysisServiceTests {
         await PrepareAsync();
         _client.CountWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(InputTokens: tokens));
-        _source.IsCurrentAsync(Arg.Any<WeeklyReportJob>(), Arg.Any<CancellationToken>()).Returns(returnThis: true, consent);
-        Assert.Null((await _service.GenerateAsync(_owner, _id, CancellationToken.None)).VerifiedJson);
+        _source.IsCurrentAsync(Arg.Any<WeeklyReportJob>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(returnThis: true, consent);
+        Assert.Null((await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None)).VerifiedJson);
         await _client.DidNotReceiveWithAnyArgs().SendWeeklyAsync(default!, default!, default);
         await _ledger.ReceivedWithAnyArgs(1).ReleaseAsync(default!, default);
     }
@@ -119,7 +119,7 @@ public sealed class WeeklyAnalysisServiceTests {
         await PrepareAsync();
         _client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(failure, RetryAfter: TimeSpan.FromMinutes(2)));
-        WeeklyReportOutcome result = await _service.GenerateAsync(_owner, _id, CancellationToken.None);
+        WeeklyReportOutcome result = await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None);
         Assert.Equal(failure, result.Failure);
         Assert.Equal(TimeSpan.FromMinutes(2), result.RetryAfter);
         await _ledger.ReceivedWithAnyArgs(release ? 1 : 0).ReleaseAsync(default!, default);
@@ -131,10 +131,10 @@ public sealed class WeeklyAnalysisServiceTests {
     [InlineData(WeeklyReportValidationTests.English, false)]
     public async Task InvalidOrWithdrawnOutputStillSettlesUsage(string output, bool consent) {
         await PrepareAsync();
-        _source.IsCurrentAsync(Arg.Any<WeeklyReportJob>(), Arg.Any<CancellationToken>()).Returns(returnThis: true, true, consent);
+        _source.IsCurrentAsync(Arg.Any<WeeklyReportJob>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(returnThis: true, true, consent);
         _client.SendWeeklyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new WeeklyProviderResponse(Output: output, Usage: Usage));
-        Assert.Null((await _service.GenerateAsync(_owner, _id, CancellationToken.None)).VerifiedJson);
+        Assert.Null((await _service.GenerateAsync(_owner, _id, attempt: 1, CancellationToken.None)).VerifiedJson);
         await _ledger.ReceivedWithAnyArgs(1).ReconcileAsync(default!, default!, default);
         await _ledger.DidNotReceiveWithAnyArgs().ReleaseAsync(default!, default);
     }
