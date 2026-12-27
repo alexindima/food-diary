@@ -9,6 +9,40 @@ namespace FoodDiary.Modules.Hydration.Infrastructure.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class HydrationIntervalReadServiceIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
+    public async Task HourlyTotals_GroupRepeatedHourInOneLocalDayAndRespectOwnerAndBounds() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"water-fold-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"water-other-{Guid.NewGuid():N}@example.com", "hash");
+        DateTime from = new(2026, 11, 1, 4, 0, 0, DateTimeKind.Utc);
+        DateTime next = from.AddHours(25);
+        context.AddRange(owner, other,
+            HydrationEntry.Create(owner.Id, from.AddTicks(-10), 100),
+            HydrationEntry.Create(owner.Id, from.AddHours(1), 150),
+            HydrationEntry.Create(owner.Id, from.AddHours(2), 250),
+            HydrationEntry.Create(owner.Id, from.AddHours(10), 350),
+            HydrationEntry.Create(owner.Id, next.AddTicks(-10), 120),
+            HydrationEntry.Create(owner.Id, next, 500),
+            HydrationEntry.Create(other.Id, from.AddHours(2), 1000));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var reader = new HydrationIntervalReadService(context.HydrationEntries);
+
+        IReadOnlyList<(DateOnly Date, int Hour, long TotalMl)> totals = await reader.GetHourlyTotalsAsync(
+            owner.Id, from, next.AddTicks(-1), "America/New_York", CancellationToken.None);
+
+        IReadOnlyList<(DateOnly Date, int Hour, long TotalMl)> partial = await reader.GetHourlyTotalsAsync(
+            owner.Id, from.AddHours(1).AddTicks(1), from.AddHours(2), "America/New_York", CancellationToken.None);
+        IReadOnlyList<(DateOnly Date, int Hour, long TotalMl)> none = await reader.GetHourlyTotalsAsync(
+            owner.Id, from.AddHours(1).AddTicks(1), from.AddHours(1).AddTicks(9), "America/New_York", CancellationToken.None);
+        var day = new DateOnly(2026, 11, 1);
+        Assert.Multiple(
+            () => Assert.Equal([(day, 1, 400L), (day, 9, 350L), (day, 23, 120L)], totals.OrderBy(row => row.Hour)),
+            () => Assert.Equal((day, 1, 250L), Assert.Single(partial)),
+            () => Assert.Empty(none),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
+    [RequiresDockerFact]
     public async Task Read_UsesHalfOpenInstantsAndOwnerWithoutTracking() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var owner = User.Create($"water-interval-{Guid.NewGuid():N}@example.com", "hash");

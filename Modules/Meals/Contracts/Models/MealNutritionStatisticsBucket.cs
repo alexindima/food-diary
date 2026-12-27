@@ -18,4 +18,6 @@ public sealed record MealNutritionStatisticsBucket(
     double SnackCalories = 0,
     int MealCount = 0,
     int TrackedDayCount = 0,
-    double OtherCalories = 0);
+    double OtherCalories = 0) {
+    public IReadOnlyList<MealTypeNutritionTotals> Meals { get; init; } = [];
+}

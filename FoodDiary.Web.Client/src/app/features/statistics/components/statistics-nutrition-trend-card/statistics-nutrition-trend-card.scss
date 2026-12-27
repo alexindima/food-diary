@@ -1,100 +1,141 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     min-width: 0;
+    container-type: inline-size;
+    font-variant-numeric: tabular-nums;
+}
+fd-ui-card {
+    --fd-space-card-padding-x: var(--fd-space-md);
+    --fd-space-card-padding-y: var(--fd-space-md);
+    --fd-card-density-default-padding-bottom: var(--fd-space-md);
+    --fd-card-content-justify: flex-start;
+    --fd-space-card-content-gap: var(--fd-space-md);
+    --trend-plot-height: 15rem;
+    --trend-filter-height: var(--fd-size-control-sm);
+    height: 100%;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-helper-size);
 }
 
-.statistics-nutrition-trend-card {
-    --fd-card-density-default-padding-bottom: var(--fd-space-card-padding-y);
-    &__layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(230px, 280px);
-        gap: var(--fd-space-lg);
+fd-ui-trend-chart {
+    --fd-trend-chart-height: 100%;
+    flex: 1 0 var(--trend-plot-height);
+    min-height: var(--trend-plot-height);
+}
 
-        &--without-insights {
-            grid-template-columns: minmax(0, 1fr);
-        }
+.legend,
+.legend__series,
+.legend__series span,
+.legend__unit {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-xxs);
+}
+
+.legend {
+    flex-wrap: wrap;
+    min-height: var(--fd-size-control-xxs);
+    gap: var(--fd-space-xs) var(--fd-space-md);
+    color: var(--fd-color-text-muted);
+    [hidden] {
+        display: none;
     }
-
-    &__chart {
-        min-width: 0;
+    fd-ui-checkbox {
+        margin-inline-start: auto;
+        --fd-text-body-sm-size: var(--fd-text-helper-size);
     }
+}
+.legend--combo .legend__series {
+    gap: var(--fd-space-sm);
+}
+.legend__series {
+    [hidden] {
+        display: none;
+    }
+    i {
+        width: var(--fd-space-sm);
+        height: var(--fd-space-sm);
+        border-radius: var(--fd-radius-xs);
+    }
+}
+.legend--line i {
+    border-radius: var(--fd-radius-pill);
+    &[data-series='fat'] {
+        border-radius: 0;
+        rotate: 45deg;
+    }
+    &[data-series='carbs'] {
+        border-radius: 0;
+    }
+}
 
-    &__chart-header {
+.legend--combo .legend__unit {
+    margin-inline-start: auto;
+}
+.legend__goal {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+    &::before {
+        content: '';
+        border-top: 2px dashed currentColor;
+        width: var(--fd-space-lg);
+    }
+}
+
+.summaries {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--fd-space-md);
+    color: var(--fd-color-text-muted);
+    border-top: var(--fd-border-default);
+    padding-top: var(--fd-space-md);
+    > div {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-card-content-gap);
-        margin-bottom: var(--fd-space-card-content-gap);
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: var(--fd-space-xxs);
     }
-
-    &__title {
-        flex: 1 1 min-content;
-        margin: 0;
+    > div + div {
+        border-inline-start: var(--fd-border-default);
+        padding-inline-start: var(--fd-space-md);
     }
-
-    &__chart-mode {
-        flex-shrink: 0;
+    strong {
+        color: var(--fd-color-text);
+        font-size: var(--fd-text-caption-size);
+        font-weight: var(--fd-font-weight-semibold);
+        white-space: nowrap;
     }
+}
 
-    &__data-toggle {
-        padding-bottom: var(--fd-space-xxs);
+@container (width < 580px) {
+    fd-ui-card {
+        --trend-filter-height: calc(2 * var(--fd-size-control-sm));
+        --fd-space-card-content-gap: var(--fd-space-sm);
     }
-
-    &__insights {
-        padding-top: var(--fd-space-sm);
-        padding-left: var(--fd-space-lg);
-        border-left: var(--fd-border-subtle);
-    }
-
-    &__insights-title {
-        margin: 0 0 var(--fd-space-sm);
-    }
-
-    &__insight {
+    .summaries > div {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        gap: var(--fd-space-sm);
-        align-items: center;
-        padding: var(--fd-space-md) 0;
-        border-bottom: var(--fd-border-subtle);
     }
-
-    &__insight:last-child {
-        border-bottom: 0;
-    }
-
-    &__insight fd-ui-icon {
-        align-self: start;
-        margin-top: var(--fd-space-xxs);
-        color: var(--fd-color-text-muted);
-    }
-
-    &__insight-value--positive {
-        color: var(--fd-color-success);
-    }
-
-    &__insight-value--negative {
-        color: var(--fd-color-warning);
-    }
-
-    @media #{variables.$media-tablet} {
-        &__chart-header {
-            gap: calc(var(--fd-space-card-content-gap) / 2);
-            margin-bottom: calc(var(--fd-space-card-content-gap) / 2);
+}
+@container (width < 420px) {
+    .legend {
+        gap: var(--fd-space-xxs) var(--fd-space-sm);
+        min-height: var(--fd-size-control-touch);
+        fd-ui-checkbox {
+            margin-inline-start: 0;
         }
-
-        &__layout {
-            grid-template-columns: 1fr;
+        &--combo .legend__unit {
+            margin-inline-start: 0;
         }
-
-        &__insights {
-            padding-top: var(--fd-space-lg);
-            padding-left: 0;
-            border-top: var(--fd-border-subtle);
-            border-left: 0;
+        &--combo .legend__series {
+            width: 100%;
         }
+    }
+    .summaries {
+        gap: var(--fd-space-xs);
+    }
+    .summaries > div + div {
+        padding-inline-start: var(--fd-space-xs);
     }
 }

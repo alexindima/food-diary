@@ -1,113 +1,60 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     min-height: 100%;
 }
-
 .statistics {
     display: flex;
     flex-direction: column;
-    gap: var(--fd-space-page-section-gap);
     margin: 0 auto;
-
-    &__body {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: var(--fd-space-page-card-gap);
-    }
-
-    &__hero {
-        display: flex;
-        flex-direction: column;
-        gap: var(--fd-space-page-card-gap);
-    }
-
-    &__header {
-        margin: 0;
-    }
-
-    &__period {
-        width: 100%;
-    }
-
-    &__card {
-        &--summary {
-            display: flex;
-            flex-direction: column;
-        }
-
-        &--charts,
-        &--body {
-            display: flex;
-            flex-direction: column;
-            gap: var(--fd-space-card-content-gap);
-        }
-    }
-
-    &__new-cards {
-        display: flex;
-        flex-direction: column;
-        gap: var(--fd-space-page-card-gap);
-    }
-
-    &__new-cards-bottom {
-        display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
-        gap: var(--fd-space-page-card-gap);
-    }
-
-    &__card-shell {
-        position: relative;
-        min-width: 0;
-    }
-
-    &__card-loading {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        display: grid;
-        place-items: center;
-        color: var(--fd-color-text-muted);
-        background: color-mix(in srgb, var(--fd-bg-surface-raised) 18%, transparent);
-        border-radius: var(--fd-radius-md);
-        pointer-events: none;
-
-        &[hidden] {
-            display: none;
-        }
-    }
-
-    &__skeleton-grid {
-        display: grid;
-        gap: var(--fd-space-page-card-gap);
-    }
-
-    &__skeleton {
-        width: 100%;
-
-        &--summary {
-            min-height: 240px;
-        }
-
-        &--chart {
-            min-height: 320px;
-        }
-    }
-
-    @media #{variables.$media-mobile} {
-        &__new-cards-bottom {
-            grid-template-columns: 1fr;
-        }
-
-        &__header {
-            align-items: flex-start;
-        }
+    container-type: inline-size;
+    gap: var(--fd-space-page-card-gap);
+}
+.layout,
+.trends {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fd-space-md);
+}
+.navigator {
+    justify-content: space-between;
+    background: var(--fd-bg-surface-raised);
+    border: var(--fd-border-width) solid var(--fd-color-border);
+    border-radius: var(--fd-radius-md);
+}
+.compact-period {
+    display: none;
+}
+.trends {
+    grid-template-columns: minmax(0, 1.85fr) minmax(20rem, 1fr);
+}
+.report {
+    position: relative;
+}
+.refresh {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    padding-top: var(--fd-space-lg);
+    background: color-mix(in srgb, var(--fd-bg-page) 62%, transparent);
+    fd-ui-loader {
+        height: max-content;
     }
 }
-
-.statistics__nutrition-group:not([hidden]) {
-    display: grid;
-    gap: var(--fd-space-page-card-gap);
+@container (max-width:55rem) {
+    .trends {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@container (max-width:43rem) {
+    .header-period {
+        display: none;
+    }
+    .compact-period {
+        display: block;
+    }
+    .layout,
+    .trends {
+        gap: var(--fd-space-sm);
+    }
 }

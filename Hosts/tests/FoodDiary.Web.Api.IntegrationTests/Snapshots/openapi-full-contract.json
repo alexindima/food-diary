@@ -41345,8 +41345,143 @@
       ]
     },
     {
+      "Name": "StatisticsDayHttpResponse",
+      "Properties": [
+        {
+          "Name": "calorieGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "carbGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "date",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "fatGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "fiberGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "meals",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/StatisticsMealHttpResponse"
+        },
+        {
+          "Name": "proteinGoal",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "waterByTimeMl",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "integer"
+        },
+        {
+          "Name": "waterGoalMl",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
+          "Name": "waterMl",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int64",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "StatisticsMealHttpResponse",
+      "Properties": [
+        {
+          "Name": "calories",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "carbs",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "fats",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "fiber",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "mealCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "proteins",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "type",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
       "Name": "StatisticsSummaryHttpResponse",
       "Properties": [
+        {
+          "Name": "days",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/StatisticsDayHttpResponse"
+        },
         {
           "Name": "nutrition",
           "Required": false,

@@ -2,6 +2,7 @@
     --fd-segmented-toggle-active-background: var(--fd-bg-brand-tint-strong);
     --fd-segmented-toggle-active-color: var(--fd-color-primary-800);
     --fd-segmented-toggle-active-shadow: var(--fd-shadow-ring-inset-brand-strong);
+    --fd-segmented-toggle-padding-inline: max(14px, var(--fd-space-sm));
     --fd-segmented-toggle-item-min-width: 64px;
     --fd-segmented-toggle-item-min-width-sm: 58px;
     display: block;
@@ -47,7 +48,7 @@
     min-width: var(--fd-segmented-toggle-item-min-width);
     min-height: var(--fd-size-control-touch);
     padding: var(--fd-space-segmented-toggle-item-padding);
-    padding-inline: max(14px, var(--fd-space-sm));
+    padding-inline: var(--fd-segmented-toggle-padding-inline);
     border: none;
     border-radius: var(--fd-radius-toggle);
     appearance: none;

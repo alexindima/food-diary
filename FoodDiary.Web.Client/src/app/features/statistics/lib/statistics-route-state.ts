@@ -9,15 +9,18 @@ import {
     writeStatisticsRouteQuery,
 } from './statistics-route-query';
 
-type StatisticsRouteOwner = Pick<StatisticsFacade, 'selectedRange' | 'selectedNutritionTab' | 'customRangeModel' | 'initialize'>;
+type StatisticsRouteOwner = Pick<
+    StatisticsFacade,
+    'selectedRange' | 'selectedNutritionTab' | 'customRangeModel' | 'initialize' | 'periodOffset' | 'preferredRange'
+>;
 
 function readSelection(facade: StatisticsRouteOwner): StatisticsRouteQuery {
     const custom = facade.customRangeModel().range;
     return {
         range: facade.selectedRange(),
+        periodOffset: facade.periodOffset(),
         nutritionTab: facade.selectedNutritionTab(),
-        customRange:
-            custom?.start !== null && custom?.start !== undefined && custom.end !== null ? { start: custom.start, end: custom.end } : null,
+        customRange: custom,
     };
 }
 
@@ -47,9 +50,10 @@ export function connectStatisticsRouteState(facade: StatisticsRouteOwner, readPa
             });
     };
     effect(() => {
-        const query = readStatisticsRouteQuery(readParams());
+        const query = readStatisticsRouteQuery(readParams(), facade.preferredRange());
         untracked(() => {
             facade.selectedRange.set(query.range);
+            facade.periodOffset.set(query.periodOffset ?? 0);
             facade.selectedNutritionTab.set(query.nutritionTab);
             if (query.customRange !== null) {
                 facade.customRangeModel.set({ range: query.customRange });

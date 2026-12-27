@@ -25,12 +25,14 @@ const meta: Meta<FdUiTrendChartComponent> = {
     title: 'Components/Charts/Trend Chart',
     component: FdUiTrendChartComponent,
     tags: ['autodocs'],
+    args: { dense: false, multipleLines: false },
     render: args => {
         const selected = signal(args.categories.length - 1);
         return {
             props: {
                 ...args,
                 referenceValues: args.referenceValues ?? null,
+                comparisonValues: args.comparisonValues ?? null,
                 selected,
                 data: computed(() => args.categories.map((item, index) => ({ ...item, highlighted: selected() === index }))),
             },
@@ -42,6 +44,9 @@ const meta: Meta<FdUiTrendChartComponent> = {
                     [referenceValue]="referenceValue"
                     [referenceValues]="referenceValues"
                     [categories]="data()"
+                    [dense]="dense"
+                    [multipleLines]="multipleLines"
+                    [comparisonValues]="comparisonValues"
                     (categorySelected)="selected.set($event)"
                 />
             `,
@@ -84,6 +89,41 @@ export const LineWithGap: Story = {
         categories: week.map(day => ({
             label: day.label,
             values: [{ label: 'Fiber', value: day.fiber, color: tones.Fiber }],
+        })),
+    },
+};
+
+const kcalPerGram = { Protein: 4, Fat: 9, Carbohydrates: 4 };
+export const IndependentLines: Story = {
+    args: {
+        title: 'Macronutrients by day',
+        mode: 'line',
+        multipleLines: true,
+        axisUnit: 'g',
+        categories: week.map(day => ({
+            label: day.label,
+            values: nutrients
+                .filter(key => key !== 'Fiber')
+                .map(label => ({
+                    label,
+                    value: day.energy === null ? null : day.energy[label] / kcalPerGram[label],
+                    color: tones[label],
+                })),
+        })),
+    },
+};
+
+export const PreviousPeriod: Story = {
+    args: {
+        title: 'Energy by day',
+        mode: 'bars',
+        dense: true,
+        axisUnit: 'kcal',
+        referenceValue: lightDay,
+        comparisonValues: week.map(day => day.energy?.Carbohydrates ?? null),
+        categories: week.map(day => ({
+            label: day.label.split('\n')[1] ?? '',
+            values: nutrients.map(label => ({ label, value: day.energy?.[label] ?? null, color: tones[label] })),
         })),
     },
 };

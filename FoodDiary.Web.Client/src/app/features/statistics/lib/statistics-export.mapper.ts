@@ -1,6 +1,5 @@
-import { normalizeStartOfLocalDay, toNextLocalDayStartIso } from '../../../shared/lib/local-date.utils';
 import type { ExportDiaryRequest, ExportFormat } from '../../../shared/models/export.models';
-import type { DateRange } from './statistics-data-mapper';
+import { type DateRange, profileDateBounds } from './statistics-data-mapper';
 
 export type StatisticsExportRequestConfig = {
     range: DateRange;
@@ -13,9 +12,10 @@ export type StatisticsExportRequestConfig = {
 export function buildStatisticsExportRequest(config: StatisticsExportRequestConfig): ExportDiaryRequest {
     const { range, format, currentLang, fallbackLang, timeZoneId } = config;
 
+    const bounds = profileDateBounds(range, timeZoneId);
     return {
-        dateFrom: normalizeStartOfLocalDay(range.start).toISOString(),
-        dateTo: toNextLocalDayStartIso(range.end),
+        dateFrom: bounds.start.toISOString(),
+        dateTo: bounds.exclusiveEnd.toISOString(),
         dateToExclusive: true,
         format,
         locale: resolveExportLocale(currentLang, fallbackLang),

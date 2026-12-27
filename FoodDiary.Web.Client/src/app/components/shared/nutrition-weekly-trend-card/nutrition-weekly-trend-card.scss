@@ -241,12 +241,12 @@
     gap: var(--fd-space-xs);
     margin-bottom: var(--fd-space-xxs);
     white-space: nowrap;
+}
 
-    &::before {
-        content: '';
-        width: var(--fd-size-icon-md);
-        border-top: var(--fd-border-width) dashed currentColor;
-    }
+.nutrition-trend__target--line::before {
+    content: '';
+    width: var(--fd-size-icon-md);
+    border-top: var(--fd-border-width) dashed currentColor;
 }
 
 @container (max-width: 720px) {

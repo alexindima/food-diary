@@ -1,145 +1,49 @@
-<fd-ui-card class="statistics-body-trend-card">
-    <div class="statistics-body-trend-card__layout">
-        <section class="statistics-body-trend-card__chart-section">
-            <fd-dashboard-widget-header
-                class="statistics-body-trend-card__title"
-                role="heading"
-                aria-level="2"
-                [title]="'STATISTICS.DASHBOARD.BODY.TITLE' | translate"
-            />
-            <fd-ui-segmented-toggle
-                class="statistics-body-trend-card__metric-toggle"
-                appearance="soft"
-                size="sm"
-                [options]="metricTabs"
-                [fullWidth]="true"
-                [stackOnNarrow]="false"
-                [wrapOnNarrow]="false"
-                [(selectedValue)]="selectedMetric"
-            />
-
-            @if (hasData()) {
-                <div class="statistics-body-trend-card__chart-shell">
-                    <fd-ui-line-chart
-                        class="statistics-body-trend-card__chart"
-                        lineColor="var(--fd-color-primary-500)"
-                        fillColor="var(--fd-color-chart-primary-fill)"
-                        xAxisLabelLayout="stacked"
-                        verticalEdgeInset="none"
-                        axisValueSuffix=""
-                        [axisUnit]="unitKey() | translate"
-                        [locale]="locale()"
-                        [title]="'STATISTICS.DASHBOARD.BODY.TITLE' | translate"
-                        [points]="displayMetric().points"
-                        [minValue]="bounds().minimum"
-                        [maxValue]="bounds().maximum"
-                        [defaultMaxValue]="bounds().maximum"
-                        [showArea]="true"
-                        [showPoints]="true"
-                        [showAxisLabels]="true"
-                        [showGrid]="true"
-                        [axisDecimalPlaces]="1"
-                        [referenceLines]="referenceLines()"
-                        [valueSuffix]="unitKey() | translate"
-                    />
+<div class="measures">
+    @for (row of rows(); track row.key) {
+        <fd-ui-card [attr.data-measure]="row.key" [style.--tone]="row.color">
+            @if (loading()) {
+                <div class="summary">
+                    <fd-skeleton width="36%" />
+                    <fd-skeleton width="45%" height="var(--fd-text-metric-md-size)" />
+                    <fd-skeleton width="55%" height="var(--fd-text-helper-size)" />
                 </div>
             } @else {
-                <div class="statistics-body-trend-card__empty fd-stack fd-gap-sm">
-                    <fd-ui-icon size="lg" [name]="metricIcon()" />
-                    <span class="fd-ui-body-sm fd-ui-text-muted">{{ emptyLabelKey() | translate }}</span>
+                @let unit = row.unit | translate;
+                <div class="summary">
+                    <div class="summary__data">
+                        <h2>
+                            <fd-ui-icon size="sm" [name]="row.icon" />
+                            @if (row.route) {
+                                <a [routerLink]="row.route">{{ row.label | translate }}<fd-ui-icon name="chevron_right" size="sm" /></a>
+                            } @else {
+                                {{ row.label | translate }}
+                            }
+                        </h2>
+                        <strong
+                            >{{ row.value }} <small>{{ unit }}</small></strong
+                        >
+                        <span>{{ row.note | translate: { delta: row.delta, unit } }}</span>
+                    </div>
+                    @if (row.chart.line) {
+                        <svg
+                            aria-hidden="true"
+                            focusable="false"
+                            viewBox="0 0 100 40"
+                            stroke="currentColor"
+                            fill="none"
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                        >
+                            <path
+                                [attr.d]="row.chart.line"
+                                [attr.stroke-width]="row.chart.dense ? 1 : 2"
+                                [attr.stroke-dasharray]="row.key === 'water' ? null : '4 4'"
+                            />
+                            <path [attr.d]="row.chart.dots" [attr.stroke-width]="row.chart.few ? 6 : 3" />
+                        </svg>
+                    }
                 </div>
             }
-        </section>
-
-        <aside
-            class="statistics-body-trend-card__insights"
-            [attr.aria-label]="`${('STATISTICS.DASHBOARD.BODY.TITLE' | translate)}: ${('STATISTICS.DASHBOARD.BODY.INSIGHTS_TITLE' | translate)}`"
-        >
-            <h3 class="statistics-body-trend-card__insights-title fd-ui-action-text">
-                {{ 'STATISTICS.DASHBOARD.BODY.INSIGHTS_TITLE' | translate }}
-            </h3>
-
-            <div class="statistics-body-trend-card__insight">
-                <fd-ui-icon [name]="metricIcon()" />
-                <div class="fd-stack fd-gap-xxs fd-min-w-0">
-                    <strong class="fd-ui-action-text">{{ currentLabelKey() | translate }}</strong>
-                    <span class="fd-ui-caption fd-ui-text-muted">{{ 'STATISTICS.DASHBOARD.BODY.LATEST_MEASUREMENT' | translate }}</span>
-                </div>
-                @if (displayMetric().current !== null) {
-                    <strong class="fd-ui-stat-value"
-                        >{{ displayMetric().current | localizedNumber: locale() : 0 : 1 }} {{ unitKey() | translate }}</strong
-                    >
-                } @else {
-                    <strong class="fd-ui-stat-value fd-ui-text-muted">—</strong>
-                }
-            </div>
-
-            <div class="statistics-body-trend-card__insight">
-                <fd-ui-icon name="trending_down" />
-                <div class="fd-stack fd-gap-xxs fd-min-w-0">
-                    <strong class="fd-ui-action-text">{{ 'STATISTICS.DASHBOARD.BODY.PERIOD_CHANGE' | translate }}</strong>
-                    <span class="fd-ui-caption fd-ui-text-muted">
-                        {{ changeLabelKey() | translate: { days: metric().timeframeDays } }}
-                    </span>
-                </div>
-                @let change = metric().change;
-                @if (change !== null) {
-                    <strong
-                        class="statistics-body-trend-card__change fd-ui-stat-value"
-                        [class.statistics-body-trend-card__change--positive]="change < 0"
-                        [class.statistics-body-trend-card__change--negative]="change > 0"
-                    >
-                        {{ change > 0 ? '+' : '' }}{{ displayMetric().change | localizedNumber: locale() : 0 : 1 }}
-                        {{ unitKey() | translate }}
-                    </strong>
-                } @else {
-                    <strong class="fd-ui-stat-value fd-ui-text-muted">—</strong>
-                }
-            </div>
-
-            <div class="statistics-body-trend-card__insight">
-                <fd-ui-icon name="flag" />
-                <div class="fd-stack fd-gap-xxs fd-min-w-0">
-                    <strong class="fd-ui-action-text">{{ 'STATISTICS.DASHBOARD.BODY.TO_GOAL' | translate }}</strong>
-                    <span class="fd-ui-caption fd-ui-text-muted">
-                        @if (metric().goal !== null) {
-                            {{
-                                'STATISTICS.DASHBOARD.BODY.GOAL_VALUE'
-                                    | translate: { value: (displayMetric().goal | localizedNumber: locale() : 0 : 1) }
-                            }}
-                        } @else {
-                            {{ 'STATISTICS.DASHBOARD.BODY.GOAL_EMPTY' | translate }}
-                        }
-                    </span>
-                </div>
-                @if (distanceToGoal() !== null) {
-                    <strong class="fd-ui-stat-value"
-                        >{{ distanceToGoal() | localizedNumber: locale() : 0 : 1 }} {{ unitKey() | translate }}</strong
-                    >
-                } @else {
-                    <strong class="fd-ui-stat-value fd-ui-text-muted">—</strong>
-                }
-            </div>
-
-            <div class="statistics-body-trend-card__insight">
-                <fd-ui-icon name="calendar_month" />
-                <div class="fd-stack fd-gap-xxs fd-min-w-0">
-                    <strong class="fd-ui-action-text">{{ 'STATISTICS.DASHBOARD.BODY.DATA_COMPLETENESS' | translate }}</strong>
-                    <span class="fd-ui-caption fd-ui-text-muted">{{ 'STATISTICS.DASHBOARD.BODY.DATA_COMPLETENESS_HINT' | translate }}</span>
-                </div>
-                <strong class="fd-ui-stat-value">{{ measurementCount() }}</strong>
-            </div>
-
-            <fd-ui-button
-                class="statistics-body-trend-card__action"
-                variant="secondary"
-                fill="ghost"
-                size="sm"
-                icon="open_in_new"
-                [routerLink]="historyRoute()"
-            >
-                {{ historyLabelKey() | translate }}
-            </fd-ui-button>
-        </aside>
-    </div>
-</fd-ui-card>
+        </fd-ui-card>
+    }
+</div>

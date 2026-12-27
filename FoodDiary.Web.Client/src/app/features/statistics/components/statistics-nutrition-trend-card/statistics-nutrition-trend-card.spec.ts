@@ -1,222 +1,177 @@
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FdUiTrendChartComponent } from 'fd-ui-kit';
 import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { STATISTICS_NUTRITION_TABS } from '../../lib/statistics-tabs.config';
-import type { StatisticsTrendInsight } from '../../models/statistics-dashboard-card.models';
+import { addCalendarDays, getDateRangeDayCount } from '../../lib/statistics-data-mapper';
+import type { StatisticsReport } from '../../models/statistics-report';
+import { statisticsBucketFixture, statisticsReportFixture } from '../../testing/statistics-report.fixture';
 import { StatisticsNutritionTrendCardComponent } from './statistics-nutrition-trend-card';
+import { trendCategories } from './statistics-trend-data';
 
-const CALORIE_GOAL = 2258;
-const NUTRIENT_COUNT = 4;
-const NUTRIENT_SCALE_MAXIMUM = 40;
-const NUTRIENT_THREE_QUARTER_TICK = 30;
-const NUTRIENT_HALF_TICK = 20;
-const NUTRIENT_QUARTER_TICK = 10;
-const NUTRIENT_TICKS = [NUTRIENT_SCALE_MAXIMUM, NUTRIENT_THREE_QUARTER_TICK, NUTRIENT_HALF_TICK, NUTRIENT_QUARTER_TICK, 0] as const;
-
-describe('StatisticsNutritionTrendCardComponent colors', () => {
-    it('preserves nutrient colors when switching from bars to lines', async () => {
-        await TestBed.configureTestingModule({
-            imports: [StatisticsNutritionTrendCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-        const fixture = TestBed.createComponent(StatisticsNutritionTrendCardComponent);
-        fixture.componentRef.setInput('tabs', []);
-        fixture.componentRef.setInput('selectedTab', 'macros');
-        fixture.componentRef.setInput('calorieGoal', CALORIE_GOAL);
-        fixture.componentRef.setInput('days', [
-            { date: '2026-08-02', label: '2 Aug', calories: 1800, protein: 100, fat: 60, carbs: 180, fiber: 20 },
-        ]);
-        fixture.componentRef.setInput('insights', []);
-        fixture.detectChanges();
-
-        const barColors = requiredItem(fixture.componentInstance['barChartCategories'](), 0).values.map(value => value.color);
-        const lineColors = fixture.componentInstance['nutrientLineSeries']().map(series => series.color);
-        expect(lineColors, 'Nutrient colors must stay the same between chart modes').toEqual(barColors);
-    });
+const CALORIE_MAXIMUM = 3000;
+const MONTH_DAYS = 31;
+const day = statisticsBucketFixture();
+const empty = statisticsBucketFixture({
+    values: { calories: null, protein: null, fat: null, carbs: null, fiber: null, water: null },
+    goals: { calories: null, protein: null, fat: null, carbs: null, fiber: null, water: null },
+    tracked: 0,
 });
+
+function setup(
+    props: Partial<StatisticsReport> = {},
+    loading = false,
+): {
+    fixture: ComponentFixture<StatisticsNutritionTrendCardComponent>;
+    root: HTMLElement;
+    component: StatisticsNutritionTrendCardComponent;
+} {
+    TestBed.configureTestingModule({
+        imports: [StatisticsNutritionTrendCardComponent],
+        providers: [provideTranslateTesting()],
+    });
+    const fixture = TestBed.createComponent(StatisticsNutritionTrendCardComponent);
+    fixture.componentRef.setInput('data', statisticsReportFixture(props));
+    fixture.componentRef.setInput('loading', loading);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    return { fixture, root, component: fixture.componentInstance };
+}
+
+function getChart(fixture: ComponentFixture<StatisticsNutritionTrendCardComponent>): FdUiTrendChartComponent {
+    return fixture.debugElement.query(By.directive(FdUiTrendChartComponent)).injector.get(FdUiTrendChartComponent);
+}
 
 describe('StatisticsNutritionTrendCardComponent', () => {
-    it('distinguishes missing entries, switches chart mode, and emits tab changes', async () => {
-        await TestBed.configureTestingModule({
-            imports: [StatisticsNutritionTrendCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-        const fixture = TestBed.createComponent(StatisticsNutritionTrendCardComponent);
-        fixture.componentRef.setInput('tabs', [
-            { value: 'calories', labelKey: 'STATISTICS.NUTRITION_TABS.CALORIES' },
-            { value: 'macros', labelKey: 'STATISTICS.NUTRITION_TABS.MACROS' },
-        ]);
-        fixture.componentRef.setInput('selectedTab', 'calories');
-        fixture.componentRef.setInput('calorieGoal', CALORIE_GOAL);
-        fixture.componentRef.setInput('days', [
-            { date: '2026-08-02', label: '2 Aug', calories: 1800, protein: 100, fat: 60, carbs: 300, fiber: 20 },
-            { date: '2026-08-03', label: '3 Aug', calories: null, protein: 0, fat: 0, carbs: 0, fiber: 0 },
-        ]);
-        fixture.componentRef.setInput('insights', []);
-        const tabChange = vi.fn<(value: string) => void>();
-        fixture.componentInstance.selectedTab.subscribe(tabChange);
-        fixture.detectChanges();
+    it('shows the loading layout without interactive controls', () => {
+        const { root } = setup({}, true);
+        expect(root.querySelector('fd-skeleton')).toBeTruthy();
+        expect(root.querySelector('button,input')).toBeNull();
+    });
 
-        const root = fixture.nativeElement as HTMLElement;
-        const axisLabels = (): string[] =>
-            Array.from(root.querySelectorAll('.fd-ui-bar-chart__axis-label'), label => label.textContent.trim());
-        expect(root.querySelectorAll('.fd-ui-bar-chart__categorical-bar[role="img"]')).toHaveLength(1);
-        expect(root.querySelector('.statistics-nutrition-trend-card__missing')).toBeNull();
-        const chartModeButtons = root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__chart-mode button');
-        expect(chartModeButtons).toHaveLength(2);
-        expect(requiredItem(chartModeButtons, 0).getAttribute('aria-checked')).toBe('true');
-        expect(root.querySelector('.statistics-nutrition-trend-card__chart-mode [role="radiogroup"]')?.getAttribute('aria-label')).toBe(
-            'STATISTICS.DASHBOARD.TREND.CHART_TYPE_LABEL',
+    it('passes metric, chart type, comparison, selection and back actions to the report', () => {
+        const { root, component } = setup({ drilled: true, buckets: [day, empty] });
+        const actions = vi.fn<(value?: unknown) => void>();
+        component.metricChange.subscribe(actions);
+        component.modeChange.subscribe(actions);
+        component.compareChange.subscribe(actions);
+        component.selectBucket.subscribe(actions);
+        component.back.subscribe(actions);
+        const controls = [
+            '.trend-metrics fd-ui-button:nth-child(2) button',
+            '.trend-modes fd-ui-button:last-child button',
+            'input[type="checkbox"]',
+            'fd-ui-trend-chart button:last-child',
+            '.trend-back button',
+        ];
+        for (const selector of controls) {
+            const control = root.querySelector<HTMLElement>(selector);
+            expect(control).toBeTruthy();
+            control?.click();
+        }
+        expect(actions.mock.calls.map(([value]) => value)).toEqual(['macros', 'line', true, 1, undefined]);
+    });
+
+    it('shows comparison only when meaningful and no highlighted day in mean mode', () => {
+        const { root, fixture } = setup({ mean: true, metric: 'macros' });
+        expect(root.querySelector('fd-ui-checkbox')?.hasAttribute('hidden')).toBe(true);
+        expect(root.querySelector('fd-ui-trend-chart button[aria-pressed="true"]')).toBeNull();
+        fixture.componentRef.setInput('data', statisticsReportFixture({ metric: 'water', comparisonAvailable: false }));
+        fixture.detectChanges();
+        expect(root.querySelector<HTMLInputElement>('input[type="checkbox"]')?.disabled).toBe(true);
+        expect(root.querySelector('fd-ui-trend-chart button[aria-pressed="true"]')?.getAttribute('aria-label')).toContain(
+            'GENERAL.UNITS.ML',
         );
-        expect(root.querySelector('.statistics-nutrition-trend-card__data-toggle [role="radiogroup"]')?.getAttribute('aria-label')).toBe(
-            'STATISTICS.NUTRITION_TABS_LABEL',
-        );
-        expect(root.querySelectorAll('.fd-ui-bar-chart__categorical-segment')).toHaveLength(1);
-        expect(root.querySelector('.statistics-nutrition-trend-card__legend')).toBeNull();
+    });
 
-        fixture.componentRef.setInput('selectedTab', 'macros');
+    it('switches between weekday and previous period summaries', () => {
+        const { root, fixture } = setup({ weekends: { days: 2, tracked: 1, average: day.values.calories } });
+        expect(root.querySelector('.summaries')?.textContent).toContain('STATISTICS.TREND.WEEKENDS');
+        fixture.componentRef.setInput('data', statisticsReportFixture({ compare: true }));
         fixture.detectChanges();
-        expect(root.querySelector('.fd-ui-bar-chart__categorical-bar--grouped')?.querySelectorAll('span')).toHaveLength(NUTRIENT_COUNT);
-        expect(root.querySelector('.fd-ui-bar-chart__axis-unit')?.textContent).toContain('GENERAL.UNITS.G');
-        expect(axisLabels()).toEqual(['300', '225', '150', '75', '0']);
-
-        fixture.componentRef.setInput('days', [
-            { date: '2026-08-02', label: '2 Aug', calories: 1800, protein: 13, fat: 6, carbs: 29, fiber: 2 },
-            { date: '2026-08-03', label: '3 Aug', calories: null, protein: 0, fat: 0, carbs: 0, fiber: 0 },
-        ]);
-        fixture.detectChanges();
-        expect(axisLabels()).toEqual(NUTRIENT_TICKS.map(String));
-
-        fixture.componentRef.setInput('selectedTab', 'distribution');
-        fixture.detectChanges();
-        expect(
-            root.querySelector('.fd-ui-bar-chart__categorical-bar')?.querySelectorAll('.fd-ui-bar-chart__categorical-segment'),
-        ).toHaveLength(NUTRIENT_COUNT);
-
-        requiredItem(chartModeButtons, 1).click();
-        fixture.detectChanges();
-        expect(root.querySelector('fd-ui-line-chart')).not.toBeNull();
-        expect(requiredItem(chartModeButtons, 1).getAttribute('aria-checked')).toBe('true');
-        expect(fixture.componentInstance['distributionLineSeries']()).toHaveLength(NUTRIENT_COUNT);
-        expect(fixture.componentInstance['calorieLinePoints']()[0]?.label).toBe('2 Aug');
-
-        fixture.componentRef.setInput('selectedTab', 'calories');
-        fixture.detectChanges();
-        expect(fixture.componentInstance['calorieReferenceLines']()).toHaveLength(1);
-
-        requiredItem(root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__data-toggle button'), 1).click();
-        fixture.detectChanges();
-        expect(tabChange).toHaveBeenCalledWith('macros');
-        expect(root.querySelector('fd-ui-line-chart')).not.toBeNull();
-        expect(requiredItem(chartModeButtons, 1).getAttribute('aria-checked')).toBe('true');
-
-        requiredItem(chartModeButtons, 0).click();
-        fixture.detectChanges();
-        expect(requiredItem(chartModeButtons, 0).getAttribute('aria-checked')).toBe('true');
-        expect(root.querySelector('fd-ui-line-chart')).toBeNull();
-        expect(root.querySelector('.fd-ui-bar-chart__categorical-bar--grouped')).not.toBeNull();
+        expect(root.querySelector('.summaries')?.textContent).toContain('STATISTICS.TREND.PREVIOUS');
+        expect(getChart(fixture).comparisonValues()).toEqual([day.previous.calories]);
     });
 });
 
-describe('Statistics nutrient lines and insight rows', () => {
-    it('keeps recorded-diary context visible while switching to separate nutrient lines', async () => {
-        await TestBed.configureTestingModule({
-            imports: [StatisticsNutritionTrendCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-        const fixture = TestBed.createComponent(StatisticsNutritionTrendCardComponent);
-        const insights: StatisticsTrendInsight[] = [
-            {
-                key: 'calories',
-                labelKey: 'STATISTICS.NUTRITION_TABS.CALORIES',
-                value: 5,
-                unitKey: 'STATISTICS.DASHBOARD.TREND.PERCENT_UNIT',
-                tone: 'positive',
-                detailKey: 'STATISTICS.DASHBOARD.TREND.VS_GOAL',
-            },
-            {
-                key: 'protein',
-                labelKey: 'STATISTICS.DASHBOARD.NUTRIENTS.PROTEIN',
-                value: null,
-                unitKey: 'STATISTICS.DASHBOARD.TREND.GRAM_UNIT',
-                tone: 'neutral',
-                detailKey: 'STATISTICS.DASHBOARD.TREND.VS_GOAL',
-            },
-            {
-                key: 'completeness',
-                labelKey: 'STATISTICS.DASHBOARD.TREND.INCOMPLETE_DATA',
-                value: null,
-                unitKey: '',
-                tone: 'neutral',
-                detailKey: 'STATISTICS.DASHBOARD.TREND.INCOMPLETE_DATA_HINT',
-            },
-        ];
-        fixture.componentRef.setInput('tabs', STATISTICS_NUTRITION_TABS);
-        fixture.componentRef.setInput('selectedTab', 'calories');
-        fixture.componentRef.setInput('calorieGoal', CALORIE_GOAL);
-        fixture.componentRef.setInput('days', [
-            { date: '2026-08-02', label: '2 Aug', calories: 1800, protein: 100, fat: 60, carbs: 180, fiber: 20 },
-            { date: '2026-08-03', label: '3 Aug', calories: 1900, protein: 110, fat: 65, carbs: 190, fiber: 25 },
-        ]);
-        fixture.componentRef.setInput('insights', insights);
+describe('Statistics data for the shared trend chart', () => {
+    it('scales stacked macros to actual energy and keeps series colors when switching to grams', () => {
+        const { fixture } = setup({ metric: 'macros' });
+        const chart = getChart(fixture);
+        expect(chart.mode()).toBe('bars');
+        expect(chart.axisUnit()).toBe('GENERAL.UNITS.KCAL');
+        const segments = requiredItem(chart.categories(), 0).values;
+        const total = segments.reduce((sum, item) => sum + (item.value ?? 0), 0);
+        expect(total).toBeCloseTo(day.values.calories ?? 0);
+        expect(chart.referenceValues()).toEqual([day.goals.calories]);
+        fixture.componentRef.setInput('data', statisticsReportFixture({ metric: 'macros', mode: 'line', buckets: [day, empty] }));
         fixture.detectChanges();
-        const root = fixture.nativeElement as HTMLElement;
-
-        requiredItem(root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__chart-mode button'), 1).click();
-        fixture.detectChanges();
-        expect(root.querySelectorAll('.fd-ui-line-chart__line')).toHaveLength(1);
-        requiredItem(root.querySelectorAll<HTMLButtonElement>('.statistics-nutrition-trend-card__data-toggle button'), 1).click();
-        fixture.detectChanges();
-
-        expect(root.querySelectorAll('.fd-ui-line-chart__line')).toHaveLength(NUTRIENT_COUNT);
-        expect(root.querySelector('fd-ui-line-chart')?.textContent).toContain('GENERAL.UNITS.G');
-        const rows = root.querySelectorAll('.statistics-nutrition-trend-card__insight');
-        expect(requiredItem(rows, 0).querySelector('.statistics-nutrition-trend-card__insight-value--positive')?.textContent).toContain(
-            '+5',
-        );
-        expect(requiredItem(rows, 1).querySelector('.fd-ui-stat-value')?.textContent).toBe('—');
-        expect(requiredItem(rows, 2).textContent).toContain('STATISTICS.DASHBOARD.TREND.INCOMPLETE_DATA_HINT');
-        expect(requiredItem(rows, 2).querySelector('.fd-ui-stat-value')).toBeNull();
+        expect(chart.multipleLines()).toBe(true);
+        expect(chart.axisUnit()).toBe('GENERAL.UNITS.G');
+        expect(chart.referenceValues()).toBeNull();
+        const points = requiredItem(chart.categories(), 0).values;
+        expect(points.map(item => item.value)).toEqual([day.values.protein, day.values.fat, day.values.carbs]);
+        expect(points.map(item => item.color)).toEqual(segments.map(item => item.color));
+        expect(requiredItem(chart.categories(), 1).values.map(item => item.value)).toEqual([null, null, null]);
     });
-});
 
-describe('Statistics nutrition insight icon mapping', () => {
-    it('distinguishes fat insights from other nutrient insights in the rendered card', async () => {
-        await TestBed.configureTestingModule({
-            imports: [StatisticsNutritionTrendCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-        const fixture = TestBed.createComponent(StatisticsNutritionTrendCardComponent);
-        const insights: StatisticsTrendInsight[] = [
-            {
-                key: 'fat',
-                labelKey: 'STATISTICS.DASHBOARD.NUTRIENTS.FAT',
-                detailKey: 'STATISTICS.DASHBOARD.TREND.VS_GOAL',
-                value: null,
-                unitKey: 'STATISTICS.DASHBOARD.TREND.GRAM_UNIT',
-                tone: 'neutral',
-            },
-            {
-                key: 'fiber',
-                labelKey: 'STATISTICS.DASHBOARD.NUTRIENTS.FIBER',
-                detailKey: 'STATISTICS.DASHBOARD.TREND.VS_GOAL',
-                value: null,
-                unitKey: 'STATISTICS.DASHBOARD.TREND.GRAM_UNIT',
-                tone: 'neutral',
-            },
-        ];
-        fixture.componentRef.setInput('tabs', STATISTICS_NUTRITION_TABS);
-        fixture.componentRef.setInput('selectedTab', 'calories');
-        fixture.componentRef.setInput('calorieGoal', CALORIE_GOAL);
-        fixture.componentRef.setInput('days', []);
-        fixture.componentRef.setInput('insights', insights);
-        fixture.detectChanges();
+    it('retains all daily goals and comparison values, distinguishing missing from zero', () => {
+        const zero = statisticsBucketFixture({
+            values: { ...day.values, calories: 0 },
+            goals: { ...day.goals, calories: CALORIE_MAXIMUM },
+            previous: { ...day.previous, calories: null },
+        });
+        const { fixture } = setup({ mode: 'line', compare: true, buckets: [day, empty, zero] });
+        const chart = getChart(fixture);
+        expect(chart.referenceValues()).toEqual([day.goals.calories, null, CALORIE_MAXIMUM]);
+        expect(chart.comparisonValues()).toEqual([day.previous.calories, empty.previous.calories, null]);
+        expect(chart.categories().map(column => requiredItem(column.values, 0).value)).toEqual([day.values.calories, null, 0]);
+        expect(requiredItem(chart.categories(), 1).ariaLabel).toContain('STATISTICS.TREND.EMPTY');
+    });
 
-        const root = fixture.nativeElement as HTMLElement;
-        const rows = Array.from(root.querySelectorAll('.statistics-nutrition-trend-card__insight'));
-        expect(rows.map(row => row.querySelector('.fd-ui-icon__glyph')?.textContent)).toEqual(['water_drop', 'monitoring']);
-        expect(rows.map(row => row.querySelector('.fd-ui-stat-value')?.textContent)).toEqual(['—', '—']);
+    it('labels each day and marks a new month in a dense range', () => {
+        const buckets = Array.from({ length: MONTH_DAYS }, (_, index) => {
+            const start = addCalendarDays(day.start, index);
+            return { ...day, start, end: start };
+        });
+        const report = statisticsReportFixture({ buckets, selectedIndex: 1 });
+        const { categories, dense } = trendCategories(report, 'ru', key => key);
+        expect(dense).toBe(true);
+        expect(categories.filter(item => item.label !== '')).toHaveLength(MONTH_DAYS);
+        expect(categories.map(item => item.label)).toEqual(expect.arrayContaining(['22', '31', '01.01', '2', '21']));
+        expect(requiredItem(categories, 1).highlighted).toBe(true);
+        expect(requiredItem(categories, 1).ariaLabel).toContain('23 дек. 2026');
+    });
+
+    it('supplies compact start dates for all fortnight buckets, including partial ones', () => {
+        const starts = '06-27 07-06 07-20 08-03 08-17 08-31 09-14 09-28 10-12 10-26 11-09 11-23 12-07 12-21'.split(' ');
+        const buckets = starts.map((date, index) => {
+            const start = new Date(`2026-${date}T00:00:00`);
+            const end = addCalendarDays(new Date(`2026-${starts[index + 1] ?? '12-28'}T00:00:00`), -1);
+            return { ...day, start, end, days: getDateRangeDayCount({ start, end }) };
+        });
+        const report = statisticsReportFixture({ grain: 'fortnight', buckets });
+        const { categories } = trendCategories(report, 'ru', key => key);
+        expect(categories.map(item => item.label)).toEqual(starts.map(date => date.split('-').reverse().join('.')));
+        expect(requiredItem(categories, 0).ariaLabel).toMatch(/27 июн.*5 июл. 2026/u);
+    });
+
+    it('localizes week starts and preserves both years in the accessible name', () => {
+        const range = { start: new Date('2026-12-28T00:00:00'), end: new Date('2027-01-03T00:00:00') };
+        const bucket = { ...day, ...range, days: getDateRangeDayCount(range) };
+        const report = statisticsReportFixture({ grain: 'week', buckets: [bucket] });
+        const { categories } = trendCategories(report, 'en', key => key);
+        const column = requiredItem(categories, 0);
+        expect(column.label).toBe('12/28');
+        expect(column.ariaLabel).toMatch(/Dec 28, 2026.*Jan 3, 2027/u);
+    });
+
+    it('retains weekday labels for short ranges and short month names for yearly views', () => {
+        const daily = trendCategories(statisticsReportFixture(), 'ru', key => key);
+        const monthly = trendCategories(statisticsReportFixture({ grain: 'month' }), 'en', key => key);
+        expect(requiredItem(daily.categories, 0).label).toBe('Вт\n22');
+        expect(requiredItem(monthly.categories, 0).label).toBe('Dec');
     });
 });

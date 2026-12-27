@@ -1,3 +1,6 @@
+import type { WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
+import type { WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
+
 export type AggregatedStatistics = {
     dateFrom: Date;
     dateTo: Date;
@@ -35,17 +38,28 @@ export type StatisticsSummary = {
     nutrition: AggregatedStatistics[];
     weight: WeightEntrySummaryPoint[];
     waist: WaistEntrySummaryPoint[];
+    days?: StatisticsDay[];
 };
 
-export type StatisticsMeasurements = {
-    weightMeasurements: StatisticsBodyMeasurements;
-    waistMeasurements: StatisticsBodyMeasurements;
-};
-
-export type StatisticsBodyMeasurements = {
-    first: number | null;
-    last: number | null;
-    count: number;
+export type StatisticsDay = {
+    date: string;
+    calorieGoal: number | null;
+    proteinGoal: number | null;
+    fatGoal: number | null;
+    carbGoal: number | null;
+    fiberGoal: number | null;
+    waterGoalMl: number | null;
+    waterMl: number | null;
+    waterByTimeMl: readonly number[];
+    meals: ReadonlyArray<{
+        type: string;
+        calories: number;
+        proteins: number;
+        fats: number;
+        carbs: number;
+        fiber: number;
+        mealCount: number;
+    }>;
 };
 
 export type MappedStatistics = {
@@ -79,5 +93,3 @@ export type AggregatedNutrients = {
     carbs: number;
     fiber: number;
 };
-import type { WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
-import type { WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';

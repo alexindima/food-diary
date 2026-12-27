@@ -6,8 +6,11 @@ using FoodDiary.Modules.BodyMetrics.Contracts.WaistEntries.Queries.ReadWaistSumm
 using FoodDiary.Modules.BodyMetrics.Contracts.WeightEntries.Queries.ReadWeightSummaries;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationTimeBands;
 using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
+using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Statistics.Application.Common;
 using FoodDiary.Modules.Statistics.Application.Models;
@@ -19,7 +22,8 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Statistics.Application.Queries.GetStatisticsSummary;
 
 public sealed class GetStatisticsSummaryQueryHandler(
-    ISender sender, ICurrentUserAccessService currentUserAccessService, IReadSnapshotExecutor snapshots)
+    ISender sender, ICurrentUserAccessService currentUserAccessService, IReadSnapshotExecutor snapshots,
+    IUserDashboardProfileReadService profiles)
     : IQueryHandler<GetStatisticsSummaryQuery, Result<StatisticsSummaryModel>> {
     private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
 
@@ -83,13 +87,54 @@ public sealed class GetStatisticsSummaryQueryHandler(
             return Result.Failure<StatisticsSummaryModel>(statisticsResult.Error);
         }
 
+        IReadOnlyList<StatisticsDayModel> days = [];
+        // Only calendar-day summaries have an unambiguous local date and daily goal.
+        if (request.QuantizationDays == 1 && statisticsPeriod.TimeZoneId is { } zoneId && statisticsResult.Value.Count > 0) {
+            Result<IReadOnlyList<StatisticsDayModel>> daily = await ReadDaysAsync(
+                userId, statisticsPeriod, zoneId, statisticsResult.Value, cancellationToken);
+            if (daily.IsFailure) {
+                return Result.Failure<StatisticsSummaryModel>(daily.Error);
+            }
+            days = daily.Value;
+        }
+
         IReadOnlyList<WeightEntrySummaryModel> weight = await sender.Send(new ReadWeightSummariesQuery(UserId: userId, DateFrom: bodyPeriod.From, DateTo: bodyPeriod.To, QuantizationDays: request.QuantizationDays), cancellationToken);
         IReadOnlyList<WaistEntrySummaryModel> waist = await sender.Send(new ReadWaistSummariesQuery(UserId: userId, DateFrom: bodyPeriod.From, DateTo: bodyPeriod.To, QuantizationDays: request.QuantizationDays), cancellationToken);
 
         return Result.Success(new StatisticsSummaryModel(
             [.. statisticsResult.Value.Select(StatisticsMappings.ToModel)],
             weight,
-            waist));
+            waist) { Days = days });
     }
 
+    private async Task<Result<IReadOnlyList<StatisticsDayModel>>> ReadDaysAsync(
+        UserId userId, StatisticsInstantPeriod period, string zoneId,
+        IReadOnlyList<MealNutritionStatisticsBucket> buckets, CancellationToken cancellationToken) {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+        Result<UserDashboardProfileModel> profile = await profiles.GetDashboardProfileAsync(
+            userId, cancellationToken, LocalCalendar.DateAt(period.From, zone), LocalCalendar.DateAt(period.To, zone));
+        if (profile.IsFailure) {
+            return Result.Failure<IReadOnlyList<StatisticsDayModel>>(profile.Error);
+        }
+        if (profile.Value.Id != userId.Value) {
+            return Result.Failure<IReadOnlyList<StatisticsDayModel>>(
+                new Error("Statistics.ProfileNotFound", "Profile was not found.", ErrorKind.NotFound));
+        }
+
+        IReadOnlyDictionary<DateOnly, IReadOnlyList<long>> water = await sender.Send(
+            new ReadHydrationTimeBandsQuery(userId, period.From, period.To, zoneId), cancellationToken);
+        var days = new List<StatisticsDayModel>(buckets.Count);
+        foreach (MealNutritionStatisticsBucket bucket in buckets) {
+            DateOnly date = LocalCalendar.DateAt(bucket.DateFrom, zone);
+            UserDailyGoals goals = profile.Value.GetGoalsForDate(date);
+            IReadOnlyList<long>? bands = water.GetValueOrDefault(date);
+            days.Add(new StatisticsDayModel(
+                date, goals.CalorieSchedule.GetTargetForDate(date.ToDateTime(TimeOnly.MinValue)),
+                goals.ProteinTarget, goals.FatTarget, goals.CarbTarget, goals.FiberTarget, goals.EffectiveWaterGoal,
+                bands?.Sum(), bands ?? [0, 0, 0, 0, 0],
+                [.. bucket.Meals.Select(static meal => new StatisticsMealModel(
+                    meal.Type, meal.MealCount, meal.Calories, meal.Proteins, meal.Fats, meal.Carbs, meal.Fiber))]));
+        }
+        return Result.Success<IReadOnlyList<StatisticsDayModel>>(days);
+    }
 }

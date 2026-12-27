@@ -208,7 +208,8 @@ public sealed class DashboardStatisticsReadServiceTests {
         var user = User.Create($"calendar-statistics-{Guid.NewGuid():N}@example.com", "hash");
         context.Users.Add(user);
         context.Meals.AddRange(CreateMeal(user.Id, from.AddMinutes(30), 100, 10),
-            CreateMeal(user.Id, nextDay.AddMinutes(-30), 200, 20), CreateMeal(user.Id, nextDay, 400, 40));
+            CreateMeal(user.Id, nextDay.AddMinutes(-30), 200, 20, MealType.Other),
+            CreateMeal(user.Id, nextDay, 400, 40, MealType.Breakfast));
         await context.SaveChangesAsync();
         var service = new MealNutritionStatisticsReadService(context.Meals);
 
@@ -225,18 +226,21 @@ public sealed class DashboardStatisticsReadServiceTests {
                 Assert.Equal(30, first.AverageProteins);
                 Assert.Equal(2, first.MealCount);
                 Assert.Equal(1, first.TrackedDayCount);
+                Assert.Equal(new MealTypeNutritionTotals("Other", 2, 300, 30, 20, 40, 10), Assert.Single(first.Meals));
             },
             second => {
                 Assert.Equal(nextDay, second.DateFrom);
                 Assert.Equal(to, second.DateTo);
                 Assert.Equal(400, second.TotalCalories);
                 Assert.Equal(1, second.TrackedDayCount);
+                Assert.Equal(new MealTypeNutritionTotals("Breakfast", 1, 400, 40, 10, 20, 5), Assert.Single(second.Meals));
             });
         MealNutritionStatisticsBucket bucket = Assert.Single(combined.Value);
         Assert.Equal(700, bucket.TotalCalories);
         Assert.Equal(35, bucket.AverageProteins);
         Assert.Equal(3, bucket.MealCount);
         Assert.Equal(2, bucket.TrackedDayCount);
+        Assert.Empty(bucket.Meals);
     }
 
     private static FoodDiaryDbContext CreateContext() {

@@ -22,8 +22,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-// Keep room for a second date line or a highlighted point on the baseline.
-.trend--line,
+// Reserve the same space for dates in either chart mode.
 .trend:has(:where(.trend__date > span:not(:empty))) {
     --footer: calc(var(--fd-size-control-xs) + 2rem);
 }
@@ -36,11 +35,13 @@
 }
 
 .trend__surface {
+    --fd-bar-chart-reference-layer: 4;
     grid-column: 2;
     isolation: isolate;
 }
 
 .trend__curve,
+.trend__overlay,
 .trend__targets {
     position: absolute;
     inset: 0;
@@ -51,11 +52,13 @@
 }
 
 .trend__targets {
-    z-index: 2;
+    stroke-dasharray: 4 3;
+    z-index: 4;
     color: var(--fd-color-text-muted);
 }
 
 .trend__curve {
+    stroke-width: 2.4;
     color: var(--line-color);
 }
 
@@ -144,7 +147,7 @@
     display: none;
 }
 
-.trend--line :where(.trend__column:not(.trend__column--missing)) .trend__plot::before {
+.trend--line:where(:not(.trend--multiple)) :where(.trend__column:not(.trend__column--missing)) .trend__plot::before {
     position: absolute;
     bottom: var(--level);
     left: 50%;
@@ -161,7 +164,7 @@
 
 .trend__value {
     position: absolute;
-    bottom: calc(var(--level) + var(--clearance, 6px));
+    bottom: calc(var(--label-level) + var(--clearance, 6px));
     left: 50%;
     border-radius: var(--fd-radius-xs);
     padding-inline: var(--fd-space-micro);
@@ -171,7 +174,7 @@
     transform: translateX(-50%);
 }
 
-.trend--line .trend__value {
+.trend--line .trend__column:where(:not(.trend__column--missing)) .trend__value {
     --clearance: 11px;
     color: var(--fd-color-text);
 }
@@ -213,14 +216,100 @@
     }
 }
 
-@container trend-chart (max-width: 350px) {
-    .trend__axis {
+.trend__overlay {
+    stroke-width: 2;
+    z-index: 1;
+    &--comparison {
+        z-index: 4;
+        stroke-dasharray: 5 4;
+    }
+}
+.trend__point {
+    position: absolute;
+    left: 50%;
+    width: var(--dot, 8px);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: var(--fd-border-width) solid var(--fd-bg-surface);
+    background: currentColor;
+    border-radius: var(--fd-radius-pill);
+    transform: translate(-50%, 50%);
+    &[data-shape='diamond'] {
+        transform: translate(-50%, 50%) rotate(45deg);
+    }
+    &:not([data-shape='circle']) {
+        border-radius: 0;
+    }
+    &--comparison {
+        background: var(--fd-bg-surface);
+        border-color: currentColor;
+    }
+}
+.trend--dense,
+.trend--multiple {
+    .trend__column:where(:not(.trend__column--missing)) .trend__value {
         display: none;
     }
 }
-
+.trend--dense {
+    --footer: calc(var(--fd-size-control-xs) + var(--fd-space-sm));
+    .trend__bar {
+        width: min(78%, 42px);
+        border-radius: var(--fd-radius-xs) var(--fd-radius-xs) 1px 1px;
+    }
+    .trend__column {
+        --dot: 5px;
+        &:focus-visible {
+            outline: none;
+        }
+        &:where(:focus-visible) .trend__plot {
+            outline: var(--fd-outline-focus);
+            outline-offset: -2px;
+            border-radius: inherit;
+        }
+        border-radius: var(--fd-radius-sm);
+        &[aria-pressed='true'] {
+            --dot: 8px;
+            --ring: 2px;
+        }
+    }
+    .trend__column--missing .trend__value {
+        padding: 0;
+        background: var(--fd-color-text-muted);
+        width: min(65%, var(--fd-space-sm));
+        height: var(--fd-border-width-strong);
+        font-size: 0;
+    }
+    .trend__date {
+        left: 50%;
+        right: auto;
+        width: max-content;
+        pointer-events: none;
+        white-space: nowrap;
+        transform: translateX(-50%);
+        strong {
+            color: inherit;
+            background: transparent;
+            min-width: 0;
+        }
+    }
+    .trend__column[aria-pressed='true'] :where(.trend__date strong) {
+        color: var(--fd-color-primary-700);
+        background: transparent;
+        font-weight: var(--fd-font-weight-bold);
+    }
+}
+@container trend-chart (max-width: 350px) {
+    .trend:not(.trend--dense, .trend--multiple) .trend__axis {
+        display: none;
+    }
+    .trend__axis {
+        --fd-bar-chart-axis-width: 4ch;
+        font-size: var(--fd-text-body-nano-size);
+    }
+}
 @container trend-slot (max-width: 2.2rem) {
-    .trend__column[aria-pressed='false'] .trend__value {
+    .trend__column[aria-pressed='false']:where(:not(.trend__column--missing)) .trend__value {
         display: none;
     }
 }
@@ -236,19 +325,9 @@
         transform-origin: 50% 100%;
         animation: grow 280ms ease-out;
     }
-    .trend--line .trend__axis {
-        animation: ticks 230ms ease-out;
-    }
     .trend__value,
     .trend__plot::before {
         transition: bottom 260ms ease-out;
-    }
-}
-
-@keyframes ticks {
-    from {
-        opacity: 0;
-        transform: translateY(var(--fd-space-xxs));
     }
 }
 

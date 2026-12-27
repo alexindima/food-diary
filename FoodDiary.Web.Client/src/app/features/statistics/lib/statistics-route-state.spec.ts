@@ -16,7 +16,9 @@ class StatisticsRoute {
     public readonly dateTo = input(null, { transform: firstStatisticsQueryValue });
     public readonly selectedRange = signal<StatisticsRange>('week');
     public readonly selectedNutritionTab = signal<NutritionChartTab>('calories');
-    public readonly customRangeModel = signal<{ range: { start: Date | null; end: Date | null } | null }>({ range: null });
+    public readonly customRangeModel = signal<{ range: { start: Date; end: Date } | null }>({ range: null });
+    public readonly periodOffset = signal(0);
+    public readonly preferredRange = () => 'month' as const;
     public readonly initialize = vi.fn();
     public constructor() {
         connectStatisticsRouteState(this, () => ({
@@ -43,7 +45,7 @@ describe('Statistics route state ownership', () => {
             }
         });
 
-        for (const tab of ['macros', 'distribution', 'calories'] as const) {
+        for (const tab of ['calories', 'water', 'macros'] as const) {
             scrollBehaviors.length = 0;
             page.selectedNutritionTab.set(tab);
             TestBed.tick();
@@ -52,7 +54,8 @@ describe('Statistics route state ownership', () => {
             expect(scrollBehaviors[0], 'Report metric changes must preserve the current scroll position').toBe('manual');
             expect(router.parseUrl(router.url).queryParams).toEqual({
                 campaign: 'qa',
-                ...(tab === 'calories' ? {} : { nutritionTab: tab }),
+                range: 'month',
+                ...(tab === 'macros' ? {} : { nutritionTab: tab }),
             });
         }
     });
@@ -68,18 +71,18 @@ describe('Statistics route state ownership', () => {
         expect(page.selectedNutritionTab()).toBe('macros');
         expect(page.customRangeModel().range?.start).toEqual(new Date('2025-01-01T00:00:00'));
         page.selectedRange.set('year');
-        page.selectedNutritionTab.set('distribution');
+        page.selectedNutritionTab.set('fiber');
         TestBed.tick();
         await harness.fixture.whenStable();
         const router = TestBed.inject(Router);
-        expect(router.parseUrl(router.url).queryParams).toEqual({ range: 'year', nutritionTab: 'distribution', campaign: 'qa' });
+        expect(router.parseUrl(router.url).queryParams).toEqual({ range: 'year', nutritionTab: 'fiber', campaign: 'qa' });
         await harness.navigateByUrl(original, StatisticsRoute);
         expect(page.selectedRange()).toBe('custom');
         expect(page.selectedNutritionTab()).toBe('macros');
         expect(page.customRangeModel().range?.end).toEqual(new Date('2025-01-25T00:00:00'));
         await harness.navigateByUrl('/statistics?campaign=qa', StatisticsRoute);
-        expect(page.selectedRange()).toBe('week');
-        expect(page.selectedNutritionTab()).toBe('calories');
+        expect(page.selectedRange()).toBe('month');
+        expect(page.selectedNutritionTab()).toBe('macros');
         expect(page.customRangeModel().range?.end).toEqual(new Date('2025-01-25T00:00:00'));
         expect(page.initialize).toHaveBeenCalledOnce();
     });
@@ -94,7 +97,7 @@ describe('Statistics route state ownership', () => {
             StatisticsRoute,
         );
         await harness.fixture.whenStable();
-        expect(page.selectedRange()).toBe('week');
-        expect(TestBed.inject(Router).parseUrl(TestBed.inject(Router).url).queryParams).toEqual({ campaign: 'qa' });
+        expect(page.selectedRange()).toBe('month');
+        expect(TestBed.inject(Router).parseUrl(TestBed.inject(Router).url).queryParams).toEqual({ range: 'month', campaign: 'qa' });
     });
 });

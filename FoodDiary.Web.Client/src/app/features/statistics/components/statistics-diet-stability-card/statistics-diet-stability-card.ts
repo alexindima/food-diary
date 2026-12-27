@@ -1,31 +1,42 @@
-import { UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
 
-import { DashboardWidgetFrameComponent } from '../../../../components/shared/dashboard-widget-frame/dashboard-widget-frame';
-import type { StatisticsDietStabilityData } from '../../models/statistics-dashboard-card.models';
-
-const MIN_RECORDED_DAYS = 3;
-
-const STABILITY_DEVIATION_TOLERANCE_PERCENT = 20;
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
+import type { StatisticsReport } from '../../models/statistics-report';
+import { comparisonLabel, metricLabel, NUTRIENTS, panelChange, panelNumber, PERCENT } from '../statistics-panel-values';
 
 @Component({
     selector: 'fd-statistics-diet-stability-card',
-    imports: [DashboardWidgetFrameComponent, UpperCasePipe, TranslatePipe, FdUiCardComponent],
+    imports: [TranslatePipe, FdUiCardComponent, FdUiIconComponent, SkeletonComponent],
     templateUrl: './statistics-diet-stability-card.html',
     styleUrl: './statistics-diet-stability-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticsDietStabilityCardComponent {
-    public readonly data = input.required<StatisticsDietStabilityData>();
-
-    protected readonly hasEnoughData = computed(
-        () => this.data().days.length >= MIN_RECORDED_DAYS && this.data().days.every(day => day.status !== 'missing'),
-    );
-
-    protected readonly hasHighDeviation = computed(() => {
-        const deviation = this.data().averageDeviationPercent;
-        return deviation !== null && deviation > STABILITY_DEVIATION_TOLERANCE_PERCENT;
+    private readonly language = injectCurrentLanguage();
+    public readonly data = input.required<StatisticsReport>();
+    public readonly loading = input(false);
+    protected readonly nutrients = NUTRIENTS;
+    protected readonly rows = computed(() => {
+        const report = this.data();
+        const { values, goals, previous } = report.overall;
+        return NUTRIENTS.map(nutrient => {
+            const { key } = nutrient;
+            const value = values[key];
+            const goal = goals[key];
+            const change = report.comparisonAvailable ? panelChange(value, previous[key], this.language()) : null;
+            const progress = value === null || goal === null || goal <= 0 ? null : Math.min(PERCENT, (PERCENT * value) / goal);
+            return {
+                ...nutrient,
+                title: metricLabel(key),
+                value: panelNumber(value, this.language()),
+                goal: panelNumber(goal, this.language()),
+                progress,
+                change,
+                comparison: comparisonLabel(change),
+            };
+        });
     });
 }

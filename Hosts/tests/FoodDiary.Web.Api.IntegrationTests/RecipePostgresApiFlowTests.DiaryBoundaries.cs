@@ -70,6 +70,11 @@ public sealed partial class RecipePostgresApiFlowTests {
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
         const string day = "/api/v1/statistics/summary?timeZoneId=Asia%2FTbilisi&dateFrom=2025-01-01T20:00:00Z&quantizationDays=1&dateTo=";
         JsonElement one = await client.GetFromJsonAsync<JsonElement>(day + "2025-01-02T19:59:59.999Z");
+        JsonElement empty = Assert.Single(one.GetProperty("days").EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Equal("2025-01-02", empty.GetProperty("date").GetString()),
+            () => Assert.Equal(JsonValueKind.Null, empty.GetProperty("waterMl").ValueKind),
+            () => Assert.Empty(empty.GetProperty("meals").EnumerateArray()));
         foreach (string series in new[] { "weight", "waist" }) {
             Assert.Equal(1, one.GetProperty(series).GetArrayLength());
             Assert.Equal(new DateTime(2025, 1, 2, 0, 0, 0, DateTimeKind.Utc), one.GetProperty(series)[0].GetProperty("startDate").GetDateTime());
@@ -79,6 +84,8 @@ public sealed partial class RecipePostgresApiFlowTests {
         JsonElement full = await client.GetFromJsonAsync<JsonElement>(year);
         Assert.Equal(366, full.GetProperty("weight").GetArrayLength());
         Assert.Equal(366, full.GetProperty("waist").GetArrayLength());
+        Assert.Equal(366, full.GetProperty("days").GetArrayLength());
+        Assert.Equal("2026-01-02", full.GetProperty("days")[365].GetProperty("date").GetString());
         using HttpResponseMessage excessive = await client.GetAsync(year + "&bodyDateFrom=2025-01-01&bodyDateTo=2026-01-02");
         await AssertStatusCodeAsync(HttpStatusCode.BadRequest, excessive);
 
@@ -89,6 +96,21 @@ public sealed partial class RecipePostgresApiFlowTests {
             items = new[] { new { productId = product.GetProperty("id").GetGuid(), amount = 100 } },
         });
         await AssertStatusCodeAsync(HttpStatusCode.Created, created);
+        using var drink = new HttpRequestMessage(HttpMethod.Post, "/api/v1/hydrations") {
+            Content = JsonContent.Create(new { TimestampUtc = date, AmountMl = 350 }),
+        };
+        drink.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("D"));
+        using HttpResponseMessage logged = await client.SendAsync(drink);
+        Assert.True(logged.IsSuccessStatusCode, await logged.Content.ReadAsStringAsync());
+        JsonElement daily = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/statistics/summary?timeZoneId=Asia%2FTbilisi&dateFrom={date:O}&dateTo={date:O}&quantizationDays=1");
+        JsonElement tracked = Assert.Single(daily.GetProperty("days").EnumerateArray());
+        JsonElement meal = Assert.Single(tracked.GetProperty("meals").EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Equal(350, tracked.GetProperty("waterMl").GetInt32()),
+            () => Assert.Equal([0, 0, 350, 0, 0], tracked.GetProperty("waterByTimeMl").EnumerateArray().Select(item => item.GetInt32())),
+            () => Assert.Equal(150, meal.GetProperty("calories").GetDouble()),
+            () => Assert.Equal(1, meal.GetProperty("mealCount").GetInt32()));
         foreach (int ticks in new[] { 0, 1, 5, 9 }) {
             string route = ticks is 0 or 1 ? "/api/v1/statistics" : "/api/v1/statistics/summary";
             string zone = ticks == 9 ? "&timeZoneId=Asia%2FTbilisi" : string.Empty;

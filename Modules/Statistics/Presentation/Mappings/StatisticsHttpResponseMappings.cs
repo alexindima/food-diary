@@ -36,7 +36,18 @@ public static class StatisticsHttpResponseMappings {
             return new StatisticsSummaryHttpResponse(
                 [.. model.Nutrition.Select(static item => item.ToHttpResponse())],
                 [.. model.Weight.Select(static item => item.ToHttpResponse())],
-                [.. model.Waist.Select(static item => item.ToHttpResponse())]);
+                [.. model.Waist.Select(static item => item.ToHttpResponse())],
+                [.. model.Days.Select(static item => item.ToHttpResponse())]);
+        }
+    }
+
+    extension(StatisticsDayModel model) {
+        public StatisticsDayHttpResponse ToHttpResponse() {
+            return new StatisticsDayHttpResponse(
+                model.Date, model.CalorieGoal, model.ProteinGoal, model.FatGoal, model.CarbGoal, model.FiberGoal,
+                model.WaterGoalMl, model.WaterMl, model.WaterByTimeMl,
+                [.. model.Meals.Select(static meal => new StatisticsMealHttpResponse(
+                    meal.Type, meal.MealCount, meal.Calories, meal.Proteins, meal.Fats, meal.Carbs, meal.Fiber))]);
         }
     }
 }

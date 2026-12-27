@@ -6,4 +6,5 @@ namespace FoodDiary.Modules.Statistics.Presentation.Responses;
 public sealed record StatisticsSummaryHttpResponse(
     IReadOnlyList<AggregatedStatisticsHttpResponse> Nutrition,
     IReadOnlyList<WeightEntrySummaryHttpResponse> Weight,
-    IReadOnlyList<WaistEntrySummaryHttpResponse> Waist);
+    IReadOnlyList<WaistEntrySummaryHttpResponse> Waist,
+    IReadOnlyList<StatisticsDayHttpResponse> Days);

@@ -120,6 +120,7 @@ it('keeps coexisting trend range selections independent', async () => {
 
 const DAY_BUTTON = 'fd-ui-trend-chart button[aria-pressed]';
 const SELECTED_DAY = 'fd-ui-trend-chart button[aria-pressed="true"]';
+const VISIBLE_GOAL = '.nutrition-trend__target:not([hidden])';
 const SHORT_RANGE = '.nutrition-trend__range [role="radio"]';
 
 async function setupInteractiveAsync(): Promise<ComponentFixture<NutritionWeeklyTrendCardComponent>> {
@@ -178,6 +179,7 @@ describe('Rendered trend selections', () => {
         expect(host.querySelector('.nutrition-trend__day-calories')?.textContent).toContain('1,800');
         expect(host.querySelector('.nutrition-trend__metric--proteins strong')?.textContent.trim()).toBe('0 GENERAL.UNITS.G');
         expect(host.querySelector('.nutrition-trend__day-goal')).toBeNull();
+        expect(host.querySelector(VISIBLE_GOAL)).toBeNull();
         expect(chart.referenceValue()).toBeNull();
     });
 
@@ -257,6 +259,33 @@ it('follows the dashboard date and drops the previous day selection when that da
 });
 
 describe('Nutrition trend daily goals', () => {
+    it('distinguishes a gap in the goal line from days without food entries', async () => {
+        const fixture = await setupInteractiveAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput(
+            'points',
+            fixture.componentInstance.points().map((point, index) => ({
+                ...point,
+                calories: 0,
+                hasEntries: false,
+                calorieGoal: index === 1 ? null : DAILY_GOAL,
+            })),
+        );
+        fixture.detectChanges();
+        const days = host.querySelectorAll<HTMLButtonElement>(DAY_BUTTON);
+        const missing = requiredItem(days, 1);
+        missing.click();
+        fixture.detectChanges();
+        expect(missing.getAttribute('aria-label')).toContain('NUTRITION_TREND.NO_GOAL');
+        expect(host.querySelector(VISIBLE_GOAL)?.textContent.trim()).toBe('NUTRITION_TREND.NO_GOAL');
+        expect(trendChart(fixture).referenceValue()).toBeNull();
+
+        requiredItem(days, 0).click();
+        fixture.detectChanges();
+        expect(host.querySelector(VISIBLE_GOAL)?.textContent).toContain('2,258 GENERAL.UNITS.KCAL');
+        expect(trendChart(fixture).referenceValue()).toBe(DAILY_GOAL);
+    });
+
     it('compares to each date’s own targets and preserves explicit gaps across ranges', async () => {
         const fixture = await setupInteractiveAsync();
         const host = fixture.nativeElement as HTMLElement;
@@ -290,6 +319,7 @@ describe('Nutrition trend daily goals', () => {
         fixture.detectChanges();
         expect(chart.referenceValues()).toEqual([fallbackProtein, fallbackProtein, null]);
         expect(chart.referenceValue()).toBeNull();
+        expect(host.querySelector(VISIBLE_GOAL)?.textContent.trim()).toBe('NUTRITION_TREND.NO_GOAL');
         expect(trendButton(host, '.nutrition-trend__metric--proteins').textContent).not.toContain('%');
     });
 });

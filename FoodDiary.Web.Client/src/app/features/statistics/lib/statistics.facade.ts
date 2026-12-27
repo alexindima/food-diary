@@ -1,6 +1,5 @@
 import { computed, DestroyRef, effect, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { form } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { finalize, map, tap } from 'rxjs';
 
@@ -8,234 +7,211 @@ import { ExportService } from '../../../shared/api/export.service';
 import { UserService } from '../../../shared/api/user.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
-import { resolveAppLocale } from '../../../shared/lib/locale.constants';
 import { RequestStateController } from '../../../shared/lib/request-state';
-import { capitalizeFirstLetter } from '../../../shared/lib/text-display.utils';
 import type { ExportFormat } from '../../../shared/models/export.models';
-import type { WaistEntrySummaryPoint } from '../../../shared/models/waist-entry.data';
-import type { WeightEntrySummaryPoint } from '../../../shared/models/weight-entry.data';
-import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
+import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
+import { injectProfileCalendarDay, profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
 import { StatisticsService } from '../api/statistics.service';
-import type {
-    GetStatisticsSummaryDto,
-    MappedStatistics,
-    StatisticsBodyMeasurements,
-    StatisticsMeasurements,
-} from '../models/statistics.data';
-import { buildStatisticsDashboardCardsView } from './statistics-dashboard-card.mapper';
+import type { StatisticsSummary } from '../models/statistics.data';
+import type { StatisticsMode } from '../models/statistics-report';
 import {
-    buildBodyChartPoints,
     buildStatisticsSummaryRequest,
     type DateRange,
     getCurrentDateRange,
     getDateRangeDayCount,
-    getQuantizationDays,
-    normalizeEndOfDay,
+    isStatisticsRange,
+    MAX_PERIOD_OFFSET,
+    MAX_STATISTICS_PERIOD_DAYS,
     normalizeStartOfDay,
     type NutritionChartTab,
+    shiftPeriod,
     type StatisticsRange,
 } from './statistics-data-mapper';
 import { buildStatisticsExportRequest } from './statistics-export.mapper';
+import { buildStatisticsDays, buildStatisticsMeasures, buildStatisticsReport, INITIAL_SELECTION } from './statistics-report.mapper';
 import { mapStatistics } from './statistics-statistics.mapper';
 
-const MAX_STATISTICS_PERIOD_DAYS = 366;
-const CALENDAR_DATE_PREFIX_LENGTH = 10;
-const EMPTY_MEASUREMENTS: StatisticsBodyMeasurements = { first: null, last: null, count: 0 };
-
-type StatisticsRequest = { id: number; range: DateRange; mode: StatisticsRange; query: GetStatisticsSummaryDto };
-type LoadedMeasurements = { id: number; values: StatisticsMeasurements };
+type StatisticsRequest = { id: number; range: DateRange; zone: string };
+type StatisticsResult = StatisticsRequest & { summary: StatisticsSummary };
 
 @Injectable()
 export class StatisticsFacade {
-    private readonly localDay = inject(CurrentLocalDayService);
     private readonly statisticsService = inject(StatisticsService);
-    private readonly userService = inject(UserService);
     private readonly exportService = inject(ExportService);
     private readonly translateService = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
-
-    private dateLabelFormatterCache: {
-        locale: string;
-        annual: boolean;
-        local: Intl.DateTimeFormat;
-        calendar: Intl.DateTimeFormat;
-    } | null = null;
-    private lastLoadedRangeKey: string | null = null;
-    private readonly statisticsRequest = new RequestStateController<
-        {
-            id: number;
-            range: DateRange;
-            mode: StatisticsRange;
-            statistics: MappedStatistics;
-            weight: WeightEntrySummaryPoint[];
-            waist: WaistEntrySummaryPoint[];
-        },
-        'STATISTICS.LOAD_ERROR'
-    >();
-    private readonly requestedStatistics = signal<StatisticsRequest | undefined>(undefined);
-    private readonly measurementsResource = rxResource({
-        params: this.requestedStatistics,
-        stream: ({ params }) => this.statisticsService.getBodyMeasurements(params.query).pipe(map(values => ({ id: params.id, values }))),
-    });
-    private readonly lastMatchedMeasurements = linkedSignal({
-        source: () => ({
-            reportId: this.statisticsRequest.data()?.id,
-            measurements: this.measurementsResource.hasValue() ? this.measurementsResource.value() : null,
-        }),
-        computation: ({ reportId, measurements }, previous): LoadedMeasurements | null =>
-            measurements !== null && measurements.id === reportId ? measurements : (previous?.value ?? null),
-    });
-    private readonly bodyMeasurements = computed(() => {
-        const matched = this.lastMatchedMeasurements();
-        return matched !== null && matched.id === this.statisticsRequest.data()?.id ? matched.values : null;
-    });
-    private readonly bodyReport = computed(() => (this.bodyMeasurements() === null ? null : this.statisticsRequest.data()));
+    private readonly storage = inject(BrowserStorageService);
+    private readonly userProfile = inject(UserService).user;
+    private readonly owner = this.storage.getItem('session', 'userId');
     private readonly initialized = signal(false);
-    private readonly currentLocale = signal(this.resolveCurrentLocale());
+    private lastLoadedRangeKey: string | null = null;
+    private readonly statisticsRequest = new RequestStateController<StatisticsResult, 'STATISTICS.LOAD_ERROR'>();
+    private readonly requestedStatistics = signal<StatisticsRequest | undefined>(undefined);
 
-    public readonly selectedRange = signal<StatisticsRange>('week');
-    public readonly selectedNutritionTab = signal<NutritionChartTab>('calories');
-    public readonly customRangeModel = signal<{ range: { start: Date | null; end: Date | null } | null }>({ range: null });
-    public readonly customRangeForm = form(this.customRangeModel);
-
+    private readonly profileZone = computed(() => this.userProfile()?.timeZoneId);
+    public readonly today = injectProfileCalendarDay(this.profileZone);
+    public readonly timeZoneId = computed(
+        () => profileDayFormatter(this.profileZone())?.resolvedOptions().timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
+    public readonly selectedRange = signal<StatisticsRange>('month');
+    public readonly periodOffset = signal(0);
+    public readonly selectedNutritionTab = signal<NutritionChartTab>('macros');
+    public readonly customRangeModel = signal<{ range: DateRange | null }>({ range: null });
+    public readonly mode = signal<StatisticsMode>(this.readPreference('mode') === 'line' ? 'line' : 'bars');
+    public readonly compare = signal(false);
     public readonly isLoading = this.statisticsRequest.isLoading;
     public readonly requestProvenance = this.statisticsRequest.provenance;
     public readonly appliedRange = computed(() => this.statisticsRequest.data()?.range ?? null);
-    public readonly isBodyLoading = computed(() => this.isLoading() || this.measurementsResource.isLoading());
     public readonly hasStatisticsResponse = this.statisticsRequest.hasData;
     public readonly hasLoadError = computed(() => this.statisticsRequest.error() !== null);
-    public readonly hasBodyLoadError = computed(() => this.measurementsResource.error() !== undefined);
     public readonly exportingFormat = signal<ExportFormat | null>(null);
     public readonly exportError = signal(false);
-    public readonly chartStatisticsData = computed(() => this.statisticsRequest.data()?.statistics ?? null);
-    public readonly weightSummaryPoints = computed(() => this.bodyReport()?.weight ?? []);
-    public readonly waistSummaryPoints = computed(() => this.bodyReport()?.waist ?? []);
-    public readonly userProfile = this.userService.user;
-
-    public readonly currentRange = computed<DateRange>(() => {
-        const selectedRange = this.selectedRange();
-
-        return selectedRange === 'custom'
-            ? getCurrentDateRange('custom', this.customRangeModel().range)
-            : getCurrentDateRange(selectedRange, null, this.localDay.today());
+    public readonly chartStatisticsData = computed(() => {
+        const response = this.statisticsRequest.data();
+        return response !== null ? mapStatistics(response.summary.nutrition) : null;
     });
-    public readonly periodValidationError = computed(() =>
-        getDateRangeDayCount(this.currentRange()) > MAX_STATISTICS_PERIOD_DAYS ? 'STATISTICS.PERIOD_TOO_LONG' : null,
+    public readonly currentRange = computed(() =>
+        shiftPeriod(getCurrentDateRange(this.selectedRange(), this.customRangeModel().range, this.today()), this.periodOffset()),
     );
-    private readonly displayedRange = computed(() => this.appliedRange() ?? this.currentRange());
-    private readonly usesAnnualLabels = computed(() => this.statisticsRequest.data()?.mode === 'year');
-    public readonly hasReportError = computed(() => this.hasLoadError() || this.periodValidationError() !== null);
-    public readonly hasStatisticsData = computed(() => (this.chartStatisticsData()?.calories.length ?? 0) > 0);
-    public readonly hasBodyData = computed(() => {
-        return (
-            this.weightSummaryPoints().some(point => point.averageWeightKg > 0) ||
-            this.waistSummaryPoints().some(point => point.averageCircumferenceCm > 0)
+    public readonly canGoBack = computed(() => this.periodOffset() > -MAX_PERIOD_OFFSET);
+    public readonly canGoForward = computed(() => normalizeStartOfDay(this.currentRange().end) < normalizeStartOfDay(this.today()));
+    public readonly periodValidationError = computed(() => {
+        const range = this.currentRange();
+        if (getDateRangeDayCount(range) > MAX_STATISTICS_PERIOD_DAYS) {
+            return 'STATISTICS.PERIOD_TOO_LONG';
+        }
+        return normalizeStartOfDay(range.end) > normalizeStartOfDay(this.today()) ? 'STATISTICS.DATES.FUTURE' : null;
+    });
+    private readonly displayedRange = computed(
+        () =>
+            this.appliedRange() ??
+            (this.periodValidationError() !== null ? { start: this.today(), end: this.today() } : this.currentRange()),
+    );
+    // Comparison is optional. It cannot delay the report or replace it when the earlier request fails.
+    private readonly previous = rxResource({
+        params: () => (this.isLoading() ? undefined : (this.statisticsRequest.data() ?? undefined)),
+        stream: ({ params }) =>
+            this.statisticsService
+                .getSummary(buildStatisticsSummaryRequest(shiftPeriod(params.range, -1), params.zone))
+                .pipe(map(summary => ({ id: params.id, summary }))),
+    });
+    private readonly previousSummary = computed(() => {
+        const previous = this.previous.hasValue() ? this.previous.value() : null;
+        return previous !== null && previous.id === this.statisticsRequest.data()?.id ? previous.summary : null;
+    });
+    private readonly days = computed(() => {
+        const range = this.displayedRange();
+        return buildStatisticsDays(
+            range,
+            this.statisticsRequest.data()?.summary ?? null,
+            this.previousSummary(),
+            this.userProfile() ?? null,
         );
     });
-    public readonly dashboardCardsView = computed(() =>
-        buildStatisticsDashboardCardsView({
-            statistics: this.chartStatisticsData(),
-            user: this.userProfile(),
-            weightMeasurements: this.bodyMeasurements()?.weightMeasurements ?? EMPTY_MEASUREMENTS,
-            waistMeasurements: this.bodyMeasurements()?.waistMeasurements ?? EMPTY_MEASUREMENTS,
-            weightPoints: buildBodyChartPoints(
-                this.weightSummaryPoints(),
-                point => point.averageWeightKg,
-                date => this.formatSummaryLabel(date),
-            ),
-            waistPoints: buildBodyChartPoints(
-                this.waistSummaryPoints(),
-                point => point.averageCircumferenceCm,
-                date => this.formatSummaryLabel(date),
-            ),
-            quantizationDays: getQuantizationDays(
-                normalizeStartOfDay(this.displayedRange().start),
-                normalizeEndOfDay(this.displayedRange().end),
-            ),
-            periodDays: getDateRangeDayCount(this.displayedRange()),
-            formatDate: date => this.formatDateLabel(date),
-        }),
-    );
+    private readonly selection = linkedSignal({ source: () => this.statisticsRequest.data()?.id, computation: () => INITIAL_SELECTION });
+    public readonly measures = computed(() => buildStatisticsMeasures(this.days(), this.statisticsRequest.data()?.summary ?? null));
+    public readonly report = computed(() => {
+        const metric = this.selectedNutritionTab();
+        return buildStatisticsReport({
+            days: this.days(),
+            metric: metric === 'distribution' ? 'macros' : metric,
+            mode: this.mode(),
+            compare: this.compare(),
+            comparisonAvailable: this.previousSummary() !== null,
+            selection: this.selection(),
+        });
+    });
 
     public constructor() {
         rxResource({
             params: this.requestedStatistics,
-            stream: ({ params: { range, mode, query, id } }) =>
-                this.statisticsService.getSummary(query, developmentRequestContext(this.statisticsRequest.bindRequest(id))).pipe(
-                    tap({
-                        next: data => {
-                            this.statisticsRequest.succeed(id, {
-                                id,
-                                range,
-                                mode,
-                                statistics: mapStatistics(data.nutrition),
-                                weight: data.weight,
-                                waist: data.waist,
-                            });
-                        },
-                        error: () => {
-                            this.statisticsRequest.fail(id, 'STATISTICS.LOAD_ERROR', { preserveData: false });
-                        },
-                    }),
-                ),
+            stream: ({ params }) =>
+                this.statisticsService
+                    .getSummary(
+                        buildStatisticsSummaryRequest(params.range, params.zone),
+                        developmentRequestContext(this.statisticsRequest.bindRequest(params.id)),
+                    )
+                    .pipe(
+                        tap({
+                            next: summary => this.statisticsRequest.succeed(params.id, { ...params, summary }),
+                            error: () => this.statisticsRequest.fail(params.id, 'STATISTICS.LOAD_ERROR', { preserveData: false }),
+                        }),
+                    ),
         });
-        this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            this.dateLabelFormatterCache = null;
-            this.currentLocale.set(this.resolveCurrentLocale());
-        });
-
         effect(() => {
-            if (!this.initialized()) {
-                return;
-            }
-
-            const range = this.selectedRange();
-
-            if (range !== 'custom') {
-                this.loadAllData();
-                return;
-            }
-
-            const customRange = this.customRangeModel().range;
-            if (customRange?.start instanceof Date && customRange.end instanceof Date) {
+            if (this.initialized()) {
                 this.loadAllData();
             }
         });
+        effect(() => {
+            if (!this.initialized() || !this.canStore()) {
+                return;
+            }
+            const range = this.selectedRange();
+            if (range !== 'custom') {
+                this.storage.setItem('local', this.key('range'), range);
+            }
+            this.storage.setItem('local', this.key('mode'), this.mode());
+        });
     }
-
+    public preferredRange(): StatisticsRange {
+        const range = this.readPreference('range');
+        return range !== 'custom' && isStatisticsRange(range) ? range : 'month';
+    }
     public initialize(): void {
-        if (this.initialized()) {
-            return;
-        }
-
         this.initialized.set(true);
-        this.initializeCustomRange();
-        this.loadAllData();
     }
-
     public changeRange(value: StatisticsRange): void {
-        if (value === this.selectedRange()) {
+        this.periodOffset.set(0);
+        this.selectedRange.set(value);
+    }
+    public applyCustom(range: DateRange): void {
+        this.customRangeModel.set({ range });
+        this.changeRange('custom');
+    }
+    public shift(direction: -1 | 1): void {
+        if (direction < 0 ? !this.canGoBack() : !this.canGoForward()) {
             return;
         }
-
-        this.selectedRange.set(value);
-
-        this.initializeCustomRange();
+        const next = shiftPeriod(this.currentRange(), direction);
+        if (direction === 1 && normalizeStartOfDay(next.end) > this.today()) {
+            this.applyCustom({ start: next.start, end: this.today() });
+            return;
+        }
+        if (this.selectedRange() === 'custom') {
+            this.applyCustom(next);
+            return;
+        }
+        this.periodOffset.update(value => value + direction);
     }
-
     public changeNutritionTab(value: NutritionChartTab): void {
         this.selectedNutritionTab.set(value);
     }
-
+    public selectBucket(index: number): void {
+        if (this.report().buckets[index] === undefined) {
+            return;
+        }
+        this.selection.update(value => ({ ...value, index, mean: false }));
+    }
+    public move(direction: number): void {
+        this.selectBucket(this.report().selectedIndex + direction);
+    }
+    public mean(mean: boolean): void {
+        this.selection.update(value => ({ ...value, mean }));
+    }
+    public drill(): void {
+        const report = this.report();
+        if (report.grain !== 'day') {
+            this.selection.set({ ...INITIAL_SELECTION, drillIndex: report.selectedIndex });
+        }
+    }
+    public back(): void {
+        this.selection.set({ ...INITIAL_SELECTION, index: this.selection().drillIndex });
+    }
     public reload(): void {
         this.lastLoadedRangeKey = null;
         this.loadAllData();
     }
-
-    public retryBody(): void {
-        this.measurementsResource.reload();
-    }
-
     public exportDiary(format: ExportFormat): void {
         if (this.exportingFormat() !== null || this.periodValidationError() !== null) {
             return;
@@ -250,7 +226,7 @@ export class StatisticsFacade {
                     format,
                     currentLang: resolveTranslateLanguage(this.translateService),
                     fallbackLang: this.translateService.getFallbackLang(),
-                    timeZoneId: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    timeZoneId: this.statisticsRequest.data()?.zone ?? this.timeZoneId(),
                 }),
             )
             .pipe(
@@ -269,62 +245,29 @@ export class StatisticsFacade {
     private loadAllData(): void {
         if (this.periodValidationError() !== null) {
             this.lastLoadedRangeKey = null;
+            this.requestedStatistics.set(undefined);
             return;
         }
         const range = this.currentRange();
-        const normalizedStart = normalizeStartOfDay(range.start);
-        const normalizedEnd = normalizeEndOfDay(range.end);
-        const rangeKey = `${normalizedStart.toISOString()}_${normalizedEnd.toISOString()}`;
-
-        if (rangeKey === this.lastLoadedRangeKey) {
+        const zone = this.timeZoneId();
+        const key = [range.start.getTime(), range.end.getTime(), zone].join('_');
+        if (key === this.lastLoadedRangeKey) {
             return;
         }
-
-        this.lastLoadedRangeKey = rangeKey;
-        this.requestedStatistics.set({
-            range,
-            mode: this.selectedRange(),
-            query: buildStatisticsSummaryRequest(range, new Intl.DateTimeFormat().resolvedOptions().timeZone),
-            id: this.statisticsRequest.begin(),
-        });
+        this.lastLoadedRangeKey = key;
+        this.requestedStatistics.set({ range, zone, id: this.statisticsRequest.begin() });
     }
-
-    private initializeCustomRange(): void {
-        const range = this.customRangeModel().range;
-        if (range?.start instanceof Date && range.end instanceof Date) {
-            return;
-        }
-        this.customRangeModel.set({ range: getCurrentDateRange('month', null, this.localDay.today()) });
+    private canStore(): boolean {
+        return (
+            Boolean(this.owner) &&
+            this.storage.getItem('session', 'userId') === this.owner &&
+            this.storage.getItem('session', 'impersonationContext') === null
+        );
     }
-
-    private formatDateLabel(date: Date, basis: 'local' | 'calendar' = 'local'): string {
-        const label = this.getDateLabelFormatter(basis).format(date);
-
-        return this.usesAnnualLabels() ? capitalizeFirstLetter(label) : label;
+    private key(name: string): string {
+        return `fd_statistics_${name}:${this.owner}`;
     }
-
-    private getDateLabelFormatter(basis: 'local' | 'calendar'): Intl.DateTimeFormat {
-        const locale = this.currentLocale();
-        const annual = this.usesAnnualLabels();
-        if (this.dateLabelFormatterCache?.locale !== locale || this.dateLabelFormatterCache.annual !== annual) {
-            const options: Intl.DateTimeFormatOptions = annual ? { month: 'short' } : { month: 'short', day: 'numeric' };
-            this.dateLabelFormatterCache = {
-                locale,
-                annual,
-                local: new Intl.DateTimeFormat(locale, options),
-                calendar: new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }),
-            };
-        }
-
-        return this.dateLabelFormatterCache[basis];
-    }
-
-    private resolveCurrentLocale(): string {
-        return resolveAppLocale(resolveTranslateLanguage(this.translateService));
-    }
-
-    private formatSummaryLabel(dateString: string): string {
-        const day = dateString.slice(0, CALENDAR_DATE_PREFIX_LENGTH);
-        return this.formatDateLabel(new Date(`${day}T00:00:00.000Z`), 'calendar');
+    private readPreference(name: string): string | null {
+        return this.canStore() ? this.storage.getItem('local', this.key(name)) : null;
     }
 }

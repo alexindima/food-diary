@@ -92,10 +92,12 @@ using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotal;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationEntries;
 using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationInterval;
+using FoodDiary.Modules.Hydration.Application.Queries.ReadHydrationTimeBands;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotal;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationDailyTotals;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationEntries;
 using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationInterval;
+using FoodDiary.Modules.Hydration.Contracts.Queries.ReadHydrationTimeBands;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.BootstrapInitialAdmin;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.CleanupLoginEvents;
 using FoodDiary.Modules.Identity.Application.Authentication.Queries.GetLoginDeviceSummary;
@@ -247,6 +249,7 @@ public sealed class CrossModuleRequestBoundaryTests {
     [InlineData(typeof(ReadHydrationDailyTotalQuery), typeof(ReadHydrationDailyTotalQueryHandler))]
     [InlineData(typeof(ReadHydrationDailyTotalsQuery), typeof(ReadHydrationDailyTotalsQueryHandler))]
     [InlineData(typeof(ReadHydrationIntervalQuery), typeof(ReadHydrationIntervalQueryHandler))]
+    [InlineData(typeof(ReadHydrationTimeBandsQuery), typeof(ReadHydrationTimeBandsQueryHandler))]
     [InlineData(typeof(CleanupLoginEventsCommand), typeof(CleanupLoginEventsCommandHandler))]
     [InlineData(typeof(BootstrapInitialAdminCommand), typeof(BootstrapInitialAdminCommandHandler))]
     [InlineData(typeof(CleanupOrphanImagesCommand), typeof(CleanupOrphanImagesCommandHandler))]

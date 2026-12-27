@@ -1,11 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+    afterRenderEffect,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    type ElementRef,
+    input,
+    output,
+    signal,
+    viewChildren,
+} from '@angular/core';
 
 import type { FdUiBarChartCategory, FdUiBarChartReferenceLineView } from '../bar-chart/fd-ui-bar-chart.types';
 import { FdUiBarChartAxisComponent } from '../bar-chart/fd-ui-bar-chart-axis';
 import { FdUiBarChartSurfaceComponent } from '../bar-chart/fd-ui-bar-chart-surface';
-import { trendCategory, trendCurve, trendTicks } from './fd-ui-trend-chart-geometry';
+import { findOverlappingXAxisLabels } from '../line-chart/fd-ui-line-chart-x-axis-layout';
+import { trendCategory, trendCurve, trendOverlay, trendSeries, trendTicks } from './fd-ui-trend-chart-geometry';
 
 const PERCENT = 100;
+const DATE_GAP_PX = 6;
+const LABEL_CLEARANCE_RATIO = 0.16;
 
 @Component({
     selector: 'fd-ui-trend-chart',
@@ -22,9 +35,24 @@ export class FdUiTrendChartComponent {
     public readonly axisValueFormatter = input<(value: number) => string>(value => String(Math.round(value)));
     public readonly referenceValue = input<number | null>(null);
     public readonly referenceValues = input<ReadonlyArray<number | null> | null>(null);
+    public readonly comparisonValues = input<ReadonlyArray<number | null> | null>(null);
+    public readonly multipleLines = input(false);
+    public readonly dense = input(false);
     public readonly categorySelected = output<number>();
 
-    private readonly data = computed(() => this.categories().map(trendCategory));
+    private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('columnButton');
+    private readonly dateLabels = viewChildren<ElementRef<HTMLElement>>('dateLabel');
+    protected readonly hiddenDates = signal<ReadonlySet<number>>(new Set());
+    protected readonly separate = computed(() => this.mode() === 'line' && this.multipleLines());
+    private readonly data = computed(() => this.categories().map(category => trendCategory(category, this.separate())));
+    private readonly series = computed(() => trendSeries(this.categories(), this.separate(), this.comparisonValues()));
+    private readonly overlays = computed(() => this.series().map(series => trendOverlay(series, this.maximum())));
+    protected readonly selectedIndex = computed(() =>
+        Math.max(
+            0,
+            this.data().findIndex(category => category.highlighted),
+        ),
+    );
     private readonly targets = computed(() => {
         const values = this.referenceValues();
         return this.data().map((_, index) => {
@@ -33,11 +61,19 @@ export class FdUiTrendChartComponent {
         });
     });
     private readonly target = computed(() => Math.max(0, ...this.targets()));
-    private readonly upperBound = computed(() => Math.max(this.target(), ...this.data().map(item => item.total ?? 0)));
+    private readonly upperBound = computed(() =>
+        Math.max(
+            this.target(),
+            ...this.data().map(item => item.total ?? 0),
+            ...this.series().flatMap(series => series.points.map(point => point ?? 0)),
+        ),
+    );
     private readonly ticks = computed(() => trendTicks(this.upperBound()));
     private readonly maximum = computed(() => this.ticks()[0] ?? 1);
 
-    protected readonly showScale = computed(() => this.target() > 0 || this.data().some(item => item.total !== null));
+    protected readonly showScale = computed(
+        () => this.target() > 0 || this.series().length > 0 || this.data().some(item => item.total !== null),
+    );
     protected readonly tickLabels = computed(() => this.ticks().map(this.axisValueFormatter()));
     protected readonly references = computed<readonly FdUiBarChartReferenceLineView[]>(() => {
         const value = this.target();
@@ -52,7 +88,7 @@ export class FdUiTrendChartComponent {
                   },
               ];
     });
-    protected readonly targetPath = computed(() => {
+    private readonly targetPath = computed(() => {
         if (this.referenceValues() === null || this.target() === 0) {
             return null;
         }
@@ -74,24 +110,90 @@ export class FdUiTrendChartComponent {
         const format = this.axisValueFormatter();
         const unit = this.axisUnit();
         const max = this.maximum();
-        return this.data().map(item => {
+        return this.data().map((item, index) => {
+            const goal = this.targets()[index] ?? 0;
+            const total = item.total ?? 0;
+            const aboveGoal = item.total !== null && goal > total && goal - total < max * LABEL_CLEARANCE_RATIO;
             const value = item.total === null ? '—' : format(item.total);
             const summary = item.total === null ? value : `${value} ${unit}`;
             return {
                 ...item,
+                points: this.overlays().flatMap(({ levels, marker, color, comparison }) => {
+                    const level = levels[index];
+                    return level === null || level === undefined ? [] : [{ level, marker, color, comparison }];
+                }),
                 missing: item.total === null,
                 value,
-                height: ((item.total ?? 0) / max) * PERCENT,
+                height: (total / max) * PERCENT,
+                labelHeight: ((aboveGoal ? goal : total) / max) * PERCENT,
                 ariaLabel: item.ariaLabel ?? `${item.caption} ${item.label}, ${summary}`.trim(),
             };
         });
     });
     protected readonly lineColor = computed(() => this.data().find(item => item.segments.length > 0)?.segments[0]?.color);
-    protected readonly curve = computed(() => {
-        if (this.mode() !== 'line') {
-            return null;
+    protected readonly paths = computed(() => {
+        const paths: Array<{ className: string; line: string; area?: string; color?: string }> = [];
+        const target = this.targetPath();
+        if (target !== null) {
+            paths.push({ className: 'trend__targets', line: target });
         }
-        const path = trendCurve(this.columns());
-        return path.line === '' ? null : path;
+        if (this.mode() === 'line' && !this.separate()) {
+            const curve = trendCurve(this.columns());
+            if (curve.line !== '') {
+                paths.push({ className: 'trend__curve', ...curve });
+            }
+        }
+        for (const { comparison, line, color } of this.overlays()) {
+            paths.push({ className: comparison ? 'trend__overlay trend__overlay--comparison' : 'trend__overlay', line, color });
+        }
+        return paths;
     });
+
+    public constructor() {
+        afterRenderEffect(onCleanup => {
+            const labels = this.dateLabels();
+            if (!this.dense() || labels.length === 0) {
+                return;
+            }
+            const update = (): void => {
+                const bounds = labels.flatMap(({ nativeElement }, index) => {
+                    const rect = nativeElement.getBoundingClientRect();
+                    return rect.width > 0 ? [{ index, left: rect.left, right: rect.right }] : [];
+                });
+                const hidden = findOverlappingXAxisLabels(bounds, DATE_GAP_PX);
+                this.hiddenDates.update(previous =>
+                    previous.size === hidden.size && [...hidden].every(index => previous.has(index)) ? previous : hidden,
+                );
+            };
+            update();
+            if (typeof ResizeObserver !== 'undefined') {
+                const observer = new ResizeObserver(update);
+                this.buttons().forEach(button => {
+                    observer.observe(button.nativeElement);
+                });
+                labels.forEach(label => {
+                    observer.observe(label.nativeElement);
+                });
+                onCleanup(() => {
+                    observer.disconnect();
+                });
+            }
+        });
+    }
+
+    protected onColumnKey(event: KeyboardEvent, index: number): void {
+        const buttons = this.buttons();
+        const destinations: Partial<Record<string, number>> = {
+            ArrowLeft: index - 1,
+            ArrowRight: index + 1,
+            Home: 0,
+            End: buttons.length - 1,
+        };
+        const next = destinations[event.key];
+        if (next === undefined) {
+            return;
+        }
+        event.preventDefault();
+        buttons[next]?.nativeElement.focus();
+    }
 }

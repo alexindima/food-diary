@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, model, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, model, output, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -29,6 +29,7 @@ export class FdUiSegmentedToggleComponent<Value extends string = string> {
 
     public readonly options = input<Array<FdUiSegmentedToggleOption<Value>>>([]);
     public readonly selectedValue = model.required<Value>();
+    public readonly optionReselected = output<Value>();
     public readonly ariaLabel = input<string | null>(null);
     public readonly appearance = input<FdUiSegmentedToggleAppearance>('default');
     public readonly size = input<FdUiSegmentedToggleSize>('md');
@@ -72,6 +73,7 @@ export class FdUiSegmentedToggleComponent<Value extends string = string> {
 
     protected select(value: Value): void {
         if (value === this.selectedValue()) {
+            this.optionReselected.emit(value);
             return;
         }
 

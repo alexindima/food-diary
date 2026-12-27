@@ -7811,9 +7811,106 @@
                 },
                 "type": "object"
             },
+            "StatisticsDayHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "calorieGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "carbGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "fatGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "fiberGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "meals": {
+                        "items": {
+                            "$ref": "#/components/schemas/StatisticsMealHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "proteinGoal": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "waterByTimeMl": {
+                        "items": {
+                            "format": "int64",
+                            "type": "integer"
+                        },
+                        "type": "array"
+                    },
+                    "waterGoalMl": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
+                    "waterMl": {
+                        "format": "int64",
+                        "nullable": true,
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "StatisticsMealHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "calories": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "carbs": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "fats": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "fiber": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "mealCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "proteins": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "StatisticsSummaryHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "days": {
+                        "items": {
+                            "$ref": "#/components/schemas/StatisticsDayHttpResponse"
+                        },
+                        "type": "array"
+                    },
                     "nutrition": {
                         "items": {
                             "$ref": "#/components/schemas/AggregatedStatisticsHttpResponse"

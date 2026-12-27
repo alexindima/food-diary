@@ -1,41 +1,53 @@
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { statisticsBucketFixture, statisticsReportFixture } from '../../testing/statistics-report.fixture';
 import { StatisticsDietStabilityCardComponent } from './statistics-diet-stability-card';
 
-/* eslint-disable @typescript-eslint/no-magic-numbers -- Compact fixture values keep the stability states readable. */
+const NUTRIENT_COUNT = 4;
+const PLACEHOLDERS_PER_NUTRIENT = 4;
+
+function setup(): { root: HTMLElement; fixture: ComponentFixture<StatisticsDietStabilityCardComponent> } {
+    TestBed.configureTestingModule({ imports: [StatisticsDietStabilityCardComponent], providers: [provideTranslateTesting()] });
+    const fixture = TestBed.createComponent(StatisticsDietStabilityCardComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    return { root, fixture };
+}
 
 describe('StatisticsDietStabilityCardComponent', () => {
-    it.each([false, true])('shows metrics only when the period has enough recorded days: %s', async enoughData => {
-        await TestBed.configureTestingModule({
-            imports: [StatisticsDietStabilityCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-        const fixture = TestBed.createComponent(StatisticsDietStabilityCardComponent);
-        fixture.componentRef.setInput('data', {
-            stableCount: 1,
-            totalCount: 3,
-            averageDeviationPercent: 18,
-            longestLoggingStreak: 2,
-            usesDailyIntervals: true,
-            hasGoal: true,
-            days: [
-                { label: '3 Aug', status: 'stable' },
-                { label: '4 Aug', status: 'deviation' },
-                { label: '5 Aug', status: enoughData ? 'stable' : 'missing' },
-            ],
-        });
+    it('shows four daily nutrient averages even when the selected trend is water', () => {
+        const { fixture, root } = setup();
+        const base = statisticsBucketFixture();
+        const overall = statisticsBucketFixture({ values: { ...base.values, protein: 200 }, goals: { ...base.goals, carbs: null } });
+        fixture.componentRef.setInput('data', statisticsReportFixture({ overall, metric: 'water' }));
         fixture.detectChanges();
-        const root = fixture.nativeElement as HTMLElement;
-
-        expect(root.querySelectorAll('.statistics-diet-stability-card__day-marker')).toHaveLength(enoughData ? 3 : 0);
-        if (enoughData) {
-            expect(root.textContent).toContain('18%');
-            expect(root.textContent).toContain('3 Aug');
-        } else {
-            expect(root.textContent).not.toContain('18%');
-            expect(root.textContent).toContain('STATISTICS.DASHBOARD.STABILITY.INSUFFICIENT_DATA');
+        expect(root.querySelectorAll('[data-nutrient]')).toHaveLength(NUTRIENT_COUNT);
+        expect(root.querySelector('[data-nutrient="fat"]')?.textContent).toContain('STATISTICS.PANELS.UNCHANGED');
+        expect(root.querySelector('[data-nutrient="protein"]')?.textContent).toContain('200 / 125');
+        expect(root.querySelector<HTMLElement>('[data-nutrient="protein"] .nutrients__track span')?.style.width).toBe('100%');
+        expect(root.querySelector('[data-nutrient="carbs"]')?.textContent).toContain('230 / —');
+        expect(root.querySelectorAll('.nutrients__track--missing')).toHaveLength(1);
+    });
+    it('distinguishes missing food entries from zero grams', () => {
+        const { fixture, root } = setup();
+        const base = statisticsBucketFixture();
+        const overall = statisticsBucketFixture({ values: { ...base.values, fat: null, fiber: 0 } });
+        fixture.componentRef.setInput('data', statisticsReportFixture({ overall, comparisonAvailable: false }));
+        fixture.detectChanges();
+        expect(root.querySelector('[data-nutrient="fat"]')?.textContent).toContain('— / 60');
+        expect(root.querySelector('[data-nutrient="fiber"]')?.textContent).toContain('0 / 25');
+        expect(root.textContent).toContain('STATISTICS.PANELS.NO_COMPARISON');
+    });
+    it('reserves four nutrient slots during first load', () => {
+        const { fixture, root } = setup();
+        fixture.componentRef.setInput('data', statisticsReportFixture());
+        fixture.componentRef.setInput('loading', true);
+        fixture.detectChanges();
+        const slots = root.querySelectorAll('.nutrients__item');
+        expect(slots).toHaveLength(NUTRIENT_COUNT);
+        for (const slot of slots) {
+            expect(slot.querySelectorAll('fd-skeleton')).toHaveLength(PLACEHOLDERS_PER_NUTRIENT);
         }
     });
 });

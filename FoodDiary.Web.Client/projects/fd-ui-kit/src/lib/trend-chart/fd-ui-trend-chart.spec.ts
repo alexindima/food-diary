@@ -122,3 +122,51 @@ describe('FdUiTrendChartComponent', () => {
         expect(find('.fd-ui-bar-chart__axis-label').textContent.trim()).toBe(String(SCALE));
     });
 });
+
+describe('Trend series and keyboard navigation', () => {
+    it('keeps per-series gaps without adding the individual lines together', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('mode', 'line');
+        fixture.componentRef.setInput('multipleLines', true);
+        fixture.componentRef.setInput('dense', true);
+        fixture.detectChanges();
+        expect(host.querySelectorAll('.trend__overlay')).toHaveLength(2);
+        expect(host.querySelectorAll('.trend__point')).toHaveLength(SEGMENTS);
+        expect(host.querySelector('.trend__curve')).toBeNull();
+        expect(host.querySelector('.trend__axis')?.textContent).toContain(String(ENERGY));
+        expect(host.querySelector('.trend__point[data-shape="diamond"]')).toBeTruthy();
+        expect(host.querySelector('.trend__column--missing .trend__point')).toBeNull();
+    });
+    it('shares a scale with the comparison and shows isolated comparison dots', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('comparisonValues', [null, SCALE, 0]);
+        fixture.detectChanges();
+        expect(host.querySelectorAll('.trend__point--comparison')).toHaveLength(2);
+        expect(host.querySelector('.trend__overlay--comparison path')?.getAttribute('d')).toContain('C');
+        expect(host.querySelector('.trend__axis')?.textContent).toContain(String(SCALE));
+    });
+    it('keeps the reference step continuous through empty days with goals and offsets labels away from it', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('referenceValues', [TARGET, TARGET, ENERGY]);
+        fixture.detectChanges();
+        expect(host.querySelector('.trend__targets path')?.getAttribute('d')?.match(/M/g)).toHaveLength(1);
+        const column = requiredElement(host, '.trend__column');
+        expect(Number.parseFloat(column.style.getPropertyValue('--label-level'))).toBeGreaterThan(
+            Number.parseFloat(column.style.getPropertyValue('--level')),
+        );
+    });
+    it('moves focus to missing dates and the ends without changing the selection', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const active = requiredElement(host, '[aria-pressed="true"]');
+        active.focus();
+        active.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+        expect(document.activeElement).toBe(requiredElement(host, '.trend__column--missing'));
+        active.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+        expect(document.activeElement).toBe(requiredElement(host, '.trend__column'));
+        expect(active.getAttribute('aria-pressed')).toBe('true');
+    });
+});

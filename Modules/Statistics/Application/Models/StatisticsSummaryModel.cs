@@ -6,4 +6,6 @@ namespace FoodDiary.Modules.Statistics.Application.Models;
 public sealed record StatisticsSummaryModel(
     IReadOnlyList<AggregatedStatisticsModel> Nutrition,
     IReadOnlyList<WeightEntrySummaryModel> Weight,
-    IReadOnlyList<WaistEntrySummaryModel> Waist);
+    IReadOnlyList<WaistEntrySummaryModel> Waist) {
+    public IReadOnlyList<StatisticsDayModel> Days { get; init; } = [];
+}

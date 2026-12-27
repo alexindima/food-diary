@@ -227,6 +227,8 @@ export * from './start-facebook-http-request';
 export * from './start-fasting-http-request';
 export * from './start-food-recognition-http-request';
 export * from './start-telegram-backup-email-http-request';
+export * from './statistics-day-http-response';
+export * from './statistics-meal-http-response';
 export * from './statistics-summary-http-response';
 export * from './submit-cancellation-feedback-http-request';
 export * from './symptom-log-http-model';

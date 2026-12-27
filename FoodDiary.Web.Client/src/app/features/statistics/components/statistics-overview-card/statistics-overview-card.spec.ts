@@ -1,73 +1,60 @@
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { describe, expect, it } from 'vitest';
 
-import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { statisticsBucketFixture, statisticsReportFixture } from '../../testing/statistics-report.fixture';
 import { StatisticsOverviewCardComponent } from './statistics-overview-card';
 
-const COMPARISON_ROW_COUNT = 5;
-const COMPARISON_COLUMN_COUNT = 3;
-const FULLY_RECORDED_WEEK_DAYS = 7;
+const SUMMARY_COUNT = 3;
+const PLACEHOLDER_COUNT = 9;
+
+function setup(): { root: HTMLElement; fixture: ComponentFixture<StatisticsOverviewCardComponent> } {
+    TestBed.configureTestingModule({ imports: [StatisticsOverviewCardComponent], providers: [provideTranslateTesting()] });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+        GENERAL: { UNITS: { G: 'g', KCAL: 'kcal' } },
+        STATISTICS: {
+            PANELS: { DAILY: 'Daily {{metric}}', CHANGE: '{{delta}} {{unit}}', COVERAGE: '{{percent}}% coverage', OF_DAYS: 'of {{total}}' },
+            TREND: { METRIC: { CALORIES: 'energy', FAT: 'fat' } },
+        },
+    });
+    translate.use('en');
+    const fixture = TestBed.createComponent(StatisticsOverviewCardComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    return { root, fixture };
+}
 
 describe('StatisticsOverviewCardComponent', () => {
-    it.each([1, 2, FULLY_RECORDED_WEEK_DAYS])('shows averages, goals and diary coverage for %s recorded days', async trackedDays => {
-        await TestBed.configureTestingModule({
-            imports: [StatisticsOverviewCardComponent],
-            providers: [provideTranslateTesting()],
-        }).compileComponents();
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', {
-            GENERAL: { UNITS: { KCAL: 'kcal', G: 'g' } },
-            STATISTICS: {
-                DASHBOARD: {
-                    OVERVIEW: {
-                        TITLE: 'Nutrition overview',
-                        SUMMARY_HINT:
-                            'Averages use days with entries ({{current}} of {{total}}); entries may be incomplete. Current base goals from your profile are shown, without weekday-specific settings.',
-                    },
-                    BALANCE: { NO_GOAL: 'Not set' },
-                },
-            },
-        });
-        translate.use('en');
-        const fixture = TestBed.createComponent(StatisticsOverviewCardComponent);
-        fixture.componentRef.setInput('data', {
-            daysWithinGoal: 0,
-            trackedDays,
-            periodDays: 7,
-            averageCalories: 485,
-            calorieGoal: 2000,
-            calorieChangePercent: -76,
-            nutrients: [
-                { key: 'protein', current: 180, goal: 150 },
-                { key: 'fat', current: 2.8, goal: 65 },
-                { key: 'carbs', current: 111.5, goal: 200 },
-                { key: 'fiber', current: 14, goal: 0 },
-            ],
-        });
+    it('uses the overall metric and tracked days even when the chart selection is different', () => {
+        const { fixture, root } = setup();
+        const base = statisticsBucketFixture();
+        const overall = statisticsBucketFixture({ days: 4, tracked: 3, values: { ...base.values, fat: 54 } });
+        fixture.componentRef.setInput('data', statisticsReportFixture({ metric: 'fat', overall }));
         fixture.detectChanges();
-        const root = fixture.nativeElement as HTMLElement;
-        const rows = root.querySelectorAll<HTMLTableRowElement>('tbody tr');
+        expect(root.textContent).toContain('Daily fat');
+        expect(root.textContent).toContain('54 g');
+        expect(root.textContent).toContain('60 g');
+        expect(root.textContent).toContain('−6 g');
+        expect(root.textContent).toContain('3 of 4');
+        expect(root.textContent).toContain('75% coverage');
+    });
 
-        expect(rows).toHaveLength(COMPARISON_ROW_COUNT);
-        expect(root.querySelectorAll('thead th[scope="col"]')).toHaveLength(COMPARISON_COLUMN_COUNT);
-        const calories = requiredItem(rows, 0);
-        const protein = requiredItem(rows, 1);
-        const lastRow = requiredItem(rows, COMPARISON_ROW_COUNT - 1);
-        expect(requiredItem(calories.cells, 1).textContent.trim()).toBe('485 kcal');
-        expect(requiredItem(calories.cells, 2).textContent.trim()).toBe('2,000 kcal');
-        expect(requiredItem(protein.cells, 1).textContent.trim()).toBe('180 g');
-        expect(requiredItem(protein.cells, 2).textContent.trim()).toBe('150 g');
-        expect(requiredItem(lastRow.cells, 2).textContent.trim()).toBe('Not set');
-        expect(root.textContent).toContain('Nutrition overview');
-        expect(root.textContent).toContain(
-            `Averages use days with entries (${trackedDays} of 7); entries may be incomplete. Current base goals from your profile are shown, without weekday-specific settings.`,
-        );
-        expect(root.querySelector('[role="progressbar"]')).toBeNull();
-
-        translate.use('ru');
+    it('uses energy for mixed macros and never invents a comparison', () => {
+        const { fixture, root } = setup();
+        fixture.componentRef.setInput('data', statisticsReportFixture({ metric: 'macros', comparisonAvailable: false }));
         fixture.detectChanges();
-        expect(root.textContent).toContain('2,8');
+        expect(root.textContent).toContain('Daily energy');
+        expect(root.textContent).toContain('STATISTICS.PANELS.NO_COMPARISON');
+    });
+
+    it('displays three skeleton readings instead of stale data', () => {
+        const { fixture, root } = setup();
+        fixture.componentRef.setInput('data', statisticsReportFixture());
+        fixture.componentRef.setInput('loading', true);
+        fixture.detectChanges();
+        expect(root.querySelectorAll('.overview__item')).toHaveLength(SUMMARY_COUNT);
+        expect(root.querySelectorAll('fd-skeleton')).toHaveLength(PLACEHOLDER_COUNT);
+        expect(root.textContent).not.toContain('kcal');
     });
 });
