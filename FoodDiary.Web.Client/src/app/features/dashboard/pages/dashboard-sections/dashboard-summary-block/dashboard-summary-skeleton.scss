@@ -1,3 +1,5 @@
+@use '../../../../../components/shared/day-nutrition-summary/chart/stacked-chart';
+
 .chart {
     container-type: inline-size;
     margin-block: auto;
@@ -28,15 +30,10 @@
 
 @container (width < 452px) {
     .nutrients {
-        --diameter: clamp(182px, 60cqi, 226px);
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: 98px var(--diameter) 98px;
-        grid-template-areas: 'protein fats' 'core core' 'carbs fiber';
-        gap: calc(var(--fd-space-sm) * 2.5) 6%;
-        padding: 0;
+        @include stacked-chart.layout;
     }
 
     .ring {
-        width: var(--diameter);
+        width: var(--scale);
     }
 }

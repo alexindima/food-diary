@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container: awards / inline-size;
@@ -148,5 +150,21 @@
     .habit-path__remaining {
         font-size: var(--fd-text-caption-size);
         column-gap: var(--fd-space-xs);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .habit-path__next {
+        min-height: var(--fd-size-section-state-compact-min-height);
+        padding: var(--fd-space-card-inset-y) 0 var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+        gap: var(--fd-space-card-heading-gap);
+    }
+
+    .habit-path__landscape {
+        max-height: 100%;
+    }
+
+    .habit-path__stats {
+        padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
     }
 }

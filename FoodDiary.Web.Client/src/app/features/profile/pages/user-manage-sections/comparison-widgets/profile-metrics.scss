@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -248,5 +250,30 @@
     }
     .metrics__grid {
         column-gap: var(--fd-space-xs);
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host {
+        --metrics-field-gap: var(--fd-space-card-content-gap);
+    }
+
+    .metrics {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+
+        &__bar {
+            margin-bottom: 0;
+        }
+
+        &__overview {
+            row-gap: var(--fd-space-card-heading-gap);
+        }
+
+        // Both views size the same grid track, including the inactive editor.
+        &__editor {
+            padding-block: 0;
+            row-gap: var(--metrics-field-gap);
+        }
     }
 }

@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container-type: inline-size;
@@ -198,5 +200,28 @@
 
     .overview__unset {
         font-size: var(--fd-text-body-size);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .overview__content {
+        padding-block: var(--fd-space-card-inset-y);
+        padding-inline-start: var(--fd-space-card-inset-x);
+        row-gap: var(--fd-space-card-content-gap);
+    }
+
+    @container (max-width: 665px) {
+        .overview__content {
+            padding-inline-end: var(--fd-space-card-inset-x);
+        }
+    }
+
+    // Let the whole goal button fit inside the clipped illustration panel.
+    .overview__metric:has(.overview__set-goal) {
+        grid-template-rows: auto auto auto;
+
+        .overview__set-goal {
+            height: auto;
+        }
     }
 }

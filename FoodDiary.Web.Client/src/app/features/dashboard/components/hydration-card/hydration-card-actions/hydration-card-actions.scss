@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -8,6 +10,11 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--fd-space-sm);
         margin-top: var(--fd-space-md);
+
+        @media #{variables.$media-phone} {
+            gap: var(--fd-space-card-content-gap);
+            margin-top: var(--fd-space-card-content-gap);
+        }
     }
 
     &__quick-action {

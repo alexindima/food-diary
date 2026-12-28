@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container-type: inline-size;
@@ -221,6 +223,38 @@
 
         h2 {
             font-size: var(--fd-text-title-md-size);
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .cycle-hero {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+
+        &__settings {
+            margin-block-start: calc(var(--fd-space-card-action-top) - var(--fd-space-card-padding-y));
+            margin-inline-end: 0;
+        }
+
+        &__today {
+            min-block-size: 5.25rem;
+            gap: var(--fd-space-card-heading-gap);
+        }
+
+        &__forecast {
+            align-items: center;
+            margin-block-start: var(--fd-space-card-heading-gap);
+            min-block-size: 0;
+            row-gap: 0;
+        }
+
+        &__details {
+            // Wrapped forecast and history actions must keep distinct hit areas.
+            margin-block: 0;
+        }
+
+        &__actions {
+            margin-block-start: var(--fd-space-card-content-gap);
         }
     }
 }

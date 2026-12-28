@@ -1,14 +1,10 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container: weekly-plan / inline-size;
     min-width: 0;
     font-variant-numeric: tabular-nums;
-}
-
-fd-ui-card {
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
 }
 
 .week-heading {
@@ -142,5 +138,23 @@ fd-ui-trend-chart {
     .day-panel__macros {
         margin-inline: calc(-1 * var(--fd-space-xs));
         font-size: var(--fd-text-caption-size);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .week-heading {
+        row-gap: var(--fd-space-card-heading-gap);
+    }
+
+    .week-content {
+        gap: var(--fd-space-card-content-gap);
+    }
+
+    .day-panel {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    }
+
+    .week-link {
+        padding-top: var(--fd-space-card-heading-gap);
     }
 }

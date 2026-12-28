@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -79,8 +81,21 @@
     }
 }
 
-@media (max-width: 768px) {
+@media #{variables.$media-phone} {
+    .water,
+    :host([data-skeleton='weight']) .metric,
+    :host([data-skeleton='waist']) .metric {
+        box-sizing: content-box;
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        gap: var(--fd-space-card-content-gap);
+        height: calc(3 * var(--fd-size-control-touch) + 3.5rem + 4 * var(--fd-space-card-heading-gap));
+    }
+
     .water {
-        height: 15.75rem;
+        height: calc(5 * var(--fd-size-control-touch) + 3 * var(--fd-border-width) + var(--fd-space-card-heading-gap));
+    }
+
+    .portions {
+        gap: var(--fd-space-card-content-gap);
     }
 }

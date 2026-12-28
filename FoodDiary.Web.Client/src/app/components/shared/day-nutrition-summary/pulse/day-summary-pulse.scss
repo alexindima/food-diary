@@ -330,6 +330,12 @@ input {
     }
 }
 
+@container compact-day (width > 0) {
+    .pager {
+        --fd-button-touch-min-size: var(--fd-size-control-touch);
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .caption strong {
         transition: color 0.2s ease;

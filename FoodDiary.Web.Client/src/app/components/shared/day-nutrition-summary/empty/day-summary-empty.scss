@@ -98,6 +98,21 @@ svg {
     }
 }
 
+@container compact-day (width < 534px) {
+    :host {
+        flex-direction: row;
+        text-align: start;
+        gap: var(--fd-space-card-content-gap);
+    }
+    .welcome-art {
+        flex: none;
+        width: 31%;
+    }
+    .copy p {
+        margin-block-start: var(--fd-space-xxs);
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .twinkle {
         animation: glint 5.4s ease-in-out infinite;

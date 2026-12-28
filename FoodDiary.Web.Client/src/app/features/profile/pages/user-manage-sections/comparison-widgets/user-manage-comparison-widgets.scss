@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -158,5 +160,21 @@
         > span {
             display: none;
         }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .profile-comparison,
+    .settings {
+        gap: var(--fd-space-page-card-gap);
+    }
+
+    .settings h2 {
+        margin-block-end: var(--fd-space-card-heading-gap);
+    }
+
+    .settings summary {
+        min-height: var(--fd-size-control-touch);
+        padding-block: var(--fd-space-card-heading-gap);
     }
 }

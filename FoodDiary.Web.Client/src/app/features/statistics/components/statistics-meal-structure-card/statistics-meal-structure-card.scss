@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -6,9 +8,6 @@
 
 fd-ui-card {
     height: 100%;
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
 }
 
 .detail {
@@ -94,5 +93,17 @@ fd-ui-card {
     }
     .detail__header fd-ui-icon {
         display: none;
+    }
+}
+
+@media #{variables.$media-phone} {
+    fd-ui-card {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+    }
+    .detail {
+        gap: var(--fd-space-card-heading-gap);
+    }
+    fd-statistics-breakdown {
+        padding-top: var(--fd-space-card-content-gap);
     }
 }

@@ -6,7 +6,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { AuthService } from '../../../../services/auth.service';
 import { buildDashboardBlockState } from '../dashboard-lib/dashboard-view-state.mapper';
 import { DashboardAdviceBlockComponent } from './dashboard-advice-block/dashboard-advice-block';
 import { DashboardBlockComponent } from './dashboard-block/dashboard-block';
@@ -111,14 +110,11 @@ it.each([DashboardTrendBlockComponent, DashboardTdeeBlockComponent])('only toggl
     expect(toggled).toHaveBeenCalledOnce();
 });
 
-it.each([true, false])('reserves the correct quick-add controls when Premium is %s', isPremium => {
-    TestBed.configureTestingModule({
-        imports: [DashboardQuickAddSkeletonComponent],
-        providers: [{ provide: AuthService, useValue: { isPremium: (): boolean => isPremium } }],
-    });
+it('reserves the AI prompt and manual action row before subscription status is known', () => {
+    TestBed.configureTestingModule({ imports: [DashboardQuickAddSkeletonComponent] });
     const fixture = TestBed.createComponent(DashboardQuickAddSkeletonComponent);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.actions') !== null).toBe(isPremium);
-    expect(host.querySelector('.manual') !== null).toBe(!isPremium);
+    expect(host.querySelector('.prompt')).toBeInstanceOf(HTMLElement);
+    expect(host.querySelector('.actions')).toBeInstanceOf(HTMLElement);
 });

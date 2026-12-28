@@ -1,0 +1,22 @@
+// Reserve the same rows while loading and allow long values to wrap once loaded.
+@mixin layout {
+    --scale: clamp(182px, 60cqi, 226px);
+    --nutrient-row: 98px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: var(--nutrient-row) var(--scale) var(--nutrient-row);
+    grid-template-areas:
+        'protein fats'
+        'core core'
+        'carbs fiber';
+    gap: calc(var(--fd-space-sm) * 2.5) 6%;
+    padding: 0;
+
+    @container compact-day (width < 534px) {
+        --nutrient-row: minmax(calc(70px + 2 * var(--fd-space-card-padding-y)), auto);
+        row-gap: calc(2 * var(--fd-space-sm));
+    }
+
+    @container (width < 310px) {
+        column-gap: 4%;
+    }
+}

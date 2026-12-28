@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container-type: inline-size;
@@ -20,14 +22,6 @@
     flex: 1;
 }
 
-.manual {
-    width: 10rem;
-}
-
-.manual + .prompt {
-    min-height: var(--fd-size-control-xxs);
-}
-
 .actions {
     padding-inline-start: var(--fd-space-sm);
     border-inline-start: var(--fd-border-muted);
@@ -39,14 +33,26 @@
         padding-inline: var(--fd-space-sm);
     }
 
-    .manual {
-        width: 100%;
-    }
-
     .actions {
         flex-basis: 100%;
         padding: var(--fd-space-xs) 0 0;
         border-inline-start: 0;
         border-block-start: var(--fd-border-muted);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .composer {
+        padding: var(--fd-space-card-heading-gap) var(--fd-space-card-inset-x);
+        row-gap: var(--fd-space-micro);
+    }
+
+    @container (width < 620px) {
+        .composer {
+            padding-block-end: var(--fd-space-micro);
+        }
+        .actions {
+            padding-block-start: 0;
+        }
     }
 }

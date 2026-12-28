@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     container: meal-entry / inline-size;
     display: block;
@@ -112,6 +114,12 @@
         background: var(--fd-bg-ai-button-surface);
         font-size: var(--fd-text-helper-size);
         font-weight: var(--fd-font-weight-medium);
+    }
+
+    &__badge--preview {
+        flex-shrink: 0;
+        margin-inline-start: 0;
+        color: var(--ai-entry-ink);
     }
 
     &__extras {
@@ -543,5 +551,42 @@
     .ai-input-bar__capture,
     .ai-input-bar__send {
         transition: none;
+    }
+}
+
+@media #{variables.$media-phone} {
+    .ai-input-bar__composer--preview {
+        .ai-input-bar__row {
+            padding: var(--fd-space-card-heading-gap) var(--fd-space-card-inset-x);
+        }
+
+        @container meal-entry (width < 620px) {
+            .ai-input-bar__row {
+                gap: var(--fd-space-micro);
+                padding-block-end: var(--fd-space-micro);
+
+                .ai-input-bar__actions {
+                    padding-block-start: 0;
+                }
+            }
+        }
+
+        @container meal-entry (width < 340px) {
+            .ai-input-bar__row {
+                padding-inline: var(--fd-space-xs);
+            }
+
+            .ai-input-bar {
+                gap: var(--fd-space-xxs);
+            }
+
+            .ai-input-bar__icon {
+                display: none;
+            }
+
+            .ai-input-bar__badge--preview {
+                padding-inline: var(--fd-space-micro);
+            }
+        }
     }
 }

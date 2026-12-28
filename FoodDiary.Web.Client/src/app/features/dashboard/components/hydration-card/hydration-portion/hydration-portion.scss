@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -11,6 +13,10 @@
     min-block-size: 100%;
     align-content: space-between;
     gap: calc(var(--fd-space-xxs) + var(--fd-space-micro));
+
+    @media #{variables.$media-phone} {
+        gap: var(--fd-space-card-heading-gap);
+    }
 
     &__title {
         margin: 0;

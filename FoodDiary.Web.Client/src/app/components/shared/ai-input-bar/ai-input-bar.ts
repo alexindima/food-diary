@@ -103,6 +103,7 @@ export class AiInputBarComponent {
     private pendingRecognitionConsentVersion: number | null = null;
 
     public readonly isProcessing = input<boolean>(false);
+    public readonly showAiPreview = input(false);
     public readonly active = input(true);
     public readonly clearToken = input(0);
     public readonly mode = input<AiInputBarMode>('emit');

@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     --observation-color: color-mix(in srgb, var(--fd-color-teal-500) 65%, var(--fd-color-text));
     display: grid;
@@ -10,6 +12,12 @@ fd-ui-card {
     --fd-space-card-content-gap: var(--fd-space-xs);
     --fd-card-density-compact-padding-bottom: var(--fd-space-card-padding-y);
     --fd-button-font-weight: var(--fd-font-weight-medium);
+
+    @media #{variables.$media-phone} {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+        --fd-card-density-compact-padding-bottom: var(--fd-space-card-action-top);
+        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+    }
 }
 
 .heading {

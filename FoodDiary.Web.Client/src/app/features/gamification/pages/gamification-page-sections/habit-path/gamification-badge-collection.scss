@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -163,8 +165,10 @@ header span,
 }
 
 @container awards (max-width: 610px) {
-    .collection {
-        --fd-space-card-padding-x: var(--fd-space-sm);
+    @media #{variables.$media-phone-up} {
+        .collection {
+            --fd-space-card-padding-x: var(--fd-space-sm);
+        }
     }
 
     .shelf__row {
@@ -176,5 +180,30 @@ header span,
             align-items: center;
             justify-content: space-between;
         }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .collection-heading {
+        margin-bottom: var(--fd-space-card-heading-gap);
+    }
+
+    .collection {
+        --fd-space-card-padding-y: 0;
+        --fd-card-density-default-padding-bottom: 0;
+    }
+
+    .shelf__row {
+        padding-block: var(--fd-space-card-inset-y);
+        row-gap: var(--fd-space-card-heading-gap);
+    }
+
+    .medal {
+        padding-block: 0;
+    }
+
+    .medal-details {
+        padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+        margin-bottom: var(--fd-space-card-content-gap);
     }
 }

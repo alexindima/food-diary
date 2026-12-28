@@ -54,16 +54,21 @@
     &__month-loading {
         min-height: var(--cycle-calendar-height);
     }
-    @media #{variables.$media-mobile} {
+    @media #{variables.$media-phone} {
         &__hero-placeholder {
-            min-height: 13rem;
+            min-height: 11rem;
             justify-content: space-around;
         }
         &__hero-loading {
-            min-height: 15.5rem;
+            min-height: 13.5rem;
         }
+
+        // The calendar and both cards stack, so their heights are independent.
         &__primary-grid {
             --cycle-calendar-height: 26rem;
+        }
+        &__side-column {
+            grid-template-rows: repeat(2, minmax(12rem, auto));
         }
     }
     &__month-tiles {

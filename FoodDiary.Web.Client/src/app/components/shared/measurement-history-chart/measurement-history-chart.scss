@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     min-width: 0;
@@ -130,5 +132,27 @@
     .empty,
     fd-measurement-history-plot {
         opacity: 0.5;
+    }
+}
+
+@media #{variables.$media-phone} {
+    .empty {
+        min-height: 0;
+        gap: var(--fd-space-card-content-gap);
+        padding-block: var(--fd-space-card-heading-gap) 0;
+
+        svg {
+            width: var(--fd-size-icon-empty);
+            height: auto;
+        }
+    }
+
+    .stats,
+    .single {
+        padding-block: var(--fd-space-card-content-gap) 0;
+    }
+
+    .skeleton-plot {
+        min-height: 11rem;
     }
 }

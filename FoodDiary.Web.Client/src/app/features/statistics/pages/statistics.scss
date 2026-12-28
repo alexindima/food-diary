@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-height: 100%;
@@ -15,6 +17,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-md);
+}
+@media #{variables.$media-phone-up} {
+    .layout {
+        --fd-space-card-padding-x: var(--fd-space-md);
+        --fd-space-card-padding-y: var(--fd-space-md);
+    }
 }
 .navigator {
     justify-content: space-between;
@@ -57,5 +65,11 @@
     .layout,
     .trends {
         gap: var(--fd-space-sm);
+    }
+}
+@media #{variables.$media-phone} {
+    .layout,
+    .trends {
+        gap: var(--fd-space-page-card-gap);
     }
 }

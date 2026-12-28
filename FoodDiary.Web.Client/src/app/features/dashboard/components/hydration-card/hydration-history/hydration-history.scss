@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     --history-target: var(--fd-size-control-compact);
     --history-action-inset: calc(var(--fd-space-xxs) + var(--fd-space-micro) / 2);
@@ -78,6 +80,10 @@ h3 {
         visibility: hidden;
     }
 
+    &__pager &__hint {
+        display: none;
+    }
+
     &__nav {
         --fd-button-secondary-text-background-default: var(--fd-bg-page);
         --fd-button-secondary-text-background-disabled: var(--fd-bg-page);
@@ -130,5 +136,63 @@ h3 {
     :host {
         --history-target: var(--fd-size-control-touch);
         --history-action-inset: var(--fd-space-xs);
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host {
+        --history-target: var(--fd-size-control-touch);
+        --fd-button-height: var(--history-target);
+        --fd-button-min-width: var(--history-target);
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-rows: auto auto 1fr auto;
+        row-gap: 0;
+        align-items: center;
+    }
+
+    .hydration-history {
+        &__header {
+            display: contents;
+        }
+
+        &__header h3 {
+            grid-area: 1 / 1;
+            font-size: var(--fd-text-body-xs-size);
+            line-height: var(--fd-text-body-xs-line-height);
+        }
+
+        &__total {
+            grid-area: 2 / 1;
+            font-size: var(--fd-text-body-micro-size);
+            line-height: var(--fd-text-caption-line-height);
+            color: var(--fd-color-text-muted);
+        }
+
+        &__goal,
+        &__save {
+            grid-area: 1 / 2 / 3;
+        }
+
+        &__header &__nav {
+            grid-area: 1 / 3 / 3;
+        }
+
+        &__entries,
+        &__pager {
+            grid-column: 1 / -1;
+        }
+
+        // Keep the recent-entry limit visible even when Save narrows the total.
+        &__total &__hint {
+            display: none;
+        }
+
+        &__pager {
+            text-align: center;
+        }
+
+        &__pager &__hint:where(:not([hidden])) {
+            display: block;
+        }
     }
 }

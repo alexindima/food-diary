@@ -104,3 +104,26 @@ strong {
         font-size: var(--fd-text-body-size);
     }
 }
+
+@container compact-day (width > 0) {
+    .pages {
+        --fd-button-touch-min-size: var(--fd-size-control-touch);
+    }
+    .sources p {
+        margin-block: var(--fd-space-xxs);
+    }
+}
+
+@container compact-day (width < 534px) {
+    // Fit three sources between the touch-sized toggle and pager.
+    :host,
+    .sources {
+        gap: var(--fd-space-xxs);
+    }
+    :host {
+        overflow-y: auto;
+    }
+    .bar {
+        margin-top: var(--fd-space-micro);
+    }
+}

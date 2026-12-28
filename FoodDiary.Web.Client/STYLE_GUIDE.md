@@ -168,6 +168,24 @@ same token. On short pages, unused viewport height is separate from content padd
 
 Use `--fd-space-page-card-gap` or `fd-gap-page-card` for horizontal and vertical gaps between peer cards on every page, including catalog grids and profile sections. It follows the selected UI density: 16–24px in classic and 12–16px in modern. Dashboard gap tokens and the default page-body gap alias this shared value. Keep `--fd-space-card-content-gap` for content inside cards and `--fd-space-page-section-gap` for deliberately separate page sections.
 
+### Phone cards
+
+Add `fd-compact-cards` once to the page container shared by the loading and loaded views. The dashboard, profile, reports, goals, achievements, shopping lists, weight, waist and cycle pages use this layout. It applies below 768px through `variables.$media-phone`. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.
+
+| Space | Modern | Classic | Token |
+| --- | --- | --- | --- |
+| Card sides | 10px | 12px | `--fd-space-card-padding-x` |
+| Card top and bottom | 8px | 10px | `--fd-space-card-padding-y` |
+| Between cards | 8px | 10px | `--fd-space-page-card-gap` |
+| Heading to content | 4px | 6px | `--fd-space-card-heading-gap` |
+| Top above a full-height action row | 2px | 4px | `--fd-space-card-action-top` |
+
+Let the card own its insets. For a heading with a full-height action use `--fd-card-padding-top: var(--fd-space-card-action-top)` on `fd-ui-card`. Center the title beside the action. Use a single gap at each divider. Avoid stacking wrapper padding, default paragraph margins and a row minimum height. Let short empty states fit their content, reserving a chart height only where a chart needs it. Use the same tokens for skeletons.
+
+For a quieter secondary action, use `appearance="compact-action"` on a solid secondary `fd-ui-button`. Its visible surface starts at 28px and the native target stays at least 44px high. Keep the whole button in normal flow, including its focus outline. Avoid overlapping hit areas and invisible extensions over adjacent rows.
+
+Check both styles at 320px, a typical phone width, 767px and 768px. Include Russian and English labels, empty and populated cards, and a touch pointer. Measure the native control, check taps at its edges, and verify that neighboring controls receive their own taps.
+
 ## Initial Page Loading
 
 Apply this pattern when adding or redesigning a data-driven SPA page.
@@ -197,4 +215,4 @@ Keep `lg` for prominent authentication and public landing actions. Fasting contr
 
 At widths up to 768px, page-title utilities use `--fd-text-page-title-mobile-size` (1.375rem, 22px at the default root font size). `fd-page-header` uses 4px vertical padding and a 44px minimum height that can grow for wrapped titles/subtitles. Keep the title and subtitle together with `--fd-space-micro`; center back and action buttons beside the complete text block without negative vertical margins. Action targets stay 44px on touch screens. Custom page headings must use the same title utilities.
 
-Use `--fd-space-card-content-gap` between a card header and its body: 12–16px in Classic and 12px in Modern. At widths up to 768px, the shared dashboard widget frame uses half this gap (6–8px) to keep its title close to the explanation or content below. Above 768px it uses the full gap. A title and its immediately related explanatory sentence may use `--fd-space-xxs` (4px), as in the diary setup hint; that is a different relationship from a header followed by data or controls.
+Use `--fd-space-card-content-gap` between a card header and its body at standard density. On compact phone cards use the heading gap from [Phone cards](#phone-cards). Keep a title and its immediately related explanatory sentence together with `--fd-space-xxs` (4px).

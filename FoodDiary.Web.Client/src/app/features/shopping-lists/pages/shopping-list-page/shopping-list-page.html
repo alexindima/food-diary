@@ -1,4 +1,9 @@
-<div class="shopping-list" fdPageContainer [fdUiPreventUnload]="hasUnsavedChanges()" [attr.inert]="isDeparting() ? '' : null">
+<div
+    class="shopping-list fd-compact-cards"
+    fdPageContainer
+    [fdUiPreventUnload]="hasUnsavedChanges()"
+    [attr.inert]="isDeparting() ? '' : null"
+>
     <fd-page-header [title]="'SHOPPING_LIST.TITLE' | translate" [compactActions]="true">
         <fd-ui-button
             class="shopping-list__create"

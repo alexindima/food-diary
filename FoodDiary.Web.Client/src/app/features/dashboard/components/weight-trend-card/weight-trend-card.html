@@ -42,12 +42,12 @@
         </div>
         @if (current !== null) {
             <div class="weight-trend-card__metrics fd-row fd-align-end fd-justify-between fd-gap-sm">
-                <div class="fd-min-w-0">
+                <div class="fd-min-w-0" [class.weight-trend-card__reading]="!showChart()">
                     <div class="fd-row fd-align-baseline fd-gap-xs">
                         <span class="weight-trend-card__value fd-ui-metric-hero">{{ current | localizedNumber: locale() : 0 : 1 }}</span>
                         <span class="weight-trend-card__unit fd-ui-metric-unit fd-ui-text-muted">{{ unit }}</span>
                     </div>
-                    <div class="fd-ui-caption fd-ui-text-muted" [hidden]="!measurementDateLabel()">
+                    <div class="weight-trend-card__date fd-ui-caption fd-ui-text-muted" [hidden]="!measurementDateLabel()">
                         <span [hidden]="showChart()">{{ 'WEIGHT_TREND_CARD.LATEST_MEASUREMENT' | translate }} · </span>
                         <time [attr.datetime]="currentDate()">{{ measurementDateLabel() }}</time>
                     </div>

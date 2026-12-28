@@ -1,9 +1,15 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
 .measurement-entry {
     text-align: center;
     padding-block: var(--fd-space-xs);
+    @media #{variables.$media-phone} {
+        padding-block: 0;
+        gap: var(--fd-space-card-heading-gap);
+    }
     &__amount {
         color: var(--fd-color-text-muted);
     }

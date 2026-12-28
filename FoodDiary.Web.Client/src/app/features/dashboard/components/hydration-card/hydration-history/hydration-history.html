@@ -1,6 +1,7 @@
 @let busyHint = 'DISABLED_HINTS.OPERATION_BUSY' | translate;
 @let pageLabel = 'HYDRATION_CARD.HISTORY_PAGE' | translate: { page: page(), pages: pages() };
-<div class="fd-row fd-align-center fd-gap-xxs">
+@let recent = history()?.hasMore ? ('HYDRATION_CARD.HISTORY_RECENT' | translate: { count: history()?.entries.length }) : '';
+<div class="hydration-history__header fd-row fd-align-center fd-gap-xxs">
     <h3>
         <span class="hydration-history__title">{{ title() | translate }}</span>
         <span class="hydration-history__compact">{{ 'HYDRATION_CARD.HISTORY' | translate }}</span>
@@ -43,10 +44,8 @@
     @if ((goal() ?? 0) > 0) {
         {{ 'HYDRATION_CARD.OF_GOAL' | translate: { goal: (goal() | localizedNumber: language()) } }}
     }
-    @if (history()?.hasMore) {
-        <span class="hydration-history__hint"
-            >· {{ 'HYDRATION_CARD.HISTORY_RECENT' | translate: { count: history()?.entries.length } }}</span
-        >
+    @if (recent) {
+        <span class="hydration-history__hint">· {{ recent }}</span>
     }
 </div>
 <ol class="hydration-history__entries">
@@ -98,7 +97,10 @@
         [disabledReason]="pageLabel"
         (click)="changePage(1)"
     />
-    <span class="fd-ui-caption" aria-live="polite">{{ pageLabel }}</span>
+    <span class="fd-ui-caption" aria-live="polite">
+        {{ pageLabel }}
+        <span class="hydration-history__hint" [hidden]="!recent">{{ recent }}</span>
+    </span>
     <fd-ui-button
         class="hydration-history__nav"
         variant="secondary"

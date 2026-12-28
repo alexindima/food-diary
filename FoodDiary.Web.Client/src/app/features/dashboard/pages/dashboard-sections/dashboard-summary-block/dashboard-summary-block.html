@@ -1,6 +1,6 @@
 @if (shouldRender()) {
     <fd-dashboard-block
-        class="dashboard__block dashboard__block--locked"
+        class="dashboard__block dashboard__block--locked compact-day-summary"
         data-tour-id="dashboard-summary"
         [state]="state()"
         (blockActivated)="blockToggle.emit()"

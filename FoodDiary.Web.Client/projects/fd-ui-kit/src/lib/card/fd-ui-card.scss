@@ -6,9 +6,10 @@
     --fd-card-content-width: auto;
     --fd-card-content-height: 100%;
     --fd-card-content-justify: space-between;
-    --fd-card-density-default-padding-bottom: var(--fd-space-sm);
-    --fd-card-density-compact-padding-bottom: var(--fd-space-sm);
-    --fd-card-density-relaxed-padding-bottom: var(--fd-space-lg);
+    --fd-card-padding-top: var(--fd-space-card-padding-y);
+    --fd-card-density-default-padding-bottom: var(--fd-space-card-padding-y);
+    --fd-card-density-compact-padding-bottom: var(--fd-space-card-padding-y);
+    --fd-card-density-relaxed-padding-bottom: var(--fd-space-card-relaxed-bottom);
 }
 
 .fd-ui-card {
@@ -16,7 +17,7 @@
     flex-direction: column;
     height: var(--fd-card-height);
     gap: var(--fd-space-card-gap);
-    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    padding: var(--fd-card-padding-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-card-surface);
@@ -58,7 +59,7 @@
     }
 
     &--density-compact {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-compact-gap);
         padding-bottom: var(--fd-card-density-compact-padding-bottom);
     }
 
@@ -87,7 +88,7 @@
 
     &--header-align-center &__header {
         align-items: center;
-        margin-bottom: var(--fd-space-sm);
+        margin-bottom: var(--fd-space-card-centered-header-margin);
     }
 
     &__title-row {
@@ -134,7 +135,7 @@
     }
 
     &--density-compact &__content {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-compact-gap);
     }
 }
 

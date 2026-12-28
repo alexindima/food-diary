@@ -45,6 +45,32 @@ body.fd-scroll-lock {
     --fd-page-container-padding: 0 var(--fd-layout-page-horizontal-padding) var(--fd-space-page-card-gap);
 }
 
+// Opt in at the page boundary so the loaded view and its skeleton share density.
+// Aliases must resolve here, not at the root where the desktop gaps are computed.
+@media #{variables.$media-phone} {
+    .fd-compact-cards {
+        --fd-space-card-padding-x: var(--fd-space-card-inset-x);
+        --fd-space-card-padding-y: var(--fd-space-card-inset-y);
+        --fd-space-card-gap: var(--fd-space-card-heading-gap);
+        --fd-space-card-header-gap: var(--fd-space-card-heading-gap);
+        --fd-space-card-centered-header-margin: 0;
+        --fd-space-card-content-gap: var(--fd-space-card-inset-y);
+        --fd-space-card-compact-gap: var(--fd-space-card-heading-gap);
+        --fd-space-card-relaxed-gap: var(--fd-space-card-inset-x);
+        --fd-space-card-relaxed-bottom: var(--fd-space-card-inset-y);
+        --fd-space-card-profile-gap: var(--fd-space-card-inset-y);
+        --fd-space-card-profile-padding-mobile: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+        --fd-space-page-card-gap: var(--fd-space-card-inset-y);
+        --fd-space-dashboard-grid-gap: var(--fd-space-page-card-gap);
+        --fd-space-dashboard-column-gap: var(--fd-space-page-card-gap);
+        --fd-space-dashboard-aside-gap: var(--fd-space-page-card-gap);
+        --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
+        --fd-page-body-gap: var(--fd-space-page-card-gap);
+        --fd-space-page-header-gap: var(--fd-space-page-card-gap);
+        --fd-page-header-gap: var(--fd-space-page-card-gap);
+    }
+}
+
 // Projected optional hosts belong to their page's Angular style scope.
 .fd-page-body > :empty {
     display: none;

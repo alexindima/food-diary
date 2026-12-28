@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -12,6 +14,13 @@
     --soft: color-mix(in srgb, var(--accent) 6%, var(--paper));
     --tray: color-mix(in srgb, var(--accent) 9%, var(--paper));
     --extra: light-dark(#b84b08, #ffb374);
+}
+
+// The dashboard block opts in once for both the skeleton and the interactive card.
+@media #{variables.$media-phone} {
+    :host-context(.compact-day-summary) {
+        container-name: day compact-day;
+    }
 }
 
 [hidden] {
@@ -301,5 +310,52 @@
     }
     .help {
         font-size: var(--fd-text-helper-size);
+    }
+}
+
+@container compact-day (width > 0) {
+    .day-summary {
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        gap: var(--fd-space-card-content-gap);
+    }
+    .info,
+    .control {
+        --fd-button-min-width: var(--fd-size-control-touch);
+    }
+    .overview {
+        --heading-height: var(--fd-size-control-touch);
+        gap: var(--fd-space-card-heading-gap);
+    }
+}
+
+@container compact-day (width < 688px) {
+    .day-summary__details {
+        padding-block-start: var(--fd-space-card-heading-gap);
+        gap: var(--fd-space-card-heading-gap);
+    }
+}
+
+@container compact-day (width < 534px) {
+    // Keep the same panel height while switching to help or an empty metric.
+    .day-summary__details--empty {
+        --body-height: 112px;
+    }
+}
+
+@container compact-day (width < 360px) {
+    .overview .heading {
+        gap: 0;
+    }
+    .legend {
+        --fd-button-text-padding-x: 0;
+    }
+    .legend-keys {
+        gap: var(--fd-space-xxs);
+    }
+    .hatch {
+        margin-inline-start: var(--fd-space-xxs);
+    }
+    .day-summary {
+        padding-inline: var(--fd-space-xs);
     }
 }

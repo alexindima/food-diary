@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -210,5 +212,15 @@
 @container shopping-items (width < 23rem) {
     .shopping-list__add-details {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .shopping-list__item {
+        padding-block: var(--fd-space-micro);
+    }
+
+    .shopping-list__empty-state {
+        --fd-space-empty-state-compact-padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     }
 }

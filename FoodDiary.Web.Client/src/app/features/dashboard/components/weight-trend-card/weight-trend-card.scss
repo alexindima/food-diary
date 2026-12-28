@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -131,5 +133,66 @@
     }
     .weight-trend-card__metrics {
         flex-wrap: wrap;
+    }
+}
+
+@media #{variables.$media-phone} {
+    .weight-trend-card {
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+
+        &__overview {
+            // The editor needs a header, stepper, Save, caption and two lines of feedback.
+            min-block-size: calc(3 * var(--fd-size-control-touch) + 3.5rem + 4 * var(--fd-space-card-heading-gap));
+        }
+
+        &__metrics {
+            margin: 0;
+        }
+
+        &__reading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: var(--fd-space-card-heading-gap);
+        }
+
+        &__reading &__value {
+            font-size: var(--fd-text-metric-lg-size);
+        }
+
+        &__reading &__date {
+            text-align: end;
+            text-wrap: balance;
+        }
+
+        &__chart {
+            margin-block: var(--fd-space-card-content-gap) var(--fd-space-card-heading-gap);
+        }
+
+        &__empty,
+        &__sparse {
+            gap: var(--fd-space-card-content-gap);
+            padding-block: var(--fd-space-card-heading-gap);
+        }
+
+        &__sparse {
+            padding-block: 0;
+            font-size: var(--fd-text-body-xs-size);
+            line-height: var(--fd-text-helper-line-height);
+
+            span {
+                font-size: var(--fd-text-body-micro-size);
+                line-height: var(--fd-text-body-xs-line-height);
+            }
+        }
+
+        &__calendar {
+            width: var(--fd-size-control-touch);
+        }
+
+        &__footer {
+            padding-top: var(--fd-space-card-heading-gap);
+        }
     }
 }

@@ -1,3 +1,5 @@
+@use 'stacked-chart';
+
 :host {
     display: block;
     min-width: 0;
@@ -257,16 +259,7 @@
 
     @container (width < 452px) {
         &__layout {
-            --scale: clamp(182px, 60cqi, 226px);
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-template-rows: 98px var(--scale) 98px;
-            grid-template-areas:
-                'protein fats'
-                'core core'
-                'carbs fiber';
-            column-gap: 6%;
-            row-gap: calc(var(--fd-space-sm) * 2.5);
-            padding: 0;
+            @include stacked-chart.layout;
         }
 
         &__visual,
@@ -287,13 +280,25 @@
         &__nutrient-percent {
             font-size: var(--fd-text-body-micro-size);
         }
+
+        @container compact-day (width < 534px) {
+            &__nutrient {
+                align-self: stretch;
+                height: auto;
+                min-height: auto;
+                gap: var(--fd-space-xxs);
+                padding: calc(var(--fd-space-xxs) + var(--fd-space-micro)) var(--fd-space-card-padding-x);
+            }
+
+            &__nutrient-value,
+            &__figures {
+                flex-wrap: wrap;
+                row-gap: 0;
+            }
+        }
     }
 
     @container (width < 310px) {
-        &__layout {
-            column-gap: 4%;
-        }
-
         &__nutrient {
             padding-inline: var(--fd-space-xs);
         }

@@ -1,6 +1,14 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     min-inline-size: 0;
+}
+
+@media #{variables.$media-phone} {
+    fd-ui-card {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+    }
 }
 
 .calendar {
@@ -19,6 +27,10 @@
     &__heading,
     &__month {
         min-block-size: var(--fd-size-control-sm);
+    }
+
+    @media #{variables.$media-phone} {
+        gap: var(--fd-space-card-heading-gap);
     }
 
     &__title {

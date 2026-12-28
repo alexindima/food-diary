@@ -1,3 +1,4 @@
+@use 'variables' as variables;
 @use '../cycle-tiles';
 
 :host {
@@ -87,5 +88,19 @@
 @container (max-width: 19rem) {
     .preferences__lengths {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .preferences {
+        &__options,
+        &__lengths {
+            gap: var(--fd-space-card-content-gap);
+            padding-bottom: var(--fd-space-card-content-gap);
+        }
+
+        &__row {
+            padding-block: var(--fd-space-card-padding-y);
+        }
     }
 }

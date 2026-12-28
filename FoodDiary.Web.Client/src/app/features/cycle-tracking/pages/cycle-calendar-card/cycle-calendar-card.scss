@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     align-self: start;
@@ -11,6 +13,11 @@
     --cycle-record-color: color-mix(in srgb, var(--fd-color-teal-500) 65%, var(--fd-color-text));
     --fd-card-density-default-padding-bottom: var(--fd-space-card-padding-y);
     --fd-space-card-content-gap: var(--fd-space-sm);
+
+    @media #{variables.$media-phone} {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+    }
 
     fd-ui-calendar {
         --fd-calendar-grid-dot-color: var(--cycle-record-color);
@@ -33,6 +40,10 @@
         border-top: var(--fd-border-default);
         color: var(--fd-color-text-muted);
         font-size: var(--fd-text-helper-size);
+
+        @media #{variables.$media-phone} {
+            padding-top: var(--fd-space-card-heading-gap);
+        }
 
         span {
             display: inline-flex;

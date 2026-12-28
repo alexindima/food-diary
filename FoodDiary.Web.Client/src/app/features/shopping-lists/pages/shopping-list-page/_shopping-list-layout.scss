@@ -52,6 +52,14 @@
             width: 66%;
         }
     }
+    @media #{variables.$media-phone} {
+        &__summary {
+            padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        }
+        &__summary-body {
+            gap: var(--fd-space-card-heading-gap);
+        }
+    }
     @media #{variables.$media-xs} {
         &__summary {
             background-size:

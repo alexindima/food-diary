@@ -1,3 +1,4 @@
+@use 'variables' as variables;
 @use 'goals-orbit';
 @use 'goals-inline-value' as inline;
 
@@ -7,10 +8,6 @@
     min-width: 0;
 }
 fd-ui-card {
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
-    --fd-space-card-content-gap: var(--fd-space-md);
     container: nutrition / inline-size;
 }
 
@@ -191,6 +188,15 @@ h2 {
     }
     .balance__status fd-ui-icon {
         display: none;
+    }
+}
+@media #{variables.$media-phone} {
+    .nutrition-head,
+    .balance {
+        row-gap: var(--fd-space-card-heading-gap);
+    }
+    .balance {
+        padding-top: var(--fd-space-card-heading-gap);
     }
 }
 @media (prefers-reduced-motion: no-preference) {

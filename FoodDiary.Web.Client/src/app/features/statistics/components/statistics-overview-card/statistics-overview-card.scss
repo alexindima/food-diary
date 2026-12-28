@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container-type: inline-size;
@@ -128,5 +130,14 @@
     }
     .overview__item:not(:first-child):not(:last-child) {
         padding-inline-start: var(--fd-space-xs);
+    }
+}
+@media #{variables.$media-phone} {
+    .overview__content {
+        min-height: 0;
+        padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);
+    }
+    .overview__items {
+        row-gap: var(--fd-space-card-content-gap);
     }
 }

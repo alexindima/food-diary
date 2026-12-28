@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -5,14 +7,12 @@
     font-variant-numeric: tabular-nums;
 }
 fd-ui-card {
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
     --fd-card-content-justify: flex-start;
-    --fd-space-card-content-gap: var(--fd-space-md);
     --trend-plot-height: 15rem;
     --trend-selection-height: calc(var(--fd-size-control-touch) + 2 * var(--fd-space-xs));
-    --trend-filter-height: var(--fd-size-control-sm);
+    --trend-header-height: var(--fd-size-control-sm);
+    --trend-metric-height: var(--fd-size-control-sm);
+    --trend-filter-height: var(--trend-metric-height);
     height: 100%;
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-helper-size);
@@ -143,10 +143,32 @@ fd-ui-trend-chart {
     }
 }
 
+@media #{variables.$media-phone-up} {
+    fd-ui-card {
+        --fd-space-card-content-gap: var(--fd-space-md);
+    }
+    @container (width < 580px) {
+        fd-ui-card {
+            --fd-space-card-content-gap: var(--fd-space-sm);
+        }
+    }
+}
+@media #{variables.$media-phone} {
+    fd-ui-card {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+        --trend-header-height: calc(var(--fd-size-control-touch) + 2 * var(--fd-space-micro));
+
+        @media (any-pointer: coarse) {
+            --trend-metric-height: var(--fd-size-control-touch);
+        }
+    }
+    .summaries {
+        padding-top: var(--fd-space-card-heading-gap);
+    }
+}
 @container (width < 580px) {
     fd-ui-card {
-        --trend-filter-height: calc(2 * var(--fd-size-control-sm));
-        --fd-space-card-content-gap: var(--fd-space-sm);
+        --trend-filter-height: calc(2 * var(--trend-metric-height) + var(--fd-space-micro));
     }
     .summaries > div {
         display: grid;

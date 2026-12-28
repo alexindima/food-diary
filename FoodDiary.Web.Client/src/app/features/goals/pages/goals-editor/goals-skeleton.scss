@@ -1,16 +1,13 @@
+@use 'variables' as variables;
 @use 'goals-editor';
 @use 'goals-orbit';
 
 fd-ui-card {
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
     min-width: 0;
     container-type: inline-size;
 }
 
 .goals-editor__nutrition {
-    --fd-space-card-content-gap: var(--fd-space-md);
     container-name: nutrition;
 }
 
@@ -114,5 +111,16 @@ fd-ui-card {
 
     .body-row {
         min-height: calc(var(--fd-size-control-lg) + var(--fd-space-xs));
+    }
+}
+
+@media #{variables.$media-phone} {
+    .nutrition-heading,
+    .balance {
+        row-gap: var(--fd-space-card-heading-gap);
+    }
+
+    .balance {
+        padding-top: var(--fd-space-card-heading-gap);
     }
 }

@@ -6,9 +6,6 @@
 fd-ui-card {
     // The visually hidden labels must scroll with their fields inside the app viewport.
     position: relative;
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
     min-inline-size: 0;
     container-type: inline-size;
 }

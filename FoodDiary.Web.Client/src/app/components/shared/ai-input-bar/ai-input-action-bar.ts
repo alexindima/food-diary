@@ -18,6 +18,7 @@ export class AiInputActionBarComponent {
     private readonly composer = viewChild.required(AiInputBarComponent);
     private readonly manualButton = viewChild.required(FdUiButtonComponent);
 
+    public readonly showAiPreview = input(false);
     public readonly active = input(true);
     public readonly isProcessing = input(false);
     public readonly clearToken = input(0);
@@ -35,7 +36,7 @@ export class AiInputActionBarComponent {
     public readonly manualAction = output();
 
     protected readonly manualLabelKey = computed(() => {
-        if (this.isPremium()) {
+        if (this.isPremium() || this.showAiPreview()) {
             return this.manualActionLabelKey();
         }
         return this.mode() === 'emit' ? 'AI_INPUT_BAR.ADD_PRODUCT' : 'AI_INPUT_BAR.ADD_MANUALLY';

@@ -7,11 +7,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--fd-space-page-card-gap);
 }
-fd-ui-card {
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-md);
-    --fd-card-density-default-padding-bottom: var(--fd-space-md);
-}
 .summary {
     display: flex;
     gap: var(--fd-space-xs);

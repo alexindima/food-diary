@@ -609,7 +609,7 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 - `type?: 'button' | 'submit' | 'reset'`
 - `variant?: 'primary' | 'secondary' | 'danger' | 'info' | 'ghost' | 'outline'`
 - `fill?: 'solid' | 'outline' | 'text' | 'ghost'`
-- `appearance?: 'default' | 'toolbar' | 'card-action' | 'dashed' | 'plain-icon' | 'brand-action' | 'chip' | 'filter-chip'`
+- `appearance?: 'default' | 'toolbar' | 'card-action' | 'compact-action' | 'dashed' | 'plain-icon' | 'brand-action' | 'chip' | 'filter-chip'`
 - `size?: 'xs' | 'sm' | 'md' | 'lg'`
 - `icon?: string` (icon name)
 - `iconSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'`
@@ -626,6 +626,8 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 - `ariaDescribedBy?: string | null` (description IDs, combined with a visible `fdUiHint`)
 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
+
+Use `appearance="compact-action"` with `variant="secondary"` and `fill="solid"` for a secondary action in a tight row. Below 768px its inner surface has a 28px minimum height and the native button keeps a 44px minimum target. At 768px and above it uses the regular button appearance.
 
 Use `appearance="filter-chip"` with `size="xs"` for removable active filters: accent pills with caption text and a 32px minimum touch target. Compact filter-summary reset actions use `size="sm"` and `--fd-button-touch-min-size: var(--fd-size-control-sm)` beside the heading. These dense secondary rows opt into compact targets; standard actions retain the default touch minimum.
 
@@ -822,7 +824,7 @@ Segmented toggle control.
 - `selectedValue: string`
 - `ariaLabel?: string | null`
 - `appearance?: 'default' | 'soft'`
-- `size?: 'compact' | 'sm' | 'md'` (`compact` is an explicit 32px dense secondary control, including on touch screens; use for short chart-period choices)
+- `size?: 'compact' | 'sm' | 'md'` (`compact` is a 32px secondary control for short chart-period choices. On touch screens below 768px in `fd-compact-cards`, each option has a minimum height of 44px)
 - `fullWidth?: boolean`
 - `fitContent?: boolean` (sizes the host to its segments for compact inline compositions)
 - `shrinkItems?: boolean`
@@ -974,7 +976,7 @@ Pagination control.
 
 Text inputs, textareas and autocomplete accept `enterKeyHint` (`enter`, `done`, `go`, `next`, `previous`, `search`, `send`). This forwards the native keyboard hint without changing Enter behavior; search appearance defaults to `search`. Choose a hint according to the form action, preserving newlines in multiline fields.
 
-With a coarse pointer, standard buttons provide a 44px minimum target using `--fd-size-control-touch`. Field surfaces, suffix controls, checkbox labels, tabs, segmented choices and menu options retain their 48px target height using `--fd-size-control-lg`. Compact desktop sizing remains available. Dense calendar/chart geometry and explicitly compact secondary rows are reviewed separately. Editable input typography stays at least the body size.
+With a coarse pointer, standard buttons provide a 44px minimum target using `--fd-size-control-touch`. Field surfaces, suffix controls, checkbox labels, tabs, segmented choices and menu options retain their 48px target height using `--fd-size-control-lg`. Compact chart-period segments on phone cards use the 44px touch target. Compact desktop sizing remains available. Dense calendar/chart geometry and explicitly compact secondary rows are reviewed separately. Editable input typography stays at least the body size.
 
 Shared loaders, busy buttons, top loading bars and application skeletons honor `prefers-reduced-motion: reduce` with a static indicator. Loading state and accessible naming remain available.
 

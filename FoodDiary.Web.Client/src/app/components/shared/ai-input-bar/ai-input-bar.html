@@ -1,12 +1,14 @@
 @let inline = inlineMeal() !== null;
+@let showInput = isPremium() || showAiPreview();
 <div
     class="ai-input-bar__composer"
     [class.ai-input-bar__composer--attached]="hasAttachedResult()"
     [class.ai-input-bar__composer--inline]="inline"
+    [class.ai-input-bar__composer--preview]="showAiPreview()"
 >
-    <div class="ai-input-bar__row" [class.ai-input-bar__row--basic]="!isPremium()">
-        <span class="ai-input-bar__meal-name" [hidden]="!inline || isPremium()">{{ inlineMeal() }}</span>
-        <div class="ai-input-bar fd-row" [hidden]="!isPremium()">
+    <div class="ai-input-bar__row" [class.ai-input-bar__row--basic]="!showInput">
+        <span class="ai-input-bar__meal-name" [hidden]="!inline || showInput">{{ inlineMeal() }}</span>
+        <div class="ai-input-bar fd-row" [hidden]="!showInput">
             <fd-image-upload-field
                 #photoUpload
                 class="ai-input-bar__hidden-upload"
@@ -34,6 +36,9 @@
                 (input)="onTextInput(textInput.value)"
                 (fdUiTextEnter)="submitTextAsync()"
             />
+            @if (showAiPreview() && !isPremium()) {
+                <span class="ai-input-bar__badge ai-input-bar__badge--preview">{{ 'AI_INPUT_BAR.PREMIUM' | translate }}</span>
+            }
             @let hasText = !!voiceText().trim();
             <div
                 class="ai-input-bar__controls"
@@ -99,7 +104,7 @@
                 fill="text"
                 icon="auto_awesome"
                 size="sm"
-                [hidden]="isPremium()"
+                [hidden]="showInput"
                 [disabled]="isDisabled()"
                 [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                 (click)="ensurePremium()"

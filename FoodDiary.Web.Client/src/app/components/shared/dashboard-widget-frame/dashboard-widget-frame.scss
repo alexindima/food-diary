@@ -4,9 +4,13 @@
     display: block;
 }
 
-@media #{variables.$media-tablet} {
+@media #{variables.$media-phone} {
     .dashboard-widget-frame {
-        gap: calc(var(--fd-space-card-content-gap) / 2);
+        gap: var(--fd-space-card-heading-gap);
+    }
+
+    .dashboard-widget-frame__header {
+        align-items: center;
     }
 }
 

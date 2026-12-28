@@ -54,7 +54,7 @@
             (selectMetric)="select($event)"
         />
     </div>
-    <div #side class="day-summary__details">
+    <div #side class="day-summary__details" [class.day-summary__details--empty]="!data().meals.length">
         <div class="heading">
             <fd-ui-icon [name]="sideIcon()" [style.color]="metric()?.color ?? 'var(--accent)'" />
             <h3 class="fd-ui-card-title" aria-live="polite">{{ sideTitle() | translate }}</h3>

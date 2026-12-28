@@ -1,3 +1,4 @@
+@use 'variables' as variables;
 @use '../cycle-tiles';
 
 :host {
@@ -219,6 +220,35 @@
             --fd-button-font-size: var(--fd-text-body-tiny-size);
             --fd-button-text-padding-x: 0;
             gap: var(--fd-space-xs);
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .setup {
+        &__hero {
+            padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x);
+            gap: var(--fd-space-card-heading-gap);
+        }
+
+        &__card {
+            --fd-card-density-default-padding-bottom: var(--fd-space-card-padding-y);
+        }
+
+        &__hint {
+            margin-top: 0;
+        }
+
+        &__consent {
+            padding-block: var(--fd-space-card-content-gap);
+
+            + h2 {
+                padding-top: var(--fd-space-card-content-gap);
+            }
+        }
+
+        &__actions {
+            padding-top: var(--fd-space-card-content-gap);
         }
     }
 }

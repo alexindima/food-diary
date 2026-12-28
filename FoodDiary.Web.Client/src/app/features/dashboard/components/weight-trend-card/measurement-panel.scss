@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -8,6 +10,9 @@
     gap: var(--fd-space-xs);
     font-size: var(--fd-text-body-sm-size);
     --fd-icon-size: var(--fd-size-icon-sm);
+    @media #{variables.$media-phone} {
+        gap: var(--fd-space-card-heading-gap);
+    }
     h3 {
         margin: 0;
     }
@@ -53,6 +58,9 @@
     color: var(--fd-color-primary-600);
     text-decoration: none;
     font-weight: var(--fd-font-weight-medium);
+    @media #{variables.$media-phone} and (any-pointer: coarse) {
+        min-height: var(--fd-size-control-touch);
+    }
     &:hover {
         text-decoration: underline;
     }

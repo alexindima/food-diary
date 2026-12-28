@@ -721,7 +721,7 @@ test.describe('shared responsive density', () => {
                                 width: node.getBoundingClientRect().width,
                                 height: node.getBoundingClientRect().height,
                             }));
-                        const frame = document.querySelector('.day-summary .dashboard-widget-frame');
+                        const frame = document.querySelector('.day-summary .overview');
                         return {
                             route: location.pathname,
                             titleSize: heading === null ? 0 : Number.parseFloat(getComputedStyle(heading).fontSize),
@@ -958,7 +958,7 @@ async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESS
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
     if (route === '/dashboard' || route === '/meals') {
         const entry = page.locator(route === '/dashboard' ? 'fd-dashboard-quick-add' : 'fd-meal-list fd-ai-input-action-bar');
-        await expect(entry.getByRole('button', { name: 'Add manually', exact: true })).toBeVisible();
+        await expect(entry.getByRole('button', { name: route === '/dashboard' ? 'Manually' : 'Add manually', exact: true })).toBeVisible();
     }
     if (route === '/meals') {
         const controls = page.locator('fd-meal-list .meal-list__icon-button > button:visible');
@@ -1862,6 +1862,66 @@ const DASHBOARD_DAY_HOURS = 24;
 const DASHBOARD_CYCLE_EAT_DAYS = 3;
 
 // Dashboard regressions run with intercepted APIs; no local diary is changed.
+test.describe('phone card density', () => {
+    const desktopStart = 768;
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 386, height: 752 } });
+
+    for (const style of ['modern', 'classic'] as const) {
+        test(`keeps touch targets inside compact ${style} cards below 768px`, async ({ page }) => {
+            const user = { ...createUser(), uiStyle: style, dashboardLayout: { setupHintDismissed: true } };
+            const session = await installClientAuthApiAsync(page, user);
+            session.authenticated = true;
+            await page.goto('/dashboard');
+            const bar = page.locator('fd-dashboard-quick-add');
+            const manual = bar.locator('.ai-input-bar__manual-actions button');
+            await expect(manual).toBeVisible();
+            const face = manual.locator('.fd-ui-button__content');
+            await expect(face, 'Manual action has a compact surface').toHaveCSS('min-height', '28px');
+            await expect(manual).toHaveCSS('height', '44px');
+            await expect(page.locator('.day-summary')).toHaveCSS('padding-top', style === 'modern' ? '2px' : '4px');
+            await expect(page.locator('.dashboard__column').first()).toHaveCSS('row-gap', style === 'modern' ? '8px' : '10px');
+            await expect(page.locator('.day-summary .info button')).toHaveCSS('width', '44px');
+            const input = bar.getByRole('textbox');
+            await expect(input).toBeVisible();
+            await expect(bar.getByRole('button', { name: 'Recognition history' })).toHaveCSS('height', '44px');
+            const button = await dashboardBoundsAsync(manual);
+            expect(
+                await manual.evaluate(el => {
+                    const rect = el.getBoundingClientRect();
+                    return [rect.top + 1, rect.bottom - 1].every(y =>
+                        el.contains(document.elementFromPoint(rect.left + rect.width / 2, y)),
+                    );
+                }),
+            ).toBe(true);
+            const top = await dashboardBoundsAsync(input);
+            expect(top.y + top.height).toBeLessThanOrEqual(button.y);
+            for (const width of [desktopStart - 1, desktopStart]) {
+                await page.setViewportSize({ width, height: 900 });
+                await expect(page.locator('.day-summary')).toHaveCSS(
+                    'padding-top',
+                    width === desktopStart ? '12px' : style === 'modern' ? '2px' : '4px',
+                );
+                await expectNoHorizontalOverflowAsync(page);
+            }
+        });
+    }
+
+    test('chart mode buttons occupy both touch segments', async ({ page }) => {
+        await authenticateUserAsync(page);
+        await mockAuthenticatedClientApiAsync(page);
+        await page.goto('/statistics');
+        const buttons = page.locator('.trend-modes button');
+        await expect(buttons).toHaveCount(2);
+        for (const button of await buttons.all()) {
+            const bounds = await dashboardBoundsAsync(button);
+            expect(bounds.width).toBeGreaterThanOrEqual(MOBILE_ACTION_SIZE);
+            expect(bounds.height).toBeGreaterThanOrEqual(MOBILE_ACTION_SIZE);
+            await button.tap({ position: { x: 3, y: bounds.height / 2 } });
+            await expect(button).toHaveAttribute('aria-pressed', 'true');
+        }
+    });
+});
+
 test.describe('dashboard quick meal entry', () => {
     for (const role of ['User', 'Premium'] as const) {
         test(`${role} keeps manual entry and history available across widths`, async ({ page }) => {
@@ -1885,24 +1945,26 @@ test.describe('dashboard quick meal entry', () => {
             await page.goto('/dashboard');
 
             const bar = page.locator('fd-dashboard-quick-add');
-            const manual = bar.getByRole('button', { name: premium ? 'Manually' : 'Add manually', exact: true });
+            const manual = bar.getByRole('button', { name: 'Manually', exact: true });
             const history = bar.getByRole('button', { name: 'Recognition history', exact: true });
-            const upgrade = bar.getByRole('button', { name: /Premium/u });
+            const badge = bar.locator('.ai-input-bar__badge:visible');
             const input = bar.getByRole('textbox', { name: /^Describe your meal/u });
             const supportsSpeech = await page.evaluate(() => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
             await expect(manual).toBeVisible();
             await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
             await expect(history).toBeVisible();
-            await expect(upgrade).toBeVisible({ visible: !premium });
-            await expect(input).toBeVisible({ visible: premium });
-            await expect(bar.getByRole('button', { name: 'Recognize from photo' })).toBeVisible({ visible: premium });
-            await expect(bar.getByRole('button', { name: 'Speak your meal' })).toBeVisible({ visible: premium && supportsSpeech });
+            await expect(badge).toBeVisible({ visible: !premium });
+            await expect(input).toBeVisible();
+            const photo = bar.getByRole('button', { name: 'Recognize from photo' });
+            const microphone = bar.getByRole('button', { name: 'Speak your meal' });
+            await expect(photo).toBeVisible();
+            await expect(microphone).toBeVisible({ visible: supportsSpeech });
 
             for (const width of [DASHBOARD_DESKTOP_WIDTH, DASHBOARD_NARROW_WIDTH]) {
                 await page.setViewportSize({ width, height: 900 });
                 await expectQuickMealStyleAsync(bar);
-                const primary = await dashboardBoundsAsync(premium ? input : manual);
-                const secondary = await dashboardBoundsAsync(premium ? manual : upgrade);
+                const primary = await dashboardBoundsAsync(input);
+                const secondary = await dashboardBoundsAsync(manual);
                 const recent = await dashboardBoundsAsync(history);
                 expect(secondary.y + secondary.height / 2).toBeCloseTo(recent.y + recent.height / 2, 0);
                 expect(secondary.x + secondary.width).toBeLessThanOrEqual(recent.x);
@@ -1916,9 +1978,19 @@ test.describe('dashboard quick meal entry', () => {
             }
 
             if (!premium) {
-                await upgrade.click();
-                await expect(page.locator('fd-premium-required-dialog')).toBeVisible();
+                const dialog = page.locator('fd-premium-required-dialog');
+                for (const control of supportsSpeech ? [photo, microphone] : [photo]) {
+                    await control.click();
+                    await expect(dialog).toBeVisible();
+                    await page.keyboard.press('Escape');
+                    await expect(dialog).toBeHidden();
+                }
+                await input.fill('Toast');
+                await input.press('Enter');
+                await expect(dialog).toBeVisible();
                 await page.keyboard.press('Escape');
+                await expect(input).toHaveValue('Toast');
+                await input.clear();
             }
             await history.click();
             await page.getByRole('button', { name: 'Back to recognition', exact: true }).click();
@@ -4012,10 +4084,10 @@ function readPageSpacing(element: Element): PageSpacingObservation {
     const probe = document.createElement('div');
     probe.style.height = 'var(--fd-space-page-card-gap)';
     probe.style.position = 'absolute';
-    document.body.append(probe);
+    const pageContainer = element.parentElement as HTMLElement;
+    pageContainer.append(probe);
     const expectedGap = probe.getBoundingClientRect().height;
     probe.remove();
-    const pageContainer = element.parentElement as HTMLElement;
     const peerLayouts = Array.from(body.querySelectorAll('.fd-gap-page-card, .dashboard__column, .habit-path, .catalog-grid')).filter(
         layout => layout.getBoundingClientRect().height > 0,
     );

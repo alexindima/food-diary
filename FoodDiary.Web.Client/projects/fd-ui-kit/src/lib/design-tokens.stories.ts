@@ -182,6 +182,10 @@ const layoutTokens: TokenTableRow[] = [
     { name: 'page.verticalPadding', value: `var(${DESIGN_TOKEN_CSS_VARIABLES.layout.page.verticalPadding})` },
     { name: 'page.contentMaxWidth', value: `var(${DESIGN_TOKEN_CSS_VARIABLES.layout.page.contentMaxWidth})` },
     { name: 'page.sectionSpacing', value: `var(${DESIGN_TOKEN_CSS_VARIABLES.layout.page.sectionSpacing})` },
+    { name: 'phone.card.insetX', value: 'var(--fd-space-card-inset-x)' },
+    { name: 'phone.card.insetY', value: 'var(--fd-space-card-inset-y)' },
+    { name: 'phone.card.actionTop', value: 'var(--fd-space-card-action-top)' },
+    { name: 'phone.card.headingGap', value: 'var(--fd-space-card-heading-gap)' },
     { name: 'page.cardGap', value: 'var(--fd-space-page-card-gap)' },
     { name: 'page.headerGap', value: 'var(--fd-page-header-gap)' },
     { name: 'header.height', value: `var(${DESIGN_TOKEN_CSS_VARIABLES.layout.header.height})` },
@@ -284,7 +288,8 @@ export const Layout: Story = {
         intro: 'Shared page shell and spacing tokens used by the client layout system.',
         swatchGroups: [],
         tableTitle: 'Layout Tokens',
-        tableDescription: 'Spacing and structure values for page composition.',
+        tableDescription:
+            'Use fd-compact-cards on the page container for phone spacing below 768px. Action headings reserve a full touch row.',
         tableRows: layoutTokens,
     },
 };

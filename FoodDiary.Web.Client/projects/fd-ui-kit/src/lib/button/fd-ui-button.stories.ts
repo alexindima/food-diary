@@ -241,14 +241,14 @@ export const CompactTextActions: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Secondary actions can opt into 32px touch targets. Other buttons retain the default 48px touch minimum.',
+                story: 'Below 768px the manual action paints a 28px surface while the native button keeps a 44px target.',
             },
         },
     },
     render: () => ({
         template: `
-            <div style="display: flex; align-items: center; gap: var(--fd-space-xs); --fd-button-touch-min-size: var(--fd-size-control-sm); --fd-button-font-size: var(--fd-text-caption-size);">
-                <fd-ui-button variant="secondary" fill="text" size="sm" icon="add">Manually</fd-ui-button>
+            <div style="display: flex; align-items: center; gap: var(--fd-space-xs); --fd-button-font-size: var(--fd-text-caption-size);">
+                <fd-ui-button variant="secondary" appearance="compact-action" icon="add">Manually</fd-ui-button>
                 <fd-ui-button variant="secondary" fill="text" size="sm" icon="history" ariaLabel="Recognition history" />
             </div>
         `,

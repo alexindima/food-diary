@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     gap: var(--fd-space-sm);
@@ -119,5 +121,22 @@
 @container (width < 270px) {
     .trend-metrics {
         --fd-button-font-size: var(--fd-text-body-nano-size);
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host {
+        gap: var(--fd-space-card-heading-gap);
+    }
+
+    .trend-modes {
+        --fd-button-icon-size: var(--fd-size-icon-lg);
+        --fd-button-min-width: var(--fd-size-control-touch);
+        --fd-button-height-explicit: var(--fd-size-control-touch);
+
+        .is-selected {
+            --fd-button-ghost-border-default: var(--fd-color-border-primary-prominent);
+            --fd-button-ghost-text-default: var(--fd-color-primary-700);
+        }
     }
 }

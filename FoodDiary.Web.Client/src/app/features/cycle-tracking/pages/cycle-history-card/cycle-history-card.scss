@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -11,6 +13,12 @@ fd-ui-card {
     --period-soft: color-mix(in srgb, var(--period-accent) 12%, transparent);
     --fd-card-density-compact-padding-bottom: var(--fd-space-xs);
     --fd-button-font-weight: var(--fd-font-weight-medium);
+
+    @media #{variables.$media-phone} {
+        --fd-card-padding-top: var(--fd-space-card-action-top);
+        --fd-card-density-compact-padding-bottom: var(--fd-space-card-action-top);
+        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+    }
 }
 
 header {
@@ -116,6 +124,10 @@ h2 {
 footer {
     border-block-start: var(--fd-border-muted);
     padding-block-start: var(--fd-space-xs);
+
+    @media #{variables.$media-phone} {
+        padding-block-start: var(--fd-space-card-heading-gap);
+    }
 
     fd-ui-button {
         margin-inline-start: auto;

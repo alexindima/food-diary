@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     container-type: inline-size;
@@ -116,5 +118,34 @@
     from {
         opacity: 0;
         transform: translateY(4px);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .tdee-card {
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+        gap: var(--fd-space-card-heading-gap);
+
+        // Populated cards reserve the same space for the chart and its editor.
+        &:has(.tdee-card__empty) {
+            block-size: auto;
+            padding-block-start: var(--fd-space-card-padding-y);
+        }
+
+        &__empty {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: var(--fd-space-card-content-gap);
+
+            p {
+                margin: 0;
+            }
+
+            fd-ui-button {
+                grid-column: 1 / -1;
+                justify-self: end;
+            }
+        }
     }
 }

@@ -5293,7 +5293,7 @@
       "role": "Component",
       "selector": "fd-dashboard-quick-add-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.ts",
-      "line": 13
+      "line": 12
     },
     {
       "name": "DashboardQuickAddComponent",

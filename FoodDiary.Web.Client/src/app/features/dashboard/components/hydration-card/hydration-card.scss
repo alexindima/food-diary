@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 .hydration-card {
     --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-lg) + var(--fd-space-xs));
     --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2 + var(--fd-space-lg));
@@ -287,6 +289,24 @@
             --hydration-vessel-width: calc(var(--fd-size-control-xl) + var(--fd-space-sm));
             --hydration-vessel-height: calc(var(--fd-size-control-xl) * 2);
             padding-block: var(--fd-space-xs);
+        }
+    }
+
+    @media #{variables.$media-phone} {
+        padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
+
+        // The title and total share one touch row beside the actions.
+        // Reserve three bordered history rows and a pager below them.
+        fd-dashboard-widget-frame {
+            min-block-size: calc(5 * var(--fd-size-control-touch) + 3 * var(--fd-border-width) + var(--fd-space-card-heading-gap));
+        }
+
+        &__history {
+            margin-block: 0;
+        }
+
+        &__remaining {
+            margin-top: var(--fd-space-card-content-gap);
         }
     }
 

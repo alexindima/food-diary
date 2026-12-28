@@ -1,6 +1,7 @@
 <div class="ai-input-action-bar fd-stack fd-gap-card-profile">
     <fd-ai-input-bar
         [mode]="mode()"
+        [showAiPreview]="showAiPreview()"
         [active]="active()"
         [mealType]="mealType()"
         [inlineMeal]="inlineMeal()"
@@ -17,7 +18,8 @@
             <fd-ui-button
                 type="button"
                 fill="solid"
-                [variant]="isPremium() ? 'secondary' : 'primary'"
+                [variant]="isPremium() || showAiPreview() ? 'secondary' : 'primary'"
+                [appearance]="showAiPreview() ? 'compact-action' : 'default'"
                 [disabled]="isProcessing()"
                 [disabledReason]="'MEALS_PREVIEW.SAVING_HINT' | translate"
                 [icon]="manualActionIcon()"

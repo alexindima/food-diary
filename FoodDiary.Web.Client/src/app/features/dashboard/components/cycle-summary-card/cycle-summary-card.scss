@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
 }
@@ -237,5 +239,24 @@
         width: 26%;
         max-width: var(--fd-size-icon-empty);
         color: var(--cycle-accent);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .cycle-summary-card {
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+
+        &:has(.cycle-summary-card__overview) {
+            padding-block-start: var(--fd-space-card-action-top);
+        }
+
+        &__setup {
+            padding-block: 0;
+            gap: var(--fd-space-card-content-gap);
+        }
+
+        &__overview {
+            gap: var(--fd-space-card-heading-gap);
+        }
     }
 }

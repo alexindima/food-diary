@@ -65,6 +65,8 @@
     }
 
     &__edit-hint {
+        // Keep the focus outline visible when entering the editor from the footer.
+        scroll-margin-block-start: var(--fd-space-page-card-gap);
         grid-column: 1 / -1;
         grid-row: 1;
         position: relative;

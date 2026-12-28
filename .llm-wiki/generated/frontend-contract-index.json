@@ -3,7 +3,7 @@
   "summary": {
     "components": 643,
     "componentsWithoutDirectSpecs": 213,
-    "inputs": 2318,
+    "inputs": 2320,
     "outputs": 748,
     "apiCalls": 363,
     "templatesWithTranslations": 468,
@@ -18287,6 +18287,11 @@
       ],
       "inputs": [
         {
+          "name": "showAiPreview",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "active",
           "type": "",
           "required": false
@@ -18371,6 +18376,11 @@
         {
           "name": "isProcessing",
           "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "showAiPreview",
+          "type": "",
           "required": false
         },
         {
@@ -35185,7 +35195,8 @@
       "inputsUsed": [
         "clearToken",
         "isProcessing",
-        "mode"
+        "mode",
+        "showAiPreview"
       ],
       "outputsHandled": [
         "manualAction",
@@ -35240,7 +35251,8 @@
         "inlineMeal",
         "isProcessing",
         "mealType",
-        "mode"
+        "mode",
+        "showAiPreview"
       ],
       "outputsHandled": [
         "mealCreateRequested",
@@ -39252,6 +39264,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -59170,7 +59183,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.html",
-      "occurrences": 8,
+      "occurrences": 5,
       "inputsUsed": [
         "height",
         "variant",
