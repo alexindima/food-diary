@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, EMPTY, finalize,fromEvent, interval, map, of } from 'rxjs';
+import { catchError, EMPTY, finalize, fromEvent, interval, map, of } from 'rxjs';
 
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../shared/lib/local-date.utils';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
