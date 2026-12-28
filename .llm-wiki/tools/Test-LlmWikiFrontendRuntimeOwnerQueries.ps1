@@ -78,7 +78,12 @@ foreach ($owner in @($sharedOwner.owners)) {
 }
 $componentDirectory = 'FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card'
 $directoryOwners = & $tool -Query '' -CandidatePath $componentDirectory -Format Json | ConvertFrom-Json
-if ($directoryOwners.ownerCount -ne 1 -or -not $directoryOwners.owners[0].componentPath.StartsWith("$componentDirectory/")) { throw 'An explicit component directory selected unrelated sibling owners.' }
+$expectedComponents = @("$componentDirectory/nutrition-weekly-trend-card.ts", "$componentDirectory/nutrition-trend-day.ts")
+$actualComponents = @($directoryOwners.owners | ForEach-Object { $_.componentPath })
+if ($directoryOwners.ownerCount -ne $expectedComponents.Count -or
+    (Compare-Object -ReferenceObject $expectedComponents -DifferenceObject $actualComponents -CaseSensitive)) {
+    throw "An explicit component directory must return exactly the trend card and its day component. Found: $($actualComponents -join ', ')"
+}
 function Get-NormalizedSourceHash([string]$Path) {
     $text = [IO.File]::ReadAllText($Path).Replace("`r`n", "`n")
     $sha = [Security.Cryptography.SHA256]::Create()

@@ -393,3 +393,34 @@ describe('FdUiToastService synchronous feedback observers', () => {
         expect(service.open('Upload complete', { key, duration: 0 })).toBe(requiredItem(reopened.mock.results, 0).value);
     });
 });
+
+it('cancels active countdowns and scheduled exits when its injector is destroyed', () => {
+    vi.useFakeTimers();
+    try {
+        const service = setupToastService();
+        const closed = vi.fn();
+        const first = service.open('Saved', { duration: SHORT_DURATION_MS });
+        first.afterDismissed().subscribe(closed);
+        service.open('Pending', { duration: CUSTOM_DURATION_MS }).afterDismissed().subscribe(closed);
+        first.dismiss();
+        expect(vi.getTimerCount()).toBeGreaterThan(0);
+        TestBed.resetTestingModule();
+        vi.advanceTimersByTime(CUSTOM_DURATION_MS + EXIT_START_DELAY_MS + EXIT_ANIMATION_MS);
+        expect(closed).not.toHaveBeenCalled();
+        expect(vi.getTimerCount()).toBe(0);
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
+it('keeps notifications available when the browser does not support media queries', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    try {
+        const service = setupToastService();
+        service.open('First', { duration: 0 });
+        service.open('Second', { duration: 0 });
+        expect(service.visibleToasts().map(item => item.toast.message)).toEqual(['First', 'Second']);
+    } finally {
+        vi.unstubAllGlobals();
+    }
+});

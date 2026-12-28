@@ -37032,7 +37032,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "data",
-        "demo",
         "interactive"
       ],
       "outputsHandled": []

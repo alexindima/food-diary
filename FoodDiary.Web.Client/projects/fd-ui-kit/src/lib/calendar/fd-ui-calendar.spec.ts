@@ -46,6 +46,19 @@ describe('FdUiCalendarComponent', () => {
         fixture.detectChanges();
     });
 
+    it('chooses the earlier of the selectable date and the navigation bound', () => {
+        fixture.componentRef.setInput('max', new Date(TEST_YEAR, MARCH_INDEX, MAX_DAY));
+        fixture.componentRef.setInput('latestSelectableDate', MARCH_DATE);
+        fixture.detectChanges();
+        const last = (): HTMLElement => requireElement('[data-date="2025-03-20"]');
+        expect(last().matches(':disabled')).toBe(true);
+        expect(requireElement('[data-date="2025-03-15"]').matches(':disabled')).toBe(false);
+        fixture.componentRef.setInput('latestSelectableDate', new Date(TEST_YEAR, APRIL_INDEX, TEST_DAY));
+        fixture.detectChanges();
+        expect(last().matches(':disabled')).toBe(false);
+        expect(requireElement('[data-date="2025-03-21"]').matches(':disabled')).toBe(true);
+    });
+
     it('marks the profile day and allows looking ahead without selecting a future date', () => {
         fixture.componentRef.setInput('referenceToday', MARCH_DATE);
         fixture.componentRef.setInput('latestSelectableDate', MARCH_DATE);

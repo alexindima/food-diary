@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8140,
+    "productionFiles": 8141,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1140,
@@ -7930,11 +7930,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart-geometry.ts",
-      "nonBlankLines": 114,
-      "decisionPoints": 20,
+      "nonBlankLines": 117,
+      "decisionPoints": 19,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.28
+      "structuralRiskScore": 30.84
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.stories.ts",
@@ -7947,10 +7947,10 @@
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
       "nonBlankLines": 224,
-      "decisionPoints": 39,
+      "decisionPoints": 38,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 62.98
+      "structuralRiskScore": 61.48
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/types/enter-key-hint.type.ts",
@@ -12498,11 +12498,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.facade.ts",
-      "nonBlankLines": 144,
+      "nonBlankLines": 143,
       "decisionPoints": 32,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 50.88
+      "structuralRiskScore": 50.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.ts",
@@ -24279,6 +24279,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 27.3
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/shared/privacy/weekly-analysis-invitation.ts",
+      "nonBlankLines": 8,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/realtime/reconnect-policy.ts",

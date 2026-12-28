@@ -13,7 +13,8 @@ public sealed class UserStatePersistenceIntegrationTests(PostgresDatabaseFixture
     private const string ProfileValues = """
         {"DashboardLayout":{"web":["meals","stats"]},"Language":"ru","Theme":"dark","UiStyle":"modern",
          "SurfaceStyle":"soft","MeasurementSystem":"imperial","PushNotificationsEnabled":true,"FastingPushNotificationsEnabled":false,
-         "SocialPushNotificationsEnabled":false,"FastingCheckInReminderHours":16,"FastingCheckInFollowUpReminderHours":32,
+         "SocialPushNotificationsEnabled":false,"WeeklyAnalysisPushEnabled":true,
+         "FastingCheckInReminderHours":16,"FastingCheckInFollowUpReminderHours":32,
          "MealReminderEnabled":true,"MealReminderMinuteOfDay":765,"MealReminderChangedOnUtc":"2026-01-12T10:15:00+00:00",
          "WeightReminderEnabled":true,"WeightReminderMinuteOfDay":435,"WeightReminderIsoDayOfWeek":3,
          "WeightReminderChangedOnUtc":"2026-01-13T08:30:00+00:00",
@@ -69,6 +70,7 @@ public sealed class UserStatePersistenceIntegrationTests(PostgresDatabaseFixture
             FROM "UserPreferences" p JOIN "UserNutritionProfiles" n ON n."Id" = p."Id"
             """).SingleAsync();
         Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(actual)), actual);
+        Assert.True(await context.Users.Select(user => user.Preferences.WeeklyAnalysisPushEnabled).SingleAsync());
         await context.Database.ExecuteSqlRawAsync("UPDATE \"UserPreferences\" SET \"Theme\" = 'leaf'; UPDATE \"UserNutritionProfiles\" SET \"DailyCalorieTarget\" = 2300;");
         expected["Theme"] = "leaf";
         expected["DailyCalorieTarget"] = 2300;

@@ -8,7 +8,7 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3357,
+    "typescriptFiles": 3358,
     "symbols": 1049,
     "routes": 120,
     "features": 47,
@@ -9052,7 +9052,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/privacy/weekly-analysis-invitation.service.ts",
-      "line": 22
+      "line": 21
     },
     {
       "name": "AppUpdateService",

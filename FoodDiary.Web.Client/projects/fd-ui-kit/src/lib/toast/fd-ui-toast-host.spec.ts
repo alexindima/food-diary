@@ -1,8 +1,12 @@
+import { ViewEncapsulation } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { requiredItem } from '../../../../../src/testing/required-item';
 import { FdUiToastService } from './fd-ui-toast.service';
 import { FdUiToastHostComponent } from './fd-ui-toast-host';
+import { FdUiToastItemComponent } from './fd-ui-toast-item';
 
 const GOAL_KCAL = 2000;
 const UPDATED_KCAL = 800;
@@ -263,4 +267,124 @@ describe('toast placement and actions', () => {
         expect(otherDismissed).toHaveBeenCalledExactlyOnceWith({ dismissedByAction: false });
         expect(host.querySelector('.fd-ui-toast-host__viewport')).toBeNull();
     });
+});
+
+describe('Toast ring animation', () => {
+    const prototype = SVGElement.prototype;
+    const original = Object.getOwnPropertyDescriptor(prototype, 'animate');
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        if (original === undefined) {
+            Reflect.deleteProperty(prototype, 'animate');
+        } else {
+            Object.defineProperty(prototype, 'animate', original);
+        }
+    });
+
+    it.each([true, false])('mirrors pause, resume and exit with reduced motion set to %s', reduced => {
+        const ring = { currentTime: 0, pause: vi.fn(), cancel: vi.fn() };
+        const animate = vi.fn(() => ring);
+        Object.defineProperty(prototype, 'animate', { configurable: true, value: animate });
+        vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        const ref = service.success('Updated', { duration: MESSAGE_DURATION });
+        fixture.detectChanges();
+        expect(animate).toHaveBeenCalledWith([{ strokeDashoffset: '0' }, { strokeDashoffset: '100' }], {
+            duration: MESSAGE_DURATION,
+            delay: ENTER_ANIMATION_MS,
+            fill: 'both',
+            easing: reduced ? 'steps(1)' : 'linear',
+        });
+        const item = element(fixture.nativeElement as HTMLElement, 'fd-ui-toast-item');
+        vi.advanceTimersByTime(HALF_DURATION);
+        item.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+        fixture.detectChanges();
+        expect(ring.pause).toHaveBeenCalledOnce();
+        expect(ring.currentTime).toBe(HALF_DURATION);
+        vi.advanceTimersByTime(MESSAGE_DURATION);
+        item.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+        fixture.detectChanges();
+        expect(ring.currentTime).toBe(HALF_DURATION);
+        const starts = animate.mock.calls.length;
+        ref.dismiss();
+        fixture.detectChanges();
+        expect(animate).toHaveBeenCalledTimes(starts);
+        expect(ring.cancel).toHaveBeenCalledTimes(starts);
+    });
+});
+
+describe('Toast pointer ownership', () => {
+    it('keeps the timer paused between internal controls and ignores touch hover', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        service.success('Updated', { duration: MESSAGE_DURATION, action: 'Undo' });
+        fixture.detectChanges();
+        const item = element(fixture.nativeElement as HTMLElement, 'fd-ui-toast-item');
+        const button = element(item, '.fd-ui-toast-host__action');
+        item.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+        button.focus();
+        button.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: element(item, '.fd-ui-toast-host__close') }));
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        button.blur();
+        vi.advanceTimersByTime(FULL_LIFETIME);
+        expect(service.toasts()).toHaveLength(0);
+    });
+
+    it('captures only the primary pointer and ignores another press or release during the swipe', () => {
+        const fixture = TestBed.createComponent(FdUiToastHostComponent);
+        service.info('Ready', { duration: 0 });
+        fixture.detectChanges();
+        const debug = fixture.debugElement.query(By.css('fd-ui-toast-item'));
+        const item = debug.nativeElement as HTMLElement;
+        const capture = vi.fn();
+        item.setPointerCapture = capture;
+        const surface = element(item, '.fd-ui-toast-host__surface');
+        const press = { target: document.createTextNode('Ready'), button: 0, clientX: 0, pointerId: 1, isTrusted: true };
+        debug.triggerEventHandler('pointerdown', { ...press, button: 2 });
+        expect(capture).not.toHaveBeenCalled();
+        debug.triggerEventHandler('pointerdown', press);
+        debug.triggerEventHandler('pointerdown', { ...press, pointerId: 2 });
+        expect(capture).toHaveBeenCalledExactlyOnceWith(1);
+        item.dispatchEvent(new PointerEvent('pointermove', { pointerId: 2, clientX: SWIPE_PX }));
+        item.dispatchEvent(new PointerEvent('pointerup', { pointerId: 2 }));
+        fixture.detectChanges();
+        expect(surface.style.transform).toBe('translateX(0px)');
+        expect(surface.classList.contains('is-dragging')).toBe(true);
+        item.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: SWIPE_PX }));
+        item.dispatchEvent(new PointerEvent('lostpointercapture', { pointerId: 1 }));
+        fixture.detectChanges();
+        expect(surface.classList.contains('is-dragging')).toBe(false);
+        expect(service.toasts()[0]?.leaving).toBe(false);
+        item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        debug.triggerEventHandler('pointerdown', press);
+        expect(capture).toHaveBeenCalledOnce();
+        expect(service.toasts()[0]?.leaving).toBe(true);
+    });
+});
+
+it('keeps the countdown and action available inside a shadow root and delivers undo only once', async () => {
+    await TestBed.resetTestingModule()
+        .configureTestingModule({ imports: [FdUiToastItemComponent] })
+        .overrideComponent(FdUiToastItemComponent, { set: { encapsulation: ViewEncapsulation.ShadowDom } })
+        .compileComponents();
+    service = TestBed.inject(FdUiToastService);
+    const fixture = TestBed.createComponent(FdUiToastItemComponent);
+    const action = vi.fn();
+    service.success('Saved', { action: 'Undo' }).onAction().subscribe(action);
+    fixture.componentRef.setInput('entry', requiredItem(service.visibleToasts(), 0));
+    fixture.componentRef.setInput('closeLabel', 'Dismiss');
+    fixture.detectChanges();
+    const root = (fixture.nativeElement as HTMLElement).shadowRoot;
+    expect(root?.querySelector('circle[pathLength]')).toBeInstanceOf(SVGElement);
+    expect(root?.querySelector('.fd-ui-toast-host__close')?.getAttribute('aria-label')).toBe('Dismiss');
+    const button = root?.querySelector<HTMLButtonElement>('.fd-ui-toast-host__action');
+    button?.click();
+    fixture.componentRef.setInput('entry', requiredItem(service.visibleToasts(), 0));
+    fixture.detectChanges();
+    expect(button?.disabled).toBe(true);
+    button?.click();
+    expect(action).toHaveBeenCalledOnce();
+    expect(service.toasts()[0]?.leaving).toBe(true);
 });

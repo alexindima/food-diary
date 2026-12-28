@@ -660,7 +660,8 @@ jobs:
   frontend-lanes:
     name: Frontend (${{ matrix.group }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The smoke lane runs both browser suites sequentially, including two application builds.
+    timeout-minutes: ${{ matrix.group == 'smoke' && 30 || 20 }}
     strategy:
       fail-fast: false
       max-parallel: 4
