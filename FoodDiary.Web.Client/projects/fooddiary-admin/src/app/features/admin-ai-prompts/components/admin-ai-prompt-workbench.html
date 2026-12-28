@@ -12,7 +12,7 @@
                 type="number"
                 [label]="'ADMIN_PROMPTS.AMOUNT' | translate"
                 [value]="amount()"
-                (valueChange)="amount.set(+$event!)"
+                (valueChange)="amount.set(+($event ?? 0))"
             />
             <fd-ui-select
                 [label]="'ADMIN_PROMPTS.UNIT' | translate"
