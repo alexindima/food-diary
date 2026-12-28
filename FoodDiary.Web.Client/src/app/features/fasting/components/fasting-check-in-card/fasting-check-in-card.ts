@@ -34,9 +34,16 @@ export class FastingCheckInCardComponent {
 
     protected readonly draftDisabled = computed(() => this.isSaving() || this.isEnding() || this.isUpdatingCycle());
     protected readonly maxCheckInNotesLength = FASTING_CHECK_IN_NOTES_MAX_LENGTH;
-    protected readonly hungerOptions = computed(() => this.buildEmojiPickerOptions('FASTING.CHECK_IN.HUNGER', FASTING_HUNGER_EMOJI_SCALE));
-    protected readonly energyOptions = computed(() => this.buildEmojiPickerOptions('FASTING.CHECK_IN.ENERGY', FASTING_ENERGY_EMOJI_SCALE));
-    protected readonly moodOptions = computed(() => this.buildEmojiPickerOptions('FASTING.CHECK_IN.MOOD', FASTING_MOOD_EMOJI_SCALE));
+    protected readonly scales = [
+        { title: 'FASTING.CHECK_IN.HUNGER', level: this.hungerLevel, choices: FASTING_HUNGER_EMOJI_SCALE },
+        { title: 'FASTING.CHECK_IN.ENERGY', level: this.energyLevel, choices: FASTING_ENERGY_EMOJI_SCALE },
+        { title: 'FASTING.CHECK_IN.MOOD', level: this.moodLevel, choices: FASTING_MOOD_EMOJI_SCALE },
+    ].map(({ title, level, choices }) => ({
+        title,
+        level,
+        selectedLabel: computed(() => `${title}_LEVEL_${level()()}`),
+        options: computed(() => this.buildEmojiPickerOptions(title, choices)),
+    }));
     private readonly translatedSymptomOptions = computed(() =>
         FASTING_SYMPTOM_OPTIONS.map<FdUiChipSelectOption>(symptom => {
             const label = this.translateService.instant(symptom.labelKey);
@@ -55,10 +62,6 @@ export class FastingCheckInCardComponent {
     protected setNotesValue(value: string | number | null): void {
         this.notes().set(fdUiCoerceInputTextValue(value));
     }
-
-    protected readonly selectedHungerLabelKey = computed(() => `FASTING.CHECK_IN.HUNGER_LEVEL_${this.hungerLevel()()}`);
-    protected readonly selectedEnergyLabelKey = computed(() => `FASTING.CHECK_IN.ENERGY_LEVEL_${this.energyLevel()()}`);
-    protected readonly selectedMoodLabelKey = computed(() => `FASTING.CHECK_IN.MOOD_LEVEL_${this.moodLevel()()}`);
 
     protected setWarningSymptoms(values: string[]): void {
         this.selectedSymptoms().set(values.filter(value => value !== 'good'));

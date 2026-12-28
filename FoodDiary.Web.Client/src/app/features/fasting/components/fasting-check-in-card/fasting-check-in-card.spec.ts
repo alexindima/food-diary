@@ -14,6 +14,11 @@ const DEFAULT_CHECK_IN_LEVEL = 3;
 const UPDATED_HUNGER_LEVEL = 4;
 const UPDATED_ENERGY_LEVEL = 5;
 const UPDATED_MOOD_LEVEL = 2;
+const UPDATED_RATING_LABELS = [
+    `FASTING.CHECK_IN.HUNGER_LEVEL_${UPDATED_HUNGER_LEVEL}`,
+    `FASTING.CHECK_IN.ENERGY_LEVEL_${UPDATED_ENERGY_LEVEL}`,
+    `FASTING.CHECK_IN.MOOD_LEVEL_${UPDATED_MOOD_LEVEL}`,
+];
 const CHECK_IN_NOTES_LIMIT = 500;
 
 describe('FastingCheckInCardComponent', () => {
@@ -33,9 +38,9 @@ describe('FastingCheckInCardComponent', () => {
         const fixture = createComponent({ hungerLevel, energyLevel, moodLevel, selectedSymptoms, notes });
         const element = getElement(fixture);
 
-        getButtonByLabel(element, `FASTING.CHECK_IN.HUNGER_LEVEL_${UPDATED_HUNGER_LEVEL}`).click();
-        getButtonByLabel(element, `FASTING.CHECK_IN.ENERGY_LEVEL_${UPDATED_ENERGY_LEVEL}`).click();
-        getButtonByLabel(element, `FASTING.CHECK_IN.MOOD_LEVEL_${UPDATED_MOOD_LEVEL}`).click();
+        for (const label of UPDATED_RATING_LABELS) {
+            getButtonByLabel(element, label).click();
+        }
         getButtonByLabel(element, 'FASTING.CHECK_IN.SYMPTOMS.HEADACHE').click();
         const notesInput = getNotesInput(element);
         notesInput.value = 'Feeling okay';
@@ -45,6 +50,8 @@ describe('FastingCheckInCardComponent', () => {
         expect(hungerLevel()).toBe(UPDATED_HUNGER_LEVEL);
         expect(energyLevel()).toBe(UPDATED_ENERGY_LEVEL);
         expect(moodLevel()).toBe(UPDATED_MOOD_LEVEL);
+        const captions = Array.from(element.querySelectorAll('.rating__label span'), label => label.textContent.trim());
+        expect(captions).toEqual(UPDATED_RATING_LABELS);
         expect(selectedSymptoms()).toEqual(['headache']);
         expect(notes()).toBe('Feeling okay');
 

@@ -1,83 +1,50 @@
-<div class="fasting__checkin fasting__checkin--dialog fd-stack fd-gap-md" [attr.aria-busy]="isSaving()">
-    <fieldset class="fasting__checkin-fields fd-stack" [disabled]="draftDisabled()">
-        <div class="fasting__checkin-grid">
-            <div class="fasting__checkin-field fd-stack fd-gap-xs">
-                <div class="fasting__checkin-field-heading">
-                    <div class="fasting__protocol-group-title fd-ui-overline">{{ 'FASTING.CHECK_IN.HUNGER' | translate }}</div>
-                    <strong class="fasting__checkin-selection">{{ selectedHungerLabelKey() | translate }}</strong>
-                </div>
-                <fd-ui-emoji-picker
-                    size="md"
-                    [fullWidth]="true"
-                    [options]="hungerOptions()"
-                    [ariaLabel]="'FASTING.CHECK_IN.HUNGER' | translate"
-                    [selectedValue]="hungerLevel()()"
-                    (optionSelected)="hungerLevel().set($event.value)"
-                />
+<fieldset class="check-in" [attr.aria-busy]="isSaving()" [disabled]="draftDisabled()">
+    @for (scale of scales; track scale.title) {
+        @let level = scale.level();
+        <div class="rating">
+            <div class="rating__label">
+                <strong>{{ scale.title | translate }}</strong>
+                <span class="fd-ui-body-sm">{{ scale.selectedLabel() | translate }}</span>
             </div>
-
-            <div class="fasting__checkin-field fd-stack fd-gap-xs">
-                <div class="fasting__checkin-field-heading">
-                    <div class="fasting__protocol-group-title fd-ui-overline">{{ 'FASTING.CHECK_IN.ENERGY' | translate }}</div>
-                    <strong class="fasting__checkin-selection">{{ selectedEnergyLabelKey() | translate }}</strong>
-                </div>
-                <fd-ui-emoji-picker
-                    size="md"
-                    [fullWidth]="true"
-                    [options]="energyOptions()"
-                    [ariaLabel]="'FASTING.CHECK_IN.ENERGY' | translate"
-                    [selectedValue]="energyLevel()()"
-                    (optionSelected)="energyLevel().set($event.value)"
-                />
-            </div>
-
-            <div class="fasting__checkin-field fd-stack fd-gap-xs">
-                <div class="fasting__checkin-field-heading">
-                    <div class="fasting__protocol-group-title fd-ui-overline">{{ 'FASTING.CHECK_IN.MOOD' | translate }}</div>
-                    <strong class="fasting__checkin-selection">{{ selectedMoodLabelKey() | translate }}</strong>
-                </div>
-                <fd-ui-emoji-picker
-                    size="md"
-                    [fullWidth]="true"
-                    [options]="moodOptions()"
-                    [ariaLabel]="'FASTING.CHECK_IN.MOOD' | translate"
-                    [selectedValue]="moodLevel()()"
-                    (optionSelected)="moodLevel().set($event.value)"
-                />
-            </div>
+            <fd-ui-emoji-picker
+                size="sm"
+                [fullWidth]="true"
+                [options]="scale.options()"
+                [ariaLabel]="scale.title | translate"
+                [selectedValue]="level()"
+                (optionSelected)="level.set($event.value)"
+            />
         </div>
+    }
 
-        <div class="fasting__checkin-field fasting__checkin-field--symptoms fd-stack fd-gap-xs">
-            <div class="fasting__protocol-group-title fd-ui-overline">{{ 'FASTING.CHECK_IN.SYMPTOMS_QUESTION' | translate }}</div>
-            <div class="fasting__symptom-options">
-                <fd-ui-chip-select
-                    class="fasting__symptom-chips"
-                    size="sm"
-                    [options]="noSymptomsOptions()"
-                    [ariaLabel]="'FASTING.CHECK_IN.NO_SYMPTOMS_TITLE' | translate"
-                    [selectedValues]="selectedSymptoms()()"
-                    (selectedValuesChange)="setNoSymptoms($event)"
-                />
-                <span class="fasting__symptom-divider" aria-hidden="true"></span>
-                <fd-ui-chip-select
-                    class="fasting__symptom-chips"
-                    size="sm"
-                    [options]="symptomOptions()"
-                    [ariaLabel]="'FASTING.CHECK_IN.SYMPTOMS_TITLE' | translate"
-                    [selectedValues]="selectedSymptoms()()"
-                    (selectedValuesChange)="setWarningSymptoms($event)"
-                />
-            </div>
+    <div class="symptoms">
+        <div class="symptoms__heading">
+            <strong>{{ 'FASTING.CHECK_IN.SYMPTOMS_TITLE' | translate }}</strong>
+            <fd-ui-chip-select
+                size="sm"
+                [options]="noSymptomsOptions()"
+                [ariaLabel]="'FASTING.CHECK_IN.NO_SYMPTOMS_TITLE' | translate"
+                [selectedValues]="selectedSymptoms()()"
+                (selectedValuesChange)="setNoSymptoms($event)"
+            />
         </div>
-
-        <fd-ui-textarea
-            id="fasting-check-in-notes"
-            [label]="'FASTING.CHECK_IN.NOTES' | translate"
-            [rows]="3"
-            [maxLength]="maxCheckInNotesLength"
-            [value]="notes()()"
-            [placeholder]="'FASTING.CHECK_IN.NOTES_PLACEHOLDER' | translate"
-            (valueChange)="setNotesValue($event)"
+        <fd-ui-chip-select
+            size="sm"
+            [options]="symptomOptions()"
+            [ariaLabel]="'FASTING.CHECK_IN.SYMPTOMS_TITLE' | translate"
+            [selectedValues]="selectedSymptoms()()"
+            (selectedValuesChange)="setWarningSymptoms($event)"
         />
-    </fieldset>
-</div>
+    </div>
+
+    <fd-ui-textarea
+        id="fasting-check-in-notes"
+        [label]="'FASTING.CHECK_IN.NOTES' | translate"
+        [rows]="1"
+        [autosize]="true"
+        [maxLength]="maxCheckInNotesLength"
+        [value]="notes()()"
+        [placeholder]="'FASTING.CHECK_IN.NOTES_PLACEHOLDER' | translate"
+        (valueChange)="setNotesValue($event)"
+    />
+</fieldset>

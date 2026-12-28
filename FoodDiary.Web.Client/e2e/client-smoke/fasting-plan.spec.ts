@@ -7,6 +7,8 @@ import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fi
 type SessionFixture = Record<string, unknown> & { startedAtUtc: string };
 
 const MODE_COUNT = 3;
+const CHECK_IN_SCALE_COUNT = 3;
+const LEVELS_PER_SCALE = 5;
 const contract = new OpenApiFixtures();
 const MOMENT = '2026-11-19T12:00:00Z';
 const HOURS = 16;
@@ -353,6 +355,39 @@ test('fasting single session confirms the actual date range and switches from in
     await expect(hero.getByRole('button', { name: 'Завершить голодание' })).toContainText('Завершить');
     await hero.getByRole('button', { name: 'Завершить голодание' }).click();
     await expect(page.locator('fd-fasting-end-confirm-dialog').getByRole('button', { name: 'Завершить голодание' })).toBeVisible();
+});
+
+test('fasting check-in shows all three scales and keeps saving reachable on small screens', async ({ page }) => {
+    const active = session('fasting-check-in', '2026-11-19T00:20:00Z', null);
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(active))),
+    );
+    await page.goto('/fasting');
+    const dialog = page.locator('fd-fasting-check-in-dialog');
+    const ratings = dialog.getByRole('radiogroup');
+    const save = dialog.getByRole('button', { name: 'Сохранить отметку' });
+    for (const viewport of [DESKTOP, PHONE, { width: 320, height: 740 }]) {
+        await page.setViewportSize(viewport);
+        await page.getByRole('button', { name: 'Отметить самочувствие' }).click();
+        await expect(ratings).toHaveCount(CHECK_IN_SCALE_COUNT);
+        for (const group of await ratings.all()) {
+            const choices = group.getByRole('radio');
+            await expect(choices).toHaveCount(LEVELS_PER_SCALE);
+            await expect(choices.last()).toBeInViewport({ ratio: 1 });
+        }
+        await expect(save).toBeInViewport({ ratio: 1 });
+        if (viewport.width >= PHONE.width) {
+            await expect(dialog.getByRole('textbox')).toBeInViewport({ ratio: 1 });
+        }
+        const hunger = ratings.first().getByRole('radio');
+        await hunger.last().click();
+        await hunger.last().press('ArrowLeft');
+        await expect(dialog.getByText('Сильный голод', { exact: true })).toBeVisible();
+        await dialog.getByRole('textbox').fill('После прогулки');
+        await expect(save).toBeInViewport({ ratio: 1 });
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+    }
 });
 
 test('fasting push link opens check-in once after the session arrives', async ({ page }) => {

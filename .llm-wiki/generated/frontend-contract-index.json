@@ -7,7 +7,7 @@
     "outputs": 749,
     "apiCalls": 363,
     "templatesWithTranslations": 479,
-    "translationKeys": 2717,
+    "translationKeys": 2712,
     "consumerEdges": 1777,
     "consumedComponents": 453,
     "unconsumedComponents": 200
@@ -30748,13 +30748,9 @@
       "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-card/fasting-check-in-card.html",
       "keys": [
-        "FASTING.CHECK_IN.ENERGY",
-        "FASTING.CHECK_IN.HUNGER",
-        "FASTING.CHECK_IN.MOOD",
         "FASTING.CHECK_IN.NOTES",
         "FASTING.CHECK_IN.NOTES_PLACEHOLDER",
         "FASTING.CHECK_IN.NO_SYMPTOMS_TITLE",
-        "FASTING.CHECK_IN.SYMPTOMS_QUESTION",
         "FASTING.CHECK_IN.SYMPTOMS_TITLE"
       ]
     },
@@ -30770,7 +30766,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-dialog/fasting-check-in-dialog.html",
       "keys": [
         "DISABLED_HINTS.FASTING_BUSY",
-        "FASTING.CHECK_IN.DIALOG_SUBTITLE",
         "FASTING.CHECK_IN.SAVE",
         "FASTING.CHECK_IN.TITLE"
       ]
@@ -47436,8 +47431,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-dialog/fasting-check-in-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "size",
-        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -47734,7 +47729,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/emoji-picker/fd-ui-emoji-picker.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-card/fasting-check-in-card.html",
-      "occurrences": 3,
+      "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
         "fullWidth",
@@ -55422,6 +55417,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-card/fasting-check-in-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "autosize",
         "id",
         "label",
         "maxLength",

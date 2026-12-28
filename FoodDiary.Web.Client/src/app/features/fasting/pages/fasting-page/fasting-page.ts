@@ -317,7 +317,7 @@ export class FastingPageComponent {
             FastingCheckInDialogComponent,
             {
                 preset: 'detail',
-                size: 'lg',
+                size: 'md',
                 providers: [{ provide: FastingFacade, useValue: this.facade }],
             },
         );

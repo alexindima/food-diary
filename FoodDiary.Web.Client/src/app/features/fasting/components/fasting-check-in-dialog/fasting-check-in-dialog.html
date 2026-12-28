@@ -1,19 +1,19 @@
-<fd-ui-dialog-shell size="lg" [title]="'FASTING.CHECK_IN.TITLE' | translate" [subtitle]="'FASTING.CHECK_IN.DIALOG_SUBTITLE' | translate">
-    <div class="fasting-check-in-dialog__body">
-        <fd-fasting-check-in-card
-            [isSaving]="isSaving()"
-            [isEnding]="isEnding()"
-            [isUpdatingCycle]="isUpdatingCycle()"
-            [hungerLevel]="hungerLevel"
-            [energyLevel]="energyLevel"
-            [moodLevel]="moodLevel"
-            [selectedSymptoms]="selectedSymptoms"
-            [notes]="notes"
-        />
-    </div>
+<fd-ui-dialog-shell size="md" bodyScrollInset="edge" [title]="'FASTING.CHECK_IN.TITLE' | translate">
+    <fd-fasting-check-in-card
+        [isSaving]="isSaving()"
+        [isEnding]="isEnding()"
+        [isUpdatingCycle]="isUpdatingCycle()"
+        [hungerLevel]="hungerLevel"
+        [energyLevel]="energyLevel"
+        [moodLevel]="moodLevel"
+        [selectedSymptoms]="selectedSymptoms"
+        [notes]="notes"
+    />
 
     <div fdUiDialogFooter class="fasting-check-in-dialog__footer fd-ui-actions fd-ui-actions--end">
-        <fd-ui-form-error class="fasting-check-in-dialog__error" [error]="saveError()" />
+        @if (saveError(); as error) {
+            <fd-ui-form-error class="fasting-check-in-dialog__error" [error]="error" />
+        }
         <fd-ui-button
             [loading]="isSaving()"
             [disabled]="saveDisabled()"
