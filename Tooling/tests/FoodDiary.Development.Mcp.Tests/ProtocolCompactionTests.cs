@@ -185,7 +185,9 @@ public sealed class ProtocolCompactionTests {
             () => Assert.Equal([declaration, sibling], compact.Links),
             () => Assert.True(compact.Truncated),
             () => Assert.Equal(1, compact.CompactOmittedLinks),
+            () => Assert.Equal(["compact"], compact.TruncationReasons),
             () => Assert.Null(contracts.CompactOmittedLinks),
+            () => Assert.Null(contracts.TruncationReasons),
             () => Assert.Contains(context.ToCompact().RetrievalWarnings,
                 text => text.Contains("includeDetailedContext", StringComparison.Ordinal)),
             () => Assert.Equal(3, compact.MatchingContracts),
@@ -218,11 +220,16 @@ public sealed class ProtocolCompactionTests {
         ModuleContractLink declaration = new("RecentItems", "IRecentItemUsageRecorder", path, ["CreateMeal.cs"], []);
         ModuleContractLink other = new("Products", "IProductReader", "Modules/Products/Contracts/IProductReader.cs", [path], []);
         ModuleContractScope contracts = new(Ready: true, [declaration, other], Truncated: true, AmbiguousContracts: 0,
-            MatchingContracts: 3) { AdditionalContractSymbols = ["IRecipeReader"] };
+            MatchingContracts: 3) {
+            AdditionalContractSymbols = ["IRecipeReader"],
+            TruncationReasons = ["links"],
+        };
         DevelopmentContext detailed = CreateNavigation(path, contracts);
         DevelopmentContext compact = detailed.ToCompact();
         Assert.Multiple(
             () => Assert.Equal(1, compact.ModuleContracts!.CompactOmittedLinks),
+            () => Assert.Equal(["links", "compact"], compact.ModuleContracts!.TruncationReasons),
+            () => Assert.Equal(["links"], detailed.ModuleContracts!.TruncationReasons),
             () => Assert.Equal(["IRecipeReader"], compact.ModuleContracts!.AdditionalContractSymbols),
             () => Assert.Contains(compact.RetrievalWarnings, text => text.Contains("includeDetailedContext", StringComparison.Ordinal)),
             () => Assert.Contains(compact.RetrievalWarnings, text => text.Contains("additionalContractSymbols", StringComparison.Ordinal)),

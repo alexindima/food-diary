@@ -132,8 +132,12 @@ public sealed record DevelopmentContext(
                 ranked.QueryTerms.Contains(link.Symbol, StringComparer.OrdinalIgnoreCase) ||
                 ExpandedScopePaths.Contains(link.DeclarationPath, StringComparer.OrdinalIgnoreCase))];
         }
-        return focused.Length > 0 && focused.Length < contracts.Links.Count
-            ? contracts with { Links = focused, Truncated = true, CompactOmittedLinks = contracts.Links.Count - focused.Length }
-            : contracts;
+        if (focused.Length == 0 || focused.Length == contracts.Links.Count) { return contracts; }
+        return contracts with {
+            Links = focused,
+            Truncated = true,
+            CompactOmittedLinks = contracts.Links.Count - focused.Length,
+            TruncationReasons = [.. contracts.TruncationReasons ?? [], "compact"],
+        };
     }
 }

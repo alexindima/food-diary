@@ -132,7 +132,9 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             () => Assert.Equal([sources[0]], anchored),
             () => Assert.Equal(sources[8], Assert.Single(result.Links).ConsumerPaths[0]),
             () => Assert.False(result.Truncated),
+            () => Assert.Null(result.TruncationReasons),
             () => Assert.True(bounded.Truncated),
+            () => Assert.Equal(["seeds"], bounded.TruncationReasons),
             () => Assert.Null(bounded.AdditionalContractSymbols));
     }
 
@@ -163,6 +165,39 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             () => Assert.Equal(["IActivityReader04", "IActivityReader05", "IActivityReader06", "IActivityReader07",
                 "IActivityReader08", "IActivityReader09"], result.AdditionalContractSymbols),
             () => Assert.Null(result.CompactOmittedLinks));
+    }
+
+    [Fact]
+    public async Task ReadAsync_LaterCallerKeepsItsSpecificOperationBeforeAnIncidentalHighFanOutPort() {
+        const string first = "Modules/Products/Application/GetProductsQueryHandler.cs";
+        const string second = "Modules/Statistics/Application/GetStatisticsSummaryQueryHandler.cs";
+        const string shared = "ICurrentUserAccessService";
+        const string access = "Modules/Users/Access.Contracts/ICurrentUserAccessService.cs";
+        const string specific = "ReadHydrationTimeBandsQuery";
+        const string query = "Modules/Hydration/Contracts/ReadHydrationTimeBandsQuery.cs";
+        AddEdge(first, shared, [access]);
+        AddEdge(second, shared, [access]);
+        AddEdge(second, specific, [query]);
+        AddEdge("Modules/Hydration/Application/ReadHydrationTimeBandsQueryHandler.cs", specific, [query]);
+        for (int i = 0; i < 6; i++) {
+            string symbol = FormattableString.Invariant($"IProductReader{i}");
+            AddEdge(first, symbol, [$"Modules/Catalog/Contracts/{symbol}.cs"]);
+            AddEdge(FormattableString.Invariant($"Modules/Other{i}/Application/Reader.cs"), shared, [access]);
+        }
+
+        ModuleContractScope broad = await _reader.ReadAsync([first, second], "current", CancellationToken.None);
+        var named = new SqliteModuleContractReader(_root, queryTerms: ["icurrentuseraccessservice"]);
+        ModuleContractScope requested = await named.ReadAsync([first, second], "current", CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.Equal(6, broad.Links.Count),
+            () => Assert.Equal(8, broad.MatchingContracts),
+            () => Assert.Equal(specific, broad.Links[1].Symbol),
+            () => Assert.Equal([second], broad.Links[1].ConsumerPaths),
+            () => Assert.Contains(shared, broad.AdditionalContractSymbols!, StringComparer.Ordinal),
+            () => Assert.Equal(["links"], broad.TruncationReasons),
+            () => Assert.Equal(shared, requested.Links[0].Symbol),
+            () => Assert.Equal(["consumers", "links"], requested.TruncationReasons));
     }
 
     [Fact]
@@ -340,6 +375,7 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             () => Assert.Equal(14, link.ConsumerCount),
             () => Assert.Equal(2, link.ConsumerAreaCount),
             () => Assert.Equal(13, link.TestCount),
+            () => Assert.Equal(["consumers", "tests"], result.TruncationReasons),
             () => Assert.Equal(Update, link.ConsumerPaths[0]),
             () => Assert.Equal(2, link.TestPaths.Count),
             () => Assert.Contains(Test, link.TestPaths, StringComparer.Ordinal));
@@ -422,6 +458,32 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Equal(4, link.ConsumerPaths.Count);
         Assert.Equal(6, link.HandlerTestCount);
         Assert.Equal(2, link.HandlerTestPaths!.Count);
+        Assert.Equal(["consumers", "handler-tests"], result.TruncationReasons);
+    }
+
+    [Fact]
+    public async Task ReadAsync_MessageTestSamplesCoverCallerAndOwnerWithoutMergingTheirCounts() {
+        const string query = "ReadUsageQuery";
+        const string definition = "Modules/RecentItems/Contracts/ReadUsageQuery.cs";
+        string[] handlers = ["GetProductsQueryHandler", "GetMealsQueryHandler", "ReadUsageQueryHandler"];
+        string[] modules = ["Products", "Meals", "RecentItems"];
+        string[] paths = [.. handlers.Select((handler, i) => $"Modules/{modules[i]}/Application/{handler}.cs")];
+        for (int i = 0; i < handlers.Length; i++) {
+            AddEdge(paths[i], query, [definition]);
+            AddEdge($"Modules/{modules[i]}/tests/Direct.cs", query, [definition], isTest: true);
+            AddEdge($"Modules/{modules[i]}/tests/Handler.cs", handlers[i], [paths[i]], isTest: true);
+        }
+
+        ModuleContractScope result = await _reader.ReadAsync([paths[0]], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.Equal(["Products", "Meals"], link.ConsumerAreas),
+            () => Assert.Equal([paths[2]], link.OwnerReferencePaths),
+            () => Assert.Equal(3, link.TestCount),
+            () => Assert.Equal(3, link.HandlerTestCount),
+            () => Assert.Equal(["Modules/Products/tests/Direct.cs", "Modules/RecentItems/tests/Direct.cs"], link.TestPaths),
+            () => Assert.Equal(["Modules/Products/tests/Handler.cs", "Modules/RecentItems/tests/Handler.cs"], link.HandlerTestPaths),
+            () => Assert.Equal(["handler-tests", "tests"], result.TruncationReasons));
     }
 
     [Fact]
@@ -618,6 +680,7 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
             ModuleContractScope crowded = await _reader.ReadAsync(seeds, "current", CancellationToken.None);
             Assert.Multiple(
                 () => Assert.True(crowded.Truncated),
+                () => Assert.Equal(["generated-clients"], crowded.TruncationReasons),
                 () => Assert.Equal(4, crowded.GeneratedClientReferences!.Count),
                 () => Assert.Equal(caller, crowded.GeneratedClientReferences![0].ConsumerPath));
         }
@@ -955,6 +1018,28 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
     }
 
     [Fact]
+    public async Task ReadAsync_ReportsBridgeAndOwnerBudgetsEvenWhenTheOnlyContractFits() {
+        AddImplementationGraph();
+        for (int i = 0; i < 6; i++) {
+            string symbol = FormattableString.Invariant($"IZCleanup{i}");
+            string port = $"Modules/Users/Application.Abstractions/{symbol}.cs";
+            AddEdge(CleanupHandler, symbol, [port]);
+            AddEdge(CleanupImplementation, symbol, [port]);
+            Execute("INSERT INTO typed_edges VALUES (1,'type-inheritance',$value,10)", symbol);
+            AddEdge(FormattableString.Invariant($"Modules/Users/Application/Caller{i}.cs"), "IUserDataParticipant", [Participant]);
+        }
+
+        ModuleContractScope result = await _reader.ReadAsync([CleanupHandler], "current", CancellationToken.None);
+        ModuleContractLink link = Assert.Single(result.Links);
+        Assert.Multiple(
+            () => Assert.True(result.Truncated),
+            () => Assert.Equal(["bridges", "owner-references"], result.TruncationReasons),
+            () => Assert.Equal(1, result.MatchingContracts),
+            () => Assert.Equal(4, link.OwnerReferencePaths!.Count),
+            () => Assert.Equal(7, link.OwnerReferenceCount));
+    }
+
+    [Fact]
     public async Task ReadAsync_BoundsImplementationAndTransactionEvidenceWithoutLosingCounts() {
         AddImplementationGraph();
         for (int i = 0; i < 8; ++i) {
@@ -972,6 +1057,7 @@ public sealed class SqliteModuleContractReaderTests : IDisposable {
         Assert.Multiple(
             () => Assert.True(result.Truncated),
             () => Assert.Equal(9, link.ImplementationCount),
+            () => Assert.Equal(["consumers", "implementations", "transaction-calls"], result.TruncationReasons),
             () => Assert.Equal(4, link.ImplementationPaths!.Count),
             () => Assert.Equal(6, result.TransactionCalls!.Count));
     }

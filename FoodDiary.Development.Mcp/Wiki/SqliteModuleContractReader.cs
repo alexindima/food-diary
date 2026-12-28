@@ -138,7 +138,10 @@ internal sealed class SqliteModuleContractReader(
 
     private async Task<ModuleContractScope> ReadLinksAsync(
         SqliteCommand command, string[] paths, CancellationToken cancellationToken) {
-        bool truncated = paths.Length > SeedLimit;
+        // Distinguish missing contracts from partial evidence within a link.
+        // Only fixed categories are exposed, at most once per response.
+        SortedSet<string> limits = [with(StringComparer.Ordinal)];
+        if (paths.Length > SeedLimit) { limits.Add("seeds"); }
         string[] seeds = [.. paths.Take(SeedLimit)];
         command.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'module_contract_edges';";
         if (await command.ExecuteScalarAsync(cancellationToken) is null) {
@@ -179,7 +182,7 @@ internal sealed class SqliteModuleContractReader(
                     !string.Equals(path, c.Implementations.Min, StringComparison.Ordinal)), c.Symbol, c.Declaration, c.Implementations.Min!))
                 .OrderBy(b => Array.IndexOf(seeds, b.SourcePath)).ThenBy(b => b.ServiceSymbol, StringComparer.Ordinal)
                 .Take(LinkLimit + 1)];
-            truncated |= bridges.Length > LinkLimit;
+            if (bridges.Length > LinkLimit) { limits.Add("bridges"); }
             if (bridges.Length > 0) {
                 Dictionary<string, Candidate> indirect = [with(StringComparer.Ordinal)];
                 string[] implementations = [.. bridges.Take(LinkLimit).Select(b => b.ImplementationPath).Distinct(StringComparer.Ordinal)];
@@ -203,7 +206,7 @@ internal sealed class SqliteModuleContractReader(
         static bool DirectOperation(Candidate c, string seed) =>
             c.IsOperation && !c.Shared && c.Via is null && (c.Consumers.ContainsKey(seed) || c.OwnerReferences.Contains(seed));
         bool NamedAnchor(Candidate c) => c.NamedReference ||
-            (c.IsIdentifier && queryTerms?.Contains(c.Symbol, StringComparer.OrdinalIgnoreCase) is true);
+            ((c.IsIdentifier || c.IsOperation) && queryTerms?.Contains(c.Symbol, StringComparer.OrdinalIgnoreCase) is true);
         bool IncidentalIdentifier(Candidate c) => c.IsIdentifier && !NamedAnchor(c) &&
             !seeds.Contains(c.Declaration, StringComparer.Ordinal) &&
             c.Consumers.Values.Distinct(StringComparer.Ordinal).Skip(ConsumerLimit).Any();
@@ -228,14 +231,19 @@ internal sealed class SqliteModuleContractReader(
             .ThenBy(c => c.Via is not null)
             .ThenBy(c => c.Consumers.Count)
             .ThenBy(c => c.Symbol, StringComparer.Ordinal)];
-        truncated |= matches.Length > LinkLimit;
+        if (matches.Length > LinkLimit) { limits.Add("links"); }
         if (matches.Length > LinkLimit && broadSearch) {
             // A shared port can be the first match for several handlers. Pick
             // a different operation for each caller before filling spare slots.
             List<Candidate> priority = [.. matches.Where(c =>
                 seeds.Contains(c.Declaration, StringComparer.Ordinal) || NamedAnchor(c))];
             foreach (string seed in seeds) {
-                if (matches.FirstOrDefault(c => DirectOperation(c, seed) && !priority.Contains(c)) is { } next) {
+                // A common access port may rank early because a previous seed
+                // also calls it. Prefer the current caller's specific operation
+                // when its consumers fit in the sample. Keep shared ports as fallback.
+                Candidate? next = matches.Where(c => DirectOperation(c, seed) && !priority.Contains(c))
+                    .OrderBy(c => c.Consumers.Count > ConsumerLimit).FirstOrDefault();
+                if (next is not null) {
                     priority.Add(next);
                 }
             }
@@ -262,16 +270,24 @@ internal sealed class SqliteModuleContractReader(
             string[] handlerTests = await ReadHandlerTestsAsync(command,
                 candidate.Consumers.Keys.Concat(candidate.OwnerReferences).Concat(candidate.Origins).Distinct(StringComparer.Ordinal),
                 candidate.Tests, seeds, seedTests, cancellationToken);
-            string[] tests = SampleTests(candidate.Tests, areas, focused ? FocusedPathLimit : TestLimit, seedTests, sampledTests);
+            // Keep the foreign caller and the owning handler represented in
+            // the two test slots. Owner paths never enter consumer counts.
+            string[] testAreas = candidate.OwnerReferences.Count > 0
+                ? [.. areas.Take(1), candidate.Owner!, .. areas.Skip(1)]
+                : areas;
+            string[] tests = SampleTests(candidate.Tests, testAreas, focused ? FocusedPathLimit : TestLimit, seedTests, sampledTests);
             int handlerTestLimit = focused
                 ? Math.Min(FocusedPathLimit, FocusedPathLimit + TestLimit - tests.Length)
                 : TestLimit;
-            truncated |= candidate.Implementations.Count > limit || candidate.Consumers.Count > limit ||
-                candidate.OwnerReferences.Count > limit || candidate.Tests.Count > tests.Length || handlerTests.Length > handlerTestLimit;
+            if (candidate.Implementations.Count > limit) { limits.Add("implementations"); }
+            if (candidate.Consumers.Count > limit) { limits.Add("consumers"); }
+            if (candidate.OwnerReferences.Count > limit) { limits.Add("owner-references"); }
+            if (candidate.Tests.Count > tests.Length) { limits.Add("tests"); }
+            if (handlerTests.Length > handlerTestLimit) { limits.Add("handler-tests"); }
             links.Add(new ModuleContractLink(candidate.Shared ? "Shared" : candidate.Owner!, candidate.Symbol,
                 candidate.Declaration, consumers, tests, candidate.Consumers.Count,
                 allAreas.Length, candidate.Tests.Count,
-                SampleTests(handlerTests, areas, handlerTestLimit, seedTests, sampledTests), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
+                SampleTests(handlerTests, testAreas, handlerTestLimit, seedTests, sampledTests), handlerTests.Length, [.. allAreas.Take(AreaLimit)],
                 hasTypes ? SampleImplementations(candidate, seeds, limit) : null, candidate.Implementations.Count, candidate.Via,
                 candidate.OwnerReferences.Count > 0
                     ? [.. seeds.Where(candidate.OwnerReferences.Contains).Union(candidate.OwnerReferences, StringComparer.Ordinal).Take(limit)]
@@ -280,20 +296,23 @@ internal sealed class SqliteModuleContractReader(
         ModuleTransactionCall[]? calls = null;
         if (hasTypes && links.Count != 0) {
             calls = await ReadTransactionsAsync(command, seeds, links, cancellationToken);
-            truncated |= calls.Length > LinkLimit;
-            if (calls.Length > LinkLimit) { calls = calls[..LinkLimit]; }
+            if (calls.Length > LinkLimit) {
+                limits.Add("transaction-calls");
+                calls = calls[..LinkLimit];
+            }
         }
         GeneratedClientReference[]? clients = hasTypes
             ? await ReadGeneratedClientsAsync(command, candidates.Values, seeds, cancellationToken)
             : null;
         if (clients is { Length: > ConsumerLimit }) {
-            truncated = true;
+            limits.Add("generated-clients");
             clients = clients[..ConsumerLimit];
         }
-        return new ModuleContractScope(Ready: true, links, truncated,
+        return new ModuleContractScope(Ready: true, links, Truncated: limits.Count > 0,
             candidates.Values.Count(c => c.Conflicting), MatchingContracts: matches.Length, TransactionCalls: calls,
             GeneratedClientReferences: clients) {
             AdditionalContractSymbols = additionalSymbols.Length > 0 ? additionalSymbols : null,
+            TruncationReasons = limits.Count > 0 ? [.. limits] : null,
         };
     }
 
