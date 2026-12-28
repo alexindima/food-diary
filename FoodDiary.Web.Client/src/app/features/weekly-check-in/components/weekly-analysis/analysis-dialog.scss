@@ -2,9 +2,20 @@
 
 .reader {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
     gap: var(--fd-space-lg);
     align-items: start;
+}
+h3 {
+    margin: 0;
+}
+.reader .history {
+    position: sticky;
+    top: 0;
+    max-height: 56dvh;
+    overflow-y: auto;
+    padding-inline: var(--fd-space-xs);
+    padding-block: var(--fd-space-xs);
 }
 .article {
     min-width: 0;
@@ -15,7 +26,7 @@
 @media #{variables.$media-tablet} {
     .reader {
         grid-template-columns: minmax(0, 1fr);
-        fd-analysis-history {
+        .history {
             display: none;
         }
     }

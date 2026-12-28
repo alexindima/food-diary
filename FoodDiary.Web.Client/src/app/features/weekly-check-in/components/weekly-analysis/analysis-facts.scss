@@ -1,13 +1,84 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-md);
+
+    @media print {
+        break-inside: avoid;
+        gap: var(--fd-space-xs);
+    }
+}
+
+h3 {
+    margin: 0;
+}
+
+fd-ui-icon,
+summary {
+    color: var(--fd-color-primary);
+}
+
 summary {
     font-weight: var(--fd-font-weight-semibold);
-    color: var(--fd-color-primary);
     cursor: pointer;
-    padding-block: var(--fd-space-xs);
 }
-p {
+
+p,
+.line {
     color: var(--fd-color-text-muted);
 }
+
+p {
+    margin: var(--fd-space-xs) 0 0;
+}
+
+.line {
+    font-variant-numeric: tabular-nums;
+
+    strong {
+        color: var(--fd-color-text-strong);
+    }
+}
+
 .fact {
-    padding-block: var(--fd-space-sm);
-    border-top: var(--fd-border-muted);
+    --metric: var(--fd-color-primary);
+    break-inside: avoid;
+}
+[data-metric='protein_g'] {
+    --metric: var(--fd-color-teal-500);
+}
+[data-metric='fat_g'] {
+    --metric: var(--fd-color-orange-500);
+}
+[data-metric='carbs_g'] {
+    --metric: var(--fd-color-sky-500);
+}
+[data-metric='fiber_g'] {
+    --metric: var(--fd-color-purple-500);
+}
+
+.bar {
+    position: relative;
+    background: var(--fd-bg-muted-tint-strong);
+    border-radius: var(--fd-radius-pill);
+    height: var(--fd-space-xs);
+
+    span {
+        display: block;
+        background: var(--metric);
+        height: 100%;
+        border-radius: inherit;
+    }
+
+    i {
+        position: absolute;
+        inset-block: calc(-1 * var(--fd-space-xxs));
+        border-inline-start: var(--fd-border-width-strong) solid var(--fd-color-text-muted);
+        transform: translateX(-50%);
+    }
+}
+
+@media print {
+    details {
+        display: none;
+    }
 }

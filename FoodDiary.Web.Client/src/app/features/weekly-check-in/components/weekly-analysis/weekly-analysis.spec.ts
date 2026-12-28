@@ -3,11 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, type ParamMap, provideRouter, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
+import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import { type CalendarDate, calendarDate } from '../../../../shared/models/semantics/date-value';
 import { analysisHistoryFromSdk, analysisReportFromSdk } from '../../api/weekly-analysis.mapper';
 import { WeeklyAnalysisService } from '../../api/weekly-analysis.service';
@@ -156,6 +158,151 @@ describe('Weekly report links', () => {
         expect(api.markViewed).toHaveBeenCalledExactlyOnceWith(next);
     });
 });
+function renderedElement(parent: ParentNode, selector: string): HTMLElement {
+    const element = parent.querySelector(selector);
+    if (!(element instanceof HTMLElement)) {
+        throw new Error(`Missing ${selector}`);
+    }
+    return element;
+}
+
+describe('Weekly diet quality', () => {
+    it('leads with meal ideas, distinguishes new ingredients and shows coverage and units for each nutrient', async () => {
+        const { api, host, fixture } = setup();
+        const translations = TestBed.inject(TranslateService);
+        translations.setTranslation('en', {
+            WEEKLY_CHECK_IN: { ANALYSIS: { NUTRIENTS: { DAYS: '{{count}} of {{total}} days', MG: 'mg', MCG: 'mcg' } } },
+        });
+        translations.use('en');
+        api.report.mockReturnValue(
+            of<AnalysisReport>({
+                ...report,
+                quality: {
+                    ideas: [
+                        {
+                            title: 'Add vegetables to noodles',
+                            description: 'Try these with dinner.',
+                            suggestedFoods: ['Peppers', 'Broccoli'],
+                        },
+                    ],
+                    nutrients: [
+                        { metric: 'vitamin_b12_ug', days: 5, average: 1.56, reference: 2.4 },
+                        { metric: 'sodium_mg', days: 4, average: 2100, reference: 2300 },
+                    ],
+                },
+            }),
+        );
+        await fixture.whenStable();
+        expect(renderedElement(host, '.insight__idea').textContent).toContain('Add vegetables to noodles');
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        const reader = renderedElement(document, 'fd-analysis-report');
+        const first = renderedElement(reader, 'fd-analysis-advice section');
+        expect(first.dataset['kind']).toBe('QUALITY');
+        expect(first.textContent).toContain('ANALYSIS.ADDITIONS');
+        expect(first.textContent).toContain('Peppers, Broccoli');
+        expect(first.textContent).not.toContain('ANALYSIS.FOODS');
+        expect(renderedElement(reader, '[data-kind="RECOMMENDATIONS"]').textContent).toContain('ANALYSIS.FOODS');
+        const b12 = renderedElement(reader, '[data-nutrient="vitamin_b12_ug"]');
+        expect(b12.textContent).toContain('5 of 5 days');
+        expect(b12.textContent).toMatch(/1\.56\s+mcg/u);
+        expect(b12.textContent).toContain('NUTRIENTS.REFERENCE');
+        const sodium = renderedElement(reader, '[data-nutrient="sodium_mg"]');
+        expect(sodium.textContent).toContain('4 of 5 days');
+        expect(sodium.textContent).toContain('NUTRIENTS.LIMIT');
+        expect(sodium.textContent).toContain('mg');
+    });
+
+    it('explains missing nutrient coverage without inventing zeroes or changing legacy reviews', async () => {
+        const { api, fixture, host } = setup();
+        api.report.mockReturnValue(of({ ...report, quality: { ideas: [], nutrients: [] } }));
+        await fixture.whenStable();
+        expect(host.textContent).toContain('One focus');
+        clickButton(host, '.insight__read button');
+        await fixture.whenStable();
+        const reader = renderedElement(document, 'fd-analysis-report');
+        expect(reader.textContent).toContain('NUTRIENTS.EMPTY');
+        expect(reader.querySelector('[data-nutrient]')).toBeNull();
+        expect(reader.querySelector('[data-kind="QUALITY"]')).toBeNull();
+        api.report.mockReturnValue(of(report));
+        TestBed.inject(WeeklyAnalysisFacade).details.reload();
+        await fixture.whenStable();
+        expect(reader.querySelector('fd-analysis-nutrients section')).toBeNull();
+        expect(reader.textContent).toContain('One focus');
+    });
+});
+
+it('shows the diary meal first and compares local measurements in profile units', async () => {
+    const { api, host, fixture } = setup();
+    const weight = {
+        latestValue: 74,
+        latestDate: calendarDate('2026-03-22'),
+        samples: 5,
+        firstWeekStart: calendarDate('2026-02-24'),
+        lastWeekStart: calendarDate('2026-03-17'),
+        firstWeekAverage: 75,
+        lastWeekAverage: 74.25,
+        firstWeekSamples: 2,
+        lastWeekSamples: 3,
+        change: -0.75,
+        target: 70,
+    };
+    const bodyTrend = { localStart: calendarDate('2026-02-24'), localEnd: calendarDate('2026-03-23'), weight, waist: null };
+    api.report.mockReturnValue(
+        of<AnalysisReport>({
+            ...report,
+            diaryChanged: false,
+            bodyTrend,
+            strengths: [{ title: 'Daily goal' }],
+            recommendations: [],
+            focus: { title: 'Repeat breakfast', suggestedFoods: ['Yogurt', 'Berries'] },
+        }),
+    );
+    await fixture.whenStable();
+    clickButton(host, '.insight__read button');
+    await fixture.whenStable();
+    const reader = renderedElement(document, 'fd-analysis-report');
+    expect(reader.querySelector('fd-analysis-advice section')?.textContent).toContain('Yogurt, Berries');
+    expect(reader.querySelector('footer')?.textContent).toContain('ANALYSIS.DISCLAIMER');
+    const body = renderedElement(reader, 'fd-analysis-body-trend');
+    expect(body.textContent).toContain('BODY_NEARER');
+    expect(body.textContent).toContain('GENERAL.UNITS.KG');
+    expect(body.querySelector('[data-measurement="WAIST"]')).toBeNull();
+    TestBed.inject(MeasurementSystemService).setSystem('imperial');
+    await fixture.whenStable();
+    expect(body.textContent).toContain('GENERAL.UNITS.LB');
+    expect(body.textContent).toContain('163');
+    api.report.mockReturnValue(
+        of<AnalysisReport>({
+            ...report,
+            bodyTrend: {
+                ...bodyTrend,
+                weight: null,
+                waist: {
+                    ...weight,
+                    samples: 1,
+                    firstWeekStart: weight.lastWeekStart,
+                    firstWeekSamples: 1,
+                    lastWeekSamples: 1,
+                    change: null,
+                    target: null,
+                },
+            },
+        }),
+    );
+    TestBed.inject(WeeklyAnalysisFacade).details.reload();
+    await fixture.whenStable();
+    const refreshed = renderedElement(reader, 'fd-analysis-body-trend');
+    expect(refreshed.textContent).toContain('BODY_SPARSE');
+    expect(refreshed.textContent).toContain('GENERAL.UNITS.IN');
+    expect(refreshed.querySelector('.comparison')).toBeNull();
+    expect(refreshed.querySelector('[data-measurement="WEIGHT"]')).toBeNull();
+    api.report.mockReturnValue(of(report));
+    TestBed.inject(WeeklyAnalysisFacade).details.reload();
+    await fixture.whenStable();
+    expect(reader.querySelector('fd-analysis-body-trend')).toBeNull();
+});
+
 describe('Weekly analysis', () => {
     it('updates a waiting review on return without changing the selected date', async () => {
         const { api, fixture, host } = setup(analysisHistoryFromSdk({ selected: { ...period, status: 'pending' }, weeks: [] }));

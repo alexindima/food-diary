@@ -1,6 +1,11 @@
 <fd-ui-dialog [title]="title() | translate" [disableClose]="vm.deleting()">
     <div [class.reader]="reading()">
-        <fd-analysis-history [reportsOnly]="mode() !== 'weeks'" (chooseWeek)="dialog.close($event)" (openReport)="openReport($event)" />
+        <div class="history fd-stack fd-gap-sm">
+            @if (reading()) {
+                <h3 class="fd-ui-section-title fd-row fd-gap-sm fd-align-center">{{ 'WEEKLY_CHECK_IN.ANALYSIS.ARCHIVE' | translate }}</h3>
+            }
+            <fd-analysis-history [reportsOnly]="mode() !== 'weeks'" (chooseWeek)="dialog.close($event)" (openReport)="openReport($event)" />
+        </div>
         @if (reading()) {
             <div class="article">
                 <fd-ui-button
@@ -18,11 +23,27 @@
             </div>
         }
     </div>
-    @if (reading() && vm.reading()) {
+    @if (reading() && vm.reading() && !vm.readingLoading()) {
         <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
             @if (!vm.confirming()) {
-                <fd-ui-button variant="secondary" fill="text" icon="download" (click)="vm.download()">
-                    {{ (mobile() ? 'WEEKLY_CHECK_IN.ANALYSIS.EXPORT_COMPACT' : 'WEEKLY_CHECK_IN.ANALYSIS.EXPORT') | translate }}
+                <fd-ui-button
+                    variant="secondary"
+                    fill="text"
+                    size="sm"
+                    icon="download"
+                    [ariaLabel]="'WEEKLY_CHECK_IN.ANALYSIS.EXPORT' | translate"
+                    (click)="vm.download()"
+                >
+                    {{ 'WEEKLY_CHECK_IN.ANALYSIS.JSON' | translate }}
+                </fd-ui-button>
+                <fd-ui-button
+                    variant="secondary"
+                    size="sm"
+                    icon="picture_as_pdf"
+                    [ariaLabel]="'WEEKLY_CHECK_IN.ANALYSIS.PRINT' | translate"
+                    (click)="print()"
+                >
+                    {{ (mobile() ? 'WEEKLY_CHECK_IN.ANALYSIS.PDF' : 'WEEKLY_CHECK_IN.ANALYSIS.PRINT') | translate }}
                 </fd-ui-button>
             }
             <fd-analysis-removal [compact]="mobile()" />

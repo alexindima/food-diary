@@ -1,0 +1,49 @@
+@let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
+<section class="fd-stack fd-gap-md">
+    <header class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xs">
+        <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-xs">
+            <fd-ui-icon name="timeline" />{{ `${key}BODY_TITLE` | translate }}
+        </h3>
+        <span class="fd-ui-body-sm">{{ range() }}</span>
+    </header>
+    @for (row of rows(); track row.name) {
+        @let unit = row.unit | translate;
+        <div class="measurement fd-stack fd-gap-xs" [attr.data-measurement]="row.name">
+            <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs">
+                <strong
+                    >{{ `WEEKLY_CHECK_IN.${row.name}` | translate }} · {{ row.latest | localizedNumber: language() : 0 : 2 }}&nbsp;{{
+                        unit
+                    }}</strong
+                >
+                <span class="fd-ui-caption">{{ `${key}BODY_LAST` | translate: { date: row.latestLabel } }}</span>
+            </div>
+            @if (row.target !== null) {
+                <span class="fd-ui-body-sm"
+                    >{{ `${key}BODY_GOAL` | translate }} · {{ row.target | localizedNumber: language() : 0 : 2 }}&nbsp;{{ unit }}</span
+                >
+            }
+            @if (row.change !== null) {
+                <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xs">
+                    <span class="fd-ui-body-sm">{{ `${key}BODY_AVERAGES` | translate }}</span>
+                    <strong class="delta fd-ui-body-sm"
+                        >{{ row.change > 0 ? '+' : '' }}{{ row.change | localizedNumber: language() : 0 : 2 }}&nbsp;{{ unit }}</strong
+                    >
+                </div>
+                <div class="comparison">
+                    @for (week of row.weeks; track week.label) {
+                        <div class="fd-stack fd-gap-xxs">
+                            <span class="fd-ui-body-sm">{{ week.label }}</span>
+                            <strong>{{ week.value | localizedNumber: language() : 0 : 2 }}&nbsp;{{ unit }}</strong>
+                            <span class="fd-ui-caption">{{ `${key}BODY_SAMPLE` | translate: { count: week.count } }}</span>
+                        </div>
+                    }
+                    <fd-ui-icon name="arrow_forward" size="sm" />
+                </div>
+            }
+            @if (row.note) {
+                <span class="fd-ui-body-sm">{{ key + row.note | translate }}</span>
+            }
+        </div>
+    }
+    <p class="fd-ui-body-sm">{{ `${key}BODY_SOURCE` | translate }}</p>
+</section>

@@ -92,3 +92,37 @@ body.fd-scroll-lock {
         --fd-page-container-padding: 0 0 var(--fd-space-page-card-gap);
     }
 }
+
+// Keep the weekly report printable across pages, outside its scrolling dialog.
+@media print {
+    html:has(.weekly-print),
+    body:has(.weekly-print) {
+        height: auto;
+        overflow: visible;
+        background: none;
+    }
+
+    body:has(.weekly-print) :has(.weekly-print),
+    body .fd-ui-dialog:has(.weekly-print) {
+        display: contents;
+    }
+
+    body .cdk-overlay-popover:has(.weekly-print) {
+        position: static;
+        height: auto;
+    }
+
+    body:has(.weekly-print) > :not(:has(.weekly-print)),
+    body :has(.weekly-print) > :not(:has(.weekly-print), .weekly-print) {
+        display: none;
+    }
+
+    .weekly-print {
+        print-color-adjust: exact;
+    }
+
+    .weekly-print,
+    .weekly-print * {
+        color: var(--fd-color-gray-900-static);
+    }
+}

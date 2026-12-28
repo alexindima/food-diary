@@ -19,13 +19,18 @@
                 </div>
             </fd-page-skeleton>
         } @else if (vm.report(); as result) {
+            <div role="status" class="insight__flags fd-row fd-wrap fd-gap-sm fd-ui-body-sm">
+                @for (flag of flags(); track flag) {
+                    <span>{{ flag | translate }}</span>
+                }
+            </div>
             <div class="fd-stack fd-gap-xs">
-                <h3 class="insight__lead">{{ lead()?.title || ('WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate) }}</h3>
+                <h3 class="insight__lead">{{ 'WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate }}</h3>
                 <p class="insight__summary">
-                    {{ result.summary || lead()?.description || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
+                    {{ preview() || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
                 </p>
             </div>
-            @if (result.focus; as focus) {
+            @if (vm.previewAdvice(); as focus) {
                 <div class="insight__idea fd-stack fd-gap-xs">
                     <strong class="fd-row fd-align-center fd-gap-xs"
                         ><fd-ui-icon name="lightbulb_outline" />{{ 'WEEKLY_CHECK_IN.ANALYSIS.IDEA' | translate }}</strong

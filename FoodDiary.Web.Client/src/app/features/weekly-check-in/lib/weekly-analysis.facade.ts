@@ -128,16 +128,32 @@ export class WeeklyAnalysisFacade {
     public readonly readingLoading = computed(() => (this.browsing() !== null ? this.archive : this.details).isLoading());
     public readonly confirming = linkedSignal({ source: this.reading, computation: () => false });
     public readonly deleteFailed = linkedSignal({ source: this.reading, computation: () => false });
+    public readonly previewAdvice = computed(() => {
+        const report = this.report();
+        return report?.quality?.ideas[0] ?? report?.focus ?? report?.recommendations.find(item => (item.suggestedFoods?.length ?? 0) > 0);
+    });
     public readonly sections = computed(() => {
         const report = this.reading();
-        return report === null
-            ? []
-            : [
-                  { key: 'STRENGTHS', items: report.strengths },
-                  { key: 'OBSERVATIONS', items: report.observations },
-                  { key: 'RECOMMENDATIONS', items: report.recommendations },
-                  { key: 'FOCUS', items: report.focus === null ? [] : [report.focus] },
-              ].filter(section => section.items.length > 0);
+        if (report === null) {
+            return [];
+        }
+        const sections = [
+            { key: 'STRENGTHS', icon: 'check_circle', items: report.strengths },
+            { key: 'OBSERVATIONS', icon: 'insights', items: report.observations },
+            { key: 'RECOMMENDATIONS', icon: 'lightbulb_outline', items: report.recommendations },
+            { key: 'FOCUS', icon: 'flag', items: report.focus === null ? [] : [report.focus] },
+        ];
+        sections.sort(
+            (left, right) =>
+                Number(Boolean(right.items[0]?.suggestedFoods?.length)) - Number(Boolean(left.items[0]?.suggestedFoods?.length)),
+        );
+        sections.unshift({ key: 'QUALITY', icon: 'restaurant_menu', items: report.quality?.ideas ?? [] });
+        return sections
+            .filter(section => section.items.length > 0)
+            .map(section => ({
+                ...section,
+                foodLabel: section.key === 'QUALITY' ? 'ADDITIONS' : 'FOODS',
+            }));
     });
     public clearLink(): void {
         if (this.linked()) {
@@ -160,7 +176,7 @@ export class WeeklyAnalysisFacade {
 
     public download(): void {
         const report = this.reading();
-        if (report === null) {
+        if (report === null || this.readingLoading()) {
             return;
         }
         const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));

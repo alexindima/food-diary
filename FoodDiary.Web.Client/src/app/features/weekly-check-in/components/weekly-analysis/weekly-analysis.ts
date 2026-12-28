@@ -63,9 +63,21 @@ export class WeeklyAnalysisComponent {
             (this.vm.details.isLoading() && this.vm.report() === null) ||
             (!this.vm.linked() && this.vm.history.isLoading() && this.vm.data() === undefined),
     );
-    protected readonly lead = computed(() => {
+    protected readonly flags = computed(() => {
         const report = this.vm.report();
-        return report?.strengths[0] ?? report?.observations[0];
+        const keys: string[] = [];
+        if (report?.diaryChanged === true) {
+            keys.push('WEEKLY_CHECK_IN.ANALYSIS.CHANGED_SHORT');
+        }
+        if (report?.limited === true) {
+            keys.push('WEEKLY_CHECK_IN.ANALYSIS.LIMITED_SHORT');
+        }
+        return keys;
+    });
+    protected readonly preview = computed(() => {
+        const report = this.vm.report();
+        const first = report?.strengths[0] ?? report?.observations[0];
+        return report?.summary ?? first?.description ?? first?.title;
     });
     protected readonly titleKey = computed(() =>
         this.vm.active()?.trial === true && !this.trialInProgress()

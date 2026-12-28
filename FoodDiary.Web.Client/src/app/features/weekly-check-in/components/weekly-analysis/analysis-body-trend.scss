@@ -1,0 +1,44 @@
+section {
+    color: var(--fd-color-text-muted);
+}
+
+h3,
+p {
+    margin: 0;
+}
+
+h3,
+strong {
+    color: var(--fd-color-text-strong);
+}
+
+header fd-ui-icon {
+    color: var(--fd-color-teal-700);
+}
+
+.measurement {
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-sm);
+    font-variant-numeric: tabular-nums;
+    break-inside: avoid;
+}
+
+.comparison {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--fd-space-xs);
+    align-items: center;
+    fd-ui-icon {
+        grid-area: 1 / 2;
+    }
+
+    > div:last-of-type {
+        text-align: end;
+    }
+}
+
+.delta {
+    border-radius: var(--fd-radius-sm);
+    padding: var(--fd-space-xxs) var(--fd-space-sm);
+    background: var(--fd-bg-muted-tint-strong);
+}

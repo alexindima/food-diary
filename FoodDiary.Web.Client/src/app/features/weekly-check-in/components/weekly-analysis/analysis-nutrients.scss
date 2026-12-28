@@ -1,0 +1,40 @@
+:host:empty {
+    display: none;
+}
+
+section {
+    color: var(--fd-color-text-muted);
+}
+
+h3,
+p,
+dl,
+dd {
+    margin: 0;
+}
+
+h3,
+strong {
+    color: var(--fd-color-text-strong);
+}
+
+fd-ui-icon {
+    color: var(--fd-color-teal-700);
+}
+
+.metric {
+    border-top: var(--fd-border-muted);
+    padding-block: var(--fd-space-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+dd {
+    margin-inline-start: auto;
+    text-align: end;
+}
+
+@media print {
+    section {
+        break-inside: avoid;
+    }
+}

@@ -1,15 +1,29 @@
 @if (vm.reading(); as result) {
-    <article class="fd-stack fd-gap-md">
-        <strong class="dates">
-            {{ result.period.localStart | calendarDate: 'mediumDate' : language() }} –
-            {{ result.period.localEnd | calendarDate: 'mediumDate' : language() }}
-        </strong>
-        <p class="summary" [hidden]="!result.summary">{{ result.summary }}</p>
-        <p [hidden]="!result.limited">{{ 'WEEKLY_CHECK_IN.ANALYSIS.LIMITED' | translate }}</p>
-        <p class="notice" [hidden]="!result.diaryChanged">{{ 'WEEKLY_CHECK_IN.ANALYSIS.CHANGED' | translate }}</p>
+    <article class="weekly-print fd-stack fd-gap-md">
+        <h2 class="print-title">
+            {{ (result.period.trial ? 'WEEKLY_CHECK_IN.ANALYSIS.TRIAL_REPORT' : 'WEEKLY_CHECK_IN.ANALYSIS.READER_TITLE') | translate }}
+        </h2>
+        <header class="overview fd-stack fd-gap-sm">
+            <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-sm">
+                <strong class="dates fd-row fd-align-center fd-gap-xs"><fd-ui-icon name="calendar_month" />{{ dates() }}</strong>
+                <span class="coverage fd-ui-body-sm">{{
+                    'WEEKLY_CHECK_IN.ANALYSIS.LOGGED' | translate: { count: result.loggedDays }
+                }}</span>
+            </div>
+            <p class="summary" [hidden]="!result.summary">{{ result.summary }}</p>
+            <p class="note fd-ui-body-sm" [hidden]="!result.limited">{{ 'WEEKLY_CHECK_IN.ANALYSIS.LIMITED' | translate }}</p>
+            <p class="notice fd-ui-body-sm" [hidden]="!result.diaryChanged">{{ 'WEEKLY_CHECK_IN.ANALYSIS.CHANGED' | translate }}</p>
+        </header>
         <fd-analysis-advice />
+        <footer class="fd-ui-body-sm fd-row fd-gap-sm">
+            <fd-ui-icon name="info_outline" />
+            <span>{{ 'WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER' | translate }}</span>
+        </footer>
+        <fd-analysis-nutrients [report]="result" />
+        @if (result.bodyTrend; as trend) {
+            <fd-analysis-body-trend [trend]="trend" />
+        }
         <fd-analysis-facts [report]="result" />
-        <footer class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.ANALYSIS.DISCLAIMER' | translate }}</footer>
         @if (result.period.trial) {
             <a routerLink="/premium" [hidden]="premium()">{{ 'WEEKLY_CHECK_IN.ANALYSIS.UPGRADE' | translate }}</a>
         } @else if (result.period.localStart !== vm.week()) {

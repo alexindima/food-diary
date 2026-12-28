@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DOCUMENT, effect, inject, model } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FD_UI_DIALOG_DATA, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiDialogRef } from 'fd-ui-kit';
 
@@ -28,6 +28,7 @@ export type AnalysisDialogMode = 'weeks' | 'reader' | 'reports';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnalysisDialogComponent {
+    private readonly document = inject(DOCUMENT);
     private readonly data = inject<{ mode: AnalysisDialogMode }>(FD_UI_DIALOG_DATA);
     protected readonly dialog = inject<FdUiDialogRef<AnalysisDialogComponent, CalendarDate>>(FdUiDialogRef);
     protected readonly vm = inject(WeeklyAnalysisFacade);
@@ -57,6 +58,12 @@ export class AnalysisDialogComponent {
                 this.dialog.close();
             }
         });
+    }
+
+    protected print(): void {
+        if (this.vm.reading() !== null && !this.vm.readingLoading()) {
+            this.document.defaultView?.print();
+        }
     }
 
     protected openReport(entry: AnalysisPeriod): void {

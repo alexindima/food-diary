@@ -1,18 +1,27 @@
 @let key = 'WEEKLY_CHECK_IN.ANALYSIS.';
 @for (section of vm.sections(); track section.key) {
-    <section [class.notice]="section.key === 'FOCUS'">
-        <h3 class="fd-ui-section-title">{{ key + section.key | translate }}</h3>
+    <section [attr.data-kind]="section.key">
+        <h3 class="fd-ui-section-title fd-row fd-align-center fd-gap-sm">
+            <span class="icon"><fd-ui-icon [name]="section.icon" /></span>
+            {{ key + section.key | translate }}
+        </h3>
+        <p class="fd-ui-body-sm" [hidden]="section.key !== 'QUALITY'">{{ `${key}PREFERENCES` | translate }}</p>
         @for (item of section.items; track $index) {
-            <div>
+            <div class="item fd-stack fd-gap-xxs">
                 <strong>{{ item.title }}</strong>
                 @if (item.description) {
                     <p>{{ item.description }}</p>
                 }
                 @if (item.suggestedFoods?.length) {
-                    <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.FOODS' | translate }} · {{ item.suggestedFoods?.join(', ') }}</p>
+                    <div class="meal fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+                        <fd-ui-icon name="restaurant" size="sm" />
+                        <span
+                            ><strong>{{ key + section.foodLabel | translate }}</strong> · {{ item.suggestedFoods?.join(', ') }}</span
+                        >
+                    </div>
                 }
                 @if (item.targetDays) {
-                    <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.TARGET' | translate: { count: item.targetDays } }}</p>
+                    <p class="target fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.ANALYSIS.TARGET' | translate: { count: item.targetDays } }}</p>
                 }
             </div>
         }

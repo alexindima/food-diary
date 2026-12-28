@@ -39,6 +39,15 @@
         background: var(--fd-bg-category-purple);
         color: var(--fd-color-purple-500);
     }
+    &__flags:empty {
+        display: none;
+    }
+    &__flags span {
+        padding: var(--fd-space-xxs) var(--fd-space-sm);
+        border-radius: var(--fd-radius-sm);
+        color: var(--fd-color-text-strong);
+        background: var(--fd-bg-category-orange);
+    }
     &__new {
         --fd-pill-bg: var(--fd-bg-category-purple);
         --fd-pill-color: color-mix(in srgb, var(--fd-color-purple-500) 55%, var(--fd-color-text-strong));
