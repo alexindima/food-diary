@@ -11,5 +11,7 @@ public interface IAdminMcpOperationRepository {
 
     Task<AdminMcpOperation?> FindForConfirmationAsync(UserId actorUserId, Guid id, CancellationToken cancellationToken);
 
+    Task<long> CountSelfPremiumVersionsAsync(UserId operatorId, long fromInclusive, long toExclusive, CancellationToken cancellationToken);
+
     Task<int> DeleteExpiredDraftBatchAsync(DateTimeOffset expiredOnOrBeforeUtc, int batchSize, CancellationToken cancellationToken);
 }

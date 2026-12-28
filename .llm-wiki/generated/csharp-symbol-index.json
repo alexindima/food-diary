@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5612,
-    "symbols": 5597,
+    "sourceFiles": 5614,
+    "symbols": 5600,
     "interfaceImplementationLinks": 262,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
-      "class": 2853,
+      "class": 2854,
       "enum": 89,
       "interface": 523,
-      "record": 1961,
+      "record": 1963,
       "record class": 5,
       "record struct": 156,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2511,
-      "Query": 353,
-      "QueryHandler": 262,
+      "Other": 2512,
+      "Query": 354,
+      "QueryHandler": 263,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
@@ -3873,6 +3873,13 @@
       "line": 9
     },
     {
+      "name": "CheckAdminMcpPremiumChangesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs",
+      "line": 8
+    },
+    {
       "name": "GetAdminMcpOperationQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -5357,6 +5364,13 @@
       "line": 7
     },
     {
+      "name": "PremiumApproval",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Admin/Contracts/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommand.cs",
+      "line": 9
+    },
+    {
       "name": "ConfirmAdminMcpQaAccountCommand",
       "kind": "record",
       "role": "Command",
@@ -5523,6 +5537,13 @@
       "role": "Other",
       "path": "Modules/Admin/Contracts/Models/AdminRegistrationStatsModel.cs",
       "line": 3
+    },
+    {
+      "name": "CheckAdminMcpPremiumChangesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Admin/Contracts/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQuery.cs",
+      "line": 5
     },
     {
       "name": "GetAdminMcpAccountSupportQuery",
@@ -21587,7 +21608,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "AdminMcpAuthorizationSettings",
@@ -23148,7 +23169,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
-      "line": 27
+      "line": 28
     },
     {
       "name": "AdminMcpTools",

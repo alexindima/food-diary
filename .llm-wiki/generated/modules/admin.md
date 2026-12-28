@@ -249,13 +249,13 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AdminImpersonationSession
-- Public contract files: 97
+- Public contract files: 98
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 97
+- Public contract types: 99
 - Interfaces: 20
 - DTO/read-model/projection types: 29
 - Enums: 3
@@ -294,7 +294,7 @@ Source: `Modules/Admin/Presentation/Controllers/AdminUsersController.cs`
 - `record AdminAuditRunSummary`
 - `record AdminBillingCancellationReadModel`
 - `record AdminBillingCancellationReasonReadModel`
-- ... 67 more type(s)
+- ... 69 more type(s)
 
 ## Focused Tests
 

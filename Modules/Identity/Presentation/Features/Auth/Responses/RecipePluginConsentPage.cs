@@ -300,6 +300,11 @@ internal static class RecipePluginConsentPage {
         if (request.HasScope(AdminMcpAccess.WritePremiumScope)) {
             AppendPermission(page, russian ? "Подготавливать выдачу или продление Premium" : "Prepare manual Premium grants or extensions");
         }
+        if (request.HasScope(AdminMcpAccess.ApplyPremiumScope)) {
+            AppendPermission(page, russian
+                ? "Выдавать и продлевать ручной Premium без подтверждения в админке, в том числе для своей учётной записи"
+                : "Grant or extend manual Premium without browser confirmation, including for your own account");
+        }
         if (request.HasScope(AdminMcpAccess.ReadSupportScope)) {
             AppendPermission(page, russian ? "Читать статус аккаунта и источники Premium" : "Read account status and Premium sources");
         }

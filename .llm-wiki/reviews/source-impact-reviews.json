@@ -112,12 +112,17 @@
           "path": "docs/BACKEND_MODULE_MAP.md",
           "sha256": "757a4c0541dfbfff20bc79541b32b174bed15716089f1fcebb3255c34a9eacf4",
           "reviewReason": "Checked the pilot dates, recovery and erasure guidance added to the backend module map. Weekly delivery stays in the notification feed and web push pipeline with no new mail service ownership or client integration."
+        },
+        {
+          "path": "docs/backend/BACKEND_RUNBOOKS.md",
+          "sha256": "5b01b358ce3dd333ed83171957676d9508c39ce414968789cb31ec725908fa45",
+          "reviewReason": "BACKEND_RUNBOOKS.md adds direct Premium consent and grant continuity. The mail scope and read-only list and detail behavior described in mail-services.md are unchanged."
         }
       ],
-      "reason": "Checked the pilot dates, recovery and erasure guidance added to the backend module map. Weekly delivery stays in the notification feed and web push pipeline with no new mail service ownership or client integration.",
-      "baseRef": "b2dd7603b4",
-      "gitHead": "9c054fadedf08fb7c66b4083030cb224113ec2b0",
-      "reviewedAtUtc": "2026-12-27T21:31:54.5904501Z"
+      "reason": "BACKEND_RUNBOOKS.md adds direct Premium consent and grant continuity. The mail scope and read-only list and detail behavior described in mail-services.md are unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "48dee3abfca0719af341d1c68bead55966c45677",
+      "reviewedAtUtc": "2026-12-28T02:29:13.1474441Z"
     },
     {
       "pageId": "module.primary-backend",

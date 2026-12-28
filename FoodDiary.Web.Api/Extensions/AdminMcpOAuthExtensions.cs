@@ -104,8 +104,10 @@ internal static class AdminMcpOAuthExtensions {
             }
 
             var previousPermissions = new HashSet<string>(client.Permissions, StringComparer.Ordinal);
-            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadMailScope);
+            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ApplyPremiumScope);
             bool isPreviousRegistration = previousPermissions.SetEquals(registeredPermissions);
+            previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadMailScope);
+            isPreviousRegistration |= previousPermissions.SetEquals(registeredPermissions);
             previousPermissions.Remove(Permissions.Prefixes.Scope + AdminMcpAccess.ReadFeedbackScope);
             isPreviousRegistration |= previousPermissions.SetEquals(registeredPermissions);
             previousPermissions.ExceptWith(new[] {

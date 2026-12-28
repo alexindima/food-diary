@@ -778,11 +778,39 @@ override the default. An increase preserves the original deadline of existing
 grants. A lower limit applies on subsequent requests. Access ends early when
 the linked browser session expires or is revoked, or the operator loses admin
 access. Choose Reconnect in Codex or run `codex mcp login fooddiary-admin` to
-connect again. For prepared changes, open the link from Codex in the admin site,
-check the details, and confirm in the admin
-session. The deadline is ten minutes for Premium and deactivation. Premium
-preparation accepts an explicit future timestamp and creates or extends the
-manual grant. Deactivation revokes the target's sessions.
+connect again. For browser approval, open the link from Codex in the admin site,
+check the details and confirm in the admin session. The deadline is ten minutes
+for Premium and deactivation. Deactivation always requires browser approval
+and revokes the target's sessions.
+
+#### Optional direct manual Premium access
+
+After deploying the API, an operator who wants Codex to apply grants can add
+`admin:premium:apply` alongside `admin:premium:write` and `admin:users:read` in
+the client scopes and reconnect once. Request `offline_access` for refresh.
+Existing grants retain their permissions. This permission covers any account
+including the operator. It does not authorize a payment, deactivation or
+QA account creation.
+
+1. Resolve the exact email with `find_user_by_email`. Check existing coverage
+   with `get_account_support_summary` when the support scope is available.
+2. Call `prepare_manual_premium_extension` with `userId`, a reason and a future
+   `endsAt` including an explicit UTC offset. Check the target, expiration and
+   `assignedPremiumAlreadyCoversRequestedEnd` before applying.
+3. With direct permission and a request to grant access, call
+   `apply_manual_premium_extension` with the returned `operationId`, the verified
+   `userId` and the matching `endsAt`. Otherwise show the operator
+   `confirmationUrl`. Only `Applied` indicates success. Retry with the same
+   arguments or check `get_admin_operation_status` after a lost response.
+   An expired or stale draft requires another review. Direct application
+   records `admin.mcp.user.premium.apply` with the operation ID.
+
+Manual Premium changes advance the account security version. For a grant
+with direct permission, the API accepts a version change only if every
+intervening version has a committed MCP receipt for the operator extending
+their own Premium. This applies to both access and refresh. A password change,
+role removal, logout of the linked session or the original grant deadline
+still ends access. A new login does not extend the original grant.
 Set `AdminMcp__Enabled=false` and restart the API to turn off access.
 
 Existing OAuth grants retain their original permissions. Add the scopes to Codex

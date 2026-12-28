@@ -90,7 +90,7 @@ public sealed partial class AdminMcpStandaloneOAuthTests(AdminMcpStandaloneOAuth
         using HttpResponseMessage listResponse = await oauth.SendAsync(list);
         JsonElement tools = await ReadMcpResultAsync(listResponse);
         Assert.Equal(new[] {
-                DiaryFeedbackTool, LookupTool, "get_account_support_summary", "get_admin_operation_status", GetInboxMessageTool, "get_production_audit_status",
+                "apply_manual_premium_extension", DiaryFeedbackTool, LookupTool, "get_account_support_summary", "get_admin_operation_status", GetInboxMessageTool, "get_production_audit_status",
                 "get_qa_account_operation_status", "get_registration_conversion", "get_registration_stats", ListInboxMessagesTool, "prepare_manual_premium_extension",
                 "prepare_qa_account_creation", "prepare_user_deactivation", "run_dashboard_smoke_check",
             },

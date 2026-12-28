@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Admin.Contracts.Queries.CheckAdminMcpPremiumChanges;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Authentication.Services;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
@@ -15,7 +17,7 @@ namespace FoodDiary.Modules.Identity.Presentation.Security;
 
 public sealed class AdminMcpAuthorization(
     AdminMcpAuthorizationSettings settings, IUserSessionPrincipalReader principals, IUserAccessTokenSessionReader sessions,
-    PrivilegedSessionService privilegedSessions, TimeProvider clock) : IAdminMcpAuthorization {
+    PrivilegedSessionService privilegedSessions, TimeProvider clock, ISender sender) : IAdminMcpAuthorization {
     private const string ClientClaim = "fd_admin_mcp_client";
     private const string GrantIssuedAtClaim = "fd_admin_mcp_grant_at";
     private const string GrantExpiresAtClaim = "fd_admin_mcp_grant_expires_at";
@@ -32,12 +34,12 @@ public sealed class AdminMcpAuthorization(
     internal async Task<bool> IsCurrentGrantAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) =>
         IsCurrentAdminGrant(principal) &&
         TryReadCredentials(principal.GetClaim(Claims.Subject), principal, out Guid sessionId, out long securityVersion) &&
-        await IsCurrentOperatorAsync(sessionId, securityVersion, cancellationToken);
+        await IsCurrentOperatorAsync(sessionId, securityVersion, principal.HasScope(AdminMcpAccess.ApplyPremiumScope), cancellationToken);
 
     internal async Task<bool> CanAuthorizeBrowserAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) =>
         string.Equals(principal.Identity?.AuthenticationType, BrowserSessionCookieService.Scheme, StringComparison.Ordinal) &&
         TryReadCredentials(principal.FindFirstValue(ClaimTypes.NameIdentifier), principal, out Guid sessionId, out long securityVersion) &&
-        await IsCurrentOperatorAsync(sessionId, securityVersion, cancellationToken) &&
+        await IsCurrentOperatorAsync(sessionId, securityVersion, allowSelfPremiumChanges: false, cancellationToken) &&
         await privilegedSessions.IsConfirmedAsync(new UserId(settings.OperatorUserId), sessionId, allowAdminSession: false, cancellationToken);
 
     internal void StampGrant(ClaimsPrincipal principal) {
@@ -72,11 +74,16 @@ public sealed class AdminMcpAuthorization(
             long.TryParse(principal.GetClaim(JwtSecurityClaimNames.SecurityVersion), NumberStyles.None, CultureInfo.InvariantCulture, out securityVersion);
     }
 
-    private async Task<bool> IsCurrentOperatorAsync(Guid sessionId, long securityVersion, CancellationToken cancellationToken) {
+    private async Task<bool> IsCurrentOperatorAsync(Guid sessionId, long securityVersion, bool allowSelfPremiumChanges, CancellationToken cancellationToken) {
         var operatorId = new UserId(settings.OperatorUserId);
         Result<UserSessionPrincipalModel> current = await principals.GetCurrentAsync(operatorId, clock.GetUtcNow().UtcDateTime, cancellationToken);
-        return current.IsSuccess && !current.Value.MustChangePassword && current.Value.SecurityVersion == securityVersion &&
-            current.Value.Roles.Contains(RoleNames.Admin, StringComparer.Ordinal) &&
-            await sessions.IsActiveAsync(operatorId.Value, sessionId, cancellationToken);
+        if (current.IsFailure || current.Value.MustChangePassword || !current.Value.Roles.Contains(RoleNames.Admin, StringComparer.Ordinal) ||
+            !await sessions.IsActiveAsync(operatorId.Value, sessionId, cancellationToken)) {
+            return false;
+        }
+
+        return current.Value.SecurityVersion == securityVersion ||
+            (allowSelfPremiumChanges && await sender.Send(
+                new CheckAdminMcpPremiumChangesQuery(operatorId.Value, securityVersion, current.Value.SecurityVersion), cancellationToken));
     }
 }

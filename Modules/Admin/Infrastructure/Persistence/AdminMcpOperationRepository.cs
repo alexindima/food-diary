@@ -23,6 +23,16 @@ internal sealed class AdminMcpOperationRepository(DbSet<AdminMcpOperation> opera
             SELECT * FROM "AdminMcpOperations" WHERE "Id" = {id} AND "ActorUserId" = {actorUserId.Value} FOR UPDATE
             """).AsTracking().SingleOrDefaultAsync(cancellationToken);
 
+    public Task<long> CountSelfPremiumVersionsAsync(UserId operatorId, long fromInclusive, long toExclusive, CancellationToken cancellationToken) =>
+        operations.AsNoTracking()
+            .Where(operation => operation.ActorUserId == operatorId && operation.TargetUserId == operatorId &&
+                operation.TargetSecurityVersion >= fromInclusive && operation.TargetSecurityVersion < toExclusive &&
+                operation.AppliedAtUtc != null && !operation.IsStale && operation.PremiumEndsAtUtc != null &&
+                (operation.TargetManualPremiumEndsAtUtc == null || operation.PremiumEndsAtUtc > operation.TargetManualPremiumEndsAtUtc))
+            .Select(operation => operation.TargetSecurityVersion)
+            .Distinct()
+            .LongCountAsync(cancellationToken);
+
     public Task<int> DeleteExpiredDraftBatchAsync(DateTimeOffset expiredOnOrBeforeUtc, int batchSize, CancellationToken cancellationToken) {
         IQueryable<AdminMcpOperation> expired = operations.Where(operation =>
             operation.AppliedAtUtc == null && operation.ExpiresAtUtc <= expiredOnOrBeforeUtc);

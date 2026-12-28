@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 1977,
+    "contracts": 1978,
     "ambiguousContracts": 36,
-    "consumerEdges": 20394,
-    "productionConsumerEdges": 11410,
-    "testConsumerEdges": 8984,
-    "consumedContracts": 1977,
+    "consumerEdges": 20404,
+    "productionConsumerEdges": 11418,
+    "testConsumerEdges": 8986,
+    "consumedContracts": 1978,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -4025,6 +4025,23 @@
       ],
       "definitionPaths": [
         "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommand.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "CheckAdminMcpPremiumChangesQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -40115,7 +40132,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.Web.Api/Extensions/AdminMcpOAuthExtensions.cs",
       "isTest": false,
-      "referenceCount": 15
+      "referenceCount": 16
     },
     {
       "contract": "AdminMcpAccess",
@@ -40128,7 +40145,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Presentation/Features/Auth/Responses/RecipePluginConsentPage.cs",
       "isTest": false,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "AdminMcpAccess",
@@ -40141,7 +40158,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "AdminMcpAccess",
@@ -40167,7 +40184,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
       "isTest": false,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "AdminMcpAccess",
@@ -40258,7 +40275,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/RecipePluginOAuthTests.AdminOperations.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 15
     },
     {
       "contract": "AdminMcpAccess",
@@ -40297,7 +40314,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.Tests/Extensions/AdminMcpOAuthRegistrationTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "AdminMcpAccess",
@@ -40661,7 +40678,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 20
+      "referenceCount": 22
     },
     {
       "contract": "AdminMcpOperationModel",
@@ -52278,6 +52295,45 @@
       "referenceCount": 1
     },
     {
+      "contract": "CheckAdminMcpPremiumChangesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "CheckAdminMcpPremiumChangesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "CheckAdminMcpPremiumChangesQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "CheckMailInboxReadinessQuery",
       "roles": [
         "Query"
@@ -54136,6 +54192,19 @@
         "Modules/Admin/Contracts/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommand.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/McpIntegration/Presentation/Admin/AdminMcpTools.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ConfirmAdminMcpOperationCommand",
+      "roles": [
+        "Command"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Contracts/Commands/ConfirmAdminMcpOperation/ConfirmAdminMcpOperationCommand.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/AdminMcpConfirmationTransportTests.cs",
       "isTest": true,
       "referenceCount": 2
@@ -54177,7 +54246,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 9
     },
     {
       "contract": "ConfirmAdminMcpOperationCommand",
@@ -96315,6 +96384,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/PrepareAdminMcpOperation/PrepareAdminMcpOperationCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IAdminMcpOperationRepository",
+      "roles": [
+        "Repository"
+      ],
+      "definitionPaths": [
+        "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -168014,6 +168096,19 @@
         "Shared/FoodDiary.Mediator/IRequest.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Contracts/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQuery.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequest",
+      "roles": [
+        "Request"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequest.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Contracts/Queries/GetAdminMcpAccountSupport/GetAdminMcpAccountSupportQuery.cs",
       "isTest": false,
       "referenceCount": 1
@@ -171161,6 +171256,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application/AdminOperations/Commands/CleanupAdminMcpDrafts/CleanupAdminMcpDraftsCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IRequestHandler",
+      "roles": [
+        "Handler"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/IRequestHandler.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -176490,6 +176598,19 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/Presentation/Security/AdminMcpAuthorization.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Identity/Presentation/Security/BrowserSessionAuthenticationHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -179210,6 +179331,19 @@
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/TelegramUnlinkHandlersTests.cs",
       "isTest": true,
       "referenceCount": 4
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Presentation.Tests/AdminMcpOAuthEndpointBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 5
     },
     {
       "contract": "ISender",
@@ -270845,7 +270979,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Application.Abstractions/Common/IAdminMcpOperationRepository.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "UserId",
@@ -271054,6 +271188,19 @@
       "consumerPath": "Modules/Admin/Application/AdminOperations/Policies/AdminMcpPreparationPolicy.cs",
       "isTest": false,
       "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "UserId",
@@ -271339,7 +271486,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Admin/Infrastructure/Persistence/AdminMcpOperationRepository.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "UserId",
@@ -299386,6 +299533,14 @@
         "Modules/MealPlanning/Application/ShoppingLists/Commands/ChangeShoppingListItems/ChangeShoppingListItemsCommandHandler.cs"
       ],
       "consumerPath": "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Application.Tests/ShoppingLists/ShoppingListsFeatureTests.UpdateCommand.cs",
+      "isTest": true
+    },
+    {
+      "contract": "CheckAdminMcpPremiumChangesQueryHandler",
+      "definitionPaths": [
+        "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs"
+      ],
+      "consumerPath": "Modules/Admin/tests/FoodDiary.Modules.Admin.Application.Tests/Admin/AdminMcpOperationTests.cs",
       "isTest": true
     },
     {

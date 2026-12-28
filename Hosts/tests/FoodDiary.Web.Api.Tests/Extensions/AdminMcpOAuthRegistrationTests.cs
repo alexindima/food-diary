@@ -53,8 +53,10 @@ public sealed class AdminMcpOAuthRegistrationTests {
         Assert.Empty(scopes.ReceivedCalls());
     }
 
-    [Fact]
-    public async Task InitializationAddsMailScopeToAnExistingClient() {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task InitializationUpgradesClientsBeforePremiumApplyOrMail(bool hasMail) {
         var callback = new Uri("http://127.0.0.1:15473/callback");
         var resource = new Uri("https://mcp.example.test/admin");
         var operatorId = Guid.NewGuid();
@@ -70,7 +72,9 @@ public sealed class AdminMcpOAuthRegistrationTests {
             },
         };
         const string mailPermission = OpenIddictConstants.Permissions.Prefixes.Scope + AdminMcpAccess.ReadMailScope;
-        previous.Permissions.UnionWith(AdminMcpAccess.Scopes.Where(scope => !string.Equals(scope, AdminMcpAccess.ReadMailScope, StringComparison.Ordinal))
+        const string applyPermission = OpenIddictConstants.Permissions.Prefixes.Scope + AdminMcpAccess.ApplyPremiumScope;
+        previous.Permissions.UnionWith(AdminMcpAccess.Scopes.Where(scope => !string.Equals(scope, AdminMcpAccess.ApplyPremiumScope, StringComparison.Ordinal)
+                && (hasMail || !string.Equals(scope, AdminMcpAccess.ReadMailScope, StringComparison.Ordinal)))
             .Select(scope => OpenIddictConstants.Permissions.Prefixes.Scope + scope));
         object existing = new();
         IOpenIddictApplicationManager applications = Substitute.For<IOpenIddictApplicationManager>();
@@ -90,7 +94,7 @@ public sealed class AdminMcpOAuthRegistrationTests {
         await app.InitializeAdminMcpOAuthAsync(CancellationToken.None);
 
         await applications.Received(1).UpdateAsync(existing, Arg.Is<OpenIddictApplicationDescriptor>(descriptor =>
-            descriptor.Permissions.SetEquals(previous.Permissions.Append(mailPermission))), CancellationToken.None);
+            descriptor.Permissions.SetEquals(previous.Permissions.Append(mailPermission).Append(applyPermission))), CancellationToken.None);
         await scopes.Received(1).CreateAsync(Arg.Is<OpenIddictScopeDescriptor>(descriptor =>
             descriptor.Name == AdminMcpAccess.ReadMailScope && descriptor.Resources.Contains(resource.AbsoluteUri)), CancellationToken.None);
     }

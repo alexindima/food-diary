@@ -30,7 +30,8 @@ public sealed class ConfirmAdminMcpOperationCommandHandler(IAdminMcpOperationRep
         }
 
         AdminMcpOperation? operation = await operations.FindForConfirmationAsync(actorId.Value, request.OperationId, cancellationToken);
-        if (operation is null) {
+        if (operation is null || (request.Premium is { } premium &&
+            (operation.TargetUserId.Value != premium.TargetUserId || operation.PremiumEndsAtUtc != premium.EndsAt))) {
             return Result.Failure<AdminMcpOperationModel>(AdminMcpOperationErrors.NotFound);
         }
 
@@ -62,8 +63,13 @@ public sealed class ConfirmAdminMcpOperationCommandHandler(IAdminMcpOperationRep
                 : Result.Failure<AdminMcpOperationModel>(result.Error);
         }
 
-        operation.MarkApplied(now);
-        string action = operation.PremiumEndsAtUtc.HasValue ? "admin.mcp.user.premium.extend" : "admin.mcp.user.deactivate";
+        // PostgreSQL timestamps have microsecond precision. Return the same instant on replay.
+        operation.MarkApplied(now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond)));
+        string action = operation.PremiumEndsAtUtc switch {
+            null => "admin.mcp.user.deactivate",
+            _ when request.Premium is not null => "admin.mcp.user.premium.apply",
+            _ => "admin.mcp.user.premium.extend",
+        };
         audit.Log(action, operation.ActorUserId, "User", operation.TargetUserId.ToString(), $"operationId={operation.Id}");
         return Result.Success(operation.ToReadModel().ToMcpModel(AdminMcpOperationStatus.Applied));
     }

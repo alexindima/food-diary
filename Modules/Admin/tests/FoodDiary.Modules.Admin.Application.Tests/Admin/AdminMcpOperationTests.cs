@@ -4,11 +4,13 @@ using FoodDiary.Modules.Admin.Application.Abstractions.Common;
 using FoodDiary.Modules.Admin.Application.Abstractions.Models;
 using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Application.AdminOperations.Commands.PrepareAdminMcpOperation;
+using FoodDiary.Modules.Admin.Application.AdminOperations.Queries.CheckAdminMcpPremiumChanges;
 using FoodDiary.Modules.Admin.Application.AdminOperations.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Errors;
 using FoodDiary.Modules.Admin.Contracts.Models;
+using FoodDiary.Modules.Admin.Contracts.Queries.CheckAdminMcpPremiumChanges;
 using FoodDiary.Modules.Admin.Contracts.Queries.GetAdminMcpOperation;
 using FoodDiary.Modules.Admin.Domain.Entities;
 using FoodDiary.Modules.Users.Contracts.Commands.SetUserManualPremiumGrant;
@@ -113,8 +115,45 @@ public sealed class AdminMcpOperationTests {
         Assert.Equal(expected, result.Value.AssignedPremiumAlreadyCoversRequestedEnd);
     }
 
-    [Fact]
-    public async Task Confirm_PremiumUsesStoredArgumentsAndReplaysWithoutSecondWrite() {
+    [Theory]
+    [InlineData(4, 6, 2, true)]
+    [InlineData(4, 6, 1, false)]
+    [InlineData(4, 6, 0, false)]
+    [InlineData(6, 4, 0, false)]
+    [InlineData(4, 4, 0, false)]
+    public async Task SelfPremiumContinuityRequiresEveryInterveningVersion(long granted, long current, long receipts, bool expected) {
+        _operations.CountSelfPremiumVersionsAsync(_actor, granted, current, CancellationToken.None).Returns(receipts);
+        var handler = new CheckAdminMcpPremiumChangesQueryHandler(_operations);
+        var query = new CheckAdminMcpPremiumChangesQuery(_actor.Value, granted, current);
+
+        Assert.Equal(expected, await handler.Handle(query, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData("deactivation")]
+    [InlineData("account")]
+    [InlineData("date")]
+    public async Task ApplyPremium_RejectsMismatchedApprovalBeforeAnyWrite(string mismatch) {
+        DateTimeOffset end = Now.AddDays(30);
+        AdminMcpOperation operation = mismatch is "deactivation"
+            ? await PrepareAsync(Target(), AdminMcpOperationKind.DeactivateAccount)
+            : await PrepareAsync(Target(), AdminMcpOperationKind.ExtendManualPremium, end);
+        _users.ClearReceivedCalls();
+        var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
+        var approval = new ConfirmAdminMcpOperationCommand.PremiumApproval(
+            mismatch is "account" ? Guid.NewGuid() : _target.Value, mismatch is "date" ? end.AddSeconds(1) : end);
+        var command = new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id, approval);
+
+        ResultAssert.Failure(await handler.Handle(command, CancellationToken.None), AdminMcpOperationErrors.NotFound.Code);
+        Assert.Null(operation.AppliedAtUtc);
+        Assert.Empty(_users.ReceivedCalls());
+        Assert.Empty(_audit.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Confirm_PremiumUsesStoredArgumentsAndReplaysWithoutSecondWrite(bool direct) {
         DateTimeOffset end = Now.AddDays(45);
         UserAdministrationStateModel before = Target(Now.AddDays(30));
         AdminMcpOperation operation = await PrepareAsync(before, AdminMcpOperationKind.ExtendManualPremium, end);
@@ -122,7 +161,7 @@ public sealed class AdminMcpOperationTests {
         _users.Send(apply, CancellationToken.None).Returns(Result.Success(new UserManualPremiumGrantModel(end.UtcDateTime, operation.Reason)));
         var handler = new ConfirmAdminMcpOperationCommandHandler(_operations, _users, _audit, new FixedClock(Now));
 
-        var request = new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id);
+        var request = new ConfirmAdminMcpOperationCommand(_actor.Value, operation.Id, direct ? new ConfirmAdminMcpOperationCommand.PremiumApproval(_target.Value, end) : null);
         Result<AdminMcpOperationModel> first = await handler.Handle(request, CancellationToken.None);
         Result<AdminMcpOperationModel> replay = await handler.Handle(request, CancellationToken.None);
 
@@ -131,7 +170,7 @@ public sealed class AdminMcpOperationTests {
         Assert.Equal(AdminMcpOperationStatus.Applied, first.Value.Status);
         Assert.Equal(first.Value, replay.Value);
         await _users.Received(1).Send(apply, CancellationToken.None);
-        _audit.Received(1).Log("admin.mcp.user.premium.extend", _actor, "User", _target.ToString(), $"operationId={operation.Id}");
+        _audit.Received(1).Log(direct ? "admin.mcp.user.premium.apply" : "admin.mcp.user.premium.extend", _actor, "User", _target.ToString(), $"operationId={operation.Id}");
     }
 
     [Theory]

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
+using FoodDiary.Mediator;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Authentication.Services;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
@@ -132,7 +133,7 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
         IRefreshTokenSessionReadRepository refreshSessions = Substitute.For<IRefreshTokenSessionReadRepository>();
         refreshSessions.GetByIdAsync(session.Id, Arg.Any<CancellationToken>()).Returns(session);
         var authorization = new AdminMcpAuthorization(settings, principals, sessions,
-            new PrivilegedSessionService(refreshSessions, TimeProvider.System), TimeProvider.System);
+            new PrivilegedSessionService(refreshSessions, TimeProvider.System), TimeProvider.System, Substitute.For<ISender>());
         var browser = new ClaimsPrincipal(new ClaimsIdentity([
             new Claim(ClaimTypes.NameIdentifier, operatorId.Value.ToString("D")),
             new Claim(JwtSecurityClaimNames.RefreshSessionId, session.Id.Value.ToString("D")),
@@ -171,7 +172,7 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
         AdminMcpAuthorizationSettings settings = CreateSettings();
         IUserSessionPrincipalReader principals = Substitute.For<IUserSessionPrincipalReader>();
         var authorization = new AdminMcpAuthorization(settings, principals, Substitute.For<IUserAccessTokenSessionReader>(),
-            new PrivilegedSessionService(Substitute.For<IRefreshTokenSessionReadRepository>(), TimeProvider.System), TimeProvider.System);
+            new PrivilegedSessionService(Substitute.For<IRefreshTokenSessionReadRepository>(), TimeProvider.System), TimeProvider.System, Substitute.For<ISender>());
         var principal = new ClaimsPrincipal(new ClaimsIdentity(ServerScheme));
         _ = principal.SetAudiences(audience switch {
             "wrong" => [WebOrigin.AbsoluteUri],
@@ -267,7 +268,7 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
             Arg.Do<ClaimsPrincipal>(granted => principal = granted), Arg.Any<AuthenticationProperties>()).Returns(Task.CompletedTask);
 
         AdminMcpAuthorizationSettings issuingSettings = settings with { GrantLifetime = issuingLifetime };
-        var issuingAuthorization = new AdminMcpAuthorization(issuingSettings, principals, sessions, privilegedSessions, clock);
+        var issuingAuthorization = new AdminMcpAuthorization(issuingSettings, principals, sessions, privilegedSessions, clock, Substitute.For<ISender>());
         await using WebApplication app = CreateApp(authentication, Substitute.For<IAntiforgery>(), issuingSettings, issuingAuthorization);
         OpenIddictRequest request = CreateRequest(Resource);
         request.Scope = string.Join(' ', AdminMcpAccess.Scopes);
@@ -279,7 +280,7 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
 
         Assert.NotNull(principal);
         _ = principal.SetAudiences(settings.Resource.AbsoluteUri);
-        return (new AdminMcpAuthorization(settings, principals, sessions, privilegedSessions, clock), principal);
+        return (new AdminMcpAuthorization(settings, principals, sessions, privilegedSessions, clock, Substitute.For<ISender>()), principal);
     }
 
     private static AdminMcpAuthorizationSettings CreateSettings(TimeSpan? grantLifetime = null) =>
@@ -296,7 +297,7 @@ public sealed class AdminMcpOAuthEndpointBoundaryTests {
         AdminMcpAuthorizationSettings? settings = null, AdminMcpAuthorization? authorization = null, bool standalone = true) {
         settings ??= CreateSettings();
         authorization ??= new AdminMcpAuthorization(settings, Substitute.For<IUserSessionPrincipalReader>(), Substitute.For<IUserAccessTokenSessionReader>(),
-            new PrivilegedSessionService(Substitute.For<IRefreshTokenSessionReadRepository>(), TimeProvider.System), TimeProvider.System);
+            new PrivilegedSessionService(Substitute.For<IRefreshTokenSessionReadRepository>(), TimeProvider.System), TimeProvider.System, Substitute.For<ISender>());
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Services.AddSingleton(authentication);
         builder.Services.AddSingleton(antiforgery);

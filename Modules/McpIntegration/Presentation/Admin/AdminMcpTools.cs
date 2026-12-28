@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FoodDiary.Mediator;
+using FoodDiary.Modules.Admin.Contracts.Commands.ConfirmAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpOperation;
 using FoodDiary.Modules.Admin.Contracts.Commands.PrepareAdminMcpQaAccount;
 using FoodDiary.Modules.Admin.Contracts.Models;
@@ -28,6 +29,7 @@ public sealed partial class AdminMcpTools(ISender sender, IHttpContextAccessor h
     private const string LookupTool = "find_user_by_email";
     private const string DeactivateTool = "prepare_user_deactivation";
     private const string PremiumTool = "prepare_manual_premium_extension";
+    private const string ApplyPremiumTool = "apply_manual_premium_extension";
     private const string StatusTool = "get_admin_operation_status";
     private const string AccountSupportTool = "get_account_support_summary";
     private const string DiaryFeedbackTool = "find_diary_feedback_candidates";
@@ -55,16 +57,34 @@ public sealed partial class AdminMcpTools(ISender sender, IHttpContextAccessor h
         PrepareAsync(userId, AdminMcpOperationKind.DeactivateAccount, reason, expiration: null, cancellationToken);
 
     [McpServerTool(Name = PremiumTool, Title = "Prepare manual Premium extension", ReadOnly = false, Destructive = false, OpenWorld = false)]
-    [Description("Prepare a manual Premium extension for the resolved user ID. Show the confirmationUrl and report if assigned Premium already covers the requested date.")]
+    [Description("Prepare a manual Premium extension for the resolved user ID. Report existing coverage. Use apply_manual_premium_extension if authorized, otherwise show confirmationUrl.")]
     public Task<CallToolResult> PreparePremiumExtensionAsync(
         Guid userId, string reason,
         [Description("New expiration as an ISO 8601 timestamp with explicit offset, for example 2027-01-31T12:00:00Z.")] string endsAt,
-        CancellationToken cancellationToken) {
-        bool hasOffset = endsAt is { Length: >= 20 } && (endsAt[^1] == 'Z' ||
-            (endsAt[^6] is '+' or '-' && endsAt[^3] == ':'));
-        return hasOffset && DateTimeOffset.TryParseExact(endsAt, ExpirationFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTimeOffset expiration)
+        CancellationToken cancellationToken) =>
+        TryParseExpiration(endsAt, out DateTimeOffset expiration)
             ? PrepareAsync(userId, AdminMcpOperationKind.ExtendManualPremium, reason, expiration, cancellationToken)
             : Task.FromResult(Error("Provide an ISO 8601 expiration with an explicit UTC offset."));
+
+    [McpServerTool(Name = ApplyPremiumTool, Title = "Apply manual Premium extension", ReadOnly = false, Destructive = false, OpenWorld = false)]
+    [Description("Apply a prepared manual Premium grant without browser approval. Verify the requested user and end first. Retry with the same operationId, userId and endsAt.")]
+    public async Task<CallToolResult> ApplyPremiumExtensionAsync(Guid operationId, Guid userId, string endsAt, CancellationToken cancellationToken) {
+        if (!TryParseExpiration(endsAt, out DateTimeOffset expiration)) {
+            return Error("Provide an ISO 8601 expiration with an explicit UTC offset.");
+        }
+        var command = new ConfirmAdminMcpOperationCommand(OperatorId, operationId, new ConfirmAdminMcpOperationCommand.PremiumApproval(userId, expiration));
+        return OperationReply(await sender.Send(command, cancellationToken));
+    }
+
+    private static bool TryParseExpiration(string endsAt, out DateTimeOffset expiration) {
+        expiration = default;
+        bool hasOffset = endsAt is { Length: >= 20 } && (endsAt[^1] == 'Z' ||
+            (endsAt[^6] is '+' or '-' && endsAt[^3] == ':'));
+        if (!hasOffset || !DateTimeOffset.TryParseExact(endsAt, ExpirationFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out expiration)) {
+            return false;
+        }
+        expiration = expiration.AddTicks(-(expiration.Ticks % TimeSpan.TicksPerMicrosecond));
+        return true;
     }
 
     [McpServerTool(Name = StatusTool, Title = "Check admin operation status", ReadOnly = true, OpenWorld = false)]
@@ -158,6 +178,7 @@ public sealed partial class AdminMcpTools(ISender sender, IHttpContextAccessor h
         LookupTool or StatusTool => AdminMcpAccess.ReadUsersScope,
         DeactivateTool => AdminMcpAccess.DeactivateUserScope,
         PremiumTool => AdminMcpAccess.WritePremiumScope,
+        ApplyPremiumTool => AdminMcpAccess.ApplyPremiumScope,
         AccountSupportTool => AdminMcpAccess.ReadSupportScope,
         DiaryFeedbackTool => AdminMcpAccess.ReadFeedbackScope,
         ListInboxMessagesTool or GetInboxMessageTool => AdminMcpAccess.ReadMailScope,

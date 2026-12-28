@@ -54,6 +54,60 @@ public sealed partial class RecipePluginOAuthTests {
         Assert.Equal("Applied", (await ReadMcpResultAsync(status)).GetProperty("structuredContent").GetProperty("status").GetString());
     }
 
+    [RequiresDockerFact]
+    public async Task AdminPremiumApplyRequiresSeparateConsentAndKeepsAccessAcrossSelfExtensions() {
+        using HttpClient oauth = CreateBrowser(Origin, cookies: false);
+        using HttpClient browser = CreateBrowser(WebOrigin, cookies: true);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.AdminOperator.Id);
+        await CookieAuthenticationScenario.LoginAsync(browser, factory.AdminOperator.Email!);
+        const string scopes = AdminMcpAccess.ReadUsersScope + " " + AdminMcpAccess.WritePremiumScope + " offline_access";
+        JsonElement limited = await ConnectAsync(browser, oauth, scopes, browserNavigation: true,
+            AdminMcpAccess.ClientId, AdminCallback, AdminResource);
+        JsonElement grant = await ConnectAsync(browser, oauth, scopes + " " + AdminMcpAccess.ApplyPremiumScope, browserNavigation: true,
+            AdminMcpAccess.ClientId, AdminCallback, AdminResource);
+        string access = grant.GetProperty("access_token").GetString()!;
+        string oldAccess = limited.GetProperty("access_token").GetString()!;
+        Guid userId = factory.AdminOperator.Id.Value;
+        const string apply = "apply_manual_premium_extension";
+        var today = new DateTimeOffset(TimeProvider.System.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
+        foreach (int days in new[] { 30, 31 }) {
+            DateTimeOffset end = today.AddDays(days).AddMicroseconds(123);
+            string endsAt = end.AddTicks(9).ToString("O", CultureInfo.InvariantCulture);
+            JsonElement draft = await PrepareAsync(oauth, access, "prepare_manual_premium_extension", new { userId, endsAt, reason = "Self extension" });
+            var args = new { operationId = draft.GetProperty("operationId").GetGuid(), userId, endsAt };
+            if (days == 30) {
+                using HttpResponseMessage denied = await SendMcpAsync(oauth, oldAccess, apply, args, AdminMcpAccess.ResourcePath);
+                Assert.True((await ReadMcpResultAsync(denied)).GetProperty("isError").GetBoolean());
+            }
+
+            using HttpResponseMessage response = await SendMcpAsync(oauth, access, apply, args, AdminMcpAccess.ResourcePath);
+            JsonElement first = (await ReadMcpResultAsync(response)).GetProperty("structuredContent");
+            Assert.Equal("Applied", first.GetProperty("status").GetString());
+            Assert.Equal(end, first.GetProperty("premiumEndsAtUtc").GetDateTimeOffset());
+            using HttpResponseMessage retry = await SendMcpAsync(oauth, access, apply, args, AdminMcpAccess.ResourcePath);
+            JsonElement receipt = (await ReadMcpResultAsync(retry)).GetProperty("structuredContent");
+            Assert.Equal(first.GetProperty("appliedAtUtc").GetDateTimeOffset(), receipt.GetProperty("appliedAtUtc").GetDateTimeOffset());
+        }
+
+        var lookup = new { email = factory.AdminOperator.Email };
+        using HttpResponseMessage old = await SendMcpAsync(oauth, oldAccess, AccountLookupTool, lookup, AdminMcpAccess.ResourcePath);
+        Assert.Equal(HttpStatusCode.Unauthorized, old.StatusCode);
+        using HttpResponseMessage refresh = await RefreshAdminAsync(oauth, grant.GetProperty("refresh_token").GetString()!);
+        refresh.EnsureSuccessStatusCode();
+        JsonElement renewed = await refresh.Content.ReadFromJsonAsync<JsonElement>();
+        string next = renewed.GetProperty("access_token").GetString()!;
+        using HttpResponseMessage status = await SendMcpAsync(oauth, next, AccountLookupTool, lookup, AdminMcpAccess.ResourcePath);
+        JsonElement account = (await ReadMcpResultAsync(status)).GetProperty("structuredContent");
+        Assert.Equal(today.AddDays(31).AddMicroseconds(123), account.GetProperty("manualPremiumEndsAtUtc").GetDateTimeOffset());
+
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.AdminOperator.Id, enabled: false);
+        await ApiRoleSetup.SetAdminAsync(factory.Services, factory.AdminOperator.Id);
+        using HttpResponseMessage invalid = await SendMcpAsync(oauth, next, AccountLookupTool, lookup, AdminMcpAccess.ResourcePath);
+        Assert.Equal(HttpStatusCode.Unauthorized, invalid.StatusCode);
+        using HttpResponseMessage rejected = await RefreshAdminAsync(oauth, renewed.GetProperty("refresh_token").GetString()!);
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+    }
+
     private static async Task<JsonElement> PrepareAsync(HttpClient oauth, string token, string tool, object arguments) {
         using HttpResponseMessage response = await SendMcpAsync(oauth, token, tool, arguments, AdminMcpAccess.ResourcePath);
         JsonElement result = await ReadMcpResultAsync(response);
