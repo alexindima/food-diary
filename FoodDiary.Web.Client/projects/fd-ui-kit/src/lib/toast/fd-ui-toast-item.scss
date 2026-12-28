@@ -127,7 +127,7 @@
     }
 
     .fd-ui-toast-host__action {
-        color: var(--action);
+        color: color-mix(in srgb, var(--action) 40%, var(--fd-color-text));
         font-weight: var(--fd-font-weight-bold);
 
         .fd-ui-toast-host__face {

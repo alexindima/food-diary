@@ -33,12 +33,13 @@ export function trendCategory(category: FdUiBarChartCategory, separate = false):
     };
 }
 
-export function trendTicks(upperBound: number): number[] {
+export function trendTicks(upperBound: number): [number, ...number[]] {
     const raw = Math.max(1, upperBound / SCALE_INTERVALS);
     const magnitude = BASE ** Math.floor(Math.log10(raw));
     const precision = raw < 2 * magnitude ? Math.max(magnitude / 2, 1) : magnitude;
     const step = Math.ceil(raw / precision) * precision;
-    return Array.from({ length: SCALE_INTERVALS + 1 }, (_, index) => (SCALE_INTERVALS - index) * step);
+    const maximum = SCALE_INTERVALS * step;
+    return [maximum, ...Array.from({ length: SCALE_INTERVALS }, (_, index) => (SCALE_INTERVALS - index - 1) * step)];
 }
 
 type TrendDatum = { height: number; missing: boolean };
@@ -103,15 +104,17 @@ export function trendSeries(
         });
     }
     if (multiple) {
-        const markers = ['circle', 'diamond', 'square'] as const;
+        const nextMarker: Record<TrendSeries['marker'], TrendSeries['marker']> = { circle: 'diamond', diamond: 'square', square: 'circle' };
+        let marker: TrendSeries['marker'] = 'circle';
         const count = Math.max(0, ...categories.map(category => category.values.length));
         for (let i = 0; i < count; i++) {
             series.push({
                 color: categories.find(category => category.values[i]?.color !== undefined)?.values[i]?.color ?? DEFAULT_COLOR,
                 points: categories.map(category => trendValue(category.values[i]?.value)),
-                marker: markers[i % markers.length] ?? 'circle',
+                marker,
                 comparison: false,
             });
+            marker = nextMarker[marker];
         }
     }
     return series.filter(item => item.points.some(value => value !== null));

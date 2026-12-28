@@ -8,7 +8,7 @@ import { NotificationService } from '../../../shared/notifications/notification.
 import { PushNotificationService } from '../../../shared/notifications/push-notification.service';
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
 import { PrivacyConsentPurpose } from '../../../shared/privacy/privacy-consent-purpose';
-import { WeeklyAnalysisInvitationService, type WeeklyInvitation } from '../../../shared/privacy/weekly-analysis-invitation.service';
+import type { WeeklyInvitation } from '../../../shared/privacy/weekly-analysis-invitation';
 
 type Step = 'health' | 'ai' | 'weekly' | 'push' | 'done';
 type Saved = 'analysis' | 'subscribed' | 'unsupported' | 'blocked';
@@ -17,7 +17,6 @@ type Saved = 'analysis' | 'subscribed' | 'unsupported' | 'blocked';
 export class WeeklyAnalysisOfferFacade {
     public readonly invitation = inject<WeeklyInvitation>(FD_UI_DIALOG_DATA);
     private readonly privacy = inject(PrivacyConsentFacade);
-    private readonly offers = inject(WeeklyAnalysisInvitationService);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly push = inject(PushNotificationService);
     private readonly browser = inject(BrowserNotificationCapabilityService);
@@ -29,7 +28,7 @@ export class WeeklyAnalysisOfferFacade {
     public readonly failed = signal(false);
     public readonly saved = signal(false);
     public readonly outcome = signal<Saved>('analysis');
-    public readonly current = computed(() => this.offers.owner() === this.invitation.owner);
+    public readonly current = computed(() => this.invitation.currentOwner() === this.invitation.owner);
     public readonly step = computed<Step>(() => {
         if (this.saved()) {
             return this.state().weeklyAnalysisPushAvailable === true && this.outcome() === 'analysis' ? 'push' : 'done';

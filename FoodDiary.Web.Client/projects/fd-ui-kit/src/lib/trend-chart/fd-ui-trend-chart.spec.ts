@@ -1,5 +1,6 @@
+import { ViewEncapsulation } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FdUiBarChartCategory } from '../bar-chart/fd-ui-bar-chart.types';
 import { FdUiTrendChartComponent } from './fd-ui-trend-chart';
@@ -244,4 +245,106 @@ describe('Trend comparison', () => {
         fixture.detectChanges();
         expect(host.querySelector('.trend--compare-bars, .trend__comparison-bar:not([hidden])')).toBeNull();
     });
+});
+
+describe('Trend data gaps and responsive labels', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    it('leaves dates before the first known reference empty and does not intercept tab', async () => {
+        vi.stubGlobal('ResizeObserver', undefined);
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('dense', true);
+        fixture.componentRef.setInput('connectReferenceGaps', true);
+        fixture.componentRef.setInput('referenceValues', [null, null, TARGET]);
+        fixture.detectChanges();
+        const path = host.querySelector('.trend__targets path')?.getAttribute('d');
+        expect(path).toMatch(/^M66[.]/u);
+        const column = requiredElement(host, '.trend__column');
+        const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+        column.dispatchEvent(tab);
+        expect(tab.defaultPrevented).toBe(false);
+    });
+
+    it('announces missing values in each series and cycles shapes after the third series', async () => {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const values = ['A', 'B', 'C', 'D'].map((label, index) => ({ label, value: index + 1 }));
+        fixture.componentRef.setInput('categories', [
+            { label: 'Today', values },
+            { label: 'Later', values: [{ label: 'A', value: null }] },
+        ]);
+        fixture.componentRef.setInput('mode', 'line');
+        fixture.componentRef.setInput('multipleLines', true);
+        fixture.detectChanges();
+        expect(Array.from(host.querySelectorAll('.trend__point'), point => point.getAttribute('data-shape'))).toEqual([
+            'circle',
+            'diamond',
+            'square',
+            'circle',
+        ]);
+        expect(requiredElement(host, '.trend__column--missing').getAttribute('aria-label')).toBe('Later, A —');
+    });
+
+    it('hides overlapping date labels on resize and restores them when space becomes available', async () => {
+        const callbacks = new Map<Element, () => void>();
+        const disconnect = vi.fn();
+        class LabelObserver {
+            public readonly disconnect = disconnect;
+            public constructor(private readonly update: () => void) {}
+            public observe(element: Element): void {
+                callbacks.set(element, this.update);
+            }
+        }
+        vi.stubGlobal('ResizeObserver', LabelObserver);
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('dense', true);
+        fixture.detectChanges();
+        const width = 30;
+        const labels = Array.from(host.querySelectorAll<HTMLElement>('.trend__date'));
+        const first = requiredElement(host, '.trend__date');
+        const notify = callbacks.get(first);
+        let gap = width / 2;
+        labels.forEach((label, index) => {
+            vi.spyOn(label, 'getBoundingClientRect').mockImplementation(() => new DOMRect(index * gap, 0, width, 1));
+        });
+        notify?.();
+        fixture.detectChanges();
+        expect(labels[1]?.style.visibility).toBe('hidden');
+        notify?.();
+        fixture.detectChanges();
+        expect(labels[1]?.style.visibility).toBe('hidden');
+        gap = width * 2;
+        notify?.();
+        fixture.detectChanges();
+        expect(labels.every(label => label.style.visibility === '')).toBe(true);
+        fixture.destroy();
+        expect(disconnect).toHaveBeenCalled();
+    });
+});
+
+it('navigates inside the shadow root and emits the selected category from its button', async () => {
+    await TestBed.configureTestingModule({ imports: [FdUiTrendChartComponent] })
+        .overrideComponent(FdUiTrendChartComponent, { set: { encapsulation: ViewEncapsulation.ShadowDom } })
+        .compileComponents();
+    const fixture = TestBed.createComponent(FdUiTrendChartComponent);
+    fixture.componentRef.setInput('title', 'Daily targets');
+    fixture.componentRef.setInput('categories', DATA);
+    const selected = vi.fn();
+    fixture.componentInstance.categorySelected.subscribe(selected);
+    fixture.detectChanges();
+    const root = (fixture.nativeElement as HTMLElement).shadowRoot;
+    const first = root?.querySelector<HTMLButtonElement>('.trend__column');
+    const last = root?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    expect(first).toBeInstanceOf(HTMLButtonElement);
+    last?.focus();
+    last?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+    expect(root?.activeElement).toBe(first);
+    expect(selected).not.toHaveBeenCalled();
+    first?.click();
+    expect(selected).toHaveBeenCalledExactlyOnceWith(0);
 });

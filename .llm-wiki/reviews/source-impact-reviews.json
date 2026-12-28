@@ -313,8 +313,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "557f33131788ceef0151302fa693550a1a0bb6e4c1f6ffdbff60fadbe05210af",
-          "reviewReason": "The retired unsaved changes bar has no production consumers after profile and goals adopted autosave. The component count drops to 643 and the new direct specs are discovered by the existing selector and spec projection."
+          "sha256": "20efcb9dd7005a620aa595eaa852e41c6ea43a1243acb017ea5d9def15d30ff3",
+          "reviewReason": "The public hero still binds data and interactive to the daily nutrition summary. Removing the demo input there leaves the preview tour as the automatic demonstration. Existing input and consumer lookup instructions still describe this projection."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -322,10 +322,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "The retired unsaved changes bar has no production consumers after profile and goals adopted autosave. The component count drops to 643 and the new direct specs are discovered by the existing selector and spec projection.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:24.5948227Z"
+      "reason": "The public hero still binds data and interactive to the daily nutrition summary. Removing the demo input there leaves the preview tour as the automatic demonstration. Existing input and consumer lookup instructions still describe this projection.",
+      "baseRef": "e0de78905d",
+      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
+      "reviewedAtUtc": "2026-12-27T23:59:15.9135810Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -401,14 +401,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "37a85015f204cc14de97c279b84cda1b3c392db9a37056648c3f3649336350ca",
-          "reviewReason": "The quality projection reflects the changed test suites and code locations. CI still checks all four coverage measures separately. The quality index continues to identify review candidates without certifying execution."
+          "sha256": "a2f8df9740d35feadc206190bd78e676e7bdf25486f5a55d3ee4714b1dd9d1eb",
+          "reviewReason": "The new typed invitation payload breaks the component to service import cycle. The additional production file and updated chart and offer decision counts use existing structural risk fields. The page still distinguishes code complexity from measured test coverage."
         }
       ],
-      "reason": "The quality projection reflects the changed test suites and code locations. CI still checks all four coverage measures separately. The quality index continues to identify review candidates without certifying execution.",
-      "baseRef": "e2b8293c70",
-      "gitHead": "9a1a2617b138e8ccc6fffbb9e9e48d5e3fce3254",
-      "reviewedAtUtc": "2026-12-27T23:32:26.2567713Z"
+      "reason": "The new typed invitation payload breaks the component to service import cycle. The additional production file and updated chart and offer decision counts use existing structural risk fields. The page still distinguishes code complexity from measured test coverage.",
+      "baseRef": "e0de78905d",
+      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
+      "reviewedAtUtc": "2026-12-27T23:59:16.8770975Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -608,38 +608,18 @@
     {
       "pageId": "workflow-api-compatibility",
       "pagePath": ".llm-wiki/workflows/api-compatibility.md",
-      "pageSha256": "982df14a1f2c1bd09eaf2a662fd59454d1c6bc30248744f3130aae5f027f0cd5",
+      "pageSha256": "58b887e6ee431e2c4a90ad711e4275e6b4e337f21b7bb5956ef0b3783c49262f",
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "11df1cdc76660a4f240236a538e02c6d2ed4b2b992640f1b096fcc3dd2fe76d4",
-          "reviewReason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged."
-        },
-        {
-          "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
-          "sha256": "6523e999c0d57fa4a9e7efea2f6ec4120b9b310ba83f8f57090df113d129b45f",
-          "reviewReason": "The workflow now documents nullable activityLevel in both HTTP response DTOs alongside the username removals against origin/master, including coordinated client updates and rollback semantics."
-        },
-        {
-          "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "4e404ca9d9cc1e58f1defb3fa1f3b23b5fc803eaf3c7c9b0a00d4cf5804eb680",
-          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
-        },
-        {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/PresentationBoundaryIntegrationTests.OpenApi.cs",
-          "sha256": "4ab5de8f2966ba9e7cf0301fa7e673ae839b19a674e520c1a694b61311398d25",
-          "reviewReason": "Checked that the currentPassword property retains its original string representation. The new request route and proof members are additive. Integration tests exercised omitted password and rejection of mixed proofs, and standard CSV remains unchanged."
-        },
-        {
-          "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "55562dd962c122f0c43a318e84c122294288719d13df59f390d0dcc8c893c381",
-          "reviewReason": "The full OpenAPI snapshot adds two optional booleans to UserPrivacyHttpResponse. The comparison against 00380e648f reports four additive schema and DTO entries and zero breaking or restrictive changes. The existing API compatibility checks and baseline policy still apply."
+          "sha256": "4b1410065dd69dea5ae34db94bc5bf65ebc8a1d7def1fb587078d1043e543a95",
+          "reviewReason": "The workflow timeout change applies only to the browser smoke matrix job. Contract baseline selection, contract acceptance and SDK generation remain in their original CI jobs. The approval workflow remains accurate."
         }
       ],
-      "reason": "The full OpenAPI snapshot adds two optional booleans to UserPrivacyHttpResponse. The comparison against 00380e648f reports four additive schema and DTO entries and zero breaking or restrictive changes. The existing API compatibility checks and baseline policy still apply.",
-      "baseRef": "00380e648f",
-      "gitHead": "1fceb7def1ae75fa00b23e1f276be1451859ed64",
-      "reviewedAtUtc": "2026-12-27T22:31:31.2555553Z"
+      "reason": "The workflow timeout change applies only to the browser smoke matrix job. Contract baseline selection, contract acceptance and SDK generation remain in their original CI jobs. The approval workflow remains accurate.",
+      "baseRef": "e0de78905d",
+      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
+      "reviewedAtUtc": "2026-12-28T00:02:13.6089968Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1260,8 +1240,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "11df1cdc76660a4f240236a538e02c6d2ed4b2b992640f1b096fcc3dd2fe76d4",
-          "reviewReason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged."
+          "sha256": "4b1410065dd69dea5ae34db94bc5bf65ebc8a1d7def1fb587078d1043e543a95",
+          "reviewReason": "Only the combined client and admin browser job has a 30 minute timeout. Wiki partitions, generator limits, check mode and the source review gates are unchanged. The documented index pipeline still matches CI."
         },
         {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
@@ -1324,10 +1304,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Graph refresh overlaps independent parsing and catalogue work while retaining the atomic source, ownership and rollback checks. The renderer owns search row invalidation. More precise compact ID filtering and list confidence affect ranked navigation only. Contract extraction, impact, privacy and maintenance checks continue to read the same projections.",
-      "baseRef": "a7ef20b67e",
-      "gitHead": "868de3479b845173a8ef8400e911c135ce08a2ff",
-      "reviewedAtUtc": "2026-12-27T18:32:21.1062118Z"
+      "reason": "Only the combined client and admin browser job has a 30 minute timeout. Wiki partitions, generator limits, check mode and the source review gates are unchanged. The documented index pipeline still matches CI.",
+      "baseRef": "e0de78905d",
+      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
+      "reviewedAtUtc": "2026-12-28T00:02:14.4909206Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1710,8 +1690,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "11df1cdc76660a4f240236a538e02c6d2ed4b2b992640f1b096fcc3dd2fe76d4",
-          "reviewReason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged."
+          "sha256": "4b1410065dd69dea5ae34db94bc5bf65ebc8a1d7def1fb587078d1043e543a95",
+          "reviewReason": "The frontend smoke job retains both browser suites, artifact collection and failure propagation. The job now has time for the sequential application builds and test runs. The review report still requires terminal evidence for this same job."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
@@ -1719,10 +1699,10 @@
           "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "The focused job runs an extra portable collector installer test alongside runtime diagnostics. Its API comparison, partitioned Wiki verification, required checks, and review report steps remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "9c851f9c37971cce68e667dea9620f41077fb641",
-      "reviewedAtUtc": "2026-12-26T14:44:26.0526165Z"
+      "reason": "The frontend smoke job retains both browser suites, artifact collection and failure propagation. The job now has time for the sequential application builds and test runs. The review report still requires terminal evidence for this same job.",
+      "baseRef": "e0de78905d",
+      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
+      "reviewedAtUtc": "2026-12-28T00:02:15.3532537Z"
     },
     {
       "pageId": "workflow-risk-calibration",

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FD_UI_DIALOG_DATA, FdUiDialogRef, FdUiDialogService } from 'fd-ui-kit';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
@@ -15,6 +15,7 @@ import { BrowserStorageService } from '../../../shared/platform/browser-storage.
 import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.facade';
 import { PrivacyConsentPurpose } from '../../../shared/privacy/privacy-consent-purpose';
 import { PRIVACY_NOTICE_VERSION, WEEKLY_ANALYSIS_NOTICE_VERSION } from '../../../shared/privacy/privacy-notice-version';
+import type { WeeklyInvitation } from '../../../shared/privacy/weekly-analysis-invitation';
 import { WeeklyAnalysisInvitationService } from '../../../shared/privacy/weekly-analysis-invitation.service';
 import { WeeklyAnalysisOfferComponent } from './weekly-analysis-offer';
 import { WeeklyAnalysisOfferFacade } from './weekly-analysis-offer.facade';
@@ -65,7 +66,15 @@ class OfferTest {
             imports: [WeeklyAnalysisOfferComponent, WeeklyAnalysisOfferDialogComponent],
             providers: [
                 provideTranslateTesting(),
-                { provide: FD_UI_DIALOG_DATA, useValue: { owner: 'owner', trial: true, privacy: initial } },
+                {
+                    provide: FD_UI_DIALOG_DATA,
+                    useFactory: (): WeeklyInvitation => ({
+                        owner: 'owner',
+                        trial: true,
+                        privacy: initial,
+                        currentOwner: inject(WeeklyAnalysisInvitationService).owner,
+                    }),
+                },
                 { provide: FdUiDialogRef, useValue: { close: this.close } },
                 { provide: FdUiDialogService, useValue: { open } },
                 { provide: AuthService, useValue: { getUserId: owner, isPremium: premium, isImpersonating: impersonating } },
@@ -181,7 +190,7 @@ describe('Weekly review invitation', () => {
         await offers.openAsync(true);
         expect(open).toHaveBeenCalledWith(
             WeeklyAnalysisOfferDialogComponent,
-            expect.objectContaining({ data: { owner: 'owner', trial: true, privacy: initial } }),
+            expect.objectContaining({ data: { owner: 'owner', currentOwner: offers.owner, trial: true, privacy: initial } }),
         );
         expect(choose).not.toHaveBeenCalled();
     });

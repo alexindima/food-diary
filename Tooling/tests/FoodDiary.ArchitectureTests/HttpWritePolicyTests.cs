@@ -146,6 +146,8 @@ public sealed class HttpWritePolicyTests {
             "MealPlansController.Delete", "ShoppingListsController.Delete", "MealsController.Delete",
             "ProductsController.Delete", "RecipeCommentsController.Delete", "RecipesController.Delete",
             "UserAiConsentController.RevokeAiConsent", "UsersController.DeleteCurrentUser",
+            // The owner and report ID select the exact analysis. Erasure keeps its period reserved, even on retry.
+            "WeeklyCheckInController.DeleteAnalysis",
         ];
         var conditional = new Dictionary<string, string[]>(StringComparer.Ordinal) {
             ["DietologistController.RevokeOrDisconnect"] = ["expectedInvitationId"],

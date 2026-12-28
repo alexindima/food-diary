@@ -6,8 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { type UserPrivacyState, UserService } from '../api/user.service';
 import { BrowserStorageService } from '../platform/browser-storage.service';
 import { PRIVACY_NOTICE_VERSION, WEEKLY_ANALYSIS_NOTICE_VERSION } from './privacy-notice-version';
-
-export type WeeklyInvitation = { owner: string; trial: boolean; privacy: UserPrivacyState };
+import type { WeeklyInvitation } from './weekly-analysis-invitation';
 
 export function canInvite(state: UserPrivacyState): boolean {
     return (
@@ -82,7 +81,7 @@ export class WeeklyAnalysisInvitationService {
                     WeeklyAnalysisOfferDialogComponent,
                     {
                         size: 'md',
-                        data: { owner, trial, privacy: state },
+                        data: { owner, currentOwner: this.owner, trial, privacy: state },
                     },
                 );
             const accepted = await firstValueFrom(dialog.afterClosed(), { defaultValue: false });

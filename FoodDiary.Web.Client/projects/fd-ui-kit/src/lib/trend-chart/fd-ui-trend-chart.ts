@@ -100,7 +100,7 @@ export class FdUiTrendChartComponent {
         ),
     );
     private readonly ticks = computed(() => trendTicks(this.upperBound()));
-    private readonly maximum = computed(() => this.ticks()[0] ?? 1);
+    private readonly maximum = computed(() => this.ticks()[0]);
 
     protected readonly showScale = computed(
         () => this.target() !== null || this.series().length > 0 || this.data().some(item => item.total !== null),
