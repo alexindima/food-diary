@@ -18,6 +18,7 @@ import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-lang
 import { translatedMessage } from '../../../../shared/i18n/translated-message';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import type { BillingOverview, BillingPlan, BillingProvider } from '../../../../shared/models/billing.models';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { WeeklyAnalysisInvitationService } from '../../../../shared/privacy/weekly-analysis-invitation.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
@@ -63,12 +64,14 @@ import { PREMIUM_ACCESS_TOUR } from './premium-access-tour';
 export class PremiumAccessPageComponent {
     private static readonly CheckoutActivationPollAttempts = 6;
     private static readonly CheckoutActivationPollDelayMs = 1500;
+    private static readonly CheckoutOwnerKey = 'fd_premium_checkout_owner';
 
     private readonly billingService = inject(PremiumBillingFacade);
     private readonly telegram = inject(TelegramWebAppService);
     private readonly paddleCheckoutService = inject(PaddleCheckoutService);
     protected readonly pricing = inject(PremiumPlanPricingFacade);
     private readonly authService = inject(AuthService);
+    private readonly storage = inject(BrowserStorageService);
     private readonly invitations = inject(WeeklyAnalysisInvitationService);
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
@@ -151,18 +154,32 @@ export class PremiumAccessPageComponent {
 
         this.errorMessageKey.set(null);
         this.checkoutLoadingPlan.set(plan);
+        this.clearCheckoutOwner();
+        const owner = this.invitations.account();
+        const activationOwner = this.checkoutActivationOwner(owner);
 
         try {
             const session = await this.readBillingResponseAsync(this.billingService.createCheckoutSession(plan, selectedProvider));
-            await this.openCheckoutProviderAsync(session.url, selectedProvider);
+            if (owner === this.invitations.account()) {
+                await this.openCheckoutProviderAsync(session.url, selectedProvider, activationOwner);
+            }
         } catch (error) {
+            this.clearCheckoutOwner();
             this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'));
         } finally {
             this.checkoutLoadingPlan.set(null);
         }
     }
 
-    private async openCheckoutProviderAsync(url: string, provider: BillingProvider): Promise<void> {
+    private checkoutActivationOwner(owner: string | null): string | null {
+        const overview = this.overview();
+        if (overview === null || (overview.isPremium && !overview.premiumTrialActive) || overview.subscriptionStatus === 'active') {
+            return null;
+        }
+        return owner;
+    }
+
+    private async openCheckoutProviderAsync(url: string, provider: BillingProvider, activationOwner: string | null): Promise<void> {
         if (!this.isPageActive()) {
             return;
         }
@@ -172,25 +189,28 @@ export class PremiumAccessPageComponent {
         }
 
         if (provider.toLowerCase() === 'telegramstars' && this.telegram.isMiniAppLaunch()) {
-            await this.handleStarsInvoiceAsync(url);
+            await this.handleStarsInvoiceAsync(url, activationOwner);
             return;
+        }
+        // A redirect can refresh the session before the return page sees the original free or trial plan.
+        if (activationOwner !== null) {
+            this.storage.setItem('session', PremiumAccessPageComponent.CheckoutOwnerKey, activationOwner);
         }
         this.document.location.href = url;
     }
 
-    private async handleStarsInvoiceAsync(url: string): Promise<void> {
+    private async handleStarsInvoiceAsync(url: string, activationOwner: string | null): Promise<void> {
         const state = await this.telegram.openInvoiceAsync(url);
         if (!this.isPageActive()) {
             return;
         }
         if (state === 'paid' || state === 'pending') {
-            await this.refreshTokenWhenPremiumEntitlementVisibleAsync();
+            const confirmed = await this.refreshTokenWhenPremiumEntitlementVisibleAsync(activationOwner);
             if (!this.isPageActive()) {
                 return;
             }
-            const confirmed = this.overview()?.isPremium === true;
-            this.checkoutReturnState.set(confirmed ? 'success' : null);
-            if (!confirmed) {
+            this.checkoutReturnState.set(confirmed !== null ? 'success' : null);
+            if (confirmed === null) {
                 this.toastService.info(this.translateService.instant('PREMIUM_PAGE.STARS.PENDING'));
             }
         } else if (state === 'cancelled') {
@@ -310,6 +330,7 @@ export class PremiumAccessPageComponent {
 
     private async handleCheckoutReturnStateAsync(): Promise<BillingOverview | null> {
         const checkoutState = this.route.snapshot.queryParamMap.get('checkout');
+        const activationOwner = this.consumeCheckoutOwner(checkoutState);
         if (checkoutState === null || checkoutState.length === 0) {
             return null;
         }
@@ -317,7 +338,7 @@ export class PremiumAccessPageComponent {
         let confirmedOverview: BillingOverview | null = null;
         if (checkoutState === 'success') {
             this.checkoutReturnState.set('success');
-            confirmedOverview = await this.refreshTokenWhenPremiumEntitlementVisibleAsync();
+            confirmedOverview = await this.refreshTokenWhenPremiumEntitlementVisibleAsync(activationOwner);
             if (!this.isPageActive()) {
                 return null;
             }
@@ -335,6 +356,21 @@ export class PremiumAccessPageComponent {
             });
         }
         return confirmedOverview;
+    }
+
+    private consumeCheckoutOwner(state: string | null): string | null {
+        if (!this.isBrowser || (state === null && this.route.snapshot.queryParamMap.has('_ptxn'))) {
+            return null;
+        }
+        const originalOwner = this.storage.getItem('session', PremiumAccessPageComponent.CheckoutOwnerKey);
+        this.clearCheckoutOwner();
+        const owner = this.invitations.account();
+        const activating = originalOwner === null ? !this.authService.isPremium() : originalOwner === owner;
+        return activating ? owner : null;
+    }
+
+    private clearCheckoutOwner(): void {
+        this.storage.removeItem('session', PremiumAccessPageComponent.CheckoutOwnerKey);
     }
 
     // Startup can open checkout with the configured token after a failed load. Error recovery waits for a successful load and access refresh.
@@ -395,16 +431,21 @@ export class PremiumAccessPageComponent {
         return !this.destroyRef.destroyed;
     }
 
-    private async refreshTokenWhenPremiumEntitlementVisibleAsync(): Promise<BillingOverview | null> {
+    private async refreshTokenWhenPremiumEntitlementVisibleAsync(activationOwner: string | null): Promise<BillingOverview | null> {
+        const revision = this.overviewRevision;
         try {
-            for (let attempt = 0; attempt < PremiumAccessPageComponent.CheckoutActivationPollAttempts && this.isPageActive(); attempt++) {
+            for (
+                let attempt = 0;
+                attempt < PremiumAccessPageComponent.CheckoutActivationPollAttempts && this.isCurrentOverview(revision);
+                attempt++
+            ) {
                 const overview = await this.readBillingResponseAsync(this.billingService.getOverview());
-                if (!this.isPageActive()) {
+                if (!this.isCurrentOverview(revision)) {
                     return null;
                 }
-                if (overview.isPremium) {
+                if (overview.isPremium && overview.subscriptionStatus === 'active') {
                     this.applyBillingChange(overview);
-                    await this.refreshAccountAccessAsync(this.overviewRevision);
+                    await this.refreshPaidAccessAsync(activationOwner);
                     return overview;
                 }
                 this.overview.set(overview);
@@ -415,10 +456,21 @@ export class PremiumAccessPageComponent {
             // An active return screen attempts a final session refresh even if polling fails.
         }
 
-        if (this.isPageActive()) {
+        if (this.isCurrentOverview(revision)) {
             await firstValueFrom(this.authService.refreshSession());
         }
         return null;
+    }
+
+    private async refreshPaidAccessAsync(activationOwner: string | null): Promise<void> {
+        const current = this.overviewRevision;
+        const refreshed = await this.refreshAccountAccessAsync(current);
+        if (activationOwner === null || !refreshed || !this.isBrowser) {
+            return;
+        }
+        if (this.authService.isPremium() && this.isCurrentOverview(current) && activationOwner === this.invitations.account()) {
+            this.invitations.afterPremium(activationOwner);
+        }
     }
 
     private async delayCheckoutActivationPollAsync(): Promise<void> {
@@ -451,6 +503,7 @@ export class PremiumAccessPageComponent {
             });
         } catch (error) {
             if (this.isPageActive()) {
+                this.clearCheckoutOwner();
                 this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'));
             }
         } finally {
@@ -482,6 +535,7 @@ export class PremiumAccessPageComponent {
 
         const paddleClientToken = this.resolvePaddleClientToken();
         if (paddleClientToken === null) {
+            this.clearCheckoutOwner();
             this.showPaddleClientTokenMissingError();
             return false;
         }

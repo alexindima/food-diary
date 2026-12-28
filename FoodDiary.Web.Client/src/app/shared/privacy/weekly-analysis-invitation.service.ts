@@ -39,8 +39,16 @@ export class WeeklyAnalysisInvitationService {
     }
 
     public afterTrial(owner: string | null | undefined): void {
+        this.offerAfterActivation(owner, true);
+    }
+
+    public afterPremium(owner: string | null): void {
+        this.offerAfterActivation(owner, false);
+    }
+
+    private offerAfterActivation(owner: string | null | undefined, trial: boolean): void {
         if (owner !== null && this.owner() === owner) {
-            void this.openAsync(true);
+            void this.openAsync(trial);
         }
     }
 
@@ -91,7 +99,7 @@ export class WeeklyAnalysisInvitationService {
                 this.dismiss(owner);
             }
         } catch {
-            // Failure of an optional invitation cannot undo a successful trial activation.
+            // Failure of an optional invitation cannot undo a successful activation.
         } finally {
             this.pending.set(null);
         }

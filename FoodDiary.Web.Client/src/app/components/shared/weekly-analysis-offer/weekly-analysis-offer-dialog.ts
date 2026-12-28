@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiDialogRef } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCheckboxComponent, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiDialogRef } from 'fd-ui-kit';
 
 import { WeeklyAnalysisOfferFacade } from './weekly-analysis-offer.facade';
 
 @Component({
     selector: 'fd-weekly-analysis-offer-dialog',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiCheckboxComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
     templateUrl: './weekly-analysis-offer-dialog.html',
     providers: [WeeklyAnalysisOfferFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,

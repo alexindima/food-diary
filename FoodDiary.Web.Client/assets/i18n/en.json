@@ -6602,6 +6602,15 @@
         "TEXT_NUTRITION_ERROR": "Failed to calculate nutrition for the recognized items. Please try again."
     },
     "WEEKLY_OFFER": {
+        "CHOICES_TITLE": "AI features",
+        "HEALTH_FIRST": "First, review how Food Diary processes your health data. Once you consent, you can choose which AI features to use.",
+        "AI_LABEL": "Allow AI food recognition",
+        "AI_HINT": "Food Diary sends your photos, text or voice to OpenAI to identify food. Your data may be processed outside the EU.",
+        "WEEKLY_LABEL": "Allow weekly AI reviews",
+        "AI_FIRST": "Enable AI recognition first. Food Diary sends meal records and daily goals to OpenAI for your report.",
+        "SELECT_FIRST": "Choose a feature to enable.",
+        "AI_ENABLED": "AI recognition enabled",
+        "WEEKLY_FAILED": "Recognition is already enabled. We couldn’t enable diary analysis. Please try again.",
         "TITLE": "Weekly AI review",
         "PREMIUM": "Every Monday, see how last week’s entries compare with your goals and choose one thing to focus on next.",
         "TRIAL": "Get one review of your seven-day trial. It will appear in Weekly insights after the trial ends and stay available without a subscription.",
@@ -6616,11 +6625,11 @@
         "DONE": "Done",
         "ACTION": {
             "health": "Review health data consent",
-            "ai": "Review AI consent",
-            "weekly": "Allow weekly reviews",
+            "choices": "Save choices",
             "push": "Enable push"
         },
         "OUTCOME": {
+            "recognition": "You can now log food by photo, text or voice. Automatic diary analysis remains off.",
             "analysis": "Find your report in Weekly insights when it’s ready. Push is optional.",
             "subscribed": "We’ll notify you in the app and by push when your report is ready.",
             "unsupported": "Your report will appear in Weekly insights. Push is unavailable on this device.",

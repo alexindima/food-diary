@@ -18,6 +18,7 @@ import type {
     CheckoutSessionResponse,
     PortalSessionResponse,
 } from '../../../../shared/models/billing.models';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { WeeklyAnalysisInvitationService } from '../../../../shared/privacy/weekly-analysis-invitation.service';
 import { PaddleCheckoutService } from '../../lib/paddle-checkout.service';
 import { PremiumBillingFacade } from '../../lib/premium-billing.facade';
@@ -91,6 +92,7 @@ describe('Premium Telegram Stars', () => {
         await component['startCheckoutAsync']('monthly', 'TelegramStars');
         expect(billingService.createCheckoutSession).toHaveBeenCalledWith('monthly', 'TelegramStars');
         expect(fakeDocument.location.href).toBe('https://t.me/$owned');
+        expect(checkoutOwner).toBe('owner');
         expect(openInvoice).not.toHaveBeenCalled();
     });
 
@@ -107,18 +109,20 @@ describe('Premium Telegram Stars', () => {
         expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
     });
 
-    it('refreshes shared account access only after the API confirms the paid entitlement', async () => {
+    it.each(['paid', 'pending'])('invites a %s Stars checkout only after the API confirms paid access', async state => {
         miniApp = true;
         offerStars();
         const { component } = setupComponent();
         await settleAsync();
-        billingService.getOverview.mockReturnValue(of({ ...createOverview(), isPremium: true, availableProviders: ['TelegramStars'] }));
-        openInvoice.mockResolvedValue('paid');
+        billingService.getOverview.mockReturnValue(of({ ...paidOverview(), availableProviders: ['TelegramStars'] }));
+        authService.refreshSession.mockImplementation(refreshPremium);
+        openInvoice.mockResolvedValue(state);
         await component['startCheckoutAsync']('monthly', 'TelegramStars');
         expect(openInvoice).toHaveBeenCalledWith('https://t.me/$owned');
         expect(authService.refreshSession).toHaveBeenCalledOnce();
         expect(component['checkoutReturnState']()).toBe('success');
         expect(component['isPremium']()).toBe(true);
+        expect(afterPremium).toHaveBeenCalledExactlyOnceWith('owner');
     });
 
     it('does not activate or refresh Premium when the Telegram invoice is canceled', async () => {
@@ -131,6 +135,7 @@ describe('Premium Telegram Stars', () => {
         expect(component['isPremium']()).toBe(false);
         expect(component['checkoutReturnState']()).toBe('canceled');
         expect(authService.refreshSession).not.toHaveBeenCalled();
+        expect(afterPremium).not.toHaveBeenCalled();
     });
 
     it('keeps the free plan and reports a failed Telegram invoice', async () => {
@@ -144,6 +149,7 @@ describe('Premium Telegram Stars', () => {
         expect(component['checkoutReturnState']()).toBeNull();
         expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_CHECKOUT');
         expect(authService.refreshSession).not.toHaveBeenCalled();
+        expect(afterPremium).not.toHaveBeenCalled();
     });
 });
 
@@ -424,8 +430,13 @@ describe('PremiumAccessPageComponent overview and portal', () => {
 
 describe('PremiumAccessPageComponent trial pricing on checkout return', () => {
     beforeEach(resetMocks);
+    afterEach(() => {
+        vi.useRealTimers();
+    });
 
-    it('loads plan prices when the confirmed account still has trial entitlement', async () => {
+    it('loads plan prices without a paid invitation when only the trial remains after polling', async () => {
+        vi.useFakeTimers();
+        authService.isPremium.set(true);
         queryParams = { checkout: 'success' };
         billingService.getOverview.mockReturnValue(
             of({
@@ -441,10 +452,13 @@ describe('PremiumAccessPageComponent trial pricing on checkout return', () => {
         );
         const { component } = setupComponent();
         await settleAsync();
+        await vi.advanceTimersByTimeAsync(CHECKOUT_POLL_DELAY_MS * CHECKOUT_POLL_ATTEMPTS);
+        vi.useRealTimers();
         TestBed.tick();
         await TestBed.inject(ApplicationRef).whenStable();
 
-        expect(billingService.getOverview).toHaveBeenCalledOnce();
+        expect(billingService.getOverview).toHaveBeenCalledTimes(CHECKOUT_POLL_ATTEMPTS + 1);
+        expect(afterPremium).not.toHaveBeenCalled();
         expect(paddlePreview).toHaveBeenCalledOnce();
         expect(component['pricing'].prices().monthly?.formattedTotal).toBe('$8.00');
     });
@@ -457,10 +471,12 @@ describe('PremiumAccessPageComponent checkout return', () => {
         queryParams = { checkout: 'success' };
         const premiumOverview = { ...createOverview(), isPremium: true, subscriptionStatus: 'active' };
         billingService.getOverview.mockReturnValue(of(premiumOverview));
+        authService.refreshSession.mockImplementation(refreshPremium);
         const { component } = setupComponent();
         await settleAsync();
 
         expect(authService.refreshSession).toHaveBeenCalled();
+        expect(afterPremium).toHaveBeenCalledExactlyOnceWith('owner');
         expect(component['overview']()).toEqual(premiumOverview);
         expect(component['checkoutReturnState']()).toBe('success');
         expect(toastService.success).toHaveBeenCalledWith('PREMIUM_PAGE.BANNERS.CHECKOUT_SUCCESS_MESSAGE');
@@ -472,11 +488,14 @@ describe('PremiumAccessPageComponent checkout return', () => {
     });
 
     it('reports a canceled checkout and clears the return URL without refreshing access', async () => {
+        checkoutOwner = 'owner';
         queryParams = { checkout: 'canceled' };
         const { component } = setupComponent();
         await settleAsync();
 
         expect(component['checkoutReturnState']()).toBe('canceled');
+        expect(checkoutOwner).toBeNull();
+        expect(afterPremium).not.toHaveBeenCalled();
         expect(component['isPremium']()).toBe(false);
         expect(authService.refreshSession).not.toHaveBeenCalled();
         expect(toastService.info).toHaveBeenCalledWith('PREMIUM_PAGE.BANNERS.CHECKOUT_CANCELED_MESSAGE');
@@ -514,6 +533,7 @@ describe('PremiumAccessPageComponent checkout return', () => {
         expect(billingService.getOverview).toHaveBeenCalledOnce();
         expect(component['overview']()).toEqual(premiumOverview);
         expect(component['errorMessage']()).toBe('PREMIUM_PAGE.ERROR_ACCESS_REFRESH');
+        expect(afterPremium).not.toHaveBeenCalled();
 
         await component['retryAfterErrorAsync']();
 
@@ -551,6 +571,7 @@ describe('PremiumAccessPageComponent delayed checkout activation', () => {
         await settleAsync();
         expect(authService.refreshSession).toHaveBeenCalledOnce();
         expect(billingService.getOverview).toHaveBeenCalledTimes(DELAYED_ACTIVATION_OVERVIEW_READS);
+        expect(afterPremium).toHaveBeenCalledExactlyOnceWith('owner');
         expect(component['overview']()).toEqual(premiumOverview);
         expect(component['isLoading']()).toBe(false);
         expect(router.navigate).toHaveBeenCalledWith([], { relativeTo: routeStub, queryParams: {}, replaceUrl: true });
@@ -715,9 +736,24 @@ describe('PremiumAccessPageComponent Paddle transaction failures and SSR', () =>
 });
 
 const afterTrial = vi.fn();
+const afterPremium = vi.fn();
+let currentAccount: string | null;
+let checkoutOwner: string | null;
+
+function paidOverview(): BillingOverview {
+    return { ...createOverview(), isPremium: true, subscriptionStatus: 'active' };
+}
+
+function refreshPremium(): Observable<boolean> {
+    authService.isPremium.set(true);
+    return of(true);
+}
 
 function resetMocks(): void {
     afterTrial.mockClear();
+    afterPremium.mockClear();
+    currentAccount = 'owner';
+    checkoutOwner = null;
     miniApp = false;
     openInvoice = vi.fn().mockResolvedValue('cancelled');
     currentLanguage = 'en';
@@ -789,7 +825,19 @@ function getPremiumAccessPageProviders(platformId: 'browser' | 'server'): unknow
                 openTransactionCheckoutAsync: paddleOpen,
             },
         },
-        { provide: WeeklyAnalysisInvitationService, useValue: { account: (): string => 'owner', afterTrial } },
+        { provide: WeeklyAnalysisInvitationService, useValue: { account: (): string | null => currentAccount, afterTrial, afterPremium } },
+        {
+            provide: BrowserStorageService,
+            useValue: {
+                getItem: (): string | null => checkoutOwner,
+                setItem: (_scope: string, _key: string, value: string): void => {
+                    checkoutOwner = value;
+                },
+                removeItem: (): void => {
+                    checkoutOwner = null;
+                },
+            },
+        },
         { provide: AuthService, useValue: authService },
         { provide: FdUiToastService, useValue: toastService },
         { provide: TranslateService, useValue: createTranslateServiceStub() },
@@ -876,5 +924,103 @@ describe('Premium access invitation lifecycle', () => {
         await pending;
         expect(component['overview']()).toBe(paid);
         expect(component['isLoading']()).toBe(false);
+    });
+});
+
+describe('Premium weekly invitation after payment', () => {
+    beforeEach(resetMocks);
+
+    it('does not save a new activation for a subscriber renewing an existing plan', async () => {
+        billingService.getOverview.mockReturnValue(of(paidOverview()));
+        authService.isPremium.set(true);
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        expect(billingService.createCheckoutSession).toHaveBeenCalledOnce();
+        expect(checkoutOwner).toBeNull();
+        expect(afterPremium).not.toHaveBeenCalled();
+    });
+
+    it('does not hand a checkout to a different account after the payment request', async () => {
+        const { component } = setupComponent();
+        await settleAsync();
+        const request = component['startCheckoutAsync']('monthly', 'paddle');
+        currentAccount = 'other';
+        await request;
+        expect(fakeDocument.location.href).toBe('');
+        expect(checkoutOwner).toBeNull();
+    });
+});
+
+describe('Premium invitation on checkout return', () => {
+    beforeEach(resetMocks);
+
+    it('consumes a trial upgrade once even if the return session already has Premium', async () => {
+        authService.isPremium.set(true);
+        billingService.getOverview.mockReturnValue(of({ ...createOverview(), isPremium: true, premiumTrialActive: true }));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['startCheckoutAsync']('monthly', 'paddle');
+        expect(checkoutOwner).toBe('owner');
+        expect(afterPremium).not.toHaveBeenCalled();
+
+        TestBed.resetTestingModule();
+        queryParams = { checkout: 'success' };
+        billingService.getOverview.mockReturnValue(of({ ...paidOverview(), premiumTrialActive: true }));
+        setupComponent();
+        await settleAsync();
+        expect(afterPremium).toHaveBeenCalledExactlyOnceWith('owner');
+        expect(checkoutOwner).toBeNull();
+
+        TestBed.resetTestingModule();
+        setupComponent();
+        await settleAsync();
+        expect(afterPremium).toHaveBeenCalledOnce();
+    });
+
+    it('does not invite on a normal overview read that refreshes a stale session', async () => {
+        billingService.getOverview.mockReturnValue(of(paidOverview()));
+        authService.refreshSession.mockImplementation(refreshPremium);
+        setupComponent();
+        await settleAsync();
+        expect(authService.isPremium()).toBe(true);
+        expect(afterPremium).not.toHaveBeenCalled();
+    });
+
+    it('ignores a checkout belonging to another account even if the new session gains access', async () => {
+        checkoutOwner = 'other';
+        queryParams = { checkout: 'success' };
+        authService.refreshSession.mockImplementation(refreshPremium);
+        billingService.getOverview.mockReturnValue(of(paidOverview()));
+        setupComponent();
+        await settleAsync();
+        expect(checkoutOwner).toBeNull();
+        expect(afterPremium).not.toHaveBeenCalled();
+    });
+
+    it('drops the invitation after the session changes owner during refresh', async () => {
+        queryParams = { checkout: 'success' };
+        authService.refreshSession.mockImplementation(() => {
+            currentAccount = 'other';
+            return refreshPremium();
+        });
+        billingService.getOverview.mockReturnValue(of(paidOverview()));
+        setupComponent();
+        await settleAsync();
+        expect(authService.refreshSession).toHaveBeenCalledOnce();
+        expect(afterPremium).not.toHaveBeenCalled();
+    });
+
+    it('does not invite from a paid overview superseded during the refresh', async () => {
+        queryParams = { checkout: 'success' };
+        billingService.getOverview.mockReturnValue(of(paidOverview()));
+        const { component } = setupComponent();
+        authService.refreshSession.mockImplementation(() => {
+            component['applyBillingChange'](createOverview());
+            return refreshPremium();
+        });
+        await settleAsync();
+        expect(component['isPremium']()).toBe(false);
+        expect(afterPremium).not.toHaveBeenCalled();
     });
 });

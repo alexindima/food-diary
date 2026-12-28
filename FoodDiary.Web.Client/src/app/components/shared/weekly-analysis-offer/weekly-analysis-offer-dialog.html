@@ -1,25 +1,56 @@
-@let saved = vm.saved();
 @let step = vm.step();
-<fd-ui-dialog [title]="(saved ? 'WEEKLY_OFFER.ENABLED' : 'WEEKLY_OFFER.TITLE') | translate">
-    <div class="fd-stack fd-gap-sm" aria-live="polite">
-        @if (saved) {
+<fd-ui-dialog [title]="vm.title() | translate">
+    <div class="fd-stack fd-gap-md" aria-live="polite">
+        @if (vm.saved()) {
             <p class="fd-ui-body">{{ `WEEKLY_OFFER.OUTCOME.${vm.outcome()}` | translate }}</p>
             <p class="fd-ui-body" [hidden]="step !== 'push'">{{ 'WEEKLY_OFFER.PUSH' | translate }}</p>
+        } @else if (step === 'health') {
+            <p class="fd-ui-body">{{ 'WEEKLY_OFFER.HEALTH_FIRST' | translate }}</p>
         } @else {
-            <p class="fd-ui-body">{{ (vm.invitation.trial ? 'WEEKLY_OFFER.TRIAL' : 'WEEKLY_OFFER.PREMIUM') | translate }}</p>
-            <p class="fd-ui-body-sm">{{ 'WEEKLY_OFFER.REQUIREMENTS' | translate }}</p>
-            <p class="fd-ui-body-sm">{{ 'WEEKLY_ANALYSIS_CONSENT.TEXT' | translate }}</p>
-            <p class="fd-ui-body-sm" [hidden]="step === 'weekly'">{{ 'PRIVACY_CHOICES.WEEKLY_REQUIRES' | translate }}</p>
+            @if (vm.needsAi()) {
+                <fd-ui-checkbox
+                    [label]="'WEEKLY_OFFER.AI_LABEL' | translate"
+                    [hint]="'WEEKLY_OFFER.AI_HINT' | translate"
+                    [checked]="vm.aiSelected()"
+                    [disabled]="vm.busy()"
+                    (checkedChange)="vm.selectAi($event)"
+                />
+            }
+            <fd-ui-checkbox
+                [label]="'WEEKLY_OFFER.WEEKLY_LABEL' | translate"
+                [hint]="vm.weeklyHint() | translate"
+                [disabled]="vm.busy() || !vm.weeklyAvailable()"
+                [(checked)]="vm.weeklySelected"
+            />
+            <details class="fd-ui-body-sm">
+                <summary>{{ 'PRIVACY_CHOICES.DETAILS' | translate }}</summary>
+                <div class="fd-stack fd-gap-sm">
+                    <div [hidden]="!vm.needsAi()" [innerHTML]="'AI_CONSENT.TEXT' | translate"></div>
+                    <p>{{ 'WEEKLY_ANALYSIS_CONSENT.TEXT' | translate }}</p>
+                    <p>{{ 'WEEKLY_OFFER.REQUIREMENTS' | translate }}</p>
+                </div>
+            </details>
         }
         <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'WEEKLY_OFFER.MANAGE' | translate }}</p>
-        <p role="alert" [hidden]="!vm.failed()">{{ (saved ? 'WEEKLY_OFFER.PUSH_FAILED' : 'WEEKLY_OFFER.FAILED') | translate }}</p>
+        <p role="alert" [hidden]="!vm.failed()">{{ vm.failureMessage() | translate }}</p>
     </div>
     <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-sm fd-justify-end">
-        <fd-ui-button variant="secondary" fill="ghost" (click)="close()">{{
-            (step === 'done' ? 'WEEKLY_OFFER.DONE' : 'WEEKLY_OFFER.LATER') | translate
-        }}</fd-ui-button>
+        <fd-ui-button
+            variant="secondary"
+            fill="ghost"
+            [disabled]="vm.busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="close()"
+            >{{ (step === 'done' ? 'WEEKLY_OFFER.DONE' : 'WEEKLY_OFFER.LATER') | translate }}</fd-ui-button
+        >
         @if (step !== 'done') {
-            <fd-ui-button [loading]="vm.busy()" (click)="vm.advanceAsync()">{{ `WEEKLY_OFFER.ACTION.${step}` | translate }}</fd-ui-button>
+            <fd-ui-button
+                [loading]="vm.busy()"
+                [disabled]="vm.noSelection()"
+                [disabledReason]="'WEEKLY_OFFER.SELECT_FIRST' | translate"
+                (click)="vm.advanceAsync()"
+                >{{ `WEEKLY_OFFER.ACTION.${step}` | translate }}</fd-ui-button
+            >
         }
     </div>
 </fd-ui-dialog>

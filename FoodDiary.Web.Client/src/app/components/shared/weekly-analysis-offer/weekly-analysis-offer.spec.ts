@@ -24,6 +24,8 @@ import { WeeklyAnalysisOfferDialogComponent } from './weekly-analysis-offer-dial
 const accepted = '2026-12-27T06:00:00Z';
 class OfferTest {
     public readonly owner = signal('owner');
+    public readonly trial = signal(true);
+    public readonly health = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
     public readonly premium = signal(true);
     public readonly impersonating = signal(false);
     public readonly supported = signal(true);
@@ -34,6 +36,7 @@ class OfferTest {
     public readonly close = vi.fn();
     public readonly open = vi.fn(() => ({ afterClosed: (): Observable<boolean> => of(true), close: vi.fn() }));
     public readonly initial: UserPrivacyState;
+    public readonly state;
     public readonly offers: WeeklyAnalysisInvitationService;
     public readonly choose;
     public readonly read;
@@ -53,6 +56,7 @@ class OfferTest {
         };
         this.initial = initial;
         const state = signal(initial);
+        this.state = state;
         this.choose = vi.fn((purpose: number): boolean => {
             if (purpose === PrivacyConsentPurpose.AiProcessing) {
                 state.update(value => ({ ...value, aiAcceptedAtUtc: accepted }));
@@ -70,7 +74,7 @@ class OfferTest {
                     provide: FD_UI_DIALOG_DATA,
                     useFactory: (): WeeklyInvitation => ({
                         owner: 'owner',
-                        trial: true,
+                        trial: this.trial(),
                         privacy: initial,
                         currentOwner: inject(WeeklyAnalysisInvitationService).owner,
                     }),
@@ -97,8 +101,10 @@ class OfferTest {
                         busy: signal(false),
                         failed: signal(false),
                         ensureHealthConsentAsync: async (): Promise<boolean> => {
-                            const granted = await firstValueFrom(of(true));
-                            state.update(value => ({ ...value, healthAcceptedAtUtc: accepted }));
+                            const granted = await this.health();
+                            if (granted) {
+                                state.update(value => ({ ...value, healthAcceptedAtUtc: accepted }));
+                            }
                             return granted;
                         },
                     },
@@ -197,21 +203,135 @@ describe('Weekly review invitation', () => {
 });
 
 describe('Weekly consent and optional push', () => {
-    it('requires separate health, AI and weekly actions', async () => {
-        const { dialog, choose, permission, update } = setup({ healthAcceptedAtUtc: null, aiAcceptedAtUtc: null });
+    it('requests health separately before presenting two unchecked choices', async () => {
+        const { dialog, choose, permission, update, open } = setup({ healthAcceptedAtUtc: null, aiAcceptedAtUtc: null });
         const { vm, fixture } = dialog();
-        expect((fixture.nativeElement as HTMLElement).textContent).toContain('WEEKLY_OFFER.TRIAL');
+        const root = fixture.nativeElement as HTMLElement;
         expect(vm.step()).toBe('health');
+        expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
         await vm.advanceAsync();
-        expect(vm.step()).toBe('ai');
+        fixture.detectChanges();
+        expect(vm.step()).toBe('choices');
+        const boxes = root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+        expect(boxes).toHaveLength(2);
+        const ai = boxes.item(0);
+        const weekly = boxes.item(1);
+        expect(ai.checked).toBe(false);
+        expect(weekly.checked).toBe(false);
+        expect(weekly.disabled).toBe(true);
+        expect(vm.noSelection()).toBe(true);
+        ai.click();
+        fixture.detectChanges();
+        expect(weekly.disabled).toBe(false);
+        expect(root.textContent).toContain('WEEKLY_OFFER.TRIAL');
+        weekly.click();
+        fixture.detectChanges();
+        expect(vm.weeklySelected()).toBe(true);
+        ai.click();
+        fixture.detectChanges();
+        expect(weekly.checked).toBe(false);
+        expect(weekly.disabled).toBe(true);
         await vm.advanceAsync();
-        expect(choose).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.AiProcessing, true);
-        expect(vm.step()).toBe('weekly');
+        expect(choose).not.toHaveBeenCalled();
+        ai.click();
+        fixture.detectChanges();
+        weekly.click();
+        expect(choose).not.toHaveBeenCalled();
         await vm.advanceAsync();
-        expect(choose).toHaveBeenLastCalledWith(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true);
+        expect(open).not.toHaveBeenCalled();
+        expect(choose.mock.calls).toEqual([
+            [PrivacyConsentPurpose.AiProcessing, true],
+            [PrivacyConsentPurpose.WeeklyNutritionAnalysis, true],
+        ]);
         expect(vm.step()).toBe('push');
         expect(permission).not.toHaveBeenCalled();
         expect(update).not.toHaveBeenCalled();
+    });
+
+    it('offers just the weekly choice if recognition is already allowed', async () => {
+        const { dialog, choose } = setup();
+        const { vm, fixture } = dialog();
+        const inputs = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+        expect(inputs).toHaveLength(1);
+        expect(inputs.item(0).checked).toBe(false);
+        expect(inputs.item(0).disabled).toBe(false);
+        await vm.advanceAsync();
+        expect(choose).not.toHaveBeenCalled();
+        inputs.item(0).click();
+        await vm.advanceAsync();
+        expect(choose).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.WeeklyNutritionAnalysis, true);
+    });
+});
+
+describe('Saving recognition and analysis choices', () => {
+    it('can enable recognition alone without weekly use or push', async () => {
+        const { dialog, choose, permission } = setup({ aiAcceptedAtUtc: null });
+        const { vm, fixture } = dialog();
+        vm.selectAi(true);
+        await vm.advanceAsync();
+        fixture.detectChanges();
+        expect(choose).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.AiProcessing, true);
+        expect(vm.step()).toBe('done');
+        expect(vm.title()).toBe('WEEKLY_OFFER.AI_ENABLED');
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('WEEKLY_OFFER.OUTCOME.recognition');
+        expect(permission).not.toHaveBeenCalled();
+    });
+
+    it('does not send weekly consent if recognition fails', async () => {
+        const { dialog, choose } = setup({ aiAcceptedAtUtc: null });
+        choose.mockReturnValueOnce(false);
+        const { vm } = dialog();
+        vm.selectAi(true);
+        vm.weeklySelected.set(true);
+        await vm.advanceAsync();
+        expect(choose).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.AiProcessing, true);
+        expect(vm.failed()).toBe(true);
+        expect(vm.step()).toBe('choices');
+        expect(vm.needsAi()).toBe(true);
+    });
+
+    it('keeps confirmed recognition and retries only the weekly choice on a partial failure', async () => {
+        const { dialog, choose, permission, state } = setup({ aiAcceptedAtUtc: null });
+        choose
+            .mockImplementationOnce(() => {
+                state.update(value => ({ ...value, aiAcceptedAtUtc: accepted }));
+                return true;
+            })
+            .mockReturnValueOnce(false);
+        const { vm } = dialog();
+        vm.selectAi(true);
+        vm.weeklySelected.set(true);
+        await vm.advanceAsync();
+        expect(vm.needsAi()).toBe(false);
+        expect(vm.step()).toBe('choices');
+        expect(vm.failed()).toBe(true);
+        expect(vm.failureMessage()).toBe('WEEKLY_OFFER.WEEKLY_FAILED');
+        await vm.advanceAsync();
+        expect(choose.mock.calls).toEqual([
+            [PrivacyConsentPurpose.AiProcessing, true],
+            [PrivacyConsentPurpose.WeeklyNutritionAnalysis, true],
+            [PrivacyConsentPurpose.WeeklyNutritionAnalysis, true],
+        ]);
+        expect(vm.step()).toBe('push');
+        expect(permission).not.toHaveBeenCalled();
+    });
+
+    it('offers Premium setup once and never grants access automatically', async () => {
+        const { offers, open, choose, initial, trial, dialog } = setup({ aiAcceptedAtUtc: null });
+        offers.afterPremium('other');
+        offers.afterPremium('owner');
+        offers.afterPremium('owner');
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledExactlyOnceWith(
+                WeeklyAnalysisOfferDialogComponent,
+                expect.objectContaining({ data: { owner: 'owner', currentOwner: offers.owner, trial: false, privacy: initial } }),
+            );
+        });
+        trial.set(false);
+        const { vm } = dialog();
+        vm.selectAi(true);
+        expect(vm.weeklyHint()).toBe('WEEKLY_OFFER.PREMIUM');
+        expect(choose).not.toHaveBeenCalled();
     });
 });
 
@@ -219,6 +339,7 @@ describe('Weekly review notifications', () => {
     it('requests push only after consent and sends only the two selected preferences', async () => {
         const { dialog, permission, subscribe, update, choose } = setup();
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await Promise.all([vm.advanceAsync(), vm.advanceAsync()]);
         expect(choose).toHaveBeenCalledOnce();
         await vm.advanceAsync();
@@ -227,14 +348,26 @@ describe('Weekly review notifications', () => {
         expect(update).toHaveBeenCalledExactlyOnceWith({ pushNotificationsEnabled: true, weeklyAnalysisPushEnabled: true });
         expect(vm.outcome()).toBe('subscribed');
     });
+});
 
-    it('stops on AI dismissal without saving consent or requesting notifications', async () => {
-        const { dialog, open, choose, permission } = setup({ aiAcceptedAtUtc: null });
-        open.mockReturnValueOnce({ afterClosed: (): Observable<boolean> => of(false), close: vi.fn() });
+describe('Consent and push boundaries', () => {
+    it('stays on the health step when approval is declined', async () => {
+        const { dialog, health, choose } = setup({ healthAcceptedAtUtc: null });
+        health.mockResolvedValue(false);
         const { vm } = dialog();
         await vm.advanceAsync();
-        expect(vm.step()).toBe('ai');
+        expect(vm.step()).toBe('health');
         expect(vm.failed()).toBe(false);
+        expect(choose).not.toHaveBeenCalled();
+    });
+
+    it('dismisses the dialog without saving selected choices or requesting notifications', () => {
+        const { dialog, choose, permission, close } = setup({ aiAcceptedAtUtc: null });
+        const { vm, fixture } = dialog();
+        vm.selectAi(true);
+        vm.weeklySelected.set(true);
+        fixture.componentInstance['close']();
+        expect(close).toHaveBeenCalledExactlyOnceWith(false);
         expect(choose).not.toHaveBeenCalled();
         expect(permission).not.toHaveBeenCalled();
     });
@@ -243,6 +376,7 @@ describe('Weekly review notifications', () => {
         const { dialog, supported, permission } = setup();
         supported.set(false);
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         expect(vm.saved()).toBe(true);
         expect(vm.step()).toBe('done');
@@ -253,6 +387,7 @@ describe('Weekly review notifications', () => {
     it('never offers push if delivery is paused', async () => {
         const { dialog, permission } = setup({ weeklyAnalysisPushAvailable: false });
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         expect(vm.step()).toBe('done');
         expect(permission).not.toHaveBeenCalled();
@@ -261,6 +396,7 @@ describe('Weekly review notifications', () => {
     it('keeps the review after permission denial', async () => {
         const { dialog, permission, subscribe, update } = setup();
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         permission.mockResolvedValueOnce('denied');
         await vm.advanceAsync();
         await vm.advanceAsync();
@@ -269,11 +405,14 @@ describe('Weekly review notifications', () => {
         expect(subscribe).not.toHaveBeenCalled();
         expect(update).not.toHaveBeenCalled();
     });
+});
 
+describe('Resuming notification setup', () => {
     it('retries a preference failure without resubmitting consent', async () => {
         const { dialog, update, choose } = setup();
         update.mockReturnValueOnce(throwError(() => new Error('offline')));
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         await vm.advanceAsync();
         expect(vm.failed()).toBe(true);
@@ -288,6 +427,7 @@ describe('Weekly review notifications', () => {
         const subscription = new Subject<string>();
         subscribe.mockReturnValueOnce(firstValueFrom(subscription));
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         const pending = vm.advanceAsync();
         await vi.waitFor(() => {
@@ -335,6 +475,7 @@ describe('Invitation lifetime', () => {
     it('blocks dismissal during save and closes with the saved choice', async () => {
         const { dialog, close, choose } = setup({ weeklyAnalysisPushAvailable: false });
         const { vm, fixture } = dialog();
+        vm.weeklySelected.set(true);
         const pending = vm.advanceAsync();
         fixture.componentInstance['close']();
         expect(close).not.toHaveBeenCalled();
@@ -345,31 +486,28 @@ describe('Invitation lifetime', () => {
         expect(close).toHaveBeenCalledExactlyOnceWith(true);
     });
 
-    it('closes when the owner changes during AI confirmation loading', async () => {
-        const { owner, dialog, open, close, choose } = setup({ aiAcceptedAtUtc: null });
+    it('closes on account change and never grants weekly access to another owner', async () => {
+        const { owner, dialog, close, choose } = setup({ aiAcceptedAtUtc: null });
         const { vm, fixture } = dialog();
+        vm.selectAi(true);
+        vm.weeklySelected.set(true);
         const pending = vm.advanceAsync();
         owner.set('another');
         fixture.detectChanges();
         await pending;
         expect(close).toHaveBeenCalledWith(false);
-        expect(open).not.toHaveBeenCalled();
-        expect(choose).not.toHaveBeenCalled();
+        expect(choose).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.AiProcessing, true);
     });
 
-    it('closes an open child confirmation on destruction', async () => {
-        const { dialog, open, choose } = setup({ aiAcceptedAtUtc: null });
-        const child = vi.fn();
-        open.mockReturnValueOnce({ afterClosed: (): Observable<boolean> => new Subject<boolean>(), close: child });
+    it('does not continue with weekly analysis after the dialog is destroyed', async () => {
+        const { dialog, choose } = setup({ aiAcceptedAtUtc: null });
         const { vm, fixture } = dialog();
+        vm.selectAi(true);
+        vm.weeklySelected.set(true);
         const pending = vm.advanceAsync();
-        await vi.waitFor(() => {
-            expect(open).toHaveBeenCalledOnce();
-        });
         fixture.destroy();
         await pending;
-        expect(child).toHaveBeenCalledOnce();
-        expect(choose).not.toHaveBeenCalled();
+        expect(choose).toHaveBeenCalledExactlyOnceWith(PrivacyConsentPurpose.AiProcessing, true);
     });
 });
 
@@ -377,6 +515,7 @@ describe('Weekly notification setup recovery', () => {
     it('does not subscribe after the owner changes during permission request', async () => {
         const { owner, dialog, subscribe } = setup();
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         const pending = vm.advanceAsync();
         owner.set('other');
@@ -388,6 +527,7 @@ describe('Weekly notification setup recovery', () => {
         const { permission, dialog } = setup();
         permission.mockResolvedValueOnce('unsupported');
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         await vm.advanceAsync();
         expect(vm.outcome()).toBe('unsupported');
@@ -398,6 +538,7 @@ describe('Weekly notification setup recovery', () => {
         subscribe.mockResolvedValueOnce('failed').mockResolvedValueOnce('already-subscribed');
         update.mockReturnValueOnce(of({ weeklyAnalysisPushEnabled: true, pushNotificationsEnabled: false }));
         const { vm } = dialog();
+        vm.weeklySelected.set(true);
         await vm.advanceAsync();
         await vm.advanceAsync();
         expect(vm.failed()).toBe(true);
