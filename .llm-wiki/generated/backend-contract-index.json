@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1980,
     "ambiguousContracts": 36,
-    "consumerEdges": 20440,
+    "consumerEdges": 20442,
     "productionConsumerEdges": 11433,
-    "testConsumerEdges": 9007,
+    "testConsumerEdges": 9009,
     "consumedContracts": 1980,
     "unconsumedContracts": 0
   },
@@ -116491,7 +116491,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "ICycleExportCodeDelivery",
@@ -117974,6 +117974,19 @@
       "consumerPath": "Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardSnapshotBuilderTests.cs",
       "isTest": true,
       "referenceCount": 11
+    },
+    {
+      "contract": "IDashboardUserContextService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Dashboard/Application/Common/IDashboardUserContextService.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "IDelegatedAccessTokenValidator",
@@ -204129,7 +204142,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.cs",
       "isTest": true,
-      "referenceCount": 42
+      "referenceCount": 44
     },
     {
       "contract": "IWikiContextSearch",
@@ -204143,6 +204156,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.FlowScope.cs",
       "isTest": true,
       "referenceCount": 22
+    },
+    {
+      "contract": "IWikiContextSearch",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Development.Mcp/Wiki/IWikiContextSearch.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.NavigationRecovery.cs",
+      "isTest": true,
+      "referenceCount": 5
     },
     {
       "contract": "IWikiFlowScopeSearch",
@@ -232941,7 +232967,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "ReadLatestWaistEntryQuery",
@@ -306828,11 +306854,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IRecommendationCommentReadModelRepository",
+      "contract": "IWearableSyncReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IWearableSyncReadModelRepository",
+      "contract": "IWearableSyncWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -306868,11 +306894,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
-      "contract": "ImportLessonsCommand",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
+      "contract": "IContentReportReadModelRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "UpsertAiPromptCommand",
+      "contract": "ImportLessonsCommand",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
     },
     {
@@ -306900,15 +306926,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
     },
     {
-      "contract": "IContentReportReadModelRepository",
+      "contract": "IRecentItemUsageRecorder",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+    },
+    {
+      "contract": "UpsertAiPromptCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ConsumerAggregateContractTests.cs"
+    },
+    {
+      "contract": "IRecommendationCommentReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
       "contract": "IEmailTemplateProvider",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IEmailTemplateReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -306944,7 +306974,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IWearableSyncWriteRepository",
+      "contract": "IEmailTemplateReadModelRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -306984,11 +307014,11 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IRecommendationCommentWriteRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
+      "contract": "IFavoriteMealSourceReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
     },
     {
-      "contract": "IDietologistInvitationWriteRepository",
+      "contract": "IRecommendationCommentWriteRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
@@ -307220,8 +307250,8 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IRecentItemUsageRecorder",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      "contract": "IDietologistInvitationWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
       "contract": "IImageAssetReadRepository",
@@ -307300,20 +307330,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/BusinessModuleBoundaryTests.cs"
     },
     {
-      "contract": "IFavoriteMealSourceReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
+      "contract": "IUserRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
       "contract": "IFavoriteProductSourceReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
     },
     {
-      "contract": "IFavoriteRecipeSourceReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
-    },
-    {
-      "contract": "IUserAdminReadModelRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UsersAdministrationReaderOwnershipTests.cs"
+      "contract": "IEntityId",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CSharpSyntaxReader.cs"
     },
     {
       "contract": "IUserRepository",
@@ -307372,6 +307398,14 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UsersSecurityReaderOwnershipTests.cs"
     },
     {
+      "contract": "IUserWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UsersSecurityReaderOwnershipTests.cs"
+    },
+    {
+      "contract": "IUserAdminReadModelRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UsersAdministrationReaderOwnershipTests.cs"
+    },
+    {
       "contract": "UserRoleAuditEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UserDataLifecycleGuardrailTests.cs"
     },
@@ -307382,14 +307416,6 @@
     {
       "contract": "UserPrivacyConsentEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UserDataLifecycleGuardrailTests.cs"
-    },
-    {
-      "contract": "CancelSubscriptionCommand",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/TelegramStarsIntakeBoundaryTests.cs"
-    },
-    {
-      "contract": "ICompositionReadContext",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SharedRuntimeBoundaryTests.cs"
     },
     {
       "contract": "IAuditLogger",
@@ -307416,15 +307442,15 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs"
     },
     {
-      "contract": "IUserWriteRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/UsersSecurityReaderOwnershipTests.cs"
-    },
-    {
       "contract": "IImageObjectDeletionOutbox",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs"
     },
     {
-      "contract": "INotificationWebPushOutbox",
+      "contract": "IModuleSessionCoordinator",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WearablesModuleExtractionTests.cs"
+    },
+    {
+      "contract": "IImageObjectDeletionOutboxProcessor",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs"
     },
     {
@@ -307452,12 +307478,12 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/TelegramStarsIntakeBoundaryTests.cs"
     },
     {
-      "contract": "IImageObjectDeletionOutboxProcessor",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs"
+      "contract": "CancelSubscriptionCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/TelegramStarsIntakeBoundaryTests.cs"
     },
     {
-      "contract": "IModuleSessionCoordinator",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WearablesModuleExtractionTests.cs"
+      "contract": "INotificationWebPushOutbox",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SideEffectReliabilityGuardrailTests.cs"
     },
     {
       "contract": "IModuleTransactionCoordinator",
@@ -307468,8 +307494,8 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WeeklyCheckInModuleExtractionTests.cs"
     },
     {
-      "contract": "ReadHydrationTimeBandsQuery",
-      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
+      "contract": "IExternalEffectRequest",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WorkerWorkflowBoundaryTests.cs"
     },
     {
       "contract": "IMealRepository",
@@ -307488,6 +307514,10 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
     },
     {
+      "contract": "IDashboardUserContextService",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
+    },
+    {
       "contract": "IMealAchievementEvaluationRequest",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
     },
@@ -307496,7 +307526,7 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs"
     },
     {
-      "contract": "ICurrentUserAccessService",
+      "contract": "ReadHydrationTimeBandsQuery",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
     },
     {
@@ -307536,20 +307566,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs"
     },
     {
-      "contract": "ReserveBillingAccountCommand",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs"
+      "contract": "ICompositionReadContext",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SharedRuntimeBoundaryTests.cs"
     },
     {
-      "contract": "EnsureUserPremiumRoleCommand",
+      "contract": "ICurrentUserAccessService",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
     },
     {
-      "contract": "IsMealRecognitionReservedQuery",
-      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/ProtocolCompactionTests.cs"
-    },
-    {
-      "contract": "IExternalEffectRequest",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WorkerWorkflowBoundaryTests.cs"
+      "contract": "IRecentItemUsageRecorder",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
     },
     {
       "contract": "IIndependentlyCommittedRequest",
@@ -307576,15 +307602,15 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WorkerWorkflowBoundaryTests.cs"
     },
     {
-      "contract": "IRecentItemUsageRecorder",
-      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
-    },
-    {
       "contract": "TelegramOidcAuthorizationRequest",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WorkflowSemanticBoundaryTests.cs"
     },
     {
-      "contract": "ITelegramOidcTokenValidator",
+      "contract": "EnsureUserPremiumRoleCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
+    },
+    {
+      "contract": "IFoodRecognitionJobStore",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WorkflowSemanticBoundaryTests.cs"
     },
     {
@@ -307612,24 +307638,24 @@
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/ProtocolCompactionTests.cs"
     },
     {
-      "contract": "IFoodRecognitionJobStore",
+      "contract": "IsMealRecognitionReservedQuery",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/ProtocolCompactionTests.cs"
+    },
+    {
+      "contract": "ITelegramOidcTokenValidator",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/WorkflowSemanticBoundaryTests.cs"
     },
     {
-      "contract": "IUserRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
+      "contract": "IFavoriteRecipeSourceReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CrossModuleRequestBoundaryTests.cs"
     },
     {
-      "contract": "IUserHydrationProfileReadService",
+      "contract": "ReserveBillingAccountCommand",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/SettlementAndDeliveryBoundaryTests.cs"
+    },
+    {
+      "contract": "ICurrentUserAccessService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IMealItemDisplayReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
-    },
-    {
-      "contract": "IStreamRequestHandler",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
     },
     {
       "contract": "IPipelineBehavior",
@@ -307688,6 +307714,14 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealsModuleExtractionTests.cs"
     },
     {
+      "contract": "MealNutritionAppliedDomainEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealsModuleExtractionTests.cs"
+    },
+    {
+      "contract": "IStreamRequestHandler",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
+    },
+    {
       "contract": "IMediator",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
     },
@@ -307698,14 +307732,6 @@
     {
       "contract": "IUnitOfWork",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/JobManagerGuardrailTests.cs"
-    },
-    {
-      "contract": "IModuleContextFactory",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/HydrationModuleExtractionTests.cs"
-    },
-    {
-      "contract": "IEntityId",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/CSharpSyntaxReader.cs"
     },
     {
       "contract": "ICycleReadModelRepository",
@@ -307732,16 +307758,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DailyDashboardDietologistRefactoringTests.cs"
     },
     {
-      "contract": "MealNutritionAppliedDomainEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/MealsModuleExtractionTests.cs"
-    },
-    {
       "contract": "BillingWebhookEvent",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
     },
     {
-      "contract": "IEmailTemplateProvider",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/EmailTemplatesOwnershipTests.cs"
+      "contract": "IModuleTransactionCoordinator",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ModuleContextFactoryBoundaryTests.cs"
+    },
+    {
+      "contract": "UserRoleAuditEvent",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
     },
     {
       "contract": "IDomainEvent",
@@ -307768,12 +307794,12 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
     },
     {
-      "contract": "UserRoleAuditEvent",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/DatabaseNormalizationGuardrailTests.cs"
+      "contract": "IModuleContextFactory",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/HydrationModuleExtractionTests.cs"
     },
     {
-      "contract": "IModuleTransactionCoordinator",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ModuleContextFactoryBoundaryTests.cs"
+      "contract": "IEmailTemplateProvider",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/EmailTemplatesOwnershipTests.cs"
     },
     {
       "contract": "IModuleContextFactory",
@@ -307784,8 +307810,8 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ModuleContextFactoryBoundaryTests.cs"
     },
     {
-      "contract": "IUnitOfWork",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/QueryReadBoundaryScannerTests.cs"
+      "contract": "IIndependentModuleContextOptionsFactory",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ModuleContextFactoryBoundaryTests.cs"
     },
     {
       "contract": "IWriteCapability",
@@ -307812,16 +307838,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/QueryReadBoundaryScannerTests.cs"
     },
     {
-      "contract": "IObjectStorageClient",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProviderAdapterOwnershipTests.cs"
-    },
-    {
       "contract": "IUserCalendarProfileReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/QueryReadBoundaryScannerTests.cs"
     },
     {
-      "contract": "IUsdaMealNutritionReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ReadModelCompositionBoundaryTests.cs"
+      "contract": "IUnitOfWork",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/QueryReadBoundaryScannerTests.cs"
+    },
+    {
+      "contract": "IUserDiaryGoalsReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/QueryReadBoundaryScannerTests.cs"
     },
     {
       "contract": "MealProductNutritionQuery",
@@ -307848,24 +307874,24 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RefreshSessionSemanticBoundaryTests.cs"
     },
     {
-      "contract": "IUserDiaryGoalsReadService",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/QueryReadBoundaryScannerTests.cs"
-    },
-    {
-      "contract": "ICurrentUserAccessService",
+      "contract": "IMealItemDisplayReadService",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
     },
     {
-      "contract": "IProductWriteRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs"
+      "contract": "IUsdaMealNutritionReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ReadModelCompositionBoundaryTests.cs"
     },
     {
-      "contract": "IProductRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs"
+      "contract": "IUserHydrationProfileReadService",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/RuntimeModuleBoundaryTests.cs"
     },
     {
-      "contract": "IIndependentModuleContextOptionsFactory",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ModuleContextFactoryBoundaryTests.cs"
+      "contract": "IObjectStorageClient",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProviderAdapterOwnershipTests.cs"
+    },
+    {
+      "contract": "IProductReadRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs"
     },
     {
       "contract": "IWriteCapability",
@@ -307892,16 +307918,16 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityScanner.cs"
     },
     {
-      "contract": "IProductReadRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs"
-    },
-    {
       "contract": "IModuleSessionCoordinator",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityScanner.cs"
     },
     {
-      "contract": "IModuleSessionCoordinator",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
+      "contract": "IProductWriteRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs"
+    },
+    {
+      "contract": "ICompositionReadContext",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityScanner.cs"
     },
     {
       "contract": "IModuleContextFactory",
@@ -307928,15 +307954,19 @@
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PresentationConventionsTests.cs"
     },
     {
-      "contract": "ICompositionReadContext",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityScanner.cs"
+      "contract": "IProductRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ProductsModuleExtractionTests.cs"
+    },
+    {
+      "contract": "IModuleSessionCoordinator",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/PersistenceCapabilityTests.cs"
+    },
+    {
+      "contract": "IRequest",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs"
     },
     {
       "contract": "IUserLoginEventRepository",
-      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
-    },
-    {
-      "contract": "IUsdaFoodRepository",
       "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
@@ -308564,8 +308594,8 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/StarsAccountActivationApiTests.cs"
     },
     {
-      "contract": "IRequest",
-      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs"
+      "contract": "IUsdaFoodRepository",
+      "consumerPath": "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.Repositories.cs"
     },
     {
       "contract": "IEmailTemplateWriteRepository",
