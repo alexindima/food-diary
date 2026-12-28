@@ -74,9 +74,9 @@ const scenarios: Scenario[] = [
     {
         path: '/dashboard',
         sections: [
-            { selector: 'fd-dashboard-quick-add .dashboard__quick-add', placeholderSelector: '[data-skeleton="quick-add"]', tolerance: 16 },
             { selector: '.dashboard__grid', tolerance: 24, variableHeight: true },
-            { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 40 },
+            { selector: 'fd-dashboard-summary-block', placeholderSelector: '[data-skeleton="summary"]', tolerance: 12 },
+            { selector: 'fd-dashboard-meals-block', placeholderSelector: '[data-skeleton="meals"]', tolerance: 24 },
             { selector: 'fd-dashboard-hydration-block', placeholderSelector: '[data-skeleton="hydration"]', tolerance: 48 },
         ],
     },
@@ -289,15 +289,45 @@ async function checkWidthAsync(page: Page): Promise<void> {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
 
+const quickAddSelector = 'fd-dashboard-quick-add .dashboard__quick-add';
+const mealDraft = 'Two eggs and toast';
+
+async function startMealDraftAsync(body: Locator): Promise<Bounds> {
+    await expect(body.locator('fd-page-skeleton fd-dashboard-quick-add, [data-skeleton="quick-add"]')).toHaveCount(0);
+    const bounds = await measureAsync(body, quickAddSelector);
+    const input = body.locator(quickAddSelector).getByRole('textbox');
+    await expect(input).toBeEditable();
+    await input.fill(mealDraft);
+    await expect(input).toBeFocused();
+    return bounds;
+}
+
+async function checkMealDraftAsync(body: Locator, initial: Bounds): Promise<void> {
+    const input = body.locator(quickAddSelector).getByRole('textbox');
+    await expect(input).toHaveValue(mealDraft);
+    await expect(input).toBeFocused();
+    const loaded = await measureAsync(body, quickAddSelector);
+    for (const axis of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(loaded[axis] - initial[axis]), `Quick add ${axis}`).toBeLessThanOrEqual(1);
+    }
+}
+
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
-for (const scenario of scenarios) {
+const layouts = scenarios.flatMap(scenario => {
+    const styles = scenario.path === '/dashboard' ? ['modern', 'classic'] : [null];
+    return styles.map(uiStyle => ({ scenario, uiStyle }));
+});
+
+for (const { scenario, uiStyle } of layouts) {
     for (const viewport of viewports) {
-        test(`loading layout matches ${scenario.path} at ${viewport.width}px`, async ({ page }) => {
+        const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
+        test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {
             await page.setViewportSize(viewport);
             const session = await installClientAuthApiAsync(page);
             session.authenticated = true;
-            if (scenario.path === '/dashboard') {
+            if (uiStyle !== null) {
+                session.user.uiStyle = uiStyle;
                 session.user.dashboardLayout = { setupHintDismissed: true };
             }
             if (scenario.path === '/cycle-tracking') {
@@ -326,6 +356,7 @@ for (const scenario of scenarios) {
             const skeleton = page.locator(scenario.path === '/weekly-check-in' ? '.overview-loader' : 'fd-page-skeleton');
             const body = page.locator('fd-page-body');
             const before: Array<{ section: Section; placeholder: Bounds | null }> = [];
+            let quickAdd: Bounds | null = null;
             try {
                 await page.goto(scenario.path, { waitUntil: 'domcontentloaded' });
                 await expect(skeleton).toBeVisible();
@@ -334,7 +365,13 @@ for (const scenario of scenarios) {
                 await expect(skeleton.locator('.page-skeleton')).toHaveCSS('animation-name', 'none');
                 await expect(skeleton.locator('.fd-skeleton').first()).toHaveCSS('animation-name', 'none');
                 await expect(skeleton.locator('button, input, select, textarea, a[href], [tabindex="0"]')).toHaveCount(0);
+                if (uiStyle !== null) {
+                    await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                }
                 await checkWidthAsync(page);
+                if (scenario.path === '/dashboard') {
+                    quickAdd = await startMealDraftAsync(body);
+                }
                 for (const section of scenario.sections) {
                     before.push({
                         section,
@@ -350,6 +387,9 @@ for (const scenario of scenarios) {
             }
             await expect(skeleton).toHaveCount(0);
             await checkWidthAsync(page);
+            if (quickAdd !== null) {
+                await checkMealDraftAsync(body, quickAdd);
+            }
             for (const { section, placeholder } of before) {
                 await checkSectionAsync(body, section, placeholder);
             }

@@ -1,5 +1,5 @@
 <form class="measurement-entry fd-stack fd-gap-sm" method="post" [formRoot]="form" (submit)="submit($event)">
-    <span class="fd-ui-caption fd-ui-text-muted">{{
+    <span class="measurement-entry__caption fd-ui-caption fd-ui-text-muted">{{
         (editing() ? 'WEIGHT_TREND_CARD.EDIT_ENTRY' : 'WEIGHT_TREND_CARD.NEW_ENTRY') | translate
     }}</span>
     <div class="fd-row fd-align-center fd-justify-center fd-gap-sm">
@@ -49,6 +49,8 @@
         }
     </div>
     @if (!conflict()) {
-        <fd-ui-button type="submit" [fullWidth]="true" [loading]="saving()">{{ 'WEIGHT_TREND_CARD.SAVE' | translate }}</fd-ui-button>
+        <fd-ui-button type="submit" appearance="compact-action" [fullWidth]="true" [loading]="saving()">{{
+            'WEIGHT_TREND_CARD.SAVE' | translate
+        }}</fd-ui-button>
     }
 </form>

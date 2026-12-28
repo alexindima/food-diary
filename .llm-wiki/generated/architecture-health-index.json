@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 123,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 229,
+    "componentsWithoutDirectSpecs": 232,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -3748,6 +3748,19 @@
       "specPath": null
     },
     {
+      "class": "DashboardMealsSkeletonComponent",
+      "selector": "fd-dashboard-meals-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DashboardNutritionBlockComponent",
       "selector": "fd-dashboard-nutrition-block",
       "feature": "dashboard",
@@ -3811,6 +3824,19 @@
       "specPath": null
     },
     {
+      "class": "DashboardNutritionSkeletonComponent",
+      "selector": "fd-dashboard-nutrition-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DashboardQuickAddComponent",
       "selector": "fd-dashboard-quick-add",
       "feature": "dashboard",
@@ -3841,19 +3867,6 @@
           "type": ""
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "DashboardQuickAddSkeletonComponent",
-      "selector": "fd-dashboard-quick-add-skeleton",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
       "specPath": null
     },
     {
@@ -8967,6 +8980,25 @@
       "specPath": null
     },
     {
+      "class": "AnalysisBodyTrendComponent",
+      "selector": "fd-analysis-body-trend",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-body-trend.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-body-trend.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-body-trend.scss"
+      ],
+      "inputs": [
+        {
+          "name": "trend",
+          "type": "AnalysisBodyTrend",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "AnalysisDialogComponent",
       "selector": "fd-analysis-dialog",
       "feature": "weekly-check-in",
@@ -9035,6 +9067,25 @@
           "type": "AnalysisPeriod"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "AnalysisNutrientsComponent",
+      "selector": "fd-analysis-nutrients",
+      "feature": "weekly-check-in",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-nutrients.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-nutrients.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-nutrients.scss"
+      ],
+      "inputs": [
+        {
+          "name": "report",
+          "type": "AnalysisReport",
+          "required": true
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {

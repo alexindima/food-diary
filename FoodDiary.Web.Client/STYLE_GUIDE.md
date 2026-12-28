@@ -172,21 +172,26 @@ Use `--fd-space-page-card-gap` or `fd-gap-page-card` for horizontal and vertical
 
 Add `fd-compact-cards` once to the page container shared by the loading and loaded views. The dashboard, profile, reports, goals, achievements, shopping lists, weight, waist and cycle pages use this layout. It applies below 768px through `variables.$media-phone`. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.
 
-| Space | Modern | Classic | Token |
-| --- | --- | --- | --- |
-| Authenticated page sides | 8px | 8px | `--fd-layout-page-horizontal-padding` |
-| Dashboard meal entry to visible button edges | 6px | 8px | `--fd-space-meal-entry-inset` |
-| Card sides | 10px | 12px | `--fd-space-card-padding-x` |
-| Card top and bottom | 8px | 10px | `--fd-space-card-padding-y` |
-| Between cards | 8px | 10px | `--fd-space-page-card-gap` |
-| Heading to content | 4px | 6px | `--fd-space-card-heading-gap` |
-| Top above a full-height action row | 2px | 4px | `--fd-space-card-action-top` |
+| Space                                        | Modern | Classic | Token                                 |
+| -------------------------------------------- | ------ | ------- | ------------------------------------- |
+| Authenticated page sides                     | 8px    | 8px     | `--fd-layout-page-horizontal-padding` |
+| Dashboard meal entry to visible button edges | 6px    | 8px     | `--fd-space-meal-entry-inset`         |
+| Dashboard nutrient button sides              | 8px    | 8px     | `--fd-space-xs`                       |
+| Card sides                                   | 10px   | 12px    | `--fd-space-card-padding-x`           |
+| Card top and bottom                          | 8px    | 10px    | `--fd-space-card-padding-y`           |
+| Between cards                                | 8px    | 10px    | `--fd-space-page-card-gap`            |
+| Heading to content                           | 4px    | 6px     | `--fd-space-card-heading-gap`         |
+| Top above a full-height action row           | 2px    | 4px     | `--fd-space-card-action-top`          |
 
-Below 768px the authenticated app viewport sets the shared page gutter for all pages, including those outside `fd-compact-cards`. Use it once in the page header and body. In stacked dashboard meal entry, use `--fd-space-meal-entry-stacked-bottom` for both the composer and its skeleton. It accounts for the space below the centered 28px surface inside the 40px target.
+Below 768px the authenticated app viewport sets the shared page gutter for all pages, including those outside `fd-compact-cards`. Use it once in the page header and body. In stacked dashboard meal entry, `--fd-space-meal-entry-stacked-bottom` accounts for the space below the centered 28px surface inside the 40px target.
 
 Let the card own its insets. For a heading with a full-height action use `--fd-card-padding-top: var(--fd-space-card-action-top)` on `fd-ui-card`. Center the title beside the action. Use a single gap at each divider. Avoid stacking wrapper padding, default paragraph margins and a row minimum height. Let short empty states fit their content, reserving a chart height only where a chart needs it. Use the same tokens for skeletons.
 
 For a quieter secondary action, use `appearance="compact-action"` on a solid secondary `fd-ui-button`. Its visible surface starts at 28px and the default target is 44px high. In the two-row phone layout of dashboard meal entry, the manual and history actions use 40px targets with 0.8rem labels. The camera and microphone retain 44px touch targets. Keep the whole button in normal flow, including its focus outline. Avoid overlapping hit areas and invisible extensions over adjacent rows.
+
+For empty dashboard cards, place the setup action at the end of the content without a footer divider. Use a small outline `fd-ui-button` with `appearance="compact-action"`. On phones the 36px surface sits inside a 44px touch target. Keep a configured goal visible even before the first measurement. In populated cards a divider may separate chart details from actions.
+
+Use a link for History when it opens a dedicated page. Keep the selected day in the URL and restore the dashboard position on Back. Keep drafts out of URLs and browser history.
 
 Check both styles at 320px, a typical phone width, 767px and 768px. Include Russian and English labels, empty and populated cards, and a touch pointer. Measure the native control, check taps at its edges, and verify that neighboring controls receive their own taps.
 
@@ -195,6 +200,8 @@ Check both styles at 320px, a typical phone width, 767px and 768px. Include Russ
 Apply this pattern when adding or redesigning a data-driven SPA page.
 
 - Show a skeleton only while the first request is pending and the view has no usable data. Keep the page header and other ready sections in place. Render the empty or error state as soon as the request settles. Never delay rendering to keep a skeleton visible.
+- Keep ready controls outside the inert skeleton and any template that is recreated on load or retry. For example, Today's meal entry uses session roles and the selected date. Render it once so a pending dashboard request, a late offer or an error cannot displace it or discard a draft. If only one value is missing, reserve space for that value alone.
+- Match a placeholder's outer bounds to the loaded card wherever its dimensions are known. Share the card's layout rules and size each shape to the visible surface. Check both Modern and Classic before and after the first response.
 - During refresh, filtering or pagination, preserve the visible layout. Mark the updating region busy and temporarily disable only conflicting actions. Keep the rest of the page usable.
 - The page owns the grid, card order and visibility. Reuse its containers, spacing tokens, breakpoints and known user preferences in both states. Reserve space for predictable content and avoid guessing conditions that require the response.
 - For configurable pages, pass `initialLoading` to the widget frame. Keep the placeholder beside the widget and instantiate the real content lazily with `@if` or `ng-template`. This keeps charts, timers and secondary requests idle during loading. See the [dashboard widget frame](src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html). For a fixed layout, a [feature skeleton](src/app/features/goals/pages/goals-editor/goals-skeleton.html) can share the page's layout styles.
@@ -203,6 +210,16 @@ Apply this pattern when adding or redesigning a data-driven SPA page.
 When adding a page or changing its layout, add or update its scenario in [page-skeletons.spec.ts](e2e/client-smoke/page-skeletons.spec.ts). Hold the first response, compare the position and size of key sections before and after release at 390px and 1440px, and check overflow, accessibility and reduced motion. Cover refresh, empty and error states in feature tests.
 
 Run the focused checks from `FoodDiary.Web.Client` with `npm run test:e2e:client:smoke -- page-skeletons.spec.ts`.
+
+## Navigation and in-place actions
+
+Across the app, use the same cues in both Modern and Classic, on phones and desktop. Choose the icon by what happens when the user activates the control.
+
+- A labeled forward action that opens another page ends with a single small `chevron_right`. Place it immediately after the label with `fd-gap-xxs` and omit the leading action icon. Use a link for a direct destination. Keep the chevron decorative and inside the same focus and tap target as the text.
+- An action that edits, saves, opens a dialog or changes the current card stays without a navigation chevron. A leading action icon can clarify its purpose, such as `add` for an inline measurement or `history` for water history inside the card.
+- On the dashboard, cycle setup, profile setup and weight and waist history open dedicated pages. Apply the same rule to both empty and populated cards.
+
+This convention covers labeled actions in content. Back controls, tab bars, paging controls and disclosure indicators retain their own semantics.
 
 ## Responsive Control And Header Sizes
 

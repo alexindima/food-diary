@@ -1,5 +1,7 @@
 :host {
     --fd-trend-chart-height: 280px;
+    --fd-trend-chart-weekday-space: 2rem;
+    --fd-trend-chart-date-inset: var(--fd-space-xxs);
     --fd-bar-chart-axis-width: max(46px, calc(5ch + var(--fd-space-sm)));
     --fd-bar-chart-unit-style: italic;
     --fd-bar-chart-unit-weight: var(--fd-font-weight-medium);
@@ -24,7 +26,7 @@
 
 // Reserve the same space for dates in either chart mode.
 .trend:has(:where(.trend__date > span:not(:empty))) {
-    --footer: calc(var(--fd-size-control-xs) + 2rem);
+    --footer: calc(var(--fd-size-control-xs) + var(--fd-trend-chart-weekday-space));
 }
 
 .trend__axis,
@@ -201,7 +203,7 @@
 
 .trend__date {
     position: absolute;
-    inset: auto 0 var(--fd-space-xxs);
+    inset: auto 0 var(--fd-trend-chart-date-inset);
     display: grid;
     justify-items: center;
     gap: var(--fd-space-micro);

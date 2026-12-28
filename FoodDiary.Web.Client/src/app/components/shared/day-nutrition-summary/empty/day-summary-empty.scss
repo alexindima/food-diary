@@ -23,7 +23,7 @@
     --grain: light-dark(#f3ba7d, #efac65);
     --seed: light-dark(#b86432, #b45f34);
     position: relative;
-    aspect-ratio: 210 / 126;
+    aspect-ratio: var(--pulse-art-ratio);
     width: min(236px, 100%);
     max-height: 58%;
     color: var(--accent);
@@ -106,7 +106,7 @@ svg {
     }
     .welcome-art {
         flex: none;
-        width: min(31%, 112px);
+        width: var(--pulse-compact-art-width);
         max-height: none;
     }
     .copy p {

@@ -28,6 +28,38 @@
     height: var(--body-height);
 }
 
+.pulse-art {
+    height: calc(var(--body-height) / 2);
+}
+
+@container compact-day (width < 688px) {
+    .pulse {
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--fd-space-card-content-gap);
+    }
+
+    .pulse-art {
+        flex: none;
+        width: var(--pulse-compact-art-width);
+        aspect-ratio: var(--pulse-art-ratio);
+        height: auto;
+    }
+
+    .pulse-copy {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+@container compact-day (width < 360px) {
+    // At narrow widths the empty pulse description wraps to a third line.
+    .pulse-copy {
+        min-height: 5rem;
+    }
+}
+
 @container (width < 452px) {
     .nutrients {
         @include stacked-chart.layout;

@@ -250,6 +250,7 @@ For a single horizontal reference, project a localized `<span fdTrendReferenceLa
 - `axisUnit` appears in italics above the automatic vertical scale. Both hide at container widths up to 350px or with no records and no target. `axisValueFormatter` formats the scale and totals. A positive `referenceValue` draws a dashed target and participates in scaling.
 - The native column buttons emit the zero-based index through `categorySelected`, including for dates without records. Set `highlighted` on the active category to keep the selection in sync with a detail panel.
 - `--fd-trend-chart-height` controls the entire chart including its dates and axis unit. The default is 280px.
+- `--fd-trend-chart-weekday-space` reserves space for the weekday above a date. `--fd-trend-chart-date-inset` sets the gap below the date inside each column.
 - For a changing target, pass `referenceValues` in category order. This overrides `referenceValue` and draws one step per category on the same scale. Missing, null and nonpositive values leave a gap by default. Include each applicable target in its category's accessible label.
 - Set `allowZeroReference` when an explicit zero is a valid target. The chart draws it on the baseline for both constant and changing targets. Supply null for dates without a target.
 - Set `connectReferenceGaps` to draw one dashed line between known targets. It steps at the start of the next known target and stops at the last one. Keep missing targets unset in labels and summaries.
@@ -594,6 +595,8 @@ Shared ligature icon wrapper used by the design system.
 
 Primary button component.
 
+Follow the [app navigation convention](../../STYLE_GUIDE.md#navigation-and-in-place-actions) for labeled actions. For a forward page transition, project the label followed by `<fd-ui-icon name="chevron_right" size="sm" />` inside a `fd-row fd-align-center fd-gap-xxs` span. Leave the leading `icon` input unset. In-place actions keep their action icon when useful and omit the trailing chevron.
+
 The native `hidden` attribute on the component host removes the button from layout and keyboard navigation. Bind `[hidden]` when the action should remain mounted while temporarily unavailable.
 
 On coarse-pointer devices, standard buttons retain a 44px minimum target through `--fd-size-control-touch`. Requested `lg` actions remain 48px; reserve these for prominent authentication or public landing-page actions. Ordinary page, form and dialog actions use the default `md` size. Toolbar actions are square: 38px with a fine pointer and 44px with a coarse pointer. Do not add page-local width overrides to equivalent toolbar buttons.
@@ -630,7 +633,7 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
 
-Use `appearance="compact-action"` with solid or outline fill for actions in a tight row. Below 768px the visible surface starts at 32px for primary actions and 28px for secondary actions. Full-width and icon-only actions use `--fd-button-height` for their visible surface. The native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
+Use `appearance="compact-action"` with solid or outline fill for actions in a tight row. Below 768px the visible solid surface starts at 32px for primary actions and 28px for secondary actions. Inline outline actions use `--fd-size-control-compact` (36px) including the border. Full-width and icon-only actions use `--fd-button-height` for their visible surface. The native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
 
 Use `contentFeedback` on secondary text actions such as History or on a secondary `compact-action`. Hover and press change the icon and label color while the surface stays still. Keyboard focus outlines the visible content. The native button retains its full touch target.
 

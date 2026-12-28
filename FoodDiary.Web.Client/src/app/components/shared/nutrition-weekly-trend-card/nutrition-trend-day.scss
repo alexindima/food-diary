@@ -65,6 +65,8 @@
 }
 
 .nutrition-trend__metric {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: var(--fd-space-sm) 1fr minmax(0, 48px) minmax(3rem, auto);
     align-items: center;
@@ -81,6 +83,16 @@
     text-align: start;
     cursor: pointer;
 
+    // The surface can shrink while the full button remains tappable and focusable.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
     strong {
         font-size: var(--fd-text-body-xs-size);
         font-weight: var(--fd-font-weight-semibold);
@@ -90,14 +102,18 @@
     }
 
     &:hover {
-        background: color-mix(in srgb, var(--metric-color) 8%, transparent);
         color: var(--fd-color-text);
+        &::before {
+            background: color-mix(in srgb, var(--metric-color) 8%, transparent);
+        }
     }
     &[aria-pressed='true'] {
-        background: color-mix(in srgb, var(--metric-color) 14%, transparent);
-        box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--metric-color) 72%, transparent);
         color: var(--fd-color-text);
         font-weight: var(--fd-font-weight-semibold);
+        &::before {
+            background: color-mix(in srgb, var(--metric-color) 14%, transparent);
+            box-shadow: inset 0 0 0 var(--fd-border-width) color-mix(in srgb, var(--metric-color) 72%, transparent);
+        }
     }
 }
 
@@ -170,7 +186,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .nutrition-trend__metric {
+    .nutrition-trend__metric::before {
         transition: background-color 180ms ease;
     }
     .nutrition-trend__open-day {
@@ -199,7 +215,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--fd-space-xs);
     }
-    .nutrition-trend__metric:not(:hover, [aria-pressed='true']) {
+    .nutrition-trend__metric:not(:hover, [aria-pressed='true'])::before {
         background: var(--fd-bg-surface-muted);
     }
 }
@@ -273,6 +289,36 @@
     .nutrition-trend__details {
         padding-top: 0;
         gap: 0 var(--fd-space-xxs);
+    }
+
+    .nutrition-trend__metrics {
+        padding-top: var(--fd-space-xxs);
+        row-gap: 0;
+    }
+
+    .nutrition-trend__metric {
+        --surface-inset: calc((var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2);
+        min-height: var(--fd-size-control-md);
+        padding: calc(var(--surface-inset) + var(--fd-space-xxs)) var(--fd-space-xs);
+        row-gap: 0;
+        align-content: center;
+
+        &::before {
+            inset-block: var(--surface-inset);
+        }
+    }
+
+    @container (max-width: 464px) {
+        // Move a long value as a whole without changing the two-column layout.
+        .nutrition-trend__metric {
+            display: flex;
+            flex-wrap: wrap;
+            line-height: 1.25;
+
+            strong {
+                margin-inline-start: auto;
+            }
+        }
     }
 
     .nutrition-trend__day-date,

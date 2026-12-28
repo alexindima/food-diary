@@ -1,5 +1,7 @@
 @use 'variables' as variables;
+@use './skeleton-panel' as skeleton;
 @use '../../../components/hydration-card/hydration-layout' as hydration;
+@use '../../../components/weight-trend-card/measurement-layout' as measurement;
 
 :host {
     display: block;
@@ -8,32 +10,7 @@
 }
 
 .panel {
-    padding: var(--fd-space-md);
-    background: var(--fd-bg-card-surface);
-    border-radius: var(--fd-radius-card);
-    border: var(--fd-border-strong);
-    box-shadow: var(--fd-shadow-sm);
-}
-
-.meals-title {
-    min-height: var(--fd-size-control-sm);
-    margin-bottom: var(--fd-space-xxs);
-}
-
-.meals {
-    padding-block: var(--fd-space-xxs);
-}
-
-.meal {
-    min-height: 3.4rem;
-
-    & + & {
-        border-top: var(--fd-border-muted);
-    }
-}
-
-.meal-action {
-    margin-inline-start: auto;
+    @include skeleton.panel;
 }
 
 .water {
@@ -73,8 +50,12 @@
     height: 14rem;
 }
 
-:host([data-skeleton='nutrition']) .metric {
-    height: 27.25rem;
+@media #{variables.$media-phone-up} and (any-pointer: coarse) {
+    .water {
+        box-sizing: content-box;
+        padding: var(--fd-space-card-profile-gap);
+        height: calc(6 * var(--fd-size-control-touch));
+    }
 }
 
 @container (width < 300px) {
@@ -90,7 +71,7 @@
         box-sizing: content-box;
         padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
         gap: var(--fd-space-card-content-gap);
-        height: calc(3 * var(--fd-size-control-touch) + 3.5rem + 4 * var(--fd-space-card-heading-gap));
+        height: measurement.$first-entry-height;
     }
 
     .water {

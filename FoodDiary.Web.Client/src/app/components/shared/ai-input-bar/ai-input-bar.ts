@@ -258,6 +258,11 @@ export class AiInputBarComponent {
         this.textInput().nativeElement.focus();
     }
 
+    // eslint-disable-next-line local/prefer-protected-template-members -- The action bar can request a save without reading private input text.
+    public saveDraft(): void {
+        this.drafts.save(this.authService.getUserId(), this.browserWindow.getPathname(), this.voiceText(), this.draftSlot());
+    }
+
     protected onTextInput(value: string): void {
         if (this.speechRecognition.isOwnedBy(this.speechOwner)) {
             // An owned recording can emit a final transcript even after Stop.
@@ -612,7 +617,7 @@ export class AiInputBarComponent {
             .pipe(takeUntilDestroyed(this.destroyRef), finalize(unregisterClose))
             .subscribe(confirmed => {
                 if (confirmed === true) {
-                    this.drafts.save(this.authService.getUserId(), this.browserWindow.getPathname(), this.voiceText(), this.draftSlot());
+                    this.saveDraft();
                     void this.navigationService.navigateToPremiumAccessAsync();
                 }
             });

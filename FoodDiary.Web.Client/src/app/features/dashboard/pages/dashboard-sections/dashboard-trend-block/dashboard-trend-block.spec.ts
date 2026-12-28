@@ -4,6 +4,7 @@ import { assert, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { DashboardMeasurementOrigin } from '../../../lib/dashboard-measurement-origin';
 import { buildDashboardBlockState } from '../../dashboard-lib/dashboard-view-state.mapper';
 import { DashboardTrendBlockComponent } from './dashboard-trend-block';
 
@@ -17,19 +18,17 @@ describe('Dashboard trend navigation', () => {
             shell.dispatchEvent(new MouseEvent('mouseenter'));
             expect(shell.style.transform).toBe('');
             shell.dispatchEvent(new MouseEvent('mouseleave'));
-            shell.querySelector('button')?.focus();
+            shell.querySelector('a')?.focus();
             expect(shell.style.transform).toBe('');
             expect(shell.style.boxShadow).toBe('');
         });
 
         it(`exposes ${route} as a native keyboard-accessible history link`, async () => {
             const { fixture } = await setupAsync(false, route);
-            (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.weight-trend-card__history button')?.click();
-            fixture.detectChanges();
-            const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
-            expect(link?.getAttribute('href')).toBe(route);
+            const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.weight-trend-card__history');
+            expect(link?.getAttribute('href')).toBe(`${route}?date=2026-05-18`);
             expect(link?.tabIndex).toBe(0);
-            expect(link?.textContent).toContain('WEIGHT_TREND_CARD.ALL_HISTORY');
+            expect(link?.textContent).toContain('WEIGHT_TREND_CARD.HISTORY');
             expect((fixture.nativeElement as HTMLElement).querySelector('[role="button"]')).toBeNull();
         });
     }
@@ -39,13 +38,20 @@ describe('Dashboard trend navigation', () => {
         fixture.detectChanges();
         expect((fixture.nativeElement as HTMLElement).querySelector('a')).toBeNull();
     });
-    it.each(['/weight-history', '/waist-history'])('opens %s in normal mode', async route => {
+    it.each(['/weight-history', '/waist-history'])('opens %s in one click with the dashboard date and originating card', async route => {
         const { fixture, navigate } = await setupAsync(false, route);
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.weight-trend-card__history button')?.click();
+        const host = fixture.nativeElement as HTMLElement;
+        const kind = route === '/weight-history' ? 'weight' : 'length';
+        const link = host.querySelector('a.weight-trend-card__history');
+        assert.instanceOf(link, HTMLAnchorElement);
+        expect(link.closest('[data-measurement-kind]')?.getAttribute('data-measurement-kind')).toBe(kind);
+        link.click();
         fixture.detectChanges();
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a')?.click();
+        expect(host.querySelector('fd-measurement-panel')).toBeNull();
         expect(navigate).toHaveBeenCalledOnce();
-        expect(requiredItem(navigate.mock.calls, 0)[0].toString()).toBe(route);
+        const [target, options] = requiredItem(navigate.mock.calls, 0);
+        expect(target.toString()).toBe(`${route}?date=2026-05-18`);
+        expect(options?.info).toEqual(new DashboardMeasurementOrigin(kind));
     });
 
     it.each(['/weight-history', '/waist-history'])('opens the add editor for %s without also opening history', async route => {

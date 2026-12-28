@@ -220,6 +220,19 @@ describe('WaistHistoryFacade goal failures', () => {
 });
 
 describe('WaistHistoryFacade loading', () => {
+    it('loads the requested dashboard month on the first read without opening an editor', () => {
+        today.set(new Date('2026-06-21T12:00:00'));
+        facade.initialize('2024-02-29');
+        TestBed.tick();
+
+        expect(facade.calendarMonth()).toBe('2024-02-01');
+        expect(waistEntriesService.getPageSummary).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ dateFrom: '2024-02-01T00:00:00.000Z', dateTo: '2024-02-29T23:59:59.999Z' }),
+        );
+        expect(waistEntriesService.getSummary).not.toHaveBeenCalled();
+        expect(facade.isEditing()).toBe(false);
+    });
+
     it('loads entries, summary, desired waist, and profile on initialize', () => {
         facade.initialize();
         TestBed.tick();

@@ -1,0 +1,13 @@
+<div class="meals-title fd-row fd-align-center fd-justify-between">
+    <fd-skeleton width="8rem" />
+    <fd-skeleton width="5rem" />
+</div>
+<div class="meals">
+    @for (slot of [1, 2, 3]; track slot) {
+        <div class="meal fd-row fd-align-center">
+            <fd-skeleton variant="circle" width="var(--node)" height="var(--node)" />
+            <fd-skeleton width="5rem" />
+            <fd-skeleton class="meal-action" width="4rem" height=".75rem" />
+        </div>
+    }
+</div>

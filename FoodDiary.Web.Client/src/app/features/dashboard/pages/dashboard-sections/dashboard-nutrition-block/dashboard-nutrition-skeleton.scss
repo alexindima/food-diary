@@ -1,0 +1,61 @@
+@use 'variables' as variables;
+@use '../dashboard-block/skeleton-panel' as skeleton;
+@use '../../../../../components/shared/nutrition-weekly-trend-card/nutrition-trend-layout' as trend;
+
+:host {
+    display: block;
+}
+
+.nutrition {
+    @include skeleton.panel;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--fd-space-lg);
+    height: 27.25rem;
+}
+
+.nutrition-heading {
+    grid-column: 1 / -1;
+}
+
+.nutrition-date {
+    grid-template-columns: 45% 30%;
+    height: var(--fd-size-control-touch);
+}
+
+.nutrition-metrics {
+    padding-top: var(--fd-space-xxs);
+    border-top: var(--fd-border-subtle);
+    grid-auto-rows: var(--fd-size-control-md);
+    align-items: center;
+}
+
+@media #{variables.$media-phone} {
+    .nutrition {
+        display: block;
+        height: auto;
+        padding: var(--fd-space-sm) var(--fd-space-card-inset-x) var(--fd-space-card-inset-y);
+    }
+
+    .nutrition-heading {
+        height: var(--fd-size-control-md);
+        margin-bottom: var(--fd-space-xxs);
+    }
+
+    .nutrition-chart {
+        @include trend.phone-chart;
+        display: block;
+        height: var(--fd-trend-chart-height);
+    }
+
+    .nutrition-day {
+        margin-top: var(--fd-space-card-inset-x);
+        border-top: var(--fd-border-default);
+    }
+
+    .nutrition-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 0;
+    }
+}

@@ -3929,6 +3929,33 @@ test('Telegram disconnection requires confirmation and keeps the profile open', 
     expect(attempts).toBe(2);
 });
 
+async function expectCompactDashboardActionsAsync(page: Page): Promise<void> {
+    for (const name of ['Настроить цикл', 'Заполнить профиль', 'Добавить замер · Динамика веса', 'Добавить замер · Динамика талии']) {
+        const action = page.getByRole('button', { name });
+        await expect(action).toBeVisible();
+        await expect(action).toHaveCSS('height', '44px');
+        await expect(action.locator('.fd-ui-button__content')).toHaveCSS('height', '36px');
+    }
+    for (const action of [
+        page.getByRole('button', { name: 'Настроить цикл' }),
+        page.getByRole('button', { name: 'Заполнить профиль' }),
+        page.getByRole('link', { name: 'История · Динамика веса' }),
+        page.getByRole('link', { name: 'История · Динамика талии' }),
+    ]) {
+        await expect(action.locator('fd-ui-icon')).toHaveCount(1);
+        await expect(action.locator('fd-ui-icon[name="chevron_right"]:last-child')).toBeVisible();
+    }
+    for (const [kind, asset] of [
+        ['weight', /scale\.svg/u],
+        ['length', /tape\.svg/u],
+    ] as const) {
+        const card = page.locator(`.weight-trend-card[data-measurement-kind="${kind}"]`);
+        await expect(card.locator('.weight-trend-card__action fd-ui-icon[name="chevron_right"]')).toHaveCount(0);
+        await expect(card.locator('.weight-trend-card__footer')).toHaveCSS('border-top-width', '0px');
+        await expect(card.locator('.weight-trend-card__illustration')).toHaveCSS('background-image', asset);
+    }
+}
+
 test.describe('dashboard regression measurement charts', () => {
     test.use({ timezoneId: 'UTC' });
     test.beforeEach(async ({ page }) => {
@@ -3936,7 +3963,7 @@ test.describe('dashboard regression measurement charts', () => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
     });
-    test('compact cycle and advice render in Russian without overflow and retain setup navigation', async ({ page }) => {
+    test('compact Russian cards mark page links, keep measurements inline and retain cycle navigation', async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 900 });
         await page.addInitScript(() => {
             localStorage.setItem('fd_language', 'ru');
@@ -3954,6 +3981,7 @@ test.describe('dashboard regression measurement charts', () => {
         await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
         await page.route('**/api/v1/users/overview', async route => route.fulfill(jsonResponse({ ...createUserOverview(), user })));
         const snapshot = createDashboardRegressionSnapshot();
+        snapshot['tdeeInsight'] = null;
         snapshot['weight'] = { latest: null, previous: null, desiredWeightKg: null };
         snapshot['waist'] = { latest: null, previous: null, desiredWaistCm: null };
         snapshot['weightTrend'] = [];
@@ -3972,9 +4000,7 @@ test.describe('dashboard regression measurement charts', () => {
         const cycle = page.locator('fd-cycle-summary-card');
         await cycle.scrollIntoViewIfNeeded();
         await expect(cycle.locator('fd-notice-banner')).toHaveCount(0);
-        await expect(cycle.getByRole('button', { name: 'Настроить цикл' })).toBeVisible();
-        await expect(page.locator('fd-weight-trend-card').first().getByRole('button', { name: 'Добавить вес' })).toBeVisible();
-        await expect(page.locator('fd-weight-trend-card').last().getByRole('button', { name: 'Добавить замер талии' })).toBeVisible();
+        await expectCompactDashboardActionsAsync(page);
         const advice = page.locator('fd-daily-advice-card');
         await advice.scrollIntoViewIfNeeded();
         await expect(advice.getByRole('heading', { name: 'Совет дня' })).toBeVisible();
@@ -4027,11 +4053,7 @@ const DASHBOARD_MEASUREMENTS = {
     waist: { field: 'circumferenceCm', average: 'averageCircumferenceCm', goal: 'desiredWaistCm', initial: 81.5, adjusted: 81.1 },
 };
 
-async function mockDashboardMeasurementsAsync(
-    page: Page,
-    kind: DashboardMeasurement,
-    populated: boolean,
-): Promise<{ writes: unknown[]; previousCount: number }> {
+async function mockDashboardMeasurementsAsync(page: Page, kind: DashboardMeasurement, populated: boolean): Promise<unknown[]> {
     const snapshot = createDashboardRegressionSnapshot();
     const metric = DASHBOARD_MEASUREMENTS[kind];
     const writes: unknown[] = [];
@@ -4072,7 +4094,7 @@ async function mockDashboardMeasurementsAsync(
         snapshot[`${kind}Trend`] = [...trend, { startDate: date, endDate: date, [metric.average]: value }];
         await route.fulfill(jsonFixture(fixtureContract, method, request.url(), entry, creating ? HTTP_CREATED_STATUS : undefined));
     });
-    return { writes, previousCount: baseline.length };
+    return writes;
 }
 
 async function expectMeasurementHeightAsync(block: Locator, height: number, state: string): Promise<void> {
@@ -4088,17 +4110,17 @@ async function expectMeasurementWriteAsync(block: Locator, value: number, height
     await block.locator('.measurement-entry button[type="submit"]').click();
     await expect(block.locator('.weight-trend-card__value')).toHaveText(String(value));
     await expect(block.locator('.weight-trend-card__value')).toBeVisible();
-    await expectMeasurementHeightAsync(block, height, 'after saving');
 }
 
 async function expectStableMeasurementEditorAsync(page: Page, kind: DashboardMeasurement, populated: boolean): Promise<void> {
     await page.setViewportSize({ width: populated ? DASHBOARD_DESKTOP_WIDTH : MINIMUM_MOBILE_WIDTH, height: 900 });
-    const { writes, previousCount } = await mockDashboardMeasurementsAsync(page, kind, populated);
+    const writes = await mockDashboardMeasurementsAsync(page, kind, populated);
     const { field, initial, adjusted } = DASHBOARD_MEASUREMENTS[kind];
     await page.goto('/dashboard');
     const block = page.locator('fd-dashboard-trend-block:not(fd-page-skeleton *)').nth(kind === 'weight' ? 0 : 1);
     await block.scrollIntoViewIfNeeded();
-    const add = block.getByRole('button', { name: kind === 'weight' ? 'Add weight' : 'Add waist measurement' });
+    const addName = kind === 'weight' ? 'Add weight' : 'Add waist measurement';
+    const add = block.getByRole('button', { name: populated ? addName : 'Add measurement' });
     await expect(add).toBeVisible();
     await expect(block.locator('fd-ui-line-chart')).toHaveCount(populated ? 1 : 0);
     if (!populated) {
@@ -4122,19 +4144,20 @@ async function expectStableMeasurementEditorAsync(page: Page, kind: DashboardMea
     await add.click();
     await expectMeasurementWriteAsync(block, initial, height);
     await expect(block.locator('fd-ui-line-chart')).toHaveCount(populated ? 1 : 0);
-    if (!populated) {
+    if (populated) {
+        await expectMeasurementHeightAsync(block, height, 'after adding another measurement');
+    } else {
         await expect(block.locator('.weight-trend-card__sparse')).toContainText('One entry in 30 days');
     }
-    await expect(block.getByRole('button', { name: kind === 'weight' ? 'Edit weight' : 'Edit waist measurement' })).toBeVisible();
-    await block.locator('.weight-trend-card__history button').click();
-    const rows = block.locator('button.measurement-history__row');
-    await expect(rows).toHaveCount(previousCount + 1);
-    await expect(rows.first()).toContainText(String(initial));
-    await expectMeasurementHeightAsync(block, height, 'in history');
-    await rows.first().click();
+    const edit = block.getByRole('button', { name: kind === 'weight' ? 'Edit weight' : 'Edit waist measurement' });
+    await expect(edit).toBeVisible();
+    const { height: recordedHeight } = await dashboardBoundsAsync(block.locator('.weight-trend-card'));
+    await edit.click();
     await expect(block.locator('.measurement-entry input')).toHaveValue(String(initial));
+    await expectMeasurementHeightAsync(block, recordedHeight, 'while editing');
     await expectNoHorizontalOverflowAsync(page);
-    await expectMeasurementWriteAsync(block, adjusted, height);
+    await expectMeasurementWriteAsync(block, adjusted, recordedHeight);
+    await expectMeasurementHeightAsync(block, recordedHeight, 'after editing');
     await expect(page).toHaveURL(/\/dashboard$/u);
     const path = `/api/v1/${kind}-entries`;
     expect(writes).toEqual([
@@ -4150,6 +4173,7 @@ async function expectStableMeasurementEditorAsync(page: Page, kind: DashboardMea
 
 for (const kind of ['weight', 'waist'] as const) {
     test.describe(`dashboard regression measurement charts ${kind}`, () => {
+        const historyUrl = `/${kind}-history?date=2026-04-19`;
         test.use({ timezoneId: 'UTC' });
         test.beforeEach(async ({ page }) => {
             await page.clock.install({ time: new Date('2026-04-19T12:00:00Z') });
@@ -4179,14 +4203,44 @@ for (const kind of ['weight', 'waist'] as const) {
             await expectMeasurementWindowAsync(block);
             await expectMeasurementDetailsAsync(block, kind);
             await expect(block.getByRole('button', { name: kind === 'weight' ? 'Edit weight' : 'Edit waist measurement' })).toBeVisible();
-            const history = block.locator('.weight-trend-card__history button');
+            const history = block.locator('a.weight-trend-card__history');
+            await expect(history).toHaveAttribute('href', historyUrl);
+            await expect(history.locator('fd-ui-icon[name="chevron_right"]')).toBeVisible();
             await history.focus();
             await history.press('Enter');
-            await expect(page).toHaveURL(/\/dashboard$/u);
-            const fullHistory = block.locator('.weight-trend-card__history-link');
-            await expect(fullHistory).toBeVisible();
-            await fullHistory.press('Enter');
-            await expect(page).toHaveURL(kind === 'weight' ? /\/weight-history$/ : /\/waist-history$/);
+            await expect(page).toHaveURL(historyUrl);
+            await expect(page.locator(`.${kind}-history-page`)).toBeVisible();
+        });
+
+        test(`returning from ${kind} history restores the mobile card position and quick-add draft`, async ({ page }) => {
+            await page.setViewportSize({ width: DASHBOARD_MOBILE_WIDTH, height: 900 });
+            await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
+                route.fulfill(jsonResponse(createDashboardRegressionSnapshot())),
+            );
+            await page.goto('/dashboard');
+            const input = page.locator('fd-dashboard-quick-add').getByRole('textbox');
+            const draft = 'Porridge with berries';
+            await input.fill(draft);
+            const card = page.locator(`.dashboard__card--${kind}-trend`);
+            await expect(card.locator('fd-measurement-chart')).toBeVisible();
+            await card.evaluate(element => {
+                element.scrollIntoView({ block: 'center', behavior: 'instant' });
+            });
+            const before = await dashboardBoundsAsync(card);
+            await card.locator('a.weight-trend-card__history').click();
+            await expect(page).toHaveURL(historyUrl);
+            await expect(page.locator(`.${kind}-history-page`)).toBeVisible();
+            await page.goBack();
+            await expect(page).toHaveURL('/dashboard');
+            await expect(input).toHaveValue(draft);
+            await expect(card.locator('fd-measurement-chart')).toBeVisible();
+            await expect
+                .poll(async () => {
+                    const after = await dashboardBoundsAsync(card);
+                    return Math.abs(after.y - before.y);
+                })
+                .toBeLessThanOrEqual(1);
+            await expect(card).toBeInViewport();
         });
 
         test(`${kind} empty card creates and edits a measurement in place on a narrow screen`, async ({ page }) => {

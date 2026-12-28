@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './nutrition-trend-layout' as layout;
 
 :host {
     display: block;
@@ -256,7 +257,7 @@
     }
 
     fd-ui-trend-chart {
-        --fd-trend-chart-height: 225px;
+        --fd-trend-chart-height: #{layout.$stacked-chart-height};
     }
 }
 
@@ -329,6 +330,14 @@
 
         .nutrition-trend__range {
             grid-area: 1 / 3 / 3 / 4;
+            align-self: start;
+            margin-block-start: calc(0px - var(--fd-space-xs));
+        }
+
+        fd-ui-trend-chart {
+            @include layout.phone-chart;
+            --fd-trend-chart-weekday-space: calc(2rem - var(--fd-space-xxs));
+            --fd-trend-chart-date-inset: var(--fd-space-xs);
         }
 
         .nutrition-trend__content {

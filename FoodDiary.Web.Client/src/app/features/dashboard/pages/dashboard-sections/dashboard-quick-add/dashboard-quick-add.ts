@@ -22,4 +22,9 @@ export class DashboardQuickAddComponent {
     public focus(): void {
         this.actionBar().focus();
     }
+
+    // eslint-disable-next-line local/prefer-protected-template-members -- Dashboard calls this through its quick-add view query before navigation.
+    public saveDraft(): void {
+        this.actionBar().saveDraft();
+    }
 }

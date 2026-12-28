@@ -120,9 +120,12 @@
                     <span class="fd-ui-caption fd-ui-text-muted">{{ 'CYCLE_CARD.NO_DATA_BODY' | translate }}</span>
                 </div>
             </div>
-            <fd-ui-button size="sm" variant="outline" [loading]="isLoading()" (click)="setupAction.emit()">{{
-                'CYCLE_CARD.NO_DATA_ACTION' | translate
-            }}</fd-ui-button>
+            <fd-ui-button size="sm" fill="outline" appearance="compact-action" [loading]="isLoading()" (click)="setupAction.emit()">
+                <span class="fd-row fd-align-center fd-gap-xxs">
+                    {{ 'CYCLE_CARD.NO_DATA_ACTION' | translate }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </span>
+            </fd-ui-button>
         </div>
     }
 </section>

@@ -7,6 +7,17 @@ import { calendarDate } from '../models/semantics/date-value';
 import { MEASUREMENT_CALENDAR_FETCH_LIMIT } from './measurement-history.constants';
 import { MeasurementHistoryCalendar } from './measurement-history-calendar';
 
+it.each([null, '2025-02-29', '2025-02-01T00:00:00Z', '2025-2-1', '2027-05-01'])(
+    'keeps the profile month when the dashboard date is absent, invalid or in the future (%s)',
+    date => {
+        const today = signal(new Date('2026-04-15T12:00:00'));
+        const calendar = TestBed.runInInjectionContext(() => new MeasurementHistoryCalendar(today, signal([]), () => of([])));
+        calendar.showInitialMonth(date);
+        expect(calendar.month()).toBe('2026-04-01');
+        expect(calendar.currentRange().end).toEqual(today());
+    },
+);
+
 it('caps a future custom range at today and ignores unsupported month jumps', () => {
     const date = new Date('2026-04-15T12:00:00');
     const calendar = TestBed.runInInjectionContext(() => new MeasurementHistoryCalendar(signal(date), signal([]), () => of([])));

@@ -1,0 +1,10 @@
+// Keep the chart and its loading slot on the same scale, including the date labels.
+$stacked-chart-height: 225px;
+
+@mixin phone-chart {
+    --fd-trend-chart-height: 280px;
+
+    @container (max-width: 720px) {
+        --fd-trend-chart-height: calc(#{$stacked-chart-height} - var(--fd-space-xxs));
+    }
+}

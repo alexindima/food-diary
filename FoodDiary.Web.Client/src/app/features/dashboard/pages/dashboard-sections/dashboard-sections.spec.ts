@@ -12,7 +12,6 @@ import { DashboardBlockComponent } from './dashboard-block/dashboard-block';
 import { DashboardCycleBlockComponent } from './dashboard-cycle-block/dashboard-cycle-block';
 import { DashboardHydrationBlockComponent } from './dashboard-hydration-block/dashboard-hydration-block';
 import { DashboardQuickAddComponent } from './dashboard-quick-add/dashboard-quick-add';
-import { DashboardQuickAddSkeletonComponent } from './dashboard-quick-add/dashboard-quick-add-skeleton';
 import { DashboardTdeeBlockComponent } from './dashboard-tdee-block/dashboard-tdee-block';
 import { DashboardTrendBlockComponent } from './dashboard-trend-block/dashboard-trend-block';
 
@@ -108,13 +107,4 @@ it.each([DashboardTrendBlockComponent, DashboardTdeeBlockComponent])('only toggl
     fixture.detectChanges();
     (block.nativeElement as HTMLElement).click();
     expect(toggled).toHaveBeenCalledOnce();
-});
-
-it('reserves the AI prompt and manual action row before subscription status is known', () => {
-    TestBed.configureTestingModule({ imports: [DashboardQuickAddSkeletonComponent] });
-    const fixture = TestBed.createComponent(DashboardQuickAddSkeletonComponent);
-    fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.prompt')).toBeInstanceOf(HTMLElement);
-    expect(host.querySelector('.actions')).toBeInstanceOf(HTMLElement);
 });

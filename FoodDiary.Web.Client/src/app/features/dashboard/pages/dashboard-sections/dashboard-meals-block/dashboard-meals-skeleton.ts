@@ -3,10 +3,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
 
 @Component({
-    selector: 'fd-dashboard-quick-add-skeleton',
+    selector: 'fd-dashboard-meals-skeleton',
     imports: [SkeletonComponent],
-    templateUrl: './dashboard-quick-add-skeleton.html',
-    styleUrl: './dashboard-quick-add-skeleton.scss',
+    templateUrl: './dashboard-meals-skeleton.html',
+    styleUrl: './dashboard-meals-skeleton.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardQuickAddSkeletonComponent {}
+export class DashboardMealsSkeletonComponent {}

@@ -3,44 +3,44 @@
 @let goal = displayTarget();
 @let bounds = chartBounds();
 @let current = displayCurrentValue();
+@let empty = current === null;
 <section
     class="weight-trend-card fd-min-w-0"
+    [class.weight-trend-card--empty]="empty"
+    [attr.data-measurement-kind]="measurementKind()"
     [style.--metric-accent]="accentColor()"
     [attr.aria-label]="name"
     [attr.aria-busy]="isLoading()"
 >
-    @if (panel(); as mode) {
+    @if (entryOpen()) {
         <fd-measurement-panel
-            [mode]="mode"
             [kind]="measurementKind()"
             [day]="day()"
             [unit]="unit"
-            [route]="actionRoute()"
             [initial]="currentWeight()"
             [hasEntry]="hasEntry()"
-            (dismiss)="dismiss(mode)"
+            (dismiss)="dismiss()"
         />
     }
-    <div class="weight-trend-card__overview" [attr.inert]="panel() ? '' : null">
+    <div class="weight-trend-card__overview" [attr.inert]="entryOpen() ? '' : null">
         <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
             <h3 class="weight-trend-card__heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
                 <fd-ui-icon [name]="iconName()" />
                 {{ name }}
             </h3>
-            <fd-ui-button
-                #historyAction
-                class="weight-trend-card__history"
-                variant="secondary"
-                contentFeedback
-                size="xs"
-                fill="text"
-                icon="history"
-                iconSize="sm"
-                [disabled]="isLoading()"
-                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                (click)="open('history')"
-                >{{ 'WEIGHT_TREND_CARD.HISTORY' | translate }}</fd-ui-button
+            @let historyLabel = 'WEIGHT_TREND_CARD.HISTORY' | translate;
+            <a
+                class="weight-trend-card__history fd-inline-center fd-gap-xxs"
+                [routerLink]="isLoading() ? null : actionRoute()"
+                [queryParams]="{ date: day() }"
+                [info]="historyOrigin()"
+                [attr.aria-label]="`${historyLabel} · ${name}`"
+                [attr.aria-disabled]="isLoading() ? true : null"
+                [fdUiHint]="isLoading() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
             >
+                {{ historyLabel }}
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </a>
         </div>
         @if (current !== null) {
             <div class="weight-trend-card__metrics fd-row fd-align-end fd-justify-between fd-gap-sm">
@@ -105,9 +105,7 @@
             }
         } @else {
             <div class="weight-trend-card__empty fd-row fd-align-center fd-gap-md">
-                <div class="weight-trend-card__illustration fd-place-center" aria-hidden="true">
-                    <fd-ui-icon [name]="iconName()" />
-                </div>
+                <div class="weight-trend-card__illustration" aria-hidden="true"></div>
                 <div class="fd-stack fd-gap-xxs">
                     <strong>{{ 'WEIGHT_TREND_CARD.EMPTY_TITLE' | translate }}</strong>
                     <span class="fd-ui-body-sm fd-ui-text-muted">{{ emptyStateKey() | translate }}</span>
@@ -124,19 +122,21 @@
                     {{ 'WEIGHT_TREND_CARD.CHART_GOAL' | translate: { value: (goal | localizedNumber: locale() : 0 : 1), unit } }}
                 </span>
             }
+            @let entryLabel = entryLabelKey() | translate;
             <fd-ui-button
                 #entryAction
                 class="weight-trend-card__action"
                 size="sm"
-                fill="text"
                 iconSize="sm"
+                [fill]="empty ? 'outline' : 'text'"
+                [appearance]="empty ? 'compact-action' : 'default'"
                 [icon]="hasEntry() ? 'edit' : 'add'"
-                [ariaLabel]="actionKey() | translate"
+                [ariaLabel]="empty ? `${entryLabel} · ${name}` : (actionKey() | translate)"
                 [disabled]="isLoading()"
                 [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                (click)="open('entry')"
+                (click)="open()"
             >
-                {{ (hasEntry() ? 'WEIGHT_TREND_CARD.EDIT' : 'WEIGHT_TREND_CARD.MEASURE') | translate }}
+                {{ entryLabel }}
             </fd-ui-button>
         </div>
     </div>

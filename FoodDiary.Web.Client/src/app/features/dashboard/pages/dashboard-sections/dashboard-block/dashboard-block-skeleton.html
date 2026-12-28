@@ -2,20 +2,11 @@
     @case ('summary') {
         <fd-dashboard-summary-skeleton />
     }
+    @case ('nutrition') {
+        <fd-dashboard-nutrition-skeleton />
+    }
     @case ('meals') {
-        <div class="meals-title fd-row fd-align-center fd-justify-between">
-            <fd-skeleton width="8rem" />
-            <fd-skeleton width="5rem" />
-        </div>
-        <div class="panel meals">
-            @for (slot of [1, 2, 3]; track slot) {
-                <div class="meal fd-row fd-align-center fd-gap-sm">
-                    <fd-skeleton variant="circle" width="2rem" height="2rem" />
-                    <fd-skeleton width="5rem" />
-                    <fd-skeleton class="meal-action" width="4rem" height=".75rem" />
-                </div>
-            }
-        </div>
+        <fd-dashboard-meals-skeleton />
     }
     @case ('hydration') {
         <div class="panel water">

@@ -9,6 +9,9 @@
     @media #{variables.$media-phone} {
         padding-block: 0;
         gap: var(--fd-space-card-heading-gap);
+        > fd-ui-button {
+            --fd-button-height: var(--fd-size-control-compact);
+        }
     }
     &__amount {
         color: var(--fd-color-text-muted);
@@ -40,5 +43,11 @@
                 outline: var(--fd-border-width-strong) solid Highlight;
             }
         }
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host-context(.weight-trend-card--empty) .measurement-entry__caption {
+        display: none;
     }
 }

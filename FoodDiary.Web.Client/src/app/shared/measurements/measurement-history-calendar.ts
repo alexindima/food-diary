@@ -67,6 +67,12 @@ export class MeasurementHistoryCalendar<T extends DatedEntry> {
         private readonly fetchPage: (dateTo: CalendarDate, limit: number) => Observable<T[]>,
     ) {}
 
+    public showInitialMonth(date: string | null): void {
+        if (date !== null && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(date) && date <= this.today()) {
+            this.showMeasurement(date);
+        }
+    }
+
     public showMeasurement(date: string | null): void {
         const range = date === null ? null : measurementMonthRange(date);
         if (range !== null) {

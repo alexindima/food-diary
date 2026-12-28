@@ -1,35 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { FdUiButtonComponent, FdUiFormErrorComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiFormErrorComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { formatMeasurementDateLabel, measurementDateInputValue } from '../../../../shared/lib/measurement-date.utils';
-import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
-import {
-    type DashboardMeasurement,
-    DashboardMeasurementFacade,
-    type DashboardMeasurementKind,
-} from '../../lib/dashboard-measurement.facade';
+import { DashboardMeasurementFacade, type DashboardMeasurementKind } from '../../lib/dashboard-measurement.facade';
 import { MeasurementEntryComponent } from './measurement-entry';
-import { measurementValue } from './weight-trend-card.config';
-
-export type MeasurementPanelMode = 'history' | 'entry';
 
 @Component({
     selector: 'fd-measurement-panel',
-    imports: [
-        RouterLink,
-        TranslatePipe,
-        LocalizedNumberPipe,
-        FdUiButtonComponent,
-        FdUiIconComponent,
-        FdUiFormErrorComponent,
-        MeasurementEntryComponent,
-    ],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiFormErrorComponent, MeasurementEntryComponent],
     templateUrl: './measurement-panel.html',
     styleUrl: './measurement-panel.scss',
     providers: [DashboardMeasurementFacade],
@@ -38,84 +20,54 @@ export type MeasurementPanelMode = 'history' | 'entry';
 })
 export class MeasurementPanelComponent {
     private readonly facade = inject(DashboardMeasurementFacade);
-    private readonly units = inject(MeasurementSystemService);
-    protected readonly locale = injectCurrentLanguage();
+    private readonly locale = injectCurrentLanguage();
     public readonly day = input.required<string>();
     public readonly kind = input.required<DashboardMeasurementKind>();
     public readonly unit = input.required<string>();
-    public readonly mode = input.required<MeasurementPanelMode>();
     public readonly hasEntry = input.required<boolean>();
-    public readonly route = input.required<string>();
     public readonly initial = input.required<number | null>();
     public readonly dismiss = output();
 
     protected readonly saving = signal(false);
     protected readonly saveError = signal<string | null>(null);
-    protected readonly showHistory = linkedSignal(() => this.mode() === 'history');
-    private readonly selected = signal<DashboardMeasurement | null>(null);
-    protected readonly history = resource({
-        params: () => (this.showHistory() || this.hasEntry() ? { kind: this.kind(), day: this.day() } : undefined),
-        loader: async ({ params }) => this.facade.historyAsync(params.kind, params.day),
+    private readonly needsOriginal = linkedSignal(() => this.hasEntry());
+    protected readonly measurement = resource({
+        params: () => (this.needsOriginal() ? { kind: this.kind(), day: this.day() } : undefined),
+        loader: async ({ params }) => {
+            const entries = await this.facade.historyAsync(params.kind, params.day);
+            return entries.find(entry => measurementDateInputValue(entry.date) === params.day) ?? null;
+        },
     });
     protected readonly titleKey = computed(() => (this.kind() === 'weight' ? 'WEIGHT_TREND_CARD.WEIGHT' : 'WEIGHT_TREND_CARD.WAIST'));
-    protected readonly rows = computed(() => {
-        const locale = this.locale();
-        return this.history.hasValue()
-            ? this.history.value().map(entry => ({
-                  entry,
-                  dateLabel: formatMeasurementDateLabel(entry.date, locale),
-                  value: measurementValue(this.units, this.kind(), entry.value, 2),
-              }))
-            : [];
-    });
-    protected readonly original = computed(
-        () => this.selected() ?? this.rows().find(row => measurementDateInputValue(row.entry.date) === this.day())?.entry ?? null,
-    );
-    protected readonly editingDate = computed(() => this.original()?.date ?? this.day());
-    protected readonly dateLabel = computed(() => formatMeasurementDateLabel(this.editingDate(), this.locale()));
-    protected readonly inHistory = computed(() => this.showHistory() && this.selected() === null);
-    protected readonly missing = computed(() => !this.inHistory() && this.hasEntry() && this.original() === null);
+    protected readonly original = computed(() => (this.measurement.hasValue() ? this.measurement.value() : null));
+    protected readonly dateLabel = computed(() => formatMeasurementDateLabel(this.day(), this.locale()));
+    protected readonly missing = computed(() => this.needsOriginal() && this.original() === null);
     protected readonly conflict = computed(() => this.saveError() === 'WEIGHT_TREND_CARD.CONFLICT');
 
-    protected edit(entry: DashboardMeasurement): void {
-        this.selected.set(entry);
-        this.saveError.set(null);
-    }
-
     protected close(): void {
-        if (this.saving()) {
-            return;
-        }
-        if (this.selected() !== null) {
-            this.selected.set(null);
-            this.saveError.set(null);
-        } else {
+        if (!this.saving()) {
             this.dismiss.emit();
         }
     }
 
     protected reload(): void {
         this.saveError.set(null);
-        this.selected.set(null);
-        this.showHistory.set(true);
-        this.history.reload();
+        if (this.needsOriginal()) {
+            this.measurement.reload();
+        } else {
+            // A concurrent entry can turn the first save into an edit.
+            this.needsOriginal.set(true);
+        }
     }
 
     protected async saveAsync(value: number): Promise<void> {
-        if (
-            this.saving() ||
-            this.conflict() ||
-            this.missing() ||
-            this.inHistory() ||
-            this.history.isLoading() ||
-            this.history.error() !== undefined
-        ) {
+        if (this.saving() || this.conflict() || this.missing() || this.measurement.isLoading() || this.measurement.error() !== undefined) {
             return;
         }
         this.saving.set(true);
         this.saveError.set(null);
         try {
-            await this.facade.saveAsync(this.kind(), this.editingDate(), value, this.original());
+            await this.facade.saveAsync(this.kind(), this.day(), value, this.original());
             this.dismiss.emit();
         } catch (error: unknown) {
             const stale =

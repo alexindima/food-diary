@@ -40,6 +40,11 @@ export class AiInputActionBarComponent {
         target.focus();
     }
 
+    // eslint-disable-next-line local/prefer-protected-template-members -- Quick add calls this through the same view query as focus().
+    public saveDraft(): void {
+        this.composer().saveDraft();
+    }
+
     public constructor() {
         afterRenderEffect(() => {
             if (this.inlineMeal() !== null && this.active()) {

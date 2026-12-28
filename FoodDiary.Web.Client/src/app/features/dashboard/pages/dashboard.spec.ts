@@ -59,6 +59,7 @@ describe('Dashboard page composition', () => {
         facade.loadError.set('DASHBOARD.LOAD_ERROR');
         fixture.detectChanges();
         expect(host.querySelector('[role="alert"]')?.textContent).toContain('DASHBOARD.LOAD_ERROR');
+        expect(host.querySelectorAll('fd-dashboard-quick-add')).toHaveLength(1);
         expect(host.querySelector('fd-dashboard-summary-block')).toBeNull();
         expect(host.querySelector('fd-dashboard-hydration-block')).toBeNull();
         const retry = host.querySelector('[role="alert"] fd-ui-button') as HTMLElement;
@@ -68,15 +69,15 @@ describe('Dashboard page composition', () => {
 });
 
 describe('Dashboard page composition loading', () => {
-    it('marks only the initial load for placeholders, then keeps existing cards during refresh', async () => {
-        const { facade, fixture, host } = await setupAsync();
-        facade.isLoading.set(true);
-        facade.hasSnapshot.set(false);
-        fixture.detectChanges();
+    it('keeps quick add outside the initial placeholders and preserves existing cards during refresh', async () => {
+        const { facade, fixture, host } = await setupAsync(false, true);
+        const quickAdd = host.querySelector('fd-dashboard-quick-add');
+        expect(quickAdd).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('fd-page-skeleton fd-dashboard-summary-block')).not.toBeNull();
-        expect(host.querySelector('fd-dashboard-quick-add, .dashboard__refresh-overlay')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton fd-dashboard-quick-add, .dashboard__refresh-overlay')).toBeNull();
         facade.hasSnapshot.set(true);
         fixture.detectChanges();
+        expect(host.querySelector('fd-dashboard-quick-add')).toBe(quickAdd);
         expect(host.querySelector('fd-page-skeleton')).toBeNull();
         expect(host.querySelector('fd-dashboard-summary-block')).not.toBeNull();
         expect(host.querySelector('.dashboard__refresh-overlay[role="status"]')).not.toBeNull();
@@ -488,7 +489,7 @@ describe('Dashboard passkey offer placement', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
-        expect(host.querySelector(`fd-dashboard-quick-add + ${selector} + .dashboard__grid`)).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector(`fd-dashboard-quick-add ~ ${selector} + .dashboard__grid`)).toBeInstanceOf(HTMLElement);
         layout.isEditingLayout.set(true);
         fixture.detectChanges();
         expect(host.querySelector(selector)).toBeNull();
@@ -504,7 +505,7 @@ describe('Dashboard initial setup card', () => {
         const { fixture, host, child, setup, user } = await setupAsync();
         user.set(setupUser());
         fixture.detectChanges();
-        expect(host.querySelector('fd-dashboard-quick-add + fd-dashboard-setup-card + .dashboard__grid')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-dashboard-quick-add ~ fd-dashboard-setup-card + .dashboard__grid')).toBeInstanceOf(HTMLElement);
         expect(child('fd-dashboard-setup-card').properties['step']).toBe(1);
         child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
         expect(setup.openAsync).toHaveBeenCalledWith(1, expect.any(String), null);

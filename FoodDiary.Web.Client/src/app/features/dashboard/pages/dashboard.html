@@ -77,6 +77,14 @@
 
     <fd-page-body>
         <div class="dashboard__body">
+            @if (showQuickAdd()) {
+                <fd-dashboard-quick-add
+                    [isAiMealSaving]="isAiMealSaving()"
+                    [aiMealClearToken]="aiMealClearTokens.quickAdd()"
+                    (mealCreateRequested)="onAiMealCreateRequested($event, 'quickAdd')"
+                    (manualAdd)="addMealAsync()"
+                />
+            }
             <div role="alert" [hidden]="!loadError()">
                 <p>{{ loadError() ?? '' | translate }}</p>
                 <fd-ui-button [loading]="isLoading()" (click)="facade.reload(true)">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
@@ -92,21 +100,11 @@
                 @defer (when canOfferWeeklyReview()) {
                     <fd-weekly-analysis-offer [active]="canOfferWeeklyReview()" />
                 }
-                @if (showQuickAdd() && isInitialLoading()) {
-                    <fd-dashboard-quick-add-skeleton data-skeleton="quick-add" />
-                } @else if (showQuickAdd()) {
-                    <fd-dashboard-quick-add
-                        [isAiMealSaving]="isAiMealSaving()"
-                        [aiMealClearToken]="aiMealClearTokens.quickAdd()"
-                        (mealCreateRequested)="onAiMealCreateRequested($event, 'quickAdd')"
-                        (manualAdd)="addMealAsync()"
-                    />
-                    @if (needsInitialSetup()) {
-                        <fd-dashboard-setup-card [step]="setupStep()" (primaryAction)="openInitialSetupAsync()" />
-                    } @else if (canOfferPasskey()) {
-                        @defer (on immediate) {
-                            <fd-dashboard-passkey-promotion />
-                        }
+                @if (needsInitialSetup()) {
+                    <fd-dashboard-setup-card [step]="setupStep()" (primaryAction)="openInitialSetupAsync()" />
+                } @else if (showQuickAdd() && canOfferPasskey()) {
+                    @defer (on immediate) {
+                        <fd-dashboard-passkey-promotion />
                     }
                 }
 

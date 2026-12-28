@@ -6,7 +6,7 @@
 .measurement-panel {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100%;
     gap: var(--fd-space-xs);
     font-size: var(--fd-text-body-sm-size);
     --fd-icon-size: var(--fd-size-icon-sm);
@@ -18,50 +18,5 @@
     }
     fd-measurement-entry {
         margin-block: auto;
-    }
-    > :not(.measurement-history) {
-        flex-shrink: 0;
-    }
-}
-.measurement-history {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    &__row {
-        width: 100%;
-        min-height: var(--fd-size-control-touch);
-        border: 0;
-        border-top: var(--fd-border-subtle);
-        background: transparent;
-        padding: var(--fd-space-xxs);
-        color: var(--fd-color-text-muted);
-        font-family: inherit;
-        font-size: inherit;
-        cursor: pointer;
-        &:hover {
-            background: var(--fd-bg-page);
-        }
-        &:focus-visible {
-            outline: var(--fd-outline-focus);
-            outline-offset: calc(-1 * var(--fd-outline-offset));
-        }
-        strong {
-            margin-inline-start: auto;
-            color: var(--fd-color-text);
-        }
-    }
-}
-.weight-trend-card__history-link {
-    align-self: end;
-    min-height: var(--fd-size-control-sm);
-    color: var(--fd-color-primary-600);
-    text-decoration: none;
-    font-weight: var(--fd-font-weight-medium);
-    @media #{variables.$media-phone} and (any-pointer: coarse) {
-        min-height: var(--fd-size-control-touch);
-    }
-    &:hover {
-        text-decoration: underline;
     }
 }

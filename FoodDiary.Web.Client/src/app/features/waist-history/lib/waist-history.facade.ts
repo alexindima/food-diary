@@ -203,11 +203,12 @@ export class WaistHistoryFacade {
         this.goalActionErrorKey.set(null);
     }
 
-    public initialize(): void {
+    public initialize(initialDate: string | null = null): void {
         if (this.initialized()) {
             return;
         }
 
+        this.calendar.showInitialMonth(initialDate);
         this.loadPageSummary();
         this.initialized.set(true);
     }

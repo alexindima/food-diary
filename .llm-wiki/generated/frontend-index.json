@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3399,
-    "symbols": 1069,
+    "typescriptFiles": 3403,
+    "symbols": 1073,
     "routes": 120,
     "features": 47,
     "specs": 1070,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 647,
+      "Component": 650,
       "Directive": 24,
       "Facade": 101,
-      "Other": 51,
+      "Other": 52,
       "Pipe": 8,
       "Service": 237
     }
@@ -701,12 +701,14 @@
         "DashboardLayoutService",
         "DashboardLocalDayFacade",
         "DashboardMealsBlockComponent",
+        "DashboardMealsSkeletonComponent",
         "DashboardMeasurementFacade",
+        "DashboardMeasurementOrigin",
         "DashboardNutritionBlockComponent",
         "DashboardNutritionDialogFacade",
+        "DashboardNutritionSkeletonComponent",
         "DashboardPasskeyPromotionComponent",
         "DashboardQuickAddComponent",
-        "DashboardQuickAddSkeletonComponent",
         "DashboardService",
         "DashboardSetupCardComponent",
         "DashboardSetupDialogComponent",
@@ -1835,9 +1837,11 @@
       "root": "FoodDiary.Web.Client/src/app/features/weekly-check-in",
       "symbols": [
         "AnalysisAdviceComponent",
+        "AnalysisBodyTrendComponent",
         "AnalysisDialogComponent",
         "AnalysisFactsComponent",
         "AnalysisHistoryComponent",
+        "AnalysisNutrientsComponent",
         "AnalysisRemovalComponent",
         "AnalysisReportComponent",
         "AnalysisStatusComponent",
@@ -5155,14 +5159,14 @@
       "role": "Component",
       "selector": "fd-measurement-panel",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.ts",
-      "line": 39
+      "line": 21
     },
     {
       "name": "WeightTrendCardComponent",
       "role": "Component",
       "selector": "fd-weight-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "line": 41
+      "line": 45
     },
     {
       "name": "DashboardSetupDialogComponent",
@@ -5205,6 +5209,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-local-day.facade.ts",
       "line": 11
+    },
+    {
+      "name": "DashboardMeasurementOrigin",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement-origin.ts",
+      "line": 9
     },
     {
       "name": "DashboardMeasurementFacade",
@@ -5302,7 +5313,7 @@
       "role": "Component",
       "selector": "fd-dashboard-block-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
-      "line": 14
+      "line": 16
     },
     {
       "name": "DashboardBlockComponent",
@@ -5347,6 +5358,13 @@
       "line": 16
     },
     {
+      "name": "DashboardMealsSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-meals-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-skeleton.ts",
+      "line": 12
+    },
+    {
       "name": "DashboardNutritionBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-nutrition-block",
@@ -5354,10 +5372,10 @@
       "line": 20
     },
     {
-      "name": "DashboardQuickAddSkeletonComponent",
+      "name": "DashboardNutritionSkeletonComponent",
       "role": "Component",
-      "selector": "fd-dashboard-quick-add-skeleton",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton.ts",
+      "selector": "fd-dashboard-nutrition-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-skeleton.ts",
       "line": 12
     },
     {
@@ -5400,7 +5418,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 127
+      "line": 126
     },
     {
       "name": "DietologistService",
@@ -8053,7 +8071,14 @@
       "role": "Component",
       "selector": "fd-analysis-advice",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-advice.ts",
-      "line": 12
+      "line": 13
+    },
+    {
+      "name": "AnalysisBodyTrendComponent",
+      "role": "Component",
+      "selector": "fd-analysis-body-trend",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-body-trend.ts",
+      "line": 57
     },
     {
       "name": "AnalysisDialogComponent",
@@ -8067,7 +8092,7 @@
       "role": "Component",
       "selector": "fd-analysis-facts",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-facts.ts",
-      "line": 15
+      "line": 18
     },
     {
       "name": "AnalysisHistoryComponent",
@@ -8075,6 +8100,13 @@
       "selector": "fd-analysis-history",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-history.ts",
       "line": 30
+    },
+    {
+      "name": "AnalysisNutrientsComponent",
+      "role": "Component",
+      "selector": "fd-analysis-nutrients",
+      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-nutrients.ts",
+      "line": 16
     },
     {
       "name": "AnalysisRemovalComponent",
@@ -8088,7 +8120,7 @@
       "role": "Component",
       "selector": "fd-analysis-report",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-report.ts",
-      "line": 30
+      "line": 34
     },
     {
       "name": "AnalysisStatusComponent",
@@ -10007,8 +10039,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5216,
-      "russianProperties": 5216,
+      "englishProperties": 5253,
+      "russianProperties": 5253,
       "countsMatch": true
     },
     {

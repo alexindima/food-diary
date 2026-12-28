@@ -50,6 +50,7 @@ import { parseDashboardDate } from '../lib/dashboard-date.utils';
 import { shouldPrioritizeDashboardFasting } from '../lib/dashboard-fasting-priority';
 import { DashboardLayoutService } from '../lib/dashboard-layout.service';
 import { DashboardLocalDayFacade } from '../lib/dashboard-local-day.facade';
+import { trackMeasurementNavigation } from '../lib/dashboard-measurement-origin';
 import { buildDaySummaryMeals } from '../lib/dashboard-nutrition.utils';
 import { DashboardSetupFacade } from '../lib/dashboard-setup.facade';
 import type { HydrationHistoryAction } from '../lib/hydration-history';
@@ -76,7 +77,6 @@ import { DashboardHydrationBlockComponent } from './dashboard-sections/dashboard
 import { DashboardMealsBlockComponent } from './dashboard-sections/dashboard-meals-block/dashboard-meals-block';
 import { DashboardNutritionBlockComponent } from './dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-block';
 import { DashboardQuickAddComponent } from './dashboard-sections/dashboard-quick-add/dashboard-quick-add';
-import { DashboardQuickAddSkeletonComponent } from './dashboard-sections/dashboard-quick-add/dashboard-quick-add-skeleton';
 import { DashboardSummaryBlockComponent } from './dashboard-sections/dashboard-summary-block/dashboard-summary-block';
 import { DashboardTdeeBlockComponent } from './dashboard-sections/dashboard-tdee-block/dashboard-tdee-block';
 import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-trend-block/dashboard-trend-block';
@@ -89,7 +89,6 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
         PageBodyComponent,
         PageHeaderComponent,
         PageSkeletonComponent,
-        DashboardQuickAddSkeletonComponent,
         FdPageContainerDirective,
         TranslatePipe,
         FdUiFocusWhenDirective,
@@ -383,6 +382,7 @@ export class DashboardComponent {
     });
 
     public constructor() {
+        trackMeasurementNavigation(this.dashboardRoot, this.hasSnapshot, () => this.quickAdd()?.saveDraft());
         const setDateAsync = async (dateInput: unknown): Promise<void> => {
             const date = devDay(devRecord(dateInput, ['date'])['date']);
             const rawDate: unknown = this.route.snapshot.queryParams['date'];

@@ -1,6 +1,5 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { assert, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -48,7 +47,9 @@ describe('Measurement panel', () => {
         await settleAsync();
         expect(api.saveAsync).toHaveBeenCalledExactlyOnceWith('length', DAY, ORIGINAL.value, ORIGINAL);
     });
+});
 
+describe('Measurement panel recovery', () => {
     it('keeps the draft after a failed request and allows a retry', async () => {
         const { api, host, settleAsync, submit, dismiss } = await setupAsync();
         api.saveAsync.mockRejectedValueOnce(new Error('Request failed'));
@@ -69,7 +70,7 @@ describe('Measurement panel', () => {
         expect(api.saveAsync).not.toHaveBeenCalled();
     });
 
-    it('disables a stale edit and reloads history before submitting with the new revision', async () => {
+    it('disables a stale edit and reloads the selected day before submitting with the new revision', async () => {
         const { api, host, settleAsync, submit, dismiss } = await setupAsync([ORIGINAL]);
         api.saveAsync.mockRejectedValueOnce(new HttpErrorResponse({ status: HttpStatusCode.Conflict }));
         submit(String(UPDATED));
@@ -84,20 +85,35 @@ describe('Measurement panel', () => {
         expect(host.querySelector('input')?.value).toBe(String(UPDATED));
         expect(dismiss).not.toHaveBeenCalled();
 
-        const fresh = { ...ORIGINAL, revision: 'fresh' };
-        api.historyAsync.mockResolvedValueOnce([fresh]);
+        const fresh = { ...ORIGINAL, revision: 'fresh', value: 83 };
+        api.historyAsync.mockResolvedValueOnce([{ ...ORIGINAL, date: calendarDate('2026-12-21') }, fresh]);
         const reload = host.querySelector('.measurement-panel > fd-ui-button button');
         assert.instanceOf(reload, HTMLButtonElement);
         reload.click();
         await settleAsync();
-        const row = host.querySelector('.measurement-history__row');
-        assert.instanceOf(row, HTMLButtonElement);
-        row.click();
-        await settleAsync();
+        expect(host.querySelector('input')?.value).toBe(String(fresh.value));
         submit(String(UPDATED));
         await settleAsync();
         expect(api.saveAsync).toHaveBeenLastCalledWith('length', DAY, UPDATED, fresh);
         expect(dismiss).toHaveBeenCalledOnce();
+    });
+
+    it('loads a concurrent first measurement before retrying as an edit', async () => {
+        const { api, host, settleAsync, submit } = await setupAsync();
+        api.saveAsync.mockRejectedValueOnce(new HttpErrorResponse({ status: HttpStatusCode.Conflict }));
+        submit(String(UPDATED));
+        await settleAsync();
+        expect(api.historyAsync).not.toHaveBeenCalled();
+        api.historyAsync.mockResolvedValueOnce([ORIGINAL]);
+        const reload = host.querySelector('.measurement-panel > fd-ui-button button');
+        assert.instanceOf(reload, HTMLButtonElement);
+        reload.click();
+        await settleAsync();
+        expect(api.historyAsync).toHaveBeenCalledExactlyOnceWith('length', DAY);
+        expect(host.querySelector('input')?.value).toBe(String(ORIGINAL.value));
+        submit(String(UPDATED));
+        await settleAsync();
+        expect(api.saveAsync).toHaveBeenLastCalledWith('length', DAY, UPDATED, ORIGINAL);
     });
 });
 
@@ -116,7 +132,6 @@ async function setupAsync(
     entries?: DashboardMeasurement[],
     imperial = false,
     kind: DashboardMeasurement['kind'] = 'length',
-    mode: 'entry' | 'history' = 'entry',
 ): Promise<Setup> {
     const api = {
         historyAsync: vi.fn<DashboardMeasurementFacade['historyAsync']>().mockResolvedValue(entries ?? []),
@@ -124,18 +139,16 @@ async function setupAsync(
     };
     await TestBed.configureTestingModule({
         imports: [MeasurementPanelComponent],
-        providers: [provideRouter([]), provideTranslateTesting()],
+        providers: [provideTranslateTesting()],
     })
         .overrideComponent(MeasurementPanelComponent, { set: { providers: [{ provide: DashboardMeasurementFacade, useValue: api }] } })
         .compileComponents();
     TestBed.inject(MeasurementSystemService).setSystem(imperial ? 'imperial' : 'metric');
     const fixture = TestBed.createComponent(MeasurementPanelComponent);
     fixture.componentRef.setInput('kind', kind);
-    fixture.componentRef.setInput('mode', mode);
     fixture.componentRef.setInput('day', DAY);
     fixture.componentRef.setInput('initial', null);
     fixture.componentRef.setInput('unit', kind === 'weight' ? 'kg' : imperial ? 'in' : 'cm');
-    fixture.componentRef.setInput('route', kind === 'weight' ? '/weight-history' : '/waist-history');
     fixture.componentRef.setInput('hasEntry', entries !== undefined);
     const host = fixture.nativeElement as HTMLElement;
     const dismiss = vi.fn();
@@ -192,12 +205,8 @@ describe('Measurement entry controls', () => {
         expect(dismiss).toHaveBeenCalledOnce();
     });
 
-    it('steps from the original value after clearing an edit and escapes back to history', async () => {
-        const { host, settleAsync, dismiss } = await setupAsync([ORIGINAL], false, 'length', 'history');
-        const row = host.querySelector('.measurement-history__row');
-        assert.instanceOf(row, HTMLButtonElement);
-        row.click();
-        await settleAsync();
+    it('steps from the original value after clearing an edit and escapes back to the overview', async () => {
+        const { host, settleAsync, dismiss } = await setupAsync([ORIGINAL]);
         const input = host.querySelector('input');
         assert.instanceOf(input, HTMLInputElement);
         input.value = '';
@@ -209,7 +218,6 @@ describe('Measurement entry controls', () => {
         expect(input.value).toBe('82.47');
         host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         await settleAsync();
-        expect(host.querySelector('.measurement-history__row')).toBeInstanceOf(HTMLButtonElement);
-        expect(dismiss).not.toHaveBeenCalled();
+        expect(dismiss).toHaveBeenCalledOnce();
     });
 });

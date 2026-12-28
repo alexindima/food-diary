@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use './measurement-layout' as layout;
 
 :host {
     display: block;
@@ -26,7 +27,7 @@
         }
     }
 
-    // The overview sizes the shared grid cell, even while the editor or history is visible.
+    // The overview sizes the shared grid cell even while the editor is visible.
     &__overview,
     fd-measurement-panel {
         grid-area: 1 / 1;
@@ -47,6 +48,36 @@
     &__heading {
         margin: 0;
         --fd-icon-size: var(--fd-size-icon-md);
+    }
+    &__history {
+        flex: none;
+        min-height: var(--fd-size-control-xxs);
+        color: var(--fd-color-text-muted);
+        font-size: var(--fd-text-caption-size);
+        text-decoration: none;
+        border-radius: var(--fd-radius-xs);
+        -webkit-tap-highlight-color: transparent;
+
+        fd-ui-icon {
+            color: currentColor;
+        }
+
+        &[aria-disabled='true'] {
+            cursor: default;
+            color: color-mix(in srgb, var(--fd-color-text-muted) 60%, transparent);
+        }
+        &:focus-visible {
+            outline: var(--fd-outline-focus);
+            outline-offset: var(--fd-outline-offset);
+        }
+        &:where(:any-link):active {
+            color: var(--fd-color-text);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            &:where(:any-link):hover {
+                color: var(--fd-color-text);
+            }
+        }
     }
     &__metrics {
         margin: var(--fd-space-xs) 0 var(--fd-space-xxs);
@@ -84,31 +115,15 @@
     }
     &__empty {
         flex: 1;
-        padding: var(--fd-space-md) 0;
     }
     &__illustration {
-        --fd-icon-size: var(--fd-size-control-sm);
-        position: relative;
-        flex-shrink: 0;
-        width: var(--fd-size-control-xl);
-        aspect-ratio: 1;
-        border-radius: var(--fd-radius-pill);
-        background: color-mix(in srgb, var(--metric-accent) 9%, transparent);
-        &::after,
-        &::before {
-            position: absolute;
-            color: var(--metric-accent);
-            content: '✦';
-        }
-        &::after {
-            top: 0;
-            right: 0;
-        }
-        &::before {
-            bottom: 0;
-            left: 0;
-            font-size: var(--fd-text-caption-size);
-        }
+        flex: none;
+        width: min(26%, 5rem);
+        aspect-ratio: 160 / 132;
+        background: url('/assets/images/weight-history/scale.svg') center / contain no-repeat;
+    }
+    &:where([data-measurement-kind='length']) &__illustration {
+        background-image: url('/assets/images/waist-history/tape.svg');
     }
     &__goal--visible::before {
         content: '';
@@ -122,9 +137,21 @@
     }
     &__action {
         margin-inline-start: auto;
+    }
+    &--empty &__footer {
+        margin-top: var(--fd-space-card-content-gap);
+        border-top: 0;
+        padding-top: 0;
+    }
+    &:where(:not(&--empty)) &__action {
         --fd-button-text-padding-x: var(--fd-space-sm);
         --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
         --fd-button-font-weight: var(--fd-font-weight-semibold);
+    }
+}
+@media (any-pointer: coarse) {
+    .weight-trend-card__history {
+        min-height: var(--fd-size-control-touch);
     }
 }
 @container (max-width:280px) {
@@ -170,10 +197,15 @@
             margin-block: var(--fd-space-card-content-gap) var(--fd-space-card-heading-gap);
         }
 
+        &--empty &__overview {
+            min-block-size: layout.$first-entry-height;
+        }
+        &__history {
+            min-height: var(--fd-size-control-touch);
+        }
         &__empty,
         &__sparse {
             gap: var(--fd-space-card-content-gap);
-            padding-block: var(--fd-space-card-heading-gap);
         }
 
         &__sparse {

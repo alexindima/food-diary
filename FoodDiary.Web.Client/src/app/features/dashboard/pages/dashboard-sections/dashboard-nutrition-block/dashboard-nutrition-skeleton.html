@@ -1,0 +1,21 @@
+<div class="nutrition">
+    <div class="nutrition-heading fd-row fd-align-center fd-justify-between">
+        <div class="fd-stack fd-gap-xxs">
+            <fd-skeleton width="6rem" />
+            <fd-skeleton width="8rem" height=".75rem" />
+        </div>
+        <fd-skeleton width="6.375rem" height="var(--fd-size-control-sm)" variant="rect" />
+    </div>
+    <fd-skeleton class="nutrition-chart" variant="rect" height="100%" />
+    <div class="nutrition-day">
+        <div class="nutrition-date fd-grid fd-align-center fd-justify-between">
+            <fd-skeleton />
+            <fd-skeleton />
+        </div>
+        <div class="nutrition-metrics fd-grid fd-gap-xs">
+            @for (metric of ['protein', 'fats', 'carbs', 'fiber']; track metric) {
+                <fd-skeleton height="var(--fd-size-control-xxs)" variant="rect" />
+            }
+        </div>
+    </div>
+</div>

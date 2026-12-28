@@ -944,6 +944,82 @@ describe('Dashboard date filter and route state', () => {
     });
 });
 
+describe('Dashboard quick add before the first snapshot', () => {
+    const quickAdd = 'fd-dashboard-quick-add';
+
+    it.each([false, true])('keeps the same focused input and draft when the first response arrives (premium=%s)', async premium => {
+        useDashboardDay();
+        const pending = new Subject<DashboardSnapshot>();
+        const { harness } = await renderDashboardAsync(makeSnapshot(), null, { initialRead: pending, realMealComposer: premium });
+        const composer = element(harness, quickAdd);
+        const input = composerInput(composer);
+        expect(element(harness, 'fd-page-skeleton').contains(composer)).toBe(false);
+        expect(input.closest('[inert], [hidden], [aria-hidden="true"]')).toBeNull();
+        expect(input.disabled).toBe(false);
+        input.focus();
+        typeComposerText(composer, 'Eggs and toast');
+        redraw(harness);
+        expect(document.activeElement).toBe(input);
+
+        pending.next(makeSnapshot());
+        pending.complete();
+        redraw(harness);
+
+        expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
+        expect(element(harness, quickAdd)).toBe(composer);
+        expect(composerInput(composer)).toBe(input);
+        expect(input.value).toBe('Eggs and toast');
+        expect(document.activeElement).toBe(input);
+    });
+
+    it('keeps the draft editable after a load failure and throughout retry', async () => {
+        useDashboardDay();
+        const pending = new Subject<DashboardSnapshot>();
+        const retry = new Subject<DashboardSnapshot>();
+        const { harness, readSnapshot } = await renderDashboardAsync(makeSnapshot(), null, { initialRead: pending });
+        const composer = element(harness, quickAdd);
+        const input = composerInput(composer);
+        typeComposerText(composer, 'Soup');
+        pending.error(new Error('Dashboard temporarily unavailable'));
+        redraw(harness);
+
+        const alert = element(harness, `${quickAdd} + [role="alert"]`);
+        expect(alert.textContent).toContain('DASHBOARD.LOAD_ERROR');
+        expect(composerInput(element(harness, quickAdd))).toBe(input);
+        expect(input.value).toBe('Soup');
+        expect(input.disabled).toBe(false);
+        readSnapshot.mockReturnValueOnce(retry);
+        button(alert, 'ERRORS.RETRY').click();
+        redraw(harness);
+        expect(retry.observed).toBe(true);
+        expect(composerInput(element(harness, quickAdd))).toBe(input);
+        input.focus();
+        typeComposerText(composer, 'Soup and bread');
+        retry.next(makeSnapshot());
+        retry.complete();
+        redraw(harness);
+        expect(alert.hidden).toBe(true);
+        expect(composerInput(element(harness, quickAdd))).toBe(input);
+        expect(input.value).toBe('Soup and bread');
+        expect(document.activeElement).toBe(input);
+    });
+
+    it('never offers quick add while opening a past date', async () => {
+        useDashboardDay();
+        const date = '2026-05-17';
+        const pending = new Subject<DashboardSnapshot>();
+        const { harness } = await renderDashboardAsync(makeSnapshot(), null, { startUrl: `/dashboard?date=${date}`, initialRead: pending });
+        const dashboard = element(harness, '.dashboard');
+        expect(dashboard.querySelector('fd-page-skeleton')).not.toBeNull();
+        expect(dashboard.querySelector(quickAdd)).toBeNull();
+        pending.next({ ...makeSnapshot(), date, dateTo: date });
+        pending.complete();
+        redraw(harness);
+        expect(dashboard.querySelector('fd-page-skeleton')).toBeNull();
+        expect(dashboard.querySelector(quickAdd)).toBeNull();
+    });
+});
+
 describe('Personal meal reminder destination', () => {
     it.each([true, false])('focuses the available meal entry action once (premium=%s)', async premium => {
         useDashboardDay();
@@ -1750,7 +1826,10 @@ describe('Dashboard cycle setup and aside visibility', () => {
 
         expect(element(harness, '.dashboard__column--aside').contains(card)).toBe(true);
         expect(element(harness, '.dashboard__grid').classList.contains('dashboard__grid--single')).toBe(false);
-        button(card, 'CYCLE_CARD.NO_DATA_ACTION').click();
+        const setup = element(harness, '.cycle-summary-card__setup button');
+        expect(setup.textContent).toContain('CYCLE_CARD.NO_DATA_ACTION');
+        expect(setup.querySelector('fd-ui-icon[name="chevron_right"][aria-hidden="true"]')).toBeInstanceOf(HTMLElement);
+        setup.click();
         await vi.waitFor(() => {
             expect(router.url).toBe('/cycle-tracking');
             expect(harness.routeNativeElement?.textContent).toContain('Another page');

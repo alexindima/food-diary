@@ -420,13 +420,17 @@
             border-radius: inherit;
         }
 
-        &:where(.fd-ui-button--full-width) .fd-ui-button__content {
+        &:where(.fd-ui-button--outline, .fd-ui-button--full-width) .fd-ui-button__content {
             box-sizing: border-box;
-            width: 100%;
-            min-height: var(--fd-button-height);
+            min-height: var(--fd-size-control-compact);
             padding-inline: var(--fd-button-padding-x);
             border: var(--fd-button-border-width) var(--fd-button-border-style);
             border-color: inherit;
+        }
+
+        &:where(.fd-ui-button--full-width) .fd-ui-button__content {
+            width: 100%;
+            min-height: var(--fd-button-height);
         }
 
         &:where(.fd-ui-button--full-width.fd-ui-button--primary:enabled) .fd-ui-button__content {

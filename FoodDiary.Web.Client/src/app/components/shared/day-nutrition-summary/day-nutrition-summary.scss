@@ -54,6 +54,8 @@
 .day-summary__details {
     // A wrapped title takes space from the body, keeping the whole panel the same height.
     --body-height: 288px;
+    --pulse-art-ratio: 210 / 126;
+    --pulse-compact-art-width: min(31%, 112px);
     box-sizing: content-box;
     min-block-size: calc(var(--heading-height) + var(--fd-space-xs) + var(--body-height));
     container: side / inline-size;
@@ -297,8 +299,9 @@
         gap: var(--fd-space-card-heading-gap);
     }
 
-    // Only the empty pulse can shrink. Metric details still need room for their controls.
-    .day-summary__details:has(fd-day-summary-empty) {
+    // The placeholder follows the empty pulse. Metric details still need room for their controls.
+    .day-summary__details:has(fd-day-summary-empty),
+    .day-summary__details--placeholder {
         min-block-size: auto;
         gap: var(--fd-space-card-content-gap);
 
@@ -315,7 +318,7 @@
 }
 
 @container compact-day (width < 534px) {
-    // Reserve space for the skeleton and the empty metric breakdown.
+    // Reserve space for the empty metric breakdown.
     .day-summary__details--empty {
         --body-height: 112px;
     }

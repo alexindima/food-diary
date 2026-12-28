@@ -119,7 +119,7 @@ export class WaistHistoryPageComponent {
                 this.openEntryDialog();
             },
         });
-        this.facade.initialize();
+        this.facade.initialize(this.route.snapshot.queryParamMap.get('date'));
         effect(() => {
             if (this.addEntry()) {
                 untracked(() => {

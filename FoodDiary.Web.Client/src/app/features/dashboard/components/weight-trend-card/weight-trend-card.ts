@@ -9,8 +9,9 @@ import {
     linkedSignal,
     viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
@@ -18,8 +19,9 @@ import { formatDateValue, parseCalendarDateUtc } from '../../../../shared/lib/lo
 import { measurementDateInputValue } from '../../../../shared/lib/measurement-date.utils';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type { DashboardMeasurementKind } from '../../lib/dashboard-measurement.facade';
+import { DashboardMeasurementOrigin } from '../../lib/dashboard-measurement-origin';
 import { MeasurementChartComponent } from './measurement-chart';
-import { MeasurementPanelComponent, type MeasurementPanelMode } from './measurement-panel';
+import { MeasurementPanelComponent } from './measurement-panel';
 import { chartPoints, measurementBounds, measurementValue, measurementWindow, type WeightTrendPoint } from './weight-trend-card.config';
 
 export type { WeightTrendPoint } from './weight-trend-card.config';
@@ -27,9 +29,11 @@ export type { WeightTrendPoint } from './weight-trend-card.config';
 @Component({
     selector: 'fd-weight-trend-card',
     imports: [
+        RouterLink,
         LocalizedNumberPipe,
         TranslatePipe,
         FdUiButtonComponent,
+        FdUiHintDirective,
         FdUiIconComponent,
         MeasurementChartComponent,
         MeasurementPanelComponent,
@@ -42,7 +46,6 @@ export class WeightTrendCardComponent {
     private readonly injector = inject(Injector);
     private readonly units = inject(MeasurementSystemService);
     private readonly entryAction = viewChild.required<FdUiButtonComponent>('entryAction');
-    private readonly historyAction = viewChild.required<FdUiButtonComponent>('historyAction');
     protected readonly locale = injectCurrentLanguage();
     public readonly title = input<string>('WEIGHT_CARD.TITLE');
     public readonly currentWeight = input.required<number | null>();
@@ -60,9 +63,10 @@ export class WeightTrendCardComponent {
     public readonly accentColor = input<string>('var(--fd-color-blue-500)');
     public readonly targetValue = input<number | null>(null);
 
-    protected readonly panel = linkedSignal({
+    protected readonly historyOrigin = computed(() => new DashboardMeasurementOrigin(this.measurementKind()));
+    protected readonly entryOpen = linkedSignal({
         source: () => [this.day(), this.measurementKind(), this.units.system()],
-        computation: (): MeasurementPanelMode | null => null,
+        computation: () => false,
     });
     protected readonly period = computed(() => measurementWindow(this.day(), this.locale()));
     protected readonly measurementPoints = computed(() =>
@@ -79,6 +83,12 @@ export class WeightTrendCardComponent {
     protected readonly hasEntry = computed(
         () => measurementDateInputValue(this.currentDate() ?? '') === this.day() || this.measurementPoints().at(-1)?.xPosition === 1,
     );
+    protected readonly entryLabelKey = computed(() => {
+        if (this.displayCurrentValue() === null) {
+            return 'WEIGHT_TREND_CARD.ADD_MEASUREMENT';
+        }
+        return this.hasEntry() ? 'WEIGHT_TREND_CARD.EDIT' : 'WEIGHT_TREND_CARD.MEASURE';
+    });
     protected readonly actionKey = computed(() => {
         if (!this.hasEntry()) {
             return this.actionLabelKey();
@@ -121,18 +131,17 @@ export class WeightTrendCardComponent {
         this.measurementKind() === 'weight' ? this.units.weightUnitKey() : this.units.lengthUnitKey(),
     );
 
-    protected open(mode: MeasurementPanelMode): void {
+    protected open(): void {
         if (!this.isLoading()) {
-            this.panel.set(mode);
+            this.entryOpen.set(true);
         }
     }
 
-    protected dismiss(mode: MeasurementPanelMode): void {
-        this.panel.set(null);
-        const trigger = mode === 'history' ? this.historyAction() : this.entryAction();
+    protected dismiss(): void {
+        this.entryOpen.set(false);
         afterNextRender(
             () => {
-                trigger.focus();
+                this.entryAction().focus();
             },
             { injector: this.injector },
         );

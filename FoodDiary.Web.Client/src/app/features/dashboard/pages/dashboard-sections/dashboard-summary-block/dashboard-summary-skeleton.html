@@ -13,12 +13,14 @@
             </div>
         </div>
     </div>
-    <div class="day-summary__details day-summary__details--empty">
-        <div class="heading"><fd-skeleton width="6rem" /></div>
+    <div class="day-summary__details day-summary__details--placeholder">
+        <div class="heading"><fd-skeleton width="6rem" height="calc(var(--fd-text-body-sm-size) * 1.24)" /></div>
         <div class="pulse fd-stack fd-justify-center fd-gap-sm">
-            <fd-skeleton height="calc(var(--body-height) / 2)" variant="rect" />
-            <fd-skeleton width="80%" />
-            <fd-skeleton width="60%" height=".75rem" />
+            <fd-skeleton class="pulse-art" height="100%" variant="rect" />
+            <div class="pulse-copy fd-stack fd-gap-sm">
+                <fd-skeleton width="80%" />
+                <fd-skeleton width="60%" height=".75rem" />
+            </div>
         </div>
     </div>
 </div>

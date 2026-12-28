@@ -1,0 +1,50 @@
+@use 'variables' as variables;
+@use '../dashboard-block/skeleton-panel' as skeleton;
+
+:host {
+    display: block;
+}
+
+.meals-title {
+    min-height: var(--fd-size-control-sm);
+    margin-bottom: var(--fd-space-xxs);
+}
+
+.meals {
+    @include skeleton.panel;
+    --node: var(--fd-size-control-sm);
+    padding: var(--fd-space-micro) var(--fd-space-sm);
+}
+
+.meal {
+    box-sizing: content-box;
+    min-height: var(--fd-size-control-xl);
+    gap: var(--fd-space-xs);
+
+    & + & {
+        border-top: var(--fd-border-muted);
+    }
+}
+
+.meal-action {
+    margin-inline-start: auto;
+}
+
+@container (max-width: 548px) {
+    .meals {
+        --node: calc(var(--fd-size-control-sm) - var(--fd-space-micro));
+    }
+}
+
+@container (max-width: 330px) {
+    .meals {
+        --node: var(--fd-size-control-xs);
+        padding-inline: var(--fd-space-xs);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .meal {
+        min-height: var(--fd-size-control-touch);
+    }
+}

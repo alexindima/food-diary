@@ -3,11 +3,10 @@ import ru from '@angular/common/locales/ru';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { assert, describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
-import { DashboardMeasurementFacade } from '../../lib/dashboard-measurement.facade';
 import { WeightTrendCardComponent, type WeightTrendPoint } from './weight-trend-card';
 
 registerLocaleData(ru);
@@ -297,34 +296,33 @@ describe('Weight and waist rendered regression states', () => {
 });
 
 describe('Weight and waist measurement actions', () => {
-    it('ignores stale entry and history actions during loading and disables both controls', async () => {
-        const { component, fixture } = await setupComponentAsync();
+    it('ignores a stale entry action and disables both controls during loading', async () => {
+        const { fixture } = await setupComponentAsync();
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         const add = cardButton(host, '.weight-trend-card__action');
-        const history = cardButton(host, '.weight-trend-card__history');
+        const history = host.querySelector('a.weight-trend-card__history');
+        assert.instanceOf(history, HTMLAnchorElement);
         fixture.componentRef.setInput('isLoading', true);
         expect(add.disabled).toBe(false);
-        expect(history.disabled).toBe(false);
         add.click();
-        expect(component['panel']()).toBeNull();
-        history.click();
-        expect(component['panel']()).toBeNull();
 
         fixture.detectChanges();
         expect(add.disabled).toBe(true);
-        expect(history.disabled).toBe(true);
+        expect(history.hasAttribute('href')).toBe(false);
+        expect(history.getAttribute('aria-disabled')).toBe('true');
         expect(host.querySelector('fd-measurement-panel')).toBeNull();
         fixture.componentRef.setInput('isLoading', false);
         fixture.detectChanges();
         expect(add.disabled).toBe(false);
-        expect(history.disabled).toBe(false);
+        expect(history.getAttribute('href')).toBe(`/weight-history?date=${WINDOW_END}`);
+        expect(history.hasAttribute('aria-disabled')).toBe(false);
     });
 
     it.each([
         { kind: 'weight', route: '/weight-history' },
         { kind: 'length', route: '/waist-history' },
-    ] as const)('opens and closes inline $kind entry and history while retaining a link to the full history', async ({ kind, route }) => {
+    ] as const)('keeps $kind entry inline and links directly to the selected day in history', async ({ kind, route }) => {
         const { fixture } = await setupComponentAsync({
             points: [FIRST_MEASUREMENT, { date: '2026-05-02', value: CURRENT_WEIGHT + 1 }],
         });
@@ -333,29 +331,20 @@ describe('Weight and waist measurement actions', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('fd-measurement-chart')).toBeInstanceOf(HTMLElement);
-        expect(host.querySelector('.weight-trend-card__history-link')).toBeNull();
+        const history = host.querySelector('a.weight-trend-card__history');
+        assert.instanceOf(history, HTMLAnchorElement);
+        expect(history.getAttribute('href')).toBe(`${route}?date=${WINDOW_END}`);
         cardButton(host, '.weight-trend-card__action').click();
         fixture.detectChanges();
         expect(host.querySelector('.measurement-entry')).toBeInstanceOf(HTMLElement);
         cardButton(host, '.measurement-panel__close').click();
         fixture.detectChanges();
         expect(host.querySelector('fd-measurement-panel')).toBeNull();
+        expect(host.querySelector('fd-measurement-chart')).toBeInstanceOf(HTMLElement);
 
-        const read = vi.spyOn(DashboardMeasurementFacade.prototype, 'historyAsync').mockResolvedValue([]);
-        try {
-            cardButton(host, '.weight-trend-card__history').click();
-            fixture.detectChanges();
-            await fixture.whenStable();
-            fixture.detectChanges();
-            expect(read).toHaveBeenCalledWith(kind, WINDOW_END);
-            expect(host.querySelector('.weight-trend-card__history-link')?.getAttribute('href')).toBe(route);
-            cardButton(host, '.measurement-panel__close').click();
-            fixture.detectChanges();
-            expect(host.querySelector('fd-measurement-panel')).toBeNull();
-            expect(host.querySelector('fd-measurement-chart')).toBeInstanceOf(HTMLElement);
-        } finally {
-            read.mockRestore();
-        }
+        fixture.componentRef.setInput('day', '2026-05-29');
+        fixture.detectChanges();
+        expect(history.getAttribute('href')).toBe(`${route}?date=2026-05-29`);
     });
 
     it('dismisses a draft on a dashboard date change and offers editing for the newly selected day', async () => {

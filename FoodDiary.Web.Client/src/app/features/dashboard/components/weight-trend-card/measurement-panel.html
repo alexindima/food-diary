@@ -1,8 +1,6 @@
-<div class="measurement-panel" [attr.aria-busy]="history.isLoading() || saving()">
+<div class="measurement-panel" [attr.aria-busy]="measurement.isLoading() || saving()">
     <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
-        <h3 class="fd-ui-card-title">
-            {{ titleKey() | translate }} · {{ inHistory() ? ('WEIGHT_TREND_CARD.HISTORY' | translate) : dateLabel() }}
-        </h3>
+        <h3 class="fd-ui-card-title">{{ titleKey() | translate }} · {{ dateLabel() }}</h3>
         <fd-ui-button
             class="measurement-panel__close"
             variant="secondary"
@@ -16,25 +14,11 @@
         />
     </div>
 
-    @if (history.isLoading()) {
+    @if (measurement.isLoading()) {
         <p role="status">{{ 'WEIGHT_TREND_CARD.LOADING' | translate }}</p>
-    } @else if (history.error() || missing()) {
+    } @else if (measurement.error() || missing()) {
         <fd-ui-form-error [error]="'WEIGHT_TREND_CARD.LOAD_ERROR' | translate" />
         <fd-ui-button fill="text" size="sm" (click)="reload()">{{ 'WEIGHT_TREND_CARD.RELOAD' | translate }}</fd-ui-button>
-    } @else if (inHistory()) {
-        <div class="measurement-history">
-            @for (row of rows(); track row.entry.id) {
-                <!-- A whole row is one edit control, with separate date and value columns. -->
-                <button type="button" class="measurement-history__row fd-row fd-align-center fd-gap-sm" (click)="edit(row.entry)">
-                    <time [attr.datetime]="row.entry.date">{{ row.dateLabel }}</time>
-                    <strong>{{ row.value | localizedNumber: locale() : 0 : 2 }} {{ unit() }}</strong>
-                    <fd-ui-icon name="edit" />
-                    <span class="fd-visually-hidden-focusable">{{ 'WEIGHT_TREND_CARD.EDIT' | translate }}</span>
-                </button>
-            } @empty {
-                <p class="fd-ui-text-muted">{{ 'WEIGHT_TREND_CARD.HISTORY_EMPTY' | translate }}</p>
-            }
-        </div>
     } @else {
         <fd-measurement-entry
             [kind]="kind()"
@@ -50,10 +34,5 @@
         @if (conflict()) {
             <fd-ui-button fill="text" size="sm" (click)="reload()">{{ 'WEIGHT_TREND_CARD.RELOAD' | translate }}</fd-ui-button>
         }
-    }
-    @if (inHistory()) {
-        <a class="weight-trend-card__history-link fd-inline-center fd-gap-xxs" [routerLink]="route()"
-            >{{ 'WEIGHT_TREND_CARD.ALL_HISTORY' | translate }} <fd-ui-icon name="chevron_right" size="sm"
-        /></a>
     }
 </div>
