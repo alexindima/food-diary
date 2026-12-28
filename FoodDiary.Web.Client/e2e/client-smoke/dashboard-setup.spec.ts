@@ -161,7 +161,8 @@ test.describe('first visit on a phone', () => {
         const card = page.locator('fd-dashboard-setup-card');
         const start = card.getByRole('button', { name: 'Настроить дневник' });
         await expect(start).toBeInViewport({ ratio: 1 });
-        await expect(start.locator('fd-ui-icon')).toBeVisible();
+        await expect(start.locator('fd-ui-icon')).toHaveCount(0);
+        await expect(start).toHaveAttribute('aria-haspopup', 'dialog');
         const surface = await start.locator('.fd-ui-button__content').boundingBox();
         const frame = await card.locator('.fd-ui-card').boundingBox();
         if (surface === null || frame === null) {

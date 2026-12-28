@@ -57,8 +57,6 @@ fd-ui-card {
 
 .dashboard-setup-card__actions {
     margin-block-start: var(--fd-space-sm);
-    --fd-button-label-display: contents;
-    --fd-button-gap: var(--fd-space-xxs);
 }
 
 .dashboard-setup-card__dismiss {
@@ -105,7 +103,6 @@ fd-ui-card {
 
     .dashboard-setup-card__actions {
         margin-block-start: 0;
-        --fd-button-gap: 0;
         --fd-button-font-size: var(--fd-text-body-xs-size);
         --fd-button-font-weight: var(--fd-font-weight-semibold);
         --fd-button-white-space: normal;

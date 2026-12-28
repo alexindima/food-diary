@@ -17,8 +17,7 @@
                 [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                 (click)="primaryAction.emit()"
             >
-                <span>{{ actionKey() | translate }}</span>
-                <fd-ui-icon name="chevron_right" size="sm" />
+                {{ actionKey() | translate }}
             </fd-ui-button>
             @if (step() > 1) {
                 <span class="fd-ui-caption fd-ui-text-muted">{{
