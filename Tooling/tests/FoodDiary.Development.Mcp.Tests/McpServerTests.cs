@@ -10,7 +10,7 @@ namespace FoodDiary.Development.Mcp.Tests;
 public sealed class McpServerTests {
     [PowerShellFact]
     public async Task ConfiguredServer_CompactBackendTracePreservesBackendCandidates() {
-        var configuration = CodexMcpTestConfiguration.Load(FindRepositoryRoot());
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(FindRepositoryRoot());
         var transport = new StdioClientTransport(configuration.CreateTransportOptions("FoodDiary trace usefulness test"));
         using CancellationTokenSource timeout = new(TimeSpan.FromMinutes(2));
         await using McpClient client = await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
@@ -39,7 +39,7 @@ public sealed class McpServerTests {
     [InlineData(true)]
     public async Task ConfiguredServer_ListsExpectedToolsAndAccurateWriteAnnotations(bool usePortableLauncher) {
         string repositoryRoot = FindRepositoryRoot();
-        var configuration = CodexMcpTestConfiguration.Load(repositoryRoot, usePortableLauncher);
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(repositoryRoot, usePortableLauncher);
         Assert.Equal(Path.GetFullPath(repositoryRoot), configuration.WorkingDirectory);
         if (usePortableLauncher) {
             Assert.False(configuration.UsesConfiguredLauncher);
@@ -122,7 +122,7 @@ public sealed class McpServerTests {
     [Fact]
     public async Task ConfiguredServer_SupportsConcurrentClientsAndStatusCalls() {
         string repositoryRoot = FindRepositoryRoot();
-        var configuration = CodexMcpTestConfiguration.Load(repositoryRoot);
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(repositoryRoot);
         string sessionRoot = Path.Combine(Path.GetTempPath(), "fooddiary-development-mcp");
         string[] sessionsBefore = Directory.Exists(sessionRoot)
             ? [.. Directory.GetDirectories(sessionRoot).Select(Path.GetFileName).OfType<string>()]
@@ -139,6 +139,9 @@ public sealed class McpServerTests {
                 "repositoryRoot",
                 result.StructuredContent.Value.ToString(),
                 StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(Path.GetFullPath(repositoryRoot),
+                Path.GetFullPath(result.StructuredContent.Value.GetProperty("data").GetProperty("repositoryRoot").GetString()!),
+                ignoreCase: true);
         });
         string[] newSessions = Directory.Exists(sessionRoot)
             ? [.. Directory.GetDirectories(sessionRoot)
@@ -163,7 +166,7 @@ public sealed class McpServerTests {
             preparationTimeout.Token);
         Assert.True(graphBuild.ExitCode == 0, graphBuild.Output);
 
-        var configuration = CodexMcpTestConfiguration.Load(repositoryRoot);
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(repositoryRoot);
         var transport = new StdioClientTransport(configuration.CreateTransportOptions("FoodDiary MCP aggregate test"));
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
         await using McpClient client = await McpClient.CreateAsync(
@@ -205,7 +208,7 @@ public sealed class McpServerTests {
     [PowerShellFact]
     public async Task ConfiguredServer_ExecutesEveryContextToolWithDetailedRawOutput() {
         string repositoryRoot = FindRepositoryRoot();
-        var configuration = CodexMcpTestConfiguration.Load(repositoryRoot);
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(repositoryRoot);
         var transport = new StdioClientTransport(configuration.CreateTransportOptions("FoodDiary MCP detailed tools test"));
         using CancellationTokenSource timeout = new(TimeSpan.FromMinutes(3));
         await using McpClient client = await McpClient.CreateAsync(
@@ -256,7 +259,7 @@ public sealed class McpServerTests {
     [PowerShellFact]
     public async Task ConfiguredServer_ReturnsCompactChangeContextByDefault() {
         string repositoryRoot = FindRepositoryRoot();
-        var configuration = CodexMcpTestConfiguration.Load(repositoryRoot);
+        var configuration = CodexMcpTestConfiguration.LoadForCheckout(repositoryRoot);
         var transport = new StdioClientTransport(configuration.CreateTransportOptions("FoodDiary MCP compact context test"));
         using CancellationTokenSource timeout = new(TimeSpan.FromMinutes(2));
         await using McpClient client = await McpClient.CreateAsync(

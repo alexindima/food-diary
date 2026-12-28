@@ -12,6 +12,11 @@ internal sealed record CodexMcpTestConfiguration(
     string[] EnabledTools,
     bool Required,
     bool UsesConfiguredLauncher) {
+    // The desktop can pin another checkout. Exercise the same launcher and
+    // arguments against the repository that supplied this test assembly.
+    public static CodexMcpTestConfiguration LoadForCheckout(string repositoryRoot, bool usePortableLauncher = false) =>
+        Load(repositoryRoot, usePortableLauncher) with { WorkingDirectory = Path.GetFullPath(repositoryRoot) };
+
     public static CodexMcpTestConfiguration Load(string repositoryRoot, bool usePortableLauncher = false) {
         string configPath = Path.Combine(repositoryRoot, ".codex", "config.toml");
         string[] lines = File.ReadAllLines(configPath);
