@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3358,
-    "symbols": 1049,
+    "typescriptFiles": 3377,
+    "symbols": 1057,
     "routes": 120,
     "features": 47,
-    "specs": 1062,
+    "specs": 1066,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 631,
+      "Component": 639,
       "Directive": 24,
       "Facade": 99,
       "Other": 49,
@@ -714,7 +714,6 @@
         "DashboardSummarySkeletonComponent",
         "DashboardTdeeBlockComponent",
         "DashboardTrendBlockComponent",
-        "FastingPanoramaComponent",
         "FastingPlanComponent",
         "FastingQuickCheckComponent",
         "HydrationCardActionsComponent",
@@ -749,7 +748,6 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/daily-advice-card/daily-advice-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-quick-check/fasting-quick-check.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.spec.ts",
@@ -880,13 +878,17 @@
         "FastingDailyWindow",
         "FastingEndConfirmDialogComponent",
         "FastingFacade",
+        "FastingHeadingComponent",
         "FastingHistoryCardComponent",
         "FastingHistoryCheckInEntryComponent",
         "FastingHistoryCheckInListComponent",
         "FastingHistoryDialogComponent",
         "FastingHistoryItemComponent",
         "FastingInsightsSectionComponent",
+        "FastingModeArtComponent",
+        "FastingModeCardsComponent",
         "FastingPageComponent",
+        "FastingPresetsComponent",
         "FastingPromptStateStore",
         "FastingProtocolDialogComponent",
         "FastingRedesignHistoryComponent",
@@ -894,10 +896,14 @@
         "FastingRedesignNoteComponent",
         "FastingRedesignPreviewComponent",
         "FastingSafetyDialogComponent",
+        "FastingScheduleDialComponent",
+        "FastingScheduleSummaryComponent",
         "FastingService",
         "FastingSessionDetailsDialogComponent",
         "FastingSessionManagementDialogComponent",
-        "FastingSetupControlsComponent"
+        "FastingSetupControlsComponent",
+        "FastingStartDialogComponent",
+        "FastingStripComponent"
       ],
       "routes": [
         ""
@@ -914,6 +920,7 @@
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-check-in-list/fasting-history-check-in-list.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-item/fasting-history-item.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-insights-section/fasting-insights-section.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-safety-dialog/fasting-safety-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.spec.ts",
@@ -922,6 +929,7 @@
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-development.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-session-state.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-stage.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-time.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-timer-card-state.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/models/fasting-start-intent.spec.ts",
@@ -4064,6 +4072,13 @@
       "line": 12
     },
     {
+      "name": "FastingPanoramaComponent",
+      "role": "Component",
+      "selector": "fd-fasting-panorama",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
+      "line": 74
+    },
+    {
       "name": "FavoritesSectionComponent",
       "role": "Component",
       "selector": "fd-favorites-section",
@@ -4978,14 +4993,7 @@
       "role": "Component",
       "selector": "fd-dashboard-fasting-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts",
-      "line": 47
-    },
-    {
-      "name": "FastingPanoramaComponent",
-      "role": "Component",
-      "selector": "fd-fasting-panorama",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.ts",
-      "line": 74
+      "line": 41
     },
     {
       "name": "FastingPlanComponent",
@@ -5559,7 +5567,7 @@
       "role": "Component",
       "selector": "fd-fasting-controls",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.ts",
-      "line": 66
+      "line": 67
     },
     {
       "name": "FastingSetupControlsComponent",
@@ -5618,18 +5626,60 @@
       "line": 13
     },
     {
+      "name": "FastingModeArtComponent",
+      "role": "Component",
+      "selector": "fd-fasting-mode-art",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.ts",
+      "line": 11
+    },
+    {
+      "name": "FastingModeCardsComponent",
+      "role": "Component",
+      "selector": "fd-fasting-mode-cards",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.ts",
+      "line": 25
+    },
+    {
+      "name": "FastingPresetsComponent",
+      "role": "Component",
+      "selector": "fd-fasting-presets",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.ts",
+      "line": 25
+    },
+    {
       "name": "FastingProtocolDialogComponent",
       "role": "Component",
       "selector": "fd-fasting-protocol-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.ts",
-      "line": 27
+      "line": 77
+    },
+    {
+      "name": "FastingScheduleDialComponent",
+      "role": "Component",
+      "selector": "fd-fasting-schedule-dial",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.ts",
+      "line": 34
+    },
+    {
+      "name": "FastingScheduleSummaryComponent",
+      "role": "Component",
+      "selector": "fd-fasting-schedule-summary",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.ts",
+      "line": 14
+    },
+    {
+      "name": "FastingHeadingComponent",
+      "role": "Component",
+      "selector": "fd-fasting-heading",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
+      "line": 18
     },
     {
       "name": "FastingRedesignHistoryComponent",
       "role": "Component",
       "selector": "fd-fasting-redesign-history",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
-      "line": 34
+      "line": 43
     },
     {
       "name": "FastingRedesignInsightsComponent",
@@ -5650,7 +5700,14 @@
       "role": "Component",
       "selector": "fd-fasting-redesign-preview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
-      "line": 55
+      "line": 62
+    },
+    {
+      "name": "FastingStripComponent",
+      "role": "Component",
+      "selector": "fd-fasting-strip",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.ts",
+      "line": 22
     },
     {
       "name": "FastingSafetyDialogComponent",
@@ -5664,7 +5721,7 @@
       "role": "Component",
       "selector": "fd-fasting-session-details-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "FastingSessionManagementDialogComponent",
@@ -5672,6 +5729,13 @@
       "selector": "fd-fasting-session-management-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.ts",
       "line": 15
+    },
+    {
+      "name": "FastingStartDialogComponent",
+      "role": "Component",
+      "selector": "fd-fasting-start-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
+      "line": 33
     },
     {
       "name": "FastingPromptStateStore",
@@ -5685,7 +5749,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "line": 70
+      "line": 69
     },
     {
       "name": "FastingDailyWindow",
@@ -5706,7 +5770,7 @@
       "role": "Component",
       "selector": "fd-fasting-page",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "line": 89
+      "line": 109
     },
     {
       "name": "GamificationService",
@@ -6420,7 +6484,7 @@
       "role": "Component",
       "selector": "fd-premium-access-page",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "line": 63
+      "line": 64
     },
     {
       "name": "FavoriteProductService",
@@ -6945,7 +7009,7 @@
       "role": "Component",
       "selector": "fd-user-manage-notifications-card",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.ts",
-      "line": 33
+      "line": 43
     },
     {
       "name": "ProfileCompletionComponent",
@@ -9844,8 +9908,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5004,
-      "russianProperties": 5004,
+      "englishProperties": 5086,
+      "russianProperties": 5086,
       "countsMatch": true
     },
     {

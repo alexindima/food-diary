@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5614,
-    "symbols": 5600,
+    "sourceFiles": 5617,
+    "symbols": 5603,
     "interfaceImplementationLinks": 262,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
       "class": 2854,
       "enum": 89,
       "interface": 523,
-      "record": 1963,
+      "record": 1966,
       "record class": 5,
       "record struct": 156,
       "struct": 1,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2512,
+      "Other": 2514,
       "Query": 354,
       "QueryHandler": 263,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
       "Request": 209,
-      "Response": 314,
+      "Response": 315,
       "Service": 202,
       "Validator": 242,
       "ValueObject": 186,
@@ -321,7 +321,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Diagnostics/WikiSessionUsage.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "WikiVerificationReceipt",
@@ -517,7 +517,7 @@
       "kind": "class",
       "role": "Other",
       "path": "FoodDiary.Development.Mcp/Tools/ToolExecution.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "WikiTools",
@@ -685,7 +685,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "WikiRuntimeMetrics",
@@ -3877,7 +3877,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Admin/Application/AdminOperations/Queries/CheckAdminMcpPremiumChanges/CheckAdminMcpPremiumChangesQueryHandler.cs",
-      "line": 8
+      "line": 11
     },
     {
       "name": "GetAdminMcpOperationQueryHandler",
@@ -15546,7 +15546,7 @@
       "kind": "interface",
       "role": "WriteRepository",
       "path": "Modules/Fasting/Application.Abstractions/Common/IFastingPlanWriteRepository.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "IFastingSessionReadRepository",
@@ -15633,6 +15633,13 @@
       "line": 7
     },
     {
+      "name": "FastingOutcomeReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Fasting/Application.Abstractions/Models/FastingOutcomeReadModel.cs",
+      "line": 5
+    },
+    {
       "name": "FastingPlanReadModel",
       "kind": "record",
       "role": "Other",
@@ -15700,7 +15707,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Fasting/Application/Commands/PostponeCyclicDay/PostponeCyclicDayCommandHandler.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "PostponeCyclicDayCommandValidator",
@@ -15756,7 +15763,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Fasting/Application/Commands/SkipCyclicDay/SkipCyclicDayCommandHandler.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "SkipCyclicDayCommandValidator",
@@ -15784,7 +15791,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Fasting/Application/Commands/StartFasting/StartFastingCommandHandler.cs",
-      "line": 12
+      "line": 14
     },
     {
       "name": "StartFastingCommandValidator",
@@ -15980,7 +15987,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Fasting/Application/Queries/ReadFastingOverview/ReadFastingOverviewQueryHandler.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "FastingAlertBuilder",
@@ -15994,7 +16001,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Fasting/Application/Services/FastingAnalyticsService.cs",
-      "line": 8
+      "line": 11
     },
     {
       "name": "FastingCheckInLookup",
@@ -16127,7 +16134,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingStatsCalculator.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "FastingSymptomCatalog",
@@ -16190,6 +16197,13 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Fasting/Contracts/Read/Models/FastingCheckInModel.cs",
+      "line": 3
+    },
+    {
+      "name": "FastingDayModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Fasting/Contracts/Read/Models/FastingDayModel.cs",
       "line": 3
     },
     {
@@ -16449,14 +16463,14 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "FastingPlanRepository",
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingPlanRepository.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "FastingSessionRepository",
@@ -16610,6 +16624,13 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Fasting/Presentation/Requests/UpdateFastingCheckInHttpRequest.cs",
+      "line": 3
+    },
+    {
+      "name": "FastingDayHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Fasting/Presentation/Responses/FastingDayHttpResponse.cs",
       "line": 3
     },
     {

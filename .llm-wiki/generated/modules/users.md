@@ -48,7 +48,7 @@ sources:
 | Exercises | `Users.Domain.Contracts` | `Modules/Exercises/Application/Commands/CreateExerciseEntry/CreateExerciseEntryCommandHandler.cs:11` |
 | Export | `Users.Contracts` | `Modules/Export/Application/Commands/ConfirmCycleExport/ConfirmCycleExportCommandHandler.cs:7` |
 | Export | `Users.Domain.Contracts` | `Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs:14` |
-| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Services/FastingPushEligibility.cs:3` |
+| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Commands/PostponeCyclicDay/PostponeCyclicDayCommandHandler.cs:2` |
 | Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
 | Favorites | `Users.Domain.Contracts` | `Modules/Favorites/Application/FavoriteMeals/Commands/AddFavoriteMeal/AddFavoriteMealCommandHandler.cs:11` |
 | FeatureRollouts | `Users.Contracts` | `Modules/FeatureRollouts/Application/Commands/SetAdminTester/SetAdminTesterCommandHandler.cs:5` |

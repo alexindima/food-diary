@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 643,
-    "componentsWithoutDirectSpecs": 213,
-    "inputs": 2320,
-    "outputs": 748,
+    "components": 651,
+    "componentsWithoutDirectSpecs": 221,
+    "inputs": 2364,
+    "outputs": 752,
     "apiCalls": 363,
-    "templatesWithTranslations": 468,
-    "translationKeys": 2675,
-    "consumerEdges": 1742,
-    "consumedComponents": 444,
-    "unconsumedComponents": 198
+    "templatesWithTranslations": 474,
+    "translationKeys": 2699,
+    "consumerEdges": 1761,
+    "consumedComponents": 451,
+    "unconsumedComponents": 199
   },
   "components": [
     {
@@ -4444,6 +4444,11 @@
           "required": true
         },
         {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "session",
           "type": "DashboardFastingSession",
           "required": true
@@ -4471,6 +4476,11 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.scss"
       ],
       "inputs": [
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
         {
           "name": "session",
           "type": "FastingSession | null",
@@ -5011,30 +5021,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-trend-block.spec.ts"
     },
     {
-      "class": "FastingPanoramaComponent",
-      "selector": "fd-fasting-panorama",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.scss"
-      ],
-      "inputs": [
-        {
-          "name": "minuteOfDay",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "eating",
-          "type": "",
-          "required": false
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.spec.ts"
-    },
-    {
       "class": "FastingPlanComponent",
       "selector": "fd-fasting-plan",
       "feature": "dashboard",
@@ -5045,13 +5031,18 @@
       ],
       "inputs": [
         {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "session",
           "type": "FastingSession",
           "required": true
         },
         {
           "name": "timeline",
-          "type": "DashboardFastingTimeline",
+          "type": "FastingTimeline",
           "required": true
         },
         {
@@ -6386,8 +6377,8 @@
           "required": true
         },
         {
-          "name": "postponeCycleActionLabelKey",
-          "type": "string",
+          "name": "canAdvanceDay",
+          "type": "boolean",
           "required": true
         },
         {
@@ -6789,6 +6780,70 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-end-confirm-dialog/fasting-end-confirm-dialog.spec.ts"
     },
     {
+      "class": "FastingHeadingComponent",
+      "selector": "fd-fasting-heading",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.scss"
+      ],
+      "inputs": [
+        {
+          "name": "planMode",
+          "type": "FastingMode",
+          "required": true
+        },
+        {
+          "name": "session",
+          "type": "FastingSession | null",
+          "required": true
+        },
+        {
+          "name": "schedule",
+          "type": "FastingScheduleView | null",
+          "required": false
+        },
+        {
+          "name": "targetText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "nextPhaseLabelKey",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "timeline",
+          "type": "FastingTimeline",
+          "required": true
+        },
+        {
+          "name": "protocolLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "isPastTarget",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "elapsedFormatted",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "remainingFormatted",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FastingHistoryCardComponent",
       "selector": "fd-fasting-history-card",
       "feature": "fasting",
@@ -6940,6 +6995,54 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-insights-section/fasting-insights-section.spec.ts"
     },
     {
+      "class": "FastingModeArtComponent",
+      "selector": "fd-fasting-mode-art",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.scss"
+      ],
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "FastingMode",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingModeCardsComponent",
+      "selector": "fd-fasting-mode-cards",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.scss"
+      ],
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "FastingPlanSelection",
+          "required": false
+        },
+        {
+          "name": "selectedMode",
+          "type": "FastingMode",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "chosen",
+          "type": "FastingMode"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "FastingPageComponent",
       "selector": "fd-fasting-page",
       "feature": "fasting",
@@ -6951,6 +7054,35 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.spec.ts"
+    },
+    {
+      "class": "FastingPresetsComponent",
+      "selector": "fd-fasting-presets",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.scss"
+      ],
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "FastingPlanSelection",
+          "required": true
+        },
+        {
+          "name": "custom",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": "number | undefined"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "FastingProtocolDialogComponent",
@@ -6972,9 +7104,29 @@
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-panels.scss"
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.scss"
       ],
       "inputs": [
+        {
+          "name": "week",
+          "type": "FastingWeekDay[]",
+          "required": false
+        },
+        {
+          "name": "session",
+          "type": "FastingSession | null",
+          "required": false
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        },
         {
           "name": "currentLocale",
           "type": "string",
@@ -7067,6 +7219,31 @@
       ],
       "inputs": [
         {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "week",
+          "type": "FastingWeekDay[]",
+          "required": false
+        },
+        {
+          "name": "start",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "customStart",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "eatWindowHours",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "session",
           "type": "FastingSession | null",
           "required": true
@@ -7129,6 +7306,10 @@
       ],
       "outputs": [
         {
+          "name": "editStartRequested",
+          "type": ""
+        },
+        {
           "name": "startRequested",
           "type": ""
         },
@@ -7175,6 +7356,59 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-safety-dialog/fasting-safety-dialog.spec.ts"
+    },
+    {
+      "class": "FastingScheduleDialComponent",
+      "selector": "fd-fasting-schedule-dial",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.scss"
+      ],
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "FastingPlanSelection",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingScheduleSummaryComponent",
+      "selector": "fd-fasting-schedule-summary",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "schedule",
+          "type": "FastingSchedule",
+          "required": true
+        },
+        {
+          "name": "eatWindowHours",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "FastingSessionDetailsDialogComponent",
@@ -7366,6 +7600,88 @@
         {
           "name": "cyclicEatDayProtocolChange",
           "type": "IntermittentFastingProtocol"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FastingStartDialogComponent",
+      "selector": "fd-fasting-start-dialog",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingStripComponent",
+      "selector": "fd-fasting-strip",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.scss"
+      ],
+      "inputs": [
+        {
+          "name": "planMode",
+          "type": "FastingMode",
+          "required": true
+        },
+        {
+          "name": "session",
+          "type": "FastingSession | null",
+          "required": true
+        },
+        {
+          "name": "schedule",
+          "type": "FastingScheduleView | null",
+          "required": false
+        },
+        {
+          "name": "targetText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "startText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "progress",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "phaseLabelKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "eating",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "isStarting",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "elapsedFormatted",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "editStartRequested",
+          "type": ""
         }
       ],
       "specPath": null
@@ -15901,6 +16217,11 @@
           "required": false
         },
         {
+          "name": "notificationsRequested",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "saving",
           "type": "",
           "required": false
@@ -16269,6 +16590,11 @@
         "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/notifications-card/user-manage-notifications-card.scss"
       ],
       "inputs": [
+        {
+          "name": "focusFastingReminders",
+          "type": "",
+          "required": false
+        },
         {
           "name": "pushNotificationsEnabled",
           "type": "boolean",
@@ -19830,6 +20156,30 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/error-state/error-state.spec.ts"
+    },
+    {
+      "class": "FastingPanoramaComponent",
+      "selector": "fd-fasting-panorama",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.scss"
+      ],
+      "inputs": [
+        {
+          "name": "minuteOfDay",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "eating",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.spec.ts"
     },
     {
       "class": "FavoritesSectionComponent",
@@ -29798,6 +30148,7 @@
       "keys": [
         "DASHBOARD.FASTING_CARD.CHECK_IN",
         "DASHBOARD.FASTING_CARD.OF",
+        "DASHBOARD.FASTING_CARD.OPEN_FASTING",
         "DASHBOARD.FASTING_CARD.PLAN",
         "DASHBOARD.FASTING_CARD.PROGRESS",
         "DASHBOARD.FASTING_CARD.REACHED",
@@ -29813,7 +30164,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-plan.html",
       "keys": [
         "COMMON.CLOSE",
-        "DASHBOARD.FASTING_CARD.DAILY",
         "DASHBOARD.FASTING_CARD.OPEN_FASTING",
         "DASHBOARD.FASTING_CARD.PLAN_TITLE",
         "FASTING.DAY_LABEL",
@@ -30346,7 +30696,8 @@
       "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/active-basic/fasting-active-basic-controls.html",
       "keys": [
-        "DISABLED_HINTS.FASTING_BUSY"
+        "DISABLED_HINTS.FASTING_BUSY",
+        "FASTING.SKIP_DAY"
       ]
     },
     {
@@ -30431,10 +30782,51 @@
     },
     {
       "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.html",
+      "keys": [
+        "FASTING.WIZARD.CURRENT"
+      ]
+    },
+    {
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.html",
+      "keys": [
+        "FASTING.HOURS",
+        "FASTING.PROTOCOL_CUSTOM_INTERMITTENT"
+      ]
+    },
+    {
+      "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
       "keys": [
-        "FASTING.REDESIGN.SETTINGS_TITLE",
-        "FASTING.START_FAST"
+        "COMMON.CANCEL",
+        "COMMON.CLOSE",
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "FASTING.WIZARD.BACK",
+        "FASTING.WIZARD.DECREASE",
+        "FASTING.WIZARD.INCREASE",
+        "FASTING.WIZARD.MAXIMUM",
+        "FASTING.WIZARD.MINIMUM",
+        "FASTING.WIZARD.SAVE",
+        "FASTING.WIZARD.STEP",
+        "FASTING.WIZARD.WARNING"
+      ]
+    },
+    {
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.html",
+      "keys": [
+        "FASTING.WIZARD.FIRST_WINDOW",
+        "FASTING.WIZARD.WINDOW_LENGTH"
+      ]
+    },
+    {
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.html",
+      "keys": [
+        "FASTING.PLAN.SWITCH_TIME",
+        "FASTING.REDESIGN.NEXT",
+        "FASTING.REDESIGN.PAST_TARGET"
       ]
     },
     {
@@ -30442,9 +30834,13 @@
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
       "keys": [
         "FASTING.NO_HISTORY",
+        "FASTING.PLAN.FINISHED",
+        "FASTING.PLAN.LIVE",
+        "FASTING.PLAN.MARKED",
+        "FASTING.PLAN.ON_PLAN",
+        "FASTING.PLAN.RATE",
         "FASTING.REDESIGN.OPEN_SESSION_DETAILS",
         "FASTING.REDESIGN.RECENT_TITLE",
-        "FASTING.REDESIGN.RHYTHM_NOTE",
         "FASTING.REDESIGN.RHYTHM_TITLE",
         "FASTING.REDESIGN.VIEW_HISTORY"
       ]
@@ -30465,28 +30861,25 @@
       "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
       "keys": [
-        "DISABLED_HINTS.FASTING_BUSY",
-        "FASTING.HOURS",
+        "DISABLED_HINTS.OPERATION_BUSY",
         "FASTING.PROMPTS.DISMISS",
-        "FASTING.REDESIGN.AVERAGE",
         "FASTING.REDESIGN.CHANGE_PROTOCOL",
         "FASTING.REDESIGN.CHECK_IN",
-        "FASTING.REDESIGN.IDLE_TEXT",
-        "FASTING.REDESIGN.IDLE_TITLE",
         "FASTING.REDESIGN.MANAGE",
-        "FASTING.REDESIGN.NEXT",
-        "FASTING.REDESIGN.NOW",
-        "FASTING.REDESIGN.PAST_TARGET",
-        "FASTING.REDESIGN.REMAINING",
-        "FASTING.REDESIGN.SAFETY",
-        "FASTING.REDESIGN.SELECTED",
-        "FASTING.REDESIGN.START",
-        "FASTING.REDESIGN.STREAK",
-        "FASTING.REDESIGN.SUPPORT",
-        "FASTING.REDESIGN.TODAY",
-        "FASTING.REDESIGN.WELLBEING",
-        "FASTING.START_FAST",
-        "FASTING.TITLE"
+        "FASTING.REDESIGN.WELLBEING"
+      ]
+    },
+    {
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.html",
+      "keys": [
+        "FASTING.HOURS",
+        "FASTING.MINUTES",
+        "FASTING.PLAN.CHANGE_TIME",
+        "FASTING.PLAN.FAST",
+        "FASTING.PLAN.FOOD",
+        "FASTING.PLAN.TARGET",
+        "FASTING.REDESIGN.ELAPSED"
       ]
     },
     {
@@ -30494,6 +30887,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.html",
       "keys": [
         "COMMON.CLOSE",
+        "FASTING.PLAN.REPEAT",
         "FASTING.REDESIGN.CHECK_INS_TITLE",
         "FASTING.REDESIGN.DURATION_LABEL",
         "FASTING.REDESIGN.NO_CHECK_INS",
@@ -30513,6 +30907,21 @@
     },
     {
       "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "keys": [
+        "FASTING.CANCEL_ACTION",
+        "FASTING.PLAN.APPLY",
+        "FASTING.PLAN.CHANGE_TIME",
+        "FASTING.PLAN.INVALID_TIME",
+        "FASTING.REDESIGN.END",
+        "FASTING.REDESIGN.NOW",
+        "FASTING.REDESIGN.START",
+        "MEAL_DETAILS.HOURS",
+        "MEAL_DETAILS.MINUTES"
+      ]
+    },
+    {
+      "feature": "fasting",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page-sections/alerts-section/fasting-alerts-section.html",
       "keys": [
         "FASTING.PROMPTS.DISMISS",
@@ -30525,9 +30934,11 @@
       "keys": [
         "ERRORS.RETRY",
         "FASTING.OVERVIEW_LOAD_ERROR",
-        "FASTING.SUBTITLE",
+        "FASTING.PLAN.INTRO",
+        "FASTING.PLAN.REMINDERS",
         "FASTING.TITLE",
-        "FASTING.TOUR.START_TOUR"
+        "FASTING.TOUR.START_TOUR",
+        "FASTING.WIZARD.CHOOSE"
       ]
     },
     {
@@ -33320,11 +33731,18 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
       "keys": [
-        "PRIVACY_CHOICES.WEEKLY_REQUIRES",
+        "AI_CONSENT.TEXT",
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "PRIVACY_CHOICES.DETAILS",
         "WEEKLY_ANALYSIS_CONSENT.TEXT",
+        "WEEKLY_OFFER.AI_HINT",
+        "WEEKLY_OFFER.AI_LABEL",
+        "WEEKLY_OFFER.HEALTH_FIRST",
         "WEEKLY_OFFER.MANAGE",
         "WEEKLY_OFFER.PUSH",
-        "WEEKLY_OFFER.REQUIREMENTS"
+        "WEEKLY_OFFER.REQUIREMENTS",
+        "WEEKLY_OFFER.SELECT_FIRST",
+        "WEEKLY_OFFER.WEEKLY_LABEL"
       ]
     },
     {
@@ -36736,7 +37154,8 @@
         "isEditingLayout",
         "session",
         "shouldRender",
-        "state"
+        "state",
+        "timeZone"
       ],
       "outputsHandled": [
         "blockClick",
@@ -36751,7 +37170,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-block.html",
       "occurrences": 1,
       "inputsUsed": [
-        "session"
+        "session",
+        "timeZone"
       ],
       "outputsHandled": [
         "navigate",
@@ -37525,18 +37945,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.html",
       "occurrences": 1,
       "inputsUsed": [
+        "canAdvanceDay",
         "canManageCurrentCyclicDay",
-        "endActionLabelKey",
-        "isEnding",
-        "isUpdatingCycle",
-        "postponeCycleActionLabelKey",
         "skipCycleActionLabelKey"
       ],
-      "outputsHandled": [
-        "end",
-        "postpone",
-        "skip"
-      ]
+      "outputsHandled": []
     },
     {
       "component": "FastingActiveExtendedControlsComponent",
@@ -37612,19 +38025,6 @@
       "selector": "fd-fasting-controls",
       "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.ts",
       "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "presentation",
-        "showSetupStartAction"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FastingControlsComponent",
-      "selector": "fd-fasting-controls",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.ts",
-      "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -37659,6 +38059,27 @@
         "cyclicFastDaysChange",
         "cyclicPresetChange"
       ]
+    },
+    {
+      "component": "FastingHeadingComponent",
+      "selector": "fd-fasting-heading",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "elapsedFormatted",
+        "isPastTarget",
+        "nextPhaseLabelKey",
+        "planMode",
+        "protocolLabel",
+        "remainingFormatted",
+        "schedule",
+        "session",
+        "targetText",
+        "timeline"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "FastingHistoryCheckInEntryComponent",
@@ -37715,9 +38136,48 @@
       ]
     },
     {
+      "component": "FastingModeArtComponent",
+      "selector": "fd-fasting-mode-art",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "mode"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FastingModeCardsComponent",
+      "selector": "fd-fasting-mode-cards",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "plan",
+        "selectedMode"
+      ],
+      "outputsHandled": [
+        "chosen"
+      ]
+    },
+    {
+      "component": "FastingModeCardsComponent",
+      "selector": "fd-fasting-mode-cards",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "chosen"
+      ]
+    },
+    {
       "component": "FastingPanoramaComponent",
       "selector": "fd-fasting-panorama",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.ts",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.html",
       "occurrences": 1,
@@ -37730,9 +38190,34 @@
     {
       "component": "FastingPanoramaComponent",
       "selector": "fd-fasting-panorama",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-panorama/fasting-panorama.ts",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-block.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "minuteOfDay"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FastingPanoramaComponent",
+      "selector": "fd-fasting-panorama",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "eating",
+        "minuteOfDay"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FastingPanoramaComponent",
+      "selector": "fd-fasting-panorama",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
       "occurrences": 1,
       "inputsUsed": [
         "minuteOfDay"
@@ -37749,11 +38234,27 @@
       "inputsUsed": [
         "protocol",
         "session",
+        "timeZone",
         "timeline"
       ],
       "outputsHandled": [
         "closePanel",
         "navigate"
+      ]
+    },
+    {
+      "component": "FastingPresetsComponent",
+      "selector": "fd-fasting-presets",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "custom",
+        "plan"
+      ],
+      "outputsHandled": [
+        "selected"
       ]
     },
     {
@@ -37781,7 +38282,11 @@
       "inputsUsed": [
         "currentLocale",
         "recentRows",
-        "rhythmDays"
+        "rhythmDays",
+        "session",
+        "timeZone",
+        "today",
+        "week"
       ],
       "outputsHandled": [
         "historyRequested",
@@ -37824,6 +38329,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "alerts",
+        "customStart",
+        "eatWindowHours",
         "elapsedFormatted",
         "history",
         "insights",
@@ -37834,11 +38341,15 @@
         "remainingFormatted",
         "selectedProtocol",
         "session",
-        "stats"
+        "start",
+        "stats",
+        "timeZone",
+        "week"
       ],
       "outputsHandled": [
         "alertDismissRequested",
         "checkInRequested",
+        "editStartRequested",
         "historyRequested",
         "manageRequested",
         "protocolSettingsRequested",
@@ -37866,6 +38377,33 @@
         "changeHours",
         "saveHours"
       ]
+    },
+    {
+      "component": "FastingScheduleDialComponent",
+      "selector": "fd-fasting-schedule-dial",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "plan",
+        "start",
+        "timeZone"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FastingScheduleSummaryComponent",
+      "selector": "fd-fasting-schedule-summary",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "eatWindowHours",
+        "schedule"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "FastingSetupControlsComponent",
@@ -37910,6 +38448,29 @@
         "modeChange",
         "protocolChange",
         "startFasting"
+      ]
+    },
+    {
+      "component": "FastingStripComponent",
+      "selector": "fd-fasting-strip",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "eating",
+        "elapsedFormatted",
+        "isStarting",
+        "phaseLabelKey",
+        "planMode",
+        "progress",
+        "schedule",
+        "session",
+        "startText",
+        "targetText"
+      ],
+      "outputsHandled": [
+        "editStartRequested"
       ]
     },
     {
@@ -39901,6 +40462,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
       "occurrences": 2,
       "inputsUsed": [
+        "disabled",
+        "disabledReason",
         "fill",
         "loading",
         "variant"
@@ -41247,10 +41810,34 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
-      "occurrences": 1,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.html",
+      "occurrences": 2,
       "inputsUsed": [
-        "loading"
+        "ariaPressed",
+        "fill",
+        "fullWidth",
+        "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
+      "occurrences": 6,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -41264,8 +41851,8 @@
       "inputsUsed": [
         "fill",
         "icon",
-        "size",
-        "variant"
+        "iconSize",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -41277,10 +41864,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
       "occurrences": 7,
       "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
-        "loading",
+        "icon",
         "size",
         "variant"
       ],
@@ -41306,8 +41894,28 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "size",
+        "variant"
+      ],
       "outputsHandled": []
     },
     {
@@ -41316,7 +41924,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
@@ -45185,6 +45793,23 @@
       "component": "FdUiCheckboxComponent",
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "checked",
+        "disabled",
+        "hint",
+        "label"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.html",
       "occurrences": 3,
@@ -46681,6 +47306,19 @@
       "component": "FdUiDialogShellComponent",
       "selector": "fd-ui-dialog-shell",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogShellComponent",
+      "selector": "fd-ui-dialog-shell",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.html",
       "occurrences": 1,
@@ -47346,18 +47984,6 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-dialog/fasting-check-in-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "error"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiFormErrorComponent",
-      "selector": "fd-ui-form-error",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
-      "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "error"
@@ -48311,7 +48937,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.html",
-      "occurrences": 5,
+      "occurrences": 6,
       "inputsUsed": [
         "name",
         "size"
@@ -48548,10 +49174,73 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.html",
       "occurrences": 2,
       "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-protocol-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -48585,9 +49274,23 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
-      "occurrences": 7,
+      "occurrences": 3,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -52433,19 +53136,6 @@
       "component": "FdUiProgressRingComponent",
       "selector": "fd-ui-progress-ring",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
-      "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "value"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiProgressRingComponent",
-      "selector": "fd-ui-progress-ring",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
       "occurrences": 1,
@@ -54519,6 +55209,23 @@
         "label",
         "minutesLabel",
         "size",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiTimeInputComponent",
+      "selector": "fd-ui-time-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "hoursLabel",
+        "label",
+        "minutesLabel",
         "value"
       ],
       "outputsHandled": [
@@ -57173,7 +57880,6 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
       "occurrences": 1,
       "inputsUsed": [
-        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -57495,6 +58201,16 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -59021,16 +59737,6 @@
       "component": "SkeletonCardComponent",
       "selector": "fd-skeleton-card",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton-card/skeleton-card.ts",
-      "consumerFeature": "fasting",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
-      "occurrences": 3,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "SkeletonCardComponent",
-      "selector": "fd-skeleton-card",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton-card/skeleton-card.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.html",
       "occurrences": 3,
@@ -59200,6 +59906,20 @@
       "occurrences": 8,
       "inputsUsed": [
         "borderRadius",
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
+      "occurrences": 8,
+      "inputsUsed": [
         "height",
         "variant",
         "width"
@@ -59718,6 +60438,7 @@
         "hasWaistLoadError",
         "hasWeightLoadError",
         "languageOptions",
+        "notificationsRequested",
         "notificationsStatus",
         "planLabel",
         "savedProfile",
@@ -59843,6 +60564,7 @@
         "fastingPushNotificationsEnabled",
         "fastingReminderPresets",
         "fastingSavedVersion",
+        "focusFastingReminders",
         "hasConnectedDevicesLoadError",
         "isLoadingConnectedDevices",
         "isSchedulingTestNotification",

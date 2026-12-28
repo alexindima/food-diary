@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 3,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 120,
+    "selectorUnreferencedComponents": 121,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 213,
+    "componentsWithoutDirectSpecs": 221,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -1197,6 +1197,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.spec.ts"
+    },
+    {
+      "class": "FastingStartDialogComponent",
+      "selector": "fd-fasting-start-dialog",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "specPath": null
     },
     {
       "class": "ConfigurableTablePreviewComponent",
@@ -3566,6 +3574,11 @@
           "required": true
         },
         {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "session",
           "type": "DashboardFastingSession",
           "required": true
@@ -3965,13 +3978,18 @@
       ],
       "inputs": [
         {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "session",
           "type": "FastingSession",
           "required": true
         },
         {
           "name": "timeline",
-          "type": "DashboardFastingTimeline",
+          "type": "FastingTimeline",
           "required": true
         },
         {
@@ -4660,8 +4678,8 @@
           "required": true
         },
         {
-          "name": "postponeCycleActionLabelKey",
-          "type": "string",
+          "name": "canAdvanceDay",
+          "type": "boolean",
           "required": true
         },
         {
@@ -4914,6 +4932,70 @@
       "specPath": null
     },
     {
+      "class": "FastingHeadingComponent",
+      "selector": "fd-fasting-heading",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.scss"
+      ],
+      "inputs": [
+        {
+          "name": "planMode",
+          "type": "FastingMode",
+          "required": true
+        },
+        {
+          "name": "session",
+          "type": "FastingSession | null",
+          "required": true
+        },
+        {
+          "name": "schedule",
+          "type": "FastingScheduleView | null",
+          "required": false
+        },
+        {
+          "name": "targetText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "nextPhaseLabelKey",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "timeline",
+          "type": "FastingTimeline",
+          "required": true
+        },
+        {
+          "name": "protocolLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "isPastTarget",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "elapsedFormatted",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "remainingFormatted",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "FastingHistoryDialogComponent",
       "selector": "fd-fasting-history-dialog",
       "feature": "fasting",
@@ -4924,6 +5006,83 @@
       ],
       "inputs": [],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingModeArtComponent",
+      "selector": "fd-fasting-mode-art",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-art.scss"
+      ],
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "FastingMode",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingModeCardsComponent",
+      "selector": "fd-fasting-mode-cards",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.scss"
+      ],
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "FastingPlanSelection",
+          "required": false
+        },
+        {
+          "name": "selectedMode",
+          "type": "FastingMode",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "chosen",
+          "type": "FastingMode"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FastingPresetsComponent",
+      "selector": "fd-fasting-presets",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-presets.scss"
+      ],
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "FastingPlanSelection",
+          "required": true
+        },
+        {
+          "name": "custom",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "selected",
+          "type": "number | undefined"
+        }
+      ],
       "specPath": null
     },
     {
@@ -4946,9 +5105,29 @@
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-panels.scss"
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.scss"
       ],
       "inputs": [
+        {
+          "name": "week",
+          "type": "FastingWeekDay[]",
+          "required": false
+        },
+        {
+          "name": "session",
+          "type": "FastingSession | null",
+          "required": false
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "required": true
+        },
         {
           "name": "currentLocale",
           "type": "string",
@@ -5024,6 +5203,59 @@
         {
           "name": "kind",
           "type": "'check-in' | 'session'",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingScheduleDialComponent",
+      "selector": "fd-fasting-schedule-dial",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.scss"
+      ],
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "FastingPlanSelection",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingScheduleSummaryComponent",
+      "selector": "fd-fasting-schedule-summary",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "schedule",
+          "type": "FastingSchedule",
+          "required": true
+        },
+        {
+          "name": "eatWindowHours",
+          "type": "number",
           "required": true
         }
       ],
@@ -5209,6 +5441,88 @@
         {
           "name": "cyclicEatDayProtocolChange",
           "type": "IntermittentFastingProtocol"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "FastingStartDialogComponent",
+      "selector": "fd-fasting-start-dialog",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FastingStripComponent",
+      "selector": "fd-fasting-strip",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.scss"
+      ],
+      "inputs": [
+        {
+          "name": "planMode",
+          "type": "FastingMode",
+          "required": true
+        },
+        {
+          "name": "session",
+          "type": "FastingSession | null",
+          "required": true
+        },
+        {
+          "name": "schedule",
+          "type": "FastingScheduleView | null",
+          "required": false
+        },
+        {
+          "name": "targetText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "startText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "progress",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "phaseLabelKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "eating",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "isStarting",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "elapsedFormatted",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "editStartRequested",
+          "type": ""
         }
       ],
       "specPath": null

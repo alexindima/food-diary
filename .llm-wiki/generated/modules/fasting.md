@@ -27,7 +27,7 @@ sources:
 | Consumer | Contract surface | Example import |
 | --- | --- | --- |
 | Fasting | `Notifications.Contracts` | `Modules/Fasting/Application/Commands/SendFastingNotifications/SendFastingNotificationsCommandHandler.cs:4` |
-| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Services/FastingPushEligibility.cs:3` |
+| Fasting | `Users.Contracts` | `Modules/Fasting/Application/Commands/PostponeCyclicDay/PostponeCyclicDayCommandHandler.cs:2` |
 | Fasting | `Users.Domain.Contracts` | `Modules/Fasting/Application/Commands/EndFasting/EndFastingCommandHandler.cs:8` |
 | Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:5` |
 
@@ -76,15 +76,15 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FastingPlan, FastingOccurrence, FastingCheckIn, FastingSession, FastingTelemetryEvent
-- Public contract files: 42
+- Public contract files: 44
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 42
+- Public contract types: 44
 - Interfaces: 17
-- DTO/read-model/projection types: 12
+- DTO/read-model/projection types: 14
 - Enums: 0
 - Exported repository-shaped contracts: 17
 - Contracts referencing domain entities: 9
@@ -120,14 +120,14 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - `record FastingActiveOccurrenceModel`
 - `record FastingCheckInModel`
 - `record FastingCheckInReadModel`
+- `record FastingDayModel`
 - `record FastingInsightsModel`
 - `record FastingMessageModel`
 - `record FastingNotificationCursor`
 - `record FastingNotificationPage`
 - `record FastingNotificationState`
 - `record FastingOccurrenceReadModel`
-- `record FastingOverviewModel`
-- ... 12 more type(s)
+- ... 14 more type(s)
 
 ## Focused Tests
 
