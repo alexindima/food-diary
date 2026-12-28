@@ -1861,9 +1861,24 @@ const DASHBOARD_FAST_HOURS = 16;
 const DASHBOARD_DAY_HOURS = 24;
 const DASHBOARD_CYCLE_EAT_DAYS = 3;
 
+const DASHBOARD_PHONE_GUTTER = 8;
+const DASHBOARD_ENTRY_INSET = { modern: 6, classic: 8 } as const;
+
+async function expectEntryInsetsAsync(bar: Locator, inset: number): Promise<void> {
+    const row = await dashboardBoundsAsync(bar.locator('.ai-input-bar__row'));
+    const capture = await dashboardBoundsAsync(bar.locator('.ai-input-bar__capture button').last());
+    const face = await dashboardBoundsAsync(bar.locator('.ai-input-bar__manual-actions .fd-ui-button__content'));
+    const bounds = await dashboardBoundsAsync(bar);
+    expect(bounds.x).toBeCloseTo(DASHBOARD_PHONE_GUTTER);
+    expect(capture.y - row.y).toBeCloseTo(inset);
+    expect(row.x + row.width - capture.x - capture.width).toBeCloseTo(inset);
+    expect(face.x - row.x).toBeCloseTo(inset);
+    expect(row.y + row.height - face.y - face.height).toBeCloseTo(inset);
+}
 // Dashboard regressions run with intercepted APIs; no local diary is changed.
 test.describe('phone card density', () => {
     const desktopStart = 768;
+
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 386, height: 752 } });
 
     for (const style of ['modern', 'classic'] as const) {
@@ -1896,6 +1911,11 @@ test.describe('phone card density', () => {
                     }),
                 ).toBe(true);
             }
+            const inset = DASHBOARD_ENTRY_INSET[style];
+            await expectEntryInsetsAsync(bar, inset);
+            await page.setViewportSize({ width: 320, height: 752 });
+            await expectEntryInsetsAsync(bar, inset);
+            await expectNoHorizontalOverflowAsync(page);
             const button = await dashboardBoundsAsync(manual);
             const recent = await dashboardBoundsAsync(history);
             expect(button.x + button.width).toBeLessThanOrEqual(recent.x);
@@ -1905,6 +1925,12 @@ test.describe('phone card density', () => {
                 await page.setViewportSize({ width, height: 900 });
                 await expect(manual).toHaveCSS('height', '44px');
                 await expect(history).toHaveCSS('height', '44px');
+                const { x: gutter } = await dashboardBoundsAsync(bar);
+                if (width === desktopStart) {
+                    expect(gutter).toBeGreaterThan(DASHBOARD_PHONE_GUTTER);
+                } else {
+                    expect(gutter).toBeCloseTo(DASHBOARD_PHONE_GUTTER);
+                }
                 await expect(page.locator('.day-summary')).toHaveCSS(
                     'padding-top',
                     width === desktopStart ? '12px' : style === 'modern' ? '2px' : '4px',
@@ -1920,6 +1946,7 @@ test.describe('phone card density', () => {
         await page.goto('/statistics');
         const buttons = page.locator('.trend-modes button');
         await expect(buttons).toHaveCount(2);
+        await expect(page.locator('.fd-root__viewport')).toHaveCSS('--fd-layout-page-horizontal-padding', '8px');
         for (const button of await buttons.all()) {
             const bounds = await dashboardBoundsAsync(button);
             expect(bounds.width).toBeGreaterThanOrEqual(MOBILE_ACTION_SIZE);

@@ -557,13 +557,13 @@
 @media #{variables.$media-phone} {
     .ai-input-bar__composer--preview {
         .ai-input-bar__row {
-            padding: var(--fd-space-card-heading-gap) var(--fd-space-card-inset-x);
+            padding: var(--fd-space-meal-entry-inset);
         }
 
         @container meal-entry (width < 620px) {
             .ai-input-bar__row {
                 gap: var(--fd-space-micro);
-                padding-block-end: var(--fd-space-micro);
+                padding-block-end: var(--fd-space-meal-entry-stacked-bottom);
 
                 .ai-input-bar__actions {
                     --fd-button-touch-min-size: var(--fd-size-control-md);
@@ -578,10 +578,6 @@
         }
 
         @container meal-entry (width < 340px) {
-            .ai-input-bar__row {
-                padding-inline: var(--fd-space-xs);
-            }
-
             .ai-input-bar {
                 gap: var(--fd-space-xxs);
             }

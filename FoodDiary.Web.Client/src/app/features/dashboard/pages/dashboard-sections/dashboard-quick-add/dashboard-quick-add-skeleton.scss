@@ -43,13 +43,13 @@
 
 @media #{variables.$media-phone} {
     .composer {
-        padding: var(--fd-space-card-heading-gap) var(--fd-space-card-inset-x);
+        padding: var(--fd-space-meal-entry-inset);
         row-gap: var(--fd-space-micro);
     }
 
     @container (width < 620px) {
         .composer {
-            padding-block-end: var(--fd-space-micro);
+            padding-block-end: var(--fd-space-meal-entry-stacked-bottom);
         }
         .actions {
             --control: var(--fd-size-control-md);

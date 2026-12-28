@@ -253,3 +253,9 @@ html.cdk-global-scrollblock .fd-root__sidebar {
         max-width: 100%;
     }
 }
+
+@media #{variables.$media-phone} {
+    .fd-root:not(.fd-root--no-sidebar) .fd-root__viewport {
+        --fd-layout-page-horizontal-padding: var(--fd-space-xs);
+    }
+}

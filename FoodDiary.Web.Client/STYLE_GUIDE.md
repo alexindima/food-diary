@@ -174,11 +174,15 @@ Add `fd-compact-cards` once to the page container shared by the loading and load
 
 | Space | Modern | Classic | Token |
 | --- | --- | --- | --- |
+| Authenticated page sides | 8px | 8px | `--fd-layout-page-horizontal-padding` |
+| Dashboard meal entry to visible button edges | 6px | 8px | `--fd-space-meal-entry-inset` |
 | Card sides | 10px | 12px | `--fd-space-card-padding-x` |
 | Card top and bottom | 8px | 10px | `--fd-space-card-padding-y` |
 | Between cards | 8px | 10px | `--fd-space-page-card-gap` |
 | Heading to content | 4px | 6px | `--fd-space-card-heading-gap` |
 | Top above a full-height action row | 2px | 4px | `--fd-space-card-action-top` |
+
+Below 768px the authenticated app viewport sets the shared page gutter for all pages, including those outside `fd-compact-cards`. Use it once in the page header and body. In stacked dashboard meal entry, use `--fd-space-meal-entry-stacked-bottom` for both the composer and its skeleton. It accounts for the space below the centered 28px surface inside the 40px target.
 
 Let the card own its insets. For a heading with a full-height action use `--fd-card-padding-top: var(--fd-space-card-action-top)` on `fd-ui-card`. Center the title beside the action. Use a single gap at each divider. Avoid stacking wrapper padding, default paragraph margins and a row minimum height. Let short empty states fit their content, reserving a chart height only where a chart needs it. Use the same tokens for skeletons.
 

@@ -745,6 +745,7 @@ $fd-theme-design-tokens: (
             phone-card-inset-y: calc(fd-token(spacing, xs) + fd-token(spacing, micro)),
             phone-card-heading-gap: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             phone-card-action-top: fd-token(spacing, xxs),
+            phone-meal-entry-inset: fd-token(spacing, xs),
             page-card-gap: clamp(16px, 3vw, 24px),
             actions-gap: fd-token(spacing, sm),
             page-section-gap: clamp(24px, 4vw, 40px),
@@ -901,6 +902,7 @@ $fd-theme-design-tokens: (
             phone-card-inset-y: fd-token(spacing, xs),
             phone-card-heading-gap: fd-token(spacing, xxs),
             phone-card-action-top: fd-token(spacing, micro),
+            phone-meal-entry-inset: calc(fd-token(spacing, xxs) + fd-token(spacing, micro)),
             page-card-gap: clamp(12px, 1.8vw, 16px),
             actions-gap: fd-token(spacing, xs),
             page-section-gap: clamp(16px, 2.5vw, 24px),
@@ -2079,6 +2081,12 @@ $fd-theme-design-tokens: (
         --fd-space-card-inset-y: #{fd-ui-style-spacing-token($style, phone-card-inset-y)};
         --fd-space-card-heading-gap: #{fd-ui-style-spacing-token($style, phone-card-heading-gap)};
         --fd-space-card-action-top: #{fd-ui-style-spacing-token($style, phone-card-action-top)};
+        --fd-space-meal-entry-inset: #{fd-ui-style-spacing-token($style, phone-meal-entry-inset)};
+
+        // The centered manual surface already leaves half the target-height difference below it.
+        --fd-space-meal-entry-stacked-bottom: calc(
+            var(--fd-space-meal-entry-inset) - (var(--fd-size-control-md) - var(--fd-size-control-xxs)) / 2
+        );
         --fd-space-card-gap: #{fd-ui-style-spacing-token($style, card-gap)};
         --fd-space-card-padding-x: #{fd-ui-style-spacing-token($style, card-padding-x)};
         --fd-space-card-padding-y: #{fd-ui-style-spacing-token($style, card-padding-y)};
