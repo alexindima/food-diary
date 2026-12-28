@@ -38,7 +38,7 @@ import { formatDateInputValue, parseDateValue } from '../../../shared/lib/local-
 import { calculateProfileCompleteness } from '../../../shared/lib/profile-completeness';
 import { UserFacade } from '../../../shared/lib/user.facade';
 import { calendarDate } from '../../../shared/models/semantics/date-value';
-import { entityId, type HydrationEntryId } from '../../../shared/models/semantics/entity-id';
+import { entityId } from '../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../shared/ui/layout/page-container.directive';
@@ -52,6 +52,7 @@ import { DashboardLayoutService } from '../lib/dashboard-layout.service';
 import { DashboardLocalDayFacade } from '../lib/dashboard-local-day.facade';
 import { buildDaySummaryMeals } from '../lib/dashboard-nutrition.utils';
 import { DashboardSetupFacade } from '../lib/dashboard-setup.facade';
+import type { HydrationHistoryAction } from '../lib/hydration-history';
 import type {
     DashboardBlockId,
     DashboardBlockState,
@@ -317,7 +318,7 @@ export class DashboardComponent {
             day: calendarDate(formatDateInputValue(this.selectedDate())),
             total: hydration?.totalMl ?? 0,
             goal: hydration?.goalMl ?? null,
-            history: this.facade.snapshot()?.hydrationHistory ?? null,
+            history: this.facade.hydrationHistory(),
         };
     });
     protected readonly cycleHidden = this.facade.cycleHidden;
@@ -534,8 +535,8 @@ export class DashboardComponent {
         this.facade.addHydration(amount);
     }
 
-    protected deleteHydrationEntries(ids: readonly HydrationEntryId[]): void {
-        this.facade.deleteHydrationEntries(ids);
+    protected onHydrationHistoryAction(action: HydrationHistoryAction): void {
+        this.facade.changeHydrationEntry(action);
     }
 
     protected applyTdeeGoal(target: number): void {

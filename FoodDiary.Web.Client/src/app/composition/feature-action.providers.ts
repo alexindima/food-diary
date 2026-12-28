@@ -100,6 +100,7 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
                 return HydrationService;
             };
             return {
+                getEntriesUtc: dateUtc => lazyFeatureAction(injector, loadAsync, service => service.getEntriesUtc(dateUtc)),
                 addEntry: (amountMl, timestampUtc) =>
                     lazyFeatureAction(injector, loadAsync, service => service.addEntry(amountMl, timestampUtc)),
                 deleteEntry: id => lazyFeatureAction(injector, loadAsync, service => service.deleteEntry(id)),

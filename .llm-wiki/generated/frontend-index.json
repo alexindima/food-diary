@@ -8,8 +8,8 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3391,
-    "symbols": 1063,
+    "typescriptFiles": 3392,
+    "symbols": 1064,
     "routes": 120,
     "features": 47,
     "specs": 1070,
@@ -19,7 +19,7 @@
       "Component": 642,
       "Directive": 24,
       "Facade": 101,
-      "Other": 50,
+      "Other": 51,
       "Pipe": 8,
       "Service": 237
     }
@@ -724,6 +724,7 @@
         "HydrationCardActionsComponent",
         "HydrationCardComponent",
         "HydrationHistoryComponent",
+        "HydrationHistorySession",
         "HydrationPortionComponent",
         "MealTimelineComponent",
         "MealTimelineDetailsComponent",
@@ -2006,7 +2007,7 @@
       "role": "Component",
       "selector": "fd-ui-button",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "line": 25
+      "line": 58
     },
     {
       "name": "CurrentLocalDayService",
@@ -5051,7 +5052,7 @@
       "role": "Component",
       "selector": "fd-hydration-history",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.ts",
-      "line": 27
+      "line": 21
     },
     {
       "name": "HydrationPortionComponent",
@@ -5240,7 +5241,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
-      "line": 66
+      "line": 77
+    },
+    {
+      "name": "HydrationHistorySession",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/hydration-history.ts",
+      "line": 25
     },
     {
       "name": "NutritionDetailsFacade",
@@ -5387,7 +5395,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 126
+      "line": 127
     },
     {
       "name": "DietologistService",
@@ -5653,7 +5661,7 @@
       "role": "Component",
       "selector": "fd-fasting-history-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.ts",
-      "line": 43
+      "line": 54
     },
     {
       "name": "FastingHistoryItemComponent",
@@ -5751,7 +5759,7 @@
       "role": "Component",
       "selector": "fd-fasting-redesign-preview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
-      "line": 65
+      "line": 64
     },
     {
       "name": "FastingStripComponent",
@@ -5975,7 +5983,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "LessonService",

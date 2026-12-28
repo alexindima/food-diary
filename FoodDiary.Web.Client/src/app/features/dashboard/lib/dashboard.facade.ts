@@ -1,5 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, DestroyRef, effect, inject, Injectable, type ResourceLoaderParams, signal, untracked } from '@angular/core';
+import {
+    computed,
+    DestroyRef,
+    effect,
+    inject,
+    Injectable,
+    linkedSignal,
+    type ResourceLoaderParams,
+    signal,
+    untracked,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
@@ -7,7 +17,7 @@ import { isUncertainCreateFailure } from 'fd-api/replayable-create';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import type { Observable } from 'rxjs';
-import { catchError, defer, finalize, firstValueFrom, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { catchError, defer, finalize, firstValueFrom, map, of, switchMap, throwError } from 'rxjs';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
@@ -44,6 +54,7 @@ import {
     placeholderLabel,
 } from './dashboard-nutrition.utils';
 import { createWaistTrendSignals, createWeightTrendSignals } from './dashboard-trend.utils';
+import { type HydrationHistoryAction, HydrationHistorySession, loadOlderHydration, withRestoredHydration } from './hydration-history';
 import { completeDashboardMeals, NUTRITION_DAY_PAGE_SIZE } from './nutrition-details.loader';
 import { resolveDashboardNutritionInsight } from './nutrition-insight.policy';
 
@@ -246,12 +257,32 @@ export class DashboardFacade {
     );
     public readonly weeklyCalories = computed(() => this.snapshot()?.weeklyCalories ?? []);
     public readonly nutritionInsight = computed(() => resolveDashboardNutritionInsight(this.snapshot()));
-    public readonly hydration = computed(() => this.snapshot()?.hydration ?? null);
+    private readonly hydrationOwner = computed(() => this.profile.user()?.id);
+    private readonly historySession = linkedSignal({
+        source: () => ({
+            day: this.selectedDate(),
+            editable: this.isTodaySelected(),
+            owner: this.hydrationOwner(),
+            zone: this.timeZoneId(),
+        }),
+        computation: () => new HydrationHistorySession(),
+    });
+    public readonly hydrationHistory = computed(() => this.historySession().view(this.snapshot()?.hydrationHistory));
+    public readonly hydration = computed(() => {
+        const snapshot = this.snapshot();
+        const pending = this.historySession().pendingDelete();
+        if (snapshot === null || pending === null) {
+            return snapshot?.hydration ?? null;
+        }
+        return withoutDeletedHydration(snapshot, pending).hydration ?? null;
+    });
     public readonly dailyAdvice = computed(() => this.snapshot()?.advice ?? null);
     public readonly currentFastingSession = computed<FastingSession | null>(() => this.snapshot()?.currentFastingSession ?? null);
     private readonly weightTrendPoints = computed(() => this.snapshot()?.weightTrend ?? []);
     private readonly waistTrendPoints = computed(() => this.snapshot()?.waistTrend ?? []);
-    public readonly isHydrationLoading = computed(() => this.isLoading() || this.isHydrationMutationPending());
+    public readonly isHydrationLoading = computed(
+        () => this.isLoading() || this.isHydrationMutationPending() || this.historySession().loading(),
+    );
     public readonly isWeightTrendLoading = this.isLoading;
     public readonly isWaistTrendLoading = this.isLoading;
     public readonly isAdviceLoading = this.isLoading;
@@ -269,6 +300,31 @@ export class DashboardFacade {
     public readonly placeholderLabel = placeholderLabel;
 
     public constructor() {
+        effect(onCleanup => {
+            const session = this.historySession();
+            if (!session.open()) {
+                return;
+            }
+            const snapshot = untracked(this.snapshot);
+            if (snapshot?.hydrationHistory?.hasMore !== true) {
+                return;
+            }
+            session.loading.set(true);
+            const request = untracked(() =>
+                this.completeHydrationHistory(snapshot)
+                    .pipe(
+                        finalize(() => {
+                            session.loading.set(false);
+                        }),
+                    )
+                    .subscribe(updated => {
+                        this.snapshotRequest.updateData(current => (current === snapshot ? updated : current));
+                    }),
+            );
+            onCleanup(() => {
+                request.unsubscribe();
+            });
+        });
         this.destroyRef.onDestroy(() => {
             this.dismissHydrationToast();
         });
@@ -373,35 +429,75 @@ export class DashboardFacade {
         });
     }
 
-    public deleteHydrationEntries(ids: readonly HydrationEntryId[]): void {
+    public changeHydrationEntry(action: HydrationHistoryAction): void {
+        if (action.type === 'open') {
+            this.historySession().open.set(true);
+            return;
+        }
+        if (action.type === 'close') {
+            this.historySession().close();
+            return;
+        }
         this.localDay.refresh();
         if (!this.isTodaySelected() || this.isHydrationLoading()) {
             return;
         }
+        const undo = this.historySession();
+        if (action.type === 'restore') {
+            this.restoreHydrationEntry(action.id, undo);
+            return;
+        }
+        const entries = this.hydrationHistory()?.entries ?? [];
+        const index = entries.findIndex(item => item.id === action.id && item.removed !== true);
+        const entry = entries[index];
         const day = formatDateInputValue(this.selectedDate());
-        const history = this.snapshot()?.hydrationHistory?.entries ?? [];
-        const visibleIds = new Set(
-            history
-                .filter(entry => formatDateInputValue(this.localDay.calendarDay(new Date(entry.timestampUtc))) === day)
-                .map(entry => entry.id),
-        );
-        const selected = [...new Set(ids)].filter(id => visibleIds.has(id));
-        if (selected.length === 0) {
+        if (entry === undefined || formatDateInputValue(this.localDay.calendarDay(new Date(entry.timestampUtc))) !== day) {
             return;
         }
 
-        const restoreUndo = this.hydrationToast !== null && this.hydrationToast.undo !== null;
         this.dismissHydrationToast();
-        const batch = defer(() => forkJoin(selected.map(id => this.deleteHydrationEntry(id).pipe(catchError(() => of(null))))));
-        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, batch, {
-            next: results => {
-                const removed = new Set(results.filter(id => id !== null));
-                if (removed.size < selected.length && day === formatDateInputValue(this.selectedDate())) {
+        undo.mark(entry, index);
+        const request = defer(() => this.deleteHydrationEntry(entry.id));
+        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, request, {
+            next: removed => {
+                this.refreshAfterHydrationDeletion(day, removed, () => {
+                    undo.pendingDelete.set(null);
+                });
+            },
+            error: () => {
+                undo.pendingDelete.set(null);
+                undo.forget(entry.id);
+                if (undo === this.historySession()) {
                     this.toastService.error(this.translateService.instant('HYDRATION_CARD.DELETE_ERROR'));
                 }
-                this.refreshAfterHydrationDeletion(day, removed, restoreUndo);
             },
-            error: () => this.toastService.error(this.translateService.instant('HYDRATION_CARD.DELETE_ERROR')),
+        });
+    }
+
+    private restoreHydrationEntry(id: HydrationEntryId, undo: HydrationHistorySession): void {
+        const row = undo.find(id);
+        if (row === undefined) {
+            return;
+        }
+        const { amountMl, timestampUtc } = row.entry;
+        const request = row.retry ?? this.hydrationService.addEntry(amountMl, new Date(timestampUtc));
+        runTrackedRequest(this.destroyRef, this.isHydrationUpdating, request, {
+            next: restored => {
+                if (undo !== this.historySession()) {
+                    return;
+                }
+                undo.forget(id);
+                this.snapshotRequest.updateData(snapshot => withRestoredHydration(snapshot, restored));
+                this.loadDashboardSnapshot(false, true);
+            },
+            error: (error: unknown) => {
+                if (undo !== this.historySession()) {
+                    return;
+                }
+                // Reuse the original idempotency key if the response may have been lost.
+                row.retry = isUncertainCreateFailure(error) ? request : undefined;
+                this.toastService.error(this.translateService.instant('HYDRATION_CARD.RESTORE_ERROR'));
+            },
         });
     }
 
@@ -414,7 +510,12 @@ export class DashboardFacade {
         this.dismissHydrationToast();
         runTrackedRequest(this.destroyRef, this.isHydrationUpdating, this.deleteHydrationEntry(entry.id), {
             next: removed => {
-                this.refreshAfterHydrationDeletion(day, new Set([removed]), true);
+                this.refreshAfterHydrationDeletion(day, removed, () => {
+                    const previous = this.lastHydrationUndo();
+                    if (previous !== null) {
+                        this.showHydrationUndoToast(previous, day);
+                    }
+                });
             },
             error: () => {
                 this.showHydrationUndoToast(entry, day, true);
@@ -432,8 +533,8 @@ export class DashboardFacade {
         );
     }
 
-    private refreshAfterHydrationDeletion(day: string, removed: ReadonlySet<HydrationEntryId>, restoreUndo: boolean): void {
-        this.hydrationUndoEntries.update(entries => entries.filter(item => !removed.has(item.entry.id)));
+    private refreshAfterHydrationDeletion(day: string, removed: HydrationEntryId, onRefreshed: () => void): void {
+        this.hydrationUndoEntries.update(entries => entries.filter(item => item.entry.id !== removed));
         if (day !== formatDateInputValue(this.selectedDate())) {
             return;
         }
@@ -443,10 +544,7 @@ export class DashboardFacade {
             }
             // A failed silent refresh keeps the previous snapshot. Only subtract entries still present in that snapshot.
             this.snapshotRequest.updateData(snapshot => withoutDeletedHydration(snapshot, removed));
-            const previous = this.lastHydrationUndo();
-            if (restoreUndo && previous !== null) {
-                this.showHydrationUndoToast(previous, day);
-            }
+            onRefreshed();
         });
     }
 
@@ -604,6 +702,30 @@ export class DashboardFacade {
         }
     }
 
+    private completeHydrationHistory(snapshot: DashboardSnapshot): Observable<DashboardSnapshot> {
+        const history = snapshot.hydrationHistory;
+        const totalMl = snapshot.hydration?.totalMl;
+        const session = this.historySession();
+        if (totalMl === undefined || history?.hasMore !== true || !session.open()) {
+            return of(snapshot);
+        }
+
+        return loadOlderHydration(
+            this.selectedDate(),
+            instant => this.localDay.calendarDay(instant),
+            { history, totalMl },
+            date => this.hydrationService.getEntriesUtc(date),
+        ).pipe(
+            map(fullHistory => ({ ...snapshot, hydrationHistory: fullHistory })),
+            catchError(() => {
+                if (session === this.historySession() && session.open()) {
+                    this.toastService.error(this.translateService.instant('HYDRATION_CARD.HISTORY_LOAD_ERROR'));
+                }
+                return of(snapshot);
+            }),
+        );
+    }
+
     private readDashboardSnapshot(
         resource: ResourceLoaderParams<DashboardSnapshotLoad | undefined>,
         current: () => DashboardSnapshotLoad | undefined,
@@ -616,6 +738,12 @@ export class DashboardFacade {
         return response.pipe(
             switchMap(snapshot =>
                 completeDashboardMeals(snapshot, request.query, query => this.dashboardService.getSnapshotSilentlyStrict(query, context)),
+            ),
+            // Publish only the complete history during a refresh so the oldest page cannot be clamped to the initial batch.
+            switchMap(snapshot =>
+                snapshot === null || !this.snapshotRequest.isCurrent(request.requestId)
+                    ? of(null)
+                    : this.completeHydrationHistory(snapshot),
             ),
             catchError(() => of(null)),
             map(
@@ -645,19 +773,18 @@ export class DashboardFacade {
     }
 }
 
-function withoutDeletedHydration(snapshot: DashboardSnapshot, removed: ReadonlySet<HydrationEntryId>): DashboardSnapshot {
+function withoutDeletedHydration(snapshot: DashboardSnapshot, removed: HydrationEntryId): DashboardSnapshot {
     const history = snapshot.hydrationHistory;
     if (history === null || history === undefined || snapshot.hydration === null || snapshot.hydration === undefined) {
         return snapshot;
     }
-    const portions = new Map(history.entries.filter(entry => removed.has(entry.id)).map(entry => [entry.id, entry.amountMl]));
-    if (portions.size === 0) {
+    const portion = history.entries.find(entry => entry.id === removed);
+    if (portion === undefined) {
         return snapshot;
     }
-    const removedMl = [...portions.values()].reduce((sum, amount) => sum + amount, 0);
     return {
         ...snapshot,
-        hydration: { ...snapshot.hydration, totalMl: Math.max(0, snapshot.hydration.totalMl - removedMl) },
-        hydrationHistory: { ...history, entries: history.entries.filter(entry => !removed.has(entry.id)) },
+        hydration: { ...snapshot.hydration, totalMl: Math.max(0, snapshot.hydration.totalMl - portion.amountMl) },
+        hydrationHistory: { ...history, entries: history.entries.filter(entry => entry.id !== removed) },
     };
 }

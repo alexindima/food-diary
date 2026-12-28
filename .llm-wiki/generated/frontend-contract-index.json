@@ -7,7 +7,7 @@
     "outputs": 749,
     "apiCalls": 363,
     "templatesWithTranslations": 479,
-    "translationKeys": 2711,
+    "translationKeys": 2710,
     "consumerEdges": 1780,
     "consumedComponents": 453,
     "unconsumedComponents": 200
@@ -4550,8 +4550,8 @@
           "type": "number"
         },
         {
-          "name": "deleteEntries",
-          "type": "readonly HydrationEntryId[]"
+          "name": "historyAction",
+          "type": "HydrationHistoryAction"
         },
         {
           "name": "goalAction",
@@ -5182,7 +5182,7 @@
         },
         {
           "name": "history",
-          "type": "DashboardHydrationHistory | null",
+          "type": "HydrationHistoryView | null",
           "required": false
         },
         {
@@ -5221,8 +5221,8 @@
           "type": ""
         },
         {
-          "name": "deleteEntries",
-          "type": "readonly HydrationEntryId[]"
+          "name": "historyAction",
+          "type": "HydrationHistoryAction"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.spec.ts"
@@ -5249,7 +5249,7 @@
         },
         {
           "name": "history",
-          "type": "DashboardHydrationHistory | null",
+          "type": "HydrationHistoryView | null",
           "required": true
         },
         {
@@ -5269,8 +5269,8 @@
           "type": ""
         },
         {
-          "name": "confirm",
-          "type": "readonly HydrationEntryId[]"
+          "name": "historyAction",
+          "type": "HydrationHistoryAction"
         },
         {
           "name": "goalAction",
@@ -25934,7 +25934,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/hydrations/daily",
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
-      "line": 26,
+      "line": 27,
       "publicMethod": "getDaily",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.hydration",
@@ -25946,8 +25946,8 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/hydrations",
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
-      "line": 42,
-      "publicMethod": "getEntries",
+      "line": 56,
+      "publicMethod": "requestEntries",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.hydration",
       "resolvedUrlExpression": "/api/v{version}/hydrations"
@@ -25958,7 +25958,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/hydrations",
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
-      "line": 56,
+      "line": 69,
       "publicMethod": "addEntry",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.hydration",
@@ -25970,7 +25970,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/hydrations/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
-      "line": 72,
+      "line": 85,
       "publicMethod": "deleteEntry",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.hydration",
@@ -30294,18 +30294,17 @@
       "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
       "keys": [
-        "COMMON.SAVE",
         "DISABLED_HINTS.OPERATION_BUSY",
         "GENERAL.UNITS.ML",
         "HYDRATION_CARD.EDIT_GOAL",
         "HYDRATION_CARD.HISTORY",
+        "HYDRATION_CARD.HISTORY_BACK",
         "HYDRATION_CARD.HISTORY_EARLIER",
         "HYDRATION_CARD.HISTORY_EMPTY",
         "HYDRATION_CARD.HISTORY_LATER",
         "HYDRATION_CARD.HISTORY_PAGE",
         "HYDRATION_CARD.HISTORY_RECENT",
         "HYDRATION_CARD.HISTORY_REMOVE",
-        "HYDRATION_CARD.HISTORY_REMOVED",
         "HYDRATION_CARD.HISTORY_RESTORE",
         "HYDRATION_CARD.OF_GOAL"
       ]
@@ -30973,6 +30972,7 @@
         "FASTING.REDESIGN.CHANGE_PROTOCOL",
         "FASTING.REDESIGN.CHECK_IN",
         "FASTING.REDESIGN.MANAGE",
+        "FASTING.REDESIGN.OPEN_SESSION_DETAILS",
         "FASTING.REDESIGN.WELLBEING"
       ]
     },
@@ -37309,8 +37309,8 @@
       "outputsHandled": [
         "addClick",
         "blockToggle",
-        "deleteEntries",
-        "goalAction"
+        "goalAction",
+        "historyAction"
       ]
     },
     {
@@ -41431,7 +41431,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-history/hydration-history.html",
-      "occurrences": 6,
+      "occurrences": 5,
       "inputsUsed": [
         "ariaLabel",
         "disabled",
@@ -56159,8 +56159,8 @@
       ],
       "outputsHandled": [
         "addClick",
-        "deleteEntries",
-        "goalAction"
+        "goalAction",
+        "historyAction"
       ]
     },
     {
@@ -56178,9 +56178,9 @@
         "total"
       ],
       "outputsHandled": [
-        "confirm",
         "dismiss",
-        "goalAction"
+        "goalAction",
+        "historyAction"
       ]
     },
     {

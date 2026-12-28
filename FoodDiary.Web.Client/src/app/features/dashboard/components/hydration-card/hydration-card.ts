@@ -23,10 +23,10 @@ import { NoticeBannerComponent } from '../../../../components/shared/notice-bann
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
-import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
-import type { HydrationEntryId, UserId } from '../../../../shared/models/semantics/entity-id';
+import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
+import type { HydrationHistoryAction, HydrationHistoryView } from '../../lib/hydration-history';
 import {
     HYDRATION_CARD_FEEDBACK_MS,
     HYDRATION_DEFAULT_AMOUNT_ML,
@@ -77,7 +77,7 @@ export class HydrationCardComponent {
     protected readonly language = injectCurrentLanguage();
     public readonly total = input.required<number>();
     public readonly goal = input.required<number | null>();
-    public readonly history = input<DashboardHydrationHistory | null>(null);
+    public readonly history = input<HydrationHistoryView | null>(null);
     public readonly day = input<CalendarDate | null>(null);
     public readonly ownerId = input<UserId | null>(null);
     public readonly isLoading = input.required<boolean>();
@@ -85,7 +85,7 @@ export class HydrationCardComponent {
     public readonly addClick = output<number>();
     public readonly undoEntryId = input<string | null>(null);
     public readonly goalAction = output();
-    public readonly deleteEntries = output<readonly HydrationEntryId[]>();
+    public readonly historyAction = output<HydrationHistoryAction>();
 
     private readonly context = computed<HydrationContext>(() => ({ owner: this.ownerId(), day: this.day(), canAdd: this.canAdd() }));
     protected readonly panel = linkedSignal<HydrationContext, HydrationPanel>({ source: this.context, computation: () => 'overview' });
@@ -171,11 +171,17 @@ export class HydrationCardComponent {
         this.feedback.set(null);
         this.preview.set(false);
         this.panel.set(panel);
+        if (panel === 'history') {
+            this.historyAction.emit({ type: 'open' });
+        }
     }
 
     protected closePanel(saved = false): void {
         const wasHistory = this.panel() === 'history';
         this.panel.set('overview');
+        if (wasHistory) {
+            this.historyAction.emit({ type: 'close' });
+        }
         afterNextRender(
             () => {
                 if (wasHistory && this.isLoading()) {
@@ -211,13 +217,11 @@ export class HydrationCardComponent {
         this.addClick.emit(amount);
     }
 
-    protected onDelete(ids: readonly HydrationEntryId[]): void {
-        if (this.panel() !== 'history' || this.isLoading() || !this.canAdd() || ids.length === 0) {
+    protected onHistoryAction(action: HydrationHistoryAction): void {
+        if (this.panel() !== 'history' || this.isLoading() || !this.canAdd()) {
             return;
         }
-        this.closePanel();
-        this.feedback.set(null);
-        this.deleteEntries.emit(ids);
+        this.historyAction.emit(action);
     }
 
     private pourStart(before: PendingPortion['before']): string | null {

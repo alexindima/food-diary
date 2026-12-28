@@ -588,6 +588,7 @@ class DashboardTestState {
         nutritionInsight: signal(null),
         hydration: signal({ totalMl: 500, goalMl: 2000 }),
         lastHydrationUndo: signal(null),
+        hydrationHistory: signal(null),
         dailyAdvice: signal(null),
         isHydrationLoading: signal(false),
         isWeightTrendLoading: signal(false),

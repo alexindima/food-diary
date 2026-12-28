@@ -1,12 +1,12 @@
 import type { DayNutritionSummaryData } from '../../../../components/shared/day-nutrition-summary/day-summary.types';
 import type { CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
 import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
-import type { DashboardHydrationHistory } from '../../../../shared/models/dashboard.data';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
 import type { UserId } from '../../../../shared/models/semantics/entity-id';
 import type { TdeeInsight } from '../../../../shared/models/tdee-insight.data';
 import type { WeightTrendPoint } from '../../components/weight-trend-card/weight-trend-card';
+import type { HydrationHistoryView } from '../../lib/hydration-history';
 
 export type DashboardHeaderState = {
     fullTitleKey: string;
@@ -51,7 +51,7 @@ export type DashboardHydrationCardState = {
     day: CalendarDate;
     total: number;
     goal: number | null;
-    history?: DashboardHydrationHistory | null;
+    history?: HydrationHistoryView | null;
 };
 
 export type DashboardCycleCardState = {

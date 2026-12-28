@@ -1,16 +1,17 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { replayableCreate } from 'fd-api/replayable-create';
 import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
 import { HydrationSdk } from '../../../shared/api/sdk/generated/api/hydration.service';
 import type { HydrationEntryHttpResponse } from '../../../shared/api/sdk/generated/model/hydration-entry-http-response';
-import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
+import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
 import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
 import { fallbackApiError, rethrowApiError } from '../../../shared/lib/api-error.utils';
 import type { CreateHydrationEntryPayload, HydrationDaily, HydrationEntry } from '../../../shared/models/hydration.data';
-import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
+import { type CalendarDate, calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
 import type { HydrationEntryId } from '../../../shared/models/semantics/entity-id';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 
@@ -39,10 +40,22 @@ export class HydrationService {
     }
 
     public getEntries(dateUtc: Date): Observable<HydrationEntry[]> {
-        return this.sdk.client.getHydration({ version: this.sdk.version, dateUtc: this.toCalendarDate(dateUtc) }).pipe(
-            map(entries => entries.map(hydrationEntryFromSdk)),
+        return this.requestEntries(this.toCalendarDate(dateUtc)).pipe(
             catchError((error: unknown) => fallbackApiError('Hydration entries fetch error', error, [])),
         );
+    }
+
+    public getEntriesUtc(dateUtc: CalendarDate): Observable<HydrationEntry[]> {
+        const context = new HttpContext().set(SKIP_GLOBAL_LOADING, true);
+        return this.requestEntries(dateUtc, context).pipe(
+            catchError((error: unknown) => rethrowApiError('Hydration entries fetch error', error)),
+        );
+    }
+
+    private requestEntries(dateUtc: string, context?: HttpContext): Observable<HydrationEntry[]> {
+        return this.sdk.client
+            .getHydration({ version: this.sdk.version, dateUtc }, 'body', false, sdkRequestOptions(undefined, context))
+            .pipe(map(entries => entries.map(hydrationEntryFromSdk)));
     }
 
     public addEntry(amountMl: number, timestampUtc: Date = new Date(), key?: string): Observable<HydrationEntry> {

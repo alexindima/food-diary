@@ -27,8 +27,7 @@ h3 {
     }
 
     @container (width < 284px) {
-        &__title,
-        &__pending {
+        &__title {
             display: none;
         }
 
@@ -63,13 +62,18 @@ h3 {
         border-top: var(--fd-border-subtle);
     }
 
+    &__entry--removed time,
+    &__entry--removed &__amount {
+        text-decoration-line: line-through;
+        color: var(--fd-color-text-muted);
+    }
+
     &__amount {
         margin-inline-start: auto;
         font-weight: var(--fd-font-weight-semibold);
     }
 
     &__entry time,
-    &__entry span,
     &__empty,
     &__hint,
     &__pager,
@@ -97,21 +101,18 @@ h3 {
     &__action {
         --fd-button-min-width: var(--history-target);
         --fd-button-height: var(--history-target);
-        --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
-        --fd-button-secondary-text-background-hover: transparent;
-        --fd-button-secondary-text-background-active: transparent;
-        --fd-button-secondary-text-text-hover: var(--history-ink);
+        --fd-button-danger-ghost-background-hover: transparent;
+        --fd-button-danger-ghost-background-active: transparent;
         --fd-button-transform-hover: none;
         --fd-button-font-size: var(--fd-text-body-micro-size);
         --fd-button-text-padding-x: 0;
         --history-hover: var(--fd-bg-danger-transparent-hover);
-        --history-ink: var(--fd-color-danger);
         position: relative;
         isolation: isolate;
 
-        // Keep the entire 36/44 px button clickable while insetting the visual feedback.
+        // Keep the entire button clickable while insetting the visual feedback.
         &:is(:hover, :focus-within) {
-            --fd-button-secondary-text-text-default: var(--history-ink);
+            --fd-button-danger-ghost-text-default: var(--fd-color-danger);
 
             &::before {
                 content: '';
@@ -124,9 +125,11 @@ h3 {
         }
 
         &--restore {
-            --history-ink: var(--hydration-ink);
             --history-hover: var(--hydration-wash);
-            --fd-button-secondary-text-text-default: var(--history-ink);
+            --fd-button-secondary-text-text-default: var(--hydration-ink);
+            --fd-button-secondary-text-text-hover: var(--hydration-ink);
+            --fd-button-secondary-text-background-hover: transparent;
+            --fd-button-secondary-text-background-active: transparent;
             --fd-button-text-padding-x: calc(var(--history-action-inset) + var(--fd-space-xxs) + var(--fd-space-micro));
             --fd-button-white-space: nowrap;
         }
@@ -170,8 +173,7 @@ h3 {
             color: var(--fd-color-text-muted);
         }
 
-        &__goal,
-        &__save {
+        &__goal {
             grid-area: 1 / 2 / 3;
         }
 
@@ -184,7 +186,7 @@ h3 {
             grid-column: 1 / -1;
         }
 
-        // Keep the recent-entry limit visible even when Save narrows the total.
+        // Show the recent-entry limit below the page number on narrow screens.
         &__total &__hint {
             display: none;
         }

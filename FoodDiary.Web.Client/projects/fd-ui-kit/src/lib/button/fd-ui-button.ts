@@ -12,6 +12,39 @@ import {
 
 import { FdUiIconComponent } from '../icon/fd-ui-icon';
 
+// Build the token references once per palette. The browser still resolves theme and consumer
+// overrides on the native button, including when the user switches themes.
+function buttonPalette(name: string, keepText = false): Readonly<Record<string, string>> {
+    const styles: Record<string, string> = {};
+    for (const state of ['default', 'hover', 'active', 'disabled']) {
+        const suffix = state === 'default' ? '' : `-${state}`;
+        const token = (part: string): string => `var(--fd-button-${name}-${part}-${state})`;
+        styles[`--btn-bg${suffix}`] = token('background');
+        styles[`--btn-border${suffix}`] = token('border');
+        if (state === 'default' || state === 'disabled') {
+            styles[`--btn-fg${suffix}`] = token('text');
+        } else if (keepText) {
+            styles[`--btn-fg${suffix}`] = 'var(--btn-fg)';
+        }
+    }
+    return styles;
+}
+
+const outline = buttonPalette('outline', true);
+const ghost = buttonPalette('ghost', true);
+const secondary = buttonPalette('secondary');
+const info = buttonPalette('info');
+const palettes = {
+    primary: { solid: null, outline, text: ghost },
+    secondary: { solid: secondary, outline: secondary, text: buttonPalette('secondary-text') },
+    info: { solid: info, outline: info, text: buttonPalette('info-text') },
+    danger: {
+        solid: buttonPalette('danger', true),
+        outline: buttonPalette('danger-outline', true),
+        text: buttonPalette('danger-ghost', true),
+    },
+};
+
 @Component({
     selector: 'fd-ui-button',
     imports: [FdUiIconComponent],
@@ -57,7 +90,7 @@ export class FdUiButtonComponent {
     protected readonly effectiveAriaExpanded = computed(() => this.menuExpanded() ?? this.ariaExpanded());
     protected readonly effectiveAriaHasPopup = computed(() => (this.menuExpanded() === null ? this.ariaHasPopup() : 'menu'));
 
-    private readonly normalizedFill = computed<FdUiButtonFill>(() => {
+    private readonly normalizedFill = computed<Exclude<FdUiButtonFill, 'ghost'>>(() => {
         const variant = this.variant();
         const fill = this.fill();
 
@@ -70,6 +103,17 @@ export class FdUiButtonComponent {
         }
 
         return fill === 'ghost' ? 'text' : fill;
+    });
+
+    protected readonly palette = computed(() => {
+        const variant = this.variant();
+        const palette = variant === 'ghost' ? ghost : variant === 'outline' ? outline : palettes[variant][this.normalizedFill()];
+        if (palette === null || this.appearance() !== 'filter-chip') {
+            return palette;
+        }
+
+        // Filter chips own their enabled colors, but disabled colors still follow the variant.
+        return Object.fromEntries(Object.entries(palette).filter(([key]) => key.endsWith('-disabled')));
     });
 
     protected readonly classes = computed(() =>

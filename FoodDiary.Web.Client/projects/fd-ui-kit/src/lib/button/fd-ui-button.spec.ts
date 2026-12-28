@@ -32,6 +32,32 @@ function setupButton(): ButtonTestContext {
 }
 
 describe('FdUiButtonComponent', () => {
+    it('updates local palette references and clears them when switching back to primary', () => {
+        const { button, fixture } = setupButton();
+        const token = (name: string): string => button().style.getPropertyValue(name);
+        fixture.componentRef.setInput('variant', 'danger');
+        fixture.componentRef.setInput('fill', 'text');
+        fixture.detectChanges();
+        expect(token('--btn-fg')).toBe('var(--fd-button-danger-ghost-text-default)');
+        expect(token('--btn-fg-hover')).toBe('var(--btn-fg)');
+        expect(token('--btn-bg-active')).toBe('var(--fd-button-danger-ghost-background-active)');
+
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.detectChanges();
+        expect(token('--btn-fg')).toBe('var(--fd-button-secondary-text-text-default)');
+        expect(token('--btn-fg-hover')).toBe('');
+
+        fixture.componentRef.setInput('appearance', 'filter-chip');
+        fixture.detectChanges();
+        expect(token('--btn-bg-active')).toBe('');
+        expect(token('--btn-fg-disabled')).toBe('var(--fd-button-secondary-text-text-disabled)');
+
+        fixture.componentRef.setInput('variant', 'primary');
+        fixture.componentRef.setInput('fill', 'solid');
+        fixture.detectChanges();
+        expect(token('--btn-fg-disabled')).toBe('');
+    });
+
     it('publishes consumer relationships and state on its native button', () => {
         const { button, fixture } = setupButton();
         fixture.componentRef.setInput('ariaControls', 'history');

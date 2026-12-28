@@ -13,7 +13,7 @@
                     [canAdd]="canAdd()"
                     [undoEntryId]="undoEntryId()"
                     (addClick)="addClick.emit($event)"
-                    (deleteEntries)="deleteEntries.emit($event)"
+                    (historyAction)="historyAction.emit($event)"
                     (goalAction)="goalAction.emit()"
                 />
             </fd-dashboard-card-shell>

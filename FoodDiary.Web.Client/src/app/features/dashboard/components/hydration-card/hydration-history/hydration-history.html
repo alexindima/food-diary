@@ -1,6 +1,6 @@
 @let busyHint = 'DISABLED_HINTS.OPERATION_BUSY' | translate;
 @let pageLabel = 'HYDRATION_CARD.HISTORY_PAGE' | translate: { page: page(), pages: pages() };
-@let recent = history()?.hasMore ? ('HYDRATION_CARD.HISTORY_RECENT' | translate: { count: history()?.entries.length }) : '';
+@let recent = history()?.hasMore ? ('HYDRATION_CARD.HISTORY_RECENT' | translate: { count: recentCount() }) : '';
 <div class="hydration-history__header fd-row fd-align-center fd-gap-xxs">
     <h3>
         <span class="hydration-history__title">{{ title() | translate }}</span>
@@ -12,22 +12,11 @@
         variant="secondary"
         icon="edit"
         iconSize="sm"
-        [hidden]="hasChanges()"
         [ariaLabel]="'HYDRATION_CARD.EDIT_GOAL' | translate"
-        [disabled]="busy()"
+        [disabled]="isLoading()"
         [disabledReason]="busyHint"
         (click)="goalAction.emit()"
     />
-    <fd-ui-button
-        class="hydration-history__save"
-        fill="text"
-        [hidden]="!hasChanges()"
-        [disabled]="busy()"
-        [disabledReason]="busyHint"
-        (click)="saveChanges()"
-    >
-        {{ 'COMMON.SAVE' | translate }}
-    </fd-ui-button>
     <fd-ui-button
         #back
         class="hydration-history__nav"
@@ -35,12 +24,12 @@
         fill="text"
         icon="close"
         iconSize="sm"
-        [ariaLabel]="closeLabel() | translate"
+        [ariaLabel]="'HYDRATION_CARD.HISTORY_BACK' | translate"
         (click)="close()"
     />
 </div>
 <div class="hydration-history__total" aria-live="polite" aria-atomic="true">
-    {{ previewTotal() | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
+    {{ total() | localizedNumber: language() }} {{ 'GENERAL.UNITS.ML' | translate }}
     @if ((goal() ?? 0) > 0) {
         {{ 'HYDRATION_CARD.OF_GOAL' | translate: { goal: (goal() | localizedNumber: language()) } }}
     }
@@ -52,22 +41,18 @@
     @for (row of rows(); track row.id) {
         @let time = row.timestampUtc | userDateTime: 'HH:mm' : language();
         @let amount = row.amountMl | localizedNumber: language();
-        <li class="hydration-history__entry fd-row fd-align-center fd-justify-between fd-gap-sm">
-            @if (row.removed) {
-                <span class="fd-ui-caption hydration-history__pending">{{
-                    'HYDRATION_CARD.HISTORY_REMOVED' | translate: { value: amount }
-                }}</span>
-                <span class="fd-ui-caption hydration-history__compact">−{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}</span>
-            } @else {
-                <time [attr.datetime]="row.timestampUtc">{{ time }}</time>
-                <strong class="hydration-history__amount">+{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}</strong>
-            }
+        <li
+            class="hydration-history__entry fd-row fd-align-center fd-justify-between fd-gap-sm"
+            [class.hydration-history__entry--removed]="row.removed"
+        >
+            <time [attr.datetime]="row.timestampUtc">{{ time }}</time>
+            <strong class="hydration-history__amount">+{{ amount }} {{ 'GENERAL.UNITS.ML' | translate }}</strong>
             @if (canDelete()) {
                 <fd-ui-button
                     class="hydration-history__action"
-                    variant="secondary"
                     fill="text"
                     iconSize="xs"
+                    [variant]="row.removed ? 'secondary' : 'danger'"
                     [class.hydration-history__action--restore]="row.removed"
                     [icon]="row.removed ? 'undo' : 'delete'"
                     [ariaLabel]="
@@ -75,7 +60,7 @@
                             ? ('HYDRATION_CARD.HISTORY_RESTORE' | translate)
                             : ('HYDRATION_CARD.HISTORY_REMOVE' | translate: { value: amount, time: time })
                     "
-                    [disabled]="busy()"
+                    [disabled]="isLoading()"
                     [disabledReason]="busyHint"
                     (click)="toggleRemoval(row.id)"
                     >{{ row.removed ? ('HYDRATION_CARD.HISTORY_RESTORE' | translate) : '' }}</fd-ui-button

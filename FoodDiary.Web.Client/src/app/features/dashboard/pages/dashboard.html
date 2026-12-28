@@ -146,7 +146,7 @@
                             [undoEntryId]="lastHydrationUndo()?.id ?? null"
                             (blockToggle)="layout.toggleBlock('hydration')"
                             (addClick)="addHydration($event)"
-                            (deleteEntries)="deleteHydrationEntries($event)"
+                            (historyAction)="onHydrationHistoryAction($event)"
                             (goalAction)="openGoalsAsync()"
                         />
                     </ng-template>

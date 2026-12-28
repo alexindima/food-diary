@@ -1,23 +1,5 @@
 @use 'variables' as variables;
 
-@mixin button-palette($variant, $keep-text-on-interaction: false) {
-    --btn-bg: var(--fd-button-#{$variant}-background-default);
-    --btn-bg-hover: var(--fd-button-#{$variant}-background-hover);
-    --btn-bg-active: var(--fd-button-#{$variant}-background-active);
-    --btn-bg-disabled: var(--fd-button-#{$variant}-background-disabled);
-    --btn-border: var(--fd-button-#{$variant}-border-default);
-    --btn-border-hover: var(--fd-button-#{$variant}-border-hover);
-    --btn-border-active: var(--fd-button-#{$variant}-border-active);
-    --btn-border-disabled: var(--fd-button-#{$variant}-border-disabled);
-    --btn-fg: var(--fd-button-#{$variant}-text-default);
-    --btn-fg-disabled: var(--fd-button-#{$variant}-text-disabled);
-
-    @if $keep-text-on-interaction {
-        --btn-fg-hover: var(--btn-fg);
-        --btn-fg-active: var(--btn-fg);
-    }
-}
-
 :host {
     display: inline-flex;
     width: var(--fd-button-host-width);
@@ -297,24 +279,6 @@
     --fd-button-shadow-default: var(--fd-shadow-none);
 }
 
-.fd-ui-button--primary.fd-ui-button--outline,
-.fd-ui-button--outline:where(:not(.fd-ui-button--secondary, .fd-ui-button--danger, .fd-ui-button--info)) {
-    @include button-palette(outline, $keep-text-on-interaction: true);
-}
-
-.fd-ui-button--primary.fd-ui-button--text,
-.fd-ui-button--ghost {
-    @include button-palette(ghost, $keep-text-on-interaction: true);
-}
-
-.fd-ui-button--secondary:where(:not(.fd-ui-button--text)) {
-    @include button-palette(secondary);
-}
-
-.fd-ui-button--secondary.fd-ui-button--text {
-    @include button-palette(secondary-text);
-}
-
 // Keep the hit target intact. Only the visible label and icon respond to interaction.
 .fd-ui-button--content-feedback {
     --btn-emphasis: light-dark(var(--fd-color-primary-700), var(--fd-color-primary));
@@ -351,26 +315,6 @@
             border-radius: var(--fd-radius-xs);
         }
     }
-}
-
-.fd-ui-button--info:where(:not(.fd-ui-button--text)) {
-    @include button-palette(info);
-}
-
-.fd-ui-button--info.fd-ui-button--text {
-    @include button-palette(info-text);
-}
-
-.fd-ui-button--danger.fd-ui-button--solid {
-    @include button-palette(danger, $keep-text-on-interaction: true);
-}
-
-.fd-ui-button--danger.fd-ui-button--outline {
-    @include button-palette(danger-outline, $keep-text-on-interaction: true);
-}
-
-.fd-ui-button--danger.fd-ui-button--text {
-    @include button-palette(danger-ghost, $keep-text-on-interaction: true);
 }
 
 .fd-ui-button--size-sm {

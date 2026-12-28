@@ -1406,7 +1406,7 @@ describe('Dashboard inline hydration history', () => {
 });
 
 describe('Dashboard hydration history deletion', () => {
-    it.each(['close button', 'Escape'])('discards pending deletions on %s and restores the original history', async close => {
+    it.each(['close button', 'Escape'])('ends inline undo on %s without a second write', async close => {
         useDashboardDay();
         const timestampUtc = utcInstant(new Date().toISOString());
         const entry = { id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000001'), timestampUtc, amountMl: 500 };
@@ -1420,23 +1420,28 @@ describe('Dashboard hydration history deletion', () => {
         button(history, 'HYDRATION_CARD.HISTORY_REMOVE').click();
         redraw(harness);
 
+        const deletion = http.expectOne({ method: 'DELETE', url: `${environment.apiUrls.hydration}/${entry.id}` });
+        deletion.flush(null, { status: 204, statusText: 'No Content' });
+        redraw(harness);
         if (close === 'Escape') {
             button(history, 'HYDRATION_CARD.HISTORY_RESTORE').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         } else {
-            button(history, 'HYDRATION_CARD.HISTORY_DISCARD').click();
+            button(history, 'HYDRATION_CARD.HISTORY_BACK').click();
         }
         redraw(harness);
         expect(history.isConnected).toBe(false);
         expect(document.activeElement).toBe(opener);
-        expect(refreshSnapshot).not.toHaveBeenCalled();
+        expect(refreshSnapshot).toHaveBeenCalledOnce();
         http.expectNone(request => request.method === 'DELETE');
         opener.click();
         redraw(harness);
-        expect(element(harness, HYDRATION_HISTORY).querySelector('.hydration-history__amount')?.textContent).toContain('500');
+        const reopened = element(harness, HYDRATION_HISTORY);
+        expect(reopened.querySelectorAll('.hydration-history__entry')).toHaveLength(0);
+        expect(reopened.textContent).toContain('HYDRATION_CARD.HISTORY_EMPTY');
         http.verify();
     });
 
-    it('applies only pending water deletions on save and refreshes the same day', async () => {
+    it('deletes one portion immediately in place and restores the original time and amount', async () => {
         useDashboardDay();
         const timestampUtc = utcInstant(new Date().toISOString());
         const kept = { id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000001'), timestampUtc, amountMl: 175 };
@@ -1450,20 +1455,11 @@ describe('Dashboard hydration history deletion', () => {
         button(element(harness, HYDRATION_TILE), 'HYDRATION_CARD.OPEN_DETAILS').click();
         redraw(harness);
         const history = element(harness, HYDRATION_HISTORY);
-        button(history, 'HYDRATION_CARD.HISTORY_REMOVE').click();
-        redraw(harness);
-        button(history, 'HYDRATION_CARD.HISTORY_REMOVE').click();
-        redraw(harness);
-        expect(history.querySelectorAll('.hydration-history__amount')).toHaveLength(0);
-        button(history, 'HYDRATION_CARD.HISTORY_RESTORE').click();
+        requiredItem(history.querySelectorAll<HTMLButtonElement>('.hydration-history__action button'), 1).click();
         redraw(harness);
         expect(history.querySelector('.hydration-history__total')?.textContent).toContain('175');
-        http.expectNone(request => request.method === 'DELETE');
-
-        button(history, 'COMMON.SAVE').click();
-        redraw(harness);
-        expect(history.isConnected).toBe(false);
-        expect(document.activeElement).toBe(element(harness, `${HYDRATION_TILE} .hydration-card`));
+        expect(history.querySelector('.hydration-history__save')).toBeNull();
+        expect(history.isConnected).toBe(true);
         const deletion = http.expectOne({ method: 'DELETE', url: `${environment.apiUrls.hydration}/${removed.id}` });
         expect(refreshSnapshot).not.toHaveBeenCalled();
         refreshSnapshot.mockReturnValueOnce(
@@ -1478,6 +1474,16 @@ describe('Dashboard hydration history deletion', () => {
         expect(refreshSnapshot).toHaveBeenCalledOnce();
         expect(refreshSnapshot.mock.lastCall?.[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
         expect(element(harness, `${HYDRATION_TILE} [role="progressbar"]`).getAttribute('aria-valuenow')).toBe('175');
+        button(history, 'HYDRATION_CARD.HISTORY_RESTORE').click();
+        const restore = http.expectOne({ method: 'POST', url: environment.apiUrls.hydration });
+        expect(restore.request.body).toEqual({ timestampUtc, amountMl: removed.amountMl });
+        const restored = { ...removed, id: entityId<'hydration-entry'>('00000000-0000-4000-8000-000000000003') };
+        refreshSnapshot.mockReturnValueOnce(of({ ...snapshot, hydrationHistory: { entries: [kept, restored], hasMore: false } }));
+        restore.flush(restored);
+        redraw(harness);
+        expect(history.isConnected).toBe(true);
+        expect(history.querySelector('.hydration-history__total')?.textContent).toContain('500');
+        expect(history.querySelectorAll('.hydration-history__action--restore')).toHaveLength(0);
     });
 });
 

@@ -4152,6 +4152,112 @@ async function expectEnergyPreviewResetAsync(card: Locator): Promise<void> {
     await expect(slider).toHaveValue('1900');
 }
 
+async function mockWaterHistoryAsync(
+    page: Page,
+): Promise<{ writes: unknown[]; portion: { timestampUtc: string; amountMl: number }; originalId: string; restoredId: string }> {
+    const portion = { timestampUtc: '2026-04-19T10:17:23.000Z', amountMl: 350 };
+    const originalId = fixtureUuid('water-original');
+    const restoredId = fixtureUuid('water-restored');
+    const original = hydrationEntryFixture({ ...portion, id: originalId });
+    const restored = hydrationEntryFixture({ ...portion, id: restoredId });
+    const newest = hydrationEntryFixture();
+    const oldest = hydrationEntryFixture({ id: fixtureUuid('water-oldest'), timestampUtc: '2026-04-19T08:31:00.000Z', amountMl: 200 });
+    const snapshot = createDashboardRegressionSnapshot();
+    const writes: unknown[] = [];
+    let selected: typeof original | null = original;
+    await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => {
+        const entries = selected !== null ? [newest, selected, oldest] : [newest, oldest];
+        const totalMl = entries.reduce((sum, entry) => sum + (entry.amountMl ?? 0), 0);
+        await route.fulfill(
+            jsonResponse({
+                ...snapshot,
+                hydration: { dateUtc: MEASUREMENT_DATE, goalMl: 2200, totalMl },
+                hydrationHistory: { entries, hasMore: false },
+            }),
+        );
+    });
+    await page.route('**/api/v1/hydrations**', async route => {
+        const request = route.request();
+        const method = request.method();
+        if (method === 'DELETE') {
+            writes.push({ method, id: new URL(request.url()).pathname.split('/').at(-1) });
+            selected = null;
+            fixtureContract.assertResponse(method, request.url(), HTTP_NO_CONTENT_STATUS, undefined);
+            await route.fulfill({ status: HTTP_NO_CONTENT_STATUS });
+            return;
+        }
+        const body: unknown = request.postDataJSON();
+        writes.push({ method, body });
+        selected = restored;
+        await route.fulfill(jsonFixture(fixtureContract, method, request.url(), restored, HTTP_CREATED_STATUS));
+    });
+    return { writes, originalId, restoredId, portion };
+}
+
+test.describe('dashboard regression water history', () => {
+    test.use({ timezoneId: 'UTC' });
+    test('water history deletes immediately and restores the original amount and time inline', async ({ page }) => {
+        await page.clock.install({ time: new Date('2026-04-19T12:00:00Z') });
+        await authenticateUserAsync(page);
+        await mockAuthenticatedClientApiAsync(page);
+        await page.setViewportSize({ width: DASHBOARD_NARROW_WIDTH, height: 900 });
+        const { writes, originalId, restoredId, portion } = await mockWaterHistoryAsync(page);
+        await page.goto('/dashboard');
+        await page.locator('fd-dashboard-hydration-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
+        const card = page.locator('fd-hydration-card .hydration-card');
+        const open = card.getByRole('button', { name: 'History', exact: true });
+        await open.click();
+        const total = card.locator('.hydration-history__total');
+        const rows = card.locator('.hydration-history__entry');
+        const row = rows.nth(1);
+        const remove = row.getByRole('button', { name: /Delete 350 ml/u });
+        const restore = row.getByRole('button', { name: /Restore/u });
+        await expect(total).toContainText('800 ml');
+        await expect(remove).toBeEnabled();
+        const { height } = await dashboardBoundsAsync(card);
+        const expectStableHeightAsync = async (): Promise<void> => {
+            const bounds = await dashboardBoundsAsync(card);
+            expect(bounds.height).toBeCloseTo(height, 0);
+        };
+
+        await remove.click();
+        await expect.poll(() => writes).toEqual([{ method: 'DELETE', id: originalId }]);
+        await expect(restore).toBeEnabled();
+        await expect(total).toContainText('450 ml');
+        await expect(row.locator('time')).toHaveCSS('text-decoration-line', 'line-through');
+        await expect(card.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+        await expectStableHeightAsync();
+
+        await page.clock.fastForward('00:15');
+        await expect(restore).toBeEnabled();
+        await restore.click();
+        await expect(total).toContainText('800 ml');
+        await expect(remove).toBeEnabled();
+        await expect(row.locator('time')).toHaveCSS('text-decoration-line', 'none');
+        expect(writes).toEqual([
+            { method: 'DELETE', id: originalId },
+            { method: 'POST', body: portion },
+        ]);
+        await expectStableHeightAsync();
+
+        await remove.click();
+        await expect(restore).toBeEnabled();
+        await expect(total).toContainText('450 ml');
+        expect(writes.at(-1)).toEqual({ method: 'DELETE', id: restoredId });
+        await card.getByRole('button', { name: 'Back to water card' }).click();
+        await open.click();
+        await expect(total).toContainText('450 ml');
+        await expect(rows).toHaveCount(2);
+        await expect(card.getByRole('button', { name: /Restore/u })).toHaveCount(0);
+        expect(writes).toEqual([
+            { method: 'DELETE', id: originalId },
+            { method: 'POST', body: portion },
+            { method: 'DELETE', id: restoredId },
+        ]);
+        await expectStableHeightAsync();
+    });
+});
+
 test.describe('dashboard regression writes', () => {
     test.use({ timezoneId: 'UTC' });
     test.beforeEach(async ({ page }) => {

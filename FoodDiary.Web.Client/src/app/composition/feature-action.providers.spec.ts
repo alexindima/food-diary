@@ -18,13 +18,14 @@ import { RECIPE_LOOKUP } from '../features/recipes/contracts/recipe-lookup';
 import { UsdaService } from '../features/usda/api/usda.service';
 import { USDA_PRODUCT_LINK } from '../features/usda/contracts/usda-product-link';
 import { READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
-import { utcInstant } from '../shared/models/semantics/date-value';
+import { calendarDate, utcInstant } from '../shared/models/semantics/date-value';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { usdaFoodId } from '../shared/models/semantics/usda-food-id';
 import { FEATURE_ACTION_PROVIDERS } from './feature-action.providers';
 
 const HYDRATION_AMOUNT = 250;
 const hydrationOwner = {
+    getEntriesUtc: vi.fn(() => of([])),
     addEntry: vi.fn(() => of({ id: 'entry', timestampUtc: '2026-10-07T00:00:00Z', amountMl: HYDRATION_AMOUNT })),
     deleteEntry: vi.fn(() => of(undefined)),
 };
@@ -38,6 +39,7 @@ const relationshipOwner = {
 describe('Lazy capability composition', () => {
     beforeEach(() => {
         hydrationOwner.addEntry.mockClear();
+        hydrationOwner.getEntriesUtc.mockClear();
         for (const method of Object.values(relationshipOwner)) {
             method.mockClear();
         }
@@ -54,6 +56,14 @@ describe('Lazy capability composition', () => {
                 },
             ],
         });
+    });
+
+    it('forwards the UTC history date to the lazy hydration owner', async () => {
+        const day = calendarDate('2026-10-06');
+        const request = TestBed.inject(HYDRATION_ACTIONS).getEntriesUtc(day);
+        expect(hydrationOwner.getEntriesUtc).not.toHaveBeenCalled();
+        await expect(firstValueFrom(request)).resolves.toEqual([]);
+        expect(hydrationOwner.getEntriesUtc).toHaveBeenCalledExactlyOnceWith(day);
     });
 
     it('resolves an overridden owner and keeps the selected hydration instant', async () => {

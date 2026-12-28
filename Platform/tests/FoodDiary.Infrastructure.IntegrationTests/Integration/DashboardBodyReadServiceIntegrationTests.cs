@@ -19,6 +19,10 @@ public sealed class DashboardBodyReadServiceIntegrationTests(PostgresDatabaseFix
     [InlineData(10)]
     [InlineData(11)]
     [InlineData(12)]
+    [InlineData(99)]
+    [InlineData(100)]
+    [InlineData(101)]
+    [InlineData(102)]
     public async Task GetBodyAsync_BoundsHydrationHistoryInPostgres(int count) {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"dashboard-water-{Guid.NewGuid():N}@example.com", "hash");
@@ -37,8 +41,8 @@ public sealed class DashboardBodyReadServiceIntegrationTests(PostgresDatabaseFix
         Assert.NotNull(result.HydrationHistory);
         Assert.Multiple(
             () => Assert.Equal(count * 150, result.HydrationTotalMl),
-            () => Assert.Equal(count > 10, result.HydrationHistory.HasMore),
-            () => Assert.Equal(entries.Reverse().Take(10).Select(entry => entry.Id.Value), result.HydrationHistory.Entries.Select(entry => entry.Id)),
+            () => Assert.Equal(count > 100, result.HydrationHistory.HasMore),
+            () => Assert.Equal(entries.Reverse().Take(100).Select(entry => entry.Id.Value), result.HydrationHistory.Entries.Select(entry => entry.Id)),
             () => Assert.Empty(context.ChangeTracker.Entries()));
     }
 

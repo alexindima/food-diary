@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
 import type { HydrationDailyHttpResponse } from '../../../shared/api/sdk/generated/model/hydration-daily-http-response';
 import type { HydrationDaily, HydrationEntry } from '../../../shared/models/hydration.data';
 import { calendarDate, utcInstant } from '../../../shared/models/semantics/date-value';
@@ -67,6 +68,25 @@ describe('HydrationService', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe('HydrationService UTC history', () => {
+    it('requests the exact UTC day silently and preserves same-time portions as distinct entries', async () => {
+        const day = calendarDate('2026-03-28');
+        const entries = [MOCK_ENTRY, { ...MOCK_ENTRY, id: entityId<'hydration-entry'>('h-2'), amountMl: 175 }];
+        const pending = firstValueFrom(service.getEntriesUtc(day));
+        const req = httpMock.expectOne({ method: 'GET', url: `${BASE_URL}?dateUtc=${day}` });
+        expect(req.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
+        req.flush(entries);
+        await expect(pending).resolves.toEqual(entries);
+    });
+
+    it('propagates a failed history request so the caller can retry', async () => {
+        const pending = firstValueFrom(service.getEntriesUtc(calendarDate('2026-03-28')));
+        const req = httpMock.expectOne(r => r.url === BASE_URL);
+        req.flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 });
 

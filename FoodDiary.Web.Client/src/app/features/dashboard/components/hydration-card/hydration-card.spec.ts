@@ -476,21 +476,20 @@ describe('Hydration editor lifecycle', () => {
     it('rejects late add and deletion events when the panel is no longer editable', async () => {
         const { fixture, component } = await setupComponentAsync({ canAdd: false });
         const deleted = vi.fn();
-        component.deleteEntries.subscribe(deleted);
-        const ids = [entityId<'hydration-entry'>('water')];
+        component.historyAction.subscribe(deleted);
+        const action = { type: 'delete', id: entityId<'hydration-entry'>('water') } as const;
         fixture.detectChanges();
         component['openPanel']('portion');
-        component['onDelete'](ids);
+        component['onHistoryAction'](action);
         expect(component['panel']()).toBe('overview');
         component['openPanel']('history');
-        component['onDelete'](ids);
+        component['onHistoryAction'](action);
         fixture.componentRef.setInput('canAdd', true);
         component['openPanel']('history');
-        component['onDelete']([]);
         fixture.componentRef.setInput('isLoading', true);
-        component['onDelete'](ids);
+        component['onHistoryAction'](action);
         component['openPanel']('portion');
-        expect(deleted).not.toHaveBeenCalled();
+        expect(deleted.mock.calls).toEqual([[{ type: 'open' }], [{ type: 'open' }]]);
         expect(component['panel']()).toBe('history');
     });
 
