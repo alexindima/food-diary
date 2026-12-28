@@ -389,7 +389,60 @@ test('fasting history keeps the duration on one line and opens the selected sess
     }
     await recent.press('Enter');
     await expect(dialog).toBeHidden();
-    await expect(page.locator('fd-fasting-session-details-dialog')).toBeVisible();
+    const details = page.locator('fd-fasting-session-details-dialog');
+    await expect(details).toBeVisible();
+    await expect(details.getByRole('button', { name: 'Выбрать режим' })).toHaveCount(0);
+    await expect(details.locator('.period')).toContainText('05:00');
+    await expect(details.locator('.period')).toContainText('21:40');
+    await expect(details.locator('.period').getByText(/2026/)).toHaveCount(1);
+});
+
+test('fasting session details keep ratings and the plan action accessible without starting a fast', async ({ page }, info) => {
+    const record = {
+        ...session('overnight-fast', '2026-11-17T20:00:00Z', '2026-11-18T12:00:00Z'),
+        checkIns: [
+            {
+                id: fixtureUuid('morning'),
+                checkedInAtUtc: '2026-11-18T06:00:00Z',
+                hungerLevel: 4,
+                energyLevel: 2,
+                moodLevel: 3,
+                symptoms: ['Headache'],
+                notes: 'После прогулки',
+            },
+            {
+                id: fixtureUuid('evening'),
+                checkedInAtUtc: '2026-11-17T20:30:00Z',
+                hungerLevel: 2,
+                energyLevel: 4,
+                moodLevel: 4,
+                symptoms: [],
+            },
+        ],
+    };
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(null, [record]))),
+    );
+    await page.goto('/fasting');
+    await page.getByRole('button', { name: 'Открыть подробную информацию о сессии' }).click();
+    const details = page.locator('fd-fasting-session-details-dialog');
+    const action = details.getByRole('button', { name: 'Выбрать режим' });
+    await expect(details.locator('fd-fasting-history-check-in-entry time')).toHaveText([/17 нояб.*23:30/, /18 нояб.*09:00/]);
+    await expect(details.locator('fd-fasting-check-in-chart')).toContainText(/23:30\s*17 нояб/);
+    await expect(details).toContainText('После прогулки');
+    for (const viewport of [DESKTOP, PHONE, { width: 320, height: 740 }]) {
+        await page.setViewportSize(viewport);
+        await expect(action).toBeInViewport({ ratio: 1 });
+        const close = details.locator('.fd-ui-dialog__footer').getByRole('button', { name: 'Закрыть' });
+        const [closeBox, actionBox] = await Promise.all([close.boundingBox(), action.boundingBox()]);
+        expect(closeBox?.y).toBe(actionBox?.y);
+        await expect(details.locator('.fd-ui-dialog__body')).toBeVisible();
+        expect(await details.locator('.fd-ui-dialog__body').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+        await page.screenshot({ path: info.outputPath(`details-${viewport.width}.png`) });
+    }
+    await action.click();
+    await expect(details).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Начать сейчас' })).toBeVisible();
 });
 
 test('fasting check-in shows all three scales and keeps saving reachable on small screens', async ({ page }) => {

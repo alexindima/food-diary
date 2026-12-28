@@ -88,7 +88,8 @@ describe('Fasting history with a protocol newer than the client catalogue', () =
         const details = requireFastingElement(document, DETAILS_DIALOG);
         expect(details.querySelector('.fasting-session-details-dialog__summary strong')?.textContent.trim()).toBe(label);
         expect(details.querySelector('.fasting__history-notes')?.textContent).toContain(OLD_NOTES);
-        expect(details.querySelector('.fasting__history-checkin-summary')?.textContent).toBe('Hunger — · Energy ⚡ · Mood —');
+        expect(Array.from(details.querySelectorAll('dt'), item => item.textContent.trim())).toEqual(['Hunger', 'Energy', 'Mood']);
+        expect(Array.from(details.querySelectorAll('dd'), item => item.textContent.trim())).toEqual(['—', '4/5', '—']);
         expect(details.querySelector('fd-fasting-check-in-chart')).toBeNull();
     });
 });
@@ -141,8 +142,10 @@ describe('Fasting wellbeing history', () => {
         expect(entries).toHaveLength(2);
         expect(details.textContent).toContain(firstNote);
         expect(details.textContent).toContain(secondNote);
-        expect(details.textContent).toContain('Hunger 😫 · Energy 😮‍💨 · Mood 😐');
-        expect(details.textContent).toContain('Hunger 😌 · Energy 🙂 · Mood 🙂');
+        expect(Array.from(entries, entry => Array.from(entry.querySelectorAll('dd'), value => value.textContent.trim()))).toEqual([
+            ['5/5', '2/5', '3/5'],
+            ['1/5', '3/5', '4/5'],
+        ]);
 
         const chart = requireFastingElement(details, 'fd-fasting-check-in-chart');
         const points = Array.from(chart.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point'));
@@ -177,7 +180,7 @@ async function renderFastingHistoryAsync(session: FastingSessionHttpResponse): P
             INTERMITTENT_TYPE: 'Intermittent fasting',
             EXTENDED_TYPE: 'Extended fasting',
             HOURS: 'hours',
-            CHECK_IN: { SUMMARY: 'Hunger {{hunger}} · Energy {{energy}} · Mood {{mood}}' },
+            CHECK_IN: { HUNGER: 'Hunger', ENERGY: 'Energy', MOOD: 'Mood' },
         },
     });
     await firstValueFrom(translate.use('en'));

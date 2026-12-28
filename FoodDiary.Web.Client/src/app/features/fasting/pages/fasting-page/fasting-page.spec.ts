@@ -221,15 +221,32 @@ describe('FastingPageComponent rendered dialogs', () => {
         pageButton('COMMON.CLOSE', dialogHost).click();
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
+
+    it('shows both dates for an overnight fast in the profile zone and marks an early finish separately', () => {
+        facade.timeZone.set('Europe/Moscow');
+        const session = {
+            ...createHistorySession('overnight', 0),
+            startedAtUtc: utcInstant('2026-04-30T20:00:00Z'),
+            endedAtUtc: utcInstant('2026-04-30T22:00:00Z'),
+            status: 'Completed' as const,
+        };
+        component['openSessionDetails'](session);
+        dialogData = (requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FastingSessionDetailsDialogData }).data;
+        const dialog = TestBed.createComponent(FastingSessionDetailsDialogComponent);
+        dialog.detectChanges();
+        const host = dialog.nativeElement as HTMLElement;
+        const times = host.querySelectorAll('time');
+        expect(requiredItem(times, 0).textContent).toMatch(/Apr 30.*23:00/);
+        expect(requiredItem(times, 1).textContent).toMatch(/May 1.*01:00/);
+        expect(host.querySelector('.status.interrupted')?.textContent).toContain('FASTING.BADGE_ENDED_EARLY');
+        expect(host.querySelector('.status.complete')).toBeNull();
+    });
 });
 
 describe('FastingPageComponent rendered legacy check-in', () => {
     beforeEach(createComponentAsync);
 
-    it('shows recorded energy and notes without inventing missing ratings', async () => {
-        const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', { FASTING: { CHECK_IN: { SUMMARY: '{{hunger}} / {{energy}} / {{mood}}' } } });
-        await firstValueFrom(translate.use('en'));
+    it('shows recorded energy and notes without inventing missing ratings', () => {
         facade.history.set([
             {
                 ...createHistorySession('legacy-partial-check-in', 0),
@@ -250,7 +267,11 @@ describe('FastingPageComponent rendered legacy check-in', () => {
         const host = dialog.nativeElement as HTMLElement;
         const entries = host.querySelectorAll('fd-fasting-history-check-in-entry');
         expect(entries).toHaveLength(1);
-        expect(requiredItem(entries, 0).textContent).toContain('— / ⚡ / —');
+        expect(Array.from(requiredItem(entries, 0).querySelectorAll('dd b'), value => value.textContent)).toEqual([
+            '—',
+            String(CHECK_IN_ENERGY_LEVEL),
+            '—',
+        ]);
         expect(requiredItem(entries, 0).textContent).toContain('Recorded during the fast');
         expect(host.querySelector('fd-fasting-check-in-chart')).toBeNull();
     });

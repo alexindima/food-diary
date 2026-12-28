@@ -501,21 +501,21 @@ export class FastingPageComponent {
     }
 
     protected openSessionDetails(session: FastingSession): void {
-        const checkIns = this.getSessionCheckIns(session);
+        const checkIns = [...this.getSessionCheckIns(session)].sort((a, b) => Date.parse(a.checkedInAtUtc) - Date.parse(b.checkedInAtUtc));
         const repeatPlan = planFromSession(session, this.plan() ?? DEFAULT_FASTING_PLAN);
         const dialog = this.dialogService.open<FastingSessionDetailsDialogComponent, FastingSessionDetailsDialogData, 'repeat'>(
             FastingSessionDetailsDialogComponent,
             {
                 preset: 'detail',
+                size: 'md',
                 data: {
                     session,
                     now: this.now,
-                    startedAtLabel: this.formatSessionDateLabel(session.startedAtUtc),
-                    endedAtLabel: session.endedAtUtc === null ? null : this.formatSessionDateLabel(session.endedAtUtc),
+                    timeZone: this.timeZone(),
                     sessionTypeLabel: this.getHistorySessionTypeLabel(session),
                     protocolDisplay: this.getHistoryProtocolDisplay(session),
                     badgeKey: this.getHistoryBadgeKey(session.status, session),
-                    checkIns: checkIns.map(checkIn => this.buildCheckInViewModel(checkIn)),
+                    checkIns: checkIns.map(checkIn => this.buildCheckInViewModel(checkIn, true)),
                     chartCheckIns: checkIns,
                     canRepeat: !this.isActive() && !this.isStarting() && session.endedAtUtc !== null && isFastingPlan(repeatPlan),
                 },
@@ -745,10 +745,10 @@ export class FastingPageComponent {
         return this.translateService.instant(`FASTING.CHECK_IN.SYMPTOMS.${symptom.toUpperCase()}`);
     }
 
-    private buildCheckInViewModel(checkIn: FastingCheckIn): FastingCheckInViewModel {
+    private buildCheckInViewModel(checkIn: FastingCheckIn, compact = false): FastingCheckInViewModel {
         return {
             checkIn,
-            checkedInAtLabel: this.formatSessionDateLabel(checkIn.checkedInAtUtc),
+            checkedInAtLabel: this.formatSessionDateLabel(checkIn.checkedInAtUtc, compact),
             relativeCheckedInAt: this.formatRelativeTime(checkIn.checkedInAtUtc),
             summary: this.getCheckInSummary(checkIn.hungerLevel, checkIn.energyLevel, checkIn.moodLevel),
             symptomLabels: checkIn.symptoms.map(symptom => this.getSymptomLabel(symptom)),
@@ -789,12 +789,13 @@ export class FastingPageComponent {
         return `${fastDays}:${eatDays} (${HOURS_PER_DAY - eatWindowHours}:${eatWindowHours})`;
     }
 
-    private formatSessionDateLabel(value: string | Date): string {
+    private formatSessionDateLabel(value: string | Date, compact = false): string {
         return new Intl.DateTimeFormat(resolveAppLocale(this.localizationService.getCurrentLanguage()), {
             timeZone: this.timeZone(),
             day: 'numeric',
             month: 'short',
-            year: 'numeric',
+            year: compact ? undefined : 'numeric',
+            hourCycle: 'h23',
             hour: '2-digit',
             minute: '2-digit',
         }).format(new Date(value));

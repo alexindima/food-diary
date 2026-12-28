@@ -10,6 +10,19 @@ export const FASTING_HARD_STOP_THRESHOLD_HOURS = 168;
 export const FASTING_SESSION_CHECK_INS_PAGE_SIZE = 5;
 export const FASTING_CHECK_IN_NOTES_MAX_LENGTH = 500;
 
+export const FASTING_CHECK_IN_METRICS = [
+    { field: 'hungerLevel', label: 'FASTING.CHECK_IN.HUNGER', color: 'var(--fd-color-orange-500)' },
+    { field: 'energyLevel', label: 'FASTING.CHECK_IN.ENERGY', color: 'var(--fd-color-primary-600)' },
+    { field: 'moodLevel', label: 'FASTING.CHECK_IN.MOOD', color: 'var(--fd-color-purple-500)' },
+] as const;
+
+export const FASTING_CHECK_IN_MIN_LEVEL = 1;
+export const FASTING_CHECK_IN_MAX_LEVEL = 5;
+
+export function recordedFastingLevel(level: number): number | null {
+    return level >= FASTING_CHECK_IN_MIN_LEVEL && level <= FASTING_CHECK_IN_MAX_LEVEL ? level : null;
+}
+
 export const FASTING_HUNGER_EMOJI_SCALE: FastingEmojiScaleOption[] = DEFAULT_HUNGER_LEVELS.map(({ value, emoji }) => ({ value, emoji }));
 
 export const FASTING_ENERGY_EMOJI_SCALE: FastingEmojiScaleOption[] = [

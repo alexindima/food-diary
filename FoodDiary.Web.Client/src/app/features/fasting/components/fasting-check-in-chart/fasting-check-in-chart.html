@@ -6,7 +6,10 @@
     [minValue]="minLevel"
     [maxValue]="maxLevel"
     [showArea]="false"
+    [showLegend]="false"
+    [connectNulls]="false"
     [showAxisLabels]="true"
     [showGrid]="true"
     [axisDecimalPlaces]="0"
 />
+<fd-ui-chart-legend aria-hidden="true" [items]="series()" />

@@ -5576,7 +5576,7 @@
       "role": "Component",
       "selector": "fd-fasting-check-in-chart",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-chart/fasting-check-in-chart.ts",
-      "line": 19
+      "line": 23
     },
     {
       "name": "FastingCheckInDialogComponent",
@@ -5639,7 +5639,7 @@
       "role": "Component",
       "selector": "fd-fasting-history-check-in-entry",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-check-in-entry/fasting-history-check-in-entry.ts",
-      "line": 12
+      "line": 14
     },
     {
       "name": "FastingHistoryCheckInListComponent",
@@ -5772,7 +5772,7 @@
       "role": "Component",
       "selector": "fd-fasting-session-details-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.ts",
-      "line": 42
+      "line": 44
     },
     {
       "name": "FastingSessionManagementDialogComponent",
@@ -9959,8 +9959,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5141,
-      "russianProperties": 5141,
+      "englishProperties": 5142,
+      "russianProperties": 5142,
       "countsMatch": true
     },
     {

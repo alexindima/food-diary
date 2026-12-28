@@ -3,12 +3,12 @@
   "summary": {
     "components": 654,
     "componentsWithoutDirectSpecs": 224,
-    "inputs": 2369,
+    "inputs": 2371,
     "outputs": 749,
     "apiCalls": 363,
     "templatesWithTranslations": 479,
-    "translationKeys": 2712,
-    "consumerEdges": 1778,
+    "translationKeys": 2711,
+    "consumerEdges": 1780,
     "consumedComponents": 453,
     "unconsumedComponents": 200
   },
@@ -6638,6 +6638,11 @@
           "name": "checkIns",
           "type": "readonly FastingCheckIn[]",
           "required": true
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
         }
       ],
       "outputs": [],
@@ -6941,6 +6946,11 @@
           "name": "checkIn",
           "type": "FastingCheckInViewModel",
           "required": true
+        },
+        {
+          "name": "showRatings",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -30996,10 +31006,9 @@
         "FASTING.REDESIGN.CHECK_INS_TITLE",
         "FASTING.REDESIGN.DURATION_LABEL",
         "FASTING.REDESIGN.NO_CHECK_INS",
-        "FASTING.REDESIGN.PROTOCOL_LABEL",
         "FASTING.REDESIGN.SESSION_DETAILS_TITLE",
         "FASTING.REDESIGN.SESSION_NOTE",
-        "FASTING.REDESIGN.STATUS_LABEL",
+        "FASTING.REDESIGN.SESSION_NOW",
         "FASTING.REDESIGN.WELLBEING_CHART_TITLE"
       ]
     },
@@ -38131,7 +38140,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
-        "checkIns"
+        "checkIns",
+        "timeZone"
       ],
       "outputsHandled": []
     },
@@ -38232,7 +38242,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
-        "checkIn"
+        "checkIn",
+        "showRatings"
       ],
       "outputsHandled": []
     },
@@ -45827,6 +45838,18 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiChartLegendComponent",
+      "selector": "fd-ui-chart-legend",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/chart-legend/fd-ui-chart-legend.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-check-in-chart/fasting-check-in-chart.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "items"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiCheckboxComponent",
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
@@ -47510,8 +47533,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "size",
-        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -49580,6 +49603,19 @@
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.html",
       "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.html",
+      "occurrences": 4,
       "inputsUsed": [
         "name",
         "size"
@@ -52469,12 +52505,14 @@
       "occurrences": 1,
       "inputsUsed": [
         "axisDecimalPlaces",
+        "connectNulls",
         "maxValue",
         "minValue",
         "series",
         "showArea",
         "showAxisLabels",
         "showGrid",
+        "showLegend",
         "title",
         "verticalEdgeInset",
         "xAxisLabelLayout"

@@ -1,37 +1,77 @@
-.fasting {
-    &__history-checkin-entry {
-        padding: var(--fd-space-xs) 0;
+:host {
+    display: block;
+    container-type: inline-size;
+}
 
-        &:where(:not(:last-child)) {
-            border-bottom: var(--fd-border-dashed);
-        }
-    }
+.entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--fd-space-xs) var(--fd-space-md);
+    color: var(--fd-color-text);
+    font-variant-numeric: tabular-nums;
+}
 
-    &__history-checkin-header {
+time {
+    color: var(--fd-color-text-strong);
+    font-weight: var(--fd-font-weight-semibold);
+}
+
+.ratings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fd-space-xs);
+    justify-content: space-between;
+    margin: 0;
+    color: var(--fd-color-text-muted);
+
+    div,
+    dt {
+        display: flex;
         align-items: center;
+        gap: var(--fd-space-xxs);
     }
-
-    &__history-checkin-time {
-        color: var(--fd-color-text-muted);
+    i {
+        width: var(--fd-space-xs);
+        aspect-ratio: 1;
+        border-radius: var(--fd-radius-pill);
     }
-
-    &__history-checkin-content {
-        margin-top: var(--fd-space-xxs);
-        padding-inline-start: var(--fd-space-sm);
+    dd {
+        margin: 0;
     }
-
-    &__history-checkin-summary {
-        color: var(--fd-color-text);
+    b {
+        font-size: var(--fd-text-body-sm-size);
+        color: var(--fd-color-text-strong);
     }
+}
 
-    &__history-symptom {
-        --fd-pill-bg: var(--fd-bg-category-purple);
-        --fd-pill-border: transparent;
-        --fd-pill-color: var(--fd-color-purple-300);
+.fasting__history-symptoms,
+p {
+    grid-column: 1 / -1;
+}
+
+.symptom {
+    --fd-pill-bg: var(--fd-bg-category-purple);
+    --fd-pill-border: transparent;
+    --fd-pill-color: color-mix(in srgb, var(--fd-color-purple-500) 45%, var(--fd-color-text-strong));
+}
+
+p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@container (width < 550px) {
+    .entry {
+        grid-template-columns: minmax(0, 1fr);
     }
+}
 
-    &__history-notes {
-        margin: var(--fd-space-xxs) 0 0;
-        color: var(--fd-color-text-muted);
+@container (width < 370px) {
+    .ratings div {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
     }
 }

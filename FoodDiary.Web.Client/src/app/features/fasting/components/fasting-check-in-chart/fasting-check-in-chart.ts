@@ -1,17 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiLineChartComponent, type FdUiLineChartPoint, type FdUiLineChartSeries } from 'fd-ui-kit';
+import { FdUiChartLegendComponent, FdUiLineChartComponent } from 'fd-ui-kit';
 
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import type { FastingCheckIn } from '../../../../shared/models/fasting.data';
-
-const FASTING_CHECK_IN_MIN_LEVEL = 1;
-const FASTING_CHECK_IN_MAX_LEVEL = 5;
+import {
+    FASTING_CHECK_IN_MAX_LEVEL,
+    FASTING_CHECK_IN_METRICS,
+    FASTING_CHECK_IN_MIN_LEVEL,
+    recordedFastingLevel,
+} from '../../lib/fasting-page.constants';
+import { fastingDayKey, fastingTime } from '../../lib/fasting-time';
 
 @Component({
     selector: 'fd-fasting-check-in-chart',
-    imports: [TranslatePipe, FdUiLineChartComponent],
+    imports: [TranslatePipe, FdUiLineChartComponent, FdUiChartLegendComponent],
     templateUrl: './fasting-check-in-chart.html',
     styleUrl: './fasting-check-in-chart.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,52 +25,47 @@ export class FastingCheckInChartComponent {
     private readonly localizationService = inject(LocalizationService);
 
     public readonly checkIns = input.required<readonly FastingCheckIn[]>();
+    public readonly timeZone = input<string>();
 
     protected readonly minLevel = FASTING_CHECK_IN_MIN_LEVEL;
     protected readonly maxLevel = FASTING_CHECK_IN_MAX_LEVEL;
-    protected readonly series = computed<readonly FdUiLineChartSeries[]>(() => {
+    protected readonly series = computed(() => {
         const readings = this.checkIns()
             .map(checkIn => ({ checkIn, timestamp: new Date(checkIn.checkedInAtUtc).getTime() }))
             .sort((left, right) => left.timestamp - right.timestamp);
         const first = readings[0];
         const last = readings.at(-1);
-        const plottedReadings =
-            first === undefined || last === undefined
-                ? []
-                : readings.map(({ checkIn, timestamp }) => {
-                      const timeRange = last.timestamp - first.timestamp;
-                      return {
-                          checkIn,
-                          label: this.formatAxisLabel(checkIn.checkedInAtUtc),
-                          xPosition: timeRange > 0 ? (timestamp - first.timestamp) / timeRange : undefined,
-                      };
-                  });
-        const buildPoints = (getValue: (checkIn: FastingCheckIn) => number): FdUiLineChartPoint[] =>
-            plottedReadings.map(({ checkIn, label, xPosition }) => ({ label, value: getValue(checkIn), xPosition }));
-
-        return [
-            {
-                label: this.translateService.instant('FASTING.CHECK_IN.HUNGER'),
-                color: 'var(--fd-color-orange-500)',
-                points: buildPoints(checkIn => checkIn.hungerLevel),
-            },
-            {
-                label: this.translateService.instant('FASTING.CHECK_IN.ENERGY'),
-                color: 'var(--fd-color-primary-600)',
-                points: buildPoints(checkIn => checkIn.energyLevel),
-            },
-            {
-                label: this.translateService.instant('FASTING.CHECK_IN.MOOD'),
-                color: 'var(--fd-color-purple-500)',
-                points: buildPoints(checkIn => checkIn.moodLevel),
-            },
-        ];
+        const timeZone = this.timeZone();
+        const spansDays =
+            first !== undefined &&
+            last !== undefined &&
+            fastingDayKey(new Date(first.timestamp), timeZone) !== fastingDayKey(new Date(last.timestamp), timeZone);
+        const date = spansDays
+            ? new Intl.DateTimeFormat(resolveAppLocale(this.localizationService.getCurrentLanguage()), {
+                  timeZone,
+                  day: 'numeric',
+                  month: 'short',
+              })
+            : null;
+        const start = first?.timestamp ?? 0;
+        const timeRange = (last?.timestamp ?? start) - start;
+        const plottedReadings = readings.map(({ checkIn, timestamp }) => {
+            const instant = new Date(timestamp);
+            const time = fastingTime(instant, timeZone);
+            return {
+                checkIn,
+                label: date === null ? time : `${time}\n${date.format(instant)}`,
+                xPosition: timeRange > 0 ? (timestamp - start) / timeRange : undefined,
+            };
+        });
+        return FASTING_CHECK_IN_METRICS.map(metric => ({
+            label: this.translateService.instant(metric.label),
+            color: metric.color,
+            points: plottedReadings.map(({ checkIn, label, xPosition }) => ({
+                label,
+                xPosition,
+                value: recordedFastingLevel(checkIn[metric.field]),
+            })),
+        }));
     });
-
-    private formatAxisLabel(value: string): string {
-        return new Intl.DateTimeFormat(resolveAppLocale(this.localizationService.getCurrentLanguage()), {
-            hour: '2-digit',
-            minute: '2-digit',
-        }).format(new Date(value));
-    }
 }

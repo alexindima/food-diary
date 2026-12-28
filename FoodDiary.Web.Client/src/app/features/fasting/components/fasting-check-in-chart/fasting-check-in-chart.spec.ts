@@ -20,20 +20,20 @@ const LATER_MOOD_LEVEL = 4;
 const CHECK_IN_METRIC_COUNT = 3;
 const QUARTER_POSITION = 0.25;
 
-describe('FastingCheckInChartComponent', () => {
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [FastingCheckInChartComponent],
-            providers: [
-                provideTranslateTesting(),
-                {
-                    provide: LocalizationService,
-                    useValue: { getCurrentLanguage: (): string => TestBed.inject(TranslateService).getCurrentLang() ?? 'en' },
-                },
-            ],
-        }).compileComponents();
-    });
+beforeEach(async () => {
+    await TestBed.configureTestingModule({
+        imports: [FastingCheckInChartComponent],
+        providers: [
+            provideTranslateTesting(),
+            {
+                provide: LocalizationService,
+                useValue: { getCurrentLanguage: (): string => TestBed.inject(TranslateService).getCurrentLang() ?? 'en' },
+            },
+        ],
+    }).compileComponents();
+});
 
+describe('FastingCheckInChartComponent', () => {
     it('renders empty series when there are no check-ins', () => {
         const series = lineChart(renderCheckIns([])).series();
         expect(series.map(item => item.points)).toEqual([[], [], []]);
@@ -48,6 +48,30 @@ describe('FastingCheckInChartComponent', () => {
         expect(series[0]?.points.map(point => point.value)).toEqual([EARLIER_HUNGER_LEVEL, LATER_HUNGER_LEVEL]);
         expect(series[1]?.points.map(point => point.value)).toEqual([EARLIER_ENERGY_LEVEL, LATER_ENERGY_LEVEL]);
         expect(series[2]?.points.map(point => point.value)).toEqual([EARLIER_MOOD_LEVEL, LATER_MOOD_LEVEL]);
+    });
+
+    it('adds dates only across local midnight and uses the profile time zone for both labels', async () => {
+        await firstValueFrom(TestBed.inject(TranslateService).use('en'));
+        const fixture = renderCheckIns([createCheckIn('2026-04-12T20:30:00Z'), createCheckIn('2026-04-12T21:15:00Z')]);
+        fixture.componentRef.setInput('timeZone', 'Europe/Moscow');
+        fixture.detectChanges();
+        const chart = lineChart(fixture);
+        expect(chart.series()[0]?.points.map(point => point.label)).toEqual(['23:30\nApr 12', '00:15\nApr 13']);
+
+        fixture.componentRef.setInput('timeZone', 'UTC');
+        fixture.detectChanges();
+        expect(chart.series()[0]?.points.map(point => point.label)).toEqual(['20:30', '21:15']);
+    });
+
+    it('leaves missing ratings as gaps while keeping the recorded values at that instant', () => {
+        const fixture = renderCheckIns([
+            createCheckIn('2026-04-12T11:00:00Z'),
+            { ...createCheckIn('2026-04-12T11:30:00Z'), hungerLevel: 0, moodLevel: 0 },
+            createCheckIn('2026-04-12T12:00:00Z'),
+        ]);
+        const chart = lineChart(fixture);
+        expect(chart.connectNulls()).toBe(false);
+        expect(chart.series().map(item => item.points[1]?.value)).toEqual([null, EARLIER_ENERGY_LEVEL, null]);
     });
 
     it('positions check-ins proportionally to elapsed time', () => {
@@ -81,7 +105,7 @@ describe('FastingCheckInChartComponent', () => {
         const points = host.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point');
         expect(points).toHaveLength(checkIns.length * CHECK_IN_METRIC_COUNT);
         expect(requiredItem(points, 0).title).toContain('Hunger');
-        expect(host.querySelector('.fd-ui-line-chart__legend')?.textContent).toContain('Energy');
+        expect(host.querySelector('fd-ui-chart-legend')?.textContent).toContain('Energy');
 
         await firstValueFrom(translate.use('ru'));
         fixture.detectChanges();
@@ -89,7 +113,7 @@ describe('FastingCheckInChartComponent', () => {
         const localized = host.querySelectorAll<HTMLElement>('.fd-ui-line-chart__point');
         expect(localized).toHaveLength(points.length);
         expect(requiredItem(localized, 0).title).toContain('Голод');
-        expect(host.querySelector('.fd-ui-line-chart__legend')?.textContent).toContain('Энергия');
+        expect(host.querySelector('fd-ui-chart-legend')?.textContent).toContain('Энергия');
         expect(
             lineChart(fixture)
                 .series()[0]
