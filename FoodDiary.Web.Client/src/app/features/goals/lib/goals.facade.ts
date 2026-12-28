@@ -6,6 +6,7 @@ import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast
 import { firstValueFrom, tap } from 'rxjs';
 
 import { ProfileMeasurementsService } from '../../../shared/api/profile-measurements.service';
+import { CLASSIC_MACRO_SHARES } from '../../../shared/lib/macro-goals';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
 import { type DayCalorieKey, DAYS_OF_WEEK, type GoalsResponse, type UpdateGoalsRequest } from '../../../shared/models/goals.data';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
@@ -64,7 +65,7 @@ export const MACRO_PRESETS: MacroPresetCatalog = {
     classic: {
         key: 'classic',
         labelKey: 'GOALS_PAGE.MACRO_PRESET_CLASSIC',
-        percent: { protein: 0.3, fats: 0.3, carbs: 0.4 },
+        percent: CLASSIC_MACRO_SHARES,
     },
     lowCarb: {
         key: 'lowCarb',

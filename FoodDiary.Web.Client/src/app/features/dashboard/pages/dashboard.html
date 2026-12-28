@@ -76,14 +76,6 @@
     </fd-page-header>
 
     <fd-page-body>
-        <div [hidden]="!needsInitialSetup()">
-            <fd-dashboard-setup-card
-                [weightSetupNext]="weightSetupNext()"
-                (primaryAction)="openInitialSetupAsync()"
-                (goalsAction)="openGoalsAsync()"
-            />
-        </div>
-
         <div class="dashboard__body">
             <div role="alert" [hidden]="!loadError()">
                 <p>{{ loadError() ?? '' | translate }}</p>
@@ -109,7 +101,9 @@
                         (mealCreateRequested)="onAiMealCreateRequested($event, 'quickAdd')"
                         (manualAdd)="addMealAsync()"
                     />
-                    @if (canOfferPasskey()) {
+                    @if (needsInitialSetup()) {
+                        <fd-dashboard-setup-card [step]="setupStep()" (primaryAction)="openInitialSetupAsync()" />
+                    } @else if (canOfferPasskey()) {
                         @defer (on immediate) {
                             <fd-dashboard-passkey-promotion />
                         }

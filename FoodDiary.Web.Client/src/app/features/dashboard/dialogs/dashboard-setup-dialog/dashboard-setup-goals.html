@@ -1,0 +1,79 @@
+<section class="fd-stack fd-gap-md">
+    @if (canChoose()) {
+        <fd-ui-segmented-toggle
+            appearance="soft"
+            size="sm"
+            [stackOnNarrow]="false"
+            [options]="modes"
+            [fullWidth]="true"
+            [ariaLabel]="'DASHBOARD.GUIDE.GOALS' | translate"
+            [selectedValue]="form.mode()"
+            (selectedValueChange)="form.choose($event)"
+        />
+    }
+    @if (explanation(); as hint) {
+        <p class="fd-ui-body-sm fd-ui-text-muted">{{ hint | translate }}</p>
+    }
+    <div class="estimate fd-row fd-align-center fd-justify-between fd-gap-sm">
+        @if (manual()) {
+            <fd-ui-input
+                id="setup-calories"
+                type="number"
+                inputMode="numeric"
+                [localizedNumber]="true"
+                [formField]="form.fields.customCalories"
+                [label]="'USER_MANAGE.DAILY_CALORIES' | translate"
+                [suffixText]="'MEAL_RING.UNIT' | translate"
+            />
+        } @else {
+            <div class="fd-stack fd-gap-xxs">
+                <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.MAINTAIN' | translate }}</p>
+                <div class="fd-row fd-wrap fd-align-baseline fd-gap-xs">
+                    <strong class="fd-ui-metric-hero">{{ form.calories() | localizedNumber: language() }}</strong>
+                    <span class="fd-ui-body-sm">{{ 'DASHBOARD.GUIDE.KCAL_DAY' | translate }}</span>
+                </div>
+            </div>
+        }
+        <div class="estimate__ring" aria-hidden="true" [style.--protein]="proteinEnd" [style.--fat]="fatEnd">
+            <span class="fd-ui-body-sm">{{ 'DASHBOARD.GUIDE.MACROS' | translate }}</span>
+        </div>
+    </div>
+    <div class="fd-stack fd-gap-sm" aria-live="polite">
+        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xxs">
+            <h3 class="fd-ui-card-title">{{ 'DASHBOARD.GUIDE.DAILY_MACROS' | translate }}</h3>
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'GOALS_PAGE.MACRO_PRESET_CLASSIC' | translate }}</span>
+        </div>
+        <div class="macros fd-grid fd-gap-xs">
+            @for (item of rows(); track item.color) {
+                <div class="macros__item fd-stack fd-gap-xxs" [attr.data-macro]="item.color">
+                    <span class="fd-row fd-align-center fd-gap-xxs fd-ui-body-sm">
+                        <fd-ui-icon size="sm" aria-hidden="true" [name]="item.icon" />
+                        {{ item.key | translate }}
+                    </span>
+                    <strong
+                        >{{ item.grams === undefined ? '—' : (item.grams | localizedNumber: language() : 0 : 2) }}
+                        {{ 'GENERAL.UNITS.G' | translate }}</strong
+                    >
+                </div>
+            }
+        </div>
+    </div>
+    <details class="fd-ui-body-sm">
+        <summary>{{ 'DASHBOARD.GUIDE.HOW' | translate }}</summary>
+        <p class="fd-ui-text-muted">
+            @if (!manual()) {
+                {{
+                    'DASHBOARD.GUIDE.FORMULA'
+                        | translate
+                            : {
+                                  bmr: form.estimate()?.bmr | localizedNumber: language(),
+                                  factor: form.estimate()?.multiplier | localizedNumber: language() : 0 : 3,
+                                  target: form.calories() | localizedNumber: language(),
+                              }
+                }}
+            }
+            {{ 'DASHBOARD.GUIDE.SPLIT' | translate }}
+        </p>
+    </details>
+    <p class="fd-ui-caption fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.PRESERVE' | translate }}</p>
+</section>

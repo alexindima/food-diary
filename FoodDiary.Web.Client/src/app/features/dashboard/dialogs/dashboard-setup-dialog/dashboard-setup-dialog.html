@@ -1,0 +1,112 @@
+<fd-ui-dialog size="md" [title]="'DASHBOARD.GUIDE.TITLE' | translate" [disableClose]="save.busy()">
+    <form
+        #setupForm
+        class="guide fd-stack fd-gap-md"
+        method="post"
+        [formRoot]="fields"
+        [attr.inert]="save.busy() ? '' : null"
+        (submit)="advanceAsync($event)"
+    >
+        <ol #heading class="guide__steps fd-row fd-align-center" tabindex="-1" [attr.aria-label]="'DASHBOARD.GUIDE.TITLE' | translate">
+            @for (item of steps(); track item.number) {
+                <li
+                    class="fd-row fd-align-center fd-gap-xxs fd-ui-body-sm"
+                    [attr.aria-current]="item.current ? 'step' : null"
+                    [class.guide__done]="item.done"
+                >
+                    <span aria-hidden="true">{{ item.done ? '✓' : item.number }}</span>{{ item.key | translate }}
+                </li>
+            }
+        </ol>
+        @let current = step();
+        @switch (current) {
+            @case (1) {
+                <div class="fd-stack fd-gap-xxs">
+                    <h3 class="fd-ui-card-title">{{ 'DASHBOARD.GUIDE.PARAMETERS' | translate }}</h3>
+                    <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.PROFILE_HINT' | translate }}</p>
+                </div>
+                <div class="guide__profile fd-grid fd-gap-md">
+                    <fd-ui-date-input
+                        id="setup-birth"
+                        manualInputFormat="localized"
+                        [allowManualInput]="true"
+                        [allowYearSelection]="true"
+                        [latestDate]="form.draft.day"
+                        [formField]="fields.birthDate"
+                        [invalidDateLabel]="'USER_MANAGE.BIRTH_DATE_INVALID' | translate"
+                        [label]="'USER_MANAGE.BIRTH_DATE' | translate"
+                        (manualInputInvalidChange)="form.invalidDate.set($event)"
+                    />
+                    <fd-ui-select
+                        id="setup-gender"
+                        [formField]="fields.gender"
+                        [options]="genders()"
+                        [label]="'USER_MANAGE.GENDER' | translate"
+                    />
+                    <fd-ui-input
+                        id="setup-height"
+                        type="number"
+                        [localizedNumber]="true"
+                        [formField]="fields.heightCm"
+                        [suffixText]="form.units.lengthUnitKey() | translate"
+                        [label]="'USER_MANAGE.HEIGHT' | translate"
+                    />
+                    <fd-ui-select
+                        id="setup-activity"
+                        [formField]="fields.activityLevel"
+                        [options]="activities()"
+                        [label]="'USER_MANAGE.ACTIVITY_LEVEL' | translate"
+                    />
+                </div>
+            }
+            @case (2) {
+                <div class="fd-stack fd-gap-xxs">
+                    <h3 class="fd-ui-card-title">{{ 'DASHBOARD.GUIDE.CURRENT_WEIGHT' | translate }}</h3>
+                    <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.WEIGHT_HINT' | translate }}</p>
+                </div>
+                <div class="guide__weight fd-row fd-align-start fd-gap-sm">
+                    <fd-ui-button
+                        icon="remove"
+                        variant="secondary"
+                        fill="outline"
+                        [ariaLabel]="'WEIGHT_TREND_CARD.LESS' | translate"
+                        (click)="form.adjustWeight(-1)"
+                    />
+                    <fd-ui-input
+                        id="setup-weight"
+                        type="number"
+                        [localizedNumber]="true"
+                        [formField]="fields.weightKg"
+                        [label]="'DASHBOARD.GUIDE.WEIGHT' | translate"
+                        [suffixText]="form.units.weightUnitKey() | translate"
+                    />
+                    <fd-ui-button
+                        icon="add"
+                        variant="secondary"
+                        fill="outline"
+                        [ariaLabel]="'WEIGHT_TREND_CARD.MORE' | translate"
+                        (click)="form.adjustWeight(1)"
+                    />
+                </div>
+                <p class="guide__note fd-ui-body-sm fd-ui-text-muted">{{ weightNote() | translate }}</p>
+            }
+            @case (3) {
+                <fd-dashboard-setup-goals />
+            }
+            @default never;
+        }
+    </form>
+    <div fdUiDialogFooter class="guide__actions fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button
+            variant="secondary"
+            fill="text"
+            [hidden]="form.locked()"
+            [disabled]="save.busy()"
+            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+            (click)="secondary()"
+        >
+            {{ leftKey() | translate }}
+        </fd-ui-button>
+        <fd-ui-button [loading]="save.busy()" (click)="setupForm.requestSubmit()">{{ primaryKey() | translate }}</fd-ui-button>
+    </div>
+</fd-ui-dialog>

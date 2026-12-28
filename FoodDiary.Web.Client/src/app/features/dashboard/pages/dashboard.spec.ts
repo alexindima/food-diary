@@ -501,36 +501,33 @@ describe('Dashboard passkey offer placement', () => {
 
 describe('Dashboard initial setup card', () => {
     it('offers profile setup and hides after an account-persisted dismissal', async () => {
-        const { fixture, host, child, navigation, user } = await setupAsync();
+        const { fixture, host, child, setup, user } = await setupAsync();
         user.set(setupUser());
         fixture.detectChanges();
-        expect(child('fd-dashboard-setup-card').properties['weightSetupNext']).toBe(false);
+        expect(host.querySelector('fd-dashboard-quick-add + fd-dashboard-setup-card + .dashboard__grid')).toBeInstanceOf(HTMLElement);
+        expect(child('fd-dashboard-setup-card').properties['step']).toBe(1);
         child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
-        expect(navigation.navigateToProfileAsync).toHaveBeenCalledOnce();
-        child('fd-dashboard-setup-card').triggerEventHandler('goalsAction');
-        expect(navigation.navigateToGoalsAsync).toHaveBeenCalledOnce();
+        expect(setup.openAsync).toHaveBeenCalledWith(1, expect.any(String), null);
         user.set({ ...setupUser(), dashboardLayout: { setupHintDismissed: true } });
         fixture.detectChanges();
-        expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
+        expect(host.querySelector('fd-dashboard-setup-card')).toBeNull();
     });
 
     it('offers weight only after activity is set and waits for a recorded measurement', async () => {
-        const { fixture, host, child, navigation, user, facade } = await setupAsync();
+        const { fixture, host, child, setup, user, facade } = await setupAsync();
         const profile = { ...setupUser(), birthDate: calendarDate('1990-01-01'), heightCm: 180, gender: 'M', weightKg: 68 };
         user.set(profile);
         fixture.detectChanges();
-        expect(child('fd-dashboard-setup-card').properties['weightSetupNext']).toBe(false);
-        child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
-        expect(navigation.navigateToProfileAsync).toHaveBeenCalledOnce();
+        expect(child('fd-dashboard-setup-card').properties['step']).toBe(1);
 
         user.set({ ...profile, activityLevel: 'MODERATE' });
         fixture.detectChanges();
-        expect(child('fd-dashboard-setup-card').properties['weightSetupNext']).toBe(true);
+        expect(child('fd-dashboard-setup-card').properties['step']).toBe(2);
         child('fd-dashboard-setup-card').triggerEventHandler('primaryAction');
-        expect(navigation.navigateToWeightHistoryAsync).toHaveBeenCalledOnce();
+        expect(setup.openAsync).toHaveBeenCalledWith(2, expect.any(String), null);
         facade.latestWeight.set(profile.weightKg);
         fixture.detectChanges();
-        expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
+        expect(host.querySelector('fd-dashboard-setup-card')).toBeNull();
     });
 
     it('does not show setup while loading, viewing history, or editing layout', async () => {
@@ -538,15 +535,15 @@ describe('Dashboard initial setup card', () => {
         user.set(setupUser());
         facade.hasSnapshot.set(false);
         fixture.detectChanges();
-        expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
+        expect(host.querySelector('fd-dashboard-setup-card')).toBeNull();
         facade.hasSnapshot.set(true);
         facade.isTodaySelected.set(false);
         fixture.detectChanges();
-        expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
+        expect(host.querySelector('fd-dashboard-setup-card')).toBeNull();
         facade.isTodaySelected.set(true);
         layout.isEditingLayout.set(true);
         fixture.detectChanges();
-        expect(host.querySelector('fd-dashboard-setup-card')?.parentElement?.hasAttribute('hidden')).toBe(true);
+        expect(host.querySelector('fd-dashboard-setup-card')).toBeNull();
     });
 });
 
@@ -566,6 +563,7 @@ function setupUser(): User {
 }
 
 class DashboardTestState {
+    public readonly setup = { isSaving: signal(false), resumeStep: signal<number | null>(null), openAsync: vi.fn() };
     public readonly passkeyCandidate = signal<object | null>(null);
     public readonly activeTour = signal<object | null>(null);
     public readonly user = signal<User | null>(null);
@@ -574,9 +572,11 @@ class DashboardTestState {
         isTodaySelected: signal(true),
         snapshot: signal<{
             dailyGoal: number;
+            weight?: { latest: null };
             meals: { total: number; items?: Meal[] };
         } | null>({
             dailyGoal: 2000,
+            weight: { latest: null },
             meals: { total: 0 },
         }),
         isLoading: signal(false),
@@ -655,7 +655,7 @@ class DashboardTestState {
 }
 
 async function setupAsync(fasting = false, initiallyLoading = false, options?: { renderTdee?: boolean }): Promise<DashboardTestContext> {
-    const { facade, layout, viewport, navigation, unsaved, user, passkeyCandidate, activeTour } = new DashboardTestState();
+    const { facade, layout, viewport, navigation, unsaved, user, passkeyCandidate, activeTour, setup } = new DashboardTestState();
     const dialog = { open: vi.fn() };
     facade.isLoading.set(initiallyLoading);
     facade.hasSnapshot.set(!initiallyLoading);
@@ -689,7 +689,7 @@ async function setupAsync(fasting = false, initiallyLoading = false, options?: {
                     { provide: UserFacade, useValue: { user, getInfoSilently: vi.fn().mockReturnValue(of(null)) } },
                     { provide: DashboardFacade, useValue: facade },
                     { provide: DashboardLayoutService, useValue: layout },
-                    { provide: DashboardSetupFacade, useValue: { isSaving: signal(false) } },
+                    { provide: DashboardSetupFacade, useValue: setup },
                     {
                         provide: AiMealCreateFacade,
                         useValue: { isSaving: signal(false), clearToken: signal(0), createFromAiResult: vi.fn(() => of(null)) },
@@ -707,7 +707,22 @@ async function setupAsync(fasting = false, initiallyLoading = false, options?: {
         expect(element, `Missing rendered child ${selector}`).not.toBeNull();
         return element;
     };
-    return { fixture, facade, layout, viewport, navigation, unsaved, host, child, router, user, dialog, passkeyCandidate, activeTour };
+    return {
+        fixture,
+        facade,
+        layout,
+        viewport,
+        navigation,
+        unsaved,
+        host,
+        child,
+        router,
+        user,
+        dialog,
+        passkeyCandidate,
+        activeTour,
+        setup,
+    };
 }
 
 function activeFast(): FastingSession {
@@ -742,6 +757,7 @@ function activeFast(): FastingSession {
 }
 
 type DashboardTestContext = {
+    setup: DashboardTestState['setup'];
     passkeyCandidate: DashboardTestState['passkeyCandidate'];
     activeTour: DashboardTestState['activeTour'];
     dialog: { open: ReturnType<typeof vi.fn> };

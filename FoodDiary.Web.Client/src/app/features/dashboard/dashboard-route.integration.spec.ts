@@ -579,11 +579,15 @@ describe('Dashboard setup and layout write ownership', () => {
         const layoutRequest = new Subject<User | null>();
         updateLayout.mockReturnValueOnce(dismissRequest).mockReturnValueOnce(layoutRequest);
         const dashboard = element(harness, '.dashboard');
+        const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
         const setupCard = element(harness, 'fd-dashboard-setup-card');
         const dismiss = button(setupCard, 'DASHBOARD.INITIAL_SETUP.DISMISS');
         const edit = button(dashboard, EDIT_ACTION);
-        expect(setupCard.closest('[hidden]')).toBeNull();
-        expect(button(setupCard, 'DASHBOARD.INITIAL_SETUP.PROFILE').disabled).toBe(false);
+        expect(dashboard.querySelector('fd-dashboard-setup-card')).toBeInstanceOf(HTMLElement);
+        const start = setupCard.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+        expect(start).toBeInstanceOf(HTMLButtonElement);
+        expect(start?.textContent).toContain('DASHBOARD.INITIAL_SETUP.START');
+        expect(start?.disabled).toBe(false);
 
         dismiss.click();
         redraw(harness);
@@ -594,23 +598,24 @@ describe('Dashboard setup and layout write ownership', () => {
         expect(edit.getAttribute('aria-pressed')).toBe('false');
         expect(edit.disabled).toBe(true);
         expect(dismiss.disabled).toBe(true);
-        expect(setupCard.closest('[hidden]')).toBeNull();
+        expect(start?.disabled).toBe(true);
+        expect(dashboard.querySelector('fd-dashboard-setup-card')).toBeInstanceOf(HTMLElement);
         expect(updateLayout).toHaveBeenCalledOnce();
 
         dismissRequest.next(null);
         dismissRequest.complete();
         await vi.waitFor(() => {
             redraw(harness);
-            expect(setupCard.querySelector('[role="alert"]')?.textContent).toContain('DASHBOARD.INITIAL_SETUP.SAVE_ERROR');
+            expect(error).toHaveBeenCalledWith('DASHBOARD.INITIAL_SETUP.SAVE_ERROR');
         });
         expect(edit.disabled).toBe(false);
         expect(dismiss.disabled).toBe(false);
 
         hideHydration(harness);
-        expect(setupCard.closest('[hidden]')).not.toBeNull();
+        expect(dashboard.querySelector('fd-dashboard-setup-card')).toBeNull();
         button(dashboard, 'DASHBOARD.SETTINGS.SAVE').click();
         redraw(harness);
-        expect(setupCard.closest('[hidden]')).not.toBeNull();
+        expect(dashboard.querySelector('fd-dashboard-setup-card')).toBeNull();
         expect(updateLayout).toHaveBeenCalledTimes(2);
         expect(updateLayout).toHaveBeenLastCalledWith(HIDDEN_HYDRATION);
 
@@ -618,7 +623,7 @@ describe('Dashboard setup and layout write ownership', () => {
         layoutRequest.complete();
         await vi.waitFor(() => {
             redraw(harness);
-            expect(setupCard.closest('[hidden]')).toBeNull();
+            expect(dashboard.querySelector('fd-dashboard-setup-card')).toBeInstanceOf(HTMLElement);
             expect(edit.disabled).toBe(false);
         });
     });

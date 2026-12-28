@@ -18,6 +18,7 @@ import { FdUiIconComponent } from 'fd-ui-kit';
 
 import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
+import { cycleBreak } from '../../../../shared/lib/fasting-phase';
 import { fastingDayDistance, fastingMinute } from '../../../../shared/lib/fasting-time';
 import { buildFastingCycle, buildFastingTimeline } from '../../../../shared/lib/fasting-timeline';
 import { formatFastingDuration } from '../../../../shared/lib/fasting-timer-card-state';
@@ -56,8 +57,14 @@ export class DashboardFastingCardComponent {
         this.sessionId();
         return 'overview';
     });
+    private readonly pause = computed(() => {
+        const session = this.session();
+        return session === null ? null : cycleBreak(session, this.now());
+    });
+    private readonly isPaused = computed(() => this.pause() !== null);
     protected readonly showElapsed = linkedSignal(() => {
         this.sessionId();
+        this.isPaused();
         return false;
     });
     private readonly currentMinute = computed(() => Math.floor(this.now().getTime() / MS_PER_MINUTE));
@@ -67,7 +74,21 @@ export class DashboardFastingCardComponent {
         const start = session !== null ? Date.parse(session.startedAtUtc) : Number.NaN;
         const end = session === null || session.endedAtUtc === null ? this.now().getTime() : Date.parse(session.endedAtUtc);
         const elapsed = Number.isFinite(end - start) ? Math.max(0, end - start) : 0;
-        return buildFastingTimeline(session, elapsed);
+        const timeline = buildFastingTimeline(session, elapsed);
+        const pause = this.pause();
+        if (pause === null) {
+            return timeline;
+        }
+        return {
+            ...timeline,
+            eating: false,
+            durationHours: pause.hours,
+            elapsedMs: pause.elapsedMs,
+            remainingMs: pause.remainingMs,
+            start: pause.start,
+            end: pause.end,
+            position: pause.progress,
+        };
     });
     private readonly cycleDays = computed(() => buildFastingCycle(this.session()));
     protected readonly protocol = computed(() => {
@@ -89,12 +110,18 @@ export class DashboardFastingCardComponent {
         const label = this.translate.instant('DASHBOARD.FASTING_CARD.CYCLE_DAY', { day, total: days.length });
         return `${fast}:${days.length - fast} · ${label}`;
     });
-    protected readonly phaseIcon = computed(() => (this.timeline().eating ? 'restaurant' : 'bedtime'));
+    protected readonly phaseIcon = computed(() => (this.isPaused() ? 'schedule' : this.timeline().eating ? 'restaurant' : 'bedtime'));
+    protected readonly phaseTitle = computed(() =>
+        this.isPaused() ? 'FASTING.PHASES.BREAK' : this.timeline().eating ? 'FASTING.EATING_WINDOW' : 'FASTING.TITLE',
+    );
     protected readonly over = computed(() => this.timeline().remainingMs < 0);
     protected readonly showFastingLink = computed(() => this.over() && !this.showElapsed() && this.session()?.endedAtUtc === null);
     protected readonly timerLabel = computed(() => {
         if (this.showElapsed()) {
             return 'DASHBOARD.FASTING_CARD.ELAPSED';
+        }
+        if (this.isPaused()) {
+            return this.timeline().remainingMs === 0 ? 'FASTING.PHASES.DAY_READY' : 'FASTING.PHASES.NEXT_DAY';
         }
         if (this.over()) {
             return 'DASHBOARD.FASTING_CARD.OVER';

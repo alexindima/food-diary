@@ -5,7 +5,14 @@ import type { GoalsResponse, UpdateGoalsRequest } from '../../../shared/models/g
 
 export type ProfileGoalUpdate = Pick<
     UpdateGoalsRequest,
-    'expectedRevision' | 'desiredWeightKg' | 'desiredWaistCm' | 'dailyCalorieTarget' | 'waterGoal'
+    | 'expectedRevision'
+    | 'desiredWeightKg'
+    | 'desiredWaistCm'
+    | 'dailyCalorieTarget'
+    | 'proteinTarget'
+    | 'fatTarget'
+    | 'carbTarget'
+    | 'waterGoal'
 >;
 
 export type ProfileGoalActions = {

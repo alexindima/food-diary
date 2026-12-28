@@ -1,3 +1,4 @@
+import { gramsForShare, MACRO_CALORIES_PER_GRAM } from '../../../../shared/lib/macro-goals';
 import {
     CARB_CALORIES_PER_GRAM,
     FAT_CALORIES_PER_GRAM,
@@ -36,19 +37,6 @@ export type GoalsMacroDraft = {
     accent: string;
     icon: string;
 };
-
-const MACRO_CALORIES_PER_GRAM: Record<MacroKey, number> = {
-    protein: PROTEIN_CALORIES_PER_GRAM,
-    fats: FAT_CALORIES_PER_GRAM,
-    carbs: CARB_CALORIES_PER_GRAM,
-    fiber: 0,
-};
-
-// A whole-gram preset can overshoot its own calorie target (e.g. 67 g of fat at 2,000 kcal).
-// Only round newly calculated grams, never the user's stored quantities.
-export function gramsForShare(key: Exclude<MacroKey, 'fiber'>, share: number, calories: number): number {
-    return Number(((calories * share) / MACRO_CALORIES_PER_GRAM[key]).toFixed(2));
-}
 
 export function rescaleMacros(source: GoalsDraft, calories: number): GoalsDraft['macros'] {
     const scaled = (key: Exclude<MacroKey, 'fiber'>): number =>

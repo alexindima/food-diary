@@ -62,7 +62,6 @@
     &__empty {
         grid-row: 2/-1;
         overflow-y: auto;
-        overscroll-behavior: contain;
     }
     &__loading,
     &__empty {

@@ -157,7 +157,7 @@ export class DashboardComponent {
             weightKg: this.facade.latestWeight(),
         }).nextStep;
     });
-    protected readonly weightSetupNext = computed(() => this.nextSetupStep()?.target === 'weight');
+    protected readonly setupStep = computed(() => this.setup.resumeStep() ?? (this.nextSetupStep()?.target === 'weight' ? 2 : 1));
     protected readonly needsInitialSetup = computed(() => {
         return (
             this.userFacade.user() !== null &&
@@ -165,7 +165,7 @@ export class DashboardComponent {
             this.facade.isTodaySelected() &&
             !this.layout.isEditingLayout() &&
             this.userFacade.user()?.dashboardLayout?.setupHintDismissed !== true &&
-            this.nextSetupStep() !== undefined
+            (this.nextSetupStep() !== undefined || this.setup.resumeStep() !== null)
         );
     });
     private readonly languageChange = toSignal(this.translateService.onLangChange);
@@ -477,10 +477,8 @@ export class DashboardComponent {
     }
 
     protected async openInitialSetupAsync(): Promise<void> {
-        if (this.weightSetupNext()) {
-            await this.openWeightHistoryAsync();
-        } else {
-            await this.openProfileAsync();
+        if (this.needsInitialSetup()) {
+            await this.setup.openAsync(this.setupStep(), formatDateInputValue(this.selectedDate()), this.snapshot()?.weight.latest ?? null);
         }
     }
 

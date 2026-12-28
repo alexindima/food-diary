@@ -241,13 +241,14 @@ export const CompactTextActions: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Below 768px the manual action paints a 28px surface while the native button keeps a 44px target.',
+                story: 'Below 768px primary and secondary actions have 32px and 28px surfaces. Both keep a 44px touch target.',
             },
         },
     },
     render: () => ({
         template: `
             <div style="display: flex; align-items: center; gap: var(--fd-space-xs); --fd-button-font-size: var(--fd-text-caption-size);">
+                <fd-ui-button variant="primary" appearance="compact-action">Set up diary</fd-ui-button>
                 <fd-ui-button variant="secondary" appearance="compact-action" icon="add">Manually</fd-ui-button>
                 <fd-ui-button variant="secondary" fill="text" size="sm" icon="history" ariaLabel="Recognition history" />
             </div>

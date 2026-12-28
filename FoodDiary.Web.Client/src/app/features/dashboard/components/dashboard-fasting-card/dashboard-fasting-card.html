@@ -26,7 +26,7 @@
                     [class.dashboard-fasting-card__cycle]="current?.planType === 'Cyclic'"
                 >
                     <fd-ui-icon [name]="phaseIcon()" />
-                    {{ (phase.eating ? 'FASTING.EATING_WINDOW' : 'FASTING.TITLE') | translate }}
+                    {{ phaseTitle() | translate }}
                     <span class="dashboard-fasting-card__protocol">{{ protocol() }}</span>
                 </h3>
                 <button #planButton type="button" class="dashboard-fasting-card__plan" [disabled]="!current" (click)="panel.set('plan')">

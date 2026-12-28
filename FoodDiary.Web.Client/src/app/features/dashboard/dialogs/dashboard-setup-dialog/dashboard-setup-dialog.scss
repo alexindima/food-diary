@@ -1,0 +1,106 @@
+@use 'variables' as variables;
+
+.guide p,
+.guide h3 {
+    margin: 0;
+}
+
+.guide__steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: var(--fd-color-text-muted);
+
+    &:focus {
+        outline: none;
+    }
+
+    li {
+        font-weight: var(--fd-text-section-title-weight);
+    }
+
+    li + li {
+        flex: 1;
+
+        &::before {
+            content: '';
+            border-block-start: var(--fd-border-muted);
+            flex: 1;
+            margin-inline: var(--fd-space-sm);
+        }
+    }
+
+    span {
+        display: grid;
+        place-items: center;
+        width: var(--fd-space-xl);
+        aspect-ratio: 1;
+        border-radius: var(--fd-radius-pill);
+        background: var(--fd-bg-muted-tint-strong);
+    }
+
+    [aria-current] {
+        color: var(--fd-color-primary);
+
+        span {
+            color: var(--fd-color-white);
+            background: var(--fd-color-primary);
+        }
+    }
+
+    .guide__done span {
+        color: var(--fd-color-white);
+        background: var(--fd-color-teal-700);
+    }
+}
+
+.guide__profile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block-start: var(--fd-space-xs);
+}
+
+.guide__weight {
+    width: min(100%, 21rem);
+    align-self: center;
+    margin-block: var(--fd-space-md);
+
+    fd-ui-input {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.guide__note {
+    text-align: center;
+}
+
+@media #{variables.$media-compact} {
+    .guide__profile {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .guide__steps {
+        li {
+            font-size: var(--fd-text-body-xs-size);
+        }
+
+        li + li::before {
+            margin-inline: var(--fd-space-xxs);
+        }
+
+        span {
+            width: var(--fd-space-xl);
+        }
+    }
+
+    .guide__actions {
+        --fd-button-padding-x: var(--fd-space-sm);
+        --fd-button-font-size: var(--fd-text-body-sm-size);
+    }
+}
+
+@media #{variables.$media-sm} {
+    .guide__steps span {
+        width: calc(var(--fd-size-control-touch) / 2);
+    }
+}

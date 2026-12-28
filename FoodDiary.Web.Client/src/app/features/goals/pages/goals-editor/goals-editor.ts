@@ -7,6 +7,7 @@ import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast
 
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../../services/unsaved-changes.service';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
+import { gramsForShare } from '../../../../shared/lib/macro-goals';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import { requiredAt } from '../../../../shared/lib/required-at';
 import { type DayCalorieKey, DAYS_OF_WEEK, type UpdateGoalsRequest } from '../../../../shared/models/goals.data';
@@ -23,7 +24,6 @@ import {
     type GoalNumberKey,
     type GoalsDraft,
     type GoalsMacroDraft,
-    gramsForShare,
     isGoalNumberValid,
     macroEnergy,
     macrosForDay,

@@ -1,0 +1,121 @@
+@use 'variables' as variables;
+
+p,
+h3 {
+    margin: 0;
+}
+
+.estimate {
+    background: color-mix(in srgb, var(--fd-color-primary) 6%, var(--fd-bg-surface-raised));
+    border-radius: var(--fd-radius-lg);
+    padding: var(--fd-space-md);
+
+    fd-ui-input {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+// This non-interactive key is smaller than the UI kit pie chart's 148px visual.
+.estimate__ring {
+    width: 4.75rem;
+    flex-shrink: 0;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: var(--fd-radius-pill);
+    background: conic-gradient(
+        var(--fd-color-nutrition-plot-proteins) calc(var(--protein) * 1turn),
+        var(--fd-color-nutrition-plot-fats) 0 calc(var(--fat) * 1turn),
+        var(--fd-color-nutrition-plot-carbs) 0
+    );
+
+    span {
+        width: 76%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        background: var(--fd-bg-surface-raised);
+        border-radius: inherit;
+        font-weight: var(--fd-text-section-title-weight);
+    }
+}
+
+.macros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.macros__item {
+    border-radius: var(--fd-radius-md);
+    background: color-mix(in srgb, var(--tone) 9%, var(--fd-bg-surface-raised));
+    padding: var(--fd-space-sm);
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+
+    &[data-macro='proteins'] {
+        --tone: var(--fd-color-nutrition-plot-proteins);
+    }
+
+    &[data-macro='fats'] {
+        --tone: var(--fd-color-nutrition-plot-fats);
+    }
+
+    &[data-macro='carbs'] {
+        --tone: var(--fd-color-nutrition-plot-carbs);
+    }
+
+    fd-ui-icon {
+        color: var(--tone);
+    }
+}
+
+details {
+    summary {
+        color: var(--fd-color-primary);
+        cursor: pointer;
+    }
+
+    p {
+        margin-block-start: var(--fd-space-xs);
+    }
+}
+
+@media #{variables.$media-mobile} {
+    .estimate {
+        padding: var(--fd-space-sm);
+    }
+
+    .estimate__ring {
+        width: 3.75rem;
+    }
+
+    .macros__item {
+        padding: var(--fd-space-xs) var(--fd-space-xxs);
+        font-size: var(--fd-text-body-sm-size);
+
+        span {
+            font-size: var(--fd-text-body-xs-size);
+        }
+    }
+}
+
+@media #{variables.$media-sm} {
+    .macros__item fd-ui-icon {
+        display: none;
+    }
+}
+
+@media #{variables.$media-xs} {
+    .estimate__ring {
+        display: none;
+    }
+
+    .estimate .fd-ui-metric-hero {
+        font-size: var(--fd-text-metric-lg-size);
+        line-height: var(--fd-text-metric-lg-line-height);
+    }
+
+    .macros__item {
+        padding-block: var(--fd-space-xxs);
+    }
+}

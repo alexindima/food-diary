@@ -1,30 +1,41 @@
-<fd-ui-card appearance="info" density="compact" role="region" [attr.aria-label]="'DASHBOARD.INITIAL_SETUP.TITLE' | translate">
-    <div class="fd-stack fd-gap-xxs">
-        <div class="dashboard-setup-card__header fd-row fd-align-center fd-gap-xs">
+<fd-ui-card appearance="info" density="compact" role="region" [attr.aria-label]="titleKey() | translate">
+    <svg class="dashboard-setup-card__hills" aria-hidden="true" focusable="false" viewBox="0 0 500 175" preserveAspectRatio="none">
+        <path fill="var(--fd-color-primary-300)" opacity=".24" d="M0 175 107 138 169 143 263 88 305 110 366 74 404 92 466 54 500 73V175Z" />
+        <path fill="var(--fd-color-primary-400)" opacity=".23" d="M68 175 212 143 301 135 410 118 500 84V175Z" />
+        <path fill="var(--fd-color-primary-400)" opacity=".44" d="M125 175 239 154 384 131 500 104V175Z" />
+        <path fill="var(--fd-color-primary-500)" opacity=".84" d="M220 175 366 150 500 121V175Z" />
+        <path fill="var(--fd-color-teal-500)" opacity=".9" d="M342 175 500 141V175Z" />
+    </svg>
+    <div class="dashboard-setup-card__copy fd-stack">
+        <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
+        <p class="fd-ui-body-sm fd-ui-text-muted">{{ hintKey() | translate }}</p>
+        <div class="dashboard-setup-card__actions fd-row fd-align-center fd-wrap fd-gap-xs">
             <fd-ui-button
-                class="dashboard-setup-card__dismiss"
-                variant="secondary"
-                fill="text"
-                appearance="plain-icon"
-                size="sm"
-                icon="close"
-                [ariaLabel]="'DASHBOARD.INITIAL_SETUP.DISMISS' | translate"
-                [loading]="facade.isSaving()"
-                (click)="facade.dismissAsync()"
-            />
-            <h2 class="dashboard-setup-card__title fd-ui-card-title">{{ 'DASHBOARD.INITIAL_SETUP.TITLE' | translate }}</h2>
+                appearance="compact-action"
+                ariaHasPopup="dialog"
+                [disabled]="facade.isSaving()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="primaryAction.emit()"
+            >
+                <span>{{ actionKey() | translate }}</span>
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </fd-ui-button>
+            @if (step() > 1) {
+                <span class="fd-ui-caption fd-ui-text-muted">{{
+                    'DASHBOARD.INITIAL_SETUP.PROGRESS' | translate: { count: step() - 1 }
+                }}</span>
+            }
         </div>
-        <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.INITIAL_SETUP.HINT' | translate }}</p>
     </div>
-    <div class="dashboard-setup-card__actions fd-row fd-wrap fd-gap-xs">
-        <fd-ui-button variant="secondary" fill="outline" size="sm" (click)="primaryAction.emit()">
-            {{ primaryActionKey() | translate }}
-        </fd-ui-button>
-        <fd-ui-button variant="secondary" fill="text" size="sm" (click)="goalsAction.emit()">
-            {{ 'DASHBOARD.INITIAL_SETUP.GOALS' | translate }}
-        </fd-ui-button>
-    </div>
-    @if (facade.saveFailed()) {
-        <p class="dashboard-setup-card__error fd-ui-body-sm" role="alert">{{ 'DASHBOARD.INITIAL_SETUP.SAVE_ERROR' | translate }}</p>
-    }
+    <fd-ui-button
+        class="dashboard-setup-card__dismiss"
+        variant="secondary"
+        fill="text"
+        appearance="plain-icon"
+        size="sm"
+        icon="close"
+        [ariaLabel]="'DASHBOARD.INITIAL_SETUP.DISMISS' | translate"
+        [loading]="facade.isSaving()"
+        (click)="facade.dismissAsync()"
+    />
 </fd-ui-card>

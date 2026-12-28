@@ -44,6 +44,7 @@
     --btn-fg-disabled: var(--fd-button-text-disabled);
     appearance: none;
     --btn-fill: var(--btn-bg);
+    --btn-compact-height: var(--fd-size-control-xxs);
     background: var(--btn-fill);
     border: var(--fd-button-border-width) var(--fd-button-border-style) var(--btn-border);
     border-radius: var(--fd-button-border-radius);
@@ -167,6 +168,7 @@
 }
 
 .fd-ui-button--primary.fd-ui-button--solid {
+    --btn-compact-height: var(--fd-size-control-sm);
     --btn-bg: linear-gradient(135deg, var(--fd-color-primary-700), var(--fd-color-primary-800));
     --btn-bg-hover: linear-gradient(135deg, var(--fd-color-primary-800), var(--fd-color-primary-900));
     --btn-bg-active: linear-gradient(135deg, var(--fd-color-primary-900), var(--fd-color-primary-800));
@@ -421,7 +423,7 @@
 
 @media #{variables.$media-phone} {
     // The native button owns focus and hit testing. Paint only the inner surface.
-    .fd-ui-button--appearance-compact-action:where(.fd-ui-button--secondary.fd-ui-button--solid) {
+    .fd-ui-button--appearance-compact-action:where(.fd-ui-button--solid) {
         min-height: var(--fd-button-touch-min-size);
         min-width: var(--fd-size-control-touch);
         padding: 0;
@@ -430,7 +432,7 @@
         box-shadow: var(--fd-shadow-none);
 
         .fd-ui-button__content {
-            min-height: var(--fd-size-control-xxs);
+            min-height: var(--btn-compact-height);
             padding-inline: var(--fd-space-xs);
             background: var(--btn-fill);
             border-radius: inherit;

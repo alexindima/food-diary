@@ -629,7 +629,7 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
 
-Use `appearance="compact-action"` with `variant="secondary"` and `fill="solid"` for a secondary action in a tight row. Below 768px its inner surface has a 28px minimum height and the native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
+Use `appearance="compact-action"` with `fill="solid"` for actions in a tight row. Below 768px the visible surface is at least 32px high for primary actions and 28px for secondary actions. The native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
 
 Use `appearance="filter-chip"` with `size="xs"` for removable active filters: accent pills with caption text and a 32px minimum touch target. Compact filter-summary reset actions use `size="sm"` and `--fd-button-touch-min-size: var(--fd-size-control-sm)` beside the heading. These dense secondary rows opt into compact targets; standard actions retain the default touch minimum.
 

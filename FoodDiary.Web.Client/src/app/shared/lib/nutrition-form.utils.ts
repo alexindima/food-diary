@@ -146,10 +146,12 @@ export function getControlNumericValue(control: { value: number | string | null 
  * Round nutrient totals to 2 decimals using the owning API's midpoint-to-even rule.
  */
 export function roundNutrient(value: number): number {
-    const scaled = value * NUTRIENT_ROUNDING_FACTOR;
-    const lower = Math.floor(scaled);
-    const rounded = scaled - lower === ROUNDING_MIDPOINT && lower % EVEN_INTEGER_MODULUS === 0 ? lower : Math.round(scaled);
-    return rounded / NUTRIENT_ROUNDING_FACTOR;
+    return roundToEven(value * NUTRIENT_ROUNDING_FACTOR) / NUTRIENT_ROUNDING_FACTOR;
+}
+
+export function roundToEven(value: number): number {
+    const lower = Math.floor(value);
+    return value - lower === ROUNDING_MIDPOINT && lower % EVEN_INTEGER_MODULUS === 0 ? lower : Math.round(value);
 }
 
 /**

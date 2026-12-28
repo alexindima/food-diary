@@ -2,6 +2,8 @@
 
 :host {
     display: block;
+    container-type: inline-size;
+    margin-block-end: var(--fd-space-dashboard-column-gap);
 }
 
 fd-ui-card {
@@ -9,33 +11,103 @@ fd-ui-card {
     --fd-card-height: auto;
     --fd-card-content-height: auto;
     --fd-card-content-justify: flex-start;
+    --fd-bg-card-surface: linear-gradient(
+        107deg,
+        var(--fd-bg-surface-raised) 29%,
+        color-mix(in srgb, var(--fd-color-primary-500) 10%, var(--fd-bg-surface-raised))
+    );
+    --target-width: 154px;
+    --target-inset: var(--fd-size-control-touch);
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0 var(--target-inset) 0 auto;
+        width: var(--target-width);
+        background: url('./dashboard-setup-target.svg') center bottom / contain no-repeat;
+        pointer-events: none;
+    }
 }
 
-h2,
-p {
-    margin: 0;
+.dashboard-setup-card__hills {
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: 58%;
+    height: 100%;
+    border-end-end-radius: var(--fd-radius-card);
+    mask-image: linear-gradient(to right, transparent, var(--fd-color-white) 58%);
+    pointer-events: none;
 }
 
-.dashboard-setup-card__title {
-    flex: 1;
-    min-width: 0;
-    order: -1;
-    color: var(--fd-color-text);
+.dashboard-setup-card__copy {
+    position: relative;
+    margin-inline-end: calc(var(--target-width) + var(--target-inset));
+
+    h2 {
+        color: var(--fd-color-text);
+        text-wrap: balance;
+    }
+
+    p {
+        max-width: 55ch;
+        margin: var(--fd-space-xxs) 0 0;
+        text-wrap: pretty;
+    }
+}
+
+.dashboard-setup-card__actions {
+    margin-block-start: var(--fd-space-sm);
+    --fd-button-label-display: contents;
+    --fd-button-gap: var(--fd-space-xxs);
 }
 
 .dashboard-setup-card__dismiss {
-    flex-shrink: 0;
-    margin-block: calc(0px - var(--fd-space-sm));
-    margin-inline-end: calc(0px - var(--fd-space-xs));
+    position: absolute;
+    inset-block-start: var(--fd-space-xxs);
+    inset-inline-end: var(--fd-space-xxs);
 }
 
-.dashboard-setup-card__error {
-    color: var(--fd-color-danger);
+@container (width < 540px) {
+    fd-ui-card {
+        --target-width: min(28cqi, 108px);
+        --target-inset: var(--fd-space-xxs);
+
+        &::after {
+            inset-block: var(--fd-size-control-touch) var(--fd-space-xxs);
+        }
+    }
+
+    .dashboard-setup-card__copy {
+        margin-inline-end: 0;
+
+        h2 {
+            margin-inline-end: var(--fd-size-control-touch);
+        }
+
+        p,
+        .dashboard-setup-card__actions {
+            margin-inline-end: var(--target-width);
+        }
+
+        p {
+            font-size: var(--fd-text-body-xs-size);
+        }
+    }
 }
-@media #{variables.$media-tablet} {
+
+@media #{variables.$media-phone} {
+    fd-ui-card {
+        // Match the visible button's bottom inset to the left inset, including the transparent touch area.
+        --fd-card-density-compact-padding-bottom: calc(
+            var(--fd-space-card-padding-x) - (var(--fd-button-touch-min-size) - var(--fd-size-control-sm)) / 2
+        );
+    }
+
     .dashboard-setup-card__actions {
-        --fd-button-padding-x: var(--fd-space-sm);
-        --fd-button-text-padding-x: var(--fd-space-xs);
-        --fd-button-font-weight: var(--fd-font-weight-medium);
+        margin-block-start: 0;
+        --fd-button-gap: 0;
+        --fd-button-font-size: var(--fd-text-body-xs-size);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+        --fd-button-white-space: normal;
     }
 }
