@@ -936,6 +936,10 @@ Keyboard focus on a nested native control (for example inside `fd-ui-button`) al
 
 Tooltip directive for short helper text attached to an existing element.
 
+The pointer follows the center of the trigger. When the tooltip flips to the opposite side or shifts to stay on screen, the pointer follows the new edge and stays clear of the rounded corners.
+
+In the client, use the `fd-help-button` utility on a secondary text `fd-ui-button` dedicated to help. Use its icon or wrap the visible legend in `fd-help-button__label`. Hover and press change the foreground color. Keyboard focus outlines the icon or legend while preserving the full button target.
+
 Visible hints react to text, HTML, template context and position changes. Disabling the hint or clearing its content closes it and cancels pending display. On `fd-ui-button`, the tooltip description is published on the native button and combined with `ariaDescribedBy`.
 
 Use for:

@@ -25,8 +25,8 @@ import { DaySummaryDetailsComponent, type SummaryMetric } from './details/day-su
 import { DaySummaryEmptyComponent } from './empty/day-summary-empty';
 import { DaySummaryPulseComponent } from './pulse/day-summary-pulse';
 
-function isMetric(key: string | null): key is keyof typeof METRIC_ICONS {
-    return key !== null && Object.hasOwn(METRIC_ICONS, key);
+function isMetric(key: string): key is keyof typeof METRIC_ICONS {
+    return Object.hasOwn(METRIC_ICONS, key);
 }
 
 const METRIC_ICONS = {
@@ -73,7 +73,7 @@ export class DayNutritionSummaryComponent {
     private observer?: IntersectionObserver;
 
     protected readonly playback = new DaySummaryPlayback(this.data);
-    protected readonly panel = signal<string | null>(null);
+    protected readonly panel = signal<SummaryMetric['key'] | null>(null);
     protected readonly language = computed(() => this.translate.currentLang() ?? 'en');
     protected readonly time = computed(() => this.data().meals[this.playback.index()]?.time);
     protected readonly meals = computed(() => this.data().meals.slice(0, this.playback.index() + 1));
@@ -82,6 +82,7 @@ export class DayNutritionSummaryComponent {
         const { dailyGoal, nutrientBars } = this.data();
         return this.interactive() && (!this.playback.atEnd() || dailyGoal > 0 || nutrientBars?.some(bar => bar.target > 0) === true);
     });
+    protected readonly legendHelpEnabled = computed(() => this.showLegend() && this.playback.atEnd() && this.legendFits());
     protected readonly showControl = computed(() => this.interactive() && (this.panel() !== null || this.playback.last() > 0));
     protected readonly control = computed(() => {
         if (this.panel() !== null) {
@@ -99,7 +100,7 @@ export class DayNutritionSummaryComponent {
     protected readonly metric = computed<SummaryMetric | null>(() => {
         this.language();
         const key = this.panel();
-        if (!isMetric(key)) {
+        if (key === null) {
             return null;
         }
         const bar = this.bar();
@@ -118,17 +119,14 @@ export class DayNutritionSummaryComponent {
     });
     protected readonly sideIcon = computed(() => {
         const metric = this.metric();
-        return metric !== null ? METRIC_ICONS[metric.key] : this.panel() !== null ? 'info_outline' : 'auto_awesome';
+        return metric !== null ? METRIC_ICONS[metric.key] : 'auto_awesome';
     });
     protected readonly sideTitle = computed(() => {
         const bar = this.bar();
         if (bar !== undefined) {
             return bar.labelKey ?? bar.label;
         }
-        if (this.metric() !== null) {
-            return 'DASHBOARD.DAY_SUMMARY.CALORIES';
-        }
-        return this.panel() !== null ? 'DASHBOARD.DAY_SUMMARY.HELP_TITLE' : 'DASHBOARD.DAY_SUMMARY.PULSE_TITLE';
+        return this.metric() !== null ? 'DASHBOARD.DAY_SUMMARY.CALORIES' : 'DASHBOARD.DAY_SUMMARY.PULSE_TITLE';
     });
 
     public constructor() {
@@ -201,6 +199,9 @@ export class DayNutritionSummaryComponent {
     }
 
     protected select(key: string): void {
+        if (!isMetric(key)) {
+            return;
+        }
         this.observer?.disconnect();
         this.playback.stop();
         if (this.panel() === key) {
@@ -221,12 +222,9 @@ export class DayNutritionSummaryComponent {
         }
     }
 
-    protected legend(): void {
-        if (this.playback.atEnd()) {
-            this.select('help');
-        } else {
-            this.panel.set(null);
-            this.playback.seek(this.playback.last());
+    protected showFullDay(): void {
+        if (!this.playback.atEnd()) {
+            this.seekMeal(this.playback.last());
         }
     }
 

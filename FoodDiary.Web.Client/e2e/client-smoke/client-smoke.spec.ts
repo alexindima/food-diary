@@ -2702,12 +2702,11 @@ test.describe('dashboard regression interactions', () => {
             expect(carbs.y).toBeGreaterThan(protein.y + protein.height);
             expect(carbs.x).toBeLessThan(fiber.x);
             expect(fiber.y).toBeCloseTo(carbs.y, 0);
-            await summary.locator('.info button').click();
-            await expect(summary.locator('.help')).toBeVisible();
+            await expectAnchoredDaySummaryHintAsync(page, summary);
             await expectNoHorizontalOverflowAsync(page);
         });
     }
-    test('day summary keeps its height when enlarged help text needs scrolling', async ({ page }) => expectStableDaySummaryHelpAsync(page));
+    test('day summary help stays anchored without displacing the pulse', async ({ page }) => expectStableDaySummaryHelpAsync(page));
 
     test('mobile today has one water card before meals; historical dates disable quick additions', async ({ page }) => {
         await page.setViewportSize({ width: MINIMUM_MOBILE_WIDTH, height: 844 });
@@ -2803,6 +2802,26 @@ async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
     }
 }
 
+async function expectAnchoredDaySummaryHintAsync(page: Page, summary: Locator): Promise<void> {
+    const info = summary.locator('.info button');
+    await info.scrollIntoViewIfNeeded();
+    const before = await dashboardBoundsAsync(info);
+    await info.click();
+    const hint = page.getByRole('tooltip');
+    await expect(hint).toContainText('The ring shows');
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await expect(info).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
+    const opened = await dashboardBoundsAsync(info);
+    expect(opened.y).toBeCloseTo(before.y, 0);
+    const pointerX = await hint.evaluate(element => {
+        const pointer = getComputedStyle(element, '::before');
+        return element.getBoundingClientRect().left + element.clientLeft + Number.parseFloat(pointer.left);
+    });
+    expect(Math.abs(pointerX - opened.x - opened.width / 2)).toBeLessThanOrEqual(1);
+    await info.click();
+    await expect(hint).toBeHidden();
+}
+
 async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route =>
@@ -2811,13 +2830,13 @@ async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
     await page.goto('/dashboard');
     const summary = page.locator('fd-day-nutrition-summary');
     await summary.scrollIntoViewIfNeeded();
-    await page.addStyleTag({ content: 'fd-day-nutrition-summary :is(h2, h3, .help p) { font-size: 1.25rem !important; }' });
+    await page.addStyleTag({ content: 'fd-day-nutrition-summary :is(h2, h3), .fd-ui-hint { font-size: 1.25rem !important; }' });
     await page.evaluate(async () => {
         await document.fonts.ready;
     });
     const { height } = await dashboardBoundsAsync(summary);
-    const help = summary.locator('.help');
-    const close = summary.locator('.control button');
+    const help = page.getByRole('tooltip');
+    const replay = summary.getByRole('button', { name: 'Replay day', exact: true });
     const legend = summary.locator('.legend button');
     const info = summary.locator('.info button');
     await expect(legend.locator('.goal-dash')).toBeVisible();
@@ -2825,16 +2844,26 @@ async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
     await expect(legend).toHaveText(/Goal\s*Over goal/u, { useInnerText: true });
     for (const trigger of [legend, info]) {
         await trigger.click();
-        await expect(help).toBeVisible();
+        await expect(help).toContainText(trigger === legend ? 'The dashed line marks' : 'The ring shows');
+        await expect(trigger).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
+        await expect(replay).toBeVisible();
         const opened = await dashboardBoundsAsync(summary);
         expect(opened.height).toBeCloseTo(height, 0);
-        await expect(help).toHaveCSS('overflow-y', 'auto');
-        expect(await help.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
-        await close.click();
+        await page.keyboard.press('Escape');
         await expect(help).toBeHidden();
+        await expect(trigger).not.toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
         const closed = await dashboardBoundsAsync(summary);
         expect(closed.height).toBeCloseTo(height, 0);
     }
+
+    await legend.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(info).toBeFocused();
+    await expect(info).toHaveCSS('outline-style', 'none');
+    await expect(info.locator('fd-ui-icon')).toHaveCSS('outline-style', 'solid');
+    await expect(help).toContainText('The ring shows');
+    await page.keyboard.press('Escape');
+    await expect(help).toBeHidden();
 
     await page.setViewportSize({ width: MINIMUM_MOBILE_WIDTH, height: 1000 });
     await expect(legend).toBeHidden();
@@ -2842,11 +2871,10 @@ async function expectStableDaySummaryHelpAsync(page: Page): Promise<void> {
     await expect(legend.locator('.hatch')).toBeHidden();
     await info.click();
     await expect(help).toBeVisible();
-    await close.click();
+    await info.click();
     await expect(help).toBeHidden();
     await expectNoHorizontalOverflowAsync(page);
 
-    const replay = summary.getByRole('button', { name: 'Replay day', exact: true });
     await replay.click();
     await expect(legend).toBeVisible();
     await expect(legend).toHaveAccessibleName('Full day');

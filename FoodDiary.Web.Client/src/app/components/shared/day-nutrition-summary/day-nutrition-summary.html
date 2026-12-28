@@ -9,7 +9,7 @@
                 {{ (atEnd ? 'DASHBOARD.DAY_SUMMARY.TITLE' : 'DASHBOARD.DAY_SUMMARY.AS_OF') | translate: { time: time() } }}
             </h2>
             <fd-ui-button
-                class="info"
+                class="info fd-help-button"
                 variant="secondary"
                 fill="text"
                 size="xs"
@@ -17,23 +17,35 @@
                 iconSize="sm"
                 [hidden]="!interactive()"
                 [ariaLabel]="'DASHBOARD.DAY_SUMMARY.HELP_TITLE' | translate"
-                [ariaPressed]="panel() === 'help'"
-                (click)="select('help')"
+                [fdUiHint]="summaryHelp"
+                [fdUiHintDisabled]="!interactive()"
+                [fdUiHintToggleOnClick]="true"
             />
+            <ng-template #summaryHelp>
+                <span class="fd-stack fd-gap-xxs">
+                    <span>{{ 'DASHBOARD.DAY_SUMMARY.RING_HELP' | translate }}</span>
+                    @if (data().meals.length) {
+                        <span>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_HELP' | translate }}</span>
+                    }
+                </span>
+            </ng-template>
             <div #legendSpace class="legend-space" [class.legend-space--keys]="atEnd">
                 <fd-ui-button
                     #legendButton
                     class="legend"
                     size="xs"
                     fill="text"
+                    [class.fd-help-button]="atEnd"
                     [hidden]="!showLegend()"
                     [class.legend--hidden]="atEnd && !legendFits()"
                     [variant]="atEnd ? 'secondary' : 'primary'"
-                    [ariaPressed]="atEnd ? panel() === 'help' : null"
-                    (click)="legend()"
+                    [fdUiHint]="'DASHBOARD.DAY_SUMMARY.PETAL_LEGEND' | translate"
+                    [fdUiHintDisabled]="!legendHelpEnabled()"
+                    [fdUiHintToggleOnClick]="true"
+                    (click)="showFullDay()"
                 >
                     @if (atEnd) {
-                        <span class="legend-keys">
+                        <span class="legend-keys fd-help-button__label">
                             <span class="goal-dash" aria-hidden="true"></span>
                             {{ 'DASHBOARD.DAY_SUMMARY.GOAL' | translate }}
                             <span class="hatch" aria-hidden="true"></span>
@@ -88,12 +100,6 @@
         <div class="body">
             @if (metric(); as item) {
                 <fd-day-summary-details [metric]="item" [meals]="meals()" />
-            } @else if (panel() === 'help') {
-                <div class="help" role="region" tabindex="0" [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.HELP_TITLE' | translate">
-                    <p>{{ 'DASHBOARD.DAY_SUMMARY.PETAL_LEGEND' | translate }}</p>
-                    <p>{{ 'DASHBOARD.DAY_SUMMARY.RING_HELP' | translate }}</p>
-                    <p>{{ 'DASHBOARD.DAY_SUMMARY.PULSE_HELP' | translate }}</p>
-                </div>
             } @else if (data().meals.length) {
                 <fd-day-summary-pulse
                     [meals]="data().meals"

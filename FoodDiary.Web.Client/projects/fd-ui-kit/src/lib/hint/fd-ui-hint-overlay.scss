@@ -6,13 +6,20 @@
 .fd-ui-hint {
     --fd-hint-background: var(--fd-bg-surface-raised);
     --fd-hint-text: var(--fd-color-text);
-    --fd-hint-border: var(--fd-border-default);
+    --fd-hint-border: var(--fd-border-strong);
     --fd-hint-shadow: var(--fd-shadow-sm);
     --fd-hint-radius: var(--fd-radius-panel);
     --fd-hint-max-width: var(--fd-size-hint-max-width);
-    max-width: var(--fd-hint-max-width);
+    --fd-hint-arrow-inset: min(50%, calc(var(--fd-hint-radius) + var(--fd-space-xs)));
+    --fd-hint-arrow-center: clamp(
+        var(--fd-hint-arrow-inset),
+        calc(var(--fd-hint-arrow-offset) - var(--fd-border-width)),
+        100% - var(--fd-hint-arrow-inset)
+    );
+    position: relative;
+    max-width: min(var(--fd-hint-max-width), 100vw - 2 * var(--fd-space-xs));
     padding: var(--fd-space-hint-padding);
-    border-radius: var(--fd-hint-radius);
+    border-radius: min(var(--fd-hint-radius), 50% - var(--fd-space-xs));
     background: var(--fd-hint-background);
     color: var(--fd-hint-text);
     box-shadow: var(--fd-hint-shadow);
@@ -24,6 +31,42 @@
     @media (prefers-reduced-motion: no-preference) {
         animation: fd-ui-hint-in 120ms ease-out;
     }
+}
+
+:host([data-arrow-side]) :where(.fd-ui-hint)::before {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    width: calc(var(--fd-space-xs) + var(--fd-space-micro));
+    aspect-ratio: 1;
+    background: inherit;
+    border-top: var(--fd-hint-border);
+    border-left: var(--fd-hint-border);
+    translate: -50% -50%;
+}
+
+:host([data-arrow-side='top']) :where(.fd-ui-hint)::before {
+    left: var(--fd-hint-arrow-center);
+    top: calc(-0.5 * var(--fd-border-width));
+    rotate: 45deg;
+}
+
+:host([data-arrow-side='bottom']) :where(.fd-ui-hint)::before {
+    left: var(--fd-hint-arrow-center);
+    top: calc(100% + 0.5 * var(--fd-border-width));
+    rotate: 225deg;
+}
+
+:host([data-arrow-side='left']) :where(.fd-ui-hint)::before {
+    top: var(--fd-hint-arrow-center);
+    left: calc(-0.5 * var(--fd-border-width));
+    rotate: -45deg;
+}
+
+:host([data-arrow-side='right']) :where(.fd-ui-hint)::before {
+    top: var(--fd-hint-arrow-center);
+    left: calc(100% + 0.5 * var(--fd-border-width));
+    rotate: 135deg;
 }
 
 .fd-ui-hint__content {

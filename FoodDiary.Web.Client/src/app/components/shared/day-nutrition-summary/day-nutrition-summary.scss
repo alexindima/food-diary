@@ -9,7 +9,6 @@
     --sub: var(--fd-color-text-muted);
     --accent: var(--fd-color-primary);
     --line: var(--fd-color-border);
-    --hair: color-mix(in srgb, var(--line) 62%, transparent);
     --tint: var(--fd-bg-surface-muted);
     --soft: color-mix(in srgb, var(--accent) 6%, var(--paper));
     --tray: color-mix(in srgb, var(--accent) 9%, var(--paper));
@@ -92,31 +91,6 @@
     > :only-child {
         flex: 1;
         min-width: 0;
-    }
-}
-
-.help {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    gap: var(--fd-space-xxs);
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    color: var(--sub);
-    font-size: var(--fd-text-body-micro-size);
-    line-height: 1.38;
-    text-wrap: pretty;
-    p {
-        margin: 0;
-    }
-    p + p {
-        border-top: 1px solid var(--hair);
-        padding-block-start: var(--fd-space-xs);
-    }
-    &:focus-visible {
-        outline: var(--fd-border-width-strong) solid var(--accent);
-        outline-offset: var(--fd-space-micro);
     }
 }
 
@@ -262,21 +236,6 @@
     }
 }
 
-@container day (534px <= width < 688px) {
-    .help {
-        flex-direction: row;
-        align-items: safe center;
-        gap: var(--fd-space-md);
-    }
-    .help p {
-        flex: 1;
-    }
-    .help p + p {
-        border: 0;
-        padding-block-start: 0;
-    }
-}
-
 @container day (width < 534px) {
     .day-summary {
         padding: var(--fd-space-sm);
@@ -308,9 +267,6 @@
     .legend {
         --fd-button-font-size: var(--fd-text-helper-size);
     }
-    .help {
-        font-size: var(--fd-text-helper-size);
-    }
 }
 
 @container compact-day (width > 0) {
@@ -336,7 +292,7 @@
 }
 
 @container compact-day (width < 534px) {
-    // Keep the same panel height while switching to help or an empty metric.
+    // Keep the same panel height when opening an empty metric.
     .day-summary__details--empty {
         --body-height: 112px;
     }

@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3377,
-    "symbols": 1057,
+    "typescriptFiles": 3388,
+    "symbols": 1062,
     "routes": 120,
     "features": 47,
-    "specs": 1066,
+    "specs": 1069,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 639,
+      "Component": 641,
       "Directive": 24,
-      "Facade": 99,
-      "Other": 49,
+      "Facade": 101,
+      "Other": 50,
       "Pipe": 8,
       "Service": 237
     }
@@ -709,7 +709,12 @@
         "DashboardQuickAddSkeletonComponent",
         "DashboardService",
         "DashboardSetupCardComponent",
+        "DashboardSetupDialogComponent",
+        "DashboardSetupDraft",
         "DashboardSetupFacade",
+        "DashboardSetupFormFacade",
+        "DashboardSetupGoalsComponent",
+        "DashboardSetupSaveFacade",
         "DashboardSummaryBlockComponent",
         "DashboardSummarySkeletonComponent",
         "DashboardTdeeBlockComponent",
@@ -768,6 +773,8 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition-dialog.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition.utils.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup-calculation.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup-save.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-trend.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.spec.ts",
@@ -4993,7 +5000,7 @@
       "role": "Component",
       "selector": "fd-dashboard-fasting-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "FastingPlanComponent",
@@ -5021,7 +5028,7 @@
       "role": "Component",
       "selector": "fd-dashboard-setup-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.ts",
-      "line": 14
+      "line": 20
     },
     {
       "name": "HydrationCardActionsComponent",
@@ -5150,6 +5157,20 @@
       "line": 41
     },
     {
+      "name": "DashboardSetupDialogComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-setup-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.ts",
+      "line": 48
+    },
+    {
+      "name": "DashboardSetupGoalsComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-setup-goals",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.ts",
+      "line": 19
+    },
+    {
       "name": "NutritionDetailsDialogComponent",
       "role": "Component",
       "selector": "fd-nutrition-details-dialog",
@@ -5192,11 +5213,25 @@
       "line": 12
     },
     {
+      "name": "DashboardSetupFormFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup-form.facade.ts",
+      "line": 24
+    },
+    {
+      "name": "DashboardSetupSaveFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup-save.facade.ts",
+      "line": 17
+    },
+    {
       "name": "DashboardSetupFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup.facade.ts",
-      "line": 8
+      "line": 18
     },
     {
       "name": "DashboardFacade",
@@ -5218,6 +5253,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/passkey-promotion.facade.ts",
       "line": 15
+    },
+    {
+      "name": "DashboardSetupDraft",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/models/dashboard-setup.ts",
+      "line": 21
     },
     {
       "name": "DashboardBlockHostDirective",
@@ -5833,7 +5875,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.ts",
-      "line": 87
+      "line": 88
     },
     {
       "name": "GoalsAutosave",
@@ -9908,8 +9950,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5086,
-      "russianProperties": 5086,
+      "englishProperties": 5125,
+      "russianProperties": 5125,
       "countsMatch": true
     },
     {

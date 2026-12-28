@@ -72,25 +72,57 @@ describe('Day summary', () => {
         expect(get('.day-summary__nutrient-value strong').textContent).toContain('100');
     });
 
-    it('explains the chart before a goal is exceeded and leaves help available without targets', () => {
-        const { fixture, get, click } = render({ ...DAY, dailyGoal: 0 });
+    it('explains the chart beside its trigger without scrolling or replacing the daily pulse', () => {
+        const { fixture, get, click, mode } = render({ ...DAY, dailyGoal: 0 });
+        const side = get('.day-summary__details');
+        const pulse = get('fd-day-summary-pulse');
+        const scroll = vi.fn();
+        side.scrollIntoView = scroll;
+        vi.spyOn(side, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, document.documentElement.clientHeight, 1, 1));
         expect(get('.legend').hidden).toBe(false);
         fixture.componentRef.setInput('data', { ...DAY, dailyGoal: 0, nutrientBars: null });
         fixture.detectChanges();
         expect(get('.legend').hidden).toBe(true);
         expect(get('.info').hidden).toBe(false);
         click('.info button');
-        expect(get('.help').textContent).toContain('DASHBOARD.DAY_SUMMARY.PETAL_LEGEND');
+        const hint = requiredItem(document.querySelectorAll<HTMLElement>('[role="tooltip"]'), 0);
+        expect(hint.textContent).toContain('DASHBOARD.DAY_SUMMARY.RING_HELP');
+        expect(hint.textContent).toContain('DASHBOARD.DAY_SUMMARY.PULSE_HELP');
+        expect(get('.info button').getAttribute('aria-describedby')).toBe(hint.id);
+        expect(get('fd-day-summary-pulse')).toBe(pulse);
+        expect(mode()).toBe('REPLAY');
+        expect(scroll).not.toHaveBeenCalled();
+        click('.info button');
+        expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    });
+
+    it('dismisses goal help when the legend becomes the full-day action', () => {
+        const { fixture, click, get, mode } = render();
+        click('.legend button');
+        expect(document.querySelector('[role="tooltip"]')?.textContent).toContain('DASHBOARD.DAY_SUMMARY.PETAL_LEGEND');
+        expect(mode()).toBe('REPLAY');
+        fixture.componentInstance.seekMeal(0);
+        fixture.detectChanges();
+        expect(document.querySelector('[role="tooltip"]')).toBeNull();
+        expect(get('.legend').textContent).toContain('DASHBOARD.DAY_SUMMARY.ALL_DAY');
+        click('.legend button');
+        expect(document.querySelector('[role="tooltip"]')).toBeNull();
+        expect(mode()).toBe('REPLAY');
     });
 
     it('keeps an empty day distinct from one zero-calorie meal, without a replay or extra action', () => {
         const data = { ...DAY, dailyConsumed: 0, meals: [], nutrientBars: null };
-        const { fixture, get, host } = render(data);
+        const { fixture, get, host, click } = render(data);
         expect(host.querySelectorAll('.twinkle')).toHaveLength(STARS);
         // Keep the moving stars outside the SVG to avoid per-frame layout of the whole illustration.
         expect(host.querySelector('svg .twinkle')).toBeNull();
         expect(host.querySelector('fd-day-summary-empty button')).toBeNull();
         expect(get('.control').hidden).toBe(true);
+        click('.info button');
+        const hint = requiredItem(document.querySelectorAll<HTMLElement>('[role="tooltip"]'), 0);
+        expect(hint.textContent).toContain('DASHBOARD.DAY_SUMMARY.RING_HELP');
+        expect(hint.textContent).not.toContain('DASHBOARD.DAY_SUMMARY.PULSE_HELP');
+        click('.info button');
         fixture.componentRef.setInput('data', { ...data, meals: [{ ...requiredItem(MEALS, 0), calories: 0 }] });
         fixture.detectChanges();
         expect(host.querySelector('fd-day-summary-empty')).toBeNull();
@@ -106,6 +138,9 @@ describe('Day summary', () => {
         expect(get('.control').hidden).toBe(true);
         expect(get('.info').hidden).toBe(true);
         expect(get('.legend').hidden).toBe(true);
+        click('.info button');
+        click('.legend button');
+        expect(document.querySelector('[role="tooltip"]')).toBeNull();
         expect(host.querySelector('fd-day-summary-details')).toBeNull();
     });
 });
@@ -205,14 +240,24 @@ describe('Day breakdown', () => {
         expect(mode()).toBe('PLAY');
     });
 
-    it('explains an excess without a modal, stops playback on drill-down and cancels pending work on destroy', () => {
+    it('keeps the selected breakdown open when the summary hint is dismissed', () => {
+        const { click, get, fixture, mode } = render();
+        click('.day-summary__nutrient--protein');
+        const details = get('fd-day-summary-details');
+        click('.info button');
+        expect(document.querySelector('[role="tooltip"]')?.textContent).toContain('DASHBOARD.DAY_SUMMARY.RING_HELP');
+        get('.info button').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(document.querySelector('[role="tooltip"]')).toBeNull();
+        expect(get('fd-day-summary-details')).toBe(details);
+        expect(mode()).toBe('CLOSE');
+    });
+
+    it('stops playback on drill-down and cancels pending work on destroy', () => {
         vi.useFakeTimers();
         const { fixture, get, click, mode } = render();
-        click('.legend button');
-        expect(get('.help').textContent).toContain('DASHBOARD.DAY_SUMMARY.PETAL_LEGEND');
         click('.control button');
-        click('.control button');
-        click('.info button');
+        click('.day-summary__calories');
         vi.advanceTimersByTime(AFTER_REPLAY_MS);
         fixture.detectChanges();
         expect(mode()).toBe('CLOSE');

@@ -1,6 +1,6 @@
 import '@angular/compiler';
 
-import { OverlayContainer } from '@angular/cdk/overlay';
+import { Overlay, OverlayContainer, OverlayRef } from '@angular/cdk/overlay';
 import { DOCUMENT } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
@@ -159,11 +159,13 @@ describe('FdUiHintDirective', () => {
 
     afterEach(() => {
         overlayContainer?.ngOnDestroy();
+        vi.restoreAllMocks();
         vi.runOnlyPendingTimers();
         vi.useRealTimers();
     });
 
     registerDisplayTests();
+    registerPositionTests();
     registerDescriptionTests();
     registerNestedFocusTests();
     registerContentTests();
@@ -171,6 +173,87 @@ describe('FdUiHintDirective', () => {
     registerPointerTests();
     registerTimerTests();
 });
+
+type PositionContext = HintTestContext<TestHostComponent> & {
+    overlay: OverlayRef;
+    hint: HTMLElement;
+};
+
+async function createPositionContextAsync(
+    width: number,
+    height: number,
+    position: TestHostComponent['position'],
+): Promise<PositionContext> {
+    const context = await createContextAsync(TestHostComponent, component => {
+        component.position = position;
+    });
+    const viewport = context.trigger.ownerDocument.documentElement;
+    vi.spyOn(viewport, 'clientWidth', 'get').mockReturnValue(width);
+    vi.spyOn(viewport, 'clientHeight', 'get').mockReturnValue(height);
+    const create = vi.spyOn(TestBed.inject(Overlay), 'create');
+    showWithMouse(context);
+    const overlay: unknown = create.mock.results[0]?.value;
+    const hint = context.overlayRoot.querySelector<HTMLElement>('fd-ui-hint-overlay');
+    if (hint === null || !(overlay instanceof OverlayRef)) {
+        throw new Error('Expected a connected hint overlay.');
+    }
+
+    return { ...context, overlay, hint };
+}
+
+async function expectPositionAsync(overlay: OverlayRef, hint: HTMLElement, side: string, offset: string): Promise<void> {
+    overlay.updatePosition();
+    await vi.waitFor(() => {
+        expect(hint.dataset['arrowSide']).toBe(side);
+        expect(hint.style.getPropertyValue('--fd-hint-arrow-offset')).toBe(offset);
+    });
+}
+
+function registerPositionTests(): void {
+    const triggerSize = 40;
+    const panelHeight = 80;
+    it.each([
+        { position: 'bottom', side: 'top', offset: '120px' },
+        { position: 'top', side: 'bottom', offset: '120px' },
+        { position: 'left', side: 'right', offset: '40px' },
+        { position: 'right', side: 'left', offset: '40px' },
+    ] as const)('places the arrow on the facing edge of a $position hint', async ({ position, side, offset }) => {
+        const viewportWidth = 800;
+        const viewportHeight = 600;
+        const triggerLeft = 380;
+        const triggerTop = 280;
+        const panelLeft = 280;
+        const panelTop = 260;
+        const panelWidth = 240;
+        const { trigger, overlay, hint } = await createPositionContextAsync(viewportWidth, viewportHeight, position);
+        vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(triggerLeft, triggerTop, triggerSize, triggerSize));
+        vi.spyOn(overlay.overlayElement, 'getBoundingClientRect').mockReturnValue(
+            new DOMRect(panelLeft, panelTop, panelWidth, panelHeight),
+        );
+        await expectPositionAsync(overlay, hint, side, offset);
+    });
+
+    it('tracks a flipped hint as the trigger moves along the viewport edge', async () => {
+        const viewportWidth = 320;
+        const viewportHeight = 640;
+        const triggerLeft = 260;
+        const triggerTop = 584;
+        const panelLeft = 32;
+        const panelTop = 494;
+        const panelWidth = 280;
+        const { trigger, overlay, hint } = await createPositionContextAsync(viewportWidth, viewportHeight, 'bottom');
+        const source = vi
+            .spyOn(trigger, 'getBoundingClientRect')
+            .mockReturnValue(new DOMRect(triggerLeft, triggerTop, triggerSize, triggerSize));
+        vi.spyOn(overlay.overlayElement, 'getBoundingClientRect').mockReturnValue(
+            new DOMRect(panelLeft, panelTop, panelWidth, panelHeight),
+        );
+        await expectPositionAsync(overlay, hint, 'bottom', '248px');
+
+        source.mockReturnValue(new DOMRect(triggerLeft - triggerSize, triggerTop, triggerSize, triggerSize));
+        await expectPositionAsync(overlay, hint, 'bottom', '208px');
+    });
+}
 
 function registerTimerTests(): void {
     describe('overlapping hint events', () => {
@@ -447,6 +530,27 @@ function registerPointerTests(): void {
 
 function registerDismissTests(): void {
     describe('dismiss', () => {
+        it('keeps a keyboard preview open on first activation and consumes Escape only while open', async () => {
+            const { fixture, overlayRoot, trigger } = await createContextAsync(TestHostComponent, component => {
+                component.toggleOnClick = true;
+            });
+            vi.spyOn(trigger, 'matches').mockReturnValue(true);
+            trigger.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+            vi.advanceTimersByTime(ZERO_DELAY_MS);
+            fixture.detectChanges();
+            expect(tooltipText(overlayRoot)).toBe('Notifications');
+            trigger.click();
+            expect(tooltipText(overlayRoot)).toBe('Notifications');
+
+            const parentHandler = vi.fn();
+            trigger.parentElement?.addEventListener('keydown', parentHandler);
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            expect(queryTooltip(overlayRoot)).toBeNull();
+            expect(parentHandler).not.toHaveBeenCalled();
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            expect(parentHandler).toHaveBeenCalledOnce();
+        });
+
         it('opens on tap when opted in and closes on a second tap', async () => {
             const context = await createContextAsync(TestHostComponent, component => {
                 component.toggleOnClick = true;

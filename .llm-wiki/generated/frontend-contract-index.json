@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 651,
-    "componentsWithoutDirectSpecs": 221,
+    "components": 653,
+    "componentsWithoutDirectSpecs": 223,
     "inputs": 2364,
-    "outputs": 752,
+    "outputs": 751,
     "apiCalls": 363,
-    "templatesWithTranslations": 474,
-    "translationKeys": 2699,
-    "consumerEdges": 1761,
-    "consumedComponents": 451,
-    "unconsumedComponents": 199
+    "templatesWithTranslations": 476,
+    "translationKeys": 2715,
+    "consumerEdges": 1771,
+    "consumedComponents": 452,
+    "unconsumedComponents": 200
   },
   "components": [
     {
@@ -4767,8 +4767,8 @@
       ],
       "inputs": [
         {
-          "name": "weightSetupNext",
-          "type": "boolean",
+          "name": "step",
+          "type": "keyof typeof SETUP_HINTS",
           "required": true
         }
       ],
@@ -4776,13 +4776,35 @@
         {
           "name": "primaryAction",
           "type": ""
-        },
-        {
-          "name": "goalsAction",
-          "type": ""
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.spec.ts"
+    },
+    {
+      "class": "DashboardSetupDialogComponent",
+      "selector": "fd-dashboard-setup-dialog",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "DashboardSetupGoalsComponent",
+      "selector": "fd-dashboard-setup-goals",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "DashboardSummaryBlockComponent",
@@ -30197,10 +30219,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.html",
       "keys": [
         "DASHBOARD.INITIAL_SETUP.DISMISS",
-        "DASHBOARD.INITIAL_SETUP.GOALS",
-        "DASHBOARD.INITIAL_SETUP.HINT",
-        "DASHBOARD.INITIAL_SETUP.SAVE_ERROR",
-        "DASHBOARD.INITIAL_SETUP.TITLE"
+        "DASHBOARD.INITIAL_SETUP.PROGRESS",
+        "DISABLED_HINTS.OPERATION_BUSY"
       ]
     },
     {
@@ -30403,6 +30423,45 @@
         "WEIGHT_TREND_CARD.LATEST_MEASUREMENT",
         "WEIGHT_TREND_CARD.NO_CHANGE",
         "WEIGHT_TREND_CARD.OVER_PERIOD"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "keys": [
+        "DASHBOARD.GUIDE.CURRENT_WEIGHT",
+        "DASHBOARD.GUIDE.PARAMETERS",
+        "DASHBOARD.GUIDE.PROFILE_HINT",
+        "DASHBOARD.GUIDE.TITLE",
+        "DASHBOARD.GUIDE.WEIGHT",
+        "DASHBOARD.GUIDE.WEIGHT_HINT",
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "USER_MANAGE.ACTIVITY_LEVEL",
+        "USER_MANAGE.BIRTH_DATE",
+        "USER_MANAGE.BIRTH_DATE_INVALID",
+        "USER_MANAGE.GENDER",
+        "USER_MANAGE.HEIGHT",
+        "WEIGHT_TREND_CARD.LESS",
+        "WEIGHT_TREND_CARD.MORE"
+      ]
+    },
+    {
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.html",
+      "keys": [
+        "DASHBOARD.GUIDE.DAILY_MACROS",
+        "DASHBOARD.GUIDE.FORMULA",
+        "DASHBOARD.GUIDE.GOALS",
+        "DASHBOARD.GUIDE.HOW",
+        "DASHBOARD.GUIDE.KCAL_DAY",
+        "DASHBOARD.GUIDE.MACROS",
+        "DASHBOARD.GUIDE.MAINTAIN",
+        "DASHBOARD.GUIDE.PRESERVE",
+        "DASHBOARD.GUIDE.SPLIT",
+        "GENERAL.UNITS.G",
+        "GOALS_PAGE.MACRO_PRESET_CLASSIC",
+        "MEAL_RING.UNIT",
+        "USER_MANAGE.DAILY_CALORIES"
       ]
     },
     {
@@ -37291,12 +37350,21 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "weightSetupNext"
+        "step"
       ],
       "outputsHandled": [
-        "goalsAction",
         "primaryAction"
       ]
+    },
+    {
+      "component": "DashboardSetupGoalsComponent",
+      "selector": "fd-dashboard-setup-goals",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
     },
     {
       "component": "DashboardSummaryBlockComponent",
@@ -40020,7 +40088,6 @@
       "occurrences": 3,
       "inputsUsed": [
         "ariaLabel",
-        "ariaPressed",
         "fill",
         "icon",
         "iconSize",
@@ -41214,10 +41281,13 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.html",
-      "occurrences": 3,
+      "occurrences": 2,
       "inputsUsed": [
         "appearance",
+        "ariaHasPopup",
         "ariaLabel",
+        "disabled",
+        "disabledReason",
         "fill",
         "icon",
         "loading",
@@ -41464,6 +41534,24 @@
         "icon",
         "iconSize",
         "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "variant"
       ],
       "outputsHandled": []
     },
@@ -46143,6 +46231,26 @@
       "component": "FdUiDateInputComponent",
       "selector": "fd-ui-date-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "allowManualInput",
+        "allowYearSelection",
+        "id",
+        "invalidDateLabel",
+        "label",
+        "latestDate",
+        "manualInputFormat"
+      ],
+      "outputsHandled": [
+        "manualInputInvalidChange"
+      ]
+    },
+    {
+      "component": "FdUiDateInputComponent",
+      "selector": "fd-ui-date-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 3,
@@ -46640,6 +46748,20 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disableClose",
+        "size",
         "title"
       ],
       "outputsHandled": []
@@ -48986,6 +49108,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -49116,6 +49251,19 @@
       "occurrences": 4,
       "inputsUsed": [
         "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -51235,6 +51383,39 @@
         "autocomplete",
         "error",
         "label",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "id",
+        "label",
+        "localizedNumber",
+        "suffixText",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "id",
+        "inputMode",
+        "label",
+        "localizedNumber",
+        "suffixText",
         "type"
       ],
       "outputsHandled": []
@@ -53406,6 +53587,26 @@
       "component": "FdUiSegmentedToggleComponent",
       "selector": "fd-ui-segmented-toggle",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/cyclic-setup/fasting-cyclic-setup-controls.html",
       "occurrences": 2,
@@ -54060,6 +54261,20 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-factor-dialog/cycle-factor-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "label",
+        "options"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiSelectComponent",
+      "selector": "fd-ui-select",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
+      "consumerFeature": "dashboard",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "id",
         "label",
         "options"
       ],
