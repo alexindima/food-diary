@@ -50,6 +50,7 @@ public sealed class WikiRuntimeTelemetry(ContextRoutingTelemetryStore? contextRo
     }
 
     public void RecordCommandStage(string command, string stage, TimeSpan duration) {
+        WikiSessionUsage.RecordStage(command, stage, duration);
         _stageTimings
             .GetOrAdd(
                 command,

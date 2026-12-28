@@ -26,6 +26,15 @@ timeouts. Older snapshots contribute to `unclassifiedErrors`. A partial
 response can have several `componentFailures`, counted once per component
 per call. A failed graph refresh is listed separately from context search.
 Unknown categories map to `other`. No exception text or file path is recorded.
+`unexpectedErrors` groups unexpected failures by a fixed exception family.
+`graphRefreshErrors` classifies partial responses by the refresh failure code.
+The optional `stages` section reports calls, total, maximum and mean
+milliseconds for each measured stage. Repeated work within one call is
+combined first. Compare `plan-snapshot`, `plan-cache-wait`, `plan-queue`
+and `plan-process` to locate slow test planning. Compare `graph-wait`
+(within one server) with `lockWait` (across writers). Successful Node
+builds report phases inside `graph-process`. These overlap and must not
+be summed. A missing stage has no observations, including from older servers.
 The PowerShell disk cache is separate. A session marked `process` has no usable thread ID and can
 span chats. Confirmed gaps require the separate feedback step in `AGENTS.md`.
 The `truncated` count includes each call once. `flowTruncated` and
@@ -33,6 +42,9 @@ The `truncated` count includes each call once. `flowTruncated` and
 where compact navigation hid dependencies of an exact declaration. These
 calls can also have sampling limits. `unclassifiedTruncated` covers older
 snapshots that recorded only the combined count.
+`contractLimits` counts each reason at most once per call. For example,
+`tests` means a link has additional tests and `links` means some contracts
+are outside the sample. A response can have both limits.
 The [feedback guide](../.llm-wiki/workflows/query-context.md#review-confirmed-lookup-gaps)
 describes retention and attribution.
 

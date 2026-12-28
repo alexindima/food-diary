@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FoodDiary.Development.Mcp.Diagnostics;
 using FoodDiary.Development.Mcp.Protocol;
 using FoodDiary.Development.Mcp.Wiki;
 using ModelContextProtocol.Protocol;
@@ -37,6 +38,7 @@ public static class ToolExecution {
                 DevelopmentMcpErrorCodes.Cancelled,
                 "The MCP tool call was cancelled.", readOnly);
         } catch (Exception exception) {
+            WikiSessionUsage.RecordUnexpected(exception);
             return Failure<T>(
                 DevelopmentMcpErrorCodes.Unexpected,
                 exception.Message, readOnly);

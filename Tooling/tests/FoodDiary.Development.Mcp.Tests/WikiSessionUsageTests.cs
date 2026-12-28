@@ -80,6 +80,8 @@ public sealed class WikiSessionUsageTests : IDisposable {
                     CancellationToken.None);
             }
             var failure = new InvalidOperationException("private exception");
+            await usage.ObserveAsync(Request("get_development_context"), async (_, token) =>
+                await ToolExecution.RunToolAsync<int>(() => throw new JsonException("private query"), token), CancellationToken.None);
             Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => usage.ObserveAsync(
                 Request("get_development_context"), (_, _) => throw failure, CancellationToken.None).AsTask()));
             using var cancellation = new CancellationTokenSource();
@@ -93,11 +95,13 @@ public sealed class WikiSessionUsageTests : IDisposable {
         JsonElement codes = row["errorCodes"];
         Assert.Multiple(
             () => Assert.DoesNotContain("private", json, StringComparison.Ordinal),
-            () => Assert.Equal(6, row["errors"].GetInt32()),
+            () => Assert.Equal(7, row["errors"].GetInt32()),
             () => Assert.Equal(2, codes["snapshot_changed"].GetInt32()),
             () => Assert.Equal(1, codes["invalid_repository_path"].GetInt32()),
             () => Assert.Equal(1, codes["cancelled"].GetInt32()),
-            () => Assert.Equal(1, codes["unexpected_error"].GetInt32()),
+            () => Assert.Equal(2, codes["unexpected_error"].GetInt32()),
+            () => Assert.Equal(1, row["unexpectedErrors"]["json"].GetInt32()),
+            () => Assert.Equal(1, row["unexpectedErrors"]["invalid-operation"].GetInt32()),
             () => Assert.Equal(1, codes["other"].GetInt32()));
     }
 
@@ -122,10 +126,43 @@ public sealed class WikiSessionUsageTests : IDisposable {
             () => Assert.Equal(0, row["errors"].GetInt32()),
             () => Assert.Equal(2, row["partial"].GetInt32()),
             () => Assert.Equal(1, failures["graph-refresh"].GetInt32()),
+            () => Assert.Equal(1, row["graphRefreshErrors"]["timeout"].GetInt32()),
             () => Assert.Equal(1, failures["context-search"].GetInt32()),
             () => Assert.Equal(2, failures["module-contracts"].GetInt32()),
             () => Assert.Equal(2, failures["test-plan"].GetInt32()),
             () => Assert.Equal(2, failures["other"].GetInt32()));
+    }
+
+    [Fact]
+    public async Task Stages_CountCallsWithEvidenceAndOmitUntrustedKeysAndValues() {
+        var telemetry = new WikiRuntimeTelemetry();
+        await using (var usage = new WikiSessionUsage(_git, TimeProvider.System, ThreadId)) {
+            foreach (int ms in new[] { 3, 7 }) {
+                await usage.ObserveAsync(Request("get_development_context"), async (_, token) => {
+                    telemetry.RecordCommandStage("test-plan", "snapshot", TimeSpan.FromMilliseconds(ms));
+                    telemetry.RecordCommandStage("test-plan", "snapshot", TimeSpan.FromMilliseconds(1));
+                    telemetry.RecordCommandStage("private", "snapshot", TimeSpan.FromMilliseconds(ms));
+                    WikiSessionUsage.RecordGraphPhases(JsonSerializer.SerializeToElement(new {
+                        phasesMs = new { lockWait = 15, databaseOpen = -1, sourceRows = "private", privateStage = 11, databaseClose = 3600001 },
+                    }));
+                    return await ToolExecution.RunToolAsync(() => Task.FromResult(new {
+                        moduleContracts = new { truncated = true, truncationReasons = new[] { "tests", "tests", "private", "links" } },
+                    }), token);
+                }, CancellationToken.None);
+            }
+        }
+        string json = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(DirectoryPath, "*.json")));
+        JsonElement row = JsonSerializer.Deserialize<JsonElement>(json)["rows"][0];
+        JsonElement stages = row["stages"];
+        Assert.Multiple(
+            () => Assert.DoesNotContain("private", json, StringComparison.Ordinal),
+            () => Assert.Equal(2, stages.EnumerateObject().Count()),
+            () => Assert.Equal(2, stages["plan-snapshot"]["calls"].GetInt32()),
+            () => Assert.Equal(12, stages["plan-snapshot"]["totalMs"].GetInt32()),
+            () => Assert.Equal(8, stages["plan-snapshot"]["maxMs"].GetInt32()),
+            () => Assert.Equal(30, stages["lockWait"]["totalMs"].GetInt32()),
+            () => Assert.Equal(2, row["contractLimits"]["tests"].GetInt32()),
+            () => Assert.Equal(2, row["contractLimits"]["links"].GetInt32()));
     }
 
     [Fact]

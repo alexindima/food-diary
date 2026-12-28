@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using FoodDiary.Development.Mcp.Protocol;
+using Microsoft.Data.Sqlite;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -38,6 +39,52 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         if (hit) { Interlocked.Increment(ref attempts.Hits); } else { Interlocked.Increment(ref attempts.Misses); }
     }
 
+    internal static void RecordUnexpected(Exception exception) {
+        if (Current.Value is not { } attempts) { return; }
+        attempts.Unexpected = exception switch {
+            SqliteException => "sqlite",
+            JsonException => "json",
+            IOException => "io",
+            UnauthorizedAccessException => "access",
+            ArgumentException => "argument",
+            InvalidOperationException => "invalid-operation",
+            TimeoutException => "timeout",
+            OperationCanceledException => "cancellation",
+            _ => "other",
+        };
+    }
+
+    internal static void RecordStage(string command, string stage, TimeSpan duration) {
+        if (Current.Value is not { } attempts) { return; }
+        string? name = (command, stage) switch {
+            ("test-plan", "snapshot") => "plan-snapshot",
+            ("test-plan", "cache-wait") => "plan-cache-wait",
+            ("test-plan", "queue-wait") => "plan-queue",
+            ("test-plan", "process-round-trip") => "plan-process",
+            ("graph-build", "queue-wait") => "graph-queue",
+            ("graph-build", "process-round-trip") => "graph-process",
+            ("context-search", "graph-wait") => "graph-wait",
+            ("context-search", "in-process-sqlite" or "in-process-sqlite-batch") => "sqlite-search",
+            _ => null,
+        };
+        if (name is not null) { attempts.AddStage(name, duration.TotalMilliseconds); }
+    }
+
+    internal static void RecordGraphPhases(JsonElement? output) {
+        if (Current.Value is not { } attempts || output is not { ValueKind: JsonValueKind.Object } result ||
+            !result.TryGetProperty("phasesMs", out JsonElement phases) || phases.ValueKind != JsonValueKind.Object) { return; }
+        foreach (JsonProperty phase in phases.EnumerateObject()) {
+            if (phase.Name is "lockWait" or "databaseOpen" or "sourceSnapshot" or "inventoryAndIndexInputs" or
+                "catalogPrefetch" or "sourceInventory" or "preWriteSnapshot" or "typescriptExtraction" or
+                "queryProjections" or "compiledIndexes" or "contextDocumentation" or "csharpExtraction" or
+                "sourceRows" or "contextSearch" or "buildSummary" or "finalSourceSnapshot" or "ownershipValidation" or
+                "transactionCommit" or "fingerprintPublication" or "databaseClose" &&
+                phase.Value.ValueKind == JsonValueKind.Number && phase.Value.TryGetDouble(out double ms)) {
+                attempts.AddStage(phase.Name, ms);
+            }
+        }
+    }
+
     internal async ValueTask<CallToolResult> ObserveAsync(
         RequestContext<CallToolRequestParams> context,
         McpRequestHandler<CallToolRequestParams, CallToolResult> next,
@@ -64,6 +111,7 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
                 TimeoutException => DevelopmentMcpErrorCodes.Timeout,
                 _ => DevelopmentMcpErrorCodes.Unexpected,
             };
+            if (exceptionCode is DevelopmentMcpErrorCodes.Unexpected) { RecordUnexpected(exception); }
             throw;
         } finally {
             Current.Value = previous;
@@ -121,23 +169,35 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         }
         bool partial = Field(data, "partialSuccess").ValueKind == JsonValueKind.True;
         string[] components = [];
+        string? graphError = null;
         if (partial && Field(data, "componentErrors") is { ValueKind: JsonValueKind.Array } errors) {
-            bool graphFailed = Text(data, "contextFallbackReason")?.StartsWith("graph-refresh-", StringComparison.Ordinal) is true;
+            string? reason = Text(data, "contextFallbackReason");
+            const string prefix = "graph-refresh-";
+            bool graphFailed = reason?.StartsWith(prefix, StringComparison.Ordinal) is true;
             components = [.. errors.EnumerateArray().Select(error => Text(error, "component") switch {
                 "context-search" when graphFailed => "graph-refresh",
                 string name when name is "context-search" or "flow-scope" or "module-contracts" or "brief" or "test-plan" => name,
                 _ => "other",
             }).Distinct(StringComparer.Ordinal)];
+            if (components.Contains("graph-refresh", StringComparer.Ordinal)) { graphError = NormalizeError(reason![prefix.Length..]); }
         }
+        bool limited = Field(contracts, "truncated").ValueKind == JsonValueKind.True;
+        string[] limits = limited && Field(contracts, "truncationReasons") is { ValueKind: JsonValueKind.Array } reasons
+            ? [.. reasons.EnumerateArray().Select(value => value.ValueKind == JsonValueKind.String ? value.GetString() : null)
+                .OfType<string>().Where(value => value is "seeds" or "bridges" or "links" or "consumers" or "implementations" or
+                    "owner-references" or "tests" or "handler-tests" or "transaction-calls" or "generated-clients" or "compact")
+                .Distinct(StringComparer.Ordinal)]
+            : [];
         string? assessment = Text(data, "retrievalAssessment");
         return new Sample(key, (long)elapsed.TotalMilliseconds, attempts.Hits, attempts.Misses,
             code, partial, components,
             assessment is "unavailable", assessment is "low-confidence", assessment is "ambiguous",
             Text(Field(data, "structuredOutput"), "status") is "no-match",
             Field(Field(data, "flowScope"), "truncated").ValueKind == JsonValueKind.True,
-            Field(contracts, "truncated").ValueKind == JsonValueKind.True,
+            limited,
             Field(contracts, "compactOmittedLinks") is { ValueKind: JsonValueKind.Number } omitted &&
-                omitted.TryGetInt32(out int count) && count > 0);
+                omitted.TryGetInt32(out int count) && count > 0, limits, graphError,
+            code is DevelopmentMcpErrorCodes.Unexpected ? attempts.Unexpected : null, attempts.TakeStages());
     }
 
     private async Task PublishAsync() {
@@ -203,12 +263,44 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
     private sealed class Attempts {
         public int Hits;
         public int Misses;
+        public string? Unexpected;
+        private readonly Lock _gate = new();
+        private Dictionary<string, long>? _stages;
+
+        public void AddStage(string name, double ms) {
+            if (ms is not (>= 0 and <= 3600000)) { return; }
+            lock (_gate) {
+                _stages ??= [with(StringComparer.Ordinal)];
+                _stages[name] = _stages.GetValueOrDefault(name) + (long)Math.Round(ms, MidpointRounding.AwayFromZero);
+            }
+        }
+
+        public Dictionary<string, long>? TakeStages() {
+            lock (_gate) {
+                Dictionary<string, long>? stages = _stages;
+                _stages = null;
+                return stages;
+            }
+        }
     }
 
     private readonly record struct Key(string Session, string Source, string Tool);
     private readonly record struct Sample(Key Key, long Milliseconds, int Hits, int Misses,
         string? ErrorCode, bool Partial, string[] FailedComponents, bool Unavailable, bool LowConfidence,
-        bool Ambiguous, bool NoMatch, bool FlowTruncated, bool ContractsTruncated, bool CompactContractsFiltered);
+        bool Ambiguous, bool NoMatch, bool FlowTruncated, bool ContractsTruncated, bool CompactContractsFiltered,
+        string[] Limits, string? GraphError, string? Unexpected, Dictionary<string, long>? Stages);
+
+    private sealed class Stage {
+        public long Calls { get; private set; }
+        public long TotalMs { get; private set; }
+        public long MaxMs { get; private set; }
+
+        public void Add(long ms) {
+            Calls++;
+            TotalMs += ms;
+            MaxMs = Math.Max(MaxMs, ms);
+        }
+    }
 
     private sealed class Counters(Key key) {
         public Key Key { get; } = key;
@@ -218,6 +310,14 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
         public Dictionary<string, long>? ErrorCodes { get; private set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public Dictionary<string, long>? ComponentFailures { get; private set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, long>? GraphRefreshErrors { get; private set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, long>? UnexpectedErrors { get; private set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, long>? ContractLimits { get; private set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, Stage>? Stages { get; private set; }
         public long Cancelled { get; private set; }
         public long Timeouts { get; private set; }
         public long TotalMs { get; private set; }
@@ -263,6 +363,25 @@ internal sealed class WikiSessionUsage : IAsyncDisposable {
             if (sample.FlowTruncated) { FlowTruncated++; }
             if (sample.ContractsTruncated) { ContractsTruncated++; }
             if (sample.CompactContractsFiltered) { CompactContractsFiltered++; }
+            if (sample.GraphError is { } error) {
+                GraphRefreshErrors ??= [with(StringComparer.Ordinal)];
+                GraphRefreshErrors[error] = GraphRefreshErrors.GetValueOrDefault(error) + 1;
+            }
+            if (sample.Unexpected is { } family) {
+                UnexpectedErrors ??= [with(StringComparer.Ordinal)];
+                UnexpectedErrors[family] = UnexpectedErrors.GetValueOrDefault(family) + 1;
+            }
+            foreach (string limit in sample.Limits) {
+                ContractLimits ??= [with(StringComparer.Ordinal)];
+                ContractLimits[limit] = ContractLimits.GetValueOrDefault(limit) + 1;
+            }
+            if (sample.Stages is not null) {
+                Stages ??= [with(StringComparer.Ordinal)];
+                foreach ((string name, long ms) in sample.Stages) {
+                    if (!Stages.TryGetValue(name, out Stage? stage)) { Stages[name] = stage = new Stage(); }
+                    stage.Add(ms);
+                }
+            }
         }
     }
 }

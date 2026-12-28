@@ -37,7 +37,7 @@ switch ($Command) {
             & $WikiPath $Command -RequestFile $RequestFile
             break
         }
-        $graphArguments = @((Join-Path $PSScriptRoot 'code-graph.mjs'), 'build')
+        $graphArguments = @((Join-Path $PSScriptRoot 'code-graph.mjs'), 'build', '--timings')
         if ($arguments['IfStale'] -eq $true) { $graphArguments += '--reuse-current' }
         & node @graphArguments
         if ($LASTEXITCODE -ne 0) { throw "Code graph refresh failed with exit code $LASTEXITCODE." }

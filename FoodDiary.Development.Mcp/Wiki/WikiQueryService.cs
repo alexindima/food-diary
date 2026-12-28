@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using FoodDiary.Development.Mcp.ChangeSets;
+using FoodDiary.Development.Mcp.Diagnostics;
 using FoodDiary.Development.Mcp.Protocol;
 
 namespace FoodDiary.Development.Mcp.Wiki;
@@ -104,7 +105,13 @@ public sealed class WikiQueryService(
         string[] normalizedChangedPaths = NormalizePaths(changedPaths ?? [], repositoryRoot);
         string[] normalizedPlannedPaths = NormalizePaths(plannedPaths ?? [], repositoryRoot);
         string[] relevantPaths = [.. normalizedChangedPaths.Concat(normalizedPlannedPaths).Distinct(StringComparer.OrdinalIgnoreCase)];
-        ChangeSetSnapshot snapshot = await snapshots.GetAsync(relevantPaths, cancellationToken);
+        long snapshotStarted = Stopwatch.GetTimestamp();
+        ChangeSetSnapshot snapshot;
+        try {
+            snapshot = await snapshots.GetAsync(relevantPaths, cancellationToken);
+        } finally {
+            _telemetry.RecordCommandStage("test-plan", "snapshot", Stopwatch.GetElapsedTime(snapshotStarted));
+        }
         bool hasRevisionRange = !string.IsNullOrWhiteSpace(baseRevision) && !string.IsNullOrWhiteSpace(headRevision);
         if (hasRevisionRange) {
             baseRevision = PinHeadAlias(baseRevision, snapshot.GitHead);
@@ -541,13 +548,14 @@ public sealed class WikiQueryService(
             expectedChangeSetFingerprint);
     }
 
-    private async Task<WikiCommandResult> RefreshGraphAsync(WikiContextSearchResult? previous, CancellationToken cancellationToken) {
+    private async Task<WikiCommandResult?> RefreshGraphAsync(WikiContextSearchResult? previous, CancellationToken cancellationToken) {
         // Another MCP process may finish the first build while this request
         // waits for the writer lock. The writer verifies the publication.
         IReadOnlyList<string> arguments = previous?.UnavailableReason is "snapshot-mismatch" or "database-missing"
             ? ["-Format", "Json", "-IfStale"]
             : ["-Format", "Json"];
         WikiCommandResult result = await executor.ExecuteAsync("graph-build", arguments, cancellationToken);
+        WikiSessionUsage.RecordGraphPhases(result?.StructuredOutput);
         Interlocked.Increment(ref _refreshGeneration);
         return result;
     }
@@ -617,7 +625,12 @@ public sealed class WikiQueryService(
         string key = WikiQueryCache.CreateKey(fingerprint, command, arguments);
         int gateIndex = Convert.ToByte(key[..2], 16) % _queryGates.Length;
         SemaphoreSlim gate = _queryGates[gateIndex];
-        await gate.WaitAsync(cancellationToken);
+        long waiting = Stopwatch.GetTimestamp();
+        try {
+            await gate.WaitAsync(cancellationToken);
+        } finally {
+            if (command is "test-plan") { _telemetry.RecordCommandStage(command, "cache-wait", Stopwatch.GetElapsedTime(waiting)); }
+        }
         try {
             fingerprint = PlannerCacheFingerprint(command, snapshot.Fingerprint);
             if (fingerprint is not null && _queryCache.TryGet(fingerprint, command, arguments, out cached, recordMetrics: false)) {

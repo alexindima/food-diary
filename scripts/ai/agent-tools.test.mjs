@@ -277,6 +277,46 @@ test("Wiki report separates failure codes from partial components across tools a
     assert.doesNotMatch(JSON.stringify(usage), /private query|__proto__/u);
 });
 
+test("Wiki report merges per-call stage totals and accepts only classified diagnostics", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "fd-wiki-stages-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    execFileSync("git", ["init", "--quiet"], { cwd: root });
+    const directory = join(root, ".git", "llm-wiki", "codex-usage");
+    mkdirSync(directory, { recursive: true });
+    const row = {
+        key: { tool: "get_development_context", source: "request", session: "b".repeat(24) },
+        calls: 2, errors: 1, cancelled: 0, timeouts: 0, totalMs: 300, maxMs: 290, over10s: 0,
+        cacheHits: 0, cacheMisses: 0, partial: 1, unavailable: 0, lowConfidence: 0, ambiguous: 0, noMatch: 0,
+        truncated: 1, contractsTruncated: 1, flowTruncated: 0, compactContractsFiltered: 0,
+        contractLimits: { tests: 1, links: 1 }, componentFailures: { "graph-refresh": 1 },
+        graphRefreshErrors: { timeout: 1 }, errorCodes: { unexpected_error: 1 }, unexpectedErrors: { json: 1 },
+    };
+    const write = (fields) => writeFileSync(
+        join(directory, "2026-12-17-" + randomUUID().replaceAll("-", "") + ".json"),
+        JSON.stringify({ schemaVersion: 1, dropped: 0, rows: [{ ...row, ...fields }] }),
+    );
+    const sample = { calls: 1, totalMs: 40, maxMs: 40 };
+    write({ stages: { lockWait: sample, "graph-process": { ...sample, private: "private" } } });
+    write({ stages: { lockWait: { calls: 2, totalMs: 50, maxMs: 45 } } });
+    write({ stages: { ["__proto__"]: sample } });
+    write({ stages: { private: sample } });
+    write({ stages: { lockWait: { ...sample, totalMs: -1 } } });
+    write({ stages: { lockWait: { ...sample, calls: 3 } } });
+    write({ unexpectedErrors: { private: 1 } });
+    write({ unexpectedErrors: { json: 1, sqlite: 1 } });
+    write({ graphRefreshErrors: { private: 1 } });
+    write({ contractLimits: { tests: 2 } });
+    const { usage } = wikiFeedback(root, ["report", "1"], undefined, new Date("2026-12-17T05:00:00Z"));
+    assert.equal(usage.unreadableLogs, 8);
+    assert.equal(usage.calls, 4);
+    assert.deepEqual(usage.stages.lockWait, { calls: 3, totalMs: 90, maxMs: 45, averageMs: 30 });
+    assert.deepEqual(usage.sessions[0].tools.get_development_context.stages.lockWait, usage.stages.lockWait);
+    assert.deepEqual(usage.graphRefreshErrors, { timeout: 2 });
+    assert.deepEqual(usage.unexpectedErrors, { json: 2 });
+    assert.deepEqual(usage.contractLimits, { tests: 2, links: 2 });
+    assert.doesNotMatch(JSON.stringify(usage), /private|__proto__/u);
+});
+
 test("an unavailable grader environment prevents candidate execution", () => {
     let executed = false;
     const result = evaluateRuntimeProbes("owned", "candidate", {

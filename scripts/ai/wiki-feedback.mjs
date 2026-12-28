@@ -67,10 +67,36 @@ const errorCodes = new Set([
 const components = new Set([
     "context-search", "graph-refresh", "flow-scope", "module-contracts", "brief", "test-plan", "other",
 ]);
+const unexpectedErrors = new Set([
+    "sqlite", "json", "io", "access", "argument", "invalid-operation", "timeout", "cancellation", "other",
+]);
+const contractLimits = new Set([
+    "seeds", "bridges", "links", "consumers", "implementations", "owner-references", "tests", "handler-tests",
+    "transaction-calls", "generated-clients", "compact",
+]);
+const stages = new Set([
+    "plan-snapshot", "plan-cache-wait", "plan-queue", "plan-process", "graph-queue", "graph-process",
+    "graph-wait", "sqlite-search", "lockWait", "databaseOpen", "sourceSnapshot", "inventoryAndIndexInputs",
+    "catalogPrefetch", "sourceInventory", "preWriteSnapshot", "typescriptExtraction", "queryProjections",
+    "compiledIndexes", "contextDocumentation", "csharpExtraction", "sourceRows", "contextSearch", "buildSummary",
+    "finalSourceSnapshot", "ownershipValidation", "transactionCommit", "fingerprintPublication", "databaseClose",
+]);
 const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
 function validBreakdown(values, allowed, limit) {
     return values !== null && typeof values === "object" && !Array.isArray(values) &&
         Object.entries(values).every(([key, count]) => allowed.has(key) && validCount(count) && count > 0 && count <= limit);
+}
+function validDetails(row) {
+    const subset = (values, allowed, limit = 0) => values === undefined ||
+        (validBreakdown(values, allowed, limit) &&
+            Object.values(values).reduce((total, count) => total + count, 0) <= limit);
+    return subset(row.unexpectedErrors, unexpectedErrors, row.errorCodes?.unexpected_error) &&
+        subset(row.graphRefreshErrors, errorCodes, row.componentFailures?.["graph-refresh"]) &&
+        (row.contractLimits === undefined || validBreakdown(row.contractLimits, contractLimits, row.contractsTruncated ?? 0)) &&
+        (row.stages === undefined || (row.stages !== null && typeof row.stages === "object" && !Array.isArray(row.stages) &&
+            Object.entries(row.stages).every(([key, value]) => stages.has(key) && validCount(value?.calls) &&
+                value.calls > 0 && value.calls <= row.calls && validCount(value.totalMs) && validCount(value.maxMs) &&
+                value.maxMs <= value.totalMs && value.totalMs <= value.maxMs * value.calls)));
 }
 function validFailures(row) {
     // A failed call has a single code. Several components can fail on a partial call.
@@ -93,7 +119,7 @@ function validRow(row) {
         ["process", "request", "environment"].includes(key.source) &&
         tools.includes(key.tool) && key.tool !== "wiki-cli" &&
         counters.every((name) => validCount(row[name])) && row.calls > 0 && row.errors <= row.calls &&
-        row.partial <= row.calls && row.truncated <= row.calls && validTruncation(row) && validFailures(row);
+        row.partial <= row.calls && row.truncated <= row.calls && validTruncation(row) && validFailures(row) && validDetails(row);
 }
 
 function merge(totals, row) {
@@ -107,11 +133,18 @@ function merge(totals, row) {
         totals.unclassifiedTruncated = (totals.unclassifiedTruncated ?? 0) + row.truncated;
     if (row.errors && row.errorCodes === undefined)
         totals.unclassifiedErrors = (totals.unclassifiedErrors ?? 0) + row.errors;
-    for (const field of ["errorCodes", "componentFailures"]) {
+    for (const field of ["errorCodes", "componentFailures", "graphRefreshErrors", "unexpectedErrors", "contractLimits"]) {
         if (!row[field]) continue;
         const counts = totals[field] ??= {};
         for (const [category, count] of Object.entries(row[field]))
             counts[category] = (counts[category] ?? 0) + count;
+    }
+    for (const [name, { calls, totalMs, maxMs }] of Object.entries(row.stages ?? {})) {
+        const stage = (totals.stages ??= {})[name] ??= { calls: 0, totalMs: 0, maxMs: 0 };
+        stage.calls += calls;
+        stage.totalMs += totalMs;
+        stage.maxMs = Math.max(stage.maxMs, maxMs);
+        stage.averageMs = Math.round(stage.totalMs / stage.calls);
     }
     totals.errors ??= 0;
     totals.succeeded = totals.calls - totals.errors;
@@ -143,7 +176,8 @@ function usageSummary(common, since, day, confirmed, tagged, currentSession) {
         if (date > day || !Number.isFinite(timestamp) || timestamp < earliest) continue;
         try {
             const path = join(directory, entry.name);
-            if (statSync(path).size > 256 * 1024) throw new Error("Oversized usage snapshot");
+            // Up to 256 rows with bounded stage summaries and failure categories.
+            if (statSync(path).size > 1024 * 1024) throw new Error("Oversized usage snapshot");
             const data = JSON.parse(readFileSync(path, "utf8"));
             if (data.schemaVersion !== 1 || !validCount(data.dropped) ||
                 !Array.isArray(data.rows) || data.rows.length > 256 || !data.rows.every(validRow))
