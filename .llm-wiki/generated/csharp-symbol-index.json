@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5617,
-    "symbols": 5603,
+    "sourceFiles": 5616,
+    "symbols": 5602,
     "interfaceImplementationLinks": 262,
     "dependencyInjectionRegistrations": 90,
     "kinds": {
       "class": 2854,
       "enum": 89,
       "interface": 523,
-      "record": 1966,
+      "record": 1965,
       "record class": 5,
       "record struct": 156,
       "struct": 1,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 84,
-      "Other": 2514,
+      "Other": 2513,
       "Query": 354,
       "QueryHandler": 263,
       "ReadModelRepository": 33,
@@ -16043,7 +16043,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingEndPolicy.cs",
-      "line": 6
+      "line": 5
     },
     {
       "name": "FastingHistoricalInsightBuilder",
@@ -16067,13 +16067,6 @@
       "line": 5
     },
     {
-      "name": "FastingIntermittentNotificationPlanner",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Fasting/Application/Services/FastingIntermittentNotificationPlanner.cs",
-      "line": 7
-    },
-    {
       "name": "FastingNotificationCandidate",
       "kind": "record",
       "role": "Other",
@@ -16085,7 +16078,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingNotificationCandidatePlanner.cs",
-      "line": 9
+      "line": 8
     },
     {
       "name": "FastingNotificationFactory",
@@ -16099,21 +16092,21 @@
       "kind": "record struct",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingNotificationTiming.cs",
-      "line": 7
+      "line": 5
     },
     {
       "name": "FastingNotificationWindow",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingNotificationWindow.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "FastingOccurrenceAnalysis",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingOccurrenceAnalysis.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "FastingOccurrenceAnalysisBuilder",
@@ -16123,11 +16116,18 @@
       "line": 5
     },
     {
+      "name": "FastingOccurrenceKinds",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Fasting/Application/Services/FastingOccurrenceKinds.cs",
+      "line": 5
+    },
+    {
       "name": "FastingPushEligibility",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
-      "line": 9
+      "line": 8
     },
     {
       "name": "FastingStatsCalculator",
@@ -16141,13 +16141,6 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingSymptomCatalog.cs",
-      "line": 3
-    },
-    {
-      "name": "FastingWindowNotificationPlan",
-      "kind": "record",
-      "role": "Other",
-      "path": "Modules/Fasting/Application/Services/FastingWindowNotificationPlan.cs",
       "line": 3
     },
     {

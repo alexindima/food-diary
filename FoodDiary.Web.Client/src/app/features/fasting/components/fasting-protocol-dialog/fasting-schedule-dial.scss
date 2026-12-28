@@ -62,4 +62,28 @@
         gap: var(--fd-space-xxs);
         padding: var(--fd-space-xs);
     }
+
+    :host(.cycle) {
+        flex-direction: row;
+        gap: var(--fd-space-md);
+        padding-block: 0;
+
+        .dial {
+            width: min(44%, 116px);
+        }
+
+        fd-ui-icon {
+            display: none;
+        }
+
+        .dial__value {
+            line-height: var(--fd-text-body-line-height);
+        }
+
+        .dial__legend {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--fd-space-xs);
+        }
+    }
 }

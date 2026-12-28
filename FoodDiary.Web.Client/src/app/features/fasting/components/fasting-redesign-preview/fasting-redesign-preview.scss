@@ -56,6 +56,7 @@
 }
 .landscape {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-md);
     position: relative;
     isolation: isolate;
@@ -68,8 +69,8 @@
         background: linear-gradient(
             to right,
             var(--fd-bg-surface-raised) 4%,
-            color-mix(in srgb, var(--fd-bg-surface-raised) 88%, transparent) 28%,
-            transparent 62%
+            color-mix(in srgb, var(--fd-bg-surface-raised) 92%, transparent) 38%,
+            transparent 71%
         );
     }
     fd-fasting-panorama {
@@ -116,13 +117,17 @@ button {
         --inset: var(--fd-space-md);
     }
     .landscape {
+        --scenery-height: clamp(calc(3.5 * var(--fd-space-md)), 16cqi, calc(5 * var(--fd-space-md)));
         padding-block: var(--fd-space-md) var(--fd-space-sm);
-        gap: clamp(calc(3.5 * var(--fd-space-md)), 16cqi, calc(5 * var(--fd-space-md)));
+        gap: var(--scenery-height);
         &::before {
+            // Keep the text on the surface even when a notice wraps or the buttons stack.
+            grid-row: 1 / 2;
+            inset-block: calc(-1 * var(--fd-space-md)) calc(-1 * var(--scenery-height));
             background: linear-gradient(
                 var(--fd-bg-surface-raised) 8%,
-                color-mix(in srgb, var(--fd-bg-surface-raised) 94%, transparent) 43%,
-                transparent 69%
+                color-mix(in srgb, var(--fd-bg-surface-raised) 94%, transparent) calc(100% - var(--scenery-height)),
+                transparent 100%
             );
         }
     }
@@ -137,7 +142,10 @@ button {
             --fd-button-gap: var(--fd-space-xxs);
             --fd-button-font-size: calc(var(--fd-font-size-base) * 0.84);
         }
-        fd-ui-button:nth-child(3) {
+        &:where(.cycle-actions) fd-ui-button:first-child {
+            grid-column: 1/-1;
+        }
+        &:where(:not(.cycle-actions)) fd-ui-button:nth-child(3) {
             grid-column: 1/-1;
         }
     }

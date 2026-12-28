@@ -6,7 +6,7 @@
                     [fullWidth]="true"
                     [variant]="yesterday() === past ? 'primary' : 'secondary'"
                     [fill]="yesterday() === past ? 'solid' : 'outline'"
-                    (click)="edit(past, time())"
+                    (click)="selectDay(past)"
                 >
                     {{ (past ? 'FASTING.PLAN.YESTERDAY' : 'FASTING.REDESIGN.TODAY') | translate }}
                 </fd-ui-button>
@@ -17,7 +17,7 @@
             [label]="'FASTING.REDESIGN.START' | translate"
             [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
             [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
-            (valueChange)="edit(yesterday(), $event)"
+            (valueChange)="editTime($event)"
         />
         <div class="quick">
             @for (minutes of choices; track minutes) {
@@ -31,17 +31,14 @@
             <span role="alert">{{ error | translate }}</span>
         } @else {
             <p>
-                {{ 'FASTING.REDESIGN.END' | translate }} · <strong>{{ end() }}</strong>
+                {{ endLabel | translate }} · <strong>{{ end() }}</strong>
             </p>
         }
     </div>
     <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
         <fd-ui-button variant="secondary" fill="outline" (click)="finish()">{{ 'FASTING.CANCEL_ACTION' | translate }}</fd-ui-button>
-        <fd-ui-button
-            [disabled]="!!issue()"
-            [disabledReason]="issue() ?? 'FASTING.PLAN.INVALID_TIME' | translate"
-            (click)="finish(start())"
-            >{{ 'FASTING.PLAN.APPLY' | translate }}</fd-ui-button
-        >
+        <fd-ui-button [disabled]="!!issue()" [disabledReason]="issue() ?? 'FASTING.PLAN.INVALID_TIME' | translate" (click)="apply()">{{
+            'FASTING.PLAN.APPLY' | translate
+        }}</fd-ui-button>
     </div>
 </fd-ui-dialog-shell>

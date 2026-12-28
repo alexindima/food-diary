@@ -10,6 +10,7 @@ using FoodDiary.Modules.Users.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
 namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
@@ -101,23 +102,30 @@ public sealed partial class MigrationSafetyIntegrationTests {
         await using var second = new FastingDbContext(options);
         var command = new StartFastingCommand(owner.Id.Value, "Fast16Eat8", PlanType: null, PlannedDurationHours: null,
             CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null);
-        static StartFastingCommandHandler Handler(FastingDbContext db) => new(
-            new FastingPlanRepository(db.FastingPlans),
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetTimeZoneAsync(owner.Id, Arg.Any<CancellationToken>()).Returns(TimeZoneInfo.Utc);
+        StartFastingCommandHandler Handler(FastingDbContext db) => new(
+            new FastingPlanRepository(db.FastingPlans, db.FastingOccurrences, db.Database),
             new FastingOccurrenceRepository(db.FastingOccurrences, Substitute.For<IUserFastingReminderReadService>()),
-            Substitute.For<ICurrentUserAccessService>(), TimeProvider.System);
+            Substitute.For<ICurrentUserAccessService>(), TimeProvider.System, calendar);
 
-        // Complete both reads before either request reaches its commit boundary.
+        // The second command waits for the first transaction and then sees the committed plan.
+        await using IDbContextTransaction firstTransaction = await first.Database.BeginTransactionAsync();
+        await using IDbContextTransaction secondTransaction = await second.Database.BeginTransactionAsync();
         Assert.True((await Handler(first).Handle(command, CancellationToken.None)).IsSuccess);
-        Assert.True((await Handler(second).Handle(command, CancellationToken.None)).IsSuccess);
-        Exception?[] outcomes = await Task.WhenAll(
-            Record.ExceptionAsync(() => first.SaveChangesAsync()),
-            Record.ExceptionAsync(() => second.SaveChangesAsync()));
+        await first.SaveChangesAsync();
+        async Task AssertCompetingStartRejectedAsync() =>
+            Assert.Equal("Fasting.AlreadyActive", (await Handler(second).Handle(command, CancellationToken.None)).Error.Code);
+        Task competing = AssertCompetingStartRejectedAsync();
+        await firstTransaction.CommitAsync();
+        await competing;
 
-        Assert.Single(outcomes, error => error is null);
-        DbUpdateConcurrencyException conflict = Assert.IsType<DbUpdateConcurrencyException>(
-            Assert.Single(outcomes, error => error is not null));
+        // A writer bypassing the command lock is still rejected by the database.
+        second.FastingPlans.Add(FastingPlan.CreateIntermittent(owner.Id, FastingProtocol.Fast16Eat8, 16, 8, DateTime.UtcNow));
+        DbUpdateConcurrencyException conflict = await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync());
         PostgresException violation = Assert.IsType<PostgresException>(conflict.InnerException?.InnerException);
         Assert.Equal("IX_FastingPlans_OneActivePerUser", violation.ConstraintName);
+        await secondTransaction.RollbackAsync();
         FastingPlan plan = await seed.FastingPlans.SingleAsync(p => p.UserId == owner.Id);
         FastingOccurrence window = await seed.FastingOccurrences.SingleAsync(o => o.UserId == owner.Id);
         Assert.Equal(plan.Id, window.PlanId);
@@ -126,8 +134,12 @@ public sealed partial class MigrationSafetyIntegrationTests {
         plan.Stop(stop);
         await seed.SaveChangesAsync();
         await using var retry = new FastingDbContext(options);
+        await using IDbContextTransaction retryTransaction = await retry.Database.BeginTransactionAsync();
+        StartFastingCommand overlapping = command with { StartedAtUtc = stop.AddMinutes(-1) };
+        Assert.Equal("Fasting.StartTimeOverlap", (await Handler(retry).Handle(overlapping, CancellationToken.None)).Error.Code);
         Assert.True((await Handler(retry).Handle(command, CancellationToken.None)).IsSuccess);
         await retry.SaveChangesAsync();
+        await retryTransaction.CommitAsync();
         Assert.Equal(1, await seed.FastingPlans.CountAsync(p => p.UserId == owner.Id && p.Status == FastingPlanStatus.Active));
         Assert.Equal(1, await seed.FastingOccurrences.CountAsync(o => o.UserId == owner.Id && o.Status == FastingOccurrenceStatus.Active));
     }

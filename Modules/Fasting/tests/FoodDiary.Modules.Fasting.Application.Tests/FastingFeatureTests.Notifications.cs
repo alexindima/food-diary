@@ -416,10 +416,10 @@ public partial class FastingFeatureTests {
     }
 
     [Fact]
-    public async Task ProcessDueNotificationsAsync_WhenIntermittentWindowsAreDue_CreatesWindowNotifications() {
+    public async Task ProcessDueNotificationsAsync_WhenIntermittentTargetIsDue_CreatesOnlyOneTargetReminder() {
         var user = User.Create("fasting-intermittent@example.com", "hash");
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddDays(-2));
-        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, FixedNow.AddHours(-25), 1, 16);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, FixedNow.AddHours(-25), 1, 16);
         occurrence.UpdateCheckIn(2, 4, 4, ["ok"], "checked", FixedNow.AddHours(-1));
         AttachNavigation(occurrence, plan, user);
         var notificationRepo = new InMemorySchedulerNotificationRepository();
@@ -438,23 +438,19 @@ public partial class FastingFeatureTests {
 
         int created = await scheduler.Send(new SendFastingNotificationsCommand(), CancellationToken.None);
 
-        Assert.Equal(2, created);
-        Assert.Contains(notificationRepo.Stored, x =>
-            string.Equals(x.Type, NotificationTypes.EatingWindowStarted, StringComparison.Ordinal) &&
-            string.Equals(x.ReferenceId, $"eating-window-started:{occurrence.Id.Value}:1", StringComparison.Ordinal));
-        Assert.Contains(notificationRepo.Stored, x =>
-            string.Equals(x.Type, NotificationTypes.FastingWindowStarted, StringComparison.Ordinal) &&
-            string.Equals(x.ReferenceId, $"fasting-window-started:{occurrence.Id.Value}:2", StringComparison.Ordinal));
-        Assert.Equal(2, webPushSender.Sent.Count);
+        Assert.Equal(1, created);
+        Notification notification = Assert.Single(notificationRepo.Stored);
+        Assert.Equal(NotificationTypes.FastingCompleted, notification.Type);
+        Assert.Equal($"fasting-completed:{occurrence.Id.Value}", notification.ReferenceId);
+        Assert.Single(webPushSender.Sent);
         Assert.Single(notificationPusher.ChangedUsers);
     }
 
     [Fact]
-    public async Task ProcessDueNotificationsAsync_WhenIntermittentWindowConfigMissing_SkipsWindowNotifications() {
+    public async Task ProcessDueNotificationsAsync_WhenIntermittentTargetIsMissing_SkipsCompletionNotification() {
         var user = User.Create("fasting-intermittent-missing-window@example.com", "hash");
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddDays(-2));
-        SetPrivateProperty<FastingPlan, int?>(plan, nameof(FastingPlan.IntermittentEatingWindowHours), value: null);
-        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, FixedNow.AddHours(-25), 1, 16);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, FixedNow.AddHours(-25), 1, targetHours: null);
         occurrence.UpdateCheckIn(2, 4, 4, ["ok"], "checked", FixedNow.AddHours(-1));
         AttachNavigation(occurrence, plan, user);
         var notificationRepo = new InMemorySchedulerNotificationRepository();
@@ -480,10 +476,10 @@ public partial class FastingFeatureTests {
     }
 
     [Fact]
-    public async Task ProcessDueNotificationsAsync_WhenIntermittentOccurrenceStartsInFuture_SkipsWindowNotifications() {
+    public async Task ProcessDueNotificationsAsync_WhenIntermittentOccurrenceStartsInFuture_SkipsTargetNotification() {
         var user = User.Create("fasting-intermittent-future@example.com", "hash");
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddHours(1));
-        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, FixedNow.AddHours(1), 1, 16);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, FixedNow.AddHours(1), 1, 16);
         AttachNavigation(occurrence, plan, user);
         var notificationRepo = new InMemorySchedulerNotificationRepository();
         var notificationPusher = new RecordingNotificationPusher();
@@ -508,18 +504,18 @@ public partial class FastingFeatureTests {
     }
 
     [Fact]
-    public async Task ProcessDueNotificationsAsync_WhenIntermittentWindowNotificationAlreadyExists_SkipsDuplicate() {
+    public async Task ProcessDueNotificationsAsync_WhenIntermittentTargetNotificationAlreadyExists_SkipsDuplicate() {
         var user = User.Create("fasting-intermittent-duplicate@example.com", "hash");
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddDays(-1));
-        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, FixedNow.AddHours(-17), 1, 16);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, FixedNow.AddHours(-17), 1, 16);
         occurrence.UpdateCheckIn(2, 4, 4, ["ok"], "checked", FixedNow.AddHours(-1));
         AttachNavigation(occurrence, plan, user);
         var notificationRepo = new InMemorySchedulerNotificationRepository();
-        notificationRepo.Stored.Add(NotificationFactory.CreateEatingWindowStarted(
+        notificationRepo.Stored.Add(NotificationFactory.CreateFastingCompleted(
             user.Id,
             plan.Type.ToString(),
             occurrence.Kind.ToString(),
-            $"eating-window-started:{occurrence.Id.Value}:1"));
+            $"fasting-completed:{occurrence.Id.Value}"));
         var notificationPusher = new RecordingNotificationPusher();
         var webPushSender = new RecordingWebPushNotificationSender();
         ISender scheduler = RequestTestSender.Create(new SendFastingNotificationsCommandHandler(

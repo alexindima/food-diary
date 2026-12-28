@@ -18,6 +18,7 @@ import {
     MAX_CHECK_IN_LEVEL,
     MIN_FASTING_HOURS,
 } from '../../../shared/lib/fasting.constants';
+import { dailyWindow } from '../../../shared/lib/fasting-phase';
 import { resolveFastingReminderPresetId } from '../../../shared/lib/fasting-reminder-presets';
 import { formatFastingDuration } from '../../../shared/lib/fasting-timer-card-state';
 import { runTrackedRequest } from '../../../shared/lib/run-tracked-request';
@@ -606,12 +607,20 @@ export class FastingFacade {
         });
     }
 
+    private hasDailyWindow(): boolean {
+        const last = this.history()[0];
+        return last !== undefined && dailyWindow(last, last.plannedDurationHours, new Date()) !== null;
+    }
+
     private startTimer(live = true): void {
         this.stopTimer();
         this.now.set(new Date());
         this.timerInterval = setInterval(
             () => {
                 this.now.set(new Date());
+                if (live && !this.isActive() && !this.hasDailyWindow()) {
+                    this.startTimer(false);
+                }
             },
             live ? MS_PER_SECOND : MS_PER_MINUTE,
         );
@@ -653,7 +662,7 @@ export class FastingFacade {
             this.syncCheckInFromSession(overview.currentSession);
         }
 
-        this.startTimer(overview.currentSession?.endedAtUtc === null);
+        this.startTimer(overview.currentSession?.endedAtUtc === null || this.hasDailyWindow());
     }
 
     private applyHistoryOverview(firstPage: FastingOverview['history']): void {
@@ -695,7 +704,8 @@ export class FastingFacade {
         this.stopTimer();
         this.currentSession.set(null);
         this.syncCheckInFromSession(null);
-        this.upsertHistorySession(session);
+        this.history.update(rows => [session, ...rows.filter(row => row.id !== session.id)]);
+        this.startTimer(this.hasDailyWindow());
         this.insightsData.update(current => ({ ...current, alerts: [] }));
     }
 

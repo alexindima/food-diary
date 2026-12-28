@@ -87,9 +87,21 @@ h2 fd-ui-icon,
     color: var(--fd-color-on-primary);
     outline: 0;
 }
+.fasting-redesign__day-ring.food,
+.current .fasting-redesign__day-ring.food {
+    background: color-mix(in srgb, var(--food) 12%, transparent);
+    color: var(--food);
+}
 .duration {
     color: var(--fd-color-text);
     font-size: calc(var(--fd-font-size-base) * 0.8);
+}
+.week-empty {
+    border-top: var(--fd-border-muted);
+    margin: 0;
+    padding-top: var(--fd-space-sm);
+    text-align: center;
+    line-height: var(--fd-text-body-sm-line-height);
 }
 .summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -114,12 +126,28 @@ h2 fd-ui-icon,
     display: grid;
     align-content: start;
     flex: 1;
-    p {
-        align-self: center;
-        margin: auto;
-        text-align: center;
-        padding-block: var(--fd-space-xl);
+    &:has(.empty-history) {
+        align-content: center;
     }
+}
+.empty-history {
+    line-height: var(--fd-text-body-sm-line-height);
+    padding-block: var(--fd-space-xs);
+    strong {
+        color: var(--fd-color-text-strong);
+        font-size: var(--fd-font-size-base);
+        font-weight: var(--fd-font-weight-semibold);
+    }
+}
+.empty-symbol {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--fd-size-control-touch);
+    aspect-ratio: 1;
+    border-radius: var(--fd-radius-pill);
+    color: var(--food);
+    background: color-mix(in srgb, currentColor 10%, transparent);
 }
 .fasting-redesign__history-row {
     cursor: pointer;

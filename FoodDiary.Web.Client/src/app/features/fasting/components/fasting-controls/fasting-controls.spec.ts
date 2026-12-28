@@ -150,6 +150,11 @@ describe('FastingControlsComponent active cyclic session', () => {
         const translations = TestBed.inject(TranslateService);
         translations.setTranslation('en', {
             FASTING: {
+                REDESIGN: {
+                    CYCLE_POSITION: 'Day {{day}} of {{total}}',
+                    FAST_DAY_SHORT: 'Fast',
+                    EAT_DAY_SHORT: 'Eat',
+                },
                 SKIP_FASTING_PERIOD_CONFIRM_MESSAGE: 'Eating day {{day}} of {{total}}',
                 SKIP_FAST_DAY_CONFIRM_MESSAGE: 'Fasting day {{day}} of {{total}}',
             },
@@ -158,6 +163,9 @@ describe('FastingControlsComponent active cyclic session', () => {
         facade.isActive.set(true);
         facade.currentSession.set(createCyclicSession());
         fixture.detectChanges();
+        expect(host(fixture).querySelector('.fasting-controls__plan-value')?.textContent).toContain('Day 1 of 4 · Fast');
+        expect(host(fixture).querySelector('#fasting-next-day')?.textContent).toContain('Day 2 of 4 · Fast');
+        expect(host(fixture).querySelector('#fasting-next-phase')?.textContent).toContain('Day 3 of 4 · Eat');
         getNativeButtonByText(fixture, 'FASTING.SKIP_FASTING_PERIOD').click();
         expect(dialogService.open.mock.lastCall?.[1]).toMatchObject({ data: { message: 'Eating day 3 of 4' } });
         getNativeButtonByText(fixture, 'FASTING.SKIP_DAY').click();
@@ -386,6 +394,57 @@ describe('FastingControlsComponent active extended session', () => {
     });
 });
 
+describe('Extended fasting adjustment previews', () => {
+    beforeEach(async () => {
+        const translations = TestBed.inject(TranslateService);
+        translations.setTranslation('en', {
+            FASTING: {
+                REDESIGN: {
+                    ADJUSTMENT_PREVIEW: '{{hours}} h · {{finish}}',
+                    ADJUSTMENT_LIMIT: 'Limit {{hours}} h',
+                },
+            },
+        });
+        await firstValueFrom(translations.use('en'));
+        facade.isActive.set(true);
+        facade.currentSession.set(createExtendedSession());
+        facade.maxReducibleHours.set(DEFAULT_EATING_WINDOW_HOURS);
+        component['showCustomExtend']();
+        component['showCustomReduce']();
+        fixture.detectChanges();
+    });
+
+    it('shows the total duration and profile-local finish for each preset before applying it', () => {
+        const root = host(fixture);
+        expect(root.querySelector('#fasting-extend-day')?.textContent).toContain('48 h · Apr 14, 09:00');
+        expect(root.querySelector('#fasting-extend-long')?.textContent).toContain('60 h · Apr 14, 21:00');
+        expect(root.querySelector('#fasting-reduce-short')?.textContent).toContain('20 h · Apr 13, 05:00');
+        expect(root.querySelector('#fasting-reduce-long')?.textContent).toContain('16 h · Apr 13, 01:00');
+
+        facade.timeZone.set('UTC');
+        fixture.detectChanges();
+        expect(root.querySelector('#fasting-extend-day')?.textContent).toContain('48 h · Apr 14, 06:00');
+        expect(facade.extendByHours).not.toHaveBeenCalled();
+        expect(facade.reduceTargetByHours).not.toHaveBeenCalled();
+    });
+
+    it('updates both custom previews as the hours change and hides impossible outcomes', () => {
+        const root = host(fixture);
+        enterNumber('FASTING.ADD_HOURS', CUSTOM_EXTEND_HOURS);
+        enterNumber('FASTING.REDUCE_HOURS', CUSTOM_REDUCE_HOURS);
+        expect(root.querySelector('#fasting-extend-custom')?.textContent).toContain('36 h · Apr 13, 21:00');
+        expect(root.querySelector('#fasting-reduce-custom')?.textContent).toContain('22 h · Apr 13, 07:00');
+
+        facade.currentSession.set({ ...createExtendedSession(), plannedDurationHours: HARD_STOP_PLANNED_DURATION_HOURS });
+        facade.maxReducibleHours.set(1);
+        fixture.detectChanges();
+        expect(root.querySelector('#fasting-extend-custom')?.textContent).toContain('Limit 168 h');
+        expect(root.querySelector('#fasting-reduce-custom')?.textContent.trim()).toBe('—');
+        expect(facade.extendByHours).not.toHaveBeenCalled();
+        expect(facade.reduceTargetByHours).not.toHaveBeenCalled();
+    });
+});
+
 describe('Fasting confirmation after the active session changes', () => {
     it.each(['replaced', 'ended'] as const)('discards an intermittent end confirmation after the session is %s', change => {
         const intermittent: FastingSession = {
@@ -558,6 +617,8 @@ function enterNumber(label: string, value: number): void {
 }
 
 type FastingFacadeMock = {
+    now: WritableSignal<Date>;
+    timeZone: WritableSignal<string>;
     startFasting: ReturnType<typeof vi.fn>;
     endFasting: ReturnType<typeof vi.fn>;
     selectMode: ReturnType<typeof vi.fn>;
@@ -650,6 +711,8 @@ function createFacadeActionMocks(): Pick<
 
 function createFacadeSignals(): Omit<FastingFacadeMock, keyof ReturnType<typeof createFacadeActionMocks>> {
     return {
+        now: signal(new Date('2026-04-12T07:00:00Z')),
+        timeZone: signal('Europe/Moscow'),
         isActive: signal(false),
         currentSession: signal<FastingSession | null>(null),
         selectedMode: signal<'intermittent' | 'extended' | 'cyclic'>('intermittent'),

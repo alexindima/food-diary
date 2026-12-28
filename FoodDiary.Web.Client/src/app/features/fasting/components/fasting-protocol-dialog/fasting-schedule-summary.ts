@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-import type { FastingSchedule } from './fasting-schedule';
+import { type FastingSchedule, scheduleRows } from './fasting-schedule';
 
 @Component({
     selector: 'fd-fasting-schedule-summary',
@@ -13,5 +13,6 @@ import type { FastingSchedule } from './fasting-schedule';
 })
 export class FastingScheduleSummaryComponent {
     public readonly schedule = input.required<FastingSchedule>();
-    public readonly eatWindowHours = input.required<number>();
+    public readonly compact = input(false);
+    protected readonly rows = computed(() => scheduleRows(this.schedule(), this.compact()));
 }

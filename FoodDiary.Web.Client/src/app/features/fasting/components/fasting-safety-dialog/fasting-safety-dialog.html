@@ -1,23 +1,20 @@
 <fd-ui-dialog-shell size="sm" [title]="data.title">
-    <div class="fasting-safety-dialog__body">
-        <p class="fasting-safety-dialog__message fd-ui-body-sm" [class.fasting-safety-dialog__message--danger]="data.tone === 'danger'">
-            {{ data.message }}
-        </p>
+    <div class="fd-stack fd-gap-md">
+        @if (schedule(); as preview) {
+            <fd-fasting-schedule-summary [schedule]="preview" />
+            @if (data.preview?.plan.mode === 'extended') {
+                <span class="fd-ui-caption fd-ui-text-muted">{{ 'FASTING.PLAN.STOP_ANYTIME' | translate }}</span>
+            }
+        }
+        <fd-ui-inline-alert appearance="notice" [severity]="data.tone ?? 'warning'" [message]="data.message" />
     </div>
 
-    <div fdUiDialogFooter class="fasting-safety-dialog__footer fd-stack fd-gap-sm">
-        @if (data.confirmLabel) {
-            <fd-ui-button variant="primary" [fullWidth]="true" (click)="onConfirm()"> {{ data.confirmLabel }} </fd-ui-button>
-        }
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
         @if (data.cancelLabel) {
-            <fd-ui-button
-                variant="secondary"
-                [fill]="data.confirmLabel ? 'outline' : 'solid'"
-                [fullWidth]="true"
-                (click)="data.confirmLabel ? onCancel() : onClose()"
-            >
-                {{ data.cancelLabel }}
-            </fd-ui-button>
+            <fd-ui-button variant="secondary" fill="outline" (click)="dismiss()">{{ data.cancelLabel }}</fd-ui-button>
+        }
+        @if (data.confirmLabel) {
+            <fd-ui-button variant="primary" (click)="onConfirm()">{{ data.confirmLabel }}</fd-ui-button>
         }
     </div>
 </fd-ui-dialog-shell>

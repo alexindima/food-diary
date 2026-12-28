@@ -1,3 +1,5 @@
+using FoodDiary.Application.Contracts.Common.Models;
+using FoodDiary.Modules.Fasting.Application.Services;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Domain.Enums;
@@ -12,6 +14,86 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Fasting.Application.Tests;
 
 public partial class FastingFeatureTests {
+    [Theory]
+    [InlineData(false, FastingOccurrenceKind.EatDay)]
+    [InlineData(true, FastingOccurrenceKind.FastDay)]
+    public async Task CyclicDayChange_AtTargetInTwoDayFast_CountsCompletedDayAndKeepsPlanAsync(
+        bool postpone, FastingOccurrenceKind nextKind) {
+        var owner = UserId.New();
+        var plan = FastingPlan.CreateCyclic(owner, 2, 1, 16, 8, FixedNow, FixedNow);
+        var first = FastingOccurrence.Create(plan.Id, owner, FastingOccurrenceKind.FastDay, FixedNow, 1, 24);
+        first.UpdateCheckIn(2, 4, 4, [], checkInNotes: null, FixedNow.AddHours(12));
+        var plans = new InMemoryFastingPlanRepository(plan);
+        var rows = new InMemoryFastingOccurrenceRepository(first);
+        ICurrentUserAccessService access = CreateCurrentUserAccessService(owner);
+        DateTime now = FixedNow.AddHours(24);
+        var clock = new FixedDateTimeProvider(now);
+        Result<FastingSessionModel> result = postpone
+            ? await new PostponeCyclicDayCommandHandler(plans, rows, access, clock, Calendar())
+                .Handle(new PostponeCyclicDayCommand(owner.Value, first.Id.Value), CancellationToken.None)
+            : await new SkipCyclicDayCommandHandler(plans, rows, access, clock, Calendar())
+                .Handle(new SkipCyclicDayCommand(owner.Value, first.Id.Value), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(FastingPlanStatus.Active, plan.Status);
+        Assert.Equal(FastingOccurrenceStatus.Completed, first.Status);
+        Assert.Equal(now, first.EndedAtUtc);
+        Assert.Null(first.ScheduledForUtc);
+        Assert.Equal(nextKind.ToString(), result.Value.OccurrenceKind);
+        Assert.Equal(postpone ? 2 : 1, result.Value.CyclicPhaseDayNumber);
+        Assert.Equal("Active", result.Value.Status);
+        Assert.Equal(now, result.Value.StartedAtUtc);
+
+        (FastingStatsModel stats, IReadOnlyList<FastingDayModel> week) = await Analytics(rows, new InMemoryFastingCheckInRepository())
+            .GetStatsAsync(owner, now, CancellationToken.None);
+        Assert.Equal(1, stats.CurrentStreak);
+        Assert.Equal(1, stats.TotalCompleted);
+        Assert.Equal(100, stats.CompletionRateLast30Days);
+        Assert.Equal(new FastingDayModel(DateOnly.FromDateTime(FixedNow), 24, 1, 1, 1), week[0]);
+    }
+
+    [Fact]
+    public async Task CyclicDayChange_OnePlusTwo_RecordsBothEatingWindowsButCountsOnlyTheFastAsync() {
+        var owner = UserId.New();
+        var plan = FastingPlan.CreateCyclic(owner, 1, 2, 16, 8, FixedNow, FixedNow);
+        var first = FastingOccurrence.Create(plan.Id, owner, FastingOccurrenceKind.FastDay, FixedNow, 1, 24);
+        var plans = new InMemoryFastingPlanRepository(plan);
+        var rows = new InMemoryFastingOccurrenceRepository(first);
+        ICurrentUserAccessService access = CreateCurrentUserAccessService(owner);
+        DateTime firstEnd = FixedNow.AddHours(24);
+        DateTime secondEnd = firstEnd.AddHours(8);
+        DateTime thirdEnd = secondEnd.AddHours(24);
+
+        Result<FastingSessionModel> eating = await new SkipCyclicDayCommandHandler(
+            plans, rows, access, new FixedDateTimeProvider(firstEnd), Calendar())
+            .Handle(new SkipCyclicDayCommand(owner.Value, first.Id.Value), CancellationToken.None);
+        ResultAssert.Success(eating);
+        Assert.Equal(("EatDay", 1, 8), (eating.Value.OccurrenceKind, eating.Value.CyclicPhaseDayNumber, eating.Value.PlannedDurationHours));
+        rows.StoredOccurrences[^1].UpdateCheckIn(3, 3, 3, [], checkInNotes: null, firstEnd.AddHours(1));
+        Result<FastingSessionModel> next = await new PostponeCyclicDayCommandHandler(
+            plans, rows, access, new FixedDateTimeProvider(secondEnd), Calendar())
+            .Handle(new PostponeCyclicDayCommand(owner.Value, eating.Value.Id), CancellationToken.None);
+        ResultAssert.Success(next);
+        Assert.Equal(("EatDay", 2, 8), (next.Value.OccurrenceKind, next.Value.CyclicPhaseDayNumber, next.Value.PlannedDurationHours));
+        Result<FastingSessionModel> fasting = await new SkipCyclicDayCommandHandler(
+            plans, rows, access, new FixedDateTimeProvider(thirdEnd), Calendar())
+            .Handle(new SkipCyclicDayCommand(owner.Value, next.Value.Id), CancellationToken.None);
+        ResultAssert.Success(fasting);
+        Assert.Equal(("FastDay", 1, 24), (fasting.Value.OccurrenceKind, fasting.Value.CyclicPhaseDayNumber, fasting.Value.PlannedDurationHours));
+
+        FastingAnalyticsService analytics = Analytics(rows, new InMemoryFastingCheckInRepository());
+        PagedResponse<FastingSessionModel> history = await analytics.GetHistoryAsync(
+            owner, 1, 10, fromUtc: null, toUtc: null, CancellationToken.None);
+        Assert.Equal(["Active", "Completed", "Completed", "Completed"], history.Data.Select(row => row.Status), StringComparer.Ordinal);
+        Assert.Equal(["FastDay", "EatDay", "EatDay", "FastDay"], history.Data.Select(row => row.OccurrenceKind), StringComparer.Ordinal);
+        (FastingStatsModel stats, IReadOnlyList<FastingDayModel> week) = await analytics.GetStatsAsync(owner, thirdEnd, CancellationToken.None);
+        Assert.Equal(1, stats.TotalCompleted);
+        Assert.Null(stats.LastCheckInAtUtc);
+        Assert.Equal(24, stats.AverageDurationHours);
+        Assert.Equal(1, week.Sum(day => day.SessionCount));
+        Assert.Equal(1, week.Sum(day => day.CompletedCount));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

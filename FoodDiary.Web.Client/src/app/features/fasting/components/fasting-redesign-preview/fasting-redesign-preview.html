@@ -4,29 +4,32 @@
     @let busy = isSessionMutationPending();
     <section class="fasting-redesign__hero" data-tour-id="fasting-timer">
         <div class="landscape">
-            <fd-fasting-panorama [minuteOfDay]="minute()" [eating]="timeline().eating" />
+            <fd-fasting-panorama [minuteOfDay]="minute()" [eating]="showFood()" />
             <fd-fasting-heading
                 [session]="active"
                 [planMode]="mode"
                 [schedule]="active ? null : schedule()"
+                [startText]="startText()"
+                [plannedFood]="plannedFood()"
                 [targetText]="targetText()"
-                [elapsedFormatted]="elapsedFormatted()"
+                [elapsedFormatted]="shownElapsed()"
+                [interval]="interval()"
                 [protocolLabel]="protocolLabel()"
                 [timeline]="timeline()"
-                [remainingFormatted]="remainingFormatted()"
+                [remainingFormatted]="shownRemaining()"
                 [isPastTarget]="isPastTarget()"
                 [nextPhaseLabelKey]="nextPhaseLabelKey()"
             />
-            <div class="actions">
+            <div class="actions" [class.cycle-actions]="!!advance()">
                 @if (active) {
                     <fd-ui-button
-                        icon="stop"
+                        [icon]="advance() ? 'arrow_forward' : 'stop'"
                         [ariaLabel]="managementLabelKey() | translate"
                         [disabled]="busy"
                         [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                         (click)="manageRequested.emit(active.id)"
                     >
-                        {{ (mode === 'cyclic' ? 'FASTING.STOP_CYCLE' : 'FASTING.PLAN.END') | translate }}
+                        {{ primaryKey() | translate }}
                     </fd-ui-button>
                     <fd-ui-button
                         variant="secondary"
@@ -56,7 +59,7 @@
                         [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                         (click)="startRequested.emit()"
                     >
-                        {{ (customStart() ? 'FASTING.PLAN.START_AT' : 'FASTING.START_FAST') | translate }}
+                        {{ startKey() | translate }}
                     </fd-ui-button>
                     <fd-ui-button
                         icon="tune"
@@ -74,11 +77,12 @@
             [planMode]="mode"
             [schedule]="active ? null : schedule()"
             [targetText]="targetText()"
-            [elapsedFormatted]="elapsedFormatted()"
+            [elapsedFormatted]="shownElapsed()"
+            [interval]="interval()"
             [startText]="startText()"
             [progress]="progress()"
             [phaseLabelKey]="phaseLabelKey()"
-            [eating]="timeline().eating"
+            [eating]="showFood()"
             [isStarting]="isStarting()"
             (editStartRequested)="editStartRequested.emit()"
         />
@@ -113,6 +117,7 @@
 
     <fd-fasting-redesign-history
         [rhythmDays]="rhythmDays()"
+        [history]="history()"
         [week]="week()"
         [today]="today()"
         [session]="session()"

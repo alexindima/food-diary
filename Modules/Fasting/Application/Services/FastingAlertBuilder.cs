@@ -7,30 +7,30 @@ internal static class FastingAlertBuilder {
         FastingOccurrenceReadModel? current,
         FastingCheckInSnapshot? latestCheckIn,
         DateTime nowUtc) {
-        var alerts = new List<FastingMessageModel>();
-
-        FastingMessageModel? currentWarning = BuildCurrentWarning(current, latestCheckIn);
-        if (currentWarning is not null) {
-            alerts.Add(currentWarning);
-        }
-
-        if (current?.EndedAtUtc.HasValue != false) {
-            return alerts;
-        }
-
-        if (HasRiskyCurrentCheckIn(current, latestCheckIn)) {
-            alerts.Add(new FastingMessageModel(
-                "risky",
-                "FASTING.PROMPTS.RISKY_TITLE",
-                "FASTING.PROMPTS.RISKY_BODY",
-                "warning"));
-            return alerts;
+        if (current is not { EndedAtUtc: null } || !FastingOccurrenceKinds.IsFasting(current.Kind)) {
+            return [];
         }
 
         if (latestCheckIn is not null) {
-            return alerts;
+            if (!HasRiskyCurrentCheckIn(latestCheckIn)) {
+                return [];
+            }
+
+            return [
+                new FastingMessageModel(
+                    "current-warning",
+                    "FASTING.INSIGHTS.CURRENT_WARNING_TITLE",
+                    "FASTING.INSIGHTS.CURRENT_WARNING_BODY",
+                    "warning"),
+                new FastingMessageModel(
+                    "risky",
+                    "FASTING.PROMPTS.RISKY_TITLE",
+                    "FASTING.PROMPTS.RISKY_BODY",
+                    "warning"),
+            ];
         }
 
+        var alerts = new List<FastingMessageModel>();
         switch ((nowUtc - current.StartedAtUtc).TotalHours) {
             case >= 20:
                 alerts.Add(new FastingMessageModel(
@@ -51,27 +51,11 @@ internal static class FastingAlertBuilder {
         return alerts;
     }
 
-    private static FastingMessageModel? BuildCurrentWarning(FastingOccurrenceReadModel? current, FastingCheckInSnapshot? latestCheckIn) {
-        if (current is null || !HasRiskyCurrentCheckIn(current, latestCheckIn)) {
-            return null;
-        }
-
-        return new FastingMessageModel(
-            "current-warning",
-            "FASTING.INSIGHTS.CURRENT_WARNING_TITLE",
-            "FASTING.INSIGHTS.CURRENT_WARNING_BODY",
-            "warning");
-    }
-
-    private static bool HasRiskyCurrentCheckIn(FastingOccurrenceReadModel occurrence, FastingCheckInSnapshot? latestCheckIn) {
-        if (latestCheckIn is null) {
-            return false;
-        }
-
+    private static bool HasRiskyCurrentCheckIn(FastingCheckInSnapshot latestCheckIn) {
         bool lowEnergy = latestCheckIn.EnergyLevel <= 2;
         bool lowMood = latestCheckIn.MoodLevel <= 2;
         bool hasRiskySymptom = latestCheckIn.Symptoms.Any(FastingSymptomCatalog.RiskySymptoms.Contains);
 
-        return occurrence.EndedAtUtc is null && hasRiskySymptom && (lowEnergy || lowMood);
+        return hasRiskySymptom && (lowEnergy || lowMood);
     }
 }

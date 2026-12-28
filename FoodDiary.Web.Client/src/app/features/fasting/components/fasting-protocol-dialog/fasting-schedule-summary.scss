@@ -1,14 +1,19 @@
 @use 'variables' as variables;
-.wizard__schedule {
-    border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-md);
-}
-
 .wizard__slot {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--fd-space-sm);
+    text-wrap: balance;
+}
+
+.wizard__cycle {
+    gap: var(--fd-space-xs);
+
+    .wizard__slot {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--fd-space-xs);
+    }
 }
 
 .wizard__icon {

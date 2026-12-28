@@ -8271,9 +8271,16 @@
     },
     "FASTING": {
         "PHASES": {
+            "ADVANCE": "This day will count as completed. Day {{day}} of {{total}} in the cycle will start now.",
+            "ADVANCE_EARLY": "The eating window has ended. Continuing now will shorten the break and start day {{day}} of {{total}} in the cycle.",
+            "START_EARLY": "Start early",
             "BREAK": "After eating",
             "NEXT_DAY": "Until the next day",
-            "DAY_READY": "Ready for the next day"
+            "DAY_READY": "Ready for the next day",
+            "FOOD": "Food",
+            "EDIT_TIME": "Start",
+            "TODAY_GOAL": "The planned time is up. Confirm the next step when you’re ready.",
+            "PLANNED_FOOD": "Planned eating window · {{hours}} h until {{until}}"
         },
         "REQUEST_ERROR": "Could not complete this action. Check your connection and try again.",
         "SESSION_CHANGED": "The active session changed. Review the current session before trying again.",
@@ -8282,6 +8289,7 @@
         "WIDGET_LABEL": "Fasting",
         "SUBTITLE": "Your eating rhythm",
         "REDESIGN": {
+            "CYCLE_POSITION": "Day {{day}} of {{total}}",
             "STAGE_DESCRIPTION": {
                 "EARLY": "Energy from the last meal is usually still being absorbed.",
                 "TRANSITION": "The body gradually shifts toward stored energy.",
@@ -8355,7 +8363,13 @@
             "DAY_6": "Sat",
             "DAY_7": "Sun",
             "PAST_TARGET": "The planned end time has passed. Check whether this session should be ended.",
-            "WELLBEING_SYMPTOMS": "Symptoms recorded"
+            "WELLBEING_SYMPTOMS": "Symptoms recorded",
+            "WEEK_EMPTY": "No completed fasts this week yet.",
+            "WEEK_PENDING": "Your weekly summary will update when this fast ends.",
+            "HISTORY_EMPTY_TITLE": "Your fasting history will appear here",
+            "HISTORY_EMPTY_HINT": "Each entry will show the duration and your check-ins.",
+            "ADJUSTMENT_PREVIEW": "{{hours}} h · until {{finish}}",
+            "ADJUSTMENT_LIMIT": "Limit of {{hours}} h"
         },
         "LOADING": "Loading fasting data...",
         "TOUR": {
@@ -8492,6 +8506,7 @@
         "DAYS": "days",
         "HOURS": "h",
         "MINUTES": "min",
+        "HOURS_WITH_MINUTES": "h {{minutes}} min",
         "H": "h",
         "NO_STATS": "No statistics yet.",
         "HISTORY_TITLE": "Recent history",
@@ -8639,10 +8654,11 @@
             "AGO_60": "1 h ago",
             "AGO_120": "2 h ago",
             "INVALID_TIME": "Choose a past time today or yesterday.",
+            "FIRST_DAY_END": "End of the first day",
+            "NO_ACTIVE_SESSION": "Start a fasting session to record how you feel.",
             "OVERLAP": "Your previous session was still in progress. Pick a later start.",
             "CONFIRM_TITLE": "Start the timer?",
-            "CONFIRM_CYCLE": "Start · {{start}}. Each cycle includes {{fast}} fasting day(s) and {{eat}} eating day(s) with a {{window}} h eating window. Confirm each transition manually.",
-            "CONFIRM_SINGLE": "Start · {{start}}. Duration · {{hours}} h. You can stop the timer at any time.",
+            "STOP_ANYTIME": "You can stop the timer at any time.",
             "REPEAT": "Use this plan",
             "APPLIED": "Plan selected. Start the timer on the fasting page.",
             "UNTIL_END": "Time left to fast",
@@ -8667,7 +8683,8 @@
             "TYPE_cyclic": "Cyclic fasting",
             "NAME_intermittent": "Every day",
             "NAME_extended": "Once",
-            "NAME_cyclic": "By day"
+            "NAME_cyclic": "By day",
+            "INTERRUPT": "Stop early"
         },
         "WIZARD": {
             "CHOOSE": "Choose a mode",
@@ -8696,8 +8713,9 @@
             "IN_CYCLE": "per cycle",
             "OPEN": "Start",
             "FINISH": "Planned end",
-            "WINDOW_LENGTH": "{{hours}} h window each day",
-            "FIRST_WINDOW": "First planned eating window · {{time}}. Switch to the next day manually.",
+            "WINDOW_LENGTH": "Window per eating day",
+            "FIRST_WINDOW": "First planned eating window",
+            "MANUAL_ADVANCE": "Confirm each change of day manually.",
             "WARNING": "Discuss your plan with a doctor before starting a prolonged fast.",
             "BACK": "Back",
             "SAVE": "Save mode",

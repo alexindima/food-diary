@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3388,
-    "symbols": 1062,
+    "typescriptFiles": 3391,
+    "symbols": 1063,
     "routes": 120,
     "features": 47,
-    "specs": 1069,
+    "specs": 1070,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 641,
+      "Component": 642,
       "Directive": 24,
       "Facade": 101,
       "Other": 50,
@@ -881,6 +881,7 @@
         "FastingCheckInChartComponent",
         "FastingCheckInDialogComponent",
         "FastingControlsComponent",
+        "FastingCycleComponent",
         "FastingCyclicSetupControlsComponent",
         "FastingDailyWindow",
         "FastingEndConfirmDialogComponent",
@@ -933,6 +934,7 @@
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/fasting-history.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/fasting-session.integration.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/fasting/fasting-start.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-development.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-session-state.spec.ts",
         "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-stage.spec.ts",
@@ -5588,14 +5590,14 @@
       "role": "Component",
       "selector": "fd-fasting-active-basic-controls",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/active-basic/fasting-active-basic-controls.ts",
-      "line": 15
+      "line": 19
     },
     {
       "name": "FastingActiveExtendedControlsComponent",
       "role": "Component",
       "selector": "fd-fasting-active-extended-controls",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/active-extended/fasting-active-extended-controls.ts",
-      "line": 20
+      "line": 31
     },
     {
       "name": "FastingCyclicSetupControlsComponent",
@@ -5609,7 +5611,7 @@
       "role": "Component",
       "selector": "fd-fasting-controls",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.ts",
-      "line": 67
+      "line": 81
     },
     {
       "name": "FastingSetupControlsComponent",
@@ -5651,7 +5653,7 @@
       "role": "Component",
       "selector": "fd-fasting-history-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.ts",
-      "line": 42
+      "line": 33
     },
     {
       "name": "FastingHistoryItemComponent",
@@ -5700,7 +5702,7 @@
       "role": "Component",
       "selector": "fd-fasting-schedule-dial",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "FastingScheduleSummaryComponent",
@@ -5710,11 +5712,18 @@
       "line": 14
     },
     {
+      "name": "FastingCycleComponent",
+      "role": "Component",
+      "selector": "fd-fasting-cycle",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-cycle.ts",
+      "line": 17
+    },
+    {
       "name": "FastingHeadingComponent",
       "role": "Component",
       "selector": "fd-fasting-heading",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
-      "line": 18
+      "line": 20
     },
     {
       "name": "FastingRedesignHistoryComponent",
@@ -5742,42 +5751,42 @@
       "role": "Component",
       "selector": "fd-fasting-redesign-preview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
-      "line": 62
+      "line": 65
     },
     {
       "name": "FastingStripComponent",
       "role": "Component",
       "selector": "fd-fasting-strip",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.ts",
-      "line": 22
+      "line": 24
     },
     {
       "name": "FastingSafetyDialogComponent",
       "role": "Component",
       "selector": "fd-fasting-safety-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-safety-dialog/fasting-safety-dialog.ts",
-      "line": 25
+      "line": 44
     },
     {
       "name": "FastingSessionDetailsDialogComponent",
       "role": "Component",
       "selector": "fd-fasting-session-details-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.ts",
-      "line": 44
+      "line": 42
     },
     {
       "name": "FastingSessionManagementDialogComponent",
       "role": "Component",
       "selector": "fd-fasting-session-management-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.ts",
-      "line": 15
+      "line": 16
     },
     {
       "name": "FastingStartDialogComponent",
       "role": "Component",
       "selector": "fd-fasting-start-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
-      "line": 33
+      "line": 42
     },
     {
       "name": "FastingPromptStateStore",
@@ -5791,7 +5800,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "line": 69
+      "line": 70
     },
     {
       "name": "FastingDailyWindow",
@@ -5812,7 +5821,7 @@
       "role": "Component",
       "selector": "fd-fasting-page",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "line": 109
+      "line": 104
     },
     {
       "name": "GamificationService",
@@ -9950,8 +9959,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5125,
-      "russianProperties": 5125,
+      "englishProperties": 5143,
+      "russianProperties": 5143,
       "countsMatch": true
     },
     {

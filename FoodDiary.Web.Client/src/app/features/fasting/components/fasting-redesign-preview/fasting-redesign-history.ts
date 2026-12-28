@@ -42,6 +42,19 @@ const COMPLETE = 100;
 })
 export class FastingRedesignHistoryComponent {
     public readonly week = input<FastingWeekDay[]>();
+    public readonly history = input<readonly FastingSession[]>([]);
+    private readonly foodDays = computed(() => {
+        const dates = new Set<string>();
+        for (const row of this.history()) {
+            if (
+                (row.occurrenceKind === 'EatDay' || row.occurrenceKind === 'EatingWindow') &&
+                (row.status === 'Completed' || row.status === 'Interrupted')
+            ) {
+                dates.add(fastingDayKey(new Date(row.startedAtUtc), this.timeZone()));
+            }
+        }
+        return dates;
+    });
     public readonly session = input<FastingSession | null>(null);
     public readonly timeZone = input<string>();
     public readonly today = input.required<Date>();
@@ -55,16 +68,23 @@ export class FastingRedesignHistoryComponent {
         const dayOffset = (today.getDay() + WEEK_DAYS - 1) % WEEK_DAYS;
         const active = this.session();
         const start = active?.endedAtUtc === null ? fastingDayKey(new Date(active.startedAtUtc), this.timeZone()) : null;
+        const activeFood = active?.occurrenceKind === 'EatDay' || active?.occurrenceKind === 'EatingWindow';
         return this.rhythmDays().map((item, index) => {
             const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayOffset + index);
             const key = fastingDayKey(date);
             const summary = this.week()?.find(d => d.date === key);
             const { count, reached, hours, marked, progress } = daySummary(item, summary);
+            const live = start === key;
+            const food = live ? activeFood : this.foodDays().has(key);
+
             return {
                 date,
                 dayNumber: date.getDate(),
                 dayKey: item.dayKey,
-                active: start === key,
+                active: live,
+                food,
+                icon: dayIcon(food, live, count === reached),
+                markedDay: count > 0 || live || food,
                 today: dayOffset === index,
                 count,
                 reached,
@@ -82,6 +102,10 @@ export class FastingRedesignHistoryComponent {
             { count: 0, marked: 0, reached: 0 },
         ),
     );
+    protected readonly hasMarkedDays = computed(() => this.days().some(day => day.markedDay));
+    protected readonly emptyWeekKey = computed(() =>
+        this.days().some(day => day.active && !day.food) ? 'FASTING.REDESIGN.WEEK_PENDING' : 'FASTING.REDESIGN.WEEK_EMPTY',
+    );
     protected readonly range = computed(() => {
         const first = this.days().at(0)?.date;
         const last = this.days().at(-1)?.date;
@@ -90,6 +114,13 @@ export class FastingRedesignHistoryComponent {
         }
         return new Intl.DateTimeFormat(this.currentLocale(), { day: 'numeric', month: 'short' }).formatRange(first, last);
     });
+}
+
+function dayIcon(food: boolean, live: boolean, completed: boolean): string {
+    if (food) {
+        return 'restaurant';
+    }
+    return live ? 'timer' : completed ? 'check' : 'schedule';
 }
 
 function daySummary(

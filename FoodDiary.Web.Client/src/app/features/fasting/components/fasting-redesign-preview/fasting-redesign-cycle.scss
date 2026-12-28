@@ -1,0 +1,48 @@
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--fd-space-sm);
+    row-gap: var(--fd-space-xxs);
+    inline-size: 100%;
+}
+.eating {
+    color: var(--food);
+}
+ol {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    gap: var(--fd-space-xxs);
+}
+li {
+    display: grid;
+    place-items: center;
+    border-radius: var(--fd-radius-pill);
+    inline-size: 1.8em;
+    block-size: 1.8em;
+    background: color-mix(in srgb, currentColor 12%, var(--fd-bg-surface-raised));
+    &[aria-current] {
+        background: currentColor;
+        fd-ui-icon {
+            color: var(--fd-color-white);
+        }
+    }
+}
+.compact {
+    flex-basis: 100%;
+    max-width: 24rem;
+    gap: var(--fd-border-width-default);
+    li {
+        inline-size: 0;
+        flex: 1 1 0;
+        block-size: var(--fd-space-xs);
+        background: color-mix(in srgb, currentColor 28%, var(--fd-bg-surface-raised));
+        &[aria-current] {
+            block-size: var(--fd-space-md);
+            background: currentColor;
+        }
+    }
+}

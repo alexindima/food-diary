@@ -52,7 +52,9 @@ public sealed class SkipCyclicDayCommandHandler(
         try {
             DateOnly tomorrow = LocalCalendar.DateAt(now, zone).AddDays(1);
             var nextDay = FastingCycleDay.FromDateTimeEncoding(tomorrow.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), "nextPhaseDateUtc");
-            current.Skip(now);
+            if (!FastingEndPolicy.TryCompleteAtTarget(current, now)) {
+                current.Skip(now);
+            }
             plan.ScheduleNextCyclicDay(nextDay);
         } catch (InvalidOperationException) {
             return Result.Failure<FastingSessionModel>(FastingErrors.InvalidCyclicAction("The current cyclic period cannot be skipped."));

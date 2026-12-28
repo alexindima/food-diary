@@ -11,7 +11,7 @@ namespace FoodDiary.Modules.Fasting.Application.Tests;
 
 public partial class FastingFeatureTests {
     [Fact]
-    public async Task EndFasting_WhenActiveSession_Succeeds() {
+    public async Task EndIntermittentFasting_BeforeTarget_StopsPlanAndReturnsInterruptedStatusAsync() {
         var userId = UserId.New();
         var plan = FastingPlan.CreateIntermittent(userId, FastingProtocol.Fast16Eat8, 16, 8, FixedNow);
         var occurrence = FastingOccurrence.Create(plan.Id, userId, FastingOccurrenceKind.FastingWindow, FixedNow, 1, 16);
@@ -27,7 +27,8 @@ public partial class FastingFeatureTests {
 
         ResultAssert.Success(result);
         Assert.True(result.Value.IsCompleted);
-        Assert.Equal("Completed", result.Value.Status);
+        Assert.Equal("Interrupted", result.Value.Status);
+        Assert.Equal(FastingPlanStatus.Stopped, plan.Status);
     }
 
     [Fact]

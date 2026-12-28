@@ -61,6 +61,7 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
         IQueryable<FastingOccurrence> query = entries.AsNoTracking().Where(occurrence =>
             occurrence.Status == FastingOccurrenceStatus.Active && occurrence.Plan.Status == FastingPlanStatus.Active &&
+            (occurrence.Kind == FastingOccurrenceKind.FastDay || occurrence.Kind == FastingOccurrenceKind.FastingWindow) &&
             occurrence.Plan.UserId == occurrence.UserId && occurrence.StartedAtUtc <= nowUtc &&
             (occurrence.NotificationsProcessedThroughUtc == null || occurrence.NotificationsProcessedThroughUtc < nowUtc));
         if (after is not null) {
@@ -76,9 +77,6 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
                 occurrence.StartedAtUtc,
                 occurrence.NotificationsProcessedThroughUtc,
                 Target = occurrence.InitialTargetHours + occurrence.AddedTargetHours,
-                occurrence.Plan.Type,
-                occurrence.Plan.IntermittentFastHours,
-                occurrence.Plan.IntermittentEatingWindowHours,
                 HasCheckIn = occurrence.CheckInAtUtc.HasValue,
             }).ToListAsync(cancellationToken);
         if (page.Count == 0) {
@@ -92,8 +90,7 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         IReadOnlyDictionary<UserId, UserFastingReminderModel> settings = await users.GetReminderSettingsAsync(
             page.Select(row => row.UserId).Distinct().ToArray(), cancellationToken);
         FastingOccurrenceId[] candidates = [.. page.Where(row => settings.TryGetValue(row.UserId, out UserFastingReminderModel? user) &&
-            new FastingNotificationTiming(row.Id.Value, row.StartedAtUtc, row.NotificationsProcessedThroughUtc, row.Target,
-                row.Type, row.IntermittentFastHours, row.IntermittentEatingWindowHours, row.HasCheckIn)
+            new FastingNotificationTiming(row.StartedAtUtc, row.NotificationsProcessedThroughUtc, row.Target, row.HasCheckIn)
                 .MayBeDue(user.ReminderDelays, nowUtc)).Select(row => row.Id)];
         if (candidates.Length == 0) {
             return new FastingNotificationPage([], next);
@@ -135,8 +132,7 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
             .OrderByDescending(occurrence => occurrence.StartedAtUtc)
             .ThenByDescending(occurrence => occurrence.Id)
             .Select(occurrence => new FastingNotificationState(
-                occurrence.Id, occurrence.StartedAtUtc, occurrence.Plan.Type,
-                occurrence.Plan.IntermittentFastHours, occurrence.Plan.IntermittentEatingWindowHours,
+                occurrence.Id, occurrence.StartedAtUtc, occurrence.Kind,
                 occurrence.InitialTargetHours + occurrence.AddedTargetHours, occurrence.DurationRevision, occurrence.CheckInAtUtc.HasValue))
             .FirstOrDefaultAsync(cancellationToken);
 

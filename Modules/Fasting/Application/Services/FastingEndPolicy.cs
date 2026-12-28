@@ -1,29 +1,25 @@
-using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 
 namespace FoodDiary.Modules.Fasting.Application.Services;
 
 internal static class FastingEndPolicy {
     public static void End(FastingPlan plan, FastingOccurrence occurrence, DateTime endedAtUtc) {
-        switch (plan.Type) {
-            case FastingPlanType.Intermittent:
-                occurrence.Complete(endedAtUtc);
-                break;
-            default:
-                EndTimedOccurrence(occurrence, endedAtUtc);
-                break;
+        if (occurrence.TargetHours is null) {
+            occurrence.Complete(endedAtUtc);
+        } else if (!TryCompleteAtTarget(occurrence, endedAtUtc)) {
+            occurrence.Interrupt(endedAtUtc);
         }
 
         plan.Stop(endedAtUtc);
     }
 
-    private static void EndTimedOccurrence(FastingOccurrence occurrence, DateTime endedAtUtc) {
-        DateTime targetReachedAtUtc = occurrence.StartedAtUtc.AddHours(occurrence.TargetHours ?? 0);
-        if (endedAtUtc >= targetReachedAtUtc) {
-            occurrence.Complete(endedAtUtc);
-            return;
+    // Advancing a cycle closes the current window but keeps the plan active.
+    public static bool TryCompleteAtTarget(FastingOccurrence occurrence, DateTime endedAtUtc) {
+        if (occurrence.TargetHours is not { } target || endedAtUtc - occurrence.StartedAtUtc < TimeSpan.FromHours(target)) {
+            return false;
         }
 
-        occurrence.Interrupt(endedAtUtc);
+        occurrence.Complete(endedAtUtc);
+        return true;
     }
 }

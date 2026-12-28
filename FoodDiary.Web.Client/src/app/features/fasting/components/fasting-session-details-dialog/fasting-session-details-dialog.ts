@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -6,8 +6,6 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-shell';
 
-import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import type { FastingCheckIn, FastingSession } from '../../../../shared/models/fasting.data';
 import type { FastingCheckInViewModel } from '../../lib/fasting-page.types';
 import { getFastingDurationDisplay } from '../../lib/fasting-session-state';
@@ -16,6 +14,7 @@ import { FastingHistoryCheckInEntryComponent } from '../fasting-history-check-in
 
 export type FastingSessionDetailsDialogData = {
     session: FastingSession;
+    now?: Signal<Date>;
     canRepeat?: boolean;
     startedAtLabel: string;
     endedAtLabel: string | null;
@@ -29,7 +28,6 @@ export type FastingSessionDetailsDialogData = {
 @Component({
     selector: 'fd-fasting-session-details-dialog',
     imports: [
-        LocalizedNumberPipe,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiDialogFooterDirective,
@@ -45,9 +43,9 @@ export class FastingSessionDetailsDialogComponent {
     protected readonly data = inject<FastingSessionDetailsDialogData>(FD_UI_DIALOG_DATA);
     private readonly dialogRef = inject<FdUiDialogRef<FastingSessionDetailsDialogComponent, 'repeat'>>(FdUiDialogRef);
 
-    protected readonly locale = injectCurrentLanguage();
-
-    protected readonly durationDisplay = computed(() => getFastingDurationDisplay(this.data.session));
+    protected readonly durationDisplay = computed(() =>
+        getFastingDurationDisplay(this.data.session, this.data.session.endedAtUtc === null ? this.data.now?.() : undefined),
+    );
     protected readonly periodLabel =
         this.data.endedAtLabel === null ? this.data.startedAtLabel : `${this.data.startedAtLabel} → ${this.data.endedAtLabel}`;
 

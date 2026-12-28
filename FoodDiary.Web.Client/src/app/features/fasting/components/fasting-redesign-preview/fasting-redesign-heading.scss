@@ -3,6 +3,7 @@
 }
 .copy {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-xs);
     justify-items: start;
     max-width: 62%;
@@ -61,6 +62,11 @@ button {
     }
 }
 .eyebrow {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fd-space-xxs);
     font-weight: var(--fd-font-weight-semibold);
     color: var(--fd-color-primary-600);
 }
@@ -77,4 +83,20 @@ button {
     .overtime {
         font-size: calc(var(--fd-font-size-base) * 0.84);
     }
+}
+
+.fasting-redesign__next-phase {
+    display: block;
+    @container fasting (min-width: 681px) {
+        display: inline-block;
+        &::before {
+            content: '· ';
+        }
+    }
+}
+.food {
+    color: var(--food);
+}
+.planned-food fd-ui-icon {
+    color: var(--food);
 }

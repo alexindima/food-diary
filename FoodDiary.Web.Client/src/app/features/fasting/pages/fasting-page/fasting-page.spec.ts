@@ -25,6 +25,7 @@ import {
     type FastingHistoryDialogData,
 } from '../../components/fasting-history-dialog/fasting-history-dialog';
 import { FastingProtocolDialogComponent } from '../../components/fasting-protocol-dialog/fasting-protocol-dialog';
+import { FastingSafetyDialogComponent } from '../../components/fasting-safety-dialog/fasting-safety-dialog';
 import {
     FastingSessionDetailsDialogComponent,
     type FastingSessionDetailsDialogData,
@@ -176,10 +177,20 @@ describe('FastingPageComponent rendered dialogs', () => {
         expect(facade.startFasting).not.toHaveBeenCalled();
     });
 
-    it.each(['extended', 'cyclic'] as const)('requires explicit confirmation before starting a %s plan', mode => {
-        facade.plan.set({ ...DEFAULT_FASTING_PLAN, mode });
+    it.each([
+        { mode: 'extended', extendedHours: 72, fastDays: 4, message: 'FASTING.WIZARD.WARNING' },
+        { mode: 'extended', extendedHours: 73, fastDays: 1, message: 'FASTING.EXTEND_WARNING_MESSAGE' },
+        { mode: 'cyclic', extendedHours: 96, fastDays: 3, message: 'FASTING.WIZARD.WARNING' },
+        { mode: 'cyclic', extendedHours: 24, fastDays: 4, message: 'FASTING.EXTEND_WARNING_MESSAGE' },
+    ] as const)('previews the $mode plan with $message before starting', ({ mode, extendedHours, fastDays, message }) => {
+        const plan = { ...DEFAULT_FASTING_PLAN, mode, extendedHours, fastDays };
+        facade.plan.set(plan);
         component['startFasting']();
         expect(facade.startFasting).not.toHaveBeenCalled();
+        expect(dialogService.open.mock.lastCall).toMatchObject([
+            FastingSafetyDialogComponent,
+            { data: { message, preview: { plan, start: undefined, now: facade.now, timeZone: facade.timeZone } } },
+        ]);
         dialogService.open.mockReturnValue({ afterClosed: () => of('confirm') });
         component['startFasting']();
         expect(facade.startFasting).toHaveBeenCalledOnce();

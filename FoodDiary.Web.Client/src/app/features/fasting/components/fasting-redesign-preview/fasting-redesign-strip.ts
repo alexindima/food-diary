@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
+import type { FastingInterval } from '../../../../shared/lib/fasting-phase';
 import type { FastingMode, FastingSession } from '../../../../shared/models/fasting.data';
+
 export type FastingScheduleView = {
     subtitle: string | undefined;
     ratio: number;
@@ -28,6 +30,7 @@ export class FastingStripComponent {
     public readonly progress = input.required<number>();
     public readonly phaseLabelKey = input.required<string>();
     public readonly eating = input(false);
+    public readonly interval = input<FastingInterval | null>(null);
     public readonly isStarting = input(false);
     public readonly elapsedFormatted = input.required<string>();
     public readonly editStartRequested = output();

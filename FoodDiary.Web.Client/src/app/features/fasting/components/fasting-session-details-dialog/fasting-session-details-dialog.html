@@ -7,9 +7,8 @@
             </div>
             <div>
                 <small>{{ 'FASTING.REDESIGN.DURATION_LABEL' | translate }}</small>
-                <strong
-                    >{{ durationDisplay().value | localizedNumber: locale() : 0 : 1 }} {{ durationDisplay().unitKey | translate }}</strong
-                >
+                @let duration = durationDisplay();
+                <strong>{{ duration.value }} {{ duration.unitKey | translate: duration }} </strong>
             </div>
             <div>
                 <small>{{ 'FASTING.REDESIGN.STATUS_LABEL' | translate }}</small>

@@ -73,10 +73,10 @@
     <value>Уведомления Food Diary подключены.</value>
   </data>
   <data name="FastingCompleted_Title" xml:space="preserve">
-    <value>Окно голодания завершено</value>
+    <value>Вы достигли цели по времени</value>
   </data>
   <data name="FastingCompleted_Body" xml:space="preserve">
-    <value>Самое время отметить самочувствие и спланировать следующий приём пищи.</value>
+    <value>Откройте таймер, чтобы отметить самочувствие или завершить голодание.</value>
   </data>
   <data name="EatingWindowStarted_Title" xml:space="preserve">
     <value>Окно питания началось</value>

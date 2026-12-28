@@ -1,7 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    inject,
+    input,
+    signal,
+    type TemplateRef,
+    viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { FdUiSegmentedToggleOption } from 'fd-ui-kit';
+import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { map, type Observable } from 'rxjs';
@@ -14,7 +26,6 @@ import {
     REDUCE_LONG_HOURS,
     REDUCE_SHORT_HOURS,
 } from '../../../../shared/lib/fasting.constants';
-import { buildFastingCycle } from '../../../../shared/lib/fasting-timeline';
 import { parseIntegerInput } from '../../../../shared/lib/number.utils';
 import { HOURS_PER_DAY } from '../../../../shared/lib/time.constants';
 import {
@@ -28,7 +39,9 @@ import {
     type FastingSession,
 } from '../../../../shared/models/fasting.data';
 import { FastingFacade } from '../../lib/fasting.facade';
+import { cycleAdvance } from '../../lib/fasting-cycle-action';
 import { FASTING_HARD_STOP_THRESHOLD_HOURS, FASTING_WARNING_THRESHOLD_HOURS } from '../../lib/fasting-page.constants';
+import { type FastingConfirmationKeys, fastingEndKeys } from '../../lib/fasting-session-state';
 import { type IntermittentFastingProtocol, isIntermittentFastingProtocol } from '../../models/fasting-start-intent';
 import {
     FastingEndConfirmDialogComponent,
@@ -46,15 +59,16 @@ import { FastingSetupControlsComponent } from './setup/fasting-setup-controls';
 
 const CYCLIC_PRESET_SEPARATOR = ':';
 
-type FastingConfirmationKeys = {
-    titleKey: string;
-    messageKey: string;
-    actionKey: string;
-};
-
 @Component({
     selector: 'fd-fasting-controls',
-    imports: [FastingSetupControlsComponent, FastingActiveExtendedControlsComponent, FastingActiveBasicControlsComponent],
+    imports: [
+        NgTemplateOutlet,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FastingSetupControlsComponent,
+        FastingActiveExtendedControlsComponent,
+        FastingActiveBasicControlsComponent,
+    ],
     templateUrl: './fasting-controls.html',
     styleUrl: './fasting-controls.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,9 +93,11 @@ export class FastingControlsComponent {
 
     public readonly presentation = input<'default' | 'dialog'>('default');
     public readonly showSetupStartAction = input(true);
+    public readonly endActionTemplate = viewChild<TemplateRef<unknown>>('endAction');
 
     protected readonly isActive = this.facade.isActive;
     protected readonly currentSession = this.facade.currentSession;
+    protected readonly timeZone = this.facade.timeZone;
     protected readonly selectedMode = this.facade.selectedMode;
     protected readonly selectedProtocol = this.facade.selectedProtocol;
     protected readonly customHours = this.facade.customHours;
@@ -100,6 +116,7 @@ export class FastingControlsComponent {
     protected readonly isReducing = this.facade.isReducing;
     protected readonly isUpdatingCycle = this.facade.isUpdatingCycle;
     protected readonly canExtendActiveSession = this.facade.canExtendActiveSession;
+    protected readonly endDisabled = computed(() => this.isEnding() || this.isExtending() || this.isReducing() || this.isUpdatingCycle());
 
     protected readonly isCustomExtendExpanded = signal(false);
     protected readonly isCustomReduceExpanded = signal(false);
@@ -121,50 +138,10 @@ export class FastingControlsComponent {
     protected readonly cyclicEatDayEatingWindowHours = computed(() =>
         Math.max(MIN_FASTING_HOURS, HOURS_PER_DAY - this.cyclicEatDayFastHours()),
     );
-    protected readonly endConfirmationKeys = {
-        Intermittent: {
-            titleKey: 'FASTING.END_CONFIRM_TITLE',
-            messageKey: 'FASTING.END_CONFIRM_MESSAGE',
-            actionKey: 'FASTING.END_FAST',
-        },
-        Extended: {
-            titleKey: 'FASTING.INTERRUPT_CONFIRM_TITLE',
-            messageKey: 'FASTING.INTERRUPT_CONFIRM_MESSAGE',
-            actionKey: 'FASTING.INTERRUPT_FAST',
-        },
-        Cyclic: {
-            titleKey: 'FASTING.STOP_CYCLE_CONFIRM_TITLE',
-            messageKey: 'FASTING.STOP_CYCLE_CONFIRM_MESSAGE',
-            actionKey: 'FASTING.STOP_CYCLE',
-        },
-    } satisfies Record<FastingSession['planType'], FastingConfirmationKeys>;
-    protected readonly cycleTargets = computed(() => {
+    protected readonly endActionLabel = computed(() => {
         const session = this.currentSession();
-        if (
-            session?.status !== 'Active' ||
-            session.endedAtUtc !== null ||
-            session.planType !== 'Cyclic' ||
-            (session.occurrenceKind !== 'FastDay' && session.occurrenceKind !== 'EatDay')
-        ) {
-            return null;
-        }
-        const days = buildFastingCycle(session);
-        const eating = session.occurrenceKind === 'EatDay';
-        const phase = days.find(day => day.eating !== eating);
-        const next = days[days.findIndex(day => day.current) + 1];
-        // On the last day both server commands start the same occurrence. Offer the phase change only.
-        return phase === undefined
-            ? null
-            : {
-                  eating,
-                  phaseDay: phase.day,
-                  nextDay: next?.eating === eating ? next.day : null,
-                  total: days.length,
-              };
+        return session === null ? '' : fastingEndKeys(session, this.facade.now()).actionKey;
     });
-    protected readonly skipCycleActionLabelKey = computed(() =>
-        this.cycleTargets()?.eating === true ? 'FASTING.START_FAST_NOW' : 'FASTING.SKIP_FASTING_PERIOD',
-    );
     protected readonly isCustomCyclicPresetSelected = this.cyclicUsesCustomPreset.asReadonly();
     protected readonly modeOptions = computed(() =>
         this.buildSegmentedToggleOptions<FastingMode>([
@@ -296,7 +273,7 @@ export class FastingControlsComponent {
             FastingEndConfirmDialogResult
         >(FastingEndConfirmDialogComponent, {
             preset: 'confirm',
-            data: this.getEndConfirmDialogData(session.planType),
+            data: this.getEndConfirmDialogData(session),
         });
         this.observeOwnedDialog(dialog)
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -337,7 +314,7 @@ export class FastingControlsComponent {
 
     protected showCustomExtend(): void {
         this.isExtendPanelExpanded.set(true);
-        this.isCustomExtendExpanded.set(true);
+        this.isCustomExtendExpanded.update(expanded => !expanded);
     }
 
     protected toggleExtendPanel(): void {
@@ -360,7 +337,7 @@ export class FastingControlsComponent {
 
     protected showCustomReduce(): void {
         this.isReducePanelExpanded.set(true);
-        this.isCustomReduceExpanded.set(true);
+        this.isCustomReduceExpanded.update(expanded => !expanded);
     }
 
     protected toggleReducePanel(): void {
@@ -368,41 +345,21 @@ export class FastingControlsComponent {
     }
 
     protected skipCyclicDay(sessionId: FastingSession['id']): void {
-        const targets = this.cycleTargets();
-        if (targets === null) {
-            return;
-        }
-        this.openCycleActionDialog(
-            sessionId,
-            {
-                titleKey: targets.eating ? 'FASTING.START_FAST_NOW_CONFIRM_TITLE' : 'FASTING.SKIP_FASTING_PERIOD_CONFIRM_TITLE',
-                messageKey: targets.eating ? 'FASTING.START_FAST_NOW_CONFIRM_MESSAGE' : 'FASTING.SKIP_FASTING_PERIOD_CONFIRM_MESSAGE',
-                actionKey: this.skipCycleActionLabelKey(),
-            },
-            { day: targets.phaseDay, total: targets.total },
-            () => {
+        const advance = cycleAdvance(this.currentSession(), this.facade.now(), true);
+        if (advance !== null) {
+            this.openCycleActionDialog(sessionId, advance, () => {
                 this.facade.skipCyclicDay();
-            },
-        );
+            });
+        }
     }
 
     protected postponeCyclicDay(sessionId: FastingSession['id']): void {
-        const targets = this.cycleTargets();
-        if (targets === null || targets.nextDay === null) {
-            return;
-        }
-        this.openCycleActionDialog(
-            sessionId,
-            {
-                titleKey: targets.eating ? 'FASTING.SKIP_EATING_DAY_CONFIRM_TITLE' : 'FASTING.SKIP_FAST_DAY_CONFIRM_TITLE',
-                messageKey: targets.eating ? 'FASTING.SKIP_EATING_DAY_CONFIRM_MESSAGE' : 'FASTING.SKIP_FAST_DAY_CONFIRM_MESSAGE',
-                actionKey: 'FASTING.SKIP_DAY',
-            },
-            { day: targets.nextDay, total: targets.total },
-            () => {
+        const advance = cycleAdvance(this.currentSession(), this.facade.now());
+        if (advance?.samePhase === true) {
+            this.openCycleActionDialog(sessionId, advance, () => {
                 this.facade.postponeCyclicDay();
-            },
-        );
+            });
+        }
     }
 
     private buildSegmentedToggleOptions<Value extends string>(
@@ -420,8 +377,8 @@ export class FastingControlsComponent {
         return `${fastDays}${CYCLIC_PRESET_SEPARATOR}${eatDays}`;
     }
 
-    private getEndConfirmDialogData(planType: FastingSession['planType']): FastingEndConfirmDialogData {
-        const { titleKey, messageKey, actionKey } = this.endConfirmationKeys[planType];
+    private getEndConfirmDialogData(session: FastingSession): FastingEndConfirmDialogData {
+        const { titleKey, messageKey, actionKey } = fastingEndKeys(session, this.facade.now());
         return {
             title: this.translateService.instant(titleKey),
             message: this.translateService.instant(messageKey),
@@ -484,8 +441,7 @@ export class FastingControlsComponent {
 
     private openCycleActionDialog(
         sessionId: FastingSession['id'],
-        { titleKey, messageKey, actionKey }: FastingConfirmationKeys,
-        target: { day: number; total: number },
+        { titleKey, messageKey, actionKey, day, total }: FastingConfirmationKeys & { day: number; total: number },
         action: () => void,
     ): void {
         const session = this.currentSession();
@@ -501,7 +457,7 @@ export class FastingControlsComponent {
             preset: 'confirm',
             data: {
                 title: this.translateService.instant(titleKey),
-                message: this.translateService.instant(messageKey, target),
+                message: this.translateService.instant(messageKey, { day, total }),
                 confirmLabel: this.translateService.instant(actionKey),
                 cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
             },

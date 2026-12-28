@@ -51,7 +51,7 @@ const FIELDS = {
     extendedHours: { title: 'FASTING.WIZARD.FAST_HOURS', unit: 'FASTING.HOURS', max: MAX_FASTING_HOURS },
     fastDays: { title: 'FASTING.WIZARD.FAST_DAYS', unit: 'FASTING.DAYS', max: MAX_CYCLIC_DAYS },
     eatDays: { title: 'FASTING.WIZARD.EAT_DAYS', unit: 'FASTING.DAYS', max: MAX_CYCLIC_DAYS },
-    eatWindowHours: { title: 'FASTING.WIZARD.WINDOW', unit: 'FASTING.HOURS', max: MAX_INTERMITTENT_FAST_HOURS },
+    eatWindowHours: { title: 'FASTING.WIZARD.WINDOW_LENGTH', unit: 'FASTING.HOURS', max: MAX_INTERMITTENT_FAST_HOURS },
 } as const;
 
 type PlanField = keyof typeof FIELDS;

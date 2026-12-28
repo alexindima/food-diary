@@ -8,7 +8,6 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiDialogShellComponent } from 'fd-ui-kit/dialog-shell/fd-ui-dialog-shell';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import type { FastingHistorySessionViewModel } from '../../lib/fasting-page.types';
@@ -26,15 +25,7 @@ export type FastingHistoryDialogData = {
 
 @Component({
     selector: 'fd-fasting-history-dialog',
-    imports: [
-        UserDateTimePipe,
-        LocalizedNumberPipe,
-        TranslatePipe,
-        FdUiButtonComponent,
-        FdUiDialogFooterDirective,
-        FdUiDialogShellComponent,
-        FdUiIconComponent,
-    ],
+    imports: [UserDateTimePipe, TranslatePipe, FdUiButtonComponent, FdUiDialogFooterDirective, FdUiDialogShellComponent, FdUiIconComponent],
     templateUrl: './fasting-history-dialog.html',
     styleUrl: './fasting-history-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

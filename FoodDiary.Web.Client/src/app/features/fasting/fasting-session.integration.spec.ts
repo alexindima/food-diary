@@ -602,14 +602,14 @@ describe('Fasting check-in ownership after ending', () => {
         ending.next(ended);
         ending.complete();
         redraw(harness);
-        expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
+        expect(pageRoot(harness).textContent).toContain('FASTING.PHASES.START_EARLY');
 
         saving.next(checkIn);
         saving.complete();
         redraw(harness);
 
         const page = pageRoot(harness);
-        expect(page.textContent).toContain('FASTING.START_FAST');
+        expect(page.textContent).toContain('FASTING.PHASES.START_EARLY');
         expect(page.textContent).not.toContain('FASTING.END_FAST');
         expect(page.querySelector('button[aria-label="FASTING.REDESIGN.OPEN_SESSION_DETAILS"]')?.textContent).toContain(
             'FASTING.BADGE_ENDED_EARLY',
@@ -632,7 +632,7 @@ describe('Fasting check-in ownership after ending', () => {
         saveAndDismissFastingCheckIn(harness);
         expect(saving.observed).toBe(true);
         confirmFastingEnd(harness);
-        getButton(pageRoot(harness), 'FASTING.START_FAST').click();
+        getButton(pageRoot(harness), 'FASTING.PHASES.START_EARLY').click();
         redraw(harness);
         const nextCheckIn = openFastingCheckIn(harness);
 
@@ -881,18 +881,25 @@ describe('Fasting check-in and extension response ordering', () => {
     });
 });
 
-function extendFastingByOneDay(harness: RouterTestingHarness): void {
+function openSessionManagement(harness: RouterTestingHarness): HTMLElement {
     getButton(pageRoot(harness), 'FASTING.REDESIGN.MANAGE').click();
     redraw(harness);
-    const management = getDialog('fd-fasting-session-management-dialog');
-    const extendPanel = management.querySelector<HTMLButtonElement>(
-        '.fasting-controls__extend-panel:not(.fasting-controls__extend-panel--subtle) > button',
-    );
-    if (extendPanel === null) {
-        throw new Error('Expected the fasting extension panel');
+    return getDialog('fd-fasting-session-management-dialog');
+}
+
+function openTargetPanel(harness: RouterTestingHarness, selector: string): HTMLElement {
+    const management = openSessionManagement(harness);
+    const header = management.querySelector<HTMLButtonElement>(selector);
+    if (header === null) {
+        throw new Error('Expected the visible fasting target action panel');
     }
-    extendPanel.click();
+    header.click();
     redraw(harness);
+    return management;
+}
+
+function extendFastingByOneDay(harness: RouterTestingHarness): void {
+    const management = openTargetPanel(harness, EXTEND_VISIBLE_TARGET.panel);
     getButton(management, 'FASTING.ADD_DAY').click();
     redraw(harness);
 }
@@ -995,7 +1002,7 @@ describe('Rendered fasting actions during a session update', () => {
         expect(showError).toHaveBeenCalledExactlyOnceWith('FASTING.REQUEST_ERROR');
         expect(end.disabled).toBe(false);
         expect(pageRoot(harness).querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('FASTING.FASTING_WINDOW');
-        expect(pageRoot(harness).textContent).not.toContain('FASTING.START_FAST');
+        expect(pageRoot(harness).textContent).not.toContain('FASTING.PHASES.START_EARLY');
 
         const ended = { ...session, endedAtUtc: utcInstant(FIXTURE_TIME), status: 'Completed' } satisfies FastingSession;
         api.end.mockReturnValueOnce(of(ended));
@@ -1006,9 +1013,23 @@ describe('Rendered fasting actions during a session update', () => {
         redraw(harness);
 
         expect(api.end).toHaveBeenCalledTimes(2);
-        expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
+        expect(pageRoot(harness).textContent).toContain('FASTING.PHASES.START_EARLY');
     });
 });
+
+function makeReplacementCycle(): FastingSession {
+    return makeSession({
+        id: REPLACEMENT_SESSION_ID,
+        startedAtUtc: utcInstant(FIXTURE_TIME),
+        planType: 'Cyclic',
+        protocol: 'Cyclic',
+        occurrenceKind: 'FastDay',
+        cyclicFastDays: CYCLIC_FAST_DAYS,
+        cyclicEatDays: CYCLIC_EAT_DAYS,
+        cyclicEatDayFastHours: CYCLIC_EAT_DAY_FAST_HOURS,
+        cyclicEatDayEatingWindowHours: CYCLIC_EAT_DAY_WINDOW_HOURS,
+    });
+}
 
 describe('Visible fasting End controls during an overview refresh', () => {
     it.each([
@@ -1036,24 +1057,10 @@ describe('Visible fasting End controls during an overview refresh', () => {
 
         submitFastingCheckInNote(harness, SAVED_NOTE);
         expect(overview.observed).toBe(true);
-        if (surface === 'management') {
-            getButton(pageRoot(harness), 'FASTING.REDESIGN.MANAGE').click();
-            redraw(harness);
-        }
-        const management = surface === 'management' ? getDialog('fd-fasting-session-management-dialog') : null;
+        const management = surface === 'management' ? openSessionManagement(harness) : null;
         const oldInterrupt = getButton(management ?? pageRoot(harness), 'FASTING.INTERRUPT_FAST');
         const ended = { ...session, endedAtUtc: utcInstant(FIXTURE_TIME), status: 'Completed', isCompleted: true } satisfies FastingSession;
-        const replacement = makeSession({
-            id: REPLACEMENT_SESSION_ID,
-            startedAtUtc: utcInstant(FIXTURE_TIME),
-            planType: 'Cyclic',
-            protocol: 'Cyclic',
-            occurrenceKind: 'FastDay',
-            cyclicFastDays: CYCLIC_FAST_DAYS,
-            cyclicEatDays: CYCLIC_EAT_DAYS,
-            cyclicEatDayFastHours: CYCLIC_EAT_DAY_FAST_HOURS,
-            cyclicEatDayEatingWindowHours: CYCLIC_EAT_DAY_WINDOW_HOURS,
-        });
+        const replacement = makeReplacementCycle();
 
         overview.next(transition === 'replacement' ? makeOverview(replacement, [replacement, ended]) : makeOverview(null, [ended]));
         overview.complete();
@@ -1071,7 +1078,11 @@ describe('Visible fasting End controls during an overview refresh', () => {
         if (transition === 'completion') {
             expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         } else {
-            getButton(management ?? pageRoot(harness), 'FASTING.STOP_CYCLE').click();
+            if (management !== null) {
+                expect(management.isConnected).toBe(false);
+            }
+            const replacementManagement = openSessionManagement(harness);
+            getButton(replacementManagement, 'FASTING.STOP_CYCLE').click();
             redraw(harness);
             const confirmation = getDialog('fd-fasting-end-confirm-dialog');
             expect(confirmation.textContent).toContain('FASTING.STOP_CYCLE_CONFIRM_MESSAGE');
@@ -1083,9 +1094,7 @@ describe('Visible fasting End controls during an overview refresh', () => {
             expect(ending.request.params.get('expectedSessionId')).toBe(replacement.id);
             ending.flush(endedReplacement);
             redraw(harness);
-            if (management !== null) {
-                expect(management.isConnected).toBe(false);
-            }
+            expect(replacementManagement.isConnected).toBe(false);
         }
         http.verify();
     });
@@ -1126,7 +1135,7 @@ describe('Fasting end confirmation during an overview refresh', () => {
             redraw(harness);
             expect(api.end).toHaveBeenCalledOnce();
         } else {
-            expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
+            expect(pageRoot(harness).textContent).toContain('FASTING.PHASES.START_EARLY');
         }
     });
 });
@@ -1228,7 +1237,11 @@ describe('Rendered cyclic day timeline', () => {
         expect(timeline?.getAttribute('aria-valuenow')).toBe('25');
         expect(page.querySelector('.fasting-redesign__next-phase')?.textContent).toContain(next);
         expect(page.querySelector('.overtime')).toBeNull();
-        expect(page.querySelector('.caption')?.textContent).toContain(`${day}/${total}`);
+        const days = [...page.querySelectorAll('fd-fasting-cycle li')];
+        const currentDay = occurrenceKind === 'EatDay' ? total + day : day;
+        expect(days).toHaveLength(total + total);
+        expect(days.filter(step => step.getAttribute('aria-current') === 'step')).toEqual([days[currentDay - 1]]);
+        expect(days[currentDay - 1]?.getAttribute('aria-label')).toBe(occurrenceKind === 'EatDay' ? 'FASTING.EAT_DAY' : 'FASTING.FAST_DAY');
     });
 });
 
@@ -1295,15 +1308,7 @@ describe('Visible fasting target controls during an overview refresh', () => {
         submitFastingCheckInNote(harness, SAVED_NOTE);
         expect(overview.observed).toBe(true);
 
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.MANAGE').click();
-        redraw(harness);
-        const dialog = getDialog('fd-fasting-session-management-dialog');
-        const header = dialog.querySelector<HTMLButtonElement>(target.panel);
-        if (header === null) {
-            throw new Error('Expected the visible fasting target action panel');
-        }
-        header.click();
-        redraw(harness);
+        const dialog = openTargetPanel(harness, target.panel);
         const oldControl = getButton(dialog, target.label);
         expect(oldControl.disabled).toBe(false);
 
@@ -1317,8 +1322,10 @@ describe('Visible fasting target controls during an overview refresh', () => {
         http.expectNone(request, 'an old rendered fasting control must not change the current session');
 
         redraw(harness);
+        expect(dialog.isConnected).toBe(false);
         if (transition === 'replacement') {
-            getButton(dialog, target.label).click();
+            const replacementDialog = openTargetPanel(harness, target.panel);
+            getButton(replacementDialog, target.label).click();
             const updated = http.expectOne(request);
             expect(updated.request.params.get('expectedSessionId')).toBe(replacement.id);
             expect(updated.request.params.get('expectedDurationRevision')).toBe(String(replacement.durationRevision));
@@ -1329,8 +1336,8 @@ describe('Visible fasting target controls during an overview refresh', () => {
                 plannedDurationHours: replacement.plannedDurationHours + target.durationChange,
             });
             redraw(harness);
+            expect(replacementDialog.isConnected).toBe(true);
         } else {
-            expect(dialog.isConnected).toBe(false);
             expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         }
         http.verify();
@@ -1728,7 +1735,7 @@ describe('Routed fasting history', () => {
         expect(history.textContent).not.toContain('FASTING.LOAD_MORE_HISTORY');
         const rows = history.querySelectorAll<HTMLButtonElement>('.fasting-history-dialog__row');
         expect(rows).toHaveLength(2);
-        const cyclic = Array.from(rows).find(row => row.textContent.includes('FASTING.CYCLIC_TYPE'));
+        const cyclic = Array.from(rows).find(row => row.textContent.includes('FASTING.FAST_DAY'));
         if (cyclic === undefined) {
             throw new Error('Expected the saved cyclic fast to appear after history retry');
         }
@@ -1750,6 +1757,7 @@ describe('Routed cyclic management confirmations', () => {
             planType: 'Cyclic',
             protocol: 'Cyclic',
             occurrenceKind: 'EatDay',
+            startedAtUtc: utcInstant('2026-05-19T09:00:00Z'),
             cyclicFastDays: CYCLIC_FAST_DAYS,
             cyclicEatDays: 2,
             cyclicPhaseDayNumber: 1,
@@ -1760,9 +1768,7 @@ describe('Routed cyclic management confirmations', () => {
         const { harness, api, showError } = await renderFastingAsync(eatingDay);
         const switching = new Subject<FastingSession>();
         api.skipCyclicDay.mockReturnValueOnce(switching);
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.MANAGE').click();
-        redraw(harness);
-        const management = getDialog('fd-fasting-session-management-dialog');
+        const management = openSessionManagement(harness);
         const startNow = getButton(management, 'FASTING.START_FAST_NOW');
         startNow.click();
         redraw(harness);
@@ -1778,7 +1784,7 @@ describe('Routed cyclic management confirmations', () => {
         redraw(harness);
         expect(api.skipCyclicDay).toHaveBeenCalledOnce();
         expect(startNow.disabled).toBe(true);
-        expect(getButton(pageRoot(harness), 'FASTING.STOP_CYCLE').disabled).toBe(true);
+        expect(getButton(pageRoot(harness), 'FASTING.SKIP_DAY').disabled).toBe(true);
         const skipDay = getButton(management, 'FASTING.SKIP_DAY');
         expect(skipDay.disabled).toBe(true);
         skipDay.click();
@@ -1787,6 +1793,7 @@ describe('Routed cyclic management confirmations', () => {
         switching.error(new Error('Cycle update unavailable'));
         redraw(harness);
         expect(showError).toHaveBeenCalledExactlyOnceWith('FASTING.REQUEST_ERROR');
+        expect(management.isConnected).toBe(true);
         expect(startNow.disabled).toBe(false);
         const fastingDay = {
             ...eatingDay,
@@ -1801,7 +1808,8 @@ describe('Routed cyclic management confirmations', () => {
         redraw(harness);
 
         expect(api.skipCyclicDay).toHaveBeenCalledTimes(2);
-        expect(getButton(management, 'FASTING.SKIP_FASTING_PERIOD').disabled).toBe(false);
+        expect(management.isConnected).toBe(false);
+        expect(getButton(openSessionManagement(harness), 'FASTING.SKIP_FASTING_PERIOD').disabled).toBe(false);
     });
 });
 
@@ -2239,6 +2247,7 @@ describe('Fasting management confirmations when leaving the route', () => {
             planType: 'Cyclic',
             protocol: 'Cyclic',
             occurrenceKind: 'EatDay',
+            startedAtUtc: utcInstant('2026-05-19T09:00:00Z'),
             cyclicFastDays: CYCLIC_FAST_DAYS,
             cyclicEatDays: CYCLIC_EAT_DAYS,
             cyclicEatDayFastHours: CYCLIC_EAT_DAY_FAST_HOURS,
@@ -2304,6 +2313,19 @@ describe('Fasting management confirmations when leaving the route', () => {
     });
 });
 
+function replacementFastingDay(day: FastingSession): FastingSession {
+    return {
+        ...day,
+        id: REPLACEMENT_SESSION_ID,
+        occurrenceKind: 'FastDay',
+        startedAtUtc: utcInstant(FIXTURE_TIME),
+        initialPlannedDurationHours: EXTEND_ONE_DAY_HOURS,
+        plannedDurationHours: EXTEND_ONE_DAY_HOURS,
+        cyclicPhaseDayNumber: 1,
+        cyclicPhaseDayTotal: CYCLIC_FAST_DAYS,
+    };
+}
+
 describe('Rendered cyclic day actions during an overview refresh', () => {
     it.each([
         {
@@ -2325,16 +2347,7 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
         async ({ method, endpoint, oldAction, freshAction, freshMessage }) => {
             TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
             const day = { ...makeCyclicEatingDay(), cyclicEatDays: 2, cyclicPhaseDayTotal: 2 };
-            const replacement = {
-                ...day,
-                id: REPLACEMENT_SESSION_ID,
-                occurrenceKind: 'FastDay',
-                startedAtUtc: utcInstant(FIXTURE_TIME),
-                initialPlannedDurationHours: EXTEND_ONE_DAY_HOURS,
-                plannedDurationHours: EXTEND_ONE_DAY_HOURS,
-                cyclicPhaseDayNumber: 1,
-                cyclicPhaseDayTotal: CYCLIC_FAST_DAYS,
-            } satisfies FastingSession;
+            const replacement = replacementFastingDay(day);
             const { harness, api } = await renderFastingAsync(day);
             const transport = TestBed.runInInjectionContext(() => new FastingService());
             const http = TestBed.inject(HttpTestingController);
@@ -2347,9 +2360,7 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
 
             submitFastingCheckInNote(harness, SAVED_NOTE);
             expect(overview.observed).toBe(true);
-            getButton(pageRoot(harness), 'FASTING.REDESIGN.MANAGE').click();
-            redraw(harness);
-            const management = getDialog('fd-fasting-session-management-dialog');
+            const management = openSessionManagement(harness);
             const oldButton = getButton(management, oldAction);
 
             overview.next(makeOverview(replacement));
@@ -2367,7 +2378,9 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
             http.expectNone(request, 'a button rendered for the eating day cannot change the replacement fasting day');
             expect(staleConfirmation).toBeNull();
 
-            getButton(management, freshAction).click();
+            expect(management.isConnected).toBe(false);
+            const replacementManagement = openSessionManagement(harness);
+            getButton(replacementManagement, freshAction).click();
             redraw(harness);
             const confirmation = getDialog('fd-fasting-end-confirm-dialog');
             expect(confirmation.textContent).toContain(freshMessage);
@@ -2383,7 +2396,8 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
             expect(update.request.params.get('expectedSessionId')).toBe(replacement.id);
             update.flush(next);
             redraw(harness);
-            expect(getButton(management, 'FASTING.START_FAST_NOW').disabled).toBe(false);
+            expect(replacementManagement.isConnected).toBe(false);
+            expect(getButton(openSessionManagement(harness), 'FASTING.START_FAST_NOW').disabled).toBe(false);
             http.verify();
         },
     );

@@ -1,12 +1,12 @@
 @let active = session();@let mode = planMode();
 <div class="strip">
-    @if (active) {
+    @if (active || interval()) {
         <div class="labels">
             <strong
                 >{{ 'FASTING.REDESIGN.ELAPSED' | translate }} {{ elapsedParts().hours }} {{ 'FASTING.HOURS' | translate }}
                 {{ elapsedParts().minutes }} {{ 'FASTING.MINUTES' | translate }}</strong
             >
-            <span>{{ 'FASTING.PLAN.TARGET' | translate: { hours: active.plannedDurationHours } }}</span>
+            <span>{{ 'FASTING.PLAN.TARGET' | translate: { hours: interval()?.hours ?? active?.plannedDurationHours } }}</span>
         </div>
         <div
             class="fasting-redesign__timeline"
@@ -20,7 +20,18 @@
             <div class="elapsed" [style.width.%]="progress()"></div>
         </div>
         <div class="labels dates">
-            <span>{{ startText() }}</span><span>{{ targetText() }}</span>
+            <span>{{ startText() }}</span>
+            @if (interval()?.kind === 'food') {
+                <button
+                    type="button"
+                    [attr.aria-label]="'FASTING.PLAN.CHANGE_TIME' | translate"
+                    [disabled]="isStarting()"
+                    (click)="editStartRequested.emit()"
+                >
+                    <fd-ui-icon name="edit" size="sm" />{{ 'FASTING.PHASES.EDIT_TIME' | translate }}
+                </button>
+            }
+            <span>{{ targetText() }}</span>
         </div>
     } @else if (schedule(); as bar) {
         <div class="labels">

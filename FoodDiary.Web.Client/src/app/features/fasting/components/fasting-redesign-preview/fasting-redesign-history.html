@@ -11,20 +11,22 @@
                     <span
                         class="fasting-redesign__day-ring"
                         [class.done]="day.complete"
-                        [class.marked]="day.count > 0 || day.active"
+                        [class.marked]="day.markedDay"
+                        [class.food]="day.food"
+                        [attr.aria-label]="day.food ? ('FASTING.EAT_DAY' | translate) : null"
                         [style.--fd-fasting-day-progress]="`${day.progress}%`"
                     >
-                        @if (day.count || day.active) {
-                            <fd-ui-icon size="sm" [name]="day.complete ? 'check' : day.active ? 'timer' : 'schedule'" />
+                        @if (day.markedDay) {
+                            <fd-ui-icon size="sm" [name]="day.icon" />
                         } @else {
                             {{ day.dayNumber }}
                         }
                     </span>
-                    <span class="duration">
+                    <span class="duration" [hidden]="!hasMarkedDays()">
                         @if (day.count) {
                             {{ day.duration | localizedNumber: currentLocale() : 0 : 1 }} {{ day.unit | translate }}
-                        } @else if (day.active) {
-                            {{ 'FASTING.PLAN.LIVE' | translate }}
+                        } @else if (day.markedDay) {
+                            {{ (day.food ? 'FASTING.PHASES.FOOD' : 'FASTING.PLAN.LIVE') | translate }}
                         } @else {
                             –
                         }
@@ -33,19 +35,23 @@
             }
         </div>
         @let sum = totals();
-        <div class="summary">
-            <div>
-                {{ 'FASTING.PLAN.FINISHED' | translate }} <strong>{{ sum.count }}</strong>
+        @if (sum.count) {
+            <div class="summary">
+                <div>
+                    {{ 'FASTING.PLAN.FINISHED' | translate }} <strong>{{ sum.count }}</strong>
+                </div>
+                <div>
+                    {{ 'FASTING.PLAN.ON_PLAN' | translate }}
+                    <strong>{{ 'FASTING.PLAN.RATE' | translate: { count: sum.reached, total: sum.count } }}</strong>
+                </div>
+                <div>
+                    {{ 'FASTING.PLAN.MARKED' | translate }}
+                    <strong>{{ 'FASTING.PLAN.RATE' | translate: { count: sum.marked, total: sum.count } }}</strong>
+                </div>
             </div>
-            <div>
-                {{ 'FASTING.PLAN.ON_PLAN' | translate }}
-                <strong>{{ sum.count ? ('FASTING.PLAN.RATE' | translate: { count: sum.reached, total: sum.count }) : '–' }}</strong>
-            </div>
-            <div>
-                {{ 'FASTING.PLAN.MARKED' | translate }}
-                <strong>{{ sum.count ? ('FASTING.PLAN.RATE' | translate: { count: sum.marked, total: sum.count }) : '–' }}</strong>
-            </div>
-        </div>
+        } @else {
+            <p class="week-empty">{{ emptyWeekKey() | translate }}</p>
+        }
     </section>
     <section class="panel" data-tour-id="fasting-history">
         <header>
@@ -75,13 +81,19 @@
                         >
                     </span>
                     <span class="result">
-                        <strong>{{ duration.value | localizedNumber: currentLocale() : 0 : 1 }} {{ duration.unitKey | translate }}</strong>
+                        <strong>{{ duration.value }} {{ duration.unitKey | translate: duration }} </strong>
                         <span [class.finished]="complete">{{ (complete ? 'FASTING.PLAN.ON_PLAN' : row.statusKey) | translate }}</span>
                     </span>
                     <fd-ui-icon size="sm" name="chevron_right" />
                 </button>
             } @empty {
-                <p>{{ 'FASTING.NO_HISTORY' | translate }}</p>
+                <div class="empty-history fd-row fd-gap-sm">
+                    <span class="empty-symbol"><fd-ui-icon name="timer" /></span>
+                    <div class="fd-stack fd-gap-xxs">
+                        <strong>{{ 'FASTING.REDESIGN.HISTORY_EMPTY_TITLE' | translate }}</strong>
+                        <span>{{ 'FASTING.REDESIGN.HISTORY_EMPTY_HINT' | translate }}</span>
+                    </div>
+                </div>
             }
         </div>
     </section>

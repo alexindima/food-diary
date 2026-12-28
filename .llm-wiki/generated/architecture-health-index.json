@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 122,
     "routedStandaloneComponents": 78,
-    "componentsWithoutDirectSpecs": 223,
+    "componentsWithoutDirectSpecs": 224,
     "criticalSymbolsWithoutTestReferences": 61,
     "explicitDebtMarkers": 12
   },
@@ -4702,23 +4702,8 @@
       ],
       "inputs": [
         {
-          "name": "canManageCurrentCyclicDay",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "skipCycleActionLabelKey",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "canAdvanceDay",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "endActionLabelKey",
-          "type": "string",
+          "name": "session",
+          "type": "FastingSession",
           "required": true
         },
         {
@@ -4740,10 +4725,6 @@
         {
           "name": "postpone",
           "type": ""
-        },
-        {
-          "name": "end",
-          "type": ""
         }
       ],
       "specPath": null
@@ -4758,6 +4739,16 @@
         "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.scss"
       ],
       "inputs": [
+        {
+          "name": "session",
+          "type": "FastingSession",
+          "required": true
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false
+        },
         {
           "name": "canExtendActiveSession",
           "type": "boolean",
@@ -4812,16 +4803,6 @@
           "name": "isEnding",
           "type": "boolean",
           "required": true
-        },
-        {
-          "name": "isUpdatingCycle",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "endActionLabelKey",
-          "type": "string",
-          "required": true
         }
       ],
       "outputs": [
@@ -4866,10 +4847,6 @@
           "type": ""
         },
         {
-          "name": "end",
-          "type": ""
-        },
-        {
           "name": "extendHoursChange",
           "type": "number"
         },
@@ -4878,6 +4855,30 @@
           "type": "number"
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "FastingCycleComponent",
+      "selector": "fd-fasting-cycle",
+      "feature": "fasting",
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-cycle.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-cycle.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-cycle.scss"
+      ],
+      "inputs": [
+        {
+          "name": "session",
+          "type": "FastingSession",
+          "required": true
+        },
+        {
+          "name": "onBreak",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -4991,6 +4992,16 @@
           "required": false
         },
         {
+          "name": "startText",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "plannedFood",
+          "type": "{ hours: number; until: string } | null",
+          "required": false
+        },
+        {
           "name": "targetText",
           "type": "string",
           "required": true
@@ -5004,6 +5015,11 @@
           "name": "timeline",
           "type": "FastingTimeline",
           "required": true
+        },
+        {
+          "name": "interval",
+          "type": "FastingInterval | null",
+          "required": false
         },
         {
           "name": "protocolLabel",
@@ -5148,6 +5164,11 @@
           "required": false
         },
         {
+          "name": "history",
+          "type": "readonly FastingSession[]",
+          "required": false
+        },
+        {
           "name": "session",
           "type": "FastingSession | null",
           "required": false
@@ -5288,9 +5309,9 @@
           "required": true
         },
         {
-          "name": "eatWindowHours",
-          "type": "number",
-          "required": true
+          "name": "compact",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [],
@@ -5540,6 +5561,11 @@
         {
           "name": "eating",
           "type": "",
+          "required": false
+        },
+        {
+          "name": "interval",
+          "type": "FastingInterval | null",
           "required": false
         },
         {

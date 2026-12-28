@@ -1,38 +1,37 @@
-<div class="fasting-controls__active-actions">
-    @if (canManageCurrentCyclicDay()) {
-        <div class="fasting-controls__active-action-cluster">
+@if (cycle(); as plan) {
+    <div class="fasting-controls__active-actions">
+        <div class="fasting-controls__plan fd-row fd-gap-sm">
+            <fd-ui-icon name="repeat" />
+            <strong>{{ 'FASTING.PLAN.TYPE_cyclic' | translate }}</strong>
+            <span class="fasting-controls__plan-value fd-ui-body-sm">
+                {{ 'FASTING.REDESIGN.CYCLE_POSITION' | translate: { day: plan.day, total: plan.total } }} ·
+                {{ (plan.eating ? 'FASTING.REDESIGN.EAT_DAY_SHORT' : 'FASTING.REDESIGN.FAST_DAY_SHORT') | translate }}
+            </span>
+        </div>
+        @for (action of plan.actions; track action.id) {
             <fd-ui-button
-                variant="secondary"
-                fill="outline"
-                size="sm"
+                class="fasting-controls__cycle-action"
+                fill="ghost"
+                [ariaDescribedBy]="action.id"
+                [ariaLabel]="action.label | translate"
+                [fullWidth]="true"
+                [stretchContent]="true"
                 [disabled]="cyclicActionDisabled()"
                 [disabledReason]="cyclicActionDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
-                (click)="skip.emit()"
+                (click)="action.event.emit()"
             >
-                {{ skipCycleActionLabelKey() | translate }}
+                <span class="fasting-controls__cycle-row fd-row fd-gap-sm">
+                    <fd-ui-icon [name]="action.eating ? 'restaurant' : 'schedule'" />
+                    <span class="fd-stack fd-gap-xxs">
+                        {{ action.label | translate }}
+                        <span class="fd-ui-body-sm fd-ui-text-muted" [id]="action.id">
+                            {{ 'FASTING.REDESIGN.CYCLE_POSITION' | translate: { day: action.day, total: plan.total } }} ·
+                            {{ (action.eating ? 'FASTING.REDESIGN.EAT_DAY_SHORT' : 'FASTING.REDESIGN.FAST_DAY_SHORT') | translate }}
+                        </span>
+                    </span>
+                    <fd-ui-icon name="arrow_forward" size="sm" />
+                </span>
             </fd-ui-button>
-            @if (canAdvanceDay()) {
-                <fd-ui-button
-                    variant="secondary"
-                    fill="outline"
-                    size="sm"
-                    [disabled]="cyclicActionDisabled()"
-                    [disabledReason]="cyclicActionDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
-                    (click)="postpone.emit()"
-                >
-                    {{ 'FASTING.SKIP_DAY' | translate }}
-                </fd-ui-button>
-            }
-        </div>
-    }
-
-    <fd-ui-button
-        size="sm"
-        [loading]="isEnding()"
-        [disabled]="isEnding() || isUpdatingCycle()"
-        [disabledReason]="isUpdatingCycle() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
-        (click)="end.emit()"
-    >
-        {{ endActionLabelKey() | translate }}
-    </fd-ui-button>
-</div>
+        }
+    </div>
+}

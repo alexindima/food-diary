@@ -51,7 +51,7 @@
         <span class="fd-ui-caption fd-ui-text-muted">{{ dial.caption | translate }}</span>
     </div>
 </div>
-<div class="fd-row fd-align-center fd-gap-md fd-ui-caption fd-ui-text-muted">
+<div class="dial__legend fd-row fd-align-center fd-gap-md fd-ui-caption fd-ui-text-muted">
     @for (item of dial.legend; track item.tone) {
         <span class="fd-row fd-align-center fd-gap-xxs">
             <span class="dial__dot" [attr.data-tone]="item.tone"></span>

@@ -10,6 +10,63 @@ namespace FoodDiary.Modules.Fasting.Application.Tests;
 public sealed class FastingInsightBuilderTests {
     private static readonly DateTime FixedNow = new(2026, 4, 6, 12, 0, 0, DateTimeKind.Utc);
 
+    [Theory]
+    [InlineData(FastingOccurrenceKind.EatDay)]
+    [InlineData(FastingOccurrenceKind.EatingWindow)]
+    public void BuildAlerts_EatingPeriods_DoNotPromptAboutOngoingFasting(FastingOccurrenceKind kind) {
+        FastingOccurrenceAnalysis row = CreateAnalysis(24, 1, 1, ["dizziness"]);
+        FastingOccurrenceReadModel eating = row.Occurrence with {
+            Kind = kind, Status = FastingOccurrenceStatus.Active, EndedAtUtc = null,
+        };
+
+        Assert.Empty(FastingInsightBuilder.BuildAlerts(eating, latestCheckIn: null, FixedNow));
+        Assert.Empty(FastingInsightBuilder.BuildAlerts(eating, row.LatestCheckIn, FixedNow));
+    }
+
+    [Theory]
+    [InlineData(FastingOccurrenceKind.EatDay, FastingOccurrenceStatus.Completed)]
+    [InlineData(FastingOccurrenceKind.EatingWindow, FastingOccurrenceStatus.Completed)]
+    [InlineData(FastingOccurrenceKind.FastDay, FastingOccurrenceStatus.Skipped)]
+    [InlineData(FastingOccurrenceKind.FastDay, FastingOccurrenceStatus.Postponed)]
+    [InlineData(FastingOccurrenceKind.FastingWindow, FastingOccurrenceStatus.Active)]
+    [InlineData(FastingOccurrenceKind.FastDay, FastingOccurrenceStatus.Scheduled)]
+    public void BuildInsights_ExcludesEatingAndUnfinishedPeriods(FastingOccurrenceKind kind, FastingOccurrenceStatus status) {
+        FastingOccurrenceAnalysis Excluded() {
+            FastingOccurrenceAnalysis row = CreateAnalysis(8, 5, 5, ["headache"]);
+            return row with {
+                Occurrence = row.Occurrence with {
+                    Kind = kind, Status = status,
+                    EndedAtUtc = status is FastingOccurrenceStatus.Active or FastingOccurrenceStatus.Scheduled ? null : FixedNow,
+                },
+            };
+        }
+
+        IReadOnlyList<FastingMessageModel> insights = FastingInsightBuilder.BuildInsights([
+            Excluded(), Excluded(), Excluded(),
+            CreateAnalysis(24, 2, 2, []), CreateAnalysis(36, 2, 3, []),
+        ]);
+
+        Assert.Empty(insights);
+    }
+
+    [Fact]
+    public void BuildInsights_ComparesActualDurationOfInterruptedAndCompletedFasts() {
+        FastingOccurrenceAnalysis ShortFast() {
+            FastingOccurrenceAnalysis row = CreateAnalysis(36, 5, 5, []);
+            return row with {
+                Occurrence = row.Occurrence with {
+                    Status = FastingOccurrenceStatus.Interrupted, StartedAtUtc = FixedNow.AddHours(-12),
+                },
+            };
+        }
+
+        IReadOnlyList<FastingMessageModel> insights = FastingInsightBuilder.BuildInsights([
+            ShortFast(), ShortFast(), CreateAnalysis(24, 2, 2, []), CreateAnalysis(36, 2, 3, []),
+        ]);
+
+        Assert.Equal("shorter-fasts", Assert.Single(insights).Id);
+    }
+
     [Fact]
     public void BuildAlerts_WithLateCurrentAndNoCheckIn_ReturnsLatePrompt() {
         var user = User.Create("insight-late@example.com", "hash");
@@ -115,6 +172,7 @@ public sealed class FastingInsightBuilderTests {
             FixedNow.AddHours(-targetHours),
             sequenceNumber: 1,
             targetHours);
+        occurrence.Complete(FixedNow);
         var checkIn = new FastingCheckInSnapshot(FixedNow, HungerLevel: 3, EnergyLevel: energy, MoodLevel: mood, Symptoms: symptoms, Notes: null);
         IReadOnlyList<FastingCheckInSnapshot> timeline = [checkIn];
 

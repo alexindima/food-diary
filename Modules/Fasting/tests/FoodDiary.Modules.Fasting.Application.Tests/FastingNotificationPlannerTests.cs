@@ -99,52 +99,59 @@ public sealed class FastingNotificationPlannerTests {
     }
 
     [Fact]
-    public void IntermittentNotificationPlanner_WhenWindowsAreDue_ReturnsEatingAndFastingWindowPlans() {
+    public void Intermittent_ReachesOneTargetWithoutStartingAnotherPhase() {
         var user = User.Create("planner-intermittent@example.com", "hash");
-        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddDays(-2));
-        var occurrence = FastingOccurrence.Create(
-            plan.Id,
-            user.Id,
-            FastingOccurrenceKind.FastDay,
-            FixedNow.AddHours(-25),
-            sequenceNumber: 1,
-            targetHours: 16);
-        AttachNavigation(occurrence, plan);
+        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, FixedNow, 1, 16);
+        occurrence.UpdateCheckIn(2, 4, 4, [], checkInNotes: null, FixedNow.AddHours(1));
+        DateTime target = FixedNow.AddHours(16);
+        IReadOnlyList<FastingNotificationCandidate> Due(DateTime now) =>
+            FastingNotificationCandidatePlanner.GetDueNotifications(occurrence, plan, checkIns: null, now, FastingReminderSchedule.Default);
 
-        IReadOnlyList<FastingWindowNotificationPlan> plans =
-            FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, FixedNow);
+        Assert.Empty(Due(target.AddTicks(-1)));
+        FastingNotificationCandidate candidate = Assert.Single(Due(target));
+        Assert.Multiple(
+            () => Assert.Equal(NotificationTypes.FastingCompleted, candidate.Type),
+            () => Assert.Equal($"fasting-completed:{occurrence.Id.Value}", candidate.ReferenceId),
+            () => Assert.Equal("FastingWindow", candidate.OccurrenceKind));
+        occurrence.AdvanceNotificationProgress(target);
+        Assert.Empty(Due(target));
+        Assert.Empty(Due(FixedNow.AddHours(24)));
+        Assert.Empty(Due(FixedNow.AddHours(40)));
+        Assert.Empty(Due(FixedNow.AddDays(92)));
+    }
 
-        Assert.Collection(
-            plans,
-            first => {
-                Assert.Equal(NotificationTypes.EatingWindowStarted, first.Type);
-                Assert.Equal($"eating-window-started:{occurrence.Id.Value}:1", first.ReferenceId);
-            },
-            second => {
-                Assert.Equal(NotificationTypes.FastingWindowStarted, second.Type);
-                Assert.Equal($"fasting-window-started:{occurrence.Id.Value}:2", second.ReferenceId);
-            });
+    [Theory]
+    [InlineData(FastingOccurrenceKind.EatingWindow)]
+    [InlineData(FastingOccurrenceKind.EatDay)]
+    public void Eating_NeverSchedulesFastingCheckInsOrTargets(FastingOccurrenceKind kind) {
+        var user = User.Create("planner-eating@example.com", "hash");
+        FastingPlan plan = kind == FastingOccurrenceKind.EatDay
+            ? FastingPlan.CreateCyclic(user.Id, 1, 1, 16, 8, FixedNow.Date, FixedNow)
+            : FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, kind, FixedNow, 2, 8);
+        var reminders = FastingReminderSchedule.FromStoredHours(1, 2);
+
+        Assert.Empty(FastingCheckInReminderPlanner.GetDueReferenceIds(
+            occurrence, checkIns: null, FixedNow.AddHours(1), reminders));
+        Assert.Empty(FastingNotificationCandidatePlanner.GetDueNotifications(
+            occurrence, plan, checkIns: null, FixedNow.AddHours(1), reminders));
+        Assert.Empty(FastingNotificationCandidatePlanner.GetDueNotifications(
+            occurrence, plan, checkIns: null, FixedNow.AddHours(8), reminders));
     }
 
     [Fact]
-    public void IntermittentNotificationPlanner_AfterLongGap_OnlyVisitsLastCycleAndRespectsProgress() {
-        var user = User.Create("bounded@example.com", "hash");
-        DateTime start = new(2026, 3, 28, 16, 0, 0, DateTimeKind.Utc);
-        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, start);
-        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, start, 1, 16);
-        DateTime boundary = start.AddDays(92);
-        IReadOnlyList<FastingWindowNotificationPlan> due =
-            FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, boundary);
+    public void CyclicFastingDay_PreservesBothCheckInAndTarget() {
+        var user = User.Create("planner-cyclic@example.com", "hash");
+        var plan = FastingPlan.CreateCyclic(user.Id, 1, 1, 16, 8, FixedNow.Date, FixedNow);
+        var occurrence = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastDay, FixedNow, 1, 24);
+        var reminders = FastingReminderSchedule.FromStoredHours(1, 2);
 
-        Assert.Equal(
-            [$"eating-window-started:{occurrence.Id.Value}:92", $"fasting-window-started:{occurrence.Id.Value}:93"],
-            due.Select(item => item.ReferenceId), StringComparer.Ordinal);
-        occurrence.AdvanceNotificationProgress(boundary);
-        Assert.Empty(FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, boundary));
-        Assert.Empty(FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, boundary.AddHours(16).AddTicks(-1)));
-        FastingWindowNotificationPlan next = Assert.Single(
-            FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, boundary.AddHours(16)));
-        Assert.Equal($"eating-window-started:{occurrence.Id.Value}:93", next.ReferenceId);
+        Assert.Equal(NotificationTypes.FastingCheckInReminder, Assert.Single(FastingNotificationCandidatePlanner.GetDueNotifications(
+            occurrence, plan, checkIns: null, FixedNow.AddHours(1), reminders)).Type);
+        occurrence.AdvanceNotificationProgress(FixedNow.AddHours(2));
+        Assert.Equal(NotificationTypes.FastingCompleted, Assert.Single(FastingNotificationCandidatePlanner.GetDueNotifications(
+            occurrence, plan, checkIns: null, FixedNow.AddHours(24), reminders)).Type);
     }
 
     [Fact]
@@ -176,42 +183,16 @@ public sealed class FastingNotificationPlannerTests {
     }
 
     [Fact]
-    public void IntermittentNotificationPlanner_WhenWindowConfigMissing_ReturnsNoPlans() {
-        var user = User.Create("planner-missing-window@example.com", "hash");
-        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddDays(-2));
-        SetPrivateProperty<FastingPlan, int?>(plan, nameof(FastingPlan.IntermittentEatingWindowHours), value: null);
-        var occurrence = FastingOccurrence.Create(
-            plan.Id,
-            user.Id,
-            FastingOccurrenceKind.FastDay,
-            FixedNow.AddHours(-25),
-            sequenceNumber: 1,
-            targetHours: 16);
-        AttachNavigation(occurrence, plan);
+    public void NotificationTiming_CatchesUpOnlyAnUnprocessedTargetWithinOneDay() {
+        var timing = new FastingNotificationTiming(FixedNow, ProcessedThroughUtc: null, 16, HasCheckIn: true);
+        DateTime target = FixedNow.AddHours(16);
 
-        IReadOnlyList<FastingWindowNotificationPlan> plans =
-            FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, FixedNow);
-
-        Assert.Empty(plans);
-    }
-
-    [Fact]
-    public void IntermittentNotificationPlanner_WhenOccurrenceStartsInFuture_ReturnsNoPlans() {
-        var user = User.Create("planner-future-window@example.com", "hash");
-        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow.AddHours(1));
-        var occurrence = FastingOccurrence.Create(
-            plan.Id,
-            user.Id,
-            FastingOccurrenceKind.FastDay,
-            FixedNow.AddHours(1),
-            sequenceNumber: 1,
-            targetHours: 16);
-        AttachNavigation(occurrence, plan);
-
-        IReadOnlyList<FastingWindowNotificationPlan> plans =
-            FastingIntermittentNotificationPlanner.GetDueNotifications(occurrence, plan, FixedNow);
-
-        Assert.Empty(plans);
+        Assert.False(timing.MayBeDue(FastingReminderSchedule.Default, target.AddTicks(-1)));
+        Assert.True(timing.MayBeDue(FastingReminderSchedule.Default, target));
+        Assert.True(timing.MayBeDue(FastingReminderSchedule.Default, target.AddDays(1).AddTicks(-1)));
+        Assert.False(timing.MayBeDue(FastingReminderSchedule.Default, target.AddDays(1)));
+        FastingNotificationTiming processed = timing with { ProcessedThroughUtc = target };
+        Assert.False(processed.MayBeDue(FastingReminderSchedule.Default, FixedNow.AddHours(24)));
     }
 
     private static void AttachNavigation(FastingOccurrence occurrence, FastingPlan plan) {

@@ -18,11 +18,12 @@ public sealed class FastingPushEligibilityTests {
     private readonly IUserFastingReminderReadService _reminders = Substitute.For<IUserFastingReminderReadService>();
 
     [Theory]
-    [InlineData(16, true, false)]
-    [InlineData(24, false, true)]
-    [InlineData(40, false, false)]
-    public async Task Intermittent_RequiresTheExactCycleAndPhase(int hours, bool firstEating, bool secondFasting) {
-        var state = new FastingNotificationState(_occurrence, Start, FastingPlanType.Intermittent, 16, 8, 16, 0, HasCheckIn: false);
+    [InlineData(15, false)]
+    [InlineData(16, true)]
+    [InlineData(24, true)]
+    [InlineData(40, false)]
+    public async Task Intermittent_AllowsOnlyTheCurrentTargetAndRejectsQueuedPhaseChanges(int hours, bool targetDue) {
+        var state = new FastingNotificationState(_occurrence, Start, FastingOccurrenceKind.FastingWindow, 16, 0, HasCheckIn: false);
         _reader.GetActiveNotificationStateAsync(_user, Arg.Any<CancellationToken>()).Returns(state);
         var eligibility = new FastingPushEligibility(_reader, _reminders);
         DateTime now = Start.AddHours(hours);
@@ -30,13 +31,33 @@ public sealed class FastingPushEligibilityTests {
             $"eating-window-started:{_occurrence.Value}:1", now, CancellationToken.None);
         bool fasting = await eligibility.IsCurrentAsync(_user, NotificationTypes.FastingWindowStarted,
             $"fasting-window-started:{_occurrence.Value}:2", now, CancellationToken.None);
-        Assert.Equal((firstEating, secondFasting), (eating, fasting));
+        bool completion = await eligibility.IsCurrentAsync(_user, NotificationTypes.FastingCompleted,
+            $"fasting-completed:{_occurrence.Value}", now, CancellationToken.None);
+
+        Assert.False(eating);
+        Assert.False(fasting);
+        Assert.Equal(targetDue, completion);
+    }
+
+    [Theory]
+    [InlineData(FastingOccurrenceKind.EatingWindow)]
+    [InlineData(FastingOccurrenceKind.EatDay)]
+    public async Task Eating_RejectsEvenMatchingCheckInAndCompletionReferences(FastingOccurrenceKind kind) {
+        var state = new FastingNotificationState(_occurrence, Start, kind, 8, 0, HasCheckIn: false);
+        _reader.GetActiveNotificationStateAsync(_user, Arg.Any<CancellationToken>()).Returns(state);
+        _reminders.GetReminderSettingsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<UserId, UserFastingReminderModel> { [_user] = new(1, 2) });
+        var eligibility = new FastingPushEligibility(_reader, _reminders);
+
+        Assert.False(await eligibility.IsCurrentAsync(_user, NotificationTypes.FastingCheckInReminder,
+            $"fasting-check-in-reminder:{_occurrence.Value}:1", Start.AddHours(1), CancellationToken.None));
+        Assert.False(await eligibility.IsCurrentAsync(_user, NotificationTypes.FastingCompleted,
+            $"fasting-completed:{_occurrence.Value}", Start.AddHours(8), CancellationToken.None));
     }
 
     [Fact]
     public async Task Completion_RejectsEarlierDurationAndExpiredTarget() {
-        var state = new FastingNotificationState(_occurrence, Start, FastingPlanType.Extended,
-            IntermittentFastHours: null, IntermittentEatingWindowHours: null, 36, 1, HasCheckIn: false);
+        var state = new FastingNotificationState(_occurrence, Start, FastingOccurrenceKind.FastDay, 36, 1, HasCheckIn: false);
         _reader.GetActiveNotificationStateAsync(_user, Arg.Any<CancellationToken>()).Returns(state);
         var eligibility = new FastingPushEligibility(_reader, _reminders);
         string original = $"fasting-completed:{_occurrence.Value}";
@@ -52,8 +73,7 @@ public sealed class FastingPushEligibilityTests {
 
     [Fact]
     public async Task CheckIn_RequiresCurrentScheduleAndStillMissingEntry() {
-        var state = new FastingNotificationState(_occurrence, Start, FastingPlanType.Extended,
-            IntermittentFastHours: null, IntermittentEatingWindowHours: null, 36, 0, HasCheckIn: false);
+        var state = new FastingNotificationState(_occurrence, Start, FastingOccurrenceKind.FastDay, 36, 0, HasCheckIn: false);
         _reader.GetActiveNotificationStateAsync(_user, Arg.Any<CancellationToken>()).Returns(state);
         _reminders.GetReminderSettingsAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
             .Returns(new Dictionary<UserId, UserFastingReminderModel> { [_user] = new(12, 20) });

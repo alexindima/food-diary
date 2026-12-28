@@ -7,6 +7,19 @@ namespace FoodDiary.Modules.Notifications.Infrastructure.Tests.Resources;
 [ExcludeFromCodeCoverage]
 public sealed class NotificationResourceRendererTests {
     [Theory]
+    [InlineData("en", "You reached your fasting time goal", "Open the timer to log how you feel or end your fast.")]
+    [InlineData("ru-RU", "Вы достигли цели по времени", "Откройте таймер, чтобы отметить самочувствие или завершить голодание.")]
+    public void FastingCompleted_DescribesTargetWithoutAnnouncingAPhaseChange(string locale, string title, string body) {
+        var intent = NotificationIntent.FastingCompleted(new FastingPhaseNotificationPayload("Intermittent", "FastingWindow"), "target");
+        var renderer = new NotificationResourceRenderer();
+
+        NotificationText text = renderer.RenderFromPayload(intent.Type, intent.PayloadJson, locale);
+
+        Assert.Equal(title, text.Title);
+        Assert.Equal(body, text.Body);
+    }
+
+    [Theory]
     [InlineData("en", false, "Your weekly AI analysis is ready", "Open last week’s review to see your recommendations.")]
     [InlineData("en", true, "Your first AI analysis is ready", "See your personalized report for the trial period.")]
     [InlineData("ru-RU", false, "Ваш ИИ-анализ недели готов", "Откройте итоги прошлой недели и посмотрите рекомендации.")]

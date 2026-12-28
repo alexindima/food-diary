@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -17,12 +17,6 @@ import { PageSkeletonComponent } from '../../../../components/shared/page-skelet
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { connectDevelopmentScreen } from '../../../../shared/development/development-tools';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
-import {
-    DEFAULT_CYCLIC_EAT_DAYS,
-    DEFAULT_CYCLIC_EAT_FAST_HOURS,
-    DEFAULT_CYCLIC_EAT_WINDOW_HOURS,
-    DEFAULT_CYCLIC_FAST_DAYS,
-} from '../../../../shared/lib/fasting.constants';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import { HOURS_PER_DAY, MINUTES_PER_HOUR, MS_PER_MINUTE } from '../../../../shared/lib/time.constants';
 import {
@@ -66,12 +60,14 @@ import {
 import { FastingSessionManagementDialogComponent } from '../../components/fasting-session-management-dialog/fasting-session-management-dialog';
 import { FastingStartDialogComponent, type FastingStartDialogData } from '../../components/fasting-start-dialog/fasting-start-dialog';
 import { FastingFacade } from '../../lib/fasting.facade';
+import { cycleAdvance } from '../../lib/fasting-cycle-action';
 import { hasFastingDevelopmentDraft, readFastingDevelopmentContext } from '../../lib/fasting-development';
 import {
     FASTING_ENERGY_EMOJI_SCALE,
     FASTING_HUNGER_EMOJI_SCALE,
     FASTING_MOOD_EMOJI_SCALE,
     FASTING_SESSION_CHECK_INS_PAGE_SIZE,
+    FASTING_WARNING_THRESHOLD_HOURS,
 } from '../../lib/fasting-page.constants';
 import type {
     FastingCheckInViewModel,
@@ -79,12 +75,11 @@ import type {
     FastingMessageViewModel,
     FastingProtocolPreview,
 } from '../../lib/fasting-page.types';
-import { DEFAULT_FASTING_PLAN, type FastingPlanSelection, planFromSession } from '../../lib/fasting-plan';
-import { isFastingEndedEarly } from '../../lib/fasting-session-state';
-import { fastingDateTime, fastingMinute } from '../../lib/fasting-time';
+import { DEFAULT_FASTING_PLAN, type FastingPlanSelection, isFastingPlan, planFromSession } from '../../lib/fasting-plan';
+import { cyclicDayView, fastingEndKeys, isFastingEndedEarly } from '../../lib/fasting-session-state';
+import { fastingMinute, fastingStartIssue } from '../../lib/fasting-time';
 import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
 
-const LONG_FAST_HOURS = 72;
 @Component({
     selector: 'fd-fasting-page',
     imports: [
@@ -109,6 +104,7 @@ const LONG_FAST_HOURS = 72;
 export class FastingPageComponent {
     private readonly facade = inject(FastingFacade);
     private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
     private readonly translateService = inject(TranslateService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
@@ -116,6 +112,9 @@ export class FastingPageComponent {
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly localizationService = inject(LocalizationService);
     private readonly toastService = inject(FdUiToastService);
+    private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+    private readonly checkInRequested = computed(() => this.query().get('intent') === 'check-in');
+    private checkInOpen = false;
     protected readonly plan = this.facade.plan;
     protected readonly week = this.facade.week;
     protected readonly timeZone = this.facade.timeZone;
@@ -193,6 +192,13 @@ export class FastingPageComponent {
         });
         this.facade.initialize();
         effect(() => {
+            if (this.checkInRequested() && !this.isLoading() && !this.overviewLoadError()) {
+                untracked(() => {
+                    void this.consumeCheckInIntentAsync();
+                });
+            }
+        });
+        effect(() => {
             if (this.isActive()) {
                 this.chosenStart.set(null);
             }
@@ -228,32 +234,41 @@ export class FastingPageComponent {
             return;
         }
         const start = this.chosenStart() ?? undefined;
+        if (!this.validateStart(start)) {
+            return;
+        }
         if (plan.mode === 'intermittent') {
             this.facade.startFasting(start);
             return;
         }
         this.confirmPlanStart(plan, start);
     }
+
+    private validateStart(start: Date | undefined): boolean {
+        if (start === undefined) {
+            return true;
+        }
+        const issue = fastingStartIssue(start, new Date(), this.timeZone(), this.history()[0]?.endedAtUtc);
+        if (issue !== null) {
+            this.toastService.error(this.translateService.instant(issue));
+            this.editStart();
+            return false;
+        }
+        return true;
+    }
+
     private confirmPlanStart(plan: FastingPlanSelection, start: Date | undefined): void {
-        const locale = resolveAppLocale(this.currentLanguage());
-        const info = plan.mode === 'cyclic' ? 'FASTING.PLAN.CONFIRM_CYCLE' : 'FASTING.PLAN.CONFIRM_SINGLE';
-        const text = this.translateService.instant(info, {
-            hours: plan.extendedHours,
-            fast: plan.fastDays,
-            eat: plan.eatDays,
-            window: plan.eatWindowHours,
-            start: fastingDateTime(this.start(), this.now(), locale, this.timeZone()),
-        });
         const totalHours = plan.mode === 'extended' ? plan.extendedHours : plan.fastDays * HOURS_PER_DAY;
-        const warning = totalHours > LONG_FAST_HOURS ? 'FASTING.EXTEND_WARNING_MESSAGE' : 'FASTING.WIZARD.WARNING';
+        const warning = totalHours > FASTING_WARNING_THRESHOLD_HOURS ? 'FASTING.EXTEND_WARNING_MESSAGE' : 'FASTING.WIZARD.WARNING';
         const dialog = this.dialogService.open<FastingSafetyDialogComponent, FastingSafetyDialogData, FastingSafetyDialogResult>(
             FastingSafetyDialogComponent,
             {
                 preset: 'confirm',
                 data: {
                     title: this.translateService.instant('FASTING.PLAN.CONFIRM_TITLE'),
-                    message: `${text} ${this.translateService.instant(warning)}`,
-                    confirmLabel: this.translateService.instant('FASTING.START_FAST'),
+                    preview: { plan, start, now: this.now, timeZone: this.timeZone },
+                    message: this.translateService.instant(warning),
+                    confirmLabel: this.translateService.instant(start === undefined ? 'FASTING.START_FAST' : 'FASTING.PLAN.START_AT'),
                     cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
                 },
             },
@@ -262,14 +277,42 @@ export class FastingPageComponent {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                if (result === 'confirm' && this.plan() === plan && (this.chosenStart() ?? undefined) === start) {
+                if (
+                    result === 'confirm' &&
+                    this.plan() === plan &&
+                    (this.chosenStart() ?? undefined) === start &&
+                    this.validateStart(start)
+                ) {
                     this.facade.startFasting(start);
                 }
             });
         this.closeDialogOnDestroy(dialog);
     }
 
+    private async consumeCheckInIntentAsync(): Promise<void> {
+        const sessionId = this.currentSession()?.id;
+        // The dialog adds a history entry. Remove the one-time intent before opening it so Back can't replay the action.
+        const consumed = await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { intent: null },
+            queryParamsHandling: 'merge',
+            preserveFragment: true,
+            replaceUrl: true,
+        });
+        if (!consumed || this.destroyRef.destroyed) {
+            return;
+        }
+        if (this.isActive() && this.currentSession()?.id === sessionId) {
+            this.openCheckInForm();
+        } else {
+            this.toastService.info(this.translateService.instant('FASTING.PLAN.NO_ACTIVE_SESSION'));
+        }
+    }
+
     protected openCheckInForm(): void {
+        if (this.checkInOpen || this.currentSession()?.endedAtUtc !== null || this.isSessionMutationPending()) {
+            return;
+        }
         const dialog = this.dialogService.open<FastingCheckInDialogComponent, void, FastingCheckInDialogResult>(
             FastingCheckInDialogComponent,
             {
@@ -278,10 +321,12 @@ export class FastingPageComponent {
                 providers: [{ provide: FastingFacade, useValue: this.facade }],
             },
         );
+        this.checkInOpen = true;
         dialog
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
+                this.checkInOpen = false;
                 if (result !== 'saved') {
                     this.facade.resetCheckInDraft();
                 }
@@ -295,13 +340,22 @@ export class FastingPageComponent {
             return;
         }
 
+        const advance = cycleAdvance(session, this.now());
         const dialog = this.dialogService.open<
             FastingEndConfirmDialogComponent,
             FastingEndConfirmDialogData,
             FastingEndConfirmDialogResult
         >(FastingEndConfirmDialogComponent, {
             preset: 'confirm',
-            data: this.getEndConfirmDialogData(session),
+            data:
+                advance === null
+                    ? this.getEndConfirmDialogData(session)
+                    : {
+                          title: this.translateService.instant(advance.titleKey),
+                          message: this.translateService.instant(advance.messageKey, { day: advance.day, total: advance.total }),
+                          confirmLabel: this.translateService.instant(advance.actionKey),
+                          cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
+                      },
         });
         dialog
             .afterClosed()
@@ -314,7 +368,18 @@ export class FastingPageComponent {
                     currentSession.endedAtUtc === null &&
                     !this.isSessionMutationPending()
                 ) {
-                    this.facade.endFasting(session);
+                    if (advance === null) {
+                        this.facade.endFasting(session);
+                    } else if (
+                        currentSession.durationRevision === session.durationRevision &&
+                        currentSession.plannedDurationHours === session.plannedDurationHours
+                    ) {
+                        if (advance.samePhase) {
+                            this.facade.postponeCyclicDay();
+                        } else {
+                            this.facade.skipCyclicDay();
+                        }
+                    }
                 }
             });
         this.closeDialogOnDestroy(dialog);
@@ -362,9 +427,10 @@ export class FastingPageComponent {
                 size: 'sm',
                 data: {
                     now: this.now,
-                    initial: this.start(),
+                    initial: this.chosenStart() ?? new Date(),
                     timeZone: this.timeZone(),
                     hours: plan.mode === 'cyclic' ? HOURS_PER_DAY : this.facade.plannedDurationHours(),
+                    firstDay: plan.mode === 'cyclic',
                     previousEnd: this.history()[0]?.endedAtUtc,
                 },
             },
@@ -434,12 +500,14 @@ export class FastingPageComponent {
 
     protected openSessionDetails(session: FastingSession): void {
         const checkIns = this.getSessionCheckIns(session);
+        const repeatPlan = planFromSession(session, this.plan() ?? DEFAULT_FASTING_PLAN);
         const dialog = this.dialogService.open<FastingSessionDetailsDialogComponent, FastingSessionDetailsDialogData, 'repeat'>(
             FastingSessionDetailsDialogComponent,
             {
                 preset: 'detail',
                 data: {
                     session,
+                    now: this.now,
                     startedAtLabel: this.formatSessionDateLabel(session.startedAtUtc),
                     endedAtLabel: session.endedAtUtc === null ? null : this.formatSessionDateLabel(session.endedAtUtc),
                     sessionTypeLabel: this.getHistorySessionTypeLabel(session),
@@ -447,7 +515,7 @@ export class FastingPageComponent {
                     badgeKey: this.getHistoryBadgeKey(session.status, session),
                     checkIns: checkIns.map(checkIn => this.buildCheckInViewModel(checkIn)),
                     chartCheckIns: checkIns,
-                    canRepeat: !this.isActive() && !this.isStarting() && session.endedAtUtc !== null,
+                    canRepeat: !this.isActive() && !this.isStarting() && session.endedAtUtc !== null && isFastingPlan(repeatPlan),
                 },
             },
         );
@@ -455,9 +523,9 @@ export class FastingPageComponent {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                if (result === 'repeat' && !this.isActive() && !this.isStarting()) {
+                if (result === 'repeat' && !this.isActive() && !this.isStarting() && isFastingPlan(repeatPlan)) {
                     this.openHistoryDialog?.close();
-                    this.facade.applyPlan(planFromSession(session, this.plan() ?? DEFAULT_FASTING_PLAN));
+                    this.facade.applyPlan(repeatPlan);
                     this.toastService.success(this.translateService.instant('FASTING.PLAN.APPLIED'));
                 }
             });
@@ -539,7 +607,9 @@ export class FastingPageComponent {
 
     protected getHistorySessionTypeLabel(session: FastingSession): string {
         if (session.planType === 'Cyclic') {
-            return this.translateService.instant('FASTING.CYCLIC_TYPE');
+            const day = cyclicDayView(session);
+            const label = this.translateService.instant(day?.key ?? 'FASTING.CYCLIC_TYPE');
+            return day !== null && day.position !== null ? `${label} ${day.position}` : label;
         }
 
         const option = FASTING_PROTOCOLS.find(item => item.value === session.protocol);
@@ -713,15 +783,11 @@ export class FastingPageComponent {
     }
 
     private getCyclicProtocolDisplay(session: FastingSession): string {
-        const fastDays = session.cyclicFastDays ?? DEFAULT_CYCLIC_FAST_DAYS;
-        const eatDays = session.cyclicEatDays ?? DEFAULT_CYCLIC_EAT_DAYS;
-        const eatWindowHours = session.cyclicEatDayEatingWindowHours ?? DEFAULT_CYCLIC_EAT_WINDOW_HOURS;
-        const eatFastHours = session.cyclicEatDayFastHours ?? DEFAULT_CYCLIC_EAT_FAST_HOURS;
-
-        return `${fastDays}:${eatDays} (${eatFastHours}:${eatWindowHours})`;
+        const { fastDays, eatDays, eatWindowHours } = planFromSession(session);
+        return `${fastDays}:${eatDays} (${HOURS_PER_DAY - eatWindowHours}:${eatWindowHours})`;
     }
 
-    private formatSessionDateLabel(value: string): string {
+    private formatSessionDateLabel(value: string | Date): string {
         return new Intl.DateTimeFormat(resolveAppLocale(this.localizationService.getCurrentLanguage()), {
             timeZone: this.timeZone(),
             day: 'numeric',
@@ -805,20 +871,11 @@ export class FastingPageComponent {
     }
 
     private getEndConfirmDialogData(session: FastingSession): FastingEndConfirmDialogData {
-        if (session.planType === 'Cyclic') {
-            return {
-                title: this.translateService.instant('FASTING.STOP_CYCLE_CONFIRM_TITLE'),
-                message: this.translateService.instant('FASTING.STOP_CYCLE_CONFIRM_MESSAGE'),
-                confirmLabel: this.translateService.instant('FASTING.STOP_CYCLE'),
-                cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
-            };
-        }
-
-        const isIntermittent = session.planType !== 'Extended';
+        const { titleKey, messageKey, actionKey } = fastingEndKeys(session, this.now());
         return {
-            title: this.translateService.instant(isIntermittent ? 'FASTING.END_CONFIRM_TITLE' : 'FASTING.INTERRUPT_CONFIRM_TITLE'),
-            message: this.translateService.instant(isIntermittent ? 'FASTING.END_CONFIRM_MESSAGE' : 'FASTING.INTERRUPT_CONFIRM_MESSAGE'),
-            confirmLabel: this.translateService.instant(isIntermittent ? 'FASTING.END_FAST' : 'FASTING.INTERRUPT_FAST'),
+            title: this.translateService.instant(titleKey),
+            message: this.translateService.instant(messageKey),
+            confirmLabel: this.translateService.instant(actionKey),
             cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
         };
     }

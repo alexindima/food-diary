@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HOURS_PER_DAY } from '../../../../shared/lib/time.constants';
 import { DEFAULT_FASTING_PLAN } from '../../lib/fasting-plan';
-import { dialPosition, scheduleFor } from './fasting-schedule';
+import { dialPosition, scheduleFor, scheduleRows } from './fasting-schedule';
 
 const language = 'en';
 
@@ -32,6 +32,10 @@ describe('Fasting schedule preview', () => {
         const schedule = scheduleFor(plan, start, start, { language, timeZone });
         expect(schedule.rows.map(row => row.value)).toEqual([plan.fastDays, plan.eatDays]);
         expect(schedule.firstWindow).toBe('Aug 22, 19:00 – Aug 23, 06:00');
+        const compact = scheduleRows(schedule, true);
+        expect(compact.map(row => row.time)).toEqual(['Today, 19:00 – Aug 22, 19:00', schedule.firstWindow]);
+        expect(compact.map(row => row.value)).toEqual([undefined, undefined]);
+        expect(scheduleRows(schedule, false).map(row => row.value)).toEqual([plan.fastDays, plan.eatDays, plan.eatWindowHours]);
     });
 
     it('does not add a recurring eating window to a single extended timer', () => {
@@ -40,5 +44,17 @@ describe('Fasting schedule preview', () => {
         const schedule = scheduleFor(plan, start, start, { language, timeZone: 'UTC' });
         expect(schedule.rows.map(row => row.time)).toEqual(['Today, 06:00', 'Tomorrow, 18:00']);
         expect(schedule.firstWindow).toBeUndefined();
+    });
+
+    it('shows absolute local dates and a separate duration in the single timer confirmation', () => {
+        const start = new Date('2026-11-19T11:30:00Z');
+        const plan = { ...DEFAULT_FASTING_PLAN, mode: 'extended' as const, extendedHours: 24 };
+        const schedule = scheduleFor(plan, start, start, { language, timeZone: 'Europe/Moscow', absoluteDates: true });
+        expect(scheduleRows(schedule, false)).toMatchObject([
+            { title: 'FASTING.WIZARD.OPEN', time: 'Nov 19, 14:30' },
+            { title: 'FASTING.WIZARD.DURATION', value: plan.extendedHours, unit: 'FASTING.HOURS' },
+            { title: 'FASTING.WIZARD.FINISH', time: 'Nov 20, 14:30', unit: undefined },
+        ]);
+        expect(scheduleRows(schedule, true)).toEqual(schedule.rows);
     });
 });

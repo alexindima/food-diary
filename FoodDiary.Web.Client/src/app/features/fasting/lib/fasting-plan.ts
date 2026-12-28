@@ -1,5 +1,7 @@
 import {
+    DEFAULT_CYCLIC_EAT_DAYS,
     DEFAULT_CYCLIC_EAT_WINDOW_HOURS,
+    DEFAULT_CYCLIC_FAST_DAYS,
     DEFAULT_INTERMITTENT_FAST_HOURS,
     MAX_CYCLIC_DAYS,
     MAX_FASTING_HOURS,
@@ -50,8 +52,8 @@ export function planFromSession(session: FastingSession, previous = DEFAULT_FAST
             return {
                 ...previous,
                 mode: 'cyclic',
-                fastDays: session.cyclicFastDays ?? previous.fastDays,
-                eatDays: session.cyclicEatDays ?? previous.eatDays,
+                fastDays: session.cyclicFastDays ?? DEFAULT_CYCLIC_FAST_DAYS,
+                eatDays: session.cyclicEatDays ?? DEFAULT_CYCLIC_EAT_DAYS,
                 eatWindowHours:
                     session.cyclicEatDayEatingWindowHours ??
                     HOURS_PER_DAY - (session.cyclicEatDayFastHours ?? DEFAULT_INTERMITTENT_FAST_HOURS),

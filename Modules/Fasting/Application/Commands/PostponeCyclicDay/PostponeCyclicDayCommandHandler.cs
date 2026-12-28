@@ -52,8 +52,9 @@ public sealed class PostponeCyclicDayCommandHandler(
         try {
             DateOnly tomorrow = LocalCalendar.DateAt(now, zone).AddDays(1);
             var nextDay = FastingCycleDay.FromDateTimeEncoding(tomorrow.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), "nextPhaseDateUtc");
-            DateTime postponedUntil = LocalCalendar.StartOfDayUtc(tomorrow, zone);
-            current.Postpone(now, postponedUntil);
+            if (!FastingEndPolicy.TryCompleteAtTarget(current, now)) {
+                current.Postpone(now, LocalCalendar.StartOfDayUtc(tomorrow, zone));
+            }
             plan.ScheduleNextCyclicDay(nextDay);
         } catch (ArgumentOutOfRangeException) {
             return Result.Failure<FastingSessionModel>(FastingErrors.InvalidCyclicAction("The cyclic period can only be postponed to a later date."));

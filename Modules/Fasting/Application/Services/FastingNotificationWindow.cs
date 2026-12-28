@@ -1,13 +1,15 @@
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
+using FoodDiary.Modules.Fasting.Domain.Enums;
 
 namespace FoodDiary.Modules.Fasting.Application.Services;
 
 internal static class FastingNotificationWindow {
-    // These are elapsed hours from a UTC instant. Catch up at most one 24-hour
-    // cycle, excluding both the previously committed instant and the lower bound.
+    // A target is a reminder. Only an explicit transition starts another occurrence.
     public static bool IsDue(FastingOccurrence occurrence, int hour, DateTime nowUtc) =>
+        occurrence.Status == FastingOccurrenceStatus.Active && FastingOccurrenceKinds.IsFasting(occurrence.Kind) &&
         IsDue(occurrence.StartedAtUtc, occurrence.NotificationsProcessedThroughUtc, hour, nowUtc);
 
+    // Catch up at most 24 elapsed hours from a UTC instant, excluding the previous commit and the lower bound.
     internal static bool IsDue(DateTime start, DateTime? processedThrough, int hour, DateTime nowUtc) {
         return IsWithinWindow(nowUtc - start, hour) &&
                (processedThrough is not { } throughUtc ||

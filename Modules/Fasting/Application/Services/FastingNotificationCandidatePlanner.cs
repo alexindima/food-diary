@@ -1,6 +1,5 @@
 using System.Globalization;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
-using FoodDiary.Modules.Fasting.Domain.Enums;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 
@@ -21,17 +20,6 @@ internal static class FastingNotificationCandidatePlanner {
                 plan,
                 NotificationTypes.FastingCheckInReminder,
                 referenceId));
-        }
-
-        if (plan.Type == FastingPlanType.Intermittent) {
-            notifications.AddRange(FastingIntermittentNotificationPlanner
-                .GetDueNotifications(occurrence, plan, nowUtc)
-                .Select(notification => FastingNotificationCandidate.Create(
-                    occurrence,
-                    plan,
-                    notification.Type,
-                    notification.ReferenceId)));
-            return notifications;
         }
 
         FastingNotificationCandidate? completionNotification = GetCompletionNotification(occurrence, plan, nowUtc);

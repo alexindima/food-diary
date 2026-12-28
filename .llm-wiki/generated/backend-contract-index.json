@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 1979,
     "ambiguousContracts": 36,
-    "consumerEdges": 20419,
-    "productionConsumerEdges": 11427,
-    "testConsumerEdges": 8992,
+    "consumerEdges": 20421,
+    "productionConsumerEdges": 11426,
+    "testConsumerEdges": 8995,
     "consumedContracts": 1979,
     "unconsumedContracts": 0
   },
@@ -71809,7 +71809,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingNotificationPlannerTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 14
     },
     {
       "contract": "FastingReminderSchedule",
@@ -72472,7 +72472,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs",
       "isTest": true,
-      "referenceCount": 23
+      "referenceCount": 28
     },
     {
       "contract": "FastingSessionModel",
@@ -115499,7 +115499,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "ICurrentUserAccessService",
@@ -193065,6 +193065,19 @@
       "referenceCount": 5
     },
     {
+      "contract": "IUserLocalDayReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Contracts/Common/IUserLocalDayReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MigrationSafetyIntegrationTests.Fasting.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
       "contract": "IUserLoginEventQuery",
       "roles": [
         "Query"
@@ -218555,7 +218568,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Resources/NotificationResourceRendererTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "NotificationIntent",
@@ -219346,19 +219359,6 @@
         "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Fasting/Application/Services/FastingIntermittentNotificationPlanner.cs",
-      "isTest": false,
-      "referenceCount": 2
-    },
-    {
-      "contract": "NotificationTypes",
-      "roles": [
-        "Other"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/Application/Services/FastingNotificationCandidatePlanner.cs",
       "isTest": false,
       "referenceCount": 2
@@ -219374,7 +219374,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/Application/Services/FastingNotificationFactory.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 2
     },
     {
       "contract": "NotificationTypes",
@@ -219387,7 +219387,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 3
     },
     {
       "contract": "NotificationTypes",
@@ -219686,7 +219686,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Notifications.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 3
     },
     {
       "contract": "NotificationTypes",
@@ -219699,7 +219699,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingNotificationPlannerTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "NotificationTypes",
@@ -219712,7 +219712,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingPushEligibilityTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 7
     },
     {
       "contract": "NotificationTypes",
@@ -222921,6 +222921,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Models/PagedResponse.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "PagedResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Models/PagedResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Doubles.cs",
       "isTest": true,
       "referenceCount": 2
@@ -223898,7 +223911,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs",
       "isTest": true,
-      "referenceCount": 13
+      "referenceCount": 15
     },
     {
       "contract": "PostponeCyclicDayCommand",
@@ -224950,6 +224963,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/TelegramDiaryTransferBoundaryTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "PrivacyNoticeVersions",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/Privacy/PrivacyNoticeVersions.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/UserRelatedConsumerIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -252788,7 +252814,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs",
       "isTest": true,
-      "referenceCount": 9
+      "referenceCount": 12
     },
     {
       "contract": "SkipCyclicDayCommand",
@@ -253230,7 +253256,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/MigrationSafetyIntegrationTests.Fasting.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "StartFastingCommand",
@@ -269929,7 +269955,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingPushEligibilityTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "UserFastingReminderModel",
@@ -286635,7 +286661,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs",
       "isTest": true,
-      "referenceCount": 21
+      "referenceCount": 23
     },
     {
       "contract": "UserId",
@@ -286739,7 +286765,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingPushEligibilityTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "UserId",

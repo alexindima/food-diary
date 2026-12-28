@@ -883,7 +883,7 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests(Postgr
         await context.SaveChangesAsync();
 
         DateTime now = DateTime.UtcNow;
-        FastingPlanRepository planRepository = new(context.FastingPlans);
+        FastingPlanRepository planRepository = new(context.FastingPlans, context.FastingOccurrences, context.Database);
         var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, now.AddDays(-3), "Plan");
         await planRepository.AddAsync(plan);
         await context.SaveChangesAsync();

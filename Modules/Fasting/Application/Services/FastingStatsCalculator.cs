@@ -11,17 +11,22 @@ internal static class FastingStatsCalculator {
         DateOnly today,
         TimeZoneInfo zone,
         CancellationToken cancellationToken) {
-        DateTime? lastCheckIn = recent.Max(static row => row.LatestCheckIn?.CheckedInAtUtc);
+        DateTime? lastCheckIn = recent
+            .Where(static row => FastingOccurrenceKinds.IsFastingSession(row.Occurrence.Kind, row.Occurrence.Status))
+            .Max(static row => row.LatestCheckIn?.CheckedInAtUtc);
         int total = 0;
         int streak = 0;
         DateOnly expected = today;
         DateOnly? previous = null;
         // Outcomes arrive newest first. Only distinct local days contribute to the streak.
         await foreach (FastingOutcomeReadModel outcome in outcomes.WithCancellation(cancellationToken)) {
+            if (!FastingOccurrenceKinds.IsFastingSession(outcome.Kind, outcome.Status)) {
+                continue;
+            }
             if (outcome.CheckInAtUtc.HasValue && (lastCheckIn is null || outcome.CheckInAtUtc > lastCheckIn)) {
                 lastCheckIn = outcome.CheckInAtUtc;
             }
-            if (outcome.Kind == FastingOccurrenceKind.EatDay || outcome.Status != FastingOccurrenceStatus.Completed ||
+            if (outcome.Status != FastingOccurrenceStatus.Completed ||
                 outcome.TargetHours is not > 0 || outcome.EndedAtUtc is not { } end ||
                 (end - outcome.StartedAtUtc).TotalHours < outcome.TargetHours.Value) {
                 continue;
@@ -36,9 +41,7 @@ internal static class FastingStatsCalculator {
             previous = date;
         }
 
-        FastingOccurrenceAnalysis[] ended = [.. recent.Where(static row =>
-            row.Occurrence.Kind != FastingOccurrenceKind.EatDay && row.Occurrence.EndedAtUtc.HasValue &&
-            row.Occurrence.Status is FastingOccurrenceStatus.Completed or FastingOccurrenceStatus.Interrupted)];
+        FastingOccurrenceAnalysis[] ended = [.. recent.Where(static row => row.IsEndedFast)];
         double averageHours = ended.Length == 0 ? 0 : ended.Average(DurationHours);
         var stats = new FastingStatsModel(
             total, streak, Math.Round(averageHours, 1, MidpointRounding.ToEven),
@@ -62,7 +65,7 @@ internal static class FastingStatsCalculator {
         total == 0 ? 0 : Math.Round(100d * count / total, 1, MidpointRounding.ToEven);
 
     private static double DurationHours(FastingOccurrenceAnalysis row) =>
-        (row.Occurrence.EndedAtUtc!.Value - row.Occurrence.StartedAtUtc).TotalHours;
+        row.Duration!.Value.TotalHours;
 
     private static bool HasReachedTarget(FastingOccurrenceAnalysis row) =>
         row.Occurrence.Status == FastingOccurrenceStatus.Completed &&

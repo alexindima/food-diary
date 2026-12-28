@@ -1,0 +1,23 @@
+@if (current(); as today) {
+    <ol [class.compact]="compact()" [attr.aria-label]="'FASTING.PLAN.SHORT_cyclic' | translate">
+        @for (step of days(); track step.day) {
+            <li
+                [class.eating]="step.eating"
+                [attr.aria-current]="step.current ? 'step' : null"
+                [attr.aria-label]="(step.eating ? 'FASTING.EAT_DAY' : 'FASTING.FAST_DAY') | translate"
+            >
+                @if (!compact()) {
+                    <fd-ui-icon aria-hidden="true" size="sm" [name]="step.eating ? 'restaurant' : 'dark_mode'" />
+                }
+            </li>
+        }
+    </ol>
+    <span [class.eating]="today.eating && !onBreak()">
+        {{ 'FASTING.REDESIGN.CYCLE_POSITION' | translate: { day: today.day, total: days().length } }}
+        ·
+        {{
+            (onBreak() ? 'FASTING.PHASES.BREAK' : today.eating ? 'FASTING.REDESIGN.EAT_DAY_SHORT' : 'FASTING.REDESIGN.FAST_DAY_SHORT')
+                | translate
+        }}
+    </span>
+}

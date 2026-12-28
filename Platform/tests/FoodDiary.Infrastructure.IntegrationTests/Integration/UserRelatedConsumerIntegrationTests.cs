@@ -5,6 +5,8 @@ using FoodDiary.Modules.Fasting.Application.Abstractions.Models;
 using FoodDiary.Modules.RecipeCommunity.Application.Abstractions.RecipeComments.Models;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
+using FoodDiary.Modules.Users.Domain.Contracts.Enums;
+using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.RecipeCommunity.Domain.Entities.Recipes;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
@@ -95,6 +97,37 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
         await users.Received(1).GetReminderSettingsAsync(Arg.Is<IReadOnlyCollection<UserId>>(
             ids => ids.Count == 2 && ids.Contains(user.Id) && ids.Contains(other.Id)), Arg.Any<CancellationToken>());
         Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
+    public async Task FastingNotifications_UseThePersistedPhaseAndDoNotRestartAfter24Hours() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("fasting-window@example.com", "hash");
+        var eatingUser = User.Create("fasting-meals@example.com", "hash");
+        var start = new DateTime(2030, 1, 5, 9, 0, 0, DateTimeKind.Utc);
+        foreach (User account in new[] { user, eatingUser }) {
+            account.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking,
+                granted: true, PrivacyNoticeVersions.Current, start.AddDays(-3));
+        }
+        var plan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, start);
+        var cyclic = FastingPlan.CreateCyclic(eatingUser.Id, 1, 1, 16, 8, start.Date, start.AddDays(-2));
+        var window = FastingOccurrence.Create(plan.Id, user.Id, FastingOccurrenceKind.FastingWindow, start, 1, 16);
+        window.UpdateCheckIn(2, 4, 4, [], checkInNotes: null, start.AddHours(1));
+        var eating = FastingOccurrence.Create(cyclic.Id, eatingUser.Id, FastingOccurrenceKind.EatDay, start.AddHours(-1), 2, 8);
+        context.AddRange(user, eatingUser, plan, cyclic, window, eating);
+        await context.SaveChangesAsync();
+
+        var repository = new FastingOccurrenceRepository(context.FastingOccurrences, new UserRelatedDataReadService(context.Users));
+        DateTime target = start.AddHours(16);
+        FastingNotificationPage page = await repository.GetNotificationPageAsync(target, after: null, 1, CancellationToken.None);
+        Assert.Equal(window.Id, Assert.Single(page.Candidates).Occurrence.Id);
+        FastingNotificationState? state = await repository.GetActiveNotificationStateAsync(eatingUser.Id, CancellationToken.None);
+        Assert.NotNull(state);
+        Assert.Equal(FastingOccurrenceKind.EatDay, state.Kind);
+
+        window.AdvanceNotificationProgress(target);
+        await context.SaveChangesAsync();
+        Assert.Empty((await repository.GetNotificationPageAsync(start.AddHours(24), after: null, 256, CancellationToken.None)).Candidates);
     }
 
     [RequiresDockerFact]

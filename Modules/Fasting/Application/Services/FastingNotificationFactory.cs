@@ -7,8 +7,6 @@ internal static class FastingNotificationFactory {
         return candidate.Type switch {
             NotificationTypes.FastingCompleted => CreatePhaseNotification(candidate),
             NotificationTypes.FastingCheckInReminder => CreateEmptyNotification(candidate),
-            NotificationTypes.EatingWindowStarted => CreatePhaseNotification(candidate),
-            NotificationTypes.FastingWindowStarted => CreatePhaseNotification(candidate),
             _ => throw new InvalidOperationException($"Unsupported fasting notification type '{candidate.Type}'."),
         };
     }

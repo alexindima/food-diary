@@ -75,6 +75,12 @@ test('fasting plan previews all three modes without starting and remembers the s
         await page.locator(`[data-mode="${mode}"]`).click();
         const save = page.getByRole('button', { name: 'Сохранить режим' });
         await expect(save).toBeVisible();
+        if (mode === 'cyclic') {
+            await expect(page.locator('.wizard__warning')).toBeInViewport({ ratio: 1 });
+            await expect(page.getByText('Первое окно по плану', { exact: true })).toHaveCount(1);
+        } else {
+            await expect(page.locator('fd-fasting-presets [aria-pressed="true"]')).toHaveCount(1);
+        }
         await page.screenshot({ path: testInfo.outputPath(`plan-${mode}.png`) });
         await save.click();
         await expect(page.getByRole('button', { name: 'Начать сейчас' })).toBeVisible();
@@ -99,7 +105,7 @@ test('fasting plan previews all three modes without starting and remembers the s
 test('fasting timer and recent records fit on desktop and on a phone', async ({ page }, testInfo) => {
     const active = session('fasting-current', '2026-11-19T00:20:00Z', null);
     const records = [
-        session('fasting-previous', '2026-11-18T02:00:00Z', '2026-11-18T18:00:00Z'),
+        session('fasting-previous', '2026-11-18T02:00:00Z', '2026-11-18T18:40:00Z'),
         session('fasting-earlier', '2026-11-17T03:00:00Z', '2026-11-17T19:00:00Z'),
         session('fasting-first', '2026-11-16T01:00:00Z', '2026-11-16T17:00:00Z'),
     ];
@@ -117,8 +123,17 @@ test('fasting timer and recent records fit on desktop and on a phone', async ({ 
     const timer = page.getByRole('button', { name: /Переключить прошедшее/ });
     await expect(page.locator('[data-tour-id="fasting-stats"]')).toContainText('1 из 3');
     await expect(timer).toContainText('04:20');
+    const caption = page.locator('fd-fasting-heading .caption').first();
+    await expect(caption).toContainText('19:20');
+    await expect(page.locator('.planned-food')).toContainText('8 ч на питание до 03:20');
     await timer.click();
     await expect(timer).toContainText('11:40');
+    await expect(caption).toContainText('Прошло');
+    await expect(caption).toContainText('03:20');
+    await expect(caption).not.toContainText('19:20');
+    const rows = page.locator('.fasting-redesign__history-row');
+    await expect(rows.first()).toContainText('11 ч 40 мин');
+    await expect(rows.nth(1)).toContainText('16 ч 40 мин');
     await timer.click();
     for (const viewport of [DESKTOP, PHONE, { width: 320, height: 740 }]) {
         await page.setViewportSize(viewport);
@@ -130,4 +145,225 @@ test('fasting timer and recent records fit on desktop and on a phone', async ({ 
         await page.screenshot({ path: testInfo.outputPath(`timer-${viewport.width}.png`), fullPage: true });
         expect(await page.locator('.fasting-redesign').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     }
+});
+
+test('fasting only opens the eating window after explicit completion and remembers it on reload', async ({ page }, info) => {
+    const fast = session('daily-at-target', '2026-11-18T20:00:00Z', null);
+    const ended = session('daily-at-target', fast.startedAtUtc, MOMENT);
+    let done = false;
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), done ? overview(null, [ended]) : overview(fast))),
+    );
+    await page.route('**/api/v1/fasting/end*', async route => {
+        done = true;
+        return route.fulfill(jsonFixture(contract, 'PUT', route.request().url(), ended));
+    });
+    await page.setViewportSize(PHONE);
+    await page.goto('/fasting');
+    const hero = page.locator('.fasting-redesign__hero');
+    await hero.getByRole('button', { name: 'Завершить голодание', exact: true }).click();
+    await page.locator('fd-fasting-end-confirm-dialog').getByRole('button', { name: 'Завершить голодание', exact: true }).click();
+    await expect(hero).toContainText('08:00');
+    await expect(hero.getByRole('button', { name: 'Начать раньше' })).toBeVisible();
+    await page.reload();
+    await expect(hero).toContainText('08:00');
+    await page.screenshot({ path: info.outputPath('food.png') });
+    await page.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
+    await expect(hero.getByRole('button', { name: 'Начать сейчас' })).toBeVisible();
+});
+
+test('fasting advances a completed cyclic day to food and leaves stopping in management', async ({ page }, info) => {
+    const day = {
+        ...session('cyclic-day', '2026-11-18T12:00:00Z', null),
+        planType: 'Cyclic',
+        occurrenceKind: 'FastDay',
+        protocol: 'Cyclic',
+        plannedDurationHours: 24,
+        initialPlannedDurationHours: 24,
+        cyclicPhaseDayNumber: 1,
+        cyclicPhaseDayTotal: 1,
+        cyclicFastDays: 1,
+        cyclicEatDays: 2,
+        cyclicEatDayFastHours: 16,
+        cyclicEatDayEatingWindowHours: 8,
+    };
+    const food = {
+        ...day,
+        id: fixtureUuid('cyclic-food'),
+        startedAtUtc: MOMENT,
+        occurrenceKind: 'EatDay',
+        cyclicPhaseDayTotal: 2,
+        plannedDurationHours: 8,
+        initialPlannedDurationHours: 8,
+    };
+    let advanced = false;
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(
+            jsonFixture(
+                contract,
+                'GET',
+                route.request().url(),
+                advanced ? overview(food, [{ ...day, status: 'Completed', endedAtUtc: MOMENT, isCompleted: true }]) : overview(day),
+            ),
+        ),
+    );
+    await page.route('**/api/v1/fasting/current/skip-day*', async route => {
+        advanced = true;
+        return route.fulfill(jsonFixture(contract, 'PUT', route.request().url(), food));
+    });
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/fasting');
+    const hero = page.locator('.fasting-redesign__hero');
+    await expect(hero.getByRole('button', { name: 'Перейти к питанию' })).toBeVisible();
+    await expect(hero.getByRole('button', { name: 'Остановить цикл' })).toHaveCount(0);
+    const cycle = hero.locator('fd-fasting-cycle');
+    await expect(cycle).toContainText('День 1 из 3');
+    await expect(cycle.locator('[aria-current="step"]')).toHaveAttribute('aria-label', 'День поста');
+    await page.screenshot({ path: info.outputPath('cyclic-desktop.png') });
+    await hero.getByRole('button', { name: 'Управлять сессией' }).click();
+    const controls = page.locator('fd-fasting-session-management-dialog');
+    await expect(controls.getByRole('button', { name: 'Остановить цикл' })).toBeVisible();
+    await page.screenshot({ path: info.outputPath('cycle-management.png') });
+    await page.keyboard.press('Escape');
+    await expect(controls).toBeHidden();
+    await page.setViewportSize(PHONE);
+    await page.screenshot({ path: info.outputPath('cyclic-mobile.png') });
+    await hero.getByRole('button', { name: 'Перейти к питанию' }).click();
+    const confirm = page.locator('fd-fasting-end-confirm-dialog');
+    await expect(confirm).toContainText('день будет засчитан');
+    await confirm.getByRole('button', { name: 'Перейти к питанию' }).click();
+    await expect(hero).toContainText('До конца окна питания');
+    await expect(cycle).toContainText('День 2 из 3');
+    await expect(cycle.locator('[aria-current="step"]')).toHaveAttribute('aria-label', 'День питания');
+    await page.screenshot({ path: info.outputPath('cycle-food.png') });
+    await expect(hero.locator('.fasting-redesign__next-phase')).toContainText('Пауза после еды');
+    await expect(hero.getByRole('button', { name: 'Следующий день' })).toBeVisible();
+    await expect(page.locator('.fasting-redesign__history-row').last()).toContainText('День поста');
+    await expect(page.locator('.fasting-redesign__day-ring.food')).toHaveCount(1);
+    await page.clock.setFixedTime(new Date('2026-11-19T20:00:00Z'));
+    await expect(hero.locator('.eyebrow')).toContainText('Пауза после еды');
+    await expect(cycle).toContainText('День 2 из 3');
+    await expect(hero.locator('.fasting-redesign__next-phase')).toContainText('День питания');
+    await expect(hero).toContainText('16:00');
+    await page.screenshot({ path: info.outputPath('break.png') });
+    await hero.getByRole('button', { name: 'Следующий день' }).click();
+    await expect(confirm).toContainText('пауза сократится');
+});
+
+test('fasting keeps a long cycle within a narrow phone and highlights the current day', async ({ page }, info) => {
+    const daysPerPhase = 30;
+    const active = {
+        ...session('long-cycle', '2026-11-19T10:00:00Z', null),
+        planType: 'Cyclic',
+        occurrenceKind: 'EatDay',
+        protocol: 'Cyclic',
+        plannedDurationHours: 8,
+        initialPlannedDurationHours: 8,
+        cyclicPhaseDayNumber: daysPerPhase,
+        cyclicPhaseDayTotal: daysPerPhase,
+        cyclicFastDays: daysPerPhase,
+        cyclicEatDays: daysPerPhase,
+        cyclicEatDayFastHours: 16,
+        cyclicEatDayEatingWindowHours: 8,
+    };
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(active))),
+    );
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/fasting');
+    const cycle = page.locator('fd-fasting-cycle');
+    await expect(cycle).toContainText('День 60 из 60');
+    await expect(cycle.locator('li').last()).toHaveAttribute('aria-current', 'step');
+    await expect(cycle.locator('li').last()).toBeInViewport({ ratio: 1 });
+    expect(await cycle.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath('long-cycle.png') });
+});
+
+test('fasting shows a compact cyclic plan before starting and can be cancelled on a small phone', async ({ page }, info) => {
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(null))),
+    );
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/fasting');
+    await page.locator('[data-mode="cyclic"]').click();
+    const save = page.getByRole('button', { name: 'Сохранить режим' });
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.wizard__warning')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Смену дней подтверждайте вручную.')).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: info.outputPath('cycle-settings-small.png') });
+    await save.click();
+    const start = page.getByRole('button', { name: 'Начать сейчас' });
+    await start.click();
+    const confirm = page.locator('fd-fasting-safety-dialog');
+    await expect(confirm).toContainText('Смену дней подтверждайте вручную');
+    await expect(confirm.getByRole('button', { name: 'Начать сейчас' })).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: info.outputPath('cycle-start-small.png') });
+    await confirm.getByRole('button', { name: 'Отмена' }).click();
+    await expect(confirm).toBeHidden();
+    await page.setViewportSize(DESKTOP);
+    await start.click();
+    await expect(confirm).toContainText('Первое окно по плану');
+    await page.screenshot({ path: info.outputPath('cycle-start.png') });
+    await confirm.getByRole('button', { name: 'Отмена' }).click();
+    await expect(start).toBeVisible();
+});
+
+test('fasting single session confirms the actual date range and switches from interrupt to finish', async ({ page }, info) => {
+    let active: SessionFixture | null = null;
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(active))),
+    );
+    await page.route('**/api/v1/fasting/start*', async route => {
+        const { startedAtUtc } = route.request().postDataJSON() as { startedAtUtc: string };
+        active = {
+            ...session('single', startedAtUtc, null),
+            protocol: 'Fast24',
+            planType: 'Extended',
+            plannedDurationHours: 24,
+            initialPlannedDurationHours: 24,
+        };
+        return route.fulfill(jsonFixture(contract, 'POST', route.request().url(), active));
+    });
+    await page.setViewportSize(PHONE);
+    await page.goto('/fasting');
+    await page.locator('[data-mode="extended"]').click();
+    await page.getByRole('button', { name: 'Сохранить режим' }).click();
+    await page.getByRole('button', { name: /Изменить время начала/ }).click();
+    await page.getByRole('button', { name: '30 мин назад' }).click();
+    await page.getByRole('button', { name: 'Применить', exact: true }).click();
+    await page.getByRole('button', { name: 'Запустить таймер' }).click();
+    const confirm = page.locator('fd-fasting-safety-dialog');
+    await expect(confirm).toContainText(/19 нояб?.*14:30.*20 нояб?.*14:30/);
+    await page.screenshot({ path: info.outputPath('single.png') });
+    await confirm.getByRole('button', { name: 'Запустить таймер' }).click();
+    const hero = page.locator('.fasting-redesign__hero');
+    await expect(hero.getByRole('button', { name: 'Прервать голодание' })).toContainText('Прервать');
+    await hero.getByRole('button', { name: 'Управлять сессией' }).click();
+    const controls = page.locator('fd-fasting-session-management-dialog');
+    await controls.getByRole('button', { name: /Продлить сессию/ }).click();
+    await expect(controls.locator('#fasting-extend-day')).toHaveText(/48 ч · до 21 нояб?.*14:30/);
+    await page.screenshot({ path: info.outputPath('extended-adjust.png') });
+    await controls.getByRole('button', { name: 'Сократить цель' }).click();
+    await expect(controls.locator('#fasting-reduce-options')).toBeVisible();
+    await expect(controls.getByRole('button', { name: 'Прервать голодание' })).toBeVisible();
+    await page.screenshot({ path: info.outputPath('extended-reduce.png') });
+    await page.keyboard.press('Escape');
+    await expect(controls).toBeHidden();
+    await page.clock.setFixedTime(new Date('2026-11-20T11:30:00Z'));
+    await expect(hero.getByRole('button', { name: 'Завершить голодание' })).toContainText('Завершить');
+    await hero.getByRole('button', { name: 'Завершить голодание' }).click();
+    await expect(page.locator('fd-fasting-end-confirm-dialog').getByRole('button', { name: 'Завершить голодание' })).toBeVisible();
+});
+
+test('fasting push link opens check-in once after the session arrives', async ({ page }) => {
+    const active = session('fasting-push', '2026-11-19T00:20:00Z', null);
+    await page.route('**/api/v1/fasting/overview*', async route =>
+        route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(active))),
+    );
+    await page.goto('/fasting?intent=check-in&source=push');
+    await expect(page.locator('fd-fasting-check-in-dialog')).toBeVisible();
+    await expect(page).toHaveURL(/fasting\?source=push/);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Завершить голодание' })).toBeVisible();
+    await expect(page.locator('fd-fasting-check-in-dialog')).toHaveCount(0);
 });

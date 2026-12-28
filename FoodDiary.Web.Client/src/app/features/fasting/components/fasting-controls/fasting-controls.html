@@ -37,6 +37,8 @@
         />
     } @else if (activeExtendedSession(); as extendedSession) {
         <fd-fasting-active-extended-controls
+            [session]="extendedSession"
+            [timeZone]="timeZone()"
             [canExtendActiveSession]="canExtendActiveSession()"
             [isExtendPanelExpanded]="isExtendPanelExpanded()"
             [isReducePanelExpanded]="isReducePanelExpanded()"
@@ -48,8 +50,6 @@
             [isExtending]="isExtending()"
             [isReducing]="isReducing()"
             [isEnding]="isEnding()"
-            [isUpdatingCycle]="isUpdatingCycle()"
-            [endActionLabelKey]="endConfirmationKeys[extendedSession.planType].actionKey"
             (extendPanelToggle)="toggleExtendPanel()"
             (reducePanelToggle)="toggleReducePanel()"
             (extendDay)="extendByDay(extendedSession.id)"
@@ -62,19 +62,32 @@
             (customReduceShow)="showCustomReduce()"
             (reduceHoursChange)="onReduceHoursChange($event)"
             (reduceCustom)="reduceByCustom(extendedSession.id)"
-            (end)="endFasting(extendedSession.id)"
         />
     } @else if (currentSession(); as basicSession) {
         <fd-fasting-active-basic-controls
-            [canManageCurrentCyclicDay]="cycleTargets() !== null"
-            [skipCycleActionLabelKey]="skipCycleActionLabelKey()"
-            [canAdvanceDay]="(cycleTargets()?.nextDay ?? 0) > 0"
-            [endActionLabelKey]="endConfirmationKeys[basicSession.planType].actionKey"
+            [session]="basicSession"
             [isUpdatingCycle]="isUpdatingCycle()"
             [isEnding]="isEnding()"
             (skip)="skipCyclicDay(basicSession.id)"
             (postpone)="postponeCyclicDay(basicSession.id)"
-            (end)="endFasting(basicSession.id)"
         />
     }
+    @if (presentation() !== 'dialog' && isActive()) {
+        <ng-container [ngTemplateOutlet]="endAction" />
+    }
 </div>
+
+<ng-template #endAction>
+    @if (currentSession(); as session) {
+        <fd-ui-button
+            [variant]="endActionLabel() === 'FASTING.END_FAST' ? 'primary' : 'danger'"
+            [fill]="endActionLabel() === 'FASTING.END_FAST' ? 'solid' : 'outline'"
+            [loading]="isEnding()"
+            [disabled]="endDisabled()"
+            [disabledReason]="endDisabled() && !isEnding() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
+            (click)="endFasting(session.id)"
+        >
+            {{ endActionLabel() | translate }}
+        </fd-ui-button>
+    }
+</ng-template>

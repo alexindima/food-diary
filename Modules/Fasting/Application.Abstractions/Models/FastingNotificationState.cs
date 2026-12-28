@@ -6,9 +6,7 @@ namespace FoodDiary.Modules.Fasting.Application.Abstractions.Models;
 public sealed record FastingNotificationState(
     FastingOccurrenceId Id,
     DateTime StartedAtUtc,
-    FastingPlanType PlanType,
-    int? IntermittentFastHours,
-    int? IntermittentEatingWindowHours,
+    FastingOccurrenceKind Kind,
     int? TargetHours,
     int DurationRevision,
     bool HasCheckIn);

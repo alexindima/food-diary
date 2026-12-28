@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8169,
+    "productionFiles": 8170,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1141,
@@ -271,6 +271,14 @@
       "structuralRiskScore": 188.34
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
+      "nonBlankLines": 804,
+      "decisionPoints": 112,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 184.08
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
       "nonBlankLines": 628,
       "decisionPoints": 113,
@@ -431,20 +439,20 @@
       "structuralRiskScore": 156.74
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "nonBlankLines": 748,
-      "decisionPoints": 94,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 155.96
-    },
-    {
       "path": ".llm-wiki/tools/Manage-LlmWikiInstructionExperiment.ps1",
       "nonBlankLines": 475,
       "decisionPoints": 94,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 152.5
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
+      "nonBlankLines": 777,
+      "decisionPoints": 91,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 152.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
@@ -487,14 +495,6 @@
       "structuralRiskScore": 145.14
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "nonBlankLines": 768,
-      "decisionPoints": 86,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 144.36
-    },
-    {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
       "nonBlankLines": 721,
       "decisionPoints": 86,
@@ -517,6 +517,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 137.62
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
+      "nonBlankLines": 485,
+      "decisionPoints": 85,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 137.2
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiTaskDecomposition.ps1",
@@ -805,14 +813,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 115.1
-    },
-    {
-      "path": "Modules/Identity/Presentation/Security/RecipePluginOAuthEndpoints.cs",
-      "nonBlankLines": 258,
-      "decisionPoints": 73,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 114.66
     }
   ],
   "files": [
@@ -14626,19 +14626,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/active-basic/fasting-active-basic-controls.ts",
-      "nonBlankLines": 25,
-      "decisionPoints": 1,
+      "nonBlankLines": 44,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2
+      "structuralRiskScore": 3.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/active-extended/fasting-active-extended-controls.ts",
-      "nonBlankLines": 109,
-      "decisionPoints": 9,
+      "nonBlankLines": 152,
+      "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.68
+      "structuralRiskScore": 19.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/cyclic-setup/fasting-cyclic-setup-controls.ts",
@@ -14650,11 +14650,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.ts",
-      "nonBlankLines": 491,
-      "decisionPoints": 47,
+      "nonBlankLines": 448,
+      "decisionPoints": 44,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 80.32
+      "structuralRiskScore": 74.96
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-controls/fasting-controls.types.ts",
@@ -14706,11 +14706,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.ts",
-      "nonBlankLines": 63,
+      "nonBlankLines": 54,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.76
+      "structuralRiskScore": 2.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-item/fasting-history-item.ts",
@@ -14762,27 +14762,27 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-dial.ts",
-      "nonBlankLines": 88,
+      "nonBlankLines": 89,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.76
+      "structuralRiskScore": 7.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule-summary.ts",
-      "nonBlankLines": 15,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-schedule.ts",
-      "nonBlankLines": 98,
-      "decisionPoints": 4,
+      "nonBlankLines": 129,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.96
+      "structuralRiskScore": 14.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-wizard.model.ts",
@@ -14793,20 +14793,28 @@
       "structuralRiskScore": 0.18
     },
     {
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
-      "nonBlankLines": 46,
-      "decisionPoints": 2,
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-cycle.ts",
+      "nonBlankLines": 20,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.92
+      "structuralRiskScore": 0.4
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-heading.ts",
+      "nonBlankLines": 58,
+      "decisionPoints": 5,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 8.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
-      "nonBlankLines": 99,
-      "decisionPoints": 4,
+      "nonBlankLines": 128,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.98
+      "structuralRiskScore": 23.56
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.ts",
@@ -14826,51 +14834,51 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
-      "nonBlankLines": 433,
-      "decisionPoints": 66,
+      "nonBlankLines": 485,
+      "decisionPoints": 85,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 107.66
+      "structuralRiskScore": 137.2
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-strip.ts",
-      "nonBlankLines": 37,
+      "nonBlankLines": 39,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.74
+      "structuralRiskScore": 0.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-safety-dialog/fasting-safety-dialog.ts",
-      "nonBlankLines": 34,
-      "decisionPoints": 0,
+      "nonBlankLines": 62,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.68
+      "structuralRiskScore": 5.74
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-details-dialog/fasting-session-details-dialog.ts",
-      "nonBlankLines": 54,
+      "nonBlankLines": 53,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.08
+      "structuralRiskScore": 1.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-session-management-dialog/fasting-session-management-dialog.ts",
-      "nonBlankLines": 23,
-      "decisionPoints": 1,
+      "nonBlankLines": 25,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.96
+      "structuralRiskScore": 3.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-start-dialog/fasting-start-dialog.ts",
-      "nonBlankLines": 76,
-      "decisionPoints": 5,
+      "nonBlankLines": 105,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.02
+      "structuralRiskScore": 12.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/contracts/fasting-check-in-actions.ts",
@@ -14887,6 +14895,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.18
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-cycle-action.ts",
+      "nonBlankLines": 68,
+      "decisionPoints": 11,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-development.ts",
@@ -14922,11 +14938,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-plan.ts",
-      "nonBlankLines": 69,
+      "nonBlankLines": 71,
       "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.88
+      "structuralRiskScore": 32.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-prompt-state.store.ts",
@@ -14938,27 +14954,27 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-session-state.ts",
-      "nonBlankLines": 61,
-      "decisionPoints": 16,
+      "nonBlankLines": 98,
+      "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.22
+      "structuralRiskScore": 28.96
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting-time.ts",
-      "nonBlankLines": 30,
-      "decisionPoints": 7,
+      "nonBlankLines": 54,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.1
+      "structuralRiskScore": 20.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "nonBlankLines": 768,
-      "decisionPoints": 86,
+      "nonBlankLines": 777,
+      "decisionPoints": 91,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 144.36
+      "structuralRiskScore": 152.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/models/fasting-start-intent.ts",
@@ -14986,11 +15002,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "nonBlankLines": 748,
-      "decisionPoints": 94,
+      "nonBlankLines": 804,
+      "decisionPoints": 112,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 155.96
+      "structuralRiskScore": 184.08
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/api/gamification.service.ts",
@@ -38978,11 +38994,11 @@
     },
     {
       "path": "Modules/Fasting/Application.Abstractions/Models/FastingNotificationState.cs",
-      "nonBlankLines": 12,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.24
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Fasting/Application.Abstractions/Models/FastingOccurrenceReadModel.cs",
@@ -39082,11 +39098,11 @@
     },
     {
       "path": "Modules/Fasting/Application/Commands/PostponeCyclicDay/PostponeCyclicDayCommandHandler.cs",
-      "nonBlankLines": 64,
-      "decisionPoints": 8,
+      "nonBlankLines": 65,
+      "decisionPoints": 9,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.28
+      "structuralRiskScore": 16.8
     },
     {
       "path": "Modules/Fasting/Application/Commands/PostponeCyclicDay/PostponeCyclicDayCommandValidator.cs",
@@ -39146,11 +39162,11 @@
     },
     {
       "path": "Modules/Fasting/Application/Commands/SkipCyclicDay/SkipCyclicDayCommandHandler.cs",
-      "nonBlankLines": 61,
-      "decisionPoints": 7,
+      "nonBlankLines": 63,
+      "decisionPoints": 8,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.72
+      "structuralRiskScore": 15.26
     },
     {
       "path": "Modules/Fasting/Application/Commands/SkipCyclicDay/SkipCyclicDayCommandValidator.cs",
@@ -39418,11 +39434,11 @@
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingAlertBuilder.cs",
-      "nonBlankLines": 64,
-      "decisionPoints": 13,
+      "nonBlankLines": 53,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.78
+      "structuralRiskScore": 14.56
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingAnalyticsService.cs",
@@ -39474,11 +39490,11 @@
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingEndPolicy.cs",
-      "nonBlankLines": 24,
+      "nonBlankLines": 20,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.48
+      "structuralRiskScore": 6.4
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingHistoricalInsightBuilder.cs",
@@ -39505,14 +39521,6 @@
       "structuralRiskScore": 0.22
     },
     {
-      "path": "Modules/Fasting/Application/Services/FastingIntermittentNotificationPlanner.cs",
-      "nonBlankLines": 62,
-      "decisionPoints": 7,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.74
-    },
-    {
       "path": "Modules/Fasting/Application/Services/FastingNotificationCandidate.cs",
       "nonBlankLines": 21,
       "decisionPoints": 0,
@@ -39522,43 +39530,43 @@
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingNotificationCandidatePlanner.cs",
-      "nonBlankLines": 57,
-      "decisionPoints": 5,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.64
-    },
-    {
-      "path": "Modules/Fasting/Application/Services/FastingNotificationFactory.cs",
-      "nonBlankLines": 27,
-      "decisionPoints": 3,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.04
-    },
-    {
-      "path": "Modules/Fasting/Application/Services/FastingNotificationTiming.cs",
-      "nonBlankLines": 26,
+      "nonBlankLines": 46,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.52
+      "structuralRiskScore": 6.92
+    },
+    {
+      "path": "Modules/Fasting/Application/Services/FastingNotificationFactory.cs",
+      "nonBlankLines": 25,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5
+    },
+    {
+      "path": "Modules/Fasting/Application/Services/FastingNotificationTiming.cs",
+      "nonBlankLines": 18,
+      "decisionPoints": 4,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 6.36
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingNotificationWindow.cs",
-      "nonBlankLines": 21,
-      "decisionPoints": 5,
+      "nonBlankLines": 23,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.92
+      "structuralRiskScore": 10.96
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingOccurrenceAnalysis.cs",
-      "nonBlankLines": 5,
-      "decisionPoints": 0,
+      "nonBlankLines": 11,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 3.22
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingOccurrenceAnalysisBuilder.cs",
@@ -39569,20 +39577,28 @@
       "structuralRiskScore": 0.28
     },
     {
-      "path": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
-      "nonBlankLines": 53,
-      "decisionPoints": 19,
+      "path": "Modules/Fasting/Application/Services/FastingOccurrenceKinds.cs",
+      "nonBlankLines": 8,
+      "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 29.56
+      "structuralRiskScore": 1.66
+    },
+    {
+      "path": "Modules/Fasting/Application/Services/FastingPushEligibility.cs",
+      "nonBlankLines": 36,
+      "decisionPoints": 11,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.22
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingStatsCalculator.cs",
-      "nonBlankLines": 71,
-      "decisionPoints": 19,
+      "nonBlankLines": 74,
+      "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 29.92
+      "structuralRiskScore": 26.98
     },
     {
       "path": "Modules/Fasting/Application/Services/FastingSymptomCatalog.cs",
@@ -39591,14 +39607,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
-    },
-    {
-      "path": "Modules/Fasting/Application/Services/FastingWindowNotificationPlan.cs",
-      "nonBlankLines": 2,
-      "decisionPoints": 0,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
     },
     {
       "path": "Modules/Fasting/Application/Services/IFastingAnalyticsService.cs",
@@ -39954,11 +39962,11 @@
     },
     {
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingOccurrenceRepository.cs",
-      "nonBlankLines": 268,
-      "decisionPoints": 22,
+      "nonBlankLines": 264,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.36
+      "structuralRiskScore": 41.28
     },
     {
       "path": "Modules/Fasting/Infrastructure/Persistence/FastingPlanRepository.cs",

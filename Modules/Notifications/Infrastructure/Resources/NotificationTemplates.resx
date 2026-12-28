@@ -85,10 +85,10 @@
     <value>Food Diary notifications are enabled.</value>
   </data>
   <data name="FastingCompleted_Title" xml:space="preserve">
-    <value>Your fasting window is complete</value>
+    <value>You reached your fasting time goal</value>
   </data>
   <data name="FastingCompleted_Body" xml:space="preserve">
-    <value>Time to log how you feel and plan your next meal.</value>
+    <value>Open the timer to log how you feel or end your fast.</value>
   </data>
   <data name="EatingWindowStarted_Title" xml:space="preserve">
     <value>Your eating window has started</value>

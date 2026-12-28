@@ -1,29 +1,69 @@
 import { EMPTY_FASTING_DURATION_HOURS, MIN_FASTING_HOURS } from '../../../shared/lib/fasting.constants';
 import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
-import { MINUTES_PER_HOUR, MS_PER_HOUR } from '../../../shared/lib/time.constants';
+import { MINUTES_PER_HOUR, MS_PER_HOUR, MS_PER_MINUTE } from '../../../shared/lib/time.constants';
 import type { FastingSession } from '../../../shared/models/fasting.data';
 
 const DURATION_ROUNDING_FACTOR = 10;
 
-export function getNextCyclicDayLabelKey(session: FastingSession): string | null {
-    const continuesPhase = (session.cyclicPhaseDayNumber ?? 1) < (session.cyclicPhaseDayTotal ?? 1);
-    switch (session.occurrenceKind) {
-        case 'FastDay': {
-            return continuesPhase ? 'FASTING.FAST_DAY' : 'FASTING.EAT_DAY';
-        }
-        case 'EatDay': {
-            return continuesPhase ? 'FASTING.EAT_DAY' : 'FASTING.FAST_DAY';
-        }
-        case 'FastingWindow':
-        case 'EatingWindow': {
-            return null;
-        }
+export type FastingConfirmationKeys = {
+    titleKey: string;
+    messageKey: string;
+    actionKey: string;
+};
+
+const END_CONFIRMATION_KEYS = {
+    Intermittent: {
+        titleKey: 'FASTING.END_CONFIRM_TITLE',
+        messageKey: 'FASTING.END_CONFIRM_MESSAGE',
+        actionKey: 'FASTING.END_FAST',
+    },
+    Extended: {
+        titleKey: 'FASTING.INTERRUPT_CONFIRM_TITLE',
+        messageKey: 'FASTING.INTERRUPT_CONFIRM_MESSAGE',
+        actionKey: 'FASTING.INTERRUPT_FAST',
+    },
+    Cyclic: {
+        titleKey: 'FASTING.STOP_CYCLE_CONFIRM_TITLE',
+        messageKey: 'FASTING.STOP_CYCLE_CONFIRM_MESSAGE',
+        actionKey: 'FASTING.STOP_CYCLE',
+    },
+} satisfies Record<FastingSession['planType'], FastingConfirmationKeys>;
+
+export function fastingEndKeys(session: FastingSession, now: Date): FastingConfirmationKeys {
+    const reached = calculateFastingElapsedMs(session, now) >= session.plannedDurationHours * MS_PER_HOUR;
+    if (reached && session.planType === 'Extended') {
+        return END_CONFIRMATION_KEYS.Intermittent;
     }
+    return END_CONFIRMATION_KEYS[session.planType];
 }
 
-export function getFastingDurationDisplay(session: FastingSession, now = new Date()): { value: number; unitKey: string } {
-    const hours = calculateFastingElapsedMs(session, now) / MS_PER_HOUR;
-    return hours < 1 ? { value: hours * MINUTES_PER_HOUR, unitKey: 'FASTING.MINUTES' } : { value: hours, unitKey: 'FASTING.HOURS' };
+export function cyclicDayView(session: FastingSession): { key: string; position: string | null; nextKey: string } | null {
+    if (session.planType !== 'Cyclic' || (session.occurrenceKind !== 'FastDay' && session.occurrenceKind !== 'EatDay')) {
+        return null;
+    }
+    const [key, other, phaseLength] =
+        session.occurrenceKind === 'EatDay'
+            ? (['FASTING.EAT_DAY', 'FASTING.FAST_DAY', session.cyclicEatDays] as const)
+            : (['FASTING.FAST_DAY', 'FASTING.EAT_DAY', session.cyclicFastDays] as const);
+    const day = session.cyclicPhaseDayNumber;
+    const total = session.cyclicPhaseDayTotal ?? phaseLength;
+    if (total === null) {
+        return { key, position: null, nextKey: other };
+    }
+    return {
+        key,
+        position: day === null ? null : `${day}/${total}`,
+        nextKey: (day ?? 1) < total ? key : other,
+    };
+}
+
+export function getFastingDurationDisplay(session: FastingSession, now = new Date()): { value: number; unitKey: string; minutes?: number } {
+    const total = Math.floor(calculateFastingElapsedMs(session, now) / MS_PER_MINUTE);
+    if (total < MINUTES_PER_HOUR) {
+        return { value: total, unitKey: 'FASTING.MINUTES' };
+    }
+    const minutes = total % MINUTES_PER_HOUR;
+    return { value: Math.floor(total / MINUTES_PER_HOUR), unitKey: minutes > 0 ? 'FASTING.HOURS_WITH_MINUTES' : 'FASTING.HOURS', minutes };
 }
 
 export function isFastingEndedEarly(session: FastingSession): boolean {

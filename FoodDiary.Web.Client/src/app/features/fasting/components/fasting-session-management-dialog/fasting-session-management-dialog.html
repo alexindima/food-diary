@@ -1,3 +1,6 @@
-<fd-ui-dialog-shell size="lg" [title]="'FASTING.REDESIGN.MANAGE' | translate">
-    <fd-fasting-controls presentation="dialog" [showSetupStartAction]="false" />
+<fd-ui-dialog-shell [title]="'FASTING.REDESIGN.MANAGE' | translate">
+    <fd-fasting-controls #controls presentation="dialog" [showSetupStartAction]="false" />
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <ng-container [ngTemplateOutlet]="controls.endActionTemplate() ?? null" />
+    </div>
 </fd-ui-dialog-shell>

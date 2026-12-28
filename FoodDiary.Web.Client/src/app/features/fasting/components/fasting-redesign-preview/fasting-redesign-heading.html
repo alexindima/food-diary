@@ -1,14 +1,22 @@
 @let active = session(); @let mode = planMode(); @let icon = icons[mode];
 <div class="copy">
-    <div class="eyebrow">
-        <fd-ui-icon size="sm" [name]="icon" />
-        {{ (active ? `FASTING.PLAN.SHORT_${mode}` : `FASTING.PLAN.TYPE_${mode}`) | translate }}{{ active ? ` · ${protocolLabel()}` : '' }}
+    <div class="eyebrow" [class.food]="interval()?.kind === 'food'">
+        @if (active && mode === 'cyclic') {
+            <fd-fasting-cycle [session]="active" [onBreak]="interval()?.kind === 'break'" />
+        } @else if (interval(); as phase) {
+            <fd-ui-icon size="sm" [name]="phase.kind === 'food' ? 'restaurant' : 'schedule'" />
+            {{ (phase.kind === 'food' ? 'FASTING.EATING_WINDOW' : 'FASTING.PHASES.BREAK') | translate }} · {{ protocolLabel() }}
+        } @else {
+            <fd-ui-icon size="sm" [name]="icon" />
+            {{ (active ? `FASTING.PLAN.SHORT_${mode}` : `FASTING.PLAN.TYPE_${mode}`) | translate
+            }}{{ active ? ` · ${protocolLabel()}` : '' }}
+        }
     </div>
-    @if (active) {
+    @if (active || interval()) {
         <button
             type="button"
             class="clock"
-            [attr.aria-label]="`${('FASTING.PLAN.SWITCH_TIME' | translate)} ${clock().main}${clock().seconds}`"
+            [attr.aria-label]="`${(clockLabel() | translate)} ${clock().main}${clock().seconds}. ${('FASTING.PLAN.SWITCH_TIME' | translate)}`"
             (click)="showElapsed.set(!showElapsed())"
         >
             {{ clock().main }}<span>{{ clock().seconds }}</span
@@ -16,20 +24,22 @@
         </button>
         <div class="caption">
             <strong>{{ clockLabel() | translate }}</strong>
-            @if (mode === 'cyclic') {
-                · {{ (timeline().eating ? 'FASTING.EAT_DAY' : 'FASTING.FAST_DAY') | translate }} {{ active.cyclicPhaseDayNumber }}/{{
-                    active.cyclicPhaseDayTotal
-                }}
-            }
-            · {{ targetText() }}
+            · {{ showElapsed() ? startText() : targetText() }}
             @if (mode === 'cyclic') {
                 <span class="fasting-redesign__next-phase">
-                    · {{ 'FASTING.REDESIGN.NEXT' | translate }} · {{ nextPhaseLabelKey() ?? '' | translate }}</span
+                    {{ 'FASTING.REDESIGN.NEXT' | translate }} → {{ nextPhaseLabelKey() ?? '' | translate }}</span
                 >
             }
         </div>
-        @if (isPastTarget()) {
-            <div role="status" class="overtime">{{ 'FASTING.REDESIGN.PAST_TARGET' | translate }}</div>
+        @if (plannedFood(); as food) {
+            <div class="caption planned-food">
+                <fd-ui-icon name="restaurant" size="sm" />
+                {{ 'FASTING.PHASES.PLANNED_FOOD' | translate: food }}
+            </div>
+        } @else if (isPastTarget()) {
+            <div role="status" class="overtime">
+                {{ (mode === 'cyclic' ? 'FASTING.PHASES.TODAY_GOAL' : 'FASTING.REDESIGN.PAST_TARGET') | translate }}
+            </div>
         }
     } @else {
         <h2>{{ `FASTING.PLAN.NAME_${mode}` | translate }} · {{ schedule()?.label }}</h2>

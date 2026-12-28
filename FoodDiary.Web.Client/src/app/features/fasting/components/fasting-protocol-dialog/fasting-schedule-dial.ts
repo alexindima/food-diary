@@ -30,6 +30,7 @@ function arc(tone: Tone, start: number, length: number, label: string): Arc {
     templateUrl: './fasting-schedule-dial.html',
     styleUrl: './fasting-schedule-dial.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[class.cycle]': "plan().mode === 'cyclic'" },
 })
 export class FastingScheduleDialComponent {
     private readonly language = injectCurrentLanguage();

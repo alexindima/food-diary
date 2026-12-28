@@ -5,7 +5,7 @@ namespace FoodDiary.Modules.Fasting.Application.Services;
 internal static class FastingHistoricalInsightBuilder {
     public static IReadOnlyList<FastingMessageModel> Build(IReadOnlyList<FastingOccurrenceAnalysis> analyses) {
         var history = analyses
-            .Where(static analysis => analysis.LatestCheckIn is not null)
+            .Where(static analysis => analysis.IsEndedFast && analysis.Duration > TimeSpan.Zero && analysis.LatestCheckIn is not null)
             .ToList();
         var insights = new List<FastingMessageModel>();
 
@@ -29,10 +29,10 @@ internal static class FastingHistoricalInsightBuilder {
 
     private static FastingMessageModel? BuildShorterToleranceInsight(IReadOnlyList<FastingOccurrenceAnalysis> history) {
         var shorter = history
-            .Where(static analysis => analysis.Occurrence.TargetHours < 24 && analysis.LatestCheckIn is not null)
+            .Where(static analysis => analysis.Duration < TimeSpan.FromDays(1))
             .ToList();
         var longer = history
-            .Where(static analysis => analysis.Occurrence.TargetHours >= 24 && analysis.LatestCheckIn is not null)
+            .Where(static analysis => analysis.Duration >= TimeSpan.FromDays(1))
             .ToList();
 
         if (shorter.Count < 2 || longer.Count < 2) {
