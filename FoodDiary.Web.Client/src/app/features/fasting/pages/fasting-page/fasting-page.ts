@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import { FdUiHintDirective } from 'fd-ui-kit';
@@ -9,9 +10,11 @@ import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiInlineAlertComponent, type FdUiInlineAlertSeverity } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
+import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
-import { SkeletonCardComponent } from '../../../../components/shared/skeleton-card/skeleton-card';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { connectDevelopmentScreen } from '../../../../shared/development/development-tools';
 import { LocalizationService } from '../../../../shared/i18n/localization.service';
 import {
@@ -26,6 +29,7 @@ import {
     FASTING_PROTOCOLS,
     type FastingCheckIn,
     type FastingMessage,
+    type FastingMode,
     type FastingSession,
     type FastingSessionStatus,
 } from '../../../../shared/models/fasting.data';
@@ -44,13 +48,23 @@ import {
     FastingHistoryDialogComponent,
     type FastingHistoryDialogData,
 } from '../../components/fasting-history-dialog/fasting-history-dialog';
-import { FastingProtocolDialogComponent } from '../../components/fasting-protocol-dialog/fasting-protocol-dialog';
+import { FastingModeCardsComponent } from '../../components/fasting-protocol-dialog/fasting-mode-cards';
+import {
+    FastingProtocolDialogComponent,
+    type FastingProtocolDialogData,
+} from '../../components/fasting-protocol-dialog/fasting-protocol-dialog';
 import { FastingRedesignPreviewComponent } from '../../components/fasting-redesign-preview/fasting-redesign-preview';
+import {
+    FastingSafetyDialogComponent,
+    type FastingSafetyDialogData,
+    type FastingSafetyDialogResult,
+} from '../../components/fasting-safety-dialog/fasting-safety-dialog';
 import {
     FastingSessionDetailsDialogComponent,
     type FastingSessionDetailsDialogData,
 } from '../../components/fasting-session-details-dialog/fasting-session-details-dialog';
 import { FastingSessionManagementDialogComponent } from '../../components/fasting-session-management-dialog/fasting-session-management-dialog';
+import { FastingStartDialogComponent, type FastingStartDialogData } from '../../components/fasting-start-dialog/fasting-start-dialog';
 import { FastingFacade } from '../../lib/fasting.facade';
 import { hasFastingDevelopmentDraft, readFastingDevelopmentContext } from '../../lib/fasting-development';
 import {
@@ -65,9 +79,12 @@ import type {
     FastingMessageViewModel,
     FastingProtocolPreview,
 } from '../../lib/fasting-page.types';
+import { DEFAULT_FASTING_PLAN, type FastingPlanSelection, planFromSession } from '../../lib/fasting-plan';
 import { isFastingEndedEarly } from '../../lib/fasting-session-state';
+import { fastingDateTime, fastingMinute } from '../../lib/fasting-time';
 import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
 
+const LONG_FAST_HOURS = 72;
 @Component({
     selector: 'fd-fasting-page',
     imports: [
@@ -78,7 +95,10 @@ import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
-        SkeletonCardComponent,
+        SkeletonComponent,
+        FastingPanoramaComponent,
+        PageSkeletonComponent,
+        FastingModeCardsComponent,
         FastingRedesignPreviewComponent,
     ],
     templateUrl: './fasting-page.html',
@@ -88,6 +108,7 @@ import { FASTING_TOUR } from '../fasting-page-lib/fasting-tour';
 })
 export class FastingPageComponent {
     private readonly facade = inject(FastingFacade);
+    private readonly router = inject(Router);
     private readonly translateService = inject(TranslateService);
     private readonly dialogService = inject(FdUiDialogService);
     private readonly destroyRef = inject(DestroyRef);
@@ -95,6 +116,13 @@ export class FastingPageComponent {
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
     private readonly localizationService = inject(LocalizationService);
     private readonly toastService = inject(FdUiToastService);
+    protected readonly plan = this.facade.plan;
+    protected readonly week = this.facade.week;
+    protected readonly timeZone = this.facade.timeZone;
+    private readonly chosenStart = signal<Date | null>(null);
+    protected readonly start = computed(() => this.chosenStart() ?? this.now());
+    protected readonly customStart = computed(() => this.chosenStart() !== null);
+    protected readonly minute = computed(() => fastingMinute(this.now(), this.timeZone()));
     private readonly currentLanguage = signal(this.localizationService.getCurrentLanguage());
 
     protected readonly isLoading = this.facade.isLoading;
@@ -107,6 +135,7 @@ export class FastingPageComponent {
     );
     protected readonly isSavingCheckIn = this.facade.isSavingCheckIn;
     protected readonly isActive = this.facade.isActive;
+    protected readonly canEditPlan = computed(() => !this.isActive() && !this.isStarting() && !this.isLoading());
     protected readonly currentSession = this.facade.currentSession;
     protected readonly elapsedFormatted = this.facade.elapsedFormatted;
     protected readonly remainingFormatted = this.facade.remainingFormatted;
@@ -163,6 +192,11 @@ export class FastingPageComponent {
             },
         });
         this.facade.initialize();
+        effect(() => {
+            if (this.isActive()) {
+                this.chosenStart.set(null);
+            }
+        });
 
         this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.currentLanguage.set(this.localizationService.getCurrentLanguage());
@@ -189,7 +223,50 @@ export class FastingPageComponent {
     }
 
     protected startFasting(): void {
-        this.facade.startFasting();
+        const plan = this.plan();
+        if (plan === null || this.isStarting() || this.isActive()) {
+            return;
+        }
+        const start = this.chosenStart() ?? undefined;
+        if (plan.mode === 'intermittent') {
+            this.facade.startFasting(start);
+            return;
+        }
+        this.confirmPlanStart(plan, start);
+    }
+    private confirmPlanStart(plan: FastingPlanSelection, start: Date | undefined): void {
+        const locale = resolveAppLocale(this.currentLanguage());
+        const info = plan.mode === 'cyclic' ? 'FASTING.PLAN.CONFIRM_CYCLE' : 'FASTING.PLAN.CONFIRM_SINGLE';
+        const text = this.translateService.instant(info, {
+            hours: plan.extendedHours,
+            fast: plan.fastDays,
+            eat: plan.eatDays,
+            window: plan.eatWindowHours,
+            start: fastingDateTime(this.start(), this.now(), locale, this.timeZone()),
+        });
+        const totalHours = plan.mode === 'extended' ? plan.extendedHours : plan.fastDays * HOURS_PER_DAY;
+        const warning = totalHours > LONG_FAST_HOURS ? 'FASTING.EXTEND_WARNING_MESSAGE' : 'FASTING.WIZARD.WARNING';
+        const dialog = this.dialogService.open<FastingSafetyDialogComponent, FastingSafetyDialogData, FastingSafetyDialogResult>(
+            FastingSafetyDialogComponent,
+            {
+                preset: 'confirm',
+                data: {
+                    title: this.translateService.instant('FASTING.PLAN.CONFIRM_TITLE'),
+                    message: `${text} ${this.translateService.instant(warning)}`,
+                    confirmLabel: this.translateService.instant('FASTING.START_FAST'),
+                    cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
+                },
+            },
+        );
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(result => {
+                if (result === 'confirm' && this.plan() === plan && (this.chosenStart() ?? undefined) === start) {
+                    this.facade.startFasting(start);
+                }
+            });
+        this.closeDialogOnDestroy(dialog);
     }
 
     protected openCheckInForm(): void {
@@ -243,16 +320,68 @@ export class FastingPageComponent {
         this.closeDialogOnDestroy(dialog);
     }
 
-    protected openProtocolSettings(): void {
-        if (this.isActive()) {
+    protected openProtocolSettings(initialMode?: FastingMode): void {
+        if (this.isActive() || this.isStarting()) {
             return;
         }
-
-        const dialog = this.dialogService.open<FastingProtocolDialogComponent, void, void>(FastingProtocolDialogComponent, {
-            preset: 'detail',
-            providers: [{ provide: FastingFacade, useValue: this.facade }],
-        });
+        const dialog = this.dialogService.open<FastingProtocolDialogComponent, FastingProtocolDialogData, FastingPlanSelection>(
+            FastingProtocolDialogComponent,
+            {
+                preset: 'detail',
+                size: 'lg',
+                data: {
+                    plan: this.plan() ?? DEFAULT_FASTING_PLAN,
+                    initialMode,
+                    start: this.start,
+                    now: this.now,
+                    timeZone: this.timeZone,
+                    canEdit: this.canEditPlan,
+                },
+            },
+        );
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(plan => {
+                if (plan !== undefined) {
+                    this.facade.applyPlan(plan);
+                }
+            });
         this.closeDialogOnDestroy(dialog);
+    }
+
+    protected editStart(): void {
+        const plan = this.plan();
+        if (plan === null || this.isActive() || this.isStarting()) {
+            return;
+        }
+        const dialog = this.dialogService.open<FastingStartDialogComponent, FastingStartDialogData, Date | null>(
+            FastingStartDialogComponent,
+            {
+                preset: 'detail',
+                size: 'sm',
+                data: {
+                    now: this.now,
+                    initial: this.start(),
+                    timeZone: this.timeZone(),
+                    hours: plan.mode === 'cyclic' ? HOURS_PER_DAY : this.facade.plannedDurationHours(),
+                    previousEnd: this.history()[0]?.endedAtUtc,
+                },
+            },
+        );
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(value => {
+                if (value !== undefined && !this.isActive()) {
+                    this.chosenStart.set(value);
+                }
+            });
+        this.closeDialogOnDestroy(dialog);
+    }
+
+    protected openReminders(): void {
+        void this.router.navigate(['/profile'], { queryParams: { section: 'fasting-reminders' } });
     }
 
     protected openActiveSessionManagement(): void {
@@ -270,6 +399,8 @@ export class FastingPageComponent {
         );
         this.closeDialogOnDestroy(dialog);
     }
+
+    private openHistoryDialog?: FdUiDialogRef<FastingHistoryDialogComponent, void>;
 
     protected openHistory(): void {
         const dialog = this.dialogService.open<FastingHistoryDialogComponent, FastingHistoryDialogData, void>(
@@ -291,12 +422,19 @@ export class FastingPageComponent {
                 },
             },
         );
+        this.openHistoryDialog = dialog;
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                this.openHistoryDialog = undefined;
+            });
         this.closeDialogOnDestroy(dialog);
     }
 
     protected openSessionDetails(session: FastingSession): void {
         const checkIns = this.getSessionCheckIns(session);
-        const dialog = this.dialogService.open<FastingSessionDetailsDialogComponent, FastingSessionDetailsDialogData, void>(
+        const dialog = this.dialogService.open<FastingSessionDetailsDialogComponent, FastingSessionDetailsDialogData, 'repeat'>(
             FastingSessionDetailsDialogComponent,
             {
                 preset: 'detail',
@@ -309,9 +447,20 @@ export class FastingPageComponent {
                     badgeKey: this.getHistoryBadgeKey(session.status, session),
                     checkIns: checkIns.map(checkIn => this.buildCheckInViewModel(checkIn)),
                     chartCheckIns: checkIns,
+                    canRepeat: !this.isActive() && !this.isStarting() && session.endedAtUtc !== null,
                 },
             },
         );
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(result => {
+                if (result === 'repeat' && !this.isActive() && !this.isStarting()) {
+                    this.openHistoryDialog?.close();
+                    this.facade.applyPlan(planFromSession(session, this.plan() ?? DEFAULT_FASTING_PLAN));
+                    this.toastService.success(this.translateService.instant('FASTING.PLAN.APPLIED'));
+                }
+            });
         this.closeDialogOnDestroy(dialog);
     }
 
@@ -323,7 +472,11 @@ export class FastingPageComponent {
     }
 
     protected startFastingTour(force = true): void {
-        this.tourService.start(this.localizedTour.build(FASTING_TOUR), { force });
+        const config =
+            this.plan() !== null || this.isActive()
+                ? FASTING_TOUR
+                : { ...FASTING_TOUR, steps: FASTING_TOUR.steps.filter(step => step.id === 'timer' || step.id === 'help') };
+        this.tourService.start(this.localizedTour.build(config), { force });
     }
 
     protected dismissPrompt(promptId: string): void {
@@ -570,6 +723,7 @@ export class FastingPageComponent {
 
     private formatSessionDateLabel(value: string): string {
         return new Intl.DateTimeFormat(resolveAppLocale(this.localizationService.getCurrentLanguage()), {
+            timeZone: this.timeZone(),
             day: 'numeric',
             month: 'short',
             year: 'numeric',

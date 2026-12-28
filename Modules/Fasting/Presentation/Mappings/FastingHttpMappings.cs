@@ -26,7 +26,8 @@ public static class FastingHttpMappings {
                     request.CyclicEatDays,
                     request.CyclicEatDayFastHours,
                     request.CyclicEatDayEatingWindowHours,
-                    request.Notes);
+                    request.Notes,
+                    request.StartedAtUtc);
     }
 
     extension(Guid userId) {

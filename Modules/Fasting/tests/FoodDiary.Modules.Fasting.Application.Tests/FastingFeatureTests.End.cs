@@ -31,6 +31,24 @@ public partial class FastingFeatureTests {
     }
 
     [Fact]
+    public async Task EndCyclicFastDay_WhenTargetReached_RecordsCompletedFastAsync() {
+        var owner = UserId.New();
+        DateTime start = FixedNow.AddDays(-1);
+        var plan = FastingPlan.CreateCyclic(owner, 1, 3, 16, 8, start, start);
+        var occurrence = FastingOccurrence.Create(plan.Id, owner, FastingOccurrenceKind.FastDay, start, 1, 24);
+        var handler = new EndFastingCommandHandler(new InMemoryFastingPlanRepository(plan),
+            new InMemoryFastingOccurrenceRepository(occurrence), new InMemoryFastingCheckInRepository(),
+            CreateCurrentUserAccessService(owner), new FixedDateTimeProvider());
+
+        Result<FastingSessionModel> result = await handler.Handle(
+            new EndFastingCommand(owner.Value, occurrence.Id.Value, occurrence.DurationRevision), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal("Completed", result.Value.Status);
+        Assert.Equal(FastingPlanStatus.Stopped, plan.Status);
+    }
+
+    [Fact]
     public async Task EndCyclicFastDay_StopsPlanAndInterruptsCurrentOccurrence() {
         var userId = UserId.New();
         var plan = FastingPlan.CreateCyclic(userId, 1, 3, 16, 8, FixedNow, FixedNow);

@@ -13,23 +13,24 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { DEFAULT_CYCLIC_EAT_WINDOW_HOURS } from '../../../../shared/lib/fasting.constants';
-import { HOURS_PER_DAY, MS_PER_DAY, MS_PER_HOUR } from '../../../../shared/lib/time.constants';
+import { buildFastingCycle, type FastingTimeline } from '../../../../shared/lib/fasting-timeline';
+import { HOURS_PER_DAY } from '../../../../shared/lib/time.constants';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
-import { buildDashboardFastingCycle, type DashboardFastingTimeline } from './dashboard-fasting-timeline';
+import { fastingStampFormatter } from './dashboard-fasting-timeline';
 
 @Component({
     selector: 'fd-fasting-plan',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, UserDateTimePipe],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './fasting-plan.html',
     styleUrl: './fasting-plan.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(keydown.escape)': 'closePanel.emit()' },
 })
 export class FastingPlanComponent {
+    public readonly timeZone = input<string>();
     public readonly session = input.required<FastingSession>();
-    public readonly timeline = input.required<DashboardFastingTimeline>();
+    public readonly timeline = input.required<FastingTimeline>();
     public readonly protocol = input.required<string>();
     public readonly closePanel = output();
     public readonly navigate = output();
@@ -37,7 +38,7 @@ export class FastingPlanComponent {
     protected readonly language = injectCurrentLanguage();
     private readonly closeButton = viewChild.required<FdUiButtonComponent>('closeButton');
     private readonly list = viewChild.required<ElementRef<HTMLOListElement>>('list');
-    private readonly days = computed(() => buildDashboardFastingCycle(this.session()));
+    private readonly days = computed(() => buildFastingCycle(this.session()));
     private readonly currentDay = computed(() => this.days().findIndex(day => day.current));
     protected readonly mode = computed(() => {
         switch (this.session().planType) {
@@ -53,7 +54,8 @@ export class FastingPlanComponent {
         }
     });
     private readonly windowHours = computed(() => this.session().cyclicEatDayEatingWindowHours ?? DEFAULT_CYCLIC_EAT_WINDOW_HOURS);
-    protected readonly rows = computed<
+    private readonly stamp = computed(() => fastingStampFormatter(this.language(), this.timeZone()));
+    private readonly planRows = computed<
         Array<{
             icon: string;
             label: string;
@@ -65,29 +67,6 @@ export class FastingPlanComponent {
     >(() => {
         const axis = this.timeline();
         const start = axis.start?.getTime();
-        if (axis.intermittent) {
-            const origin = start === undefined ? null : start - (axis.eating ? axis.fastHours * MS_PER_HOUR : 0);
-            return [
-                {
-                    icon: 'bedtime',
-                    label: 'FASTING.FASTING_WINDOW',
-                    current: !axis.eating,
-                    date: dateAt(origin),
-                },
-                {
-                    icon: 'restaurant',
-                    label: 'FASTING.EATING_WINDOW',
-                    current: axis.eating,
-                    date: dateAt(origin, axis.fastHours * MS_PER_HOUR),
-                },
-                {
-                    icon: 'bedtime',
-                    label: 'DASHBOARD.FASTING_CARD.NEXT_FAST',
-                    current: false,
-                    date: dateAt(origin, MS_PER_DAY),
-                },
-            ];
-        }
         if (this.days().length > 0) {
             // Only the current occurrence has a confirmed start. Other days can be skipped or postponed.
             return this.days().map(day => ({
@@ -99,7 +78,7 @@ export class FastingPlanComponent {
                 duration: day.current ? axis.durationHours : day.eating ? this.windowHours() : HOURS_PER_DAY,
             }));
         }
-        const now = dateAt(start, axis.elapsedMs);
+        const now = start === undefined ? null : new Date(start + axis.elapsedMs);
         const target = { icon: 'flag', label: 'DASHBOARD.FASTING_CARD.TARGET', current: false, date: axis.end };
         const current = { icon: 'schedule', label: 'DASHBOARD.FASTING_CARD.NOW', current: true, date: now };
         return [
@@ -107,6 +86,7 @@ export class FastingPlanComponent {
             ...(axis.remainingMs < 0 ? [target, current] : [current, target]),
         ];
     });
+    protected readonly rows = computed(() => this.planRows().map(row => ({ ...row, stamp: this.stamp()(row.date) })));
     public constructor() {
         afterNextRender(() => {
             this.closeButton().focus();
@@ -125,8 +105,4 @@ export class FastingPlanComponent {
             list.scrollTop += bounds.top - list.getBoundingClientRect().top + (bounds.height - list.clientHeight) / 2;
         });
     }
-}
-
-function dateAt(origin: number | undefined | null, offset = 0): Date | null {
-    return origin === null || origin === undefined ? null : new Date(origin + offset);
 }

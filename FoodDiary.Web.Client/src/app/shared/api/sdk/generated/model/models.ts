@@ -92,6 +92,7 @@ export * from './facebook-link-http-request';
 export * from './facebook-login-http-request';
 export * from './facebook-status-http-response';
 export * from './fasting-check-in-http-response';
+export * from './fasting-day-http-response';
 export * from './fasting-insights-http-response';
 export * from './fasting-message-http-response';
 export * from './fasting-overview-http-response';

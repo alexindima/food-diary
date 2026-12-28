@@ -1,0 +1,16 @@
+.dates,
+.quick {
+    display: flex;
+    gap: var(--fd-space-xs);
+    flex-wrap: wrap;
+}
+.dates fd-ui-button {
+    flex: 1;
+}
+p {
+    margin: 0;
+    color: var(--fd-color-text-muted);
+}
+[role='alert'] {
+    color: var(--fd-color-danger);
+}

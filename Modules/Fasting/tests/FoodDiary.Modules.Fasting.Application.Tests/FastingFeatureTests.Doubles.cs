@@ -21,6 +21,21 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Fasting.Application.Tests;
 
 public partial class FastingFeatureTests {
+    private static IUserLocalDayReader Calendar(TimeZoneInfo? zone = null) {
+        IUserLocalDayReader calendar = Substitute.For<IUserLocalDayReader>();
+        calendar.GetTimeZoneAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(zone ?? TimeZoneInfo.Utc);
+        return calendar;
+    }
+
+    private sealed class TestSnapshots : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+    }
+
+    private static FastingAnalyticsService Analytics(IFastingOccurrenceReadModelRepository occurrences,
+        IFastingCheckInReadModelRepository checkIns, TimeZoneInfo? zone = null) =>
+        new(occurrences, checkIns, Calendar(zone), new TestSnapshots());
+
     private static FastingOccurrenceReadModel ToReadModel(FastingOccurrence occurrence) =>
         new(
             occurrence.Id,
@@ -64,7 +79,10 @@ public partial class FastingFeatureTests {
             notification.IsRead,
             notification.CreatedOnUtc);
     [ExcludeFromCodeCoverage]
-    private sealed class InMemoryFastingPlanRepository(FastingPlan? active = null) : IFastingPlanRepository {
+    private sealed class InMemoryFastingPlanRepository(FastingPlan? active = null, DateTime? lastEndUtc = null) : IFastingPlanRepository {
+        public Task<(bool HasActivePlan, DateTime? LastEndUtc)> LockForStartAsync(UserId userId, CancellationToken cancellationToken) =>
+            Task.FromResult((active is not null, lastEndUtc));
+
         public List<FastingPlan> StoredPlans { get; } = active is null ? [] : [active];
         public Task<FastingPlan?> GetActiveAsync(UserId userId, bool asTracking = false, CancellationToken ct = default) => Task.FromResult(active);
         public Task<FastingPlan?> GetByIdAsync(FastingPlanId id, bool asTracking = false, CancellationToken ct = default) => throw new NotSupportedException();
@@ -78,6 +96,11 @@ public partial class FastingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InMemoryFastingOccurrenceRepository(FastingOccurrence? current = null) : IFastingOccurrenceRepository {
+        public IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(UserId userId, CancellationToken cancellationToken) =>
+            StoredOccurrences.Where(row => row.UserId == userId).OrderByDescending(row => row.StartedAtUtc)
+                .Select(row => new FastingOutcomeReadModel(row.StartedAtUtc, row.EndedAtUtc, row.Kind,
+                    row.Status, row.TargetHours, row.CheckInAtUtc)).ToAsyncEnumerable();
+
         public Task<FastingNotificationState?> GetActiveNotificationStateAsync(UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
@@ -188,6 +211,9 @@ public partial class FastingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class PassthroughCurrentFastingOccurrenceRepository(FastingOccurrence current) : IFastingOccurrenceRepository {
+        public IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(UserId userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<FastingNotificationState?> GetActiveNotificationStateAsync(UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
@@ -291,10 +317,7 @@ public partial class FastingFeatureTests {
         public DateTime FromUtc { get; private set; }
         public DateTime ToUtc { get; private set; }
 
-        public (DateTime FromUtc, DateTime ToUtc) GetDefaultHistoryWindow(DateTime nowUtc) =>
-            (nowUtc.AddDays(-1), nowUtc);
-
-        public Task<FastingStatsModel> GetStatsAsync(UserId userId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        public Task<(FastingStatsModel Stats, IReadOnlyList<FastingDayModel> Week)> GetStatsAsync(UserId userId, DateTime nowUtc, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
         public Task<FastingInsightsModel> GetInsightsAsync(
@@ -308,11 +331,11 @@ public partial class FastingFeatureTests {
             UserId userId,
             int page,
             int limit,
-            DateTime fromUtc,
-            DateTime toUtc,
+            DateTime? fromUtc,
+            DateTime? toUtc,
             CancellationToken cancellationToken) {
-            FromUtc = fromUtc;
-            ToUtc = toUtc;
+            FromUtc = fromUtc.GetValueOrDefault();
+            ToUtc = toUtc.GetValueOrDefault();
             return Task.FromResult(new PagedResponse<FastingSessionModel>([], page, limit, 0, 0));
         }
     }

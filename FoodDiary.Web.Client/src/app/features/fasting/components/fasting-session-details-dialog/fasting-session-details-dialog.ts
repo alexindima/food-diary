@@ -16,6 +16,7 @@ import { FastingHistoryCheckInEntryComponent } from '../fasting-history-check-in
 
 export type FastingSessionDetailsDialogData = {
     session: FastingSession;
+    canRepeat?: boolean;
     startedAtLabel: string;
     endedAtLabel: string | null;
     sessionTypeLabel: string;
@@ -42,7 +43,7 @@ export type FastingSessionDetailsDialogData = {
 })
 export class FastingSessionDetailsDialogComponent {
     protected readonly data = inject<FastingSessionDetailsDialogData>(FD_UI_DIALOG_DATA);
-    private readonly dialogRef = inject<FdUiDialogRef<FastingSessionDetailsDialogComponent, void>>(FdUiDialogRef);
+    private readonly dialogRef = inject<FdUiDialogRef<FastingSessionDetailsDialogComponent, 'repeat'>>(FdUiDialogRef);
 
     protected readonly locale = injectCurrentLanguage();
 
@@ -50,6 +51,9 @@ export class FastingSessionDetailsDialogComponent {
     protected readonly periodLabel =
         this.data.endedAtLabel === null ? this.data.startedAtLabel : `${this.data.startedAtLabel} → ${this.data.endedAtLabel}`;
 
+    protected repeat(): void {
+        this.dialogRef.close('repeat');
+    }
     protected close(): void {
         this.dialogRef.close();
     }

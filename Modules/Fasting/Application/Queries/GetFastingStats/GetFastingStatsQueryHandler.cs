@@ -22,7 +22,7 @@ public sealed class GetFastingStatsQueryHandler(
             return CurrentUserAccessResolver.ToFailure<FastingStatsModel>(userIdResult);
         }
 
-        FastingStatsModel stats = await fastingAnalyticsService
+        (FastingStatsModel stats, _) = await fastingAnalyticsService
             .GetStatsAsync(userIdResult.Value, dateTimeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         return Result.Success(stats);
     }

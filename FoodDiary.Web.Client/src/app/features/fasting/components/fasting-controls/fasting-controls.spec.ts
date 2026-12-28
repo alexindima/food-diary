@@ -135,6 +135,35 @@ describe('FastingControlsComponent active cyclic session', () => {
         expect(text).not.toContain('FASTING.START_FAST');
     });
 
+    it.each(['FastDay', 'EatDay'] as const)('offers only the phase change on the last %s', occurrenceKind => {
+        facade.isActive.set(true);
+        facade.currentSession.set({ ...createCyclicSession(), occurrenceKind, cyclicPhaseDayNumber: CUSTOM_CYCLIC_EAT_DAYS });
+        fixture.detectChanges();
+        expect(host(fixture).textContent).not.toContain('FASTING.SKIP_DAY');
+        const action = occurrenceKind === 'FastDay' ? 'FASTING.SKIP_FASTING_PERIOD' : 'FASTING.START_FAST_NOW';
+        getNativeButtonByText(fixture, action).click();
+        expect(facade.skipCyclicDay).toHaveBeenCalledOnce();
+        expect(facade.postponeCyclicDay).not.toHaveBeenCalled();
+    });
+
+    it('describes the day that starts now for both actions in the middle of the fast', async () => {
+        const translations = TestBed.inject(TranslateService);
+        translations.setTranslation('en', {
+            FASTING: {
+                SKIP_FASTING_PERIOD_CONFIRM_MESSAGE: 'Eating day {{day}} of {{total}}',
+                SKIP_FAST_DAY_CONFIRM_MESSAGE: 'Fasting day {{day}} of {{total}}',
+            },
+        });
+        await firstValueFrom(translations.use('en'));
+        facade.isActive.set(true);
+        facade.currentSession.set(createCyclicSession());
+        fixture.detectChanges();
+        getNativeButtonByText(fixture, 'FASTING.SKIP_FASTING_PERIOD').click();
+        expect(dialogService.open.mock.lastCall?.[1]).toMatchObject({ data: { message: 'Eating day 3 of 4' } });
+        getNativeButtonByText(fixture, 'FASTING.SKIP_DAY').click();
+        expect(dialogService.open.mock.lastCall?.[1]).toMatchObject({ data: { message: 'Fasting day 2 of 4' } });
+    });
+
     it('confirms before ending the active session', () => {
         facade.isActive.set(true);
         facade.currentSession.set(createCyclicSession());
@@ -656,12 +685,12 @@ function createCyclicSession(): FastingSession {
         protocol: 'Cyclic',
         planType: 'Cyclic',
         occurrenceKind: 'FastDay',
-        cyclicFastDays: 1,
-        cyclicEatDays: 1,
+        cyclicFastDays: CUSTOM_CYCLIC_EAT_DAYS,
+        cyclicEatDays: CUSTOM_CYCLIC_EAT_DAYS,
         cyclicEatDayFastHours: INTERMITTENT_FAST_HOURS,
         cyclicEatDayEatingWindowHours: DEFAULT_EATING_WINDOW_HOURS,
         cyclicPhaseDayNumber: 1,
-        cyclicPhaseDayTotal: 1,
+        cyclicPhaseDayTotal: CUSTOM_CYCLIC_EAT_DAYS,
         isCompleted: false,
         status: 'Active',
         notes: null,

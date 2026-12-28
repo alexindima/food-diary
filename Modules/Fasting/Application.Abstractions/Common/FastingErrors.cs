@@ -3,6 +3,16 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Fasting.Application.Abstractions.Common;
 
 public static class FastingErrors {
+    public static Error InvalidStartTime => new(
+        "Fasting.InvalidStartTime",
+        "Choose an instant today or yesterday within the past 48 hours.",
+        Kind: ErrorKind.Validation);
+
+    public static Error StartTimeOverlap => new(
+        "Fasting.StartTimeOverlap",
+        "The start time overlaps a previous fasting session.",
+        Kind: ErrorKind.Conflict);
+
     public static Error AlreadyActive => new(
         "Fasting.AlreadyActive",
         "A fasting session is already active.",

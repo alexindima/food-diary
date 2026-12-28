@@ -10,6 +10,7 @@
         <fd-fasting-plan
             [session]="current"
             [timeline]="phase"
+            [timeZone]="timeZone()"
             [protocol]="protocol()"
             (closePanel)="closePanel()"
             (navigate)="navigate.emit()"
@@ -47,10 +48,17 @@
                     >{{ clock().main }}<small>{{ clock().seconds }}</small></strong
                 >
             </button>
-            <div class="dashboard-fasting-card__mark fd-row fd-align-center fd-gap-xs">
-                <fd-ui-icon size="sm" [name]="markIcon()" />
-                {{ showElapsed() ? `${('DASHBOARD.FASTING_CARD.START' | translate)} · ` : '' }}{{ mark() }}
-            </div>
+            @if (showFastingLink()) {
+                <button type="button" class="dashboard-fasting-card__open" (click)="navigate.emit()">
+                    {{ 'DASHBOARD.FASTING_CARD.OPEN_FASTING' | translate }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </button>
+            } @else {
+                <div class="dashboard-fasting-card__mark fd-row fd-align-center fd-gap-xs">
+                    <fd-ui-icon size="sm" [name]="markIcon()" />
+                    {{ showElapsed() ? `${('DASHBOARD.FASTING_CARD.START' | translate)} · ` : '' }}{{ mark() }}
+                </div>
+            }
         </div>
         <div class="dashboard-fasting-card__lower">
             <div class="dashboard-fasting-card__summary fd-row fd-align-baseline fd-gap-xs">
@@ -97,15 +105,13 @@
                 </div>
                 <div class="dashboard-fasting-card__labels fd-row fd-align-center fd-justify-between">
                     <span
-                        >{{ !phase.start || phase.intermittent ? '' : `${(phase.start | userDateTime: 'd MMM' : language())} · `
-                        }}<b>{{ phase.start | userDateTime: 'HH:mm' : language() }}</b></span
+                        >{{ !phase.start || phase.intermittent ? '' : `${startStamp().day} · ` }}<b>{{ startStamp().time }}</b></span
                     >
                     <span class="dashboard-fasting-card__step" [hidden]="segments().length < 2">{{
                         'DASHBOARD.FASTING_CARD.STEP' | translate: { duration: `${scale().step} ${('FASTING.HOURS' | translate)}` }
                     }}</span>
                     <span
-                        >{{ !phase.start || phase.intermittent ? '' : `${(phase.end | userDateTime: 'd MMM' : language())} · `
-                        }}<b>{{ phase.end | userDateTime: 'HH:mm' : language() }}</b></span
+                        >{{ !phase.start || phase.intermittent ? '' : `${endStamp().day} · ` }}<b>{{ endStamp().time }}</b></span
                     >
                 </div>
             </div>

@@ -85,6 +85,26 @@ describe('FastingFacade request failures', () => {
         expect(facade.isStarting()).toBe(false);
         expect(facade.requestError()).toBe('FASTING.REQUEST_ERROR');
     });
+});
+describe('FastingFacade start conflicts', () => {
+    beforeEach(setupFacade);
+    afterEach(teardownFacade);
+    it('reloads an active fast after another tab started it', () => {
+        fastingService.start.mockReturnValueOnce(throwError(() => ({ error: { error: 'Fasting.AlreadyActive' } })));
+        fastingService.getOverview.mockReturnValueOnce(of({ ...baseOverview, currentSession: activeSession }));
+        facade.startFasting();
+        TestBed.tick();
+        expect(facade.currentSession()?.id).toBe(activeSession.id);
+        expect(toastService.error).toHaveBeenCalledWith('FASTING.SESSION_CHANGED');
+    });
+
+    it('retains the chosen start on overlap and shows the specific reason', () => {
+        const start = new Date('2026-04-12T09:00:00Z');
+        fastingService.start.mockReturnValueOnce(throwError(() => ({ error: { error: 'Fasting.StartTimeOverlap' } })));
+        facade.startFasting(start);
+        expect(fastingService.start).toHaveBeenCalledWith(expect.anything(), start);
+        expect(toastService.error).toHaveBeenCalledWith('FASTING.PLAN.OVERLAP');
+    });
 
     it('does not start a fast when loading the current overview failed', () => {
         fastingService.getOverview.mockReturnValueOnce(throwError(() => new Error('offline')));
@@ -241,14 +261,7 @@ describe('FastingFacade overview history', () => {
         facade.loadMoreHistory();
         TestBed.tick();
 
-        expect(fastingService.getHistory).toHaveBeenCalledWith(
-            expect.objectContaining({
-                from: '2026-03-01T00:00:00.000Z',
-                to: '2026-05-31T23:59:59.999Z',
-                page: HISTORY_PAGE,
-                limit: 10,
-            }),
-        );
+        expect(fastingService.getHistory).toHaveBeenCalledWith({ page: HISTORY_PAGE, limit: 10 });
         expect(facade.history()).toEqual([activeSession, olderSession]);
         expect(facade.historyPage()).toBe(HISTORY_PAGE);
     });

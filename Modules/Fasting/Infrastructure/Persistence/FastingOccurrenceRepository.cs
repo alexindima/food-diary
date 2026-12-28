@@ -11,6 +11,7 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 
 namespace FoodDiary.Modules.Fasting.Infrastructure.Persistence;
 
@@ -191,6 +192,18 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         return await query
             .OrderByDescending(occurrence => occurrence.StartedAtUtc)
             .ToListAsync(cancellationToken);
+    }
+
+    public async IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(
+        UserId userId, [EnumeratorCancellation] CancellationToken cancellationToken) {
+        IQueryable<FastingOutcomeReadModel> outcomes = entries.AsNoTracking()
+            .Where(row => row.UserId == userId)
+            .OrderByDescending(row => row.StartedAtUtc).ThenByDescending(row => row.Id)
+            .Select(row => new FastingOutcomeReadModel(row.StartedAtUtc, row.EndedAtUtc, row.Kind, row.Status,
+                row.InitialTargetHours + row.AddedTargetHours, row.CheckInAtUtc));
+        await foreach (FastingOutcomeReadModel outcome in outcomes.AsAsyncEnumerable().WithCancellation(cancellationToken)) {
+            yield return outcome;
+        }
     }
 
     public async Task<IReadOnlyList<FastingOccurrenceReadModel>> GetByUserReadModelsAsync(

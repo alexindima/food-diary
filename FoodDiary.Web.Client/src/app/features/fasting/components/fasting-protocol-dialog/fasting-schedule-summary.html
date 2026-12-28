@@ -1,0 +1,22 @@
+@let preview = schedule();
+<div class="wizard__schedule fd-stack fd-gap-sm fd-ui-body-sm" aria-live="polite">
+    @for (row of preview.rows; track row.title) {
+        <div class="wizard__slot">
+            <span class="wizard__icon" [attr.data-tone]="row.tone">
+                <fd-ui-icon aria-hidden="true" [name]="row.icon" />
+            </span>
+            <div class="fd-stack fd-gap-xxs">
+                <strong>{{ row.title | translate }}</strong>
+                <span class="fd-ui-caption fd-ui-text-muted">
+                    {{ row.time ?? ('FASTING.WIZARD.WINDOW_LENGTH' | translate: { hours: eatWindowHours() }) }}
+                </span>
+            </div>
+            @if (row.unit; as unit) {
+                <strong>{{ row.value }} {{ unit | translate }}</strong>
+            }
+        </div>
+    }
+    @if (preview.firstWindow; as time) {
+        <span class="fd-ui-caption fd-ui-text-muted">{{ 'FASTING.WIZARD.FIRST_WINDOW' | translate: { time } }}</span>
+    }
+</div>

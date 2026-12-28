@@ -20,12 +20,13 @@ import { FrontendObservabilityService } from '../../services/frontend-observabil
 import { UserService } from '../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../shared/development/development-tools';
 import { LocalizationService } from '../../shared/i18n/localization.service';
-import type { FastingCheckIn, FastingMessage, FastingOverview, FastingSession } from '../../shared/models/fasting.data';
+import type { FastingCheckIn, FastingMessage, FastingMode, FastingOverview, FastingSession } from '../../shared/models/fasting.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import { FastingService } from './api/fasting.service';
 import fastingRoutes from './fasting.routes';
 import { FASTING_HARD_STOP_THRESHOLD_HOURS } from './lib/fasting-page.constants';
+import { DEFAULT_FASTING_PLAN, type FastingPlanSelection } from './lib/fasting-plan';
 
 const FIXTURE_TIME = '2026-05-19T12:00:00Z';
 const SESSION_START = '2026-05-18T12:00:00Z';
@@ -204,7 +205,10 @@ function makeOverview(session: FastingSession | null, history = session === null
 }
 
 function getButton(root: ParentNode, label: string): HTMLButtonElement {
-    const button = Array.from(root.querySelectorAll('button')).find(candidate => candidate.textContent.trim() === label);
+    const button = Array.from(root.querySelectorAll('button')).find(candidate => {
+        const content = candidate.querySelector('.fd-ui-button__label') ?? candidate;
+        return candidate.getAttribute('aria-label') === label || content.textContent.trim() === label;
+    });
     if (button === undefined) {
         throw new Error(`Expected a fasting action with label ${label}`);
     }
@@ -274,15 +278,16 @@ it('updates the weekly rhythm when the idle fasting route is visible again on Mo
     });
     const { harness, api } = await renderFastingAsync(null, makeOverview(null, [completed]), '2026-05-24T23:59:00');
     const page = pageRoot(harness);
-    const rhythmLabels = (): string[] => Array.from(page.querySelectorAll('.fasting-redesign__day strong'), day => day.textContent.trim());
-    expect(rhythmLabels()).toEqual(['-', '-', '-', '-', '-', '-', '16:8']);
+    const rhythmLabels = (): string[] =>
+        Array.from(page.querySelectorAll('.fasting-redesign__day .duration'), day => day.textContent.trim());
+    expect(rhythmLabels()).toEqual(['–', '–', '–', '–', '–', '–', '16 FASTING.HOURS']);
     expect(page.querySelectorAll('.fasting-redesign__history-row')).toHaveLength(1);
 
     vi.setSystemTime(new Date('2026-05-25T00:01:00'));
     document.dispatchEvent(new Event('visibilitychange'));
     redraw(harness);
 
-    expect(rhythmLabels()).toEqual(['-', '-', '-', '-', '-', '-', '-']);
+    expect(rhythmLabels()).toEqual(['–', '–', '–', '–', '–', '–', '–']);
     expect(page.querySelectorAll('.fasting-redesign__history-row')).toHaveLength(1);
     expect(api.getOverview).toHaveBeenCalledOnce();
     expect(api.getOverviewStrict).not.toHaveBeenCalled();
@@ -439,7 +444,7 @@ describe('Rendered extended fasting interruption', () => {
         redraw(harness);
 
         expect(document.querySelector('fd-fasting-session-management-dialog')).toBeNull();
-        expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+        expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         expect(pageRoot(harness).textContent).toContain('FASTING.BADGE_INTERRUPTED');
         expect(localStorage.getItem(PROMPT_STORAGE_KEY)).toBe(JSON.stringify({ [otherPromptKey]: otherPrompt }));
     });
@@ -545,7 +550,7 @@ describe('Fasting check-in after a concurrent save', () => {
 });
 
 describe('Rendered fasting check-in during an ending request', () => {
-    it('keeps check-in save disabled while an ending request is pending', async () => {
+    it('blocks check-in while ending and makes it available again after a failed request', async () => {
         const session = makeSession({ startedAtUtc: utcInstant('2026-05-19T08:00:00Z') });
         const { harness, api } = await renderFastingAsync(session);
         const ending = new Subject<FastingSession>();
@@ -556,18 +561,18 @@ describe('Rendered fasting check-in during an ending request', () => {
         redraw(harness);
         expect(ending.observed).toBe(true);
 
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHECK_IN').click();
+        const checkIn = getButton(pageRoot(harness), 'FASTING.REDESIGN.CHECK_IN');
+        expect(checkIn.disabled).toBe(true);
+        checkIn.click();
         redraw(harness);
-        const dialog = getDialog('fd-fasting-check-in-dialog');
-        const save = getButton(dialog, 'FASTING.CHECK_IN.SAVE');
-        expect(save.disabled).toBe(true);
-        expectCheckInFieldsDisabled(dialog, true);
-        save.click();
+        expect(document.querySelector('fd-fasting-check-in-dialog')).toBeNull();
         expect(api.updateCheckIn).not.toHaveBeenCalled();
 
         ending.error(new Error('End request unavailable'));
         redraw(harness);
-        expect(save.disabled).toBe(false);
+        expect(checkIn.disabled).toBe(false);
+        const dialog = openFastingCheckIn(harness);
+        expect(getButton(dialog, 'FASTING.CHECK_IN.SAVE').disabled).toBe(false);
         expectCheckInFieldsDisabled(dialog, false);
         expect(api.end).toHaveBeenCalledOnce();
     });
@@ -597,14 +602,14 @@ describe('Fasting check-in ownership after ending', () => {
         ending.next(ended);
         ending.complete();
         redraw(harness);
-        expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+        expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
 
         saving.next(checkIn);
         saving.complete();
         redraw(harness);
 
         const page = pageRoot(harness);
-        expect(page.textContent).toContain('FASTING.REDESIGN.READY');
+        expect(page.textContent).toContain('FASTING.START_FAST');
         expect(page.textContent).not.toContain('FASTING.END_FAST');
         expect(page.querySelector('button[aria-label="FASTING.REDESIGN.OPEN_SESSION_DETAILS"]')?.textContent).toContain(
             'FASTING.BADGE_ENDED_EARLY',
@@ -822,13 +827,13 @@ describe('Fasting actions with an older overview request pending', () => {
             expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
         );
         const extendedTarget = `${extended.plannedDurationHours} FASTING.HOURS`;
-        expect(page.querySelector('.fasting-redesign__protocol')?.textContent.trim()).toBe(extendedTarget);
+        expect(page.querySelector('.landscape .eyebrow')?.textContent.trim()).toContain(extendedTarget);
 
         olderOverview.next(makeOverview(checkedIn));
         olderOverview.complete();
         redraw(harness);
 
-        expect(page.querySelector('.fasting-redesign__protocol')?.textContent.trim()).toBe(extendedTarget);
+        expect(page.querySelector('.landscape .eyebrow')?.textContent.trim()).toContain(extendedTarget);
         expect(api.getOverviewStrict).toHaveBeenCalledOnce();
     });
 });
@@ -862,16 +867,16 @@ describe('Fasting check-in and extension response ordering', () => {
             { additionalHours: EXTEND_ONE_DAY_HOURS },
             expect.objectContaining({ id: session.id, durationRevision: session.durationRevision }),
         );
-        const protocol = pageRoot(harness).querySelector('.fasting-redesign__protocol');
+        const protocol = pageRoot(harness).querySelector('.landscape .eyebrow');
         const extendedTarget = `${extended.plannedDurationHours} FASTING.HOURS`;
-        expect(protocol?.textContent.trim()).toBe(extendedTarget);
+        expect(protocol?.textContent.trim()).toContain(extendedTarget);
 
         saving.next(checkedIn);
         saving.complete();
         redraw(harness);
 
         expect(refreshing.observed).toBe(true);
-        expect(protocol?.textContent.trim()).toBe(extendedTarget);
+        expect(protocol?.textContent.trim()).toContain(extendedTarget);
         expect(checkInNotesField(openFastingCheckIn(harness)).value).toBe(SAVED_NOTE);
     });
 });
@@ -989,8 +994,8 @@ describe('Rendered fasting actions during a session update', () => {
 
         expect(showError).toHaveBeenCalledExactlyOnceWith('FASTING.REQUEST_ERROR');
         expect(end.disabled).toBe(false);
-        expect(pageRoot(harness).textContent).toContain('FASTING.FASTING_WINDOW');
-        expect(pageRoot(harness).textContent).not.toContain('FASTING.REDESIGN.READY');
+        expect(pageRoot(harness).querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('FASTING.FASTING_WINDOW');
+        expect(pageRoot(harness).textContent).not.toContain('FASTING.START_FAST');
 
         const ended = { ...session, endedAtUtc: utcInstant(FIXTURE_TIME), status: 'Completed' } satisfies FastingSession;
         api.end.mockReturnValueOnce(of(ended));
@@ -1001,7 +1006,7 @@ describe('Rendered fasting actions during a session update', () => {
         redraw(harness);
 
         expect(api.end).toHaveBeenCalledTimes(2);
-        expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+        expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
     });
 });
 
@@ -1064,7 +1069,7 @@ describe('Visible fasting End controls during an overview refresh', () => {
         http.expectNone(request, 'the rendered Interrupt button must not stop a replacement cycle');
         expect(staleConfirmation).toBeNull();
         if (transition === 'completion') {
-            expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+            expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         } else {
             getButton(management ?? pageRoot(harness), 'FASTING.STOP_CYCLE').click();
             redraw(harness);
@@ -1121,7 +1126,7 @@ describe('Fasting end confirmation during an overview refresh', () => {
             redraw(harness);
             expect(api.end).toHaveBeenCalledOnce();
         } else {
-            expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+            expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         }
     });
 });
@@ -1191,7 +1196,7 @@ describe('Rendered fasting actions during an extended target change', () => {
 
         expect(manage.disabled).toBe(false);
         expect(interrupt.disabled).toBe(false);
-        expect(page.querySelector('.fasting-redesign__protocol')?.textContent.trim()).toBe(`${scenario.updatedHours} FASTING.HOURS`);
+        expect(page.querySelector('.landscape .eyebrow')?.textContent.trim()).toContain(`${scenario.updatedHours} FASTING.HOURS`);
     });
 });
 
@@ -1221,11 +1226,9 @@ describe('Rendered cyclic day timeline', () => {
 
         expect(timeline?.getAttribute('aria-label')).toBe(phase);
         expect(timeline?.getAttribute('aria-valuenow')).toBe('25');
-        expect(page.querySelector('.fasting-redesign__next-phase strong')?.textContent.trim()).toBe(next);
-        expect(page.querySelector<HTMLElement>('.fasting-redesign__target-notice')?.hidden).toBe(true);
-        if (occurrenceKind === 'EatDay') {
-            expect(page.querySelector('.fasting-redesign__stage')).toBeNull();
-        }
+        expect(page.querySelector('.fasting-redesign__next-phase')?.textContent).toContain(next);
+        expect(page.querySelector('.overtime')).toBeNull();
+        expect(page.querySelector('.caption')?.textContent).toContain(`${day}/${total}`);
     });
 });
 
@@ -1233,28 +1236,18 @@ describe('Rendered fasting setup locale', () => {
     it('keeps a custom target and updates its summary when the open setup changes language', async () => {
         const { harness, api } = await renderFastingAsync(null);
         const translate = TestBed.inject(TranslateService);
-        translate.setTranslation('en', { FASTING: { REDESIGN: { EXTENDED_SELECTION_SUMMARY: 'Fast for {{hours}} hours' } } });
-        translate.setTranslation('ru', { FASTING: { REDESIGN: { EXTENDED_SELECTION_SUMMARY: 'Голодание на {{hours}} часов' } } });
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
-        redraw(harness);
-        const dialog = getDialog('fd-fasting-protocol-dialog');
-        getButton(dialog, 'FASTING.MODE_EXTENDED').click();
-        redraw(harness);
-        getButton(dialog, 'FASTING.PROTOCOL_CUSTOM').click();
-        redraw(harness);
-        enterNumber(dialog, 'FASTING.CUSTOM_HOURS', CUSTOM_TARGET_HOURS, harness);
-
-        expect(dialog.querySelector('.fasting-controls__selection-summary')?.textContent).toContain(
-            `Fast for ${CUSTOM_TARGET_HOURS} hours`,
-        );
+        translate.setTranslation('en', { FASTING: { HOURS: 'h', WIZARD: { ONCE: 'One time' } } });
+        translate.setTranslation('ru', { FASTING: { HOURS: 'ч', WIZARD: { ONCE: 'Один раз' } } });
+        const dialog = openMode(harness, 'extended');
+        customHours(harness, dialog, CUSTOM_TARGET_HOURS);
+        expect(dialog.querySelector('h2')?.textContent).toBe('One time');
+        expect(dialog.querySelector('.dial__value')?.textContent.replaceAll(/\s+/gu, ' ').trim()).toBe(`${CUSTOM_TARGET_HOURS} h`);
         vi.spyOn(TestBed.inject(LocalizationService), 'getCurrentLanguage').mockReturnValue('ru');
         await firstValueFrom(translate.use('ru'));
         redraw(harness);
-
-        expect(dialog.querySelector('.fasting-controls__selection-summary')?.textContent).toContain(
-            `Голодание на ${CUSTOM_TARGET_HOURS} часов`,
-        );
-        expect(dialog.querySelector<HTMLInputElement>('input[type="number"]')?.value).toBe(String(CUSTOM_TARGET_HOURS));
+        expect(dialog.querySelector('h2')?.textContent).toBe('Один раз');
+        expect(dialog.querySelector('.dial__value')?.textContent.replaceAll(/\s+/gu, ' ').trim()).toBe(`${CUSTOM_TARGET_HOURS} ч`);
+        expect(wizardControl(dialog, '[data-preset="custom"]').getAttribute('aria-pressed')).toBe('true');
         expect(api.start).not.toHaveBeenCalled();
     });
 });
@@ -1338,7 +1331,7 @@ describe('Visible fasting target controls during an overview refresh', () => {
             redraw(harness);
         } else {
             expect(dialog.isConnected).toBe(false);
-            expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+            expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         }
         http.verify();
     });
@@ -1387,25 +1380,20 @@ describe('Rendered fasting target changes', () => {
         response.complete();
         redraw(harness);
         expect(document.querySelector('fd-fasting-session-management-dialog')).toBeNull();
-        expect(pageRoot(harness).textContent).toContain('FASTING.REDESIGN.READY');
+        expect(pageRoot(harness).textContent).toContain('FASTING.START_FAST');
         const historyRow = pageRoot(harness).querySelector('button[aria-label="FASTING.REDESIGN.OPEN_SESSION_DETAILS"]');
-        expect(historyRow?.textContent).toContain('FASTING.BADGE_COMPLETED');
+        expect(historyRow?.textContent).toContain('FASTING.PLAN.ON_PLAN');
     });
 
     it('sends the custom extended target selected through the actual setup controls', async () => {
         const { harness, api } = await renderFastingAsync(null);
         const starting = new Subject<FastingSession>();
         api.start.mockReturnValueOnce(starting);
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
-        redraw(harness);
-        const dialog = getDialog('fd-fasting-protocol-dialog');
-        getButton(dialog, 'FASTING.MODE_EXTENDED').click();
-        redraw(harness);
-        getButton(dialog, 'FASTING.PROTOCOL_CUSTOM').click();
-        redraw(harness);
-        enterNumber(dialog, 'FASTING.CUSTOM_HOURS', CUSTOM_TARGET_HOURS, harness);
-        getButton(dialog, 'FASTING.START_FAST').click();
-        redraw(harness);
+        const dialog = openMode(harness, 'extended');
+        customHours(harness, dialog, CUSTOM_TARGET_HOURS);
+        saveMode(harness, dialog);
+        expect(api.start).not.toHaveBeenCalled();
+        confirmPlanStart(harness);
 
         expect(api.start).toHaveBeenCalledExactlyOnceWith({ planType: 'Extended', protocol: 'Custom', durationHours: CUSTOM_TARGET_HOURS });
         const active = makeSession({
@@ -1499,20 +1487,12 @@ describe('Routed fasting cycle setup', () => {
         const { harness, api } = await renderFastingAsync(null);
         const starting = new Subject<FastingSession>();
         api.start.mockReturnValueOnce(starting);
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
-        redraw(harness);
-        const dialog = getDialog('fd-fasting-protocol-dialog');
-        getButton(dialog, 'FASTING.MODE_CYCLIC').click();
-        redraw(harness);
-        getButton(dialog, 'FASTING.CUSTOM_CYCLE').click();
-        redraw(harness);
-        enterNumber(dialog, 'FASTING.CYCLIC_FAST_DAYS_SHORT', CYCLIC_FAST_DAYS, harness);
-        enterNumber(dialog, 'FASTING.CYCLIC_EAT_DAYS_SHORT', CYCLIC_EAT_DAYS, harness);
-        getButton(dialog, 'FASTING.PROTOCOL_CUSTOM_INTERMITTENT').click();
-        redraw(harness);
-        enterNumber(dialog, 'FASTING.FAST_HOURS_SHORT', CYCLIC_EAT_DAY_FAST_HOURS, harness);
-        getButton(dialog, 'FASTING.START_FAST').click();
-        redraw(harness);
+        const dialog = openMode(harness, 'cyclic');
+        adjustPlan(harness, dialog, 'fastDays', CYCLIC_FAST_DAYS - DEFAULT_FASTING_PLAN.fastDays);
+        adjustPlan(harness, dialog, 'eatDays', CYCLIC_EAT_DAYS - DEFAULT_FASTING_PLAN.eatDays);
+        adjustPlan(harness, dialog, 'eatWindowHours', CYCLIC_EAT_DAY_WINDOW_HOURS - DEFAULT_FASTING_PLAN.eatWindowHours);
+        saveMode(harness, dialog);
+        confirmPlanStart(harness);
 
         expect(api.start).toHaveBeenCalledOnce();
         const [intent] = requiredItem(api.start.mock.calls, 0);
@@ -1525,33 +1505,31 @@ describe('Routed fasting cycle setup', () => {
         expect(intent.eatDayWindow.eatingWindowHours).toBe(CYCLIC_EAT_DAY_WINDOW_HOURS);
     });
 
-    it('selects the mode defaults and starts the chosen fixed cycle with a different eating-day protocol', async () => {
+    it('keeps edits when switching modes and confirms the eating-day window before starting', async () => {
         const { harness, api } = await renderFastingAsync(null);
         api.start.mockReturnValueOnce(new Subject<FastingSession>());
-        const dialog = openIdleProtocolSettings(harness);
-        expect(getButton(dialog, 'FASTING.PROTOCOL_16_8').getAttribute('aria-checked')).toBe('true');
-
-        getButton(dialog, 'FASTING.MODE_EXTENDED').click();
+        const dialog = openMode(harness, 'intermittent');
+        expect(wizardControl(dialog, '[data-preset="16"]').getAttribute('aria-pressed')).toBe('true');
+        wizardControl(dialog, '[data-preset="18"]').click();
         redraw(harness);
-        expect(getButton(dialog, 'FASTING.PROTOCOL_24_0').getAttribute('aria-checked')).toBe('true');
-
-        getButton(dialog, 'FASTING.MODE_INTERMITTENT').click();
-        redraw(harness);
-        expect(getButton(dialog, 'FASTING.PROTOCOL_16_8').getAttribute('aria-checked')).toBe('true');
-
-        getButton(dialog, 'FASTING.MODE_CYCLIC').click();
-        redraw(harness);
-        const preset = getButton(dialog, '2:1');
-        const eatingDay = getButton(dialog, 'FASTING.PROTOCOL_18_6');
-        preset.click();
-        redraw(harness);
-        eatingDay.click();
-        redraw(harness);
-        expect(preset.getAttribute('aria-checked')).toBe('true');
-        expect(eatingDay.getAttribute('aria-checked')).toBe('true');
+        switchMode(harness, dialog, 'extended');
+        expect(wizardControl(dialog, '[data-preset="24"]').getAttribute('aria-pressed')).toBe('true');
+        switchMode(harness, dialog, 'intermittent');
+        expect(wizardControl(dialog, '[data-preset="18"]').getAttribute('aria-pressed')).toBe('true');
+        switchMode(harness, dialog, 'cyclic');
+        adjustPlan(harness, dialog, 'fastDays', 1);
+        adjustPlan(harness, dialog, 'eatDays', -1);
+        const windowHours = 6;
+        adjustPlan(harness, dialog, 'eatWindowHours', windowHours - DEFAULT_FASTING_PLAN.eatWindowHours);
+        saveMode(harness, dialog);
         expect(api.start).not.toHaveBeenCalled();
-
-        getButton(dialog, 'FASTING.START_FAST').click();
+        getButton(pageRoot(harness), 'FASTING.START_FAST').click();
+        redraw(harness);
+        const confirm = getDialog('fd-fasting-safety-dialog');
+        getButton(confirm, 'FASTING.CANCEL_ACTION').click();
+        redraw(harness);
+        expect(api.start).not.toHaveBeenCalled();
+        confirmPlanStart(harness);
         expect(api.start).toHaveBeenCalledOnce();
         const [intent] = requiredItem(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
@@ -1572,61 +1550,53 @@ describe('Routed fasting cycle setup', () => {
 });
 
 describe('Routed idle fasting selection', () => {
-    it('shows the chosen cyclic preset before the session is started', async () => {
+    it('shows the saved cycle and discards changes when the wizard is dismissed', async () => {
         const { harness, api } = await renderFastingAsync(null);
-        const dialog = openIdleProtocolSettings(harness);
-        getButton(dialog, 'FASTING.MODE_CYCLIC').click();
+        const dialog = openMode(harness, 'cyclic');
+        adjustPlan(harness, dialog, 'fastDays', 1);
+        adjustPlan(harness, dialog, 'eatDays', -1);
+        saveMode(harness, dialog);
+        const title = pageRoot(harness).querySelector('.landscape h2')?.textContent;
+        expect(title).toContain('2 FASTING.DAY_UNIT_OTHER + 1 FASTING.DAY_UNIT_ONE');
+        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
         redraw(harness);
-        const preset = getButton(dialog, '2:1');
-        preset.click();
+        const edit = getDialog('fd-fasting-protocol-dialog');
+        expect(edit.querySelector('[aria-current="true"]')?.getAttribute('data-mode')).toBe('cyclic');
+        chooseMode(harness, edit, 'extended');
+        customHours(harness, edit, CUSTOM_TARGET_HOURS);
+        getButton(edit, 'COMMON.CANCEL').click();
         redraw(harness);
-        expect(preset.getAttribute('aria-checked')).toBe('true');
-
-        expect(closeIdleProtocolSettings(harness, dialog)).toBe('2:1');
+        expect(pageRoot(harness).querySelector('.landscape h2')?.textContent).toBe(title);
         expect(api.start).not.toHaveBeenCalled();
     });
 
     it('shows a short custom extended fast in hours before the session is started', async () => {
         const duration = 8;
         const { harness, api } = await renderFastingAsync(null);
-        const dialog = openIdleProtocolSettings(harness);
-        getButton(dialog, 'FASTING.MODE_EXTENDED').click();
-        redraw(harness);
-        getButton(dialog, 'FASTING.PROTOCOL_CUSTOM').click();
-        redraw(harness);
-        enterNumber(dialog, 'FASTING.CUSTOM_HOURS', duration, harness);
-
-        expect(closeIdleProtocolSettings(harness, dialog)).toBe(`${duration} FASTING.HOURS`);
+        const dialog = openMode(harness, 'extended');
+        customHours(harness, dialog, duration);
+        saveMode(harness, dialog);
+        expect(pageRoot(harness).querySelector('.landscape h2')?.textContent).toContain(`${duration} FASTING.HOURS`);
         expect(api.start).not.toHaveBeenCalled();
     });
 
-    it('shows one hour after clearing the custom extended target and submits that value', async () => {
+    it('stops at the one-hour minimum and submits that value after confirmation', async () => {
         TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
         const { harness, api } = await renderFastingAsync(null);
         const transport = TestBed.runInInjectionContext(() => new FastingService());
         const http = TestBed.inject(HttpTestingController);
         api.start.mockImplementationOnce(intent => transport.start(intent));
 
-        const dialog = openIdleProtocolSettings(harness);
-        getButton(dialog, 'FASTING.MODE_EXTENDED').click();
+        const dialog = openMode(harness, 'extended');
+        customHours(harness, dialog, 1);
+        const decrease = wizardControl(dialog, '[data-decrease="extendedHours"]');
+        expect(decrease.disabled).toBe(true);
+        decrease.click();
         redraw(harness);
-        getButton(dialog, 'FASTING.PROTOCOL_CUSTOM').click();
-        redraw(harness);
-        enterNumber(dialog, 'FASTING.CUSTOM_HOURS', CUSTOM_TARGET_HOURS, harness);
-        const durationInput = dialog.querySelector('input[type="number"]');
-        if (!(durationInput instanceof HTMLInputElement)) {
-            throw new Error('Expected the custom extended target field');
-        }
-        durationInput.value = '';
-        durationInput.dispatchEvent(new Event('input', { bubbles: true }));
-        redraw(harness);
-
-        expect(durationInput.value).toBe('1');
-        expect(closeIdleProtocolSettings(harness, dialog)).toBe('1 FASTING.HOURS');
+        saveMode(harness, dialog);
+        expect(pageRoot(harness).querySelector('.landscape h2')?.textContent).toContain('1 FASTING.HOURS');
         expect(api.start).not.toHaveBeenCalled();
-
-        getButton(openIdleProtocolSettings(harness), 'FASTING.START_FAST').click();
-        redraw(harness);
+        confirmPlanStart(harness);
         const start = http.expectOne({ method: 'POST', url: `${environment.apiUrls.fasting}/start` });
         expect(start.request.body).toEqual({ planType: 'Extended', protocol: 'Custom', plannedDurationHours: 1 });
         const active = makeSession({ planType: 'Extended', protocol: 'Custom', initialPlannedDurationHours: 1, plannedDurationHours: 1 });
@@ -1640,25 +1610,64 @@ describe('Routed idle fasting selection', () => {
     });
 });
 
-function openIdleProtocolSettings(harness: RouterTestingHarness): HTMLElement {
-    getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
+function wizardControl(dialog: HTMLElement, selector: string): HTMLButtonElement {
+    const button = dialog.querySelector(`${selector} button`);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new TypeError(`Expected wizard control ${selector}`);
+    }
+    return button;
+}
+
+function chooseMode(harness: RouterTestingHarness, root: HTMLElement, mode: FastingMode): void {
+    const card = root.querySelector(`button[data-mode="${mode}"]`);
+    if (!(card instanceof HTMLButtonElement)) {
+        throw new TypeError(`Expected a choice for ${mode}`);
+    }
+    card.click();
     redraw(harness);
+}
+
+function openMode(harness: RouterTestingHarness, mode: FastingMode): HTMLElement {
+    chooseMode(harness, pageRoot(harness), mode);
     return getDialog('fd-fasting-protocol-dialog');
 }
 
-function closeIdleProtocolSettings(harness: RouterTestingHarness, dialog: HTMLElement): string {
-    const close = dialog.querySelector<HTMLButtonElement>('button[aria-label="COMMON.CLOSE"]');
-    if (close === null) {
-        throw new Error('Expected the close button');
+function switchMode(harness: RouterTestingHarness, dialog: HTMLElement, mode: FastingMode): void {
+    getButton(dialog, 'FASTING.WIZARD.BACK').click();
+    redraw(harness);
+    chooseMode(harness, dialog, mode);
+}
+
+function adjustPlan(
+    harness: RouterTestingHarness,
+    dialog: HTMLElement,
+    field: Exclude<keyof FastingPlanSelection, 'mode'>,
+    delta: number,
+): void {
+    const button = wizardControl(dialog, `[data-${delta > 0 ? 'increase' : 'decrease'}="${field}"]`);
+    for (let i = 0; i < Math.abs(delta); i++) {
+        button.click();
+        redraw(harness);
     }
-    close.click();
+}
+
+function customHours(harness: RouterTestingHarness, dialog: HTMLElement, hours: number): void {
+    wizardControl(dialog, '[data-preset="custom"]').click();
+    redraw(harness);
+    adjustPlan(harness, dialog, 'extendedHours', hours - DEFAULT_FASTING_PLAN.extendedHours);
+}
+
+function saveMode(harness: RouterTestingHarness, dialog: HTMLElement): void {
+    getButton(dialog, 'FASTING.WIZARD.SAVE').click();
     redraw(harness);
     expect(document.querySelector('fd-fasting-protocol-dialog')).toBeNull();
-    const preview = pageRoot(harness).querySelector('.fasting-redesign__time');
-    if (preview === null) {
-        throw new Error('Expected the idle fasting plan summary');
-    }
-    return preview.textContent.trim();
+}
+
+function confirmPlanStart(harness: RouterTestingHarness): void {
+    getButton(pageRoot(harness), 'FASTING.START_FAST').click();
+    redraw(harness);
+    getButton(getDialog('fd-fasting-safety-dialog'), 'FASTING.START_FAST').click();
+    redraw(harness);
 }
 
 describe('Routed fasting history', () => {
@@ -1693,9 +1702,8 @@ describe('Routed fasting history', () => {
         api.getHistory
             .mockReturnValueOnce(pending)
             .mockReturnValueOnce(of({ ...overview.history, data: [legacy], page: FINAL_HISTORY_PAGE }));
-        const viewHistory = pageRoot(harness).querySelector<HTMLButtonElement>('.fasting-redesign__history-action button');
-        expect(viewHistory?.textContent).toContain('FASTING.REDESIGN.VIEW_HISTORY');
-        viewHistory?.click();
+        const viewHistory = getButton(pageRoot(harness), 'FASTING.REDESIGN.VIEW_HISTORY');
+        viewHistory.click();
         redraw(harness);
         const history = getDialog('fd-fasting-history-dialog');
         expect(history.querySelectorAll('.fasting-history-dialog__row')).toHaveLength(1);
@@ -1704,8 +1712,6 @@ describe('Routed fasting history', () => {
         redraw(harness);
         expect(getButton(history, 'FASTING.LOAD_MORE_HISTORY').disabled).toBe(true);
         expect(api.getHistory).toHaveBeenCalledExactlyOnceWith({
-            from: '2026-04-01T00:00:00.000Z',
-            to: '2026-06-30T23:59:59.999Z',
             page: FINAL_HISTORY_PAGE,
             limit: overview.history.limit,
         });
@@ -1745,7 +1751,9 @@ describe('Routed cyclic management confirmations', () => {
             protocol: 'Cyclic',
             occurrenceKind: 'EatDay',
             cyclicFastDays: CYCLIC_FAST_DAYS,
-            cyclicEatDays: CYCLIC_EAT_DAYS,
+            cyclicEatDays: 2,
+            cyclicPhaseDayNumber: 1,
+            cyclicPhaseDayTotal: 2,
             cyclicEatDayFastHours: CYCLIC_EAT_DAY_FAST_HOURS,
             cyclicEatDayEatingWindowHours: CYCLIC_EAT_DAY_WINDOW_HOURS,
         });
@@ -1874,16 +1882,11 @@ describe('Routed fasting development controls', () => {
         expect(setup.read()).toEqual(baseline);
         setup.fillDraft({ mode: 'extended', fastHours: CUSTOM_TARGET_HOURS });
         redraw(harness);
-        expectSelectedFastingSetup(dialog, 'FASTING.MODE_EXTENDED', 'FASTING.PROTOCOL_CUSTOM', CUSTOM_TARGET_HOURS);
+        expectSelectedFastingSetup(dialog, 'FASTING.WIZARD.ONCE', CUSTOM_TARGET_HOURS);
 
         setup.fillDraft({ mode: 'intermittent', fastHours: RESTORED_INTERMITTENT_HOURS });
         redraw(harness);
-        expectSelectedFastingSetup(
-            dialog,
-            'FASTING.MODE_INTERMITTENT',
-            'FASTING.PROTOCOL_CUSTOM_INTERMITTENT',
-            RESTORED_INTERMITTENT_HOURS,
-        );
+        expectSelectedFastingSetup(dialog, 'FASTING.WIZARD.DAILY', RESTORED_INTERMITTENT_HOURS);
         expect(setup.isDirty?.()).toBe(true);
 
         setup.clearDraft();
@@ -1896,10 +1899,10 @@ describe('Routed fasting development controls', () => {
         expect(developmentScreens.has('fasting-setup')).toBe(false);
     });
 
-    it('opens editable Custom controls for a developer cyclic draft outside the displayed presets', async () => {
+    it('opens editable controls for a developer cyclic draft outside the standard durations', async () => {
         const { harness, api, developmentScreens } = await renderFastingAsync(null);
         api.start.mockReturnValueOnce(new Subject<FastingSession>());
-        const dialog = openIdleProtocolSettings(harness);
+        const dialog = openMode(harness, 'cyclic');
         const setup = developmentScreens.get('fasting-setup');
         if (setup?.fillDraft === undefined) {
             throw new Error('Expected the fasting setup to expose draft editing');
@@ -1908,17 +1911,18 @@ describe('Routed fasting development controls', () => {
         const fastHours = CYCLIC_EAT_DAY_FAST_HOURS;
         setup.fillDraft({ mode: 'cyclic', fastDays: CYCLIC_FAST_DAYS, eatDays: CYCLIC_EAT_DAYS, fastHours });
         redraw(harness);
-        expect(getButton(dialog, '2:1').getAttribute('aria-checked')).toBe('true');
+        expect(dialog.querySelector('.dial__value')?.textContent).toContain('3');
 
         const customDays = { fastDays: 4, eatDays: 5 };
         const editedFastDays = 6;
         setup.fillDraft({ mode: 'cyclic', ...customDays, fastHours });
         redraw(harness);
-        expect(getButton(dialog, 'FASTING.CUSTOM_CYCLE').getAttribute('aria-checked')).toBe('true');
-        enterNumber(dialog, 'FASTING.CYCLIC_FAST_DAYS_SHORT', editedFastDays, harness);
+        expect(dialog.querySelector('.dial__value')?.textContent).toContain('9');
+        adjustPlan(harness, dialog, 'fastDays', editedFastDays - customDays.fastDays);
         expect(api.start).not.toHaveBeenCalled();
 
-        getButton(dialog, 'FASTING.START_FAST').click();
+        saveMode(harness, dialog);
+        confirmPlanStart(harness);
         expect(api.start).toHaveBeenCalledOnce();
         const [intent] = requiredItem(api.start.mock.calls, 0);
         if (intent.planType !== 'Cyclic') {
@@ -1931,10 +1935,10 @@ describe('Routed fasting development controls', () => {
     });
 });
 
-function expectSelectedFastingSetup(dialog: HTMLElement, mode: string, protocol: string, hours: number): void {
-    expect(getButton(dialog, mode).getAttribute('aria-checked')).toBe('true');
-    expect(getButton(dialog, protocol).getAttribute('aria-checked')).toBe('true');
-    expect(dialog.querySelector<HTMLInputElement>('input')?.value).toBe(String(hours));
+function expectSelectedFastingSetup(dialog: HTMLElement, mode: string, hours: number): void {
+    expect(dialog.querySelector('h2')?.textContent).toBe(mode);
+    expect(wizardControl(dialog, '[data-preset="custom"]').getAttribute('aria-pressed')).toBe('true');
+    expect(dialog.querySelector('.wizard__stepper')?.textContent).toContain(String(hours));
 }
 
 const FASTING_HISTORY_DIALOG = 'fd-fasting-history-dialog';
@@ -1942,11 +1946,7 @@ const FASTING_DETAILS_DIALOG = 'fd-fasting-session-details-dialog';
 const FASTING_HISTORY_ROW = '.fasting-history-dialog__row';
 
 function openFastingHistory(harness: RouterTestingHarness): HTMLElement {
-    const action = pageRoot(harness).querySelector<HTMLButtonElement>('.fasting-redesign__history-action button');
-    if (action === null) {
-        throw new Error('Expected the fasting history action');
-    }
-    action.click();
+    getButton(pageRoot(harness), 'FASTING.REDESIGN.VIEW_HISTORY').click();
     redraw(harness);
     return getDialog(FASTING_HISTORY_DIALOG);
 }
@@ -2150,17 +2150,25 @@ describe('Fasting history dialogs when leaving the route', () => {
 });
 
 describe('Fasting operation dialogs when leaving the route', () => {
-    it('dismisses protocol setup and cancels its pending request when leaving the route', async () => {
+    it('dismisses an open wizard without applying changes when leaving the route', async () => {
+        const { harness, api } = await renderFastingAsync(null);
+        const dialog = openMode(harness, 'extended');
+        customHours(harness, dialog, CUSTOM_TARGET_HOURS);
+        await harness.navigateByUrl('/another-page', AnotherPageComponent);
+        expect(document.querySelector('fd-fasting-protocol-dialog')).toBeNull();
+        expect(api.start).not.toHaveBeenCalled();
+    });
+
+    it('cancels a pending start request when leaving the route', async () => {
         const { harness, api, showSuccess } = await renderFastingAsync(null);
         const starting = new Subject<FastingSession>();
         api.start.mockReturnValueOnce(starting);
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
-        redraw(harness);
-        const dialog = getDialog('fd-fasting-protocol-dialog');
-        getButton(dialog, 'FASTING.START_FAST').click();
+        saveMode(harness, openMode(harness, 'intermittent'));
+        showSuccess.mockClear();
+        getButton(pageRoot(harness), 'FASTING.START_FAST').click();
         redraw(harness);
         expect(starting.observed).toBe(true);
-        expect(getButton(dialog, 'FASTING.START_FAST').disabled).toBe(true);
+        expect(getButton(pageRoot(harness), 'FASTING.START_FAST').disabled).toBe(true);
 
         await harness.navigateByUrl('/another-page', AnotherPageComponent);
         expect(pageRoot(harness).querySelector('h1')?.textContent).toBe('Another page');
@@ -2171,9 +2179,8 @@ describe('Fasting operation dialogs when leaving the route', () => {
         starting.complete();
         expect(showSuccess).not.toHaveBeenCalled();
         await harness.navigateByUrl('/fasting');
-        getButton(pageRoot(harness), 'FASTING.REDESIGN.CHANGE_PROTOCOL').click();
-        redraw(harness);
-        expect(getButton(getDialog('fd-fasting-protocol-dialog'), 'FASTING.START_FAST').disabled).toBe(false);
+        saveMode(harness, openMode(harness, 'intermittent'));
+        expect(getButton(pageRoot(harness), 'FASTING.START_FAST').disabled).toBe(false);
     });
 
     it('dismisses active management and cancels its pending duration request when leaving the route', async () => {
@@ -2317,7 +2324,7 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
         'keeps $method attached to the rendered day before confirmation',
         async ({ method, endpoint, oldAction, freshAction, freshMessage }) => {
             TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-            const day = makeCyclicEatingDay();
+            const day = { ...makeCyclicEatingDay(), cyclicEatDays: 2, cyclicPhaseDayTotal: 2 };
             const replacement = {
                 ...day,
                 id: REPLACEMENT_SESSION_ID,
@@ -2325,7 +2332,7 @@ describe('Rendered cyclic day actions during an overview refresh', () => {
                 startedAtUtc: utcInstant(FIXTURE_TIME),
                 initialPlannedDurationHours: EXTEND_ONE_DAY_HOURS,
                 plannedDurationHours: EXTEND_ONE_DAY_HOURS,
-                cyclicPhaseDayNumber: CYCLIC_FAST_DAYS,
+                cyclicPhaseDayNumber: 1,
                 cyclicPhaseDayTotal: CYCLIC_FAST_DAYS,
             } satisfies FastingSession;
             const { harness, api } = await renderFastingAsync(day);

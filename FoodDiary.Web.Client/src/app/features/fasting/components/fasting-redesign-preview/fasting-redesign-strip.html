@@ -1,0 +1,50 @@
+@let active = session();@let mode = planMode();
+<div class="strip">
+    @if (active) {
+        <div class="labels">
+            <strong
+                >{{ 'FASTING.REDESIGN.ELAPSED' | translate }} {{ elapsedParts().hours }} {{ 'FASTING.HOURS' | translate }}
+                {{ elapsedParts().minutes }} {{ 'FASTING.MINUTES' | translate }}</strong
+            >
+            <span>{{ 'FASTING.PLAN.TARGET' | translate: { hours: active.plannedDurationHours } }}</span>
+        </div>
+        <div
+            class="fasting-redesign__timeline"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [class.eating]="eating()"
+            [attr.aria-label]="phaseLabelKey() | translate"
+            [attr.aria-valuenow]="progress()"
+        >
+            <div class="elapsed" [style.width.%]="progress()"></div>
+        </div>
+        <div class="labels dates">
+            <span>{{ startText() }}</span><span>{{ targetText() }}</span>
+        </div>
+    } @else if (schedule(); as bar) {
+        <div class="labels">
+            <span class="fast-dot">{{ bar.left }} {{ 'FASTING.PLAN.FAST' | translate }}</span>
+            @if (mode !== 'extended') {
+                <span class="food-dot">{{ bar.right }} {{ 'FASTING.PLAN.FOOD' | translate }}</span>
+            }
+        </div>
+        <div class="fasting-redesign__timeline" [class.window]="mode !== 'extended'">
+            <div class="fast" [style.width.%]="bar.ratio"></div>
+        </div>
+        <div class="labels dates">
+            <button
+                type="button"
+                [attr.aria-label]="`${('FASTING.PLAN.CHANGE_TIME' | translate)} ${startText()}`"
+                [disabled]="isStarting()"
+                (click)="editStartRequested.emit()"
+            >
+                {{ startText() }}<fd-ui-icon name="edit" size="sm" />
+            </button>
+            @if (bar.middle) {
+                <span class="mid" [style.left.%]="bar.ratio">{{ bar.middle }}</span>
+            }
+            <span>{{ bar.end }}</span>
+        </div>
+    }
+</div>

@@ -22,7 +22,9 @@ public sealed class FastingHttpMappingsTests {
     [Fact]
     public void StartFastingRequest_ToCommand_MapsAllFields() {
         var userId = Guid.NewGuid();
-        var request = new StartFastingHttpRequest("Fast16Eat8", "Intermittent", 16, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, "Feeling good");
+        var started = new DateTime(2026, 4, 5, 22, 30, 0, DateTimeKind.Utc);
+        var request = new StartFastingHttpRequest("Fast16Eat8", "Intermittent", 16, CyclicFastDays: null, CyclicEatDays: null,
+            CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, "Feeling good", started);
 
         StartFastingCommand command = request.ToCommand(userId);
 
@@ -31,6 +33,7 @@ public sealed class FastingHttpMappingsTests {
             () => Assert.Equal("Fast16Eat8", command.Protocol),
             () => Assert.Equal("Intermittent", command.PlanType),
             () => Assert.Equal(16, command.PlannedDurationHours),
+            () => Assert.Equal(started, command.StartedAtUtc),
             () => Assert.Equal("Feeling good", command.Notes));
     }
 
@@ -42,6 +45,7 @@ public sealed class FastingHttpMappingsTests {
         StartFastingCommand command = request.ToCommand(userId);
 
         Assert.Null(command.PlannedDurationHours);
+        Assert.Null(command.StartedAtUtc);
         Assert.Null(command.Notes);
     }
 
@@ -258,7 +262,7 @@ public sealed class FastingHttpMappingsTests {
                 1,
                 10,
                 0,
-                0));
+                0)) { Week = [new FastingDayModel(new DateOnly(2026, 4, 6), 14.5, 2, 1, 2)] };
 
         FastingOverviewHttpResponse response = model.ToHttpResponse();
 
@@ -270,5 +274,6 @@ public sealed class FastingHttpMappingsTests {
         Assert.Single(response.Insights.Alerts);
         Assert.Single(response.Insights.Insights);
         Assert.Equal(1, response.History.Page);
+        Assert.Equal(new FastingDayHttpResponse(new DateOnly(2026, 4, 6), 14.5, 2, 1, 2), Assert.Single(response.Week));
     }
 }

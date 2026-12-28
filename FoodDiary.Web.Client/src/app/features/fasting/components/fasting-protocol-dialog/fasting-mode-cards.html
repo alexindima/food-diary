@@ -1,0 +1,33 @@
+@for (choice of choices(); track choice.mode) {
+    <!-- Each choice is a single illustrated target with a title, explanation and example schedule. -->
+    <button
+        class="mode-card"
+        type="button"
+        [attr.data-mode]="choice.mode"
+        [attr.aria-current]="choice.selected || null"
+        (click)="chosen.emit(choice.mode)"
+    >
+        <span class="mode-card__art">
+            <fd-fasting-mode-art [mode]="choice.mode" />
+        </span>
+        <span class="mode-card__body fd-stack fd-gap-xs">
+            <strong class="fd-ui-card-title">{{ choice.title | translate }}</strong>
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{ choice.hint | translate }}</span>
+            <span class="mode-card__sample fd-row fd-align-center fd-gap-xxs fd-ui-body-sm">
+                @for (part of choice.example; track $index) {
+                    @if (!$first) {
+                        <span>+</span>
+                    }
+                    <span>{{ part.value }} {{ part.unit | translate }}</span>
+                }
+                <fd-ui-icon name="arrow_forward" size="sm" aria-hidden="true" />
+            </span>
+        </span>
+        @if (choice.selected) {
+            <span class="mode-card__selected fd-row fd-align-center fd-gap-xxs fd-ui-caption">
+                <fd-ui-icon name="check" size="sm" aria-hidden="true" />
+                {{ 'FASTING.WIZARD.CURRENT' | translate }}
+            </span>
+        }
+    </button>
+}

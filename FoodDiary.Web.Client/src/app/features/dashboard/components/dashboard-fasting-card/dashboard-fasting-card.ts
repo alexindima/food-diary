@@ -16,14 +16,15 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiIconComponent } from 'fd-ui-kit';
 
+import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
-import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
+import { fastingDayDistance, fastingMinute } from '../../../../shared/lib/fasting-time';
+import { buildFastingCycle, buildFastingTimeline } from '../../../../shared/lib/fasting-timeline';
 import { formatFastingDuration } from '../../../../shared/lib/fasting-timer-card-state';
 import { PERCENT_MULTIPLIER } from '../../../../shared/lib/nutrition.constants';
 import { HOURS_PER_DAY, MINUTES_PER_HOUR, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
-import { buildDashboardFastingCycle, buildDashboardFastingTimeline, buildFastingScale } from './dashboard-fasting-timeline';
-import { FastingPanoramaComponent } from './fasting-panorama/fasting-panorama';
+import { buildFastingScale, fastingStampFormatter } from './dashboard-fasting-timeline';
 import { FastingPlanComponent } from './fasting-plan';
 import { FastingQuickCheckComponent } from './fasting-quick-check/fasting-quick-check';
 
@@ -32,14 +33,7 @@ const SECONDS_SUFFIX = -3;
 
 @Component({
     selector: 'fd-dashboard-fasting-card',
-    imports: [
-        TranslatePipe,
-        UserDateTimePipe,
-        FdUiIconComponent,
-        FastingPanoramaComponent,
-        FastingPlanComponent,
-        FastingQuickCheckComponent,
-    ],
+    imports: [TranslatePipe, FdUiIconComponent, FastingPanoramaComponent, FastingPlanComponent, FastingQuickCheckComponent],
     templateUrl: './dashboard-fasting-card.html',
     styleUrl: './dashboard-fasting-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +42,7 @@ export class DashboardFastingCardComponent {
     private readonly injector = inject(Injector);
     private readonly translate = inject(TranslateService);
 
+    public readonly timeZone = input<string>();
     public readonly session = input.required<FastingSession | null>();
     public readonly navigate = output();
     public readonly refresh = output();
@@ -65,15 +60,16 @@ export class DashboardFastingCardComponent {
         this.sessionId();
         return false;
     });
-    protected readonly minuteOfDay = computed(() => this.now().getHours() * MINUTES_PER_HOUR + this.now().getMinutes());
+    private readonly currentMinute = computed(() => Math.floor(this.now().getTime() / MS_PER_MINUTE));
+    protected readonly minuteOfDay = computed(() => fastingMinute(new Date(this.currentMinute() * MS_PER_MINUTE), this.timeZone()));
     protected readonly timeline = computed(() => {
         const session = this.session();
         const start = session !== null ? Date.parse(session.startedAtUtc) : Number.NaN;
         const end = session === null || session.endedAtUtc === null ? this.now().getTime() : Date.parse(session.endedAtUtc);
         const elapsed = Number.isFinite(end - start) ? Math.max(0, end - start) : 0;
-        return buildDashboardFastingTimeline(session, elapsed);
+        return buildFastingTimeline(session, elapsed);
     });
-    private readonly cycleDays = computed(() => buildDashboardFastingCycle(this.session()));
+    private readonly cycleDays = computed(() => buildFastingCycle(this.session()));
     protected readonly protocol = computed(() => {
         this.language();
         const session = this.session();
@@ -81,8 +77,8 @@ export class DashboardFastingCardComponent {
         if (session === null) {
             return '';
         }
-        if (axis.intermittent) {
-            return `${axis.fastHours}:${HOURS_PER_DAY - axis.fastHours}`;
+        if (axis.intermittent && axis.durationHours < HOURS_PER_DAY && !axis.eating) {
+            return `${axis.durationHours}:${HOURS_PER_DAY - axis.durationHours}`;
         }
         const days = this.cycleDays();
         if (days.length === 0) {
@@ -95,6 +91,7 @@ export class DashboardFastingCardComponent {
     });
     protected readonly phaseIcon = computed(() => (this.timeline().eating ? 'restaurant' : 'bedtime'));
     protected readonly over = computed(() => this.timeline().remainingMs < 0);
+    protected readonly showFastingLink = computed(() => this.over() && !this.showElapsed() && this.session()?.endedAtUtc === null);
     protected readonly timerLabel = computed(() => {
         if (this.showElapsed()) {
             return 'DASHBOARD.FASTING_CARD.ELAPSED';
@@ -103,9 +100,6 @@ export class DashboardFastingCardComponent {
             return 'DASHBOARD.FASTING_CARD.OVER';
         }
         const axis = this.timeline();
-        if (axis.intermittent) {
-            return axis.eating ? 'FASTING.NEXT_FAST' : 'DASHBOARD.FASTING_CARD.UNTIL_EATING';
-        }
         if (axis.eating) {
             return 'DASHBOARD.FASTING_CARD.UNTIL_WINDOW_END';
         }
@@ -139,34 +133,23 @@ export class DashboardFastingCardComponent {
         const prefix = !this.showElapsed() && this.over() ? '+' : '';
         return { main: prefix + value.slice(0, SECONDS_SUFFIX), seconds: value.slice(SECONDS_SUFFIX) };
     });
+    private readonly stamp = computed(() => fastingStampFormatter(this.language(), this.timeZone()));
+    protected readonly startStamp = computed(() => this.stamp()(this.timeline().start));
+    protected readonly endStamp = computed(() => this.stamp()(this.timeline().end));
     protected readonly mark = computed(() => {
-        this.language();
         const axis = this.timeline();
         const date = this.showElapsed() ? axis.start : axis.end;
         if (date === null) {
             return '—';
         }
-        const today = this.now();
-        const tomorrow = new Date(today);
-        tomorrow.setDate(today.getDate() + 1);
-        const yesterday = new Date(today);
-        yesterday.setDate(today.getDate() - 1);
-        const key = [today, tomorrow, yesterday].findIndex(day => day.toDateString() === date.toDateString());
-        const label = ['TODAY', 'TOMORROW', 'YESTERDAY'][key] ?? 'DATE_AT';
-        return this.translate.instant(`DASHBOARD.FASTING_CARD.${label}`, {
-            time: this.timeFormat().format(date),
-            date: this.dateFormat().format(date),
-        });
+        const distance = fastingDayDistance(date, this.now(), this.timeZone());
+        const label = distance === 0 ? 'TODAY' : distance === 1 ? 'TOMORROW' : distance === -1 ? 'YESTERDAY' : 'DATE_AT';
+        const stamp = this.showElapsed() ? this.startStamp() : this.endStamp();
+        return this.translate.instant(`DASHBOARD.FASTING_CARD.${label}`, { time: stamp.time, date: stamp.day });
     });
-    private readonly timeFormat = computed(
-        () => new Intl.DateTimeFormat(this.language(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
-    );
-    private readonly dateFormat = computed(() => new Intl.DateTimeFormat(this.language(), { day: 'numeric', month: 'short' }));
     protected readonly checkInTime = computed(() => {
         const value = this.session()?.checkInAtUtc;
-        return value !== undefined && value !== null && Number.isFinite(Date.parse(value))
-            ? this.timeFormat().format(new Date(value))
-            : null;
+        return value !== undefined && value !== null && Number.isFinite(Date.parse(value)) ? this.stamp()(new Date(value)).time : null;
     });
     protected readonly summary = computed(() => {
         this.language();

@@ -1,7 +1,18 @@
 <div class="fasting fd-stack fd-gap-md" fdPageContainer>
-    <fd-page-header class="fasting__header" [title]="'FASTING.TITLE' | translate" [subtitle]="'FASTING.SUBTITLE' | translate">
+    <fd-page-header class="fasting__header" [title]="'FASTING.TITLE' | translate">
+        <fd-ui-button
+            fdPageHeaderPinned
+            appearance="toolbar"
+            variant="secondary"
+            fill="outline"
+            icon="notifications_none"
+            [fdUiHint]="'FASTING.PLAN.REMINDERS' | translate"
+            [ariaLabel]="'FASTING.PLAN.REMINDERS' | translate"
+            (click)="openReminders()"
+        />
         <fd-ui-button
             data-tour-id="fasting-tour-help"
+            fdPageHeaderPinned
             appearance="toolbar"
             variant="secondary"
             fill="outline"
@@ -14,11 +25,26 @@
 
     <fd-page-body>
         @if (isLoading()) {
-            <div class="fasting__skeleton-grid fd-grid fd-gap-md">
-                <fd-skeleton-card class="fasting__skeleton fasting__skeleton--hero" />
-                <fd-skeleton-card class="fasting__skeleton fasting__skeleton--section" />
-                <fd-skeleton-card class="fasting__skeleton fasting__skeleton--section" />
-            </div>
+            <fd-page-skeleton>
+                <div class="fasting__skeleton-grid">
+                    <div class="placeholder hero-skeleton" data-skeleton="timer">
+                        <fd-skeleton width="12rem" /><fd-skeleton width="60%" height="2.5rem" /> <fd-skeleton width="45%" /><fd-skeleton
+                            width="min(100%,22rem)"
+                            height="2.65rem"
+                            variant="rect"
+                        />
+                        <fd-skeleton height=".55rem" /><fd-skeleton width="8rem" />
+                    </div>
+                    @for (item of ['week', 'history']; track item) {
+                        <div class="placeholder" [attr.data-skeleton]="item">
+                            <fd-skeleton width="9rem" height="1.25rem" />
+                            @for (i of [1, 2, 3]; track i) {
+                                <fd-skeleton height="2.35rem" variant="rect" />
+                            }
+                        </div>
+                    }
+                </div>
+            </fd-page-skeleton>
         } @else if (overviewLoadError()) {
             <fd-ui-inline-alert
                 role="alert"
@@ -27,9 +53,23 @@
                 [primaryActionLabel]="'ERRORS.RETRY' | translate"
                 (primaryAction)="retryOverview()"
             />
+        } @else if (!plan() && !isActive()) {
+            <div class="welcome" data-tour-id="fasting-timer">
+                <fd-fasting-panorama [minuteOfDay]="minute()" />
+                <div>
+                    <h2>{{ 'FASTING.WIZARD.CHOOSE' | translate }}</h2>
+                    <p>{{ 'FASTING.PLAN.INTRO' | translate }}</p>
+                </div>
+            </div>
+            <fd-fasting-mode-cards (chosen)="openProtocolSettings($event)" />
         } @else {
             <fd-fasting-redesign-preview
                 [session]="currentSession()"
+                [week]="week()"
+                [timeZone]="timeZone()"
+                [start]="start()"
+                [customStart]="customStart()"
+                [eatWindowHours]="plan()?.eatWindowHours ?? 8"
                 [stats]="stats()"
                 [history]="history()"
                 [elapsedFormatted]="elapsedFormatted()"
@@ -41,6 +81,7 @@
                 [isSessionMutationPending]="isSessionMutationPending()"
                 [alerts]="visibleAlertItems()"
                 [insights]="insightItems()"
+                (editStartRequested)="editStart()"
                 (startRequested)="startFasting()"
                 (manageRequested)="openSessionManagement($event)"
                 (sessionManagementRequested)="openActiveSessionManagement()"

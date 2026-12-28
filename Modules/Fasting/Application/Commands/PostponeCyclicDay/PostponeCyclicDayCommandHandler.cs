@@ -1,3 +1,5 @@
+using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.ValueObjects.Settings;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
@@ -15,7 +17,8 @@ public sealed class PostponeCyclicDayCommandHandler(
     IFastingPlanWriteRepository fastingPlanRepository,
     IFastingOccurrenceWriteRepository fastingOccurrenceRepository,
     ICurrentUserAccessService currentUserAccessService,
-    TimeProvider dateTimeProvider)
+    TimeProvider dateTimeProvider,
+    IUserLocalDayReader calendar)
     : ICommandHandler<PostponeCyclicDayCommand, Result<FastingSessionModel>> {
     public async Task<Result<FastingSessionModel>> Handle(
         PostponeCyclicDayCommand command, CancellationToken cancellationToken) {
@@ -44,11 +47,14 @@ public sealed class PostponeCyclicDayCommandHandler(
             return Result.Failure<FastingSessionModel>(FastingErrors.InvalidCyclicAction("Only an active cyclic period can be postponed."));
         }
 
+        TimeZoneInfo zone = await calendar.GetTimeZoneAsync(userId, cancellationToken);
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
         try {
-            var postponedUntil = DateTime.SpecifyKind(now.Date.AddDays(1), DateTimeKind.Utc);
+            DateOnly tomorrow = LocalCalendar.DateAt(now, zone).AddDays(1);
+            var nextDay = FastingCycleDay.FromDateTimeEncoding(tomorrow.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), "nextPhaseDateUtc");
+            DateTime postponedUntil = LocalCalendar.StartOfDayUtc(tomorrow, zone);
             current.Postpone(now, postponedUntil);
-            plan.ScheduleNextCyclicDay(FastingCycleDay.FromDateTimeEncoding(postponedUntil, "nextPhaseDateUtc"));
+            plan.ScheduleNextCyclicDay(nextDay);
         } catch (ArgumentOutOfRangeException) {
             return Result.Failure<FastingSessionModel>(FastingErrors.InvalidCyclicAction("The cyclic period can only be postponed to a later date."));
         } catch (InvalidOperationException) {

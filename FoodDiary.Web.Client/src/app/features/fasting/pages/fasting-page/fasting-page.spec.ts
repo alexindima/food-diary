@@ -2,6 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { type FdTourDefinition, FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -30,6 +31,7 @@ import {
 } from '../../components/fasting-session-details-dialog/fasting-session-details-dialog';
 import { FastingSessionManagementDialogComponent } from '../../components/fasting-session-management-dialog/fasting-session-management-dialog';
 import { FastingFacade } from '../../lib/fasting.facade';
+import { DEFAULT_FASTING_PLAN, type FastingPlanSelection } from '../../lib/fasting-plan';
 import type { IntermittentFastingProtocol } from '../../models/fasting-start-intent';
 import { FastingPageComponent } from './fasting-page';
 
@@ -75,10 +77,7 @@ describe('FastingPageComponent rendered workflow', () => {
 
         expect(pageHost().querySelector('.fasting__skeleton-grid')).toBeNull();
         expect(facade.startFasting).toHaveBeenCalledOnce();
-        expect(dialogService.open).toHaveBeenCalledWith(
-            FastingProtocolDialogComponent,
-            expect.objectContaining({ providers: [{ provide: FastingFacade, useValue: facade }] }),
-        );
+        expect(dialogService.open.mock.lastCall).toMatchObject([FastingProtocolDialogComponent, { data: { plan: DEFAULT_FASTING_PLAN } }]);
     });
 
     it('starts the page tour from its accessible help button', () => {
@@ -162,32 +161,28 @@ describe('FastingPageComponent overview recovery', () => {
 describe('FastingPageComponent rendered dialogs', () => {
     beforeEach(createComponentAsync);
 
-    it('keeps protocol settings open after a failed start and closes after a successful retry', () => {
-        pageButton('FASTING.REDESIGN.CHANGE_PROTOCOL').click();
-        expect(dialogService.open).toHaveBeenCalledWith(FastingProtocolDialogComponent, expect.any(Object));
-        const dialog = TestBed.createComponent(FastingProtocolDialogComponent);
-        dialog.detectChanges();
-        const dialogHost = dialog.nativeElement as HTMLElement;
-        const start = pageButton('FASTING.START_FAST', dialogHost);
-        start.click();
+    it('previews an applied draft before starting, with no mutation when dismissed', () => {
+        facade.plan.set(null);
+        fixture.detectChanges();
+        const choice = pageHost().querySelector<HTMLButtonElement>('[data-mode="intermittent"]');
+        expect(choice).not.toBeNull();
+        choice?.click();
+        expect(dialogService.open.mock.lastCall).toMatchObject([FastingProtocolDialogComponent, { data: { initialMode: 'intermittent' } }]);
+        expect(facade.applyPlan).not.toHaveBeenCalled();
+        const draft = { ...DEFAULT_FASTING_PLAN, intermittentHours: 18 };
+        dialogService.open.mockReturnValue({ afterClosed: () => of(draft) });
+        choice?.click();
+        expect(facade.applyPlan).toHaveBeenCalledWith(draft);
+        expect(facade.startFasting).not.toHaveBeenCalled();
+    });
+
+    it.each(['extended', 'cyclic'] as const)('requires explicit confirmation before starting a %s plan', mode => {
+        facade.plan.set({ ...DEFAULT_FASTING_PLAN, mode });
+        component['startFasting']();
+        expect(facade.startFasting).not.toHaveBeenCalled();
+        dialogService.open.mockReturnValue({ afterClosed: () => of('confirm') });
+        component['startFasting']();
         expect(facade.startFasting).toHaveBeenCalledOnce();
-
-        facade.isStarting.set(true);
-        dialog.detectChanges();
-        expect(start.disabled).toBe(true);
-        facade.isStarting.set(false);
-        facade.requestError.set('FASTING.REQUEST_ERROR');
-        dialog.detectChanges();
-        expect(dialogHost.textContent).toContain('FASTING.REQUEST_ERROR');
-        expect(dialogRef.close).not.toHaveBeenCalled();
-
-        start.click();
-        expect(facade.startFasting).toHaveBeenCalledTimes(2);
-        facade.requestError.set(null);
-        facade.currentSession.set(createSession());
-        facade.isActive.set(true);
-        dialog.detectChanges();
-        expect(dialogRef.close).toHaveBeenCalledOnce();
     });
 
     it('opens completed-session notes and check-ins from the recent history row', () => {
@@ -444,13 +439,13 @@ describe('FastingPageComponent history dialog', () => {
 describe('FastingPageComponent protocol settings', () => {
     beforeEach(createComponentAsync);
 
-    it('opens settings with the current page facade only while fasting is inactive', () => {
+    it('opens settings with a standalone draft only while fasting is inactive', () => {
         component['openProtocolSettings']();
 
         expect(dialogService.open).toHaveBeenCalledTimes(1);
-        const options = dialogService.open.mock.calls[0]?.[1] as { preset?: string; providers?: unknown[] } | undefined;
+        const options = dialogService.open.mock.calls[0]?.[1] as { preset?: string; data?: { plan: FastingPlanSelection } } | undefined;
         expect(options?.preset).toBe('detail');
-        expect(options?.providers).toHaveLength(1);
+        expect(options?.data?.plan).toEqual(DEFAULT_FASTING_PLAN);
 
         facade.isActive.set(true);
         component['openProtocolSettings']();
@@ -596,6 +591,7 @@ async function createComponentAsync(): Promise<void> {
     await TestBed.configureTestingModule({
         imports: [FastingPageComponent],
         providers: [
+            provideRouter([]),
             provideTranslateTesting(),
             {
                 provide: FdUiDialogService,
@@ -631,7 +627,9 @@ function pageHost(): HTMLElement {
 }
 
 function pageButton(label: string, container = pageHost()): HTMLButtonElement {
-    const button = Array.from(container.querySelectorAll('button')).find(candidate => candidate.textContent.trim().endsWith(label));
+    const button = Array.from(container.querySelectorAll('button')).find(
+        candidate => candidate.textContent.trim().endsWith(label) || candidate.getAttribute('aria-label') === label,
+    );
     if (button === undefined) {
         throw new Error(`No fasting page button with label "${label}"`);
     }
@@ -649,6 +647,10 @@ function renderHistoryDialog(): HTMLElement {
 type FastingFacadeMock = {
     initialize: ReturnType<typeof vi.fn>;
     loadMoreHistory: ReturnType<typeof vi.fn>;
+    plan: WritableSignal<FastingPlanSelection | null>;
+    week: WritableSignal<undefined>;
+    timeZone: WritableSignal<string | undefined>;
+    applyPlan: ReturnType<typeof vi.fn>;
     startFasting: ReturnType<typeof vi.fn>;
     endFasting: ReturnType<typeof vi.fn>;
     selectMode: ReturnType<typeof vi.fn>;
@@ -731,6 +733,7 @@ function createFacadeMock(): FastingFacadeMock {
 
 function createFacadeActions(): Pick<
     FastingFacadeMock,
+    | 'applyPlan'
     | 'initialize'
     | 'loadMoreHistory'
     | 'startFasting'
@@ -765,6 +768,7 @@ function createFacadeActions(): Pick<
     return {
         initialize: vi.fn(),
         loadMoreHistory: vi.fn(),
+        applyPlan: vi.fn(),
         startFasting: vi.fn(),
         endFasting: vi.fn(),
         selectMode: vi.fn(),
@@ -798,6 +802,9 @@ function createFacadeActions(): Pick<
 
 function createFacadeState(): Omit<FastingFacadeMock, keyof ReturnType<typeof createFacadeActions>> {
     return {
+        plan: signal<FastingPlanSelection | null>(DEFAULT_FASTING_PLAN),
+        week: signal(undefined),
+        timeZone: signal<string | undefined>('UTC'),
         isLoading: signal(false),
         overviewLoadError: signal(false),
         isStarting: signal(false),

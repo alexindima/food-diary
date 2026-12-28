@@ -1,0 +1,61 @@
+@let dial = face();
+<div class="dial">
+    <svg viewBox="0 0 280 280" aria-hidden="true">
+        <circle cx="140" cy="140" r="93" fill="var(--fd-bg-surface-raised)" />
+        <g transform="rotate(-90 140 140)" fill="none" stroke="currentColor">
+            @for (segment of dial.arcs; track $index) {
+                <circle
+                    cx="140"
+                    cy="140"
+                    r="101"
+                    pathLength="1"
+                    stroke="currentColor"
+                    stroke-width="17.5"
+                    [attr.data-tone]="segment.tone"
+                    [attr.stroke-dasharray]="segment.dash"
+                    [attr.transform]="segment.transform"
+                />
+            }
+            <circle cx="140" cy="140" r="84" pathLength="72" stroke-dasharray=".14 .86" stroke-width="3" opacity=".25" />
+            <circle cx="140" cy="140" r="82" pathLength="24" stroke-dasharray=".07 .93" stroke-width="8" opacity=".68" />
+        </g>
+        @for (pin of dial.pins; track pin.tone) {
+            <circle
+                cx="140"
+                cy="39"
+                r="8"
+                stroke-width="3.2"
+                stroke="var(--fd-bg-surface-raised)"
+                fill="currentColor"
+                [attr.data-tone]="pin.tone"
+                [attr.transform]="pin.transform"
+            />
+        }
+        @if (plan().mode === 'intermittent') {
+            <g fill="currentColor" font-size="17" text-anchor="middle">
+                <text x="140" y="20">00</text>
+                <text x="266" y="146">06</text>
+                <text x="140" y="272">12</text>
+                <text x="14" y="146">18</text>
+            </g>
+        }
+    </svg>
+    <div class="dial__center fd-stack fd-align-center fd-gap-xxs">
+        <fd-ui-icon aria-hidden="true" [attr.data-tone]="dial.tone" [name]="dial.icon" />
+        <strong class="dial__value"
+            >{{ dial.value }}
+            @if (dial.unit; as unit) {
+                &nbsp;{{ unit | translate }}
+            }
+        </strong>
+        <span class="fd-ui-caption fd-ui-text-muted">{{ dial.caption | translate }}</span>
+    </div>
+</div>
+<div class="fd-row fd-align-center fd-gap-md fd-ui-caption fd-ui-text-muted">
+    @for (item of dial.legend; track item.tone) {
+        <span class="fd-row fd-align-center fd-gap-xxs">
+            <span class="dial__dot" [attr.data-tone]="item.tone"></span>
+            {{ item.label | translate }}
+        </span>
+    }
+</div>

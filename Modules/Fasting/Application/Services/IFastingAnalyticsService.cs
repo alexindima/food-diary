@@ -5,9 +5,8 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Fasting.Application.Services;
 
 public interface IFastingAnalyticsService {
-    (DateTime FromUtc, DateTime ToUtc) GetDefaultHistoryWindow(DateTime nowUtc);
-
-    Task<FastingStatsModel> GetStatsAsync(UserId userId, DateTime nowUtc, CancellationToken cancellationToken);
+    Task<(FastingStatsModel Stats, IReadOnlyList<FastingDayModel> Week)> GetStatsAsync(
+        UserId userId, DateTime nowUtc, CancellationToken cancellationToken);
 
     Task<FastingInsightsModel> GetInsightsAsync(
         UserId userId,
@@ -19,7 +18,7 @@ public interface IFastingAnalyticsService {
         UserId userId,
         int page,
         int limit,
-        DateTime fromUtc,
-        DateTime toUtc,
+        DateTime? fromUtc,
+        DateTime? toUtc,
         CancellationToken cancellationToken);
 }

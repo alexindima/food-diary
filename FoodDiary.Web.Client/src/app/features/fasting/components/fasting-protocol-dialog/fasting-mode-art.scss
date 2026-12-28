@@ -1,0 +1,14 @@
+:host {
+    display: block;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+}
+
+svg {
+    position: absolute;
+    width: 100%;
+    height: min(100%, 110cqi);
+    top: 50%;
+    transform: translateY(-50%);
+}

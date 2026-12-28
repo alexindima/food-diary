@@ -31,8 +31,8 @@ export class FastingService {
     protected readonly baseUrl = environment.apiUrls.fasting;
     private readonly sdk = createSdkConnection(FastingSdk, this.baseUrl, this.http);
 
-    public start(intent: FastingStartIntent): Observable<FastingSession | null> {
-        const payload = fastingStartToSdk(intent);
+    public start(intent: FastingStartIntent, start?: Date): Observable<FastingSession | null> {
+        const payload = { ...fastingStartToSdk(intent), ...(start !== undefined ? { startedAtUtc: start.toISOString() } : {}) };
         let submitted = false;
         return replayableCreate(idempotencyKey =>
             defer(() => {

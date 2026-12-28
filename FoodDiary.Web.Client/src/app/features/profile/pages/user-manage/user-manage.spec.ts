@@ -10,6 +10,7 @@ import { FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.serv
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { stubScrollIntoView } from '../../../../../testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { FrontendObservabilityService } from '../../../../services/frontend-observability.service';
@@ -65,6 +66,23 @@ describe('UserManageComponent measurement recovery', () => {
 
         expect(facade.retryWeight).toHaveBeenCalledOnce();
         expect(facade.retryWaist).not.toHaveBeenCalled();
+    });
+});
+
+describe('UserManageComponent fasting reminder deep link', () => {
+    it.each([true, false])('opens notifications and focuses the available switch when push is %s', async enabled => {
+        stubScrollIntoView();
+        await createComponentAsync(null, profileSaveUser());
+        notificationsFacade.pushNotificationsEnabled.set(enabled);
+        fixture.componentRef.setInput('section', 'fasting-reminders');
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        const details = host.querySelector<HTMLDetailsElement>('[data-profile-settings="notifications"]');
+        expect(details?.open).toBe(true);
+        const label = enabled ? 'USER_MANAGE.FASTING_NOTIFICATIONS' : 'USER_MANAGE.PUSH_NOTIFICATIONS';
+        expect(document.activeElement).toBe(details?.querySelector(`[role="switch"][aria-label="${label}"]`));
+        expect(notificationsFacade.togglePushNotificationsAsync).not.toHaveBeenCalled();
     });
 });
 

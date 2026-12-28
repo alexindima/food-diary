@@ -2133,10 +2133,10 @@ test.describe('dashboard regression', () => {
     }
 });
 
-test.describe('dashboard regression eating phases', () => {
+test.describe('dashboard regression active phases', () => {
     test.use({ timezoneId: 'UTC' });
     for (const phase of ['Intermittent', 'Cyclic'] as const) {
-        test(`${phase} eating state keeps summary first and times the eating window on mobile`, async ({ page }) => {
+        test(`${phase} keeps the recorded phase and prioritizes the active fast on mobile`, async ({ page }) => {
             await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
@@ -2154,16 +2154,21 @@ test.describe('dashboard regression eating phases', () => {
                           cyclicPhaseDayNumber: 2,
                           cyclicPhaseDayTotal: DASHBOARD_CYCLE_EAT_DAYS,
                       }
-                    : { ...session, startedAtUtc: '2026-04-18T18:00:00Z' };
+                    : { ...session, startedAtUtc: '2026-04-18T19:00:00Z' };
             await page.route(/\/api\/v1\/dashboard\/?(?:\?|$)/u, async route => route.fulfill(jsonResponse(snapshot)));
             await page.goto('/dashboard');
             await page.locator('fd-dashboard-fasting-block:not(fd-page-skeleton *)').scrollIntoViewIfNeeded();
             const card = page.locator('fd-dashboard-fasting-card');
-            await expect(card.locator('.dashboard-fasting-card-shell--eating')).toBeVisible();
-            await expectDashboardFastingTimerAsync(card, '06:00:00', '02:00:00');
-            await expect(page.locator('.dashboard__column > fd-dashboard-summary-block:first-child')).toHaveCount(1);
+            const eating = card.locator('.dashboard-fasting-card-shell--eating');
             if (phase === 'Cyclic') {
+                await expect(eating).toBeVisible();
+                await expectDashboardFastingTimerAsync(card, '06:00:00', '02:00:00');
+                await expect(page.locator('.dashboard__column > fd-dashboard-summary-block:first-child')).toHaveCount(1);
                 await expectDashboardCycleDayAsync(card, 'Day 3');
+            } else {
+                await expect(eating).toHaveCount(0);
+                await expectDashboardFastingTimerAsync(card, '+01:00:00', '17:00:00');
+                await expect(page.locator('.dashboard__column > fd-dashboard-fasting-block:first-child')).toHaveCount(1);
             }
             await expectNoHorizontalOverflowAsync(page);
         });

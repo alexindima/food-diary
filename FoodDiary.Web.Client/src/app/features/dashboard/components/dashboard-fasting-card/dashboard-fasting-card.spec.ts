@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { buildFastingCycle, buildFastingTimeline } from '../../../../shared/lib/fasting-timeline';
 import { HOURS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import type { FastingSession } from '../../../../shared/models/fasting.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
@@ -12,7 +13,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { FASTING_CHECK_IN_ACTIONS } from '../../../fasting/contracts/fasting-check-in-actions';
 import { shouldPrioritizeDashboardFasting } from '../../lib/dashboard-fasting-priority';
 import { DashboardFastingCardComponent } from './dashboard-fasting-card';
-import { buildDashboardFastingCycle, buildDashboardFastingTimeline, buildFastingScale } from './dashboard-fasting-timeline';
+import { buildFastingScale } from './dashboard-fasting-timeline';
 
 const CYCLE_LENGTH = 3;
 const TWELVE_HOURS = 12;
@@ -20,7 +21,6 @@ const EIGHTEEN_HOURS = 18;
 const THIRTY_HOURS = 30;
 const TWO_DAYS = 48;
 const SCALE_LIMIT = 36;
-const QUARTER = 25;
 const HALF = 50;
 const THREE_QUARTERS = 75;
 const FULL = 100;
@@ -35,10 +35,15 @@ describe('dashboard fasting priority', () => {
         expect(shouldPrioritizeDashboardFasting({ ...session, startedAtUtc: utcInstant('2026-04-13T00:00:00Z') }, now)).toBe(false);
     });
 
-    it('distinguishes intermittent fasting from eating, including the next cycle', () => {
-        const session = { ...createSession(), planType: 'Intermittent' as const, initialPlannedDurationHours: TWELVE_HOURS };
+    it('prioritizes the open fast even after its target passes', () => {
+        const session = {
+            ...createSession(),
+            planType: 'Intermittent' as const,
+            initialPlannedDurationHours: TWELVE_HOURS,
+            plannedDurationHours: TWELVE_HOURS,
+        };
         expect(shouldPrioritizeDashboardFasting(session, Date.parse('2026-04-12T11:59:59Z'))).toBe(true);
-        expect(shouldPrioritizeDashboardFasting(session, Date.parse('2026-04-12T12:00:00Z'))).toBe(false);
+        expect(shouldPrioritizeDashboardFasting(session, Date.parse('2026-04-12T12:00:00Z'))).toBe(true);
         expect(shouldPrioritizeDashboardFasting(session, Date.parse('2026-04-13T00:00:00Z'))).toBe(true);
     });
 
@@ -116,7 +121,7 @@ describe('DashboardFastingCardComponent', () => {
         expect(host.querySelectorAll('.dashboard-fasting-card__days li')).toHaveLength(CYCLE_LENGTH);
         expect(host.querySelectorAll('[aria-current="step"]')).toHaveLength(1);
     });
-    it('switches the displayed phase and restarts the scale at each intermittent boundary', () => {
+    it('keeps an intermittent fast active and offers the fasting page past the target', () => {
         verifyPhaseTransitions(fixture);
     });
     it('preserves manual scrolling during updates to the same cycle day and centers the next day', () => {
@@ -199,6 +204,28 @@ describe('Dashboard fasting card timing and older cyclic plans', () => {
     });
 });
 
+it('uses the profile zone for the clock, panorama and plan across a DST boundary', () => {
+    const fixture = createRenderedCard();
+    onTestFinished(() => {
+        fixture.destroy();
+        vi.useRealTimers();
+    });
+    const start = '2026-03-08T05:30:00Z';
+    vi.setSystemTime(new Date(start));
+    fixture.componentRef.setInput('timeZone', 'America/New_York');
+    fixture.componentRef.setInput('session', { ...createSession(), startedAtUtc: utcInstant(start) });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const labels = host.querySelector('.dashboard-fasting-card__labels')?.textContent;
+    expect(labels).toContain('00:30');
+    expect(labels).toContain('01:30');
+    expect(host.querySelector<HTMLElement>('fd-fasting-panorama')?.style.getPropertyValue('--sun')).toBe('0');
+    openPlan(fixture);
+    const steps = host.querySelectorAll('.stamp');
+    expect(requiredItem(steps, 0).textContent).toContain('00:30');
+    expect(requiredItem(steps, 2).textContent).toContain('01:30');
+});
+
 describe('dashboard fasting timeline', () => {
     it('labels the local start and end across a change of year and preserves elapsed hours across DST', () => {
         const fixture = createRenderedCard();
@@ -223,34 +250,37 @@ describe('dashboard fasting timeline', () => {
         expect(host.querySelector('.dashboard-fasting-card__mark')?.textContent).toContain('DASHBOARD.FASTING_CARD.TOMORROW');
         const beforeDst = new Date('2026-03-08T01:30:00');
         const afterDst = new Date(beforeDst.getTime() + HOURS_PER_DAY * MS_PER_HOUR);
-        const axis = buildDashboardFastingTimeline({ ...createSession(), startedAtUtc: utcInstant(beforeDst.toISOString()) }, 0);
+        const axis = buildFastingTimeline({ ...createSession(), startedAtUtc: utcInstant(beforeDst.toISOString()) }, 0);
         expect(axis.end?.toISOString()).toBe(afterDst.toISOString());
     });
 
-    it('anchors the scale to the current phase of each 24-hour period', () => {
+    it('anchors the scale to the occurrence for the whole fast, including after duration changes', () => {
         const session = {
             ...createSession(),
             planType: 'Intermittent' as const,
             initialPlannedDurationHours: 16,
             plannedDurationHours: 16,
         };
-        const fasting = buildDashboardFastingTimeline(session, TWELVE_HOURS * MS_PER_HOUR);
+        const fasting = buildFastingTimeline(session, TWELVE_HOURS * MS_PER_HOUR);
         expect(fasting.position).toBe(THREE_QUARTERS);
         expect(fasting.eating).toBe(false);
-        const eating = buildDashboardFastingTimeline(session, EIGHTEEN_HOURS * MS_PER_HOUR);
-        expect(eating.position).toBe(QUARTER);
-        expect(eating.eating).toBe(true);
-        const nextDay = buildDashboardFastingTimeline(session, THIRTY_HOURS * MS_PER_HOUR);
-        expect(nextDay.position).toBe(THREE_QUARTERS / 2);
-        expect(nextDay.start?.toISOString()).toBe('2026-04-13T00:00:00.000Z');
+        const overdue = buildFastingTimeline(session, EIGHTEEN_HOURS * MS_PER_HOUR);
+        expect(overdue.position).toBe(FULL);
+        expect(overdue.eating).toBe(false);
+        expect(overdue.remainingMs).toBe((session.plannedDurationHours - EIGHTEEN_HOURS) * MS_PER_HOUR);
+        const nextDay = buildFastingTimeline(session, THIRTY_HOURS * MS_PER_HOUR);
+        expect(nextDay.position).toBe(FULL);
+        expect(nextDay.start?.toISOString()).toBe('2026-04-12T00:00:00.000Z');
+        const changed = buildFastingTimeline({ ...session, plannedDurationHours: EIGHTEEN_HOURS }, TWELVE_HOURS * MS_PER_HOUR);
+        expect(changed.end?.toISOString()).toBe('2026-04-12T18:00:00.000Z');
     });
     it('caps overtime at the end instead of wrapping an extended fast', () => {
-        expect(buildDashboardFastingTimeline(createSession(), TWO_DAYS * MS_PER_HOUR).position).toBe(FULL);
+        expect(buildFastingTimeline(createSession(), TWO_DAYS * MS_PER_HOUR).position).toBe(FULL);
     });
     it('omits calendar labels when the start timestamp cannot be read', () => {
         const session = { ...createSession(), startedAtUtc: utcInstant('') };
 
-        const timeline = buildDashboardFastingTimeline(session, TWELVE_HOURS * MS_PER_HOUR);
+        const timeline = buildFastingTimeline(session, TWELVE_HOURS * MS_PER_HOUR);
 
         expect(timeline.position).toBe(HALF);
         expect(timeline.start).toBeNull();
@@ -258,10 +288,10 @@ describe('dashboard fasting timeline', () => {
     });
     it('follows server fast: eat day ordering for both phases', () => {
         const session = { ...createSession(), planType: 'Cyclic' as const, cyclicFastDays: 2, cyclicEatDays: 1, cyclicPhaseDayNumber: 2 };
-        expect(buildDashboardFastingCycle(session).find(day => day.current)?.day).toBe(2);
-        expect(
-            buildDashboardFastingCycle({ ...session, occurrenceKind: 'EatDay', cyclicPhaseDayNumber: 1 }).find(day => day.current)?.day,
-        ).toBe(CYCLE_LENGTH);
+        expect(buildFastingCycle(session).find(day => day.current)?.day).toBe(2);
+        expect(buildFastingCycle({ ...session, occurrenceKind: 'EatDay', cyclicPhaseDayNumber: 1 }).find(day => day.current)?.day).toBe(
+            CYCLE_LENGTH,
+        );
     });
 });
 
@@ -417,15 +447,18 @@ function verifyPhaseTransitions(fixture: ComponentFixture<DashboardFastingCardCo
     expect(progress()).toBe('15:59:59');
     expect(remaining()).toBe('00:00:01');
     moveTo('2026-04-12T16:00:00Z');
-    expect(progress()).toBe('00:00:00');
-    expect(remaining()).toBe('08:00:00');
-    expect(host.querySelector('h3')?.textContent).toContain('FASTING.EATING_WINDOW');
-    moveTo('2026-04-12T18:00:00Z');
-    expect(progress()).toBe('02:00:00');
-    expect(remaining()).toBe('06:00:00');
+    expect(progress()).toBe('16:00:00');
+    expect(remaining()).toBe('00:00:00');
+    moveTo('2026-04-12T17:00:00Z');
+    expect(progress()).toBe('17:00:00');
+    expect(remaining()).toBe('+01:00:00');
+    const navigate = vi.fn();
+    fixture.componentInstance.navigate.subscribe(navigate);
+    host.querySelector<HTMLButtonElement>('.dashboard-fasting-card__open')?.click();
+    expect(navigate).toHaveBeenCalledOnce();
     moveTo('2026-04-13T00:00:00Z');
-    expect(progress()).toBe('00:00:00');
-    expect(remaining()).toBe('16:00:00');
+    expect(progress()).toBe('24:00:00');
+    expect(remaining()).toBe('+08:00:00');
     expect(host.querySelector('h3')?.textContent).not.toContain('FASTING.EATING_WINDOW');
 }
 
@@ -470,7 +503,7 @@ describe('Fasting card panel transitions', () => {
         fixture.detectChanges();
         expect(host.textContent).not.toContain('DASHBOARD.FASTING_CARD.RECORDED');
     });
-    it('keeps the eating phase aligned to the start of the daily plan and omits unreadable dates', () => {
+    it('distinguishes the current fast from its expired goal in the plan and omits unreadable dates', () => {
         const session = {
             ...createSession(),
             planType: 'Intermittent',
@@ -482,7 +515,7 @@ describe('Fasting card panel transitions', () => {
         fixture.detectChanges();
         openPlan(fixture);
         const host = fixture.nativeElement as HTMLElement;
-        expect(host.querySelector('li[aria-current="step"]')?.textContent).toContain('FASTING.EATING_WINDOW');
+        expect(host.querySelector('li[aria-current="step"]')?.textContent).toContain('DASHBOARD.FASTING_CARD.NOW');
         expect(host.querySelector('li .stamp')?.textContent).toMatch(/\d\d:\d\d/u);
         fixture.componentRef.setInput('session', { ...session, startedAtUtc: utcInstant('bad') });
         fixture.detectChanges();

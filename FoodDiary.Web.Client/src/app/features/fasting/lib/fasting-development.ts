@@ -1,3 +1,5 @@
+import type { Signal } from '@angular/core';
+
 import { devEnum, devNumber, devRecord } from '../../../shared/development/development-input';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../shared/development/development-tools';
 import {
@@ -6,9 +8,11 @@ import {
     MAX_FASTING_HOURS,
     MAX_INTERMITTENT_FAST_HOURS,
 } from '../../../shared/lib/fasting.constants';
+import { HOURS_PER_DAY } from '../../../shared/lib/time.constants';
 import { CYCLIC_PRESETS } from '../../../shared/models/fasting.data';
 import { extendedFastingHours, fastingCycleDays, fastingDailyWindow } from '../models/fasting-start-intent';
 import type { FastingFacade } from './fasting.facade';
+import { type FastingPlanSelection, planProtocol } from './fasting-plan';
 
 export function hasFastingDevelopmentDraft(facade: FastingFacade): boolean {
     const session = facade.currentSession();
@@ -60,16 +64,6 @@ function readSetup(input: unknown): FastingSetupDraft {
     return { mode, hours };
 }
 
-function applyCyclicSetup(facade: FastingFacade, { fastDays, eatDays, hours }: Extract<FastingSetupDraft, { mode: 'cyclic' }>): void {
-    if (CYCLIC_PRESETS.some(preset => preset.fastDays === fastDays && preset.eatDays === eatDays)) {
-        facade.setCyclicPreset(fastDays, eatDays);
-    } else {
-        facade.setCyclicFastDays(fastDays);
-        facade.setCyclicEatDays(eatDays);
-    }
-    facade.setCyclicEatDayFastHours(hours);
-}
-
 export function readFastingDevelopmentContext(facade: FastingFacade): unknown {
     const session = facade.currentSession();
     return {
@@ -99,41 +93,40 @@ export function readFastingDevelopmentContext(facade: FastingFacade): unknown {
     };
 }
 
-export function connectFastingDevelopmentSetup(facade: FastingFacade): void {
-    const selections = (): Record<string, unknown> => ({
-        mode: facade.selectedMode(),
-        protocol: facade.selectedProtocol(),
-        hours: facade.customHours(),
-        intermittentFastHours: facade.customIntermittentFastHours(),
-        fastDays: facade.cyclicFastDays(),
-        eatDays: facade.cyclicEatDays(),
-        eatDayProtocol: facade.cyclicEatDayProtocol(),
-        eatDayFastHours: facade.cyclicEatDayFastHours(),
-        customPreset: facade.cyclicUsesCustomPreset(),
-    });
-    // Capture through owner signals so clearing restores the exact setup that was open.
-    const baseline = {
-        mode: facade.selectedMode(),
-        protocol: facade.selectedProtocol(),
-        hours: facade.customHours(),
-        intermittentFastHours: facade.customIntermittentFastHours(),
-        fastDays: facade.cyclicFastDays(),
-        eatDays: facade.cyclicEatDays(),
-        eatDayProtocol: facade.cyclicEatDayProtocol(),
-        eatDayFastHours: facade.cyclicEatDayFastHours(),
-        customPreset: facade.cyclicUsesCustomPreset(),
+type FastingSetupOwner = {
+    draft: Signal<FastingPlanSelection>;
+    canEdit: Signal<boolean>;
+    preview: (plan: FastingPlanSelection) => void;
+    reset: () => void;
+};
+
+export function connectFastingDevelopmentSetup(owner: FastingSetupOwner): void {
+    const baseline = owner.draft();
+    const selections = (): Record<string, unknown> => {
+        const plan = owner.draft();
+        const eatDayFastHours = HOURS_PER_DAY - plan.eatWindowHours;
+        return {
+            mode: plan.mode,
+            protocol: planProtocol(plan),
+            hours: plan.extendedHours,
+            intermittentFastHours: plan.intermittentHours,
+            fastDays: plan.fastDays,
+            eatDays: plan.eatDays,
+            eatDayProtocol: planProtocol({ ...plan, mode: 'intermittent', intermittentHours: eatDayFastHours }),
+            eatDayFastHours,
+            customPreset: !CYCLIC_PRESETS.some(preset => preset.fastDays === plan.fastDays && preset.eatDays === plan.eatDays),
+            saved: false,
+        };
     };
-    const revision = (): string => JSON.stringify(selections());
-    const originalRevision = revision();
     const requireReady = (): void => {
-        if (facade.isActive() || facade.isLoading() || facade.isStarting()) {
+        if (!owner.canEdit()) {
             throw new DevelopmentToolError('An idle fasting setup is required.');
         }
     };
     connectDevelopmentScreen({
         kind: 'fasting-setup',
-        read: () => ({ ...selections(), saved: false }),
-        isDirty: () => revision() !== originalRevision,
+        read: selections,
+        isDirty: () => JSON.stringify(owner.draft()) !== JSON.stringify(baseline),
         draftSchema: {
             type: 'object',
             additionalProperties: false,
@@ -148,31 +141,32 @@ export function connectFastingDevelopmentSetup(facade: FastingFacade): void {
         fillDraft: input => {
             requireReady();
             const setup = readSetup(input);
-            const { hours } = setup;
-            // All fields validate before the first owner mutation.
-            facade.selectMode(setup.mode);
-            if (setup.mode === 'extended') {
-                facade.selectProtocol('Custom');
-                facade.setCustomHours(hours);
-            } else if (setup.mode === 'intermittent') {
-                facade.selectProtocol('CustomIntermittent');
-                facade.setCustomIntermittentFastHours(hours);
-            } else {
-                applyCyclicSetup(facade, setup);
+            const plan = owner.draft();
+            const { mode, hours } = setup;
+            switch (setup.mode) {
+                case 'intermittent': {
+                    owner.preview({ ...plan, mode, intermittentHours: hours });
+                    break;
+                }
+                case 'extended': {
+                    owner.preview({ ...plan, mode, extendedHours: hours });
+                    break;
+                }
+                case 'cyclic': {
+                    owner.preview({
+                        ...plan,
+                        mode,
+                        fastDays: setup.fastDays,
+                        eatDays: setup.eatDays,
+                        eatWindowHours: HOURS_PER_DAY - hours,
+                    });
+                    break;
+                }
             }
         },
         clearDraft: () => {
             requireReady();
-            facade.selectMode(baseline.mode);
-            facade.selectProtocol(baseline.protocol);
-            facade.setCustomHours(baseline.hours);
-            facade.setCustomIntermittentFastHours(baseline.intermittentFastHours);
-            facade.setCyclicPreset(baseline.fastDays, baseline.eatDays);
-            if (baseline.customPreset) {
-                facade.selectCustomCyclicPreset();
-            }
-            facade.setCyclicEatDayFastHours(baseline.eatDayFastHours);
-            facade.selectCyclicEatDayProtocol(baseline.eatDayProtocol);
+            owner.reset();
         },
     });
 }

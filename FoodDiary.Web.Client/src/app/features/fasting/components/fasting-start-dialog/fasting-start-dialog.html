@@ -1,0 +1,47 @@
+<fd-ui-dialog-shell size="sm" [title]="'FASTING.PLAN.CHANGE_TIME' | translate">
+    <div class="fd-stack fd-gap-md">
+        <div class="dates">
+            @for (past of [false, true]; track past) {
+                <fd-ui-button
+                    [fullWidth]="true"
+                    [variant]="yesterday() === past ? 'primary' : 'secondary'"
+                    [fill]="yesterday() === past ? 'solid' : 'outline'"
+                    (click)="edit(past, time())"
+                >
+                    {{ (past ? 'FASTING.PLAN.YESTERDAY' : 'FASTING.REDESIGN.TODAY') | translate }}
+                </fd-ui-button>
+            }
+        </div>
+        <fd-ui-time-input
+            [value]="time()"
+            [label]="'FASTING.REDESIGN.START' | translate"
+            [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
+            [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
+            (valueChange)="edit(yesterday(), $event)"
+        />
+        <div class="quick">
+            @for (minutes of choices; track minutes) {
+                <fd-ui-button size="sm" variant="secondary" fill="outline" (click)="pick(minutes)">{{
+                    `FASTING.PLAN.AGO_${minutes}` | translate
+                }}</fd-ui-button>
+            }
+            <fd-ui-button size="sm" fill="text" (click)="finish(null)">{{ 'FASTING.REDESIGN.NOW' | translate }}</fd-ui-button>
+        </div>
+        @if (issue(); as error) {
+            <span role="alert">{{ error | translate }}</span>
+        } @else {
+            <p>
+                {{ 'FASTING.REDESIGN.END' | translate }} · <strong>{{ end() }}</strong>
+            </p>
+        }
+    </div>
+    <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
+        <fd-ui-button variant="secondary" fill="outline" (click)="finish()">{{ 'FASTING.CANCEL_ACTION' | translate }}</fd-ui-button>
+        <fd-ui-button
+            [disabled]="!!issue()"
+            [disabledReason]="issue() ?? 'FASTING.PLAN.INVALID_TIME' | translate"
+            (click)="finish(start())"
+            >{{ 'FASTING.PLAN.APPLY' | translate }}</fd-ui-button
+        >
+    </div>
+</fd-ui-dialog-shell>

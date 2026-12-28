@@ -14,6 +14,7 @@ import {
     REDUCE_LONG_HOURS,
     REDUCE_SHORT_HOURS,
 } from '../../../../shared/lib/fasting.constants';
+import { buildFastingCycle } from '../../../../shared/lib/fasting-timeline';
 import { parseIntegerInput } from '../../../../shared/lib/number.utils';
 import { HOURS_PER_DAY } from '../../../../shared/lib/time.constants';
 import {
@@ -137,18 +138,33 @@ export class FastingControlsComponent {
             actionKey: 'FASTING.STOP_CYCLE',
         },
     } satisfies Record<FastingSession['planType'], FastingConfirmationKeys>;
-    protected readonly canManageCurrentCyclicDay = computed(() => {
+    protected readonly cycleTargets = computed(() => {
         const session = this.currentSession();
-        return (
-            session?.endedAtUtc === null &&
-            session.planType === 'Cyclic' &&
-            (session.occurrenceKind === 'FastDay' || session.occurrenceKind === 'EatDay')
-        );
+        if (
+            session?.status !== 'Active' ||
+            session.endedAtUtc !== null ||
+            session.planType !== 'Cyclic' ||
+            (session.occurrenceKind !== 'FastDay' && session.occurrenceKind !== 'EatDay')
+        ) {
+            return null;
+        }
+        const days = buildFastingCycle(session);
+        const eating = session.occurrenceKind === 'EatDay';
+        const phase = days.find(day => day.eating !== eating);
+        const next = days[days.findIndex(day => day.current) + 1];
+        // On the last day both server commands start the same occurrence. Offer the phase change only.
+        return phase === undefined
+            ? null
+            : {
+                  eating,
+                  phaseDay: phase.day,
+                  nextDay: next?.eating === eating ? next.day : null,
+                  total: days.length,
+              };
     });
     protected readonly skipCycleActionLabelKey = computed(() =>
-        this.getCurrentCyclicOccurrenceKind() === 'EatDay' ? 'FASTING.START_FAST_NOW' : 'FASTING.SKIP_FASTING_PERIOD',
+        this.cycleTargets()?.eating === true ? 'FASTING.START_FAST_NOW' : 'FASTING.SKIP_FASTING_PERIOD',
     );
-    protected readonly postponeCycleActionLabelKey = 'FASTING.SKIP_DAY';
     protected readonly isCustomCyclicPresetSelected = this.cyclicUsesCustomPreset.asReadonly();
     protected readonly modeOptions = computed(() =>
         this.buildSegmentedToggleOptions<FastingMode>([
@@ -285,7 +301,7 @@ export class FastingControlsComponent {
         this.observeOwnedDialog(dialog)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                if (result === 'confirm' && this.matchesActiveSession(sessionId)) {
+                if (result === 'confirm' && this.matchesActiveSession(sessionId, session)) {
                     this.facade.endFasting(session);
                 }
             });
@@ -352,13 +368,18 @@ export class FastingControlsComponent {
     }
 
     protected skipCyclicDay(sessionId: FastingSession['id']): void {
+        const targets = this.cycleTargets();
+        if (targets === null) {
+            return;
+        }
         this.openCycleActionDialog(
             sessionId,
             {
-                titleKey: this.getSkipCycleConfirmTitleKey(),
-                messageKey: this.getSkipCycleConfirmMessageKey(),
+                titleKey: targets.eating ? 'FASTING.START_FAST_NOW_CONFIRM_TITLE' : 'FASTING.SKIP_FASTING_PERIOD_CONFIRM_TITLE',
+                messageKey: targets.eating ? 'FASTING.START_FAST_NOW_CONFIRM_MESSAGE' : 'FASTING.SKIP_FASTING_PERIOD_CONFIRM_MESSAGE',
                 actionKey: this.skipCycleActionLabelKey(),
             },
+            { day: targets.phaseDay, total: targets.total },
             () => {
                 this.facade.skipCyclicDay();
             },
@@ -366,13 +387,18 @@ export class FastingControlsComponent {
     }
 
     protected postponeCyclicDay(sessionId: FastingSession['id']): void {
+        const targets = this.cycleTargets();
+        if (targets === null || targets.nextDay === null) {
+            return;
+        }
         this.openCycleActionDialog(
             sessionId,
             {
-                titleKey: this.getPostponeCycleConfirmTitleKey(),
-                messageKey: this.getPostponeCycleConfirmMessageKey(),
-                actionKey: this.postponeCycleActionLabelKey,
+                titleKey: targets.eating ? 'FASTING.SKIP_EATING_DAY_CONFIRM_TITLE' : 'FASTING.SKIP_FAST_DAY_CONFIRM_TITLE',
+                messageKey: targets.eating ? 'FASTING.SKIP_EATING_DAY_CONFIRM_MESSAGE' : 'FASTING.SKIP_FAST_DAY_CONFIRM_MESSAGE',
+                actionKey: 'FASTING.SKIP_DAY',
             },
+            { day: targets.nextDay, total: targets.total },
             () => {
                 this.facade.postponeCyclicDay();
             },
@@ -402,39 +428,6 @@ export class FastingControlsComponent {
             confirmLabel: this.translateService.instant(actionKey),
             cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
         };
-    }
-
-    private getSkipCycleConfirmTitleKey(): string {
-        return this.getCurrentCyclicOccurrenceKind() === 'EatDay'
-            ? 'FASTING.START_FAST_NOW_CONFIRM_TITLE'
-            : 'FASTING.SKIP_FASTING_PERIOD_CONFIRM_TITLE';
-    }
-
-    private getSkipCycleConfirmMessageKey(): string {
-        return this.getCurrentCyclicOccurrenceKind() === 'EatDay'
-            ? 'FASTING.START_FAST_NOW_CONFIRM_MESSAGE'
-            : 'FASTING.SKIP_FASTING_PERIOD_CONFIRM_MESSAGE';
-    }
-
-    private getPostponeCycleConfirmTitleKey(): string {
-        return this.getCurrentCyclicOccurrenceKind() === 'EatDay'
-            ? 'FASTING.SKIP_EATING_DAY_CONFIRM_TITLE'
-            : 'FASTING.SKIP_FAST_DAY_CONFIRM_TITLE';
-    }
-
-    private getPostponeCycleConfirmMessageKey(): string {
-        return this.getCurrentCyclicOccurrenceKind() === 'EatDay'
-            ? 'FASTING.SKIP_EATING_DAY_CONFIRM_MESSAGE'
-            : 'FASTING.SKIP_FAST_DAY_CONFIRM_MESSAGE';
-    }
-
-    private getCurrentCyclicOccurrenceKind(): FastingSession['occurrenceKind'] | null {
-        const session = this.currentSession();
-        if (session?.planType !== 'Cyclic' || session.endedAtUtc !== null) {
-            return null;
-        }
-
-        return session.occurrenceKind;
     }
 
     private requestExtendByHours(sessionId: FastingSession['id'], additionalHours: number): void {
@@ -492,9 +485,11 @@ export class FastingControlsComponent {
     private openCycleActionDialog(
         sessionId: FastingSession['id'],
         { titleKey, messageKey, actionKey }: FastingConfirmationKeys,
+        target: { day: number; total: number },
         action: () => void,
     ): void {
-        if (!this.matchesActiveSession(sessionId)) {
+        const session = this.currentSession();
+        if (session === null || !this.matchesActiveSession(sessionId) || this.isUpdatingCycle() || this.isEnding()) {
             return;
         }
 
@@ -506,7 +501,7 @@ export class FastingControlsComponent {
             preset: 'confirm',
             data: {
                 title: this.translateService.instant(titleKey),
-                message: this.translateService.instant(messageKey),
+                message: this.translateService.instant(messageKey, target),
                 confirmLabel: this.translateService.instant(actionKey),
                 cancelLabel: this.translateService.instant('FASTING.CANCEL_ACTION'),
             },
@@ -514,7 +509,7 @@ export class FastingControlsComponent {
         this.observeOwnedDialog(dialog)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(result => {
-                if (result === 'confirm' && this.matchesActiveSession(sessionId)) {
+                if (result === 'confirm' && this.matchesActiveSession(sessionId, session) && !this.isUpdatingCycle() && !this.isEnding()) {
                     action();
                 }
             });
@@ -524,6 +519,7 @@ export class FastingControlsComponent {
         const session = this.currentSession();
         return (
             session?.id === sessionId &&
+            session.status === 'Active' &&
             session.endedAtUtc === null &&
             (expected === undefined ||
                 (session.plannedDurationHours === expected.plannedDurationHours && session.durationRevision === expected.durationRevision))

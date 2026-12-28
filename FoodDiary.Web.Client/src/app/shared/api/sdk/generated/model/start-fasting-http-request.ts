@@ -17,4 +17,5 @@ export interface StartFastingHttpRequest {
     planType?: string | null;
     plannedDurationHours?: number | null;
     protocol?: string | null;
+    startedAtUtc?: string | null;
 }

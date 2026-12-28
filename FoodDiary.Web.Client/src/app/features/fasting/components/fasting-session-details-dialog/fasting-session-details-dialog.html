@@ -54,6 +54,9 @@
     </div>
 
     <div fdUiDialogFooter class="fasting-session-details-dialog__footer fd-ui-actions fd-ui-actions--end">
-        <fd-ui-button (click)="close()">{{ 'COMMON.CLOSE' | translate }}</fd-ui-button>
+        <fd-ui-button variant="secondary" fill="outline" (click)="close()">{{ 'COMMON.CLOSE' | translate }}</fd-ui-button>
+        @if (data.canRepeat) {
+            <fd-ui-button (click)="repeat()">{{ 'FASTING.PLAN.REPEAT' | translate }}</fd-ui-button>
+        }
     </div>
 </fd-ui-dialog-shell>

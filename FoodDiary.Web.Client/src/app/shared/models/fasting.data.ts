@@ -1,5 +1,5 @@
 import type { PageOf } from './page-of.data';
-import type { UtcInstant } from './semantics/date-value';
+import type { CalendarDate, UtcInstant } from './semantics/date-value';
 import type { FastingSessionId } from './semantics/entity-id';
 
 export type FastingProtocol = 'Fast16Eat8' | 'Fast18Eat6' | 'Fast20Eat4' | 'Fast24' | 'Fast36' | 'Fast72' | 'Custom' | 'CustomIntermittent';
@@ -78,7 +78,16 @@ export type FastingInsights = {
     insights: FastingMessage[];
 };
 
+export type FastingWeekDay = {
+    date: CalendarDate;
+    durationHours: number;
+    sessionCount: number;
+    completedCount: number;
+    withCheckInCount: number;
+};
+
 export type FastingOverview = {
+    week?: FastingWeekDay[];
     currentSession: FastingSession | null;
     stats: FastingStats;
     insights: FastingInsights;
@@ -113,8 +122,8 @@ export type UpdateFastingCheckInPayload = {
 };
 
 export type FastingHistoryQuery = {
-    from: string;
-    to: string;
+    from?: string;
+    to?: string;
     page?: number;
     limit?: number;
 };

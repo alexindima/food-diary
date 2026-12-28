@@ -183,6 +183,17 @@ public class FastingValidatorTests {
     }
 
     [Fact]
+    public async Task GetFastingHistory_OnlyUnfilteredOrPairedDatesAreValidAsync() {
+        var validator = new GetFastingHistoryQueryValidator();
+        var unfiltered = new GetFastingHistoryQuery(Guid.NewGuid(), From: null, To: null, Page: 1, Limit: 10);
+        var date = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
+
+        (await validator.TestValidateAsync(unfiltered)).ShouldNotHaveAnyValidationErrors();
+        (await validator.TestValidateAsync(unfiltered with { From = date })).ShouldHaveValidationErrorFor(x => x);
+        (await validator.TestValidateAsync(unfiltered with { To = date })).ShouldHaveValidationErrorFor(x => x);
+    }
+
+    [Fact]
     public async Task GetFastingHistory_WithPageAboveSupportedBound_HasError() {
         var validator = new GetFastingHistoryQueryValidator();
         DateTime from = DateTime.UtcNow.AddDays(-7);

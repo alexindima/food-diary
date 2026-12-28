@@ -259,6 +259,7 @@
       "module": "Fasting",
       "capabilities": [
         "context:CreateModuleContext",
+        "context:Database",
         "entity:FastingCheckIn",
         "entity:FastingOccurrence",
         "entity:FastingPlan",
@@ -270,8 +271,8 @@
         "tracked:FastingSession",
         "tracked:FastingTelemetryEvent"
       ],
-      "reason": "Owner-only runtime sets created through the shared transaction coordinator; central migrations remain. ADR 0040.",
-      "technicalSourceSha256": "d7a813b9e9ce0516c7872c29aa6df5a6e6a326d084976606489e5a0fbd95a273"
+      "reason": "Only Fasting-owned sets and the shared database facade are supplied to serialize competing starts in the command transaction. ADR 0040.",
+      "technicalSourceSha256": "0c2506a22f58c6ee88e28c916e1b4462af243104c35169422a03ac005710f1b8"
     },
     "Modules/Identity/Infrastructure/Persistence/Authentication/IdentityUserDataPurgeParticipant.cs": {
       "module": "Identity",
@@ -801,11 +802,13 @@
     "Modules/Fasting/Infrastructure/Persistence/FastingPlanRepository.cs": {
       "module": "Fasting",
       "capabilities": [
+        "entity:FastingOccurrence",
         "entity:FastingPlan",
         "tracked:FastingPlan",
         "write:FastingPlan"
       ],
-      "reason": "Fasting-owned adapter persists/projects its declared owner entities or outbox records. Existing caller/shared engine retains SaveChanges and commit unless separately listed."
+      "reason": "The active command transaction holds a user-scoped advisory lock across the active plan and last occurrence checks. Only Fasting data is read and the shared unit of work commits the new plan.",
+      "technicalSourceSha256": "147f581a7ae2e5ef2c8054c746d86ce7e940495a18713b1f9a96a45539883550"
     },
     "Modules/Fasting/Infrastructure/Persistence/FastingSessionRepository.cs": {
       "module": "Fasting",

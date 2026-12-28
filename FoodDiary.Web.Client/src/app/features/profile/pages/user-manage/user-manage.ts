@@ -215,6 +215,9 @@ export class UserManageComponent {
     protected readonly focusSecurity = computed(
         () => this.section() === 'security' && this.hasLoadedProfile() && this.intent() !== 'set-password',
     );
+    protected readonly focusFastingReminders = computed(
+        () => this.section() === 'fasting-reminders' && this.hasLoadedProfile() && this.intent() !== 'set-password',
+    );
     protected readonly hasPassword = computed(() => hasProfilePassword(this.facade.user()));
     protected readonly hasGoogleIdentity = computed(() => this.facade.user()?.hasGoogleIdentity ?? false);
     protected readonly hasTelegramIdentity = computed(() => this.facade.user()?.hasTelegramIdentity ?? false);

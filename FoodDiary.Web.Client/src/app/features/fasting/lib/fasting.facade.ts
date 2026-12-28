@@ -21,7 +21,7 @@ import {
 import { resolveFastingReminderPresetId } from '../../../shared/lib/fasting-reminder-presets';
 import { formatFastingDuration } from '../../../shared/lib/fasting-timer-card-state';
 import { runTrackedRequest } from '../../../shared/lib/run-tracked-request';
-import { MS_PER_HOUR, MS_PER_SECOND } from '../../../shared/lib/time.constants';
+import { HOURS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from '../../../shared/lib/time.constants';
 import { getRecordProperty, getStringProperty } from '../../../shared/lib/unknown-value.utils';
 import {
     FASTING_PROTOCOL_CATALOG,
@@ -35,6 +35,7 @@ import {
     type FastingSession,
     type FastingStats,
 } from '../../../shared/models/fasting.data';
+import { BrowserStorageService } from '../../../shared/platform/browser-storage.service';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 import { FastingService } from '../api/fasting.service';
 import {
@@ -50,6 +51,7 @@ import {
     isIntermittentFastingProtocol,
 } from '../models/fasting-start-intent';
 import { normalizeCyclicDays, normalizeFastingHours, normalizeIntermittentFastHours } from './fasting-input-normalization';
+import { DEFAULT_FASTING_PLAN, type FastingPlanSelection, isFastingPlan, planFromSession, planProtocol } from './fasting-plan';
 import { FastingPromptStateStore } from './fasting-prompt-state.store';
 import {
     calculateFastingElapsedMs,
@@ -57,9 +59,6 @@ import {
     calculateMaxReducibleFastingHours,
     getFastingSessionDurationHours,
 } from './fasting-session-state';
-
-const HISTORY_FROM_MONTH_OFFSET = 1;
-const HISTORY_TO_MONTH_OFFSET = 2;
 
 type FastingPromptState = {
     dismissed?: boolean;
@@ -73,8 +72,16 @@ export class FastingFacade {
     private readonly promptStateStore = inject(FastingPromptStateStore);
     private readonly userService = inject(UserService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly storage = inject(BrowserStorageService);
     private readonly translateService = inject(TranslateService);
     private readonly toastService = inject(FdUiToastService);
+    public readonly timeZone = computed(() => this.userService.user()?.timeZoneId ?? undefined);
+    public readonly plan = signal<FastingPlanSelection | null>(null);
+    public readonly week = signal<FastingOverview['week']>(undefined);
+    private readonly planKey = computed(() => {
+        const id = this.userService.user()?.id;
+        return id !== undefined ? `fd_fasting_plan_${id}` : null;
+    });
     private timerInterval: ReturnType<typeof setInterval> | null = null;
     private readonly initialOverviewRequest = signal<number | undefined>(undefined);
     private readonly initialOverview = rxResource({
@@ -212,6 +219,12 @@ export class FastingFacade {
         return session?.endedAtUtc === null && session.planType === 'Extended';
     });
 
+    public constructor() {
+        this.destroyRef.onDestroy(() => {
+            this.stopTimer();
+        });
+    }
+
     public initialize(): void {
         this.requestError.set(null);
         this.initialOverviewRequest.update(version => (version ?? 0) + 1);
@@ -224,16 +237,51 @@ export class FastingFacade {
 
         this.requestError.set(null);
         this.historyError.set(null);
-        const range = this.getHistoryRange();
+
         this.requestedHistory.set({
-            from: range.from,
-            to: range.to,
             page: this.historyPage() + 1,
             limit: FASTING_HISTORY_PAGE_SIZE,
         });
     }
 
-    public startFasting(): void {
+    public applyPlan(plan: FastingPlanSelection): void {
+        if (this.isActive() || this.isStarting() || !isFastingPlan(plan)) {
+            return;
+        }
+        this.selectPlan(plan);
+        const key = this.planKey();
+        if (key !== null) {
+            this.storage.setJson('local', key, plan);
+        }
+    }
+
+    private selectPlan(plan: FastingPlanSelection): void {
+        this.plan.set(plan);
+        this.selectedMode.set(plan.mode);
+        this.selectedProtocol.set(planProtocol(plan));
+        this.customIntermittentFastHours.set(plan.intermittentHours);
+        this.customHours.set(plan.extendedHours);
+        this.cyclicFastDays.set(plan.fastDays);
+        this.cyclicEatDays.set(plan.eatDays);
+        this.cyclicEatDayFastHours.set(HOURS_PER_DAY - plan.eatWindowHours);
+    }
+
+    private restorePlan(overview: FastingOverview): void {
+        if (this.plan() !== null) {
+            return;
+        }
+        const key = this.planKey();
+        const saved = key === null ? undefined : this.storage.getJson('local', key);
+        const recent = overview.currentSession ?? overview.history.data[0];
+        if (isFastingPlan(saved)) {
+            this.selectPlan(saved);
+        } else if (recent !== undefined) {
+            const plan = planFromSession(recent);
+            this.selectPlan(isFastingPlan(plan) ? plan : DEFAULT_FASTING_PLAN);
+        }
+    }
+
+    public startFasting(start?: Date): void {
         if (this.isStarting() || this.isLoading() || this.overviewLoadError() || this.isActive()) {
             return;
         }
@@ -243,7 +291,8 @@ export class FastingFacade {
             this.toastService.error(this.translateService.instant('FASTING.REQUEST_ERROR'));
             return;
         }
-        this.trackRequest(this.isStarting, this.fastingService.start(intent), session => {
+        const request = start === undefined ? this.fastingService.start(intent) : this.fastingService.start(intent, start);
+        this.trackRequest(this.isStarting, request, session => {
             if (session === null) {
                 this.cancelOverviewRefresh();
                 this.initialize();
@@ -557,15 +606,15 @@ export class FastingFacade {
         });
     }
 
-    private startTimer(): void {
+    private startTimer(live = true): void {
         this.stopTimer();
         this.now.set(new Date());
-        this.timerInterval = setInterval(() => {
-            this.now.set(new Date());
-        }, MS_PER_SECOND);
-        this.destroyRef.onDestroy(() => {
-            this.stopTimer();
-        });
+        this.timerInterval = setInterval(
+            () => {
+                this.now.set(new Date());
+            },
+            live ? MS_PER_SECOND : MS_PER_MINUTE,
+        );
     }
 
     private stopTimer(): void {
@@ -593,6 +642,8 @@ export class FastingFacade {
     }
 
     private applyOverview(overview: FastingOverview): void {
+        this.restorePlan(overview);
+        this.week.set(overview.week);
         this.currentSession.set(overview.currentSession);
         this.stats.set(overview.stats);
         this.applyHistoryOverview(overview.history);
@@ -602,12 +653,7 @@ export class FastingFacade {
             this.syncCheckInFromSession(overview.currentSession);
         }
 
-        if (overview.currentSession?.endedAtUtc === null) {
-            this.startTimer();
-            return;
-        }
-
-        this.stopTimer();
+        this.startTimer(overview.currentSession?.endedAtUtc === null);
     }
 
     private applyHistoryOverview(firstPage: FastingOverview['history']): void {
@@ -728,6 +774,11 @@ export class FastingFacade {
                         this.reloadAfterSessionConflict();
                         return;
                     }
+                    const code = getStringProperty(getRecordProperty(cause, 'error'), 'error');
+                    if (code === 'Fasting.StartTimeOverlap' || code === 'Fasting.InvalidStartTime') {
+                        this.reportRequestError(code === 'Fasting.StartTimeOverlap' ? 'FASTING.PLAN.OVERLAP' : 'FASTING.PLAN.INVALID_TIME');
+                        return;
+                    }
                     this.reportRequestError();
                 }),
         });
@@ -735,7 +786,12 @@ export class FastingFacade {
 
     private isSessionConflict(error: unknown): boolean {
         const code = getStringProperty(getRecordProperty(error, 'error'), 'error');
-        return code === 'Fasting.SessionChanged' || code === 'Fasting.NoActiveSession' || code === 'Concurrency.Conflict';
+        return (
+            code === 'Fasting.AlreadyActive' ||
+            code === 'Fasting.SessionChanged' ||
+            code === 'Fasting.NoActiveSession' ||
+            code === 'Concurrency.Conflict'
+        );
     }
 
     private reportRequestError(message = 'FASTING.REQUEST_ERROR'): void {
@@ -784,17 +840,10 @@ export class FastingFacade {
         this.cyclicEatDayFastHours.set(DEFAULT_INTERMITTENT_FAST_HOURS);
         this.extendHours.set(DEFAULT_EXTEND_HOURS);
         this.reduceHours.set(DEFAULT_REDUCE_HOURS);
-    }
-
-    private getHistoryRange(): { from: string; to: string } {
-        const now = new Date();
-        const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - HISTORY_FROM_MONTH_OFFSET, 1, 0, 0, 0, 0));
-        const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + HISTORY_TO_MONTH_OFFSET, 1, 0, 0, 0, 0) - 1);
-
-        return {
-            from: from.toISOString(),
-            to: to.toISOString(),
-        };
+        const applied = this.plan();
+        if (applied !== null) {
+            this.selectPlan(applied);
+        }
     }
 
     private buildStartIntent(): FastingStartIntent | null {

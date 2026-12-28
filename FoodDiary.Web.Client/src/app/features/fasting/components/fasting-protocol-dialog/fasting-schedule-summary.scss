@@ -1,0 +1,38 @@
+@use 'variables' as variables;
+.wizard__schedule {
+    border-top: var(--fd-border-muted);
+    padding-top: var(--fd-space-md);
+}
+
+.wizard__slot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--fd-space-sm);
+}
+
+.wizard__icon {
+    display: grid;
+    place-items: center;
+    width: var(--fd-size-control-compact);
+    aspect-ratio: 1;
+    background: var(--fd-bg-brand-tint);
+    color: var(--fd-color-primary-600);
+    border-radius: var(--fd-radius-lg);
+
+    &[data-tone='food'] {
+        background: var(--fd-bg-category-teal);
+        color: var(--fd-color-teal-700);
+    }
+
+    &[data-tone='once'] {
+        background: var(--fd-bg-category-purple);
+        color: var(--fd-color-purple-500);
+    }
+}
+
+@media #{variables.$media-xs} {
+    .wizard__slot {
+        gap: var(--fd-space-xxs);
+    }
+}

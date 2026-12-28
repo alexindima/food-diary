@@ -15,7 +15,6 @@ using FoodDiary.Modules.Fasting.Application.Queries.GetFastingHistory;
 using FoodDiary.Modules.Fasting.Application.Queries.GetFastingInsights;
 using FoodDiary.Modules.Fasting.Application.Queries.GetFastingOverview;
 using FoodDiary.Modules.Fasting.Application.Queries.GetFastingStats;
-using FoodDiary.Modules.Fasting.Application.Services;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -319,7 +318,7 @@ public partial class FastingFeatureTests {
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
         occurrenceRepo.StoredOccurrences.AddRange([latest, earlier]);
         var handler = new GetFastingHistoryQueryHandler(
-            new FastingAnalyticsService(
+            Analytics(
                 occurrenceRepo,
                 new InMemoryFastingCheckInRepository(latestCheckIn, earlierCheckIn)),
             CreateCurrentUserAccessService(userId));
@@ -340,7 +339,7 @@ public partial class FastingFeatureTests {
     public async Task GetFastingHistory_WhenNoOccurrences_ReturnsEmptyPage() {
         var userId = UserId.New();
         var handler = new GetFastingHistoryQueryHandler(
-            new FastingAnalyticsService(
+            Analytics(
                 new InMemoryFastingOccurrenceRepository(),
                 new InMemoryFastingCheckInRepository()),
             CreateCurrentUserAccessService(userId));
@@ -433,7 +432,7 @@ public partial class FastingFeatureTests {
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
         occurrenceRepo.StoredOccurrences.AddRange([oldCompleted, completedOne, completedTwo, active]);
         var handler = new GetFastingStatsQueryHandler(
-            new FastingAnalyticsService(
+            Analytics(
                 occurrenceRepo,
                 new InMemoryFastingCheckInRepository(oldCheckIn, completedOneCheckIn, completedTwoCheckIn)),
             CreateCurrentUserAccessService(userId),
@@ -444,8 +443,8 @@ public partial class FastingFeatureTests {
         ResultAssert.Success(result);
         Assert.Equal(3, result.Value.TotalCompleted);
         Assert.Equal(2, result.Value.CurrentStreak);
-        Assert.Equal(66.7, result.Value.CompletionRateLast30Days);
-        Assert.Equal(66.7, result.Value.CheckInRateLast30Days);
+        Assert.Equal(100, result.Value.CompletionRateLast30Days);
+        Assert.Equal(100, result.Value.CheckInRateLast30Days);
         Assert.Equal("dizziness", result.Value.TopSymptom);
         Assert.Equal(now.AddDays(-1).AddHours(8), result.Value.LastCheckInAtUtc);
     }
@@ -455,7 +454,7 @@ public partial class FastingFeatureTests {
         var userId = UserId.New();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
         var handler = new GetFastingStatsQueryHandler(
-            new FastingAnalyticsService(occurrenceRepo, new InMemoryFastingCheckInRepository()),
+            Analytics(occurrenceRepo, new InMemoryFastingCheckInRepository()),
             CreateCurrentUserAccessService(userId),
             new FixedDateTimeProvider());
 
@@ -600,12 +599,27 @@ public partial class FastingFeatureTests {
     }
 
     [Fact]
-    public void GetDefaultHistoryWindow_UsesCanonicalUtcMonthWindow() {
-        var service = new FastingAnalyticsService(new InMemoryFastingOccurrenceRepository(), new InMemoryFastingCheckInRepository());
-        (DateTime fromUtc, DateTime toUtc) = service.GetDefaultHistoryWindow(new DateTime(2026, 1, 15, 9, 30, 0, DateTimeKind.Utc));
+    public async Task OverviewAndUnfilteredHistory_IncludeOlderSessionsInTheSameOrderAsync() {
+        var owner = UserId.New();
+        var rows = new InMemoryFastingOccurrenceRepository();
+        for (int i = 0; i < 12; i++) {
+            DateTime start = FixedNow.AddDays(-100 - i);
+            var row = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, start, 1, 24);
+            row.Complete(start.AddDays(1));
+            rows.StoredOccurrences.Add(row);
+        }
 
-        Assert.Equal(new DateTime(2025, 12, 1, 0, 0, 0, DateTimeKind.Utc), fromUtc);
-        Assert.Equal(new DateTime(2026, 2, 28, 23, 59, 59, 999, DateTimeKind.Utc).AddTicks(9999), toUtc);
+        var checkIns = new InMemoryFastingCheckInRepository();
+        ICurrentUserAccessService access = CreateCurrentUserAccessService(owner);
+        GetFastingOverviewQueryHandler overview = CreateFastingOverviewHandler(rows, checkIns, access);
+        var history = new GetFastingHistoryQueryHandler(Analytics(rows, checkIns), access);
+        Result<FastingOverviewModel> first = await overview.Handle(new GetFastingOverviewQuery(owner.Value), CancellationToken.None);
+        Result<PagedResponse<FastingSessionModel>> second = await history.Handle(new GetFastingHistoryQuery(owner.Value, From: null, To: null, 2, 10), CancellationToken.None);
+
+        Assert.Equal(12, first.Value.History.TotalItems);
+        Assert.Equal(2, second.Value.TotalPages);
+        Assert.Equal(rows.StoredOccurrences.Select(row => row.Id.Value),
+            first.Value.History.Data.Concat(second.Value.Data).Select(row => row.Id));
     }
 
     private static GetCurrentFastingQueryHandler CreateCurrentFastingHandler(
@@ -631,6 +645,6 @@ public partial class FastingFeatureTests {
         IFastingCheckInReadModelRepository checkInRepository) =>
         RequestTestSender.Create(
             new ReadCurrentFastingQueryHandler(occurrenceRepository, checkInRepository),
-            new ReadFastingInsightsQueryHandler(occurrenceRepository, new FastingAnalyticsService(occurrenceRepository, checkInRepository), new FixedDateTimeProvider()),
-            new ReadFastingOverviewQueryHandler(occurrenceRepository, checkInRepository, new FastingAnalyticsService(occurrenceRepository, checkInRepository), new FixedDateTimeProvider()));
+            new ReadFastingInsightsQueryHandler(occurrenceRepository, Analytics(occurrenceRepository, checkInRepository), new FixedDateTimeProvider()),
+            new ReadFastingOverviewQueryHandler(occurrenceRepository, checkInRepository, Analytics(occurrenceRepository, checkInRepository), new FixedDateTimeProvider(), new TestSnapshots()));
 }

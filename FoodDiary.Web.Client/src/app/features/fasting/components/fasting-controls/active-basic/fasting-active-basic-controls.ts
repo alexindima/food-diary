@@ -15,7 +15,7 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 export class FastingActiveBasicControlsComponent {
     public readonly canManageCurrentCyclicDay = input.required<boolean>();
     public readonly skipCycleActionLabelKey = input.required<string>();
-    public readonly postponeCycleActionLabelKey = input.required<string>();
+    public readonly canAdvanceDay = input.required<boolean>();
     public readonly endActionLabelKey = input.required<string>();
     public readonly isUpdatingCycle = input.required<boolean>();
     public readonly isEnding = input.required<boolean>();

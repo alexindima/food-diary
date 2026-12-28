@@ -110,7 +110,7 @@ describe('FastingRedesignPreviewComponent', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         const durations = (): string[] =>
-            [...host.querySelectorAll('.fasting-redesign__history-duration')].map(element => element.textContent.trim());
+            [...host.querySelectorAll('.fasting-redesign__history-row .result strong')].map(element => element.textContent.trim());
         expect(durations()).toEqual([`1 ${hoursLabel}`, `1 ${hoursLabel}`]);
 
         fixture.componentRef.setInput('now', new Date('2026-08-11T17:00:00Z'));
@@ -489,7 +489,7 @@ describe('FastingRedesignPreviewComponent active management action', () => {
 
         fixture.componentRef.setInput('session', createSession());
         fixture.detectChanges();
-        expect(action?.parentElement?.parentElement?.hidden).toBe(true);
+        expect(host.textContent).not.toContain('FASTING.REDESIGN.MANAGE');
     });
 });
 

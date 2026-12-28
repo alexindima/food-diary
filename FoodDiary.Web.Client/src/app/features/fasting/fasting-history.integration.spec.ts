@@ -189,7 +189,7 @@ async function renderFastingHistoryAsync(session: FastingSessionHttpResponse): P
     if (page === null) {
         throw new Error('Expected the fasting route');
     }
-    requireFastingElement(page, '.fasting-redesign__history-action button').click();
+    requireFastingElement(page, '[data-tour-id="fasting-history"] header button').click();
     harness.detectChanges();
     return harness;
 }

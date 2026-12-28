@@ -19,6 +19,52 @@ type Bounds = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 // Compare shared layout landmarks rather than freezing the text, colors or article count in screenshots.
 const scenarios: Scenario[] = [
     {
+        path: '/fasting',
+        apiPath: '/fasting/overview',
+        response: {
+            currentSession: {
+                id: fixtureUuid('fasting-skeleton'),
+                startedAtUtc: new Date().toISOString(),
+                endedAtUtc: null,
+                initialPlannedDurationHours: 16,
+                addedDurationHours: 0,
+                durationRevision: 0,
+                plannedDurationHours: 16,
+                protocol: 'Fast16Eat8',
+                planType: 'Intermittent',
+                occurrenceKind: 'FastingWindow',
+                isCompleted: false,
+                status: 'Active',
+                symptoms: [],
+                checkIns: [],
+            },
+            stats: {
+                totalCompleted: 0,
+                currentStreak: 0,
+                averageDurationHours: 0,
+                completionRateLast30Days: 0,
+                checkInRateLast30Days: 0,
+            },
+            insights: { alerts: [], insights: [] },
+            history: { data: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 },
+        },
+        sections: [
+            { selector: '.fasting-redesign__hero', placeholderSelector: '[data-skeleton="timer"]', tolerance: 36 },
+            {
+                selector: '[data-tour-id="fasting-stats"]',
+                placeholderSelector: '[data-skeleton="week"]',
+                tolerance: 40,
+                variableHeight: true,
+            },
+            {
+                selector: '[data-tour-id="fasting-history"]',
+                placeholderSelector: '[data-skeleton="history"]',
+                tolerance: 46,
+                variableHeight: true,
+            },
+        ],
+    },
+    {
         path: '/dashboard',
         sections: [
             { selector: 'fd-dashboard-quick-add .dashboard__quick-add', placeholderSelector: '[data-skeleton="quick-add"]', tolerance: 16 },

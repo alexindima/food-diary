@@ -2,31 +2,33 @@ using FoodDiary.Modules.Fasting.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Fasting.Contracts.Read.Models;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Contracts.Common;
 
 namespace FoodDiary.Modules.Fasting.Application.Services;
 
 public sealed class FastingAnalyticsService(
     IFastingOccurrenceReadModelRepository fastingOccurrenceRepository,
-    IFastingCheckInReadModelRepository fastingCheckInRepository)
+    IFastingCheckInReadModelRepository fastingCheckInRepository,
+    IUserLocalDayReader calendar,
+    IReadSnapshotExecutor snapshots)
     : IFastingAnalyticsService {
     private const int AnalysisDays = 90;
+    private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(10), MaximumQueries: 8);
 
-    public (DateTime FromUtc, DateTime ToUtc) GetDefaultHistoryWindow(DateTime nowUtc) {
-        var currentMonthStart = new DateTime(nowUtc.Year, nowUtc.Month, 1, 0, 0, 0, DateTimeKind.Utc);
-        return (currentMonthStart.AddMonths(-1), currentMonthStart.AddMonths(2).AddTicks(-1));
-    }
-
-    public async Task<FastingStatsModel> GetStatsAsync(UserId userId, DateTime nowUtc, CancellationToken cancellationToken) {
-        IReadOnlyList<FastingOccurrenceReadModel> allOccurrences = await fastingOccurrenceRepository.GetByUserReadModelsAsync(userId, cancellationToken: cancellationToken);
-        IReadOnlyList<FastingOccurrenceAnalysis> allAnalyses = await BuildAnalysesAsync(allOccurrences, cancellationToken);
-        IReadOnlyList<FastingOccurrenceReadModel> last30Occurrences = await fastingOccurrenceRepository.GetByUserReadModelsAsync(
-            userId,
-            from: nowUtc.AddDays(-30),
-            to: nowUtc,
-            cancellationToken: cancellationToken);
-        IReadOnlyList<FastingOccurrenceAnalysis> last30Analyses = await BuildAnalysesAsync(last30Occurrences, cancellationToken);
-        return FastingStatsCalculator.Create(allOccurrences, allAnalyses, last30Occurrences, last30Analyses, nowUtc);
-    }
+    public Task<(FastingStatsModel Stats, IReadOnlyList<FastingDayModel> Week)> GetStatsAsync(
+        UserId userId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        snapshots.ExecuteAsync(SnapshotBudget, async token => {
+            TimeZoneInfo zone = await calendar.GetTimeZoneAsync(userId, token);
+            DateOnly today = LocalCalendar.DateAt(nowUtc, zone);
+            DateTime start = LocalCalendar.StartOfDayUtc(today.AddDays(-29), zone);
+            IReadOnlyList<FastingOccurrenceReadModel> recent = await fastingOccurrenceRepository.GetByUserReadModelsAsync(
+                userId, from: start, to: nowUtc, cancellationToken: token);
+            IReadOnlyList<FastingOccurrenceAnalysis> analyses = await BuildAnalysesAsync(recent, token);
+            return await FastingStatsCalculator.CreateAsync(
+                fastingOccurrenceRepository.GetOutcomesAsync(userId, token), analyses, today, zone, token);
+        }, cancellationToken);
 
     public async Task<FastingInsightsModel> GetInsightsAsync(
         UserId userId,
@@ -49,12 +51,22 @@ public sealed class FastingAnalyticsService(
             FastingInsightBuilder.BuildInsights(analyses));
     }
 
-    public async Task<PagedResponse<FastingSessionModel>> GetHistoryAsync(
+    public Task<PagedResponse<FastingSessionModel>> GetHistoryAsync(
         UserId userId,
         int page,
         int limit,
-        DateTime fromUtc,
-        DateTime toUtc,
+        DateTime? fromUtc,
+        DateTime? toUtc,
+        CancellationToken cancellationToken) =>
+        snapshots.ExecuteAsync(SnapshotBudget,
+            token => ReadHistoryAsync(userId, page, limit, fromUtc, toUtc, token), cancellationToken);
+
+    private async Task<PagedResponse<FastingSessionModel>> ReadHistoryAsync(
+        UserId userId,
+        int page,
+        int limit,
+        DateTime? fromUtc,
+        DateTime? toUtc,
         CancellationToken cancellationToken) {
         (IReadOnlyList<FastingOccurrenceReadModel> occurrences, int totalItems) = await fastingOccurrenceRepository.GetPagedByUserReadModelsAsync(
             userId,

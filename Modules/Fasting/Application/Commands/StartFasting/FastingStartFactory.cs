@@ -11,7 +11,8 @@ internal static class FastingStartFactory {
     public static Result<(FastingPlan Plan, FastingOccurrence Occurrence)> Create(
         StartFastingCommand command,
         UserId userId,
-        DateTime startedAtUtc) {
+        DateTime startedAtUtc,
+        DateOnly startDate) {
         Result<FastingPlanType> planTypeResult = ResolvePlanType(command);
         if (planTypeResult.IsFailure) {
             return Result.Failure<(FastingPlan, FastingOccurrence)>(planTypeResult.Error);
@@ -21,7 +22,7 @@ internal static class FastingStartFactory {
             return planTypeResult.Value switch {
                 FastingPlanType.Intermittent => CreateIntermittent(command, userId, startedAtUtc),
                 FastingPlanType.Extended => CreateExtended(command, userId, startedAtUtc),
-                FastingPlanType.Cyclic => CreateCyclic(command, userId, startedAtUtc),
+                FastingPlanType.Cyclic => CreateCyclic(command, userId, startedAtUtc, startDate),
                 _ => Result.Failure<(FastingPlan, FastingOccurrence)>(FastingErrors.InvalidProtocol),
             };
         } catch (ArgumentOutOfRangeException) {
@@ -102,14 +103,16 @@ internal static class FastingStartFactory {
     private static Result<(FastingPlan Plan, FastingOccurrence Occurrence)> CreateCyclic(
         StartFastingCommand command,
         UserId userId,
-        DateTime startedAtUtc) {
+        DateTime startedAtUtc,
+        DateOnly startDate) {
         int fastDays = command.CyclicFastDays ?? 1;
         int eatDays = command.CyclicEatDays ?? 1;
         int eatDayFastHours = command.CyclicEatDayFastHours ?? 16;
         int eatDayEatingWindowHours = command.CyclicEatDayEatingWindowHours ?? 8;
 
         var plan = FastingPlan.CreateWithSettings(userId,
-            CyclicFastingSettings.FromDateTimeEncoding(fastDays, eatDays, eatDayFastHours, eatDayEatingWindowHours, startedAtUtc),
+            CyclicFastingSettings.FromDateTimeEncoding(fastDays, eatDays, eatDayFastHours, eatDayEatingWindowHours,
+                startDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)),
             startedAtUtc);
         var occurrence = FastingOccurrence.Create(
             plan.Id,

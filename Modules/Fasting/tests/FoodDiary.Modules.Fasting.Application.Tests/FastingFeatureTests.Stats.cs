@@ -19,7 +19,7 @@ public partial class FastingFeatureTests {
         occurrence.Complete(FixedNow);
         repository.StoredOccurrences.Add(occurrence);
         var handler = new GetFastingStatsQueryHandler(
-            new FastingAnalyticsService(repository, new InMemoryFastingCheckInRepository()),
+            Analytics(repository, new InMemoryFastingCheckInRepository()),
             CreateCurrentUserAccessService(userId), new FixedDateTimeProvider());
 
         Result<FastingStatsModel> result = await handler.Handle(new GetFastingStatsQuery(userId.Value), CancellationToken.None);
@@ -55,7 +55,7 @@ public partial class FastingFeatureTests {
             repository.StoredOccurrences.Add(occurrence);
         }
         var handler = new GetFastingStatsQueryHandler(
-            new FastingAnalyticsService(repository, new InMemoryFastingCheckInRepository()),
+            Analytics(repository, new InMemoryFastingCheckInRepository()),
             CreateCurrentUserAccessService(userId), new FixedDateTimeProvider());
 
         Result<FastingStatsModel> result = await handler.Handle(
@@ -67,5 +67,59 @@ public partial class FastingFeatureTests {
             () => Assert.Equal(daysAgo.Length, result.Value.TotalCompleted),
             () => Assert.Equal(2, result.Value.AverageDurationHours),
             () => Assert.Equal(100, result.Value.CompletionRateLast30Days));
+    }
+    [Fact]
+    public async Task Week_UsesLocalStartDaysAndCountsOnlyEndedFastsBeyondTheFirstPageAsync() {
+        var owner = UserId.New();
+        var rows = new InMemoryFastingOccurrenceRepository();
+        var checkIns = new InMemoryFastingCheckInRepository();
+        DateTime midnight = FixedNow.Date.AddHours(-9);
+        for (int i = 0; i < 12; i++) {
+            DateTime start = midnight.AddHours(i);
+            var row = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, start, 1, 1);
+            row.UpdateCheckIn(3, 3, 3, [], checkInNotes: null, start.AddMinutes(5));
+            row.Complete(start.AddHours(1));
+            rows.StoredOccurrences.Add(row);
+        }
+
+        var interrupted = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, midnight.AddHours(12), 1, 6);
+        interrupted.Interrupt(midnight.AddHours(14));
+        var skipped = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, midnight.AddHours(14), 1, 1);
+        skipped.Skip(midnight.AddHours(15));
+        var eating = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.EatDay, midnight.AddHours(15), 1, 1);
+        eating.Complete(midnight.AddHours(16));
+        var postponed = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, midnight.AddHours(16), 1, 1);
+        postponed.Postpone(midnight.AddHours(17), midnight.AddDays(1));
+        var active = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, midnight.AddHours(17), 1, 1);
+        rows.StoredOccurrences.AddRange([interrupted, skipped, eating, postponed, active]);
+
+        FastingAnalyticsService service = Analytics(rows, checkIns, TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo"));
+        (FastingStatsModel stats, IReadOnlyList<FastingDayModel> week) = await service.GetStatsAsync(owner, FixedNow, CancellationToken.None);
+
+        Assert.Equal(7, week.Count);
+        Assert.Equal(new FastingDayModel(new DateOnly(2026, 4, 6), 14, 13, 12, 12), week[0]);
+        Assert.All(week.Skip(1), day => Assert.Equal(0, day.SessionCount));
+        Assert.Equal(1, stats.CurrentStreak);
+        Assert.Equal(12, stats.TotalCompleted);
+        Assert.Equal(92.3, stats.CheckInRateLast30Days);
+        Assert.Equal(92.3, stats.CompletionRateLast30Days);
+    }
+
+    [Fact]
+    public async Task Stats_CutsOffAtLocalMidnightTwentyNineDaysAgoAcrossDstAsync() {
+        var owner = UserId.New();
+        var rows = new InMemoryFastingOccurrenceRepository();
+        var boundary = new DateTime(2026, 3, 8, 5, 0, 0, DateTimeKind.Utc);
+        var before = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, boundary.AddMinutes(-1), 1, 2);
+        before.Interrupt(boundary);
+        var inside = FastingOccurrence.Create(FastingPlanId.New(), owner, FastingOccurrenceKind.FastDay, boundary, 1, 2);
+        inside.Complete(boundary.AddHours(2));
+        rows.StoredOccurrences.AddRange([before, inside]);
+        FastingAnalyticsService service = Analytics(rows, new InMemoryFastingCheckInRepository(), TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+
+        (FastingStatsModel stats, _) = await service.GetStatsAsync(owner, FixedNow, CancellationToken.None);
+
+        Assert.Equal(100, stats.CompletionRateLast30Days);
+        Assert.Equal(2, stats.AverageDurationHours);
     }
 }

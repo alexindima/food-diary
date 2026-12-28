@@ -23,8 +23,8 @@ public partial class FastingFeatureTests {
         var occurrences = new InMemoryFastingOccurrenceRepository(occurrence);
         ICurrentUserAccessService access = CreateCurrentUserAccessService(userId);
         var clock = new FixedDateTimeProvider();
-        var skipHandler = new SkipCyclicDayCommandHandler(plans, occurrences, access, clock);
-        var postponeHandler = new PostponeCyclicDayCommandHandler(plans, occurrences, access, clock);
+        var skipHandler = new SkipCyclicDayCommandHandler(plans, occurrences, access, clock, Calendar());
+        var postponeHandler = new PostponeCyclicDayCommandHandler(plans, occurrences, access, clock, Calendar());
         Task<Result<FastingSessionModel>> ApplyAsync(CancellationToken token) => postpone
             ? postponeHandler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), token)
             : skipHandler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), token);
@@ -48,7 +48,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
@@ -72,7 +72,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
@@ -97,7 +97,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new SkipCyclicDayCommand(user.Id.Value, occurrence.Id.Value), CancellationToken.None);
@@ -114,7 +114,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(),
             CreateCurrentUserAccessService(UserId.New()),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(Guid.Empty, Guid.NewGuid()), CancellationToken.None);
 
@@ -130,7 +130,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
@@ -146,7 +146,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
@@ -163,7 +163,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
@@ -181,13 +181,30 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new PassthroughCurrentFastingOccurrenceRepository(occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new SkipCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Fasting.InvalidCyclicAction", result.Error.Code);
         Assert.Contains("cannot be skipped", result.Error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task PostponeCyclicDay_SchedulesLocalMidnightAndPersistsTheCalendarDateAsync() {
+        var owner = UserId.New();
+        var plan = FastingPlan.CreateCyclic(owner, 1, 3, 16, 8, FixedNow, FixedNow);
+        var occurrence = FastingOccurrence.Create(plan.Id, owner, FastingOccurrenceKind.FastDay, FixedNow, 1, 24);
+        var handler = new PostponeCyclicDayCommandHandler(new InMemoryFastingPlanRepository(plan),
+            new InMemoryFastingOccurrenceRepository(occurrence), CreateCurrentUserAccessService(owner),
+            new FixedDateTimeProvider(), Calendar(TimeZoneInfo.FindSystemTimeZoneById("Pacific/Auckland")));
+
+        Result<FastingSessionModel> result = await handler.Handle(
+            new PostponeCyclicDayCommand(owner.Value, occurrence.Id.Value), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(new DateTime(2026, 4, 7, 12, 0, 0, DateTimeKind.Utc), occurrence.ScheduledForUtc);
+        Assert.Equal(new DateTime(2026, 4, 8, 0, 0, 0, DateTimeKind.Utc), plan.CyclicNextPhaseDateUtc);
     }
 
     [Fact]
@@ -200,7 +217,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
@@ -222,7 +239,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
@@ -246,7 +263,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
@@ -270,7 +287,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
@@ -295,7 +312,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             occurrenceRepo,
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new PostponeCyclicDayCommand(user.Id.Value, occurrence.Id.Value), CancellationToken.None);
@@ -312,7 +329,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(),
             CreateCurrentUserAccessService(UserId.New()),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(Guid.Empty, Guid.NewGuid()), CancellationToken.None);
 
@@ -328,7 +345,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, Guid.NewGuid()), CancellationToken.None);
 
@@ -344,7 +361,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
@@ -361,7 +378,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
@@ -379,7 +396,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new PassthroughCurrentFastingOccurrenceRepository(occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 
@@ -398,7 +415,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(active: plan),
             new InMemoryFastingOccurrenceRepository(current: occurrence),
             CreateCurrentUserAccessService(userId),
-            new FixedDateTimeProvider(now));
+            new FixedDateTimeProvider(now), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(new PostponeCyclicDayCommand(userId.Value, occurrence.Id.Value), CancellationToken.None);
 

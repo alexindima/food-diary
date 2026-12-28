@@ -25,12 +25,12 @@ public sealed class GetFastingHistoryQueryValidator : AbstractValidator<GetFasti
             .WithMessage("Limit must be between 1 and 50.");
 
         RuleFor(x => x)
-            .Must(x => x.From <= x.To)
+            .Must(x => (x.From is null && x.To is null) || x.From <= x.To)
             .WithErrorCode("Validation.Invalid")
-            .WithMessage("From must be earlier than or equal to To.");
+            .WithMessage("Specify both dates or neither. From must be earlier than or equal to To.");
 
         RuleFor(x => x.To)
-            .Must((query, to) => TemporalRangePolicy.IsPeriodWithinLimit(query.From, to))
+            .Must((query, to) => TemporalRangePolicy.IsPeriodWithinLimit(query.From!.Value, to!.Value))
             .When(query => query.From <= query.To)
             .WithErrorCode("Validation.Invalid")
             .WithMessage($"The period must not exceed {TemporalRangePolicy.MaxPeriodDays} days.");

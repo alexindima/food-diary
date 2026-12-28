@@ -32,6 +32,7 @@
                     [planLabel]="planKey() | translate"
                     [avatar]="avatar()"
                     [securityRequested]="focusSecurity() || !!telegramUnlinkError() || !!googleLink()"
+                    [notificationsRequested]="focusFastingReminders()"
                     [notificationsStatus]="notifications.accountStatusKey()"
                     [saving]="isSavingProfile()"
                     [hasChanges]="hasMetricChanges()"
@@ -81,6 +82,7 @@
 
                     <fd-user-manage-notifications-card
                         profileNotifications
+                        [focusFastingReminders]="focusFastingReminders()"
                         [mealReminderEnabled]="notifications.personalReminders().mealReminderEnabled"
                         [mealReminderMinuteOfDay]="notifications.personalReminders().mealReminderMinuteOfDay"
                         [weightReminderEnabled]="notifications.personalReminders().weightReminderEnabled"

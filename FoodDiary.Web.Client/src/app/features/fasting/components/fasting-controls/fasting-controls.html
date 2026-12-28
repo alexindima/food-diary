@@ -66,9 +66,9 @@
         />
     } @else if (currentSession(); as basicSession) {
         <fd-fasting-active-basic-controls
-            [canManageCurrentCyclicDay]="canManageCurrentCyclicDay()"
+            [canManageCurrentCyclicDay]="cycleTargets() !== null"
             [skipCycleActionLabelKey]="skipCycleActionLabelKey()"
-            [postponeCycleActionLabelKey]="postponeCycleActionLabelKey"
+            [canAdvanceDay]="(cycleTargets()?.nextDay ?? 0) > 0"
             [endActionLabelKey]="endConfirmationKeys[basicSession.planType].actionKey"
             [isUpdatingCycle]="isUpdatingCycle()"
             [isEnding]="isEnding()"

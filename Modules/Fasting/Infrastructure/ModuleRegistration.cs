@@ -12,8 +12,10 @@ public static class ModuleRegistration {
         services.AddFastingApplication();
         services.AddScoped(static provider => provider.GetRequiredService<IModuleContextFactory>()
             .CreateModuleContext<FastingDbContext>(static options => new FastingDbContext(options)));
-        services.AddScoped<IFastingPlanRepository>(static provider => new FastingPlanRepository(
-            provider.GetRequiredService<FastingDbContext>().FastingPlans));
+        services.AddScoped<IFastingPlanRepository>(static provider => {
+            FastingDbContext context = provider.GetRequiredService<FastingDbContext>();
+            return new FastingPlanRepository(context.FastingPlans, context.FastingOccurrences, context.Database);
+        });
         services.AddScoped<IFastingPlanReadRepository>(static provider => provider.GetRequiredService<IFastingPlanRepository>());
         services.AddScoped<IFastingPlanWriteRepository>(static provider => provider.GetRequiredService<IFastingPlanRepository>());
         services.AddScoped<IFastingOccurrenceRepository>(static provider => new FastingOccurrenceRepository(

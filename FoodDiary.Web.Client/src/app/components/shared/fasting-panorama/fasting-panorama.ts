@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { PERCENT_MULTIPLIER } from '../../../../../shared/lib/nutrition.constants';
-import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../../../../../shared/lib/time.constants';
+import { PERCENT_MULTIPLIER } from '../../../shared/lib/nutrition.constants';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../../../shared/lib/time.constants';
 
 const HALF_DAY = HOURS_PER_DAY / 2;
 const SUNRISE = HALF_DAY / 2;

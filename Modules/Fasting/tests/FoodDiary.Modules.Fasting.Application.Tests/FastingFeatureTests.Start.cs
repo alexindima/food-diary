@@ -14,7 +14,7 @@ public partial class FastingFeatureTests {
         var user = User.Create("user@example.com", "hash");
         var planRepo = new InMemoryFastingPlanRepository();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "Fast16Eat8", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null), CancellationToken.None);
@@ -33,7 +33,7 @@ public partial class FastingFeatureTests {
         var user = User.Create("user@example.com", "hash");
         var planRepo = new InMemoryFastingPlanRepository();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "CustomIntermittent", PlanType: null, 17, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null), CancellationToken.None);
@@ -50,7 +50,7 @@ public partial class FastingFeatureTests {
         var user = User.Create("extended-start@example.com", "hash");
         var planRepo = new InMemoryFastingPlanRepository();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "Fast36", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, "extended notes"),
@@ -74,7 +74,7 @@ public partial class FastingFeatureTests {
         var user = User.Create("user@example.com", "hash");
         var planRepo = new InMemoryFastingPlanRepository();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "CustomIntermittent", PlanType: null, duration, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null), CancellationToken.None);
@@ -88,7 +88,7 @@ public partial class FastingFeatureTests {
         var existingPlan = FastingPlan.CreateIntermittent(user.Id, FastingProtocol.Fast16Eat8, 16, 8, FixedNow);
         var planRepo = new InMemoryFastingPlanRepository(active: existingPlan);
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "Fast18Eat6", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null), CancellationToken.None);
@@ -101,7 +101,7 @@ public partial class FastingFeatureTests {
     public async Task StartFasting_WithInvalidProtocol_ReturnsFailure() {
         var user = User.Create("user@example.com", "hash");
         var handler = new StartFastingCommandHandler(
-            new InMemoryFastingPlanRepository(), new InMemoryFastingOccurrenceRepository(), CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+            new InMemoryFastingPlanRepository(), new InMemoryFastingOccurrenceRepository(), CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "InvalidProtocol", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null), CancellationToken.None);
@@ -116,7 +116,7 @@ public partial class FastingFeatureTests {
             new InMemoryFastingPlanRepository(),
             new InMemoryFastingOccurrenceRepository(),
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, Protocol: null, PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
@@ -140,7 +140,7 @@ public partial class FastingFeatureTests {
             planRepo,
             occurrenceRepo,
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, protocol, planType, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
@@ -161,7 +161,7 @@ public partial class FastingFeatureTests {
             planRepo,
             occurrenceRepo,
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "Fast16Eat8", "InvalidPlanType", PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
@@ -182,7 +182,7 @@ public partial class FastingFeatureTests {
             planRepo,
             occurrenceRepo,
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, "Fast16Eat8", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null),
@@ -197,7 +197,7 @@ public partial class FastingFeatureTests {
     [Fact]
     public async Task StartFasting_WithNullUserId_ReturnsFailure() {
         var handler = new StartFastingCommandHandler(
-            new InMemoryFastingPlanRepository(), new InMemoryFastingOccurrenceRepository(), CreateCurrentUserAccessService(user: null), new FixedDateTimeProvider());
+            new InMemoryFastingPlanRepository(), new InMemoryFastingOccurrenceRepository(), CreateCurrentUserAccessService(user: null), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(UserId: null, "Fast16Eat8", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null, CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null), CancellationToken.None);
@@ -210,7 +210,7 @@ public partial class FastingFeatureTests {
         var user = User.Create("user@example.com", "hash");
         var planRepo = new InMemoryFastingPlanRepository();
         var occurrenceRepo = new InMemoryFastingOccurrenceRepository();
-        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider());
+        var handler = new StartFastingCommandHandler(planRepo, occurrenceRepo, CreateCurrentUserAccessService(user), new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, Protocol: null, "Cyclic", PlannedDurationHours: null, 1, 3, 16, 8, Notes: null), CancellationToken.None);
@@ -231,7 +231,7 @@ public partial class FastingFeatureTests {
             planRepo,
             occurrenceRepo,
             CreateCurrentUserAccessService(user),
-            new FixedDateTimeProvider());
+            new FixedDateTimeProvider(), Calendar());
 
         Result<FastingSessionModel> result = await handler.Handle(
             new StartFastingCommand(user.Id.Value, Protocol: null, "Cyclic", PlannedDurationHours: null, 0, 3, 16, 8, Notes: null),
@@ -243,4 +243,54 @@ public partial class FastingFeatureTests {
         Assert.Empty(occurrenceRepo.StoredOccurrences);
     }
 
+    [Theory]
+    [InlineData("Fast16Eat8", "Intermittent")]
+    [InlineData("Fast36", "Extended")]
+    [InlineData(null, "Cyclic")]
+    public async Task StartEarlier_UsesUserDateWithoutReplayingOldRemindersAsync(string? protocol, string planType) {
+        var owner = UserId.New();
+        DateTime start = FixedNow.AddHours(-44);
+        var plans = new InMemoryFastingPlanRepository(lastEndUtc: start);
+        var occurrences = new InMemoryFastingOccurrenceRepository();
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo");
+        var handler = new StartFastingCommandHandler(plans, occurrences, CreateCurrentUserAccessService(owner),
+            new FixedDateTimeProvider(), Calendar(zone));
+
+        Result<FastingSessionModel> result = await handler.Handle(
+            new StartFastingCommand(owner.Value, protocol, planType, PlannedDurationHours: null, CyclicFastDays: null,
+                CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null, StartedAtUtc: start),
+            CancellationToken.None);
+
+        ResultAssert.Success(result);
+        FastingOccurrence row = Assert.Single(occurrences.StoredOccurrences);
+        FastingPlan plan = Assert.Single(plans.StoredPlans);
+        Assert.Equal(start, row.StartedAtUtc);
+        Assert.Equal(start, plan.StartedAtUtc);
+        Assert.Equal(FixedNow, row.NotificationsProcessedThroughUtc);
+        if (string.Equals(planType, "Cyclic", StringComparison.Ordinal)) {
+            Assert.Equal(FixedNow.Date.AddDays(-1), plan.CyclicAnchorDateUtc);
+        }
+    }
+
+    [Theory]
+    [InlineData(1, "Fasting.InvalidStartTime")]
+    [InlineData(-46, "Fasting.InvalidStartTime")]
+    [InlineData(-49, "Fasting.InvalidStartTime")]
+    [InlineData(-3, "Fasting.StartTimeOverlap")]
+    public async Task StartEarlier_InvalidTimeLeavesHistoryUnchangedAsync(int offset, string expected) {
+        var owner = UserId.New();
+        var plans = new InMemoryFastingPlanRepository(lastEndUtc: FixedNow.AddHours(-2));
+        var occurrences = new InMemoryFastingOccurrenceRepository();
+        var handler = new StartFastingCommandHandler(plans, occurrences, CreateCurrentUserAccessService(owner),
+            new FixedDateTimeProvider(), Calendar(TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo")));
+
+        Result<FastingSessionModel> result = await handler.Handle(
+            new StartFastingCommand(owner.Value, "Fast16Eat8", PlanType: null, PlannedDurationHours: null, CyclicFastDays: null,
+                CyclicEatDays: null, CyclicEatDayFastHours: null, CyclicEatDayEatingWindowHours: null, Notes: null, StartedAtUtc: FixedNow.AddHours(offset)),
+            CancellationToken.None);
+
+        Assert.Equal(expected, result.Error.Code);
+        Assert.Empty(plans.StoredPlans);
+        Assert.Empty(occurrences.StoredOccurrences);
+    }
 }

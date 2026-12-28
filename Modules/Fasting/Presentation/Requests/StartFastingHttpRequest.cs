@@ -8,4 +8,5 @@ public sealed record StartFastingHttpRequest(
     int? CyclicEatDays = null,
     int? CyclicEatDayFastHours = null,
     int? CyclicEatDayEatingWindowHours = null,
-    string? Notes = null);
+    string? Notes = null,
+    DateTime? StartedAtUtc = null);

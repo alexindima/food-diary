@@ -12,6 +12,41 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 
 public sealed partial class HttpCreationReplayTests {
     [RequiresDockerFact]
+    public async Task StartEarlier_SerializesCompetingStartsAndRejectsOverlapAfterEndAsync() {
+        const string path = "/api/v1/fasting/start";
+        var cache = new LosingCompletionStore();
+        cache.RequireConcurrentPair();
+        await using WebApplicationFactory<Program> host = WithCache(cache);
+        await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        User actor = await CreateUserAsync(db);
+        using HttpClient client = Client(host, actor);
+        DateTime now = host.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
+        DateTime start = now.AddHours(-2);
+        var request = new StartFastingHttpRequest(Protocol: "Fast16Eat8", StartedAtUtc: start);
+
+        HttpResponseMessage[] responses = await Task.WhenAll(
+            PostAsync(client, path, request, Guid.NewGuid().ToString("D")),
+            PostAsync(client, path, request, Guid.NewGuid().ToString("D")));
+        using HttpResponseMessage success = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.OK);
+        using HttpResponseMessage conflict = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
+        await AssertConflictAsync(conflict, "Fasting.AlreadyActive");
+        Guid id = (await success.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        using HttpResponseMessage end = await client.PutAsync(
+            $"/api/v1/fasting/end?expectedSessionId={id}&expectedDurationRevision=0", content: null);
+        Assert.Equal(HttpStatusCode.OK, end.StatusCode);
+        using HttpResponseMessage overlap = await PostAsync(client, path, request, Guid.NewGuid().ToString("D"));
+        await AssertConflictAsync(overlap, "Fasting.StartTimeOverlap");
+
+        JsonElement history = await client.GetFromJsonAsync<JsonElement>("/api/v1/fasting/history?page=1&limit=5");
+        Assert.Equal(1, history.GetProperty("totalItems").GetInt32());
+        Assert.Equal(start, history.GetProperty("data")[0].GetProperty("startedAtUtc").GetDateTime(), TimeSpan.FromMilliseconds(1));
+        JsonElement overview = await client.GetFromJsonAsync<JsonElement>("/api/v1/fasting/overview");
+        Assert.Equal(7, overview.GetProperty("week").GetArrayLength());
+        Assert.Equal(id, overview.GetProperty("history").GetProperty("data")[0].GetProperty("id").GetGuid());
+    }
+
+    [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.Fasting.Application.Commands.StartFasting.StartFastingCommand")]
     public async Task StartFasting_AfterEndAndCacheLoss_ReplaysOnlyTheOriginalStartAsync() {
         const string path = "/api/v1/fasting/start";

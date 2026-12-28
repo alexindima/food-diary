@@ -190,6 +190,7 @@
                                 [state]="blockStates.fasting"
                                 [isEditingLayout]="layout.isEditingLayout()"
                                 [session]="fastingCurrentSession()"
+                                [timeZone]="facade.timeZoneId()"
                                 (refresh)="facade.reload(true)"
                                 (blockClick)="openFastingPage()"
                             />

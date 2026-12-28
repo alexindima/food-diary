@@ -11,7 +11,6 @@ const MS_PER_SECOND = 1_000;
 const MS_999 = 999;
 const THREE_SECONDS_MS = 3_000;
 const PROGRESS_12_5 = 12.5;
-const PROGRESS_25 = 25;
 const PROGRESS_FULL = 100;
 const STAGE_TOTAL = 3;
 const HOURS_3 = 3;
@@ -63,7 +62,7 @@ function registerIdleTests(): void {
 
 function registerIntermittentWindowTests(): void {
     describe('intermittent window sessions', () => {
-        it('builds intermittent fasting-window state from cycle elapsed time', () => {
+        it('builds intermittent fasting-window state from elapsed time', () => {
             const state = buildFastingTimerCardComputedState({
                 session: createSession({ planType: 'Intermittent', protocol: 'Fast16Eat8', initialPlannedDurationHours: HOURS_16 }),
                 elapsedMs: hours(2),
@@ -72,7 +71,7 @@ function registerIntermittentWindowTests(): void {
             expect(state.progressPercent).toBe(PROGRESS_12_5);
             expect(state.elapsedFormatted).toBe('02:00:00');
             expect(state.remainingFormatted).toBe('14:00:00');
-            expect(state.remainingLabelKey).toBe('FASTING.UNTIL_EATING_WINDOW');
+            expect(state.remainingLabelKey).toBe('FASTING.REMAINING');
             expect(state.isOvertime).toBe(false);
             expect(state.showStageProgress).toBe(true);
             expect(state.stage?.index).toBe(1);
@@ -80,41 +79,17 @@ function registerIntermittentWindowTests(): void {
             expect(state.nextStageFormatted).toBe('02:00:00');
         });
 
-        it('builds intermittent eating-window state without fasting stage progress', () => {
+        it('keeps elapsed time after the scheduled window ends, including the next day', () => {
             const state = buildFastingTimerCardComputedState({
-                session: createSession({ planType: 'Intermittent', protocol: 'Fast16Eat8', initialPlannedDurationHours: HOURS_16 }),
-                elapsedMs: hours(HOURS_18),
-            });
-
-            expect(state.progressPercent).toBe(PROGRESS_25);
-            expect(state.elapsedFormatted).toBe('02:00:00');
-            expect(state.remainingFormatted).toBe('06:00:00');
-            expect(state.remainingLabelKey).toBe('FASTING.NEXT_FAST');
-            expect(state.isOvertime).toBe(false);
-            expect(state.showStageProgress).toBe(false);
-            expect(state.ringColor).toBe('var(--fd-color-green-500)');
-            expect(state.stage).toEqual({
-                index: 1,
-                total: 1,
-                titleKey: 'FASTING.EATING_WINDOW',
-                descriptionKey: 'FASTING.EATING_WINDOW_DESCRIPTION',
-                color: 'var(--fd-color-green-500)',
-                glowColor: 'color-mix(in srgb, var(--fd-color-green-500) 18%, transparent)',
-                nextTitleKey: null,
-                nextInMs: null,
-            });
-        });
-
-        it('wraps intermittent sessions into the next cycle day', () => {
-            const state = buildFastingTimerCardComputedState({
-                session: createSession({ planType: 'Intermittent', protocol: 'Fast18Eat6', initialPlannedDurationHours: HOURS_18 }),
+                session: createSession({ protocol: 'Fast18Eat6', initialPlannedDurationHours: HOURS_18, plannedDurationHours: HOURS_18 }),
                 elapsedMs: hours(HOURS_25),
             });
 
-            expect(state.progressPercent).toBeCloseTo((1 / HOURS_18) * PROGRESS_FULL);
-            expect(state.elapsedFormatted).toBe('01:00:00');
-            expect(state.remainingFormatted).toBe('17:00:00');
-            expect(state.remainingLabelKey).toBe('FASTING.UNTIL_EATING_WINDOW');
+            expect(state.progressPercent).toBe(PROGRESS_FULL);
+            expect(state.elapsedFormatted).toBe('25:00:00');
+            expect(state.remainingFormatted).toBe('00:00:00');
+            expect(state.isOvertime).toBe(true);
+            expect(state.showStageProgress).toBe(true);
         });
 
         it('builds completed intermittent sessions with fallback elapsed progress instead of cycle-window state', () => {
@@ -132,22 +107,19 @@ function registerIntermittentWindowTests(): void {
 }
 
 function registerIntermittentProtocolTests(): void {
-    it('keeps the second eating period of a custom intermittent fast one hour from its next fast', () => {
-        const fastHours = 22;
-        const elapsedToday = 23;
+    it('applies a changed target to the original intermittent start', () => {
         const state = buildFastingTimerCardComputedState({
             session: createSession({
                 protocol: 'CustomIntermittent',
-                initialPlannedDurationHours: fastHours,
-                plannedDurationHours: fastHours,
+                initialPlannedDurationHours: HOURS_16,
+                plannedDurationHours: HOURS_18,
             }),
-            elapsedMs: hours(HOURS_24 + elapsedToday),
+            elapsedMs: hours(HOURS_16),
         });
 
-        expect(state.elapsedFormatted).toBe('01:00:00');
-        expect(state.remainingFormatted).toBe('01:00:00');
-        expect(state.remainingLabelKey).toBe('FASTING.NEXT_FAST');
-        expect(state.stage).toMatchObject({ index: 2, total: 2, titleKey: 'FASTING.EATING_WINDOW' });
+        expect(state.elapsedFormatted).toBe('16:00:00');
+        expect(state.remainingFormatted).toBe('02:00:00');
+        expect(state.isOvertime).toBe(false);
     });
 }
 
@@ -243,19 +215,18 @@ function registerExtendedBoundaryTests(): void {
 
 function registerIntermittentBoundaryTests(): void {
     it.each([
-        [hours(HOURS_16) - 1, 'FASTING.UNTIL_EATING_WINDOW', { elapsed: '15:59:59', remaining: '00:00:00' }],
-        [hours(HOURS_16), 'FASTING.NEXT_FAST', { elapsed: '00:00:00', remaining: '08:00:00' }],
-        [hours(HOURS_16) + 1, 'FASTING.NEXT_FAST', { elapsed: '00:00:00', remaining: '07:59:59' }],
-        [hours(HOURS_24) - 1, 'FASTING.NEXT_FAST', { elapsed: '07:59:59', remaining: '00:00:00' }],
-        [hours(HOURS_24), 'FASTING.UNTIL_EATING_WINDOW', { elapsed: '00:00:00', remaining: '16:00:00' }],
-        [hours(HOURS_24) + 1, 'FASTING.UNTIL_EATING_WINDOW', { elapsed: '00:00:00', remaining: '15:59:59' }],
-    ] as const)('switches the 16:8 timer at elapsed %ims', (elapsedMs, remainingLabelKey, expected) => {
+        [hours(HOURS_16) - 1, '15:59:59', false],
+        [hours(HOURS_16), '16:00:00', false],
+        [hours(HOURS_16) + 1, '16:00:00', true],
+        [hours(HOURS_24) - 1, '23:59:59', true],
+        [hours(HOURS_24), '24:00:00', true],
+        [hours(HOURS_24) + 1, '24:00:00', true],
+    ] as const)('keeps the 16:8 timer running at elapsed %ims', (elapsedMs, elapsed, overtime) => {
         const state = buildFastingTimerCardComputedState({ session: createSession(), elapsedMs });
 
-        expect(state.remainingLabelKey).toBe(remainingLabelKey);
-        expect(state.elapsedFormatted).toBe(expected.elapsed);
-        expect(state.remainingFormatted).toBe(expected.remaining);
-        expect(state.isOvertime).toBe(false);
+        expect(state.elapsedFormatted).toBe(elapsed);
+        expect(state.remainingFormatted).toBe('00:00:00');
+        expect(state.isOvertime).toBe(overtime);
     });
 }
 
@@ -279,6 +250,8 @@ function registerCyclicTests(): void {
             });
 
             expect(state.progressPercent).toBe(PROGRESS_12_5);
+            expect(state.showStageProgress).toBe(false);
+            expect(state.stage).toBeNull();
             expect(state.elapsedFormatted).toBe('00:30:00');
             expect(state.remainingFormatted).toBe('03:30:00');
             expect(state.remainingLabelKey).toBe('FASTING.REMAINING');

@@ -14,6 +14,7 @@ public record StartFastingCommand(
     int? CyclicEatDays,
     int? CyclicEatDayFastHours,
     int? CyclicEatDayEatingWindowHours,
-    string? Notes) : ICommand<Result<FastingSessionModel>>, IUserRequest, IIdempotentAtomicCommand {
+    string? Notes,
+    DateTime? StartedAtUtc = null) : ICommand<Result<FastingSessionModel>>, IUserRequest, IIdempotentAtomicCommand {
     public AtomicOperation? Operation { get; init; }
 }

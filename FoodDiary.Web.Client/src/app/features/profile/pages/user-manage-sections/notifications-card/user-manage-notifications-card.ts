@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+    afterRenderEffect,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    type ElementRef,
+    input,
+    linkedSignal,
+    output,
+    viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -31,6 +41,10 @@ export type { FastingReminderHoursChange } from './fasting-reminder';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserManageNotificationsCardComponent {
+    public readonly focusFastingReminders = input(false);
+    private readonly pendingFastingFocus = linkedSignal(() => this.focusFastingReminders());
+    private readonly accountPush = viewChild.required<ElementRef<HTMLElement>>('accountPush');
+    private readonly fastingPush = viewChild<ElementRef<HTMLElement>>('fastingPush');
     public readonly pushNotificationsEnabled = input.required<boolean>();
     public readonly isUpdatingNotifications = input.required<boolean>();
     public readonly pushNotificationsBusy = input.required<boolean>();
@@ -69,6 +83,19 @@ export class UserManageNotificationsCardComponent {
     public readonly testNotificationSchedule = output();
     public readonly connectedDeviceRemove = output<WebPushSubscriptionItem>();
     public readonly connectedDevicesRetry = output();
+
+    public constructor() {
+        afterRenderEffect(() => {
+            if (!this.pendingFastingFocus() || this.busy()) {
+                return;
+            }
+            const target = this.fastingPush() ?? this.accountPush();
+            const control = target.nativeElement.querySelector<HTMLButtonElement>('[role="switch"]');
+            control?.focus({ preventScroll: true });
+            control?.scrollIntoView({ block: 'center' });
+            this.pendingFastingFocus.set(false);
+        });
+    }
 
     protected readonly busy = computed(() => this.isUpdatingNotifications() || this.pushNotificationsBusy());
     protected readonly testDisabled = computed(

@@ -2999,6 +2999,32 @@
                 },
                 "type": "object"
             },
+            "FastingDayHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "completedCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "durationHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "sessionCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "withCheckInCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "FastingInsightsHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -3073,6 +3099,12 @@
                                 "$ref": "#/components/schemas/FastingStatsHttpResponse"
                             }
                         ]
+                    },
+                    "week": {
+                        "items": {
+                            "$ref": "#/components/schemas/FastingDayHttpResponse"
+                        },
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -7789,6 +7821,11 @@
                         "type": "integer"
                     },
                     "protocol": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "startedAtUtc": {
+                        "format": "date-time",
                         "nullable": true,
                         "type": "string"
                     }

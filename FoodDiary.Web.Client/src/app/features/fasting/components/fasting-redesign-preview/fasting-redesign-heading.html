@@ -1,0 +1,42 @@
+@let active = session(); @let mode = planMode(); @let icon = icons[mode];
+<div class="copy">
+    <div class="eyebrow">
+        <fd-ui-icon size="sm" [name]="icon" />
+        {{ (active ? `FASTING.PLAN.SHORT_${mode}` : `FASTING.PLAN.TYPE_${mode}`) | translate }}{{ active ? ` · ${protocolLabel()}` : '' }}
+    </div>
+    @if (active) {
+        <button
+            type="button"
+            class="clock"
+            [attr.aria-label]="`${('FASTING.PLAN.SWITCH_TIME' | translate)} ${clock().main}${clock().seconds}`"
+            (click)="showElapsed.set(!showElapsed())"
+        >
+            {{ clock().main }}<span>{{ clock().seconds }}</span
+            ><fd-ui-icon name="swap_horiz" size="sm" />
+        </button>
+        <div class="caption">
+            <strong>{{ clockLabel() | translate }}</strong>
+            @if (mode === 'cyclic') {
+                · {{ (timeline().eating ? 'FASTING.EAT_DAY' : 'FASTING.FAST_DAY') | translate }} {{ active.cyclicPhaseDayNumber }}/{{
+                    active.cyclicPhaseDayTotal
+                }}
+            }
+            · {{ targetText() }}
+            @if (mode === 'cyclic') {
+                <span class="fasting-redesign__next-phase">
+                    · {{ 'FASTING.REDESIGN.NEXT' | translate }} · {{ nextPhaseLabelKey() ?? '' | translate }}</span
+                >
+            }
+        </div>
+        @if (isPastTarget()) {
+            <div role="status" class="overtime">{{ 'FASTING.REDESIGN.PAST_TARGET' | translate }}</div>
+        }
+    } @else {
+        <h2>{{ `FASTING.PLAN.NAME_${mode}` | translate }} · {{ schedule()?.label }}</h2>
+        <div class="caption">
+            <fd-ui-icon name="schedule" size="sm" />
+            {{ (mode === 'extended' ? 'FASTING.WIZARD.FINISH' : 'FASTING.WIZARD.WINDOW') | translate }} ·
+            {{ schedule()?.subtitle }}
+        </div>
+    }
+</div>

@@ -11,16 +11,18 @@
             >
                 {{ skipCycleActionLabelKey() | translate }}
             </fd-ui-button>
-            <fd-ui-button
-                variant="secondary"
-                fill="outline"
-                size="sm"
-                [disabled]="cyclicActionDisabled()"
-                [disabledReason]="cyclicActionDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
-                (click)="postpone.emit()"
-            >
-                {{ postponeCycleActionLabelKey() | translate }}
-            </fd-ui-button>
+            @if (canAdvanceDay()) {
+                <fd-ui-button
+                    variant="secondary"
+                    fill="outline"
+                    size="sm"
+                    [disabled]="cyclicActionDisabled()"
+                    [disabledReason]="cyclicActionDisabled() ? ('DISABLED_HINTS.FASTING_BUSY' | translate) : null"
+                    (click)="postpone.emit()"
+                >
+                    {{ 'FASTING.SKIP_DAY' | translate }}
+                </fd-ui-button>
+            }
         </div>
     }
 

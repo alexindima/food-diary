@@ -1,4 +1,4 @@
-<div class="row">
+<div #accountPush class="row">
     <div class="copy">
         <strong>{{ 'USER_MANAGE.PUSH_NOTIFICATIONS_LABEL' | translate }}</strong>
         <span>{{ 'USER_MANAGE.NOTIFICATIONS_ACCOUNT_SCOPE' | translate }}</span>
@@ -84,7 +84,7 @@
 />
 @if (pushNotificationsEnabled()) {
     <h3 class="divider">{{ 'USER_MANAGE.NOTIFICATIONS_ADDITIONAL' | translate }}</h3>
-    <div class="row">
+    <div #fastingPush class="row">
         <fd-ui-icon class="fasting" name="dark_mode" />
         <div class="copy">
             <strong>{{ 'USER_MANAGE.NOTIFICATIONS_FASTING_LABEL' | translate }}</strong>

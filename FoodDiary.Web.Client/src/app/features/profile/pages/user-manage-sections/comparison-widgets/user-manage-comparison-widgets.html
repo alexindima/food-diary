@@ -248,6 +248,7 @@
                     name="profile-application"
                     data-profile-settings="notifications"
                     data-tour-id="user-manage-notifications"
+                    [open]="notificationsRequested()"
                 >
                     <summary>
                         <fd-ui-icon class="settings__icon" name="notifications_none" /><strong>{{

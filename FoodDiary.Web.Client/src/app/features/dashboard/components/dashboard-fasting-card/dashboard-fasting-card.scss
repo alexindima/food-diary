@@ -79,7 +79,8 @@ button {
         line-height: 1.15;
         white-space: nowrap;
     }
-    &__plan {
+    &__plan,
+    &__open {
         background: color-mix(in srgb, var(--fd-color-slate-900) 34%, transparent);
         font-size: var(--fd-text-body-sm-size);
         &:hover {

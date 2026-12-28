@@ -3,16 +3,16 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
-import { FdUiProgressRingComponent } from 'fd-ui-kit/progress-ring/fd-ui-progress-ring';
 
-import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
+import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { MAX_CHECK_IN_LEVEL } from '../../../../shared/lib/fasting.constants';
+import { buildFastingTimeline } from '../../../../shared/lib/fasting-timeline';
 import { buildFastingTimerCardComputedState } from '../../../../shared/lib/fasting-timer-card-state';
-import { HOURS_PER_DAY, MS_PER_HOUR } from '../../../../shared/lib/time.constants';
-import type { FastingSession, FastingStats } from '../../../../shared/models/fasting.data';
-import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { HOURS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '../../../../shared/lib/time.constants';
+import type { FastingSession, FastingStats, FastingWeekDay } from '../../../../shared/models/fasting.data';
+import { injectProfileCalendarDay } from '../../../../shared/platform/profile-calendar-day';
 import type { FastingMessageViewModel, FastingProtocolPreview } from '../../lib/fasting-page.types';
+import { DEFAULT_FASTING_PLAN } from '../../lib/fasting-plan';
 import {
     calculateFastingElapsedMs,
     calculateFastingProgressPercent,
@@ -20,9 +20,14 @@ import {
     getNextCyclicDayLabelKey,
     isFastingEndedEarly,
 } from '../../lib/fasting-session-state';
+import { fastingDateTime, fastingDayKey, fastingMinute, fastingTime } from '../../lib/fasting-time';
+import { scheduleFor } from '../fasting-protocol-dialog/fasting-schedule';
+import { dayUnit } from '../fasting-protocol-dialog/fasting-wizard.model';
+import { FastingHeadingComponent } from './fasting-redesign-heading';
 import { FastingRedesignHistoryComponent, type RhythmDay } from './fasting-redesign-history';
 import { FastingRedesignInsightsComponent } from './fasting-redesign-insights';
 import { FastingRedesignNoteComponent } from './fasting-redesign-note';
+import { FastingStripComponent } from './fasting-redesign-strip';
 
 type FastingFlowView = {
     key: string;
@@ -30,6 +35,8 @@ type FastingFlowView = {
 };
 
 const COMPLETE_PROGRESS = 100;
+const LEFT_LABEL_LIMIT = 35;
+const RIGHT_LABEL_LIMIT = 72;
 const GOOD_WELLBEING_LEVEL = 4;
 const RECENT_SESSIONS_LIMIT = 3;
 const RHYTHM_DAY_COUNT = 7;
@@ -38,15 +45,15 @@ const DEFAULT_CYCLIC_FAST_HOURS = 16;
 @Component({
     selector: 'fd-fasting-redesign-preview',
     imports: [
+        FastingHeadingComponent,
+        FastingStripComponent,
         FastingRedesignHistoryComponent,
         FastingRedesignInsightsComponent,
         FastingRedesignNoteComponent,
-        UserDateTimePipe,
-        LocalizedNumberPipe,
+        FastingPanoramaComponent,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiIconComponent,
-        FdUiProgressRingComponent,
     ],
     templateUrl: './fasting-redesign-preview.html',
     styleUrl: './fasting-redesign-preview.scss',
@@ -54,7 +61,13 @@ const DEFAULT_CYCLIC_FAST_HOURS = 16;
 })
 export class FastingRedesignPreviewComponent {
     private readonly translateService = inject(TranslateService);
-    private readonly today = inject(CurrentLocalDayService).today;
+    public readonly timeZone = input<string>();
+    public readonly week = input<FastingWeekDay[]>();
+    public readonly start = input<Date>();
+    public readonly customStart = input(false);
+    public readonly eatWindowHours = input(DEFAULT_FASTING_PLAN.eatWindowHours);
+    public readonly editStartRequested = output();
+    protected readonly today = injectProfileCalendarDay(this.timeZone);
     private readonly languageChange = toSignal(this.translateService.onLangChange);
 
     public readonly session = input.required<FastingSession | null>();
@@ -80,17 +93,79 @@ export class FastingRedesignPreviewComponent {
 
     protected readonly isActive = computed(() => this.session()?.endedAtUtc === null);
     protected readonly canManageSession = computed(() => this.isActive() && this.session()?.planType !== 'Intermittent');
-    protected readonly isPastTarget = computed(() => {
-        const target = this.targetAt();
-        return this.isActive() && this.session()?.planType !== 'Cyclic' && target !== null && this.now().getTime() > target.getTime();
+    protected readonly timeline = computed(() =>
+        buildFastingTimeline(this.session(), calculateFastingElapsedMs(this.session(), this.now())),
+    );
+    protected readonly isPastTarget = computed(() => this.isActive() && this.timeline().remainingMs <= 0);
+    protected readonly minute = computed(() => fastingMinute(this.now(), this.timeZone()));
+    protected readonly startText = computed(() =>
+        fastingDateTime(
+            this.timeline().start ?? this.start() ?? this.now(),
+            new Date(this.todayInstant() * MS_PER_MINUTE),
+            this.currentLocale(),
+            this.timeZone(),
+        ),
+    );
+    private readonly todayInstant = computed(() => Math.floor(this.now().getTime() / MS_PER_MINUTE));
+    protected readonly targetText = computed(() =>
+        fastingDateTime(
+            this.targetAt() ?? this.now(),
+            new Date(this.todayInstant() * MS_PER_MINUTE),
+            this.currentLocale(),
+            this.timeZone(),
+        ),
+    );
+    private readonly schedulePlan = computed(() => {
+        const protocol = this.selectedProtocol();
+        return {
+            ...DEFAULT_FASTING_PLAN,
+            ...protocol,
+            eatWindowHours: this.eatWindowHours(),
+            extendedHours: protocol.mode === 'extended' ? protocol.durationHours : DEFAULT_FASTING_PLAN.extendedHours,
+            intermittentHours: protocol.mode === 'intermittent' ? protocol.durationHours : DEFAULT_FASTING_PLAN.intermittentHours,
+        };
     });
+    protected readonly schedule = computed(() => {
+        const protocol = this.selectedProtocol();
+        const start = this.start() ?? this.now();
+        const locale = this.currentLocale();
+        const zone = this.timeZone();
+        const p = this.schedulePlan();
+        const info = scheduleFor(p, start, this.now(), { language: locale, timeZone: zone });
+        const at = (hours: number): Date => new Date(start.getTime() + hours * MS_PER_HOUR);
+        const { ratio, middle, endHours } = this.scheduleBoundaries();
+        const days = (count: number): string => `${count} ${this.translateService.instant(dayUnit(count, locale))}`;
+        const cycle = protocol.mode === 'cyclic';
+        return {
+            subtitle: info.firstWindow ?? info.rows[1]?.time,
+            ratio,
+            end:
+                endHours === null
+                    ? `${this.translateService.instant('FASTING.WIZARD.WINDOW')} · ${p.eatWindowHours} ${this.translateService.instant('FASTING.HOURS')}`
+                    : fastingDateTime(at(endHours), this.now(), locale, zone),
+            middle: middle === null ? null : fastingTime(at(middle), zone),
+            label: cycle ? `${days(p.fastDays)} + ${days(p.eatDays)}` : this.protocolLabel(),
+            left: cycle
+                ? days(p.fastDays)
+                : `${protocol.mode === 'extended' ? p.extendedHours : p.intermittentHours} ${this.translateService.instant('FASTING.HOURS')}`,
+            right: cycle ? days(p.eatDays) : `${HOURS_PER_DAY - p.intermittentHours} ${this.translateService.instant('FASTING.HOURS')}`,
+        };
+    });
+    private scheduleBoundaries(): { ratio: number; middle: number | null; endHours: number | null } {
+        const plan = this.schedulePlan();
+        if (plan.mode === 'extended') {
+            return { ratio: COMPLETE_PROGRESS, middle: null, endHours: plan.extendedHours };
+        }
+        if (plan.mode === 'cyclic') {
+            // Transitions require confirmation. Show the split by days without inventing a cycle end time.
+            return { ratio: (plan.fastDays / (plan.fastDays + plan.eatDays)) * COMPLETE_PROGRESS, middle: null, endHours: null };
+        }
+        const ratio = (plan.intermittentHours / HOURS_PER_DAY) * COMPLETE_PROGRESS;
+        const middle = ratio >= LEFT_LABEL_LIMIT && ratio <= RIGHT_LABEL_LIMIT ? plan.intermittentHours : null;
+        return { ratio, middle, endHours: HOURS_PER_DAY };
+    }
     protected readonly progress = computed(() => Math.min(COMPLETE_PROGRESS, Math.max(0, this.progressPercent())));
     protected readonly primaryAlert = computed(() => this.alerts()[0] ?? null);
-    protected readonly streakDayUnitKey = computed(() => {
-        this.languageChange();
-        const language = this.translateService.getCurrentLang() ?? 'en';
-        return `FASTING.DAY_UNIT_${new Intl.PluralRules(language).select(this.stats()?.currentStreak ?? 0).toUpperCase()}`;
-    });
     protected readonly stageView = computed(() => {
         const session = this.session();
         if (session?.endedAtUtc !== null || this.isEatingPhase() || this.isPastTarget()) {
@@ -138,7 +213,7 @@ export class FastingRedesignPreviewComponent {
 
         return this.isEatingPhase() ? 'FASTING.FASTING_WINDOW' : 'FASTING.EATING_WINDOW';
     });
-    private readonly displayedProtocol = computed<FastingProtocolPreview>(() => {
+    protected readonly displayedProtocol = computed<FastingProtocolPreview>(() => {
         const session = this.session();
         if (session === null) {
             return this.selectedProtocol();
@@ -217,7 +292,7 @@ export class FastingRedesignPreviewComponent {
     });
     protected readonly rhythmDays = computed<RhythmDay[]>(() => {
         this.languageChange();
-        return buildRhythmDays(this.history(), this.today(), (key, params) => this.translateService.instant(key, params));
+        return buildRhythmDays(this.history(), this.today(), this.timeZone(), (key, params) => this.translateService.instant(key, params));
     });
 
     protected readonly sessionDurationView = getFastingDurationDisplay;
@@ -225,6 +300,11 @@ export class FastingRedesignPreviewComponent {
     protected readonly recentRows = computed(() =>
         this.recentSessions().map(session => ({
             session,
+            icon: session.planType === 'Cyclic' ? 'calendar_today' : session.planType === 'Intermittent' ? 'dark_mode' : 'timer',
+            dateLabel: new Intl.DateTimeFormat(this.currentLocale(), { timeZone: this.timeZone(), day: 'numeric', month: 'short' }).format(
+                new Date(session.startedAtUtc),
+            ),
+            time: fastingTime(new Date(session.startedAtUtc), this.timeZone()),
             duration: computed(() => this.sessionDurationView(session, session.endedAtUtc === null ? this.now() : undefined)),
             typeLabelKey: this.historyTypeLabelKey(session),
             protocolLabel: this.historyProtocolLabel(session),
@@ -275,6 +355,7 @@ export class FastingRedesignPreviewComponent {
 function buildRhythmDays(
     history: FastingSession[],
     now: Date,
+    timeZone: string | undefined,
     translate: (key: string, params?: Record<string, number>) => string,
 ): RhythmDay[] {
     const weekStart = startOfLocalWeek(now);
@@ -282,11 +363,15 @@ function buildRhythmDays(
     const sessionsByDay = new Map<number, FastingSession[]>();
 
     for (const session of history) {
-        if (session.status === 'Active') {
+        if (
+            (session.status !== 'Completed' && session.status !== 'Interrupted') ||
+            session.occurrenceKind === 'EatDay' ||
+            session.occurrenceKind === 'EatingWindow'
+        ) {
             continue;
         }
 
-        const startedAt = new Date(session.startedAtUtc);
+        const startedAt = new Date(`${fastingDayKey(new Date(session.startedAtUtc), timeZone)}T12:00:00`);
         if (!Number.isFinite(startedAt.getTime()) || startedAt < weekStart || startedAt >= weekEnd) {
             continue;
         }
@@ -318,6 +403,10 @@ function buildRhythmDay(
             dayKey: `FASTING.REDESIGN.DAY_${index + 1}`,
             durationLabel: '-',
             progress: 0,
+            count: 0,
+            reached: 0,
+            marked: 0,
+            durationHours: 0,
             completed: false,
         };
     }
@@ -336,6 +425,10 @@ function buildRhythmDay(
         durationLabel,
         progress,
         completed: completedCount === sessions.length,
+        count: sessions.length,
+        reached: completedCount,
+        marked: sessions.filter(s => s.checkInAtUtc !== null || s.checkIns.length > 0).length,
+        durationHours: sessions.reduce((sum, s) => sum + calculateFastingElapsedMs(s) / MS_PER_HOUR, 0),
     };
 }
 

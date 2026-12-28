@@ -1,0 +1,54 @@
+<svg viewBox="0 0 260 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="130" cy="55" r="57" fill="var(--mode-light)" opacity=".18" />
+    <circle cx="130" cy="55" r="44" fill="var(--mode-light)" opacity=".3" />
+    <path fill="currentColor" opacity=".1" d="M0 85L47 60l52 37 69-5 54-36 38 15v37H0Z" />
+    <path fill="currentColor" opacity=".17" d="M0 94 54 81l66 20 84-19 56-14v40H0Z" />
+    <ellipse cx="130" cy="91" rx="40" ry="4" fill="var(--mode-deep)" opacity=".13" />
+    @let selected = mode();
+    @switch (selected) {
+        @case ('intermittent') {
+            <g transform="rotate(-12,130,54)">
+                <circle cx="126" cy="54" r="31" fill="currentColor" />
+                <path fill="#fff" d="M131 34a21 21 0 1 0 14 34A20 20 0 0 1 131 34Z" />
+                <path d="M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8" transform="translate(137 46) scale(.65)" fill="#ffad34" />
+                <circle cx="154" cy="62" r="18" fill="#ffd365" />
+                <circle cx="154" cy="62" r="13" fill="#ffb634" />
+                <path stroke="#fff1b9" stroke-width="3" stroke-linecap="round" d="M149 56q4-4 10 0" fill="none" />
+            </g>
+        }
+        @case ('extended') {
+            <g transform="rotate(10 130 54)">
+                <rect x="124" y="15" width="12" height="11" rx="3" fill="var(--mode-deep)" />
+                <rect x="118" y="12" width="24" height="8" rx="4" fill="currentColor" />
+                <path stroke="var(--mode-deep)" stroke-width="8" d="m151 33 7-7" />
+                <circle cx="130" cy="56" r="31" fill="currentColor" />
+                <circle cx="130" cy="56" r="25" fill="#fff" />
+                <path d="M130 34a22 22 0 0 1 22 22h-22Z" fill="var(--mode-light)" />
+                <path d="M130 37v19l12-8" fill="none" stroke="var(--mode-deep)" stroke-width="4" stroke-linecap="round" />
+                <circle cx="130" cy="56" r="3.8" fill="#ffac37" />
+            </g>
+        }
+        @case ('cyclic') {
+            <g transform="rotate(-9 130 54)">
+                <rect x="98" y="26" width="66" height="57" rx="11" fill="var(--mode-deep)" />
+                <rect x="96" y="23" width="66" height="57" rx="11" fill="currentColor" />
+                <path d="M99 43h60v26q0 8-8 8h-44q-8 0-8-8Z" fill="#fff" />
+                <path stroke="var(--mode-deep)" d="M111 18v12m32-12v12" stroke-width="6" stroke-linecap="round" />
+                <g fill="currentColor">
+                    <rect x="105" y="49" width="9" height="9" rx="3" fill="#ffb338" />
+                    <rect x="118" y="49" width="9" height="9" rx="3" />
+                    <rect x="131" y="49" width="9" height="9" rx="3" fill="var(--mode-light)" />
+                    <rect x="144" y="49" width="9" height="9" rx="3" fill="#ffb338" />
+                    <rect x="105" y="62" width="9" height="9" rx="3" />
+                    <rect x="118" y="62" width="9" height="9" rx="3" fill="var(--mode-light)" />
+                    <rect x="131" y="62" width="9" height="9" rx="3" fill="#ffb338" />
+                    <rect x="144" y="62" width="9" height="9" rx="3" />
+                </g>
+            </g>
+        }
+        @default never;
+    }
+    <path d="M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8" transform="translate(85 37) scale(.9)" fill="#ffad34" />
+    <path d="M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8" transform="translate(171 24) scale(.7)" fill="#ffad34" />
+    <circle cx="177" cy="65" r="3" fill="currentColor" />
+</svg>

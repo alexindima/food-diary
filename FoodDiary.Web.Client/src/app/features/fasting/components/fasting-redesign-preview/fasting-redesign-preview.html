@@ -1,156 +1,98 @@
-<section class="fasting-redesign" [class.fasting-redesign--past-target]="isPastTarget()">
-    <div class="fasting-redesign__hero" data-tour-id="fasting-timer">
-        <div class="fasting-redesign__timer-column">
-            <fd-ui-progress-ring
-                class="fasting-redesign__ring"
-                [value]="progress()"
-                [ariaLabel]="'FASTING.TITLE' | translate"
-                [style.--fd-progress-ring-color]="isPastTarget() ? 'var(--fd-color-orange-500)' : 'var(--fd-color-primary-400)'"
-                [style.--fd-progress-ring-track-color]="'var(--fd-color-border-summary-track)'"
-                [style.--fd-progress-ring-stroke-width]="6"
-            >
-                <span class="fasting-redesign__ring-label">
-                    {{ (isActive() ? phaseLabelKey() : 'FASTING.REDESIGN.READY') | translate }}
-                </span>
-                <strong class="fasting-redesign__time">{{ isActive() ? elapsedFormatted() : protocolLabel() }}</strong>
-                <strong class="fasting-redesign__percent">{{
-                    isActive() ? `${(progress() | localizedNumber: currentLocale() : 0 : 0)}%` : ('FASTING.REDESIGN.SELECTED' | translate)
-                }}</strong>
-                @if (isActive()) {
-                    <span class="fasting-redesign__protocol">{{ protocolLabel() }}</span>
-                }
-            </fd-ui-progress-ring>
-        </div>
-
-        <div class="fasting-redesign__session">
-            @if (isActive() && session(); as activeSession) {
-                <div class="fasting-redesign__phase-heading">
-                    <span class="fasting-redesign__phase-badge">
-                        <span aria-hidden="true"></span>
-                        {{ phaseLabelKey() | translate }}
-                    </span>
-                    <strong>{{ flowView().key | translate: flowView().params }}</strong>
-                </div>
-                <p class="fasting-redesign__target-notice fd-ui-body-sm" role="status" [hidden]="!isPastTarget()">
-                    {{ 'FASTING.REDESIGN.PAST_TARGET' | translate }}
-                </p>
-                <div class="fasting-redesign__actions">
+<section class="fasting-redesign">
+    @let mode = displayedProtocol().mode;
+    @let active = session();
+    @let busy = isSessionMutationPending();
+    <section class="fasting-redesign__hero" data-tour-id="fasting-timer">
+        <div class="landscape">
+            <fd-fasting-panorama [minuteOfDay]="minute()" [eating]="timeline().eating" />
+            <fd-fasting-heading
+                [session]="active"
+                [planMode]="mode"
+                [schedule]="active ? null : schedule()"
+                [targetText]="targetText()"
+                [elapsedFormatted]="elapsedFormatted()"
+                [protocolLabel]="protocolLabel()"
+                [timeline]="timeline()"
+                [remainingFormatted]="remainingFormatted()"
+                [isPastTarget]="isPastTarget()"
+                [nextPhaseLabelKey]="nextPhaseLabelKey()"
+            />
+            <div class="actions">
+                @if (active) {
                     <fd-ui-button
-                        [disabled]="isSessionMutationPending()"
-                        [disabledReason]="'DISABLED_HINTS.FASTING_BUSY' | translate"
-                        (click)="manageRequested.emit(activeSession.id)"
+                        icon="stop"
+                        [ariaLabel]="managementLabelKey() | translate"
+                        [disabled]="busy"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="manageRequested.emit(active.id)"
                     >
-                        {{ managementLabelKey() | translate }}
+                        {{ (mode === 'cyclic' ? 'FASTING.STOP_CYCLE' : 'FASTING.PLAN.END') | translate }}
                     </fd-ui-button>
-                    <fd-ui-button variant="secondary" fill="outline" (click)="checkInRequested.emit()">
-                        {{ 'FASTING.REDESIGN.CHECK_IN' | translate }}
+                    <fd-ui-button
+                        variant="secondary"
+                        icon="favorite_border"
+                        [disabled]="busy"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        [ariaLabel]="'FASTING.REDESIGN.CHECK_IN' | translate"
+                        (click)="checkInRequested.emit()"
+                    >
+                        {{ 'FASTING.REDESIGN.WELLBEING' | translate }}
                     </fd-ui-button>
-                    <div [hidden]="!canManageSession()">
+                    @if (canManageSession()) {
                         <fd-ui-button
                             variant="secondary"
-                            fill="outline"
-                            [disabled]="isSessionMutationPending()"
-                            [disabledReason]="'DISABLED_HINTS.FASTING_BUSY' | translate"
+                            icon="tune"
+                            [disabled]="busy"
+                            [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                             (click)="sessionManagementRequested.emit()"
                         >
                             {{ 'FASTING.REDESIGN.MANAGE' | translate }}
                         </fd-ui-button>
-                    </div>
-                </div>
-                <div class="fasting-redesign__timeline-labels">
-                    <span
-                        ><small>{{ 'FASTING.REDESIGN.START' | translate }}</small
-                        ><strong>{{ activeSession.startedAtUtc | userDateTime: 'HH:mm' }}</strong></span
-                    >
-                    <span class="fasting-redesign__timeline-current"
-                        ><small>{{ 'FASTING.REDESIGN.NOW' | translate }}</small
-                        ><strong>{{ now() | userDateTime: 'HH:mm' }}</strong></span
-                    >
-                    <span
-                        ><small>{{ (nextPhaseLabelKey() ? 'FASTING.REDESIGN.PHASE_CHANGE' : 'FASTING.REDESIGN.END') | translate }}</small
-                        ><strong>{{ targetAt() | userDateTime: 'HH:mm' }}</strong></span
-                    >
-                </div>
-                <div
-                    class="fasting-redesign__timeline"
-                    role="progressbar"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    [attr.aria-label]="phaseLabelKey() | translate"
-                    [attr.aria-valuenow]="progress()"
-                >
-                    <span class="fasting-redesign__timeline-progress" [style.width.%]="progress()"></span>
-                    <span class="fasting-redesign__timeline-point" [style.left.%]="progress()"></span>
-                </div>
-                @if (nextPhaseLabelKey(); as nextPhaseKey) {
-                    <div class="fasting-redesign__next-phase">
-                        <span>{{ 'FASTING.REDESIGN.NEXT' | translate }}</span>
-                        <fd-ui-icon name="arrow_forward" />
-                        <strong>{{ nextPhaseKey | translate }}</strong>
-                    </div>
-                }
-                <strong class="fasting-redesign__remaining"
-                    >{{ 'FASTING.REDESIGN.REMAINING' | translate }} {{ remainingFormatted() }}</strong
-                >
-                @if (stageView(); as stage) {
-                    <div class="fasting-redesign__stage">
-                        <span aria-hidden="true"></span>
-                        <div>
-                            <strong>{{ stage.titleKey | translate }}</strong>
-                            <small>{{ stage.descriptionKey | translate }}</small>
-                        </div>
-                    </div>
+                    }
                 } @else {
-                    <p class="fasting-redesign__support" [hidden]="isPastTarget()">{{ 'FASTING.REDESIGN.SUPPORT' | translate }}</p>
+                    <fd-ui-button
+                        icon="play_arrow"
+                        [disabled]="isStarting()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="startRequested.emit()"
+                    >
+                        {{ (customStart() ? 'FASTING.PLAN.START_AT' : 'FASTING.START_FAST') | translate }}
+                    </fd-ui-button>
+                    <fd-ui-button
+                        icon="tune"
+                        variant="secondary"
+                        [disabled]="isStarting()"
+                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                        (click)="protocolSettingsRequested.emit()"
+                        >{{ 'FASTING.REDESIGN.CHANGE_PROTOCOL' | translate }}</fd-ui-button
+                    >
                 }
-                <fd-fasting-redesign-note kind="session" [note]="activeSession.notes" />
-            } @else {
-                <div class="fasting-redesign__idle-copy">
-                    <span class="fasting-redesign__idle-icon"><fd-ui-icon name="schedule" /></span>
-                    <h2>{{ 'FASTING.REDESIGN.IDLE_TITLE' | translate }}</h2>
-                    <p>{{ 'FASTING.REDESIGN.IDLE_TEXT' | translate: { protocol: protocolLabel() } }}</p>
-                    <fd-ui-button [loading]="isStarting()" (click)="startRequested.emit()">
-                        {{ 'FASTING.START_FAST' | translate }}
-                    </fd-ui-button>
-                    <fd-ui-button variant="secondary" fill="text" size="sm" (click)="protocolSettingsRequested.emit()">
-                        {{ 'FASTING.REDESIGN.CHANGE_PROTOCOL' | translate }}
-                    </fd-ui-button>
-                </div>
-            }
+            </div>
         </div>
-
-        <aside class="fasting-redesign__today" data-tour-id="fasting-stats">
-            <h2>{{ 'FASTING.REDESIGN.TODAY' | translate }}</h2>
-            <div class="fasting-redesign__metric">
-                <span class="fasting-redesign__metric-icon fasting-redesign__metric-icon--purple"
-                    ><fd-ui-icon name="calendar_today"
-                /></span>
-                <span
-                    ><small>{{ 'FASTING.REDESIGN.STREAK' | translate }}</small
-                    ><strong>{{ stats()?.currentStreak ?? 0 }} {{ streakDayUnitKey() | translate }}</strong></span
-                >
+        <fd-fasting-strip
+            [session]="active"
+            [planMode]="mode"
+            [schedule]="active ? null : schedule()"
+            [targetText]="targetText()"
+            [elapsedFormatted]="elapsedFormatted()"
+            [startText]="startText()"
+            [progress]="progress()"
+            [phaseLabelKey]="phaseLabelKey()"
+            [eating]="timeline().eating"
+            [isStarting]="isStarting()"
+            (editStartRequested)="editStartRequested.emit()"
+        />
+        @if (active && (active.checkInAtUtc || active.notes || active.checkInNotes)) {
+            <div class="notes">
+                <button type="button" (click)="sessionDetailsRequested.emit(active)">
+                    <fd-ui-icon name="favorite_border" size="sm" />{{ 'FASTING.REDESIGN.WELLBEING' | translate }} ·
+                    {{ wellbeingKey() | translate }} <fd-ui-icon name="chevron_right" size="sm" />
+                </button>
+                <fd-fasting-redesign-note kind="session" [note]="active.notes" />
+                <fd-fasting-redesign-note kind="check-in" [note]="active.checkInNotes" />
             </div>
-            <div class="fasting-redesign__metric">
-                <span class="fasting-redesign__metric-icon fasting-redesign__metric-icon--orange"><fd-ui-icon name="schedule" /></span>
-                <span
-                    ><small>{{ 'FASTING.REDESIGN.AVERAGE' | translate }}</small
-                    ><strong
-                        >{{ stats()?.averageDurationHours ?? 0 | localizedNumber: currentLocale() : 1 : 1 }}
-                        {{ 'FASTING.HOURS' | translate }}</strong
-                    ></span
-                >
-            </div>
-            <div class="fasting-redesign__metric">
-                <span class="fasting-redesign__metric-icon fasting-redesign__metric-icon--sky"><fd-ui-icon name="favorite_border" /></span>
-                <span
-                    ><small>{{ 'FASTING.REDESIGN.WELLBEING' | translate }}</small
-                    ><strong>{{ wellbeingKey() | translate }}</strong></span
-                >
-            </div>
-            <fd-fasting-redesign-note kind="check-in" [note]="session()?.checkInNotes ?? null" />
-        </aside>
-    </div>
-
+        }
+    </section>
     @if (primaryAlert(); as alert) {
         <section class="fasting-redesign__alert" role="status">
             <span class="fasting-redesign__alert-icon"><fd-ui-icon name="warning_amber" /></span>
@@ -171,12 +113,14 @@
 
     <fd-fasting-redesign-history
         [rhythmDays]="rhythmDays()"
+        [week]="week()"
+        [today]="today()"
+        [session]="session()"
+        [timeZone]="timeZone()"
         [recentRows]="recentRows()"
         [currentLocale]="currentLocale()"
         (sessionDetailsRequested)="sessionDetailsRequested.emit($event)"
         (historyRequested)="historyRequested.emit()"
     />
     <fd-fasting-redesign-insights [currentLocale]="currentLocale()" [stats]="stats()" [insights]="insights()" />
-
-    <p class="fasting-redesign__safety"><fd-ui-icon name="info_outline" /> {{ 'FASTING.REDESIGN.SAFETY' | translate }}</p>
 </section>

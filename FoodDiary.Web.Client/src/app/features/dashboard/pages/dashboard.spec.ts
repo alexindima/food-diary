@@ -612,6 +612,7 @@ class DashboardTestState {
         placeholderLabel: signal(''),
         fastingIsActive: signal(false),
         currentFastingSession: signal<FastingSession | null>(null),
+        timeZoneId: signal('UTC'),
         favoriteLoadingIds: signal(new Set<string>()),
         initialize: vi.fn(),
         setSelectedDate: vi.fn(),

@@ -1,75 +1,72 @@
-using FoodDiary.Modules.Fasting.Domain.Enums;
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Modules.Fasting.Contracts.Read.Models;
+using FoodDiary.Modules.Fasting.Domain.Enums;
 
 namespace FoodDiary.Modules.Fasting.Application.Services;
 
 internal static class FastingStatsCalculator {
-    public static FastingStatsModel Create(
-        IReadOnlyList<FastingOccurrenceReadModel> allOccurrences,
-        IReadOnlyList<FastingOccurrenceAnalysis> allAnalyses,
-        IReadOnlyList<FastingOccurrenceReadModel> last30Occurrences,
-        IReadOnlyList<FastingOccurrenceAnalysis> last30Analyses,
-        DateTime nowUtc) {
-        var completedOccurrences = allOccurrences
-            .Where(HasReachedTarget)
-            .ToList();
-        var completedLast30Days = last30Occurrences
-            .Where(HasReachedTarget)
-            .ToList();
-
-        double averageDuration = completedLast30Days.Count > 0
-            ? completedLast30Days.Average(occurrence => (occurrence.EndedAtUtc!.Value - occurrence.StartedAtUtc).TotalHours)
-            : 0;
-        double completionRate = last30Occurrences.Count > 0
-            ? Math.Round(completedLast30Days.Count / (double)last30Occurrences.Count * 100, 1, MidpointRounding.ToEven) : 0;
-        double checkInRate = last30Analyses.Count > 0
-            ? Math.Round(last30Analyses.Count(static analysis => analysis.LatestCheckIn is not null) / (double)last30Analyses.Count * 100, 1, MidpointRounding.ToEven) : 0;
-        DateTime? lastCheckInAtUtc = allAnalyses
-            .Select(static analysis => analysis.LatestCheckIn?.CheckedInAtUtc)
-            .Where(static checkedInAtUtc => checkedInAtUtc.HasValue)
-            .Max();
-
-        return new FastingStatsModel(
-            completedOccurrences.Count,
-            CalculateCurrentStreak(completedOccurrences, nowUtc.Date),
-            Math.Round(averageDuration, 1, MidpointRounding.ToEven),
-            completionRate,
-            checkInRate,
-            lastCheckInAtUtc,
-            GetTopSymptom(last30Analyses));
-    }
-
-    private static bool HasReachedTarget(FastingOccurrenceReadModel occurrence) {
-        return occurrence.Status == FastingOccurrenceStatus.Completed
-            && occurrence.EndedAtUtc.HasValue
-            && occurrence.TargetHours is > 0
-            && (occurrence.EndedAtUtc.Value - occurrence.StartedAtUtc).TotalHours >= occurrence.TargetHours.Value;
-    }
-
-    private static int CalculateCurrentStreak(IReadOnlyList<FastingOccurrenceReadModel> completedOccurrences, DateTime todayUtcDate) {
-        if (completedOccurrences.Count == 0) {
-            return 0;
-        }
-
+    public static async Task<(FastingStatsModel Stats, IReadOnlyList<FastingDayModel> Week)> CreateAsync(
+        IAsyncEnumerable<FastingOutcomeReadModel> outcomes,
+        IReadOnlyList<FastingOccurrenceAnalysis> recent,
+        DateOnly today,
+        TimeZoneInfo zone,
+        CancellationToken cancellationToken) {
+        DateTime? lastCheckIn = recent.Max(static row => row.LatestCheckIn?.CheckedInAtUtc);
+        int total = 0;
         int streak = 0;
-        DateTime expectedDate = todayUtcDate;
-
-        IEnumerable<DateTime> completedDates = completedOccurrences
-            .Select(static occurrence => occurrence.StartedAtUtc.Date)
-            .Distinct()
-            .OrderDescending();
-
-        foreach (DateTime occurrenceDate in completedDates) {
-            if (occurrenceDate == expectedDate || (streak == 0 && occurrenceDate == expectedDate.AddDays(-1))) {
-                streak++;
-                expectedDate = occurrenceDate.AddDays(-1);
-            } else {
-                break;
+        DateOnly expected = today;
+        DateOnly? previous = null;
+        // Outcomes arrive newest first. Only distinct local days contribute to the streak.
+        await foreach (FastingOutcomeReadModel outcome in outcomes.WithCancellation(cancellationToken)) {
+            if (outcome.CheckInAtUtc.HasValue && (lastCheckIn is null || outcome.CheckInAtUtc > lastCheckIn)) {
+                lastCheckIn = outcome.CheckInAtUtc;
             }
+            if (outcome.Kind == FastingOccurrenceKind.EatDay || outcome.Status != FastingOccurrenceStatus.Completed ||
+                outcome.TargetHours is not > 0 || outcome.EndedAtUtc is not { } end ||
+                (end - outcome.StartedAtUtc).TotalHours < outcome.TargetHours.Value) {
+                continue;
+            }
+
+            total++;
+            DateOnly date = LocalCalendar.DateAt(outcome.StartedAtUtc, zone);
+            if (date != previous && (date == expected || (previous is null && date == today.AddDays(-1)))) {
+                streak++;
+                expected = date.AddDays(-1);
+            }
+            previous = date;
         }
 
-        return streak;
+        FastingOccurrenceAnalysis[] ended = [.. recent.Where(static row =>
+            row.Occurrence.Kind != FastingOccurrenceKind.EatDay && row.Occurrence.EndedAtUtc.HasValue &&
+            row.Occurrence.Status is FastingOccurrenceStatus.Completed or FastingOccurrenceStatus.Interrupted)];
+        double averageHours = ended.Length == 0 ? 0 : ended.Average(DurationHours);
+        var stats = new FastingStatsModel(
+            total, streak, Math.Round(averageHours, 1, MidpointRounding.ToEven),
+            Percent(ended.Count(HasReachedTarget), ended.Length),
+            Percent(ended.Count(static row => row.LatestCheckIn is not null), ended.Length),
+            lastCheckIn, GetTopSymptom(ended));
+
+        DateOnly monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        ILookup<DateOnly, FastingOccurrenceAnalysis> byDay = ended.ToLookup(row => LocalCalendar.DateAt(row.Occurrence.StartedAtUtc, zone));
+        var week = new FastingDayModel[7];
+        for (int day = 0; day < week.Length; day++) {
+            DateOnly date = monday.AddDays(day);
+            IEnumerable<FastingOccurrenceAnalysis> sessions = byDay[date];
+            week[day] = new FastingDayModel(date, sessions.Sum(DurationHours), sessions.Count(),
+                sessions.Count(HasReachedTarget), sessions.Count(static row => row.LatestCheckIn is not null));
+        }
+        return (stats, week);
     }
+
+    private static double Percent(int count, int total) =>
+        total == 0 ? 0 : Math.Round(100d * count / total, 1, MidpointRounding.ToEven);
+
+    private static double DurationHours(FastingOccurrenceAnalysis row) =>
+        (row.Occurrence.EndedAtUtc!.Value - row.Occurrence.StartedAtUtc).TotalHours;
+
+    private static bool HasReachedTarget(FastingOccurrenceAnalysis row) =>
+        row.Occurrence.Status == FastingOccurrenceStatus.Completed &&
+        row.Occurrence.TargetHours is > 0 && DurationHours(row) >= row.Occurrence.TargetHours.Value;
 
     private static string? GetTopSymptom(IReadOnlyList<FastingOccurrenceAnalysis> analyses) {
         var symptomCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

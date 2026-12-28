@@ -1,0 +1,106 @@
+:host {
+    display: block;
+}
+.fasting-redesign {
+    &__timeline {
+        display: flex;
+        height: 0.55rem;
+        border-radius: var(--fd-radius-lg);
+        background: color-mix(in srgb, var(--fd-color-text-muted) 16%, transparent);
+        margin: 0.8rem 0 0.65rem;
+        &.window {
+            background: var(--food);
+            overflow: hidden;
+        }
+        &.eating {
+            --fast: var(--food);
+        }
+    }
+}
+button {
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    gap: var(--fd-space-xxs);
+    border-radius: var(--fd-radius-sm);
+}
+.strip {
+    padding: var(--fd-space-sm) var(--inset) var(--fd-space-md);
+}
+.labels {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fd-space-xs);
+    font-size: calc(var(--fd-font-size-base) * 0.875);
+    align-items: center;
+    position: relative;
+    > :last-child {
+        text-align: right;
+    }
+}
+.fast-dot::before,
+.food-dot::before {
+    content: '';
+    display: inline-block;
+    border-radius: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: var(--fd-space-xs);
+    background: var(--fast);
+}
+.food-dot::before {
+    background: var(--food);
+}
+.dates {
+    color: var(--fd-color-text-muted);
+    fd-ui-icon,
+    button:hover {
+        color: var(--fd-color-primary-600);
+    }
+}
+.mid {
+    position: absolute;
+    transform: translateX(-50%);
+}
+.fast,
+.elapsed {
+    border-radius: inherit;
+    background: var(--fast);
+    position: relative;
+}
+.window .fast {
+    border-right: 3px solid var(--fd-bg-surface-raised);
+    border-radius: 0;
+}
+.elapsed::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translate(50%, -50%);
+    border: 3px solid var(--fast);
+    border-radius: 50%;
+    width: 0.54rem;
+    height: 0.54rem;
+    box-sizing: content-box;
+    background: var(--fd-bg-surface-raised);
+}
+@container fasting (max-width:680px) {
+    .labels {
+        font-size: calc(var(--fd-font-size-base) * 0.8);
+    }
+    .mid {
+        display: none;
+    }
+}
+@container fasting (max-width:305px) {
+    .labels {
+        font-size: calc(var(--fd-font-size-base) * 0.75);
+    }
+}

@@ -14,6 +14,7 @@
                     <fd-dashboard-fasting-card
                         class="dashboard__card dashboard__card--fasting"
                         [session]="session()"
+                        [timeZone]="timeZone()"
                         (navigate)="blockClick.emit()"
                         (refresh)="refresh.emit()"
                     />

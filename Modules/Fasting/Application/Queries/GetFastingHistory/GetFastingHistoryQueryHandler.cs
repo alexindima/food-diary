@@ -33,8 +33,8 @@ public sealed class GetFastingHistoryQueryHandler(
             cancellationToken));
     }
 
-    private static DateTime NormalizeUtc(DateTime value) =>
-        value.Kind == DateTimeKind.Unspecified
-            ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
-            : value.ToUniversalTime();
+    private static DateTime? NormalizeUtc(DateTime? value) =>
+        value?.Kind == DateTimeKind.Unspecified
+            ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+            : value?.ToUniversalTime();
 }

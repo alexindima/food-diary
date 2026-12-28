@@ -1,3 +1,4 @@
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -12,8 +13,23 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import { FastingService } from '../api/fasting.service';
 import { FastingFacade } from './fasting.facade';
 import { connectFastingDevelopmentSetup, hasFastingDevelopmentDraft, readFastingDevelopmentContext } from './fasting-development';
+import { DEFAULT_FASTING_PLAN, type FastingPlanSelection } from './fasting-plan';
 
 let facade: FastingFacade;
+const draft = signal<FastingPlanSelection>(DEFAULT_FASTING_PLAN);
+function connectSetup(): void {
+    const baseline = draft();
+    connectFastingDevelopmentSetup({
+        draft,
+        canEdit: computed(() => !facade.isStarting()),
+        preview: value => {
+            draft.set(value);
+        },
+        reset: () => {
+            draft.set(baseline);
+        },
+    });
+}
 let screen: DevelopmentScreen;
 const start = vi.fn();
 beforeEach(() => {
@@ -38,8 +54,9 @@ beforeEach(() => {
         ],
     });
     facade = TestBed.inject(FastingFacade);
+    draft.set(DEFAULT_FASTING_PLAN);
     TestBed.runInInjectionContext(() => {
-        connectFastingDevelopmentSetup(facade);
+        connectSetup();
     });
 });
 
@@ -47,9 +64,8 @@ describe('unsaved fasting preparation', () => {
     it('prepares cyclic 1:2 using owner selections and restores the previous setup without starting', () => {
         const baseline = screen.read();
         screen.fillDraft?.({ mode: 'cyclic', fastHours: 16, fastDays: 1, eatDays: 2 });
-        expect(facade.selectedMode()).toBe('cyclic');
-        expect(facade.cyclicFastDays()).toBe(1);
-        expect(facade.cyclicEatDays()).toBe(2);
+        expect(draft()).toMatchObject({ mode: 'cyclic', fastDays: 1, eatDays: 2, eatWindowHours: 8 });
+        expect(facade.selectedMode()).toBe('intermittent');
         expect(screen.isDirty?.()).toBe(true);
         expect(start).not.toHaveBeenCalled();
         screen.clearDraft?.();
@@ -63,9 +79,9 @@ describe('unsaved fasting preparation', () => {
         { mode: 'extended', fastHours: 169 },
         { mode: 'extended', fastHours: 48, eatDays: 2 },
         { mode: 'intermittent', fastHours: 24 },
-    ])('rejects invalid setup atomically: %j', draft => {
+    ])('rejects invalid setup atomically: %j', invalidDraft => {
         const baseline = screen.read();
-        expect(() => screen.fillDraft?.(draft)).toThrow();
+        expect(() => screen.fillDraft?.(invalidDraft)).toThrow();
         expect(screen.read()).toEqual(baseline);
         expect(start).not.toHaveBeenCalled();
     });
@@ -78,11 +94,9 @@ describe('unsaved fasting preparation', () => {
     it('restores a custom cyclic setup after previewing a suggested preset', () => {
         const customFastDays = 2;
         const customEatDays = 3;
-        facade.selectMode('cyclic');
-        facade.setCyclicFastDays(customFastDays);
-        facade.setCyclicEatDays(customEatDays);
+        draft.set({ ...DEFAULT_FASTING_PLAN, mode: 'cyclic', fastDays: customFastDays, eatDays: customEatDays });
         TestBed.runInInjectionContext(() => {
-            connectFastingDevelopmentSetup(facade);
+            connectSetup();
         });
         const baseline = screen.read();
         expect(baseline).toMatchObject({ mode: 'cyclic', fastDays: customFastDays, eatDays: customEatDays, customPreset: true });

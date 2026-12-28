@@ -1,0 +1,34 @@
+@if (presets(); as choices) {
+    <h3 class="fd-ui-card-title">{{ choices.title | translate }}</h3>
+    <div class="wizard__presets" role="group" [attr.aria-label]="choices.title | translate">
+        @for (option of choices.options; track option.hours) {
+            <fd-ui-button
+                size="sm"
+                [fullWidth]="true"
+                [attr.data-preset]="option.hours"
+                [variant]="option.selected ? 'secondary' : 'primary'"
+                [fill]="option.selected ? 'solid' : 'outline'"
+                [ariaPressed]="option.selected"
+                (click)="selected.emit(option.hours)"
+            >
+                {{ option.label }}
+                @if (!choices.daily) {
+                    &nbsp;{{ 'FASTING.HOURS' | translate }}
+                }
+            </fd-ui-button>
+        }
+        <fd-ui-button
+            size="sm"
+            data-preset="custom"
+            icon="tune"
+            iconSize="sm"
+            [fullWidth]="true"
+            [variant]="choices.custom ? 'secondary' : 'primary'"
+            [fill]="choices.custom ? 'solid' : 'outline'"
+            [ariaPressed]="choices.custom"
+            (click)="selected.emit(undefined)"
+        >
+            {{ 'FASTING.PROTOCOL_CUSTOM_INTERMITTENT' | translate }}
+        </fd-ui-button>
+    </div>
+}

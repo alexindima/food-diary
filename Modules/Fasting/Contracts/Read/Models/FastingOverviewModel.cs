@@ -6,4 +6,6 @@ public sealed record FastingOverviewModel(
     FastingSessionModel? CurrentSession,
     FastingStatsModel Stats,
     FastingInsightsModel Insights,
-    PagedResponse<FastingSessionModel> History);
+    PagedResponse<FastingSessionModel> History) {
+    public IReadOnlyList<FastingDayModel> Week { get; init; } = [];
+}

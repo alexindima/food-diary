@@ -7,4 +7,5 @@ public sealed record FastingOverviewHttpResponse(
     FastingSessionHttpResponse? CurrentSession,
     FastingStatsHttpResponse Stats,
     FastingInsightsHttpResponse Insights,
-    PagedHttpResponse<FastingSessionHttpResponse> History);
+    PagedHttpResponse<FastingSessionHttpResponse> History,
+    IReadOnlyList<FastingDayHttpResponse> Week);

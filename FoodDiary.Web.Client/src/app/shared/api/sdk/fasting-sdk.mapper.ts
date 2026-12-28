@@ -1,5 +1,5 @@
 import type { FastingMessage, FastingOverview, FastingSession } from '../../models/fasting.data';
-import { optionalUtcInstant, utcInstant } from '../../models/semantics/date-value';
+import { calendarDate, optionalUtcInstant, utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
 import type { FastingMessageHttpResponse } from './generated/model/fasting-message-http-response';
 import type { FastingOverviewHttpResponse } from './generated/model/fasting-overview-http-response';
@@ -74,5 +74,9 @@ export function fastingOverviewFromSdk(response: FastingOverviewHttpResponse): F
         stats: { ...stats, lastCheckInAtUtc: stats.lastCheckInAtUtc ?? null, topSymptom: stats.topSymptom ?? null },
         insights: { alerts: insights.alerts.map(fastingMessageFromSdk), insights: insights.insights.map(fastingMessageFromSdk) },
         history: sdkPage(value.history, fastingSessionFromSdk),
+        week: value.week?.map(day => {
+            const row = requireSdkFields(day, ['date', 'durationHours', 'sessionCount', 'completedCount', 'withCheckInCount']);
+            return { ...row, date: calendarDate(row.date) };
+        }),
     };
 }

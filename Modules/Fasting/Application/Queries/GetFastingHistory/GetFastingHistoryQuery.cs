@@ -7,7 +7,7 @@ namespace FoodDiary.Modules.Fasting.Application.Queries.GetFastingHistory;
 
 public record GetFastingHistoryQuery(
     Guid? UserId,
-    DateTime From,
-    DateTime To,
+    DateTime? From,
+    DateTime? To,
     int Page,
     int Limit) : IQuery<Result<PagedResponse<FastingSessionModel>>>, IUserRequest;

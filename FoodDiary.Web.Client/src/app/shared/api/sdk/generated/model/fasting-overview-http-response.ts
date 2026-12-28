@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { FastingDayHttpResponse } from './fasting-day-http-response';
 import { FastingInsightsHttpResponse } from './fasting-insights-http-response';
 import { FastingSessionHttpResponse } from './fasting-session-http-response';
 import { FastingSessionHttpResponsePagedHttpResponse } from './fasting-session-http-response-paged-http-response';
@@ -17,4 +18,5 @@ export interface FastingOverviewHttpResponse {
     history?: FastingSessionHttpResponsePagedHttpResponse;
     insights?: FastingInsightsHttpResponse;
     stats?: FastingStatsHttpResponse;
+    week?: Array<FastingDayHttpResponse>;
 }

@@ -1,12 +1,78 @@
-<fd-ui-dialog-shell size="lg" [title]="'FASTING.REDESIGN.SETTINGS_TITLE' | translate">
-    <div class="fasting-protocol-dialog__body">
-        <fd-fasting-controls presentation="dialog" [showSetupStartAction]="false" />
+@let plan = draft();
+<fd-ui-dialog-shell size="lg" [title]="title() | translate">
+    <div fdUiDialogHeader class="wizard__header fd-row fd-align-center fd-gap-xs">
+        <h2 #heading class="fd-ui-section-title" tabindex="-1">{{ title() | translate }}</h2>
+        <span class="wizard__step fd-ui-caption">{{ 'FASTING.WIZARD.STEP' | translate: { step: step() } }}</span>
+        <fd-ui-button
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            icon="close"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            (click)="cancel()"
+        />
     </div>
-
-    <div fdUiDialogFooter class="fasting-protocol-dialog__footer">
-        <fd-ui-form-error [error]="requestError()" />
-        <fd-ui-button [loading]="isStarting()" (click)="startFasting()">
-            {{ 'FASTING.START_FAST' | translate }}
-        </fd-ui-button>
-    </div>
+    @if (editing()) {
+        <div class="wizard__grid">
+            <fd-fasting-schedule-dial [plan]="plan" [start]="start()" [timeZone]="timeZone()" />
+            <div class="wizard__settings fd-stack fd-gap-md">
+                @if (plan.mode !== 'cyclic') {
+                    <fd-fasting-presets [plan]="plan" [custom]="custom()[plan.mode]" (selected)="selectPreset($event)" />
+                }
+                @for (field of fields(); track field.key) {
+                    @let label = field.title | translate;
+                    <div class="fd-row fd-align-center fd-justify-between fd-gap-xs fd-ui-body-sm">
+                        <span>{{ label }}</span>
+                        <div class="wizard__stepper">
+                            <fd-ui-button
+                                appearance="toolbar"
+                                variant="secondary"
+                                icon="remove"
+                                [attr.data-decrease]="field.key"
+                                [ariaLabel]="'FASTING.WIZARD.DECREASE' | translate: { label }"
+                                [disabled]="field.atMin"
+                                [disabledReason]="'FASTING.WIZARD.MINIMUM' | translate"
+                                (click)="adjust(field.key, -1)"
+                            />
+                            <strong aria-live="polite">{{ field.value }} {{ field.unit | translate }}</strong>
+                            <fd-ui-button
+                                appearance="toolbar"
+                                variant="secondary"
+                                icon="add"
+                                [attr.data-increase]="field.key"
+                                [ariaLabel]="'FASTING.WIZARD.INCREASE' | translate: { label }"
+                                [disabled]="field.atMax"
+                                [disabledReason]="'FASTING.WIZARD.MAXIMUM' | translate"
+                                (click)="adjust(field.key, 1)"
+                            />
+                        </div>
+                    </div>
+                }
+                <fd-fasting-schedule-summary [schedule]="schedule()" [eatWindowHours]="plan.eatWindowHours" />
+            </div>
+        </div>
+        @if (plan.mode !== 'intermittent') {
+            <div class="wizard__warning fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+                <fd-ui-icon name="info_outline" aria-hidden="true" />
+                {{ 'FASTING.WIZARD.WARNING' | translate }}
+            </div>
+        }
+    } @else {
+        <fd-fasting-mode-cards [plan]="plan" [selectedMode]="selectedMode" (chosen)="choose($event)" />
+    }
+    @if (editing()) {
+        <div fdUiDialogFooter class="wizard__footer fd-row fd-align-center fd-gap-sm">
+            <fd-ui-button fill="text" icon="arrow_back" (click)="back()">{{ 'FASTING.WIZARD.BACK' | translate }}</fd-ui-button>
+            <fd-ui-button class="wizard__cancel" variant="secondary" fill="outline" (click)="cancel()">{{
+                'COMMON.CANCEL' | translate
+            }}</fd-ui-button>
+            <fd-ui-button
+                icon="check"
+                [disabled]="!canEdit()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="save()"
+                >{{ 'FASTING.WIZARD.SAVE' | translate }}</fd-ui-button
+            >
+        </div>
+    }
 </fd-ui-dialog-shell>

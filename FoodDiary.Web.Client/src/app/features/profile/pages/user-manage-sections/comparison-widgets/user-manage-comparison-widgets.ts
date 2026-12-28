@@ -83,6 +83,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly notificationsStatus = input.required<string>();
     public readonly dietologistStatus = input<'pending' | 'connected' | 'none' | null>(null);
     public readonly securityRequested = input(false);
+    public readonly notificationsRequested = input(false);
     public readonly saving = input(false);
     public readonly hasChanges = input(false);
     public readonly saveMetrics = output();

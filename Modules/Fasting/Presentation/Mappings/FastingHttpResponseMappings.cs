@@ -33,7 +33,9 @@ public static class FastingHttpResponseMappings {
                     model.CurrentSession?.ToHttpResponse(),
                     model.Stats.ToHttpResponse(),
                     model.Insights.ToHttpResponse(),
-                    model.History.ToHttpResponse());
+                    model.History.ToHttpResponse(),
+                    model.Week.Select(static day => new FastingDayHttpResponse(
+                        day.Date, day.DurationHours, day.SessionCount, day.CompletedCount, day.WithCheckInCount)).ToArray());
     }
 
     extension(FastingMessageModel model) {

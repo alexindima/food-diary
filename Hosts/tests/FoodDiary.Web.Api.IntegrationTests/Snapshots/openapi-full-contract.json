@@ -33996,6 +33996,46 @@
       ]
     },
     {
+      "Name": "FastingDayHttpResponse",
+      "Properties": [
+        {
+          "Name": "completedCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "date",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "durationHours",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "sessionCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "withCheckInCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
       "Name": "FastingInsightsHttpResponse",
       "Properties": [
         {
@@ -34075,6 +34115,13 @@
           "Required": false,
           "Reference": "#/components/schemas/FastingStatsHttpResponse",
           "Nullable": false
+        },
+        {
+          "Name": "week",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/FastingDayHttpResponse"
         }
       ]
     },
@@ -41539,6 +41586,13 @@
           "Name": "protocol",
           "Required": false,
           "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "startedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
           "Nullable": true
         }
       ]

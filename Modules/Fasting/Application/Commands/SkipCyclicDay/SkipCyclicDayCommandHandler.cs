@@ -1,3 +1,5 @@
+using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.ValueObjects.Settings;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
@@ -15,7 +17,8 @@ public sealed class SkipCyclicDayCommandHandler(
     IFastingPlanWriteRepository fastingPlanRepository,
     IFastingOccurrenceWriteRepository fastingOccurrenceRepository,
     ICurrentUserAccessService currentUserAccessService,
-    TimeProvider dateTimeProvider)
+    TimeProvider dateTimeProvider,
+    IUserLocalDayReader calendar)
     : ICommandHandler<SkipCyclicDayCommand, Result<FastingSessionModel>> {
     public async Task<Result<FastingSessionModel>> Handle(
         SkipCyclicDayCommand command, CancellationToken cancellationToken) {
@@ -44,10 +47,13 @@ public sealed class SkipCyclicDayCommandHandler(
             return Result.Failure<FastingSessionModel>(FastingErrors.InvalidCyclicAction("Only an active cyclic period can be skipped."));
         }
 
+        TimeZoneInfo zone = await calendar.GetTimeZoneAsync(userId, cancellationToken);
         DateTime now = dateTimeProvider.GetUtcNow().UtcDateTime;
         try {
+            DateOnly tomorrow = LocalCalendar.DateAt(now, zone).AddDays(1);
+            var nextDay = FastingCycleDay.FromDateTimeEncoding(tomorrow.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), "nextPhaseDateUtc");
             current.Skip(now);
-            plan.ScheduleNextCyclicDay(FastingCycleDay.FromDateTimeEncoding(DateTime.SpecifyKind(now.Date.AddDays(1), DateTimeKind.Utc), "nextPhaseDateUtc"));
+            plan.ScheduleNextCyclicDay(nextDay);
         } catch (InvalidOperationException) {
             return Result.Failure<FastingSessionModel>(FastingErrors.InvalidCyclicAction("The current cyclic period cannot be skipped."));
         }

@@ -13,9 +13,7 @@
         (click)="closePanel.emit()"
     />
 </header>
-<p class="fd-ui-caption fd-ui-text-muted">
-    {{ mode() | translate }} · {{ protocol() }}{{ timeline().intermittent ? ` · ${('DASHBOARD.FASTING_CARD.DAILY' | translate)}` : '' }}
-</p>
+<p class="fd-ui-caption fd-ui-text-muted">{{ mode() | translate }} · {{ protocol() }}</p>
 <ol #list class="dashboard-fasting-card__days">
     @for (row of rows(); track $index) {
         <li class="fd-row fd-align-center fd-gap-xs" [attr.aria-current]="row.current ? 'step' : null">
@@ -30,8 +28,8 @@
                 }
             </span>
             <span class="stamp">
-                <small>{{ row.date | userDateTime: 'd MMM' : language() }}</small>
-                {{ row.date | userDateTime: 'HH:mm' : language() }}
+                <small>{{ row.stamp.day }}</small>
+                {{ row.stamp.time }}
             </span>
         </li>
     }
