@@ -7,6 +7,8 @@ sources:
   - .llm-wiki/tools/Find-LlmWikiRuntimeTopology.ps1
   - .llm-wiki/generated/runtime-topology.json
   - docker-compose.yml
+  - scripts/deploy/weekly-analysis.production.env
+  - docs/backend/BLUE_GREEN_DEPLOYMENT.md
   - Modules/Billing/Presentation/Controllers/BillingWebhookController.cs
   - Modules/Billing/Application/Commands/ProcessBillingWebhookInbox/ProcessBillingWebhookInboxCommandHandler.cs
   - Modules/Billing/Application/Commands/ProcessBillingWebhook/BillingWebhookEventProcessor.cs
@@ -45,7 +47,10 @@ infrastructure remain authoritative.
 
 JobManager registers three UTC Hangfire ticks. The `WeeklyNutritionAnalysis`
 configuration section controls them independently. Set `EnabledFromUtc` to the
-rollout instant before enabling generation. All three switches default to off.
+rollout instant before enabling generation. All three switches default to off locally.
+The [production release](../../docs/backend/BLUE_GREEN_DEPLOYMENT.md#weekly-nutrition-analysis)
+supplies public admission dates and enables all three jobs through `.weekly-analysis.env`.
+Explicit server settings in `.env` override these defaults.
 Configure the same scope on JobManager and Web.Api. An empty `PilotFromUtc` map
 admits nobody unless `AllEligibleUsers` and `AllEligibleFromUtc` enable public
 access. Keep earlier individual admission dates to recover missed pilot closes. The cohort

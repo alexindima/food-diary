@@ -459,63 +459,28 @@
     {
       "pageId": "system.runtime-topology",
       "pagePath": ".llm-wiki/system/runtime-topology.md",
-      "pageSha256": "4c69dc9e1daed05e4b489c01b7b86cb73398b0cdb5f590a6ca42ecbbd75cd1fc",
+      "pageSha256": "ce2f99dc4bc4f3343b971fa12e270319b3f77aa1b18cc3c6b14a5bdc5f55b656",
       "sources": [
         {
-          "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3eadaea0036f44b8e112025c55c7b2f800d7a0db86a9515adb2a42b01e165345",
-          "reviewReason": "The generated topology changes the source fingerprint only relative to e0de78905d. Hosts, processes and graph edges are unchanged."
+          "path": "docker-compose.yml",
+          "sha256": "13c26e3d3e77b2e68d4e2de5b5f08d47d281c10afc1ac3ea706e4b0c2611f4ea",
+          "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         },
         {
-          "path": "FoodDiary.JobManager/Services/RecurringJobsHostedService.cs",
-          "sha256": "63649506475a896dd7647500b2727a18c3b173863024e3bcee4af5092451cc4f",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+          "path": "docs/backend/BLUE_GREEN_DEPLOYMENT.md",
+          "sha256": "99d9276dfc4df87ccd180f698bb156d0fb7dbcfe6daf2ef997139cabf8b60fb1",
+          "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         },
         {
-          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisNotificationJob.cs",
-          "sha256": "4c37cd6668ecfef07682ce946ad029f86fab464ec8683b360066c51cb4c687d2",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
-        },
-        {
-          "path": "FoodDiary.JobManager/Services/WeeklyNutritionAnalysisProcessingJob.cs",
-          "sha256": "c66bc0db18c628eed012734ef8d226bacd99fab44bee0057920a1ff91d4af8cb",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
-        },
-        {
-          "path": "Modules/Notifications/Infrastructure/Persistence/NotificationWebPushOutboxProcessor.cs",
-          "sha256": "89e291578d7693e720eb4caea6b1fd9a775de5457aab8e88e9b31895c44b8000",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
-        },
-        {
-          "path": "Modules/Notifications/Infrastructure/Services/WebPushNotificationSender.cs",
-          "sha256": "58bcd522a6456f1439b1f356083a1da4b455278dd00f515afd9207d5d1f4de22",
-          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
-        },
-        {
-          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisDelivery.cs",
-          "sha256": "927bdf56034f7c00e9faab6f779805b6ee4035b48e844297639bc085b77e441c",
-          "reviewReason": "The runtime source fingerprint changed after whitespace cleanup in WeeklyAnalysisDelivery and privacy-safe error handling in WebPushNotificationSender. Job entries, transport selection, rechecks and retry semantics are unchanged."
-        },
-        {
-          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisProcessor.cs",
-          "sha256": "17ae9ad3aaa9404f9f7007702b0549ac77e601c4ccf03dbf5762b9045477b999",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
-        },
-        {
-          "path": "Modules/WeeklyCheckIn/Application/Services/WeeklyAnalysisScheduler.cs",
-          "sha256": "fed7388996eb71f11db5593ab7b95f0167eb45ada77cda9f0cf6fb266f3fecd2",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
-        },
-        {
-          "path": "Modules/WeeklyCheckIn/Infrastructure/Persistence/WeeklyAnalysisStore.cs",
-          "sha256": "2e5ff0b261563ac8c5fe6f8ed8086ed07a4b670eefffd32d2c41d59f9a25022f",
-          "reviewReason": "Checked all three Hangfire jobs against the scheduler, processor, store, delivery and Web Push sender. Documented admission dates and bounded recovery. Claims remain limited to three and a deferred push survives policy checks on each device."
+          "path": "scripts/deploy/weekly-analysis.production.env",
+          "sha256": "78de49530ede72540160d2b2dcb72023df5c1f1fdcb4993ed94d9dfdc5f8f0de",
+          "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The generated topology changes the source fingerprint only relative to e0de78905d. Hosts, processes and graph edges are unchanged.",
-      "baseRef": "e0de78905d",
-      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
-      "reviewedAtUtc": "2026-12-27T23:51:05.5840689Z"
+      "reason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT.",
+      "baseRef": "HEAD",
+      "gitHead": "366bf263557f49a1f7b563b50fe4a2bf363d3e9a",
+      "reviewedAtUtc": "2026-12-28T01:28:53.7959250Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1772,8 +1737,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3eadaea0036f44b8e112025c55c7b2f800d7a0db86a9515adb2a42b01e165345",
-          "reviewReason": "The new fingerprint covers reader and telemetry changes. The rebuilt runtime inventory adds no deployable service and the impact traversal is unchanged."
+          "sha256": "387efbc371f7e2bbcfb9b9d71d103a2fcf41965670305bd11d3cb5333294080a",
+          "reviewReason": "Only the runtime topology source fingerprint changed. The optional weekly environment file alters settings on existing services, with no new component, provider, registration or integration review procedure."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1786,10 +1751,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The new fingerprint covers reader and telemetry changes. The rebuilt runtime inventory adds no deployable service and the impact traversal is unchanged.",
-      "baseRef": "e0de78905d",
-      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
-      "reviewedAtUtc": "2026-12-27T23:51:06.7064658Z"
+      "reason": "Only the runtime topology source fingerprint changed. The optional weekly environment file alters settings on existing services, with no new component, provider, registration or integration review procedure.",
+      "baseRef": "366bf263557f49a1f7b563b50fe4a2bf363d3e9a",
+      "gitHead": "366bf263557f49a1f7b563b50fe4a2bf363d3e9a",
+      "reviewedAtUtc": "2026-12-28T01:26:32.0005074Z"
     },
     {
       "pageId": "workflow-security-review",

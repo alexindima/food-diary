@@ -11,6 +11,22 @@ after preparing `.env`. This generates private `.env.mail-relay`,
 each supporting service's own settings. Run the same helper after changing
 `.env` before a manual Compose startup or recreation of these services.
 
+## Weekly nutrition analysis
+
+Deploy copies the six public settings in [weekly-analysis.production.env](../../scripts/deploy/weekly-analysis.production.env)
+to `/opt/fooddiary/.weekly-analysis.env`. Only the two API slots and JobManager
+load this optional file. A local checkout keeps the feature off by default.
+The production rollout covers eligible Premium and trial accounts. Analysis
+requires separate consent. A ready report can generate an in-app notice.
+Push also requires an opt-in and an active subscription to push notifications.
+
+Keep both UTC admission dates fixed across deployments. The server's `.env`
+takes precedence, so operators can pause processing with
+`WeeklyNutritionAnalysis__ProcessingEnabled=false`. Apply overrides through the
+normal release process and verify the active API and JobManager after recreation.
+See [weekly analysis rollout and recovery](../BACKEND_MODULE_MAP.md) for the
+other independent controls. Never put credentials or individual IDs in the public file.
+
 ## Start a production release
 
 Open **Actions → Deploy → Run workflow** in GitHub and select the `master`

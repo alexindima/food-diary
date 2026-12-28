@@ -1,5 +1,8 @@
+import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import tempfile
 import unittest
 
@@ -7,6 +10,45 @@ from configure_service_environment import read_environment, write_environments
 
 
 class ServiceEnvironmentTests(unittest.TestCase):
+    def test_weekly_analysis_release_scope_and_operator_pause(self):
+        repo = Path(__file__).resolve().parents[2]
+        compose = (repo / "docker-compose.yml").read_text(encoding="utf-8")
+        prefix = "WeeklyNutritionAnalysis__"
+        release = "scripts/deploy/weekly-analysis.production.env"
+        destination = ".weekly-analysis.env"
+        workflow = (repo / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        self.assertIn(f"$SCP_CMD {release} " + "root@${{ env.SERVER_IP }}:/opt/fooddiary/" + destination, workflow)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Resolve only synthetic local inputs, even on a host with production configuration.
+            (root / "docker-compose.yml").write_text(
+                compose.replace("/etc/fooddiary/google-auth.env", ".google-auth.env"), encoding="utf-8")
+            placeholders = "".join(f"{key}=test\n" for key in sorted(set(re.findall(r"\$\{(\w+):\?", compose))))
+
+            def weekly_settings(override=""):
+                (root / ".env").write_text(placeholders + override, encoding="utf-8")
+                result = subprocess.run(
+                    ["docker", "compose", "--profile", "*", "config", "--format", "json"],
+                    cwd=root, check=True, capture_output=True, text=True, encoding="utf-8", timeout=30)
+                services = json.loads(result.stdout)["services"]
+                return {name: settings for name, service in services.items()
+                        if (settings := {key: value for key, value in service.get("environment", {}).items()
+                                         if key.startswith(prefix)})}
+
+            self.assertEqual({}, weekly_settings())
+            (root / destination).write_bytes((repo / release).read_bytes())
+            expected = {prefix + key: "true" for key in
+                        ("AllEligibleUsers", "SchedulerEnabled", "ProcessingEnabled", "NotificationEnabled")}
+            expected[prefix + "EnabledFromUtc"] = expected[prefix + "AllEligibleFromUtc"] = "2026-12-28T01:25:00Z"
+            self.assertEqual(expected, read_environment(root / destination))
+            consumers = ("api", "api-green", "job-manager")
+            self.assertEqual(dict.fromkeys(consumers, expected), weekly_settings())
+            paused = {**expected, prefix + "ProcessingEnabled": "false"}
+            with_override = weekly_settings(prefix + "ProcessingEnabled=false\n")
+            for service in consumers:
+                self.assertEqual(paused, with_override[service], service)
+
     def test_projection_keeps_own_settings_and_round_trips_sensitive_characters(self):
         environment = {
             "POSTGRES_PASSWORD": "foreign-database-canary",

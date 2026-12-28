@@ -466,6 +466,7 @@ jobs:
           $SCP_CMD "${RUNNER_TEMP}/overlap.json" root@${{ env.SERVER_IP }}:/opt/fooddiary/.deploy-overlap.json
           $SSH_CMD "flock -n /var/lock/fooddiary-deploy.lock python3 /opt/fooddiary/scripts/deploy/blue_green.py initialize-routing"
           $SCP_CMD docker-compose.yml root@${{ env.SERVER_IP }}:/opt/fooddiary/docker-compose.yml
+          $SCP_CMD scripts/deploy/weekly-analysis.production.env root@${{ env.SERVER_IP }}:/opt/fooddiary/.weekly-analysis.env
           $SCP_CMD docker-compose.mail-relay-diagnostics.yml root@${{ env.SERVER_IP }}:/opt/fooddiary/
           $SCP_CMD scripts/deploy/job-manager-diagnostics.sh root@${{ env.SERVER_IP }}:/opt/fooddiary/scripts/deploy/mail-relay-diagnostics.sh.source
           $SCP_CMD scripts/deploy/install_rabbitmq_probe.py infra/observability/host_collector.py root@${{ env.SERVER_IP }}:/opt/fooddiary/scripts/deploy/
